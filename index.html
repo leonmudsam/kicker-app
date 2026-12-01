@@ -3733,6 +3733,11 @@
   .aw-li.shame .aw-li-rank{color:var(--red);opacity:.65}
   .aw-li-zn{flex-shrink:0}
   .aw-li-zn .zn-fx{left:-27.5%;top:-43%;width:155%;height:155%}
+  .zn.aw-li-zn .zn-fx{--zn-sr:2.5px;
+    -webkit-mask-image:radial-gradient(ellipse 46% 52% at 50% 60%,
+      #000 0 80%,rgba(0,0,0,.88) 89%,rgba(0,0,0,.5) 95%,transparent 100%);
+    mask-image:radial-gradient(ellipse 46% 52% at 50% 60%,
+      #000 0 80%,rgba(0,0,0,.88) 89%,rgba(0,0,0,.5) 95%,transparent 100%)}
   .aw-li-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;
     background:linear-gradient(155deg,#3a4540,#212824);flex-shrink:0}
   .aw-li-av:not(.has-emoji){font-family:'Archivo Black',sans-serif;font-size:12px;color:var(--bg)}
@@ -7237,7 +7242,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.01.9e276912';
+const BUILD_VERSION='2026.12.01.8af31a56';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());

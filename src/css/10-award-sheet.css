@@ -29,6 +29,17 @@
      violetten Strich. -27,5 % und -43 % sind dieselbe Lage wie vorher
      (Mitte waagerecht, Avatarmitte auf 60 % der Höhe). */
   .aw-li-zn .zn-fx{left:-27.5%;top:-43%;width:155%;height:155%}
+  /* Der Schein bleibt in der Liste so weit wie bei der 3er-Serie, und die
+     Maske läuft waagerecht vor dem Rand ganz aus. Ab der 5er-Serie (Schein
+     3,5 und 4,5 px) zeichnete Safari wieder den violetten Strich rechts
+     neben dem Kreis, bei der 3er-Serie (2,5 px) nicht mehr: der Schein
+     reichte bis an die Kante, an der die Maske noch zu zwei Fünfteln deckte,
+     und Safari schnitt ihn dort ab. */
+  .zn.aw-li-zn .zn-fx{--zn-sr:2.5px;
+    -webkit-mask-image:radial-gradient(ellipse 46% 52% at 50% 60%,
+      #000 0 80%,rgba(0,0,0,.88) 89%,rgba(0,0,0,.5) 95%,transparent 100%);
+    mask-image:radial-gradient(ellipse 46% 52% at 50% 60%,
+      #000 0 80%,rgba(0,0,0,.88) 89%,rgba(0,0,0,.5) 95%,transparent 100%)}
   .aw-li-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;
     background:linear-gradient(155deg,#3a4540,#212824);flex-shrink:0}
   .aw-li-av:not(.has-emoji){font-family:'Archivo Black',sans-serif;font-size:12px;color:var(--bg)}

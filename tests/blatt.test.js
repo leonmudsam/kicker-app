@@ -6865,6 +6865,19 @@ return JSON.stringify(funde,null,1);
     return JSON.stringify({n, schlecht:schlecht.slice(0, 4)});
   })()`).then(JSON.parse);
   ok(kal.n > 0 && kal.schlecht.length === 0, 'Im Kalender eines Rückblicks steht die Tageszahl auf jedem Feld lesbar', JSON.stringify(kal));
+  // Ab der 5er-Serie zeichnete Safari den violetten Strich wieder, bei der
+  // 3er-Serie nicht: der Schein (3,5 und 4,5 px) reichte bis an die Kante,
+  // an der die Maske noch deckte. In der Liste bleibt er bei 2,5 px, und die
+  // Maske läuft waagerecht vor dem Rand aus (Radius unter 50 %).
+  const schein = await K(`(() => { const out = [];
+    [1, 2, 3].forEach(f => { const _f = znFeuer; znFeuer = () => f;
+      try { showAward('wins'); const fx = document.querySelector('#sheet .aw-li-zn .zn-fx');
+        if(!fx) return; const c = getComputedStyle(fx), m = c.webkitMaskImage || c.maskImage || '';
+        const r = (m.match(/radial-gradient\\((?:ellipse\\s+)?([\\d.]+)%/) || [])[1];
+        out.push({f, sr:parseFloat(c.getPropertyValue('--zn-sr')) || 0, rand:!!r && +r < 50}); }
+      finally { znFeuer = _f; closeSheet(true); } });
+    return JSON.stringify(out); })()`).then(x => typeof x === 'string' ? JSON.parse(x) : x);
+  ok(schein.length === 3 && schein.every(x => x.sr <= 2.5 && x.rand), 'In der Top-5-Liste reicht der Schein keiner Serie bis an den Rand, und die Maske läuft vor dem Rand aus', JSON.stringify(schein));
   // Das Feuer der Top-5-Liste liegt wie in der Rangliste: ohne `transform`
   // und unter keinem Zuschnitt mit runden Ecken. Verschoben und unter dem
   // Zuschnitt der Zeile zeichnete Safari an der Kante seiner Ebene einen
