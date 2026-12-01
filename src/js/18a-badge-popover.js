@@ -432,13 +432,29 @@ function showBadgePopover(badgeId, playerId){
   // auch unlocked, damit man sieht, wie nah man an der nächsten Auslösung ist.
   bodyHtml += _badgeStreakSectionHtml(badgeId, playerId, r);
 
+  // Was die Auszeichnung zum Prestige beiträgt, klein unter ihrem Zähler:
+  // derselbe Posten wie in der Laufbahn (`prestigeOf().quellen`), nicht neu
+  // gerechnet, sonst stünden irgendwann zwei Zahlen für dieselbe Sache
+  // [§C27]. Negative Auszeichnungen tragen nichts und zeigen nichts.
+  let prestigeTxt = '';
+  if(unlocked && playerId){
+    let q = null;
+    try { q = ((prestigeOf(playerId) || {}).quellen || []).find(x => x.q === 'auszeichnung' && x.id === badgeId); } catch(e){ q = null; }
+    if(q && q.p > 0){
+      const v = Math.round(q.p * 10) / 10;
+      prestigeTxt = `<div class="bp-status-p num">+${(Number.isInteger(v) ? String(v) : v.toFixed(1)).replace('.', ',')} Prestige</div>`;
+    }
+  }
   // Status-Pill rechts oben in der Card (×N oder "Freigeschaltet")
   const statusHtml = unlocked
     ? (isRepeatable
-        ? `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">×${cnt}</div><div class="bp-status-label">erreicht</div></div>`
-        : `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">✓</div><div class="bp-status-label">freigeschaltet</div></div>`)
+        ? `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">×${cnt}</div><div class="bp-status-label">erreicht</div>${prestigeTxt}</div>`
+        : `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">✓</div><div class="bp-status-label">freigeschaltet</div>${prestigeTxt}</div>`)
     : '';
 
+  // Neben Schließen der Weg in die Laufbahn des Spielers: dort steht der
+  // Posten mit seiner Staffel und neben allen anderen Quellen.
+  const laufbahnKnopf = playerId && (pmap() || {})[playerId] ? `<button class="bp-close" id="bpLaufbahnBtn">Laufbahn</button>` : '';
   const bp = document.getElementById('bp');
   const bpBg = document.getElementById('bpBg');
   bp.innerHTML = `
@@ -452,7 +468,7 @@ function showBadgePopover(badgeId, playerId){
       ${statusHtml}
     </div>
     ${bodyHtml}
-    <button class="bp-close" id="bpCloseBtn">Schließen</button>
+    <div class="bp-fuss${laufbahnKnopf ? ' zwei' : ''}">${laufbahnKnopf}<button class="bp-close" id="bpCloseBtn">Schließen</button></div>
   `;
   bpBg.classList.add('show');
   _zurueckAbgleichen();
@@ -473,6 +489,8 @@ function showBadgePopover(badgeId, playerId){
     };
   });
   document.getElementById('bpCloseBtn').onclick = closeBadgePopover;
+  const lb = document.getElementById('bpLaufbahnBtn');
+  if(lb) lb.onclick = () => _bpWeiter(() => showLaufbahn(playerId));
 }
 
 function closeBadgePopover(){

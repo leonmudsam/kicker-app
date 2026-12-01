@@ -6909,6 +6909,28 @@ return JSON.stringify(funde,null,1);
   ok(leerBlatt.every(x => x.text === x.kachel),
      'ein leeres Award-Blatt sagt dasselbe wie seine Kachel, nie „Keine Daten"', JSON.stringify(leerBlatt));
 
+  // Die Detailansicht einer Auszeichnung sagt, was sie zum Prestige des
+  // Spielers beiträgt, und führt zur Laufbahn. Vorher stand dort nur, wie
+  // oft sie kam; wie viel das wiegt, stand drei Blätter tiefer.
+  const bpPrestige = JSON.parse(await K(`(async()=>{
+    for(const p of activePlayers()){
+      const q=(prestigeOf(p.id).quellen||[]).find(x=>x.q==='auszeichnung'&&x.p>0);
+      if(!q) continue;
+      closeSheet(true);showBadgePopover(q.id,p.id);
+      const z=document.querySelector('#bp .bp-status-p'), v=Math.round(q.p*10)/10;
+      const soll='+'+(Number.isInteger(v)?String(v):v.toFixed(1)).replace('.',',')+' Prestige';
+      const lb=document.getElementById('bpLaufbahnBtn');
+      const r={zeile:z?z.textContent.trim():null,soll,knopf:!!lb};
+      if(lb){lb.click();await new Promise(f=>setTimeout(f,400));
+        const bg=document.getElementById('sheetBg'),bpBg=document.getElementById('bpBg');
+        r.laufbahn=!!(bg&&bg.classList.contains('show')&&document.querySelector('#sheet .lb-feld'));
+        r.zu=!(bpBg&&bpBg.classList.contains('show'));}
+      closeSheet(true);return JSON.stringify(r);
+    }
+    return 'null';})()`));
+  ok(bpPrestige && bpPrestige.zeile === bpPrestige.soll && bpPrestige.knopf && bpPrestige.laufbahn && bpPrestige.zu,
+     'Die Detailansicht einer Auszeichnung nennt ihren Beitrag zum Prestige und öffnet die Laufbahn', JSON.stringify(bpPrestige));
+
   await page.setViewportSize({width:430, height:932});
 
   console.log('\n' + '═'.repeat(60));
