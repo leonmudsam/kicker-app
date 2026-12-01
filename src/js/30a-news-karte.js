@@ -619,8 +619,9 @@ function _newsAbschlussHtml(liste, blatt){
       + zkHtml(a.ic, 'k', ton) + _spChip(x.pid)
       // Der Name der Auszeichnung bricht nicht: „Award-“ stand am Zeilenende
       // und „Sammler“ darunter.
-      + `<span><b>${esc(_spName(x.pid))}</b> holt <em>„${esc(a.name)}“</em> zum `
-      + `${x.mal > 1 ? x.mal + '.' : 'ersten'}\u00a0Mal</span>`
+      + `<span><b>${esc(_spName(x.pid))}</b> ` + (badgeEinmalig(a.id)
+        ? `schaltet <em>„${esc(a.name)}“</em> frei</span>`
+        : `holt <em>„${esc(a.name)}“</em> zum ${x.mal > 1 ? x.mal + '.' : 'ersten'}\u00a0Mal</span>`)
       + `<i>${esc(_newsRarityLabel(a.klasse))}</i></div>`);
   }));
   // Nicht `nd`: so heißt das Blatt selbst, und die Zeilen standen darin in

@@ -34,6 +34,19 @@
 // Gemessen spielt ein Spieler im Mittel vier Partien am Tag und acht in der
 // Woche: die Zahlen passen dazu.
 const PERIODE_MIN_SIEGE = {tag:3, woche:5, monat:10};
+// ── Einmalig erreichbare Auszeichnungen ─────────────────────────────
+// Eine Schwelle der Laufbahn (die erste Partie, 300 Siege, 20 Siege auf
+// jeder Position …) erreicht man einmal; danach ist sie freigeschaltet, eine
+// Wiederholung gibt es nicht. Die Liste stand zweimal, im Profil und im
+// Blatt der Auszeichnung, und kein Feed, kein Rückblick und keine
+// Prestige-Liste las sie: die Siegermaschine kam „zum ersten Mal" und trug
+// im Prestige „3. + 4. Mal −18 %". Wer von einer Auszeichnung spricht, fragt
+// hier und schreibt bei einer einmaligen „freigeschaltet“.
+const badgeEinmalig = (() => {
+  const s = new Set(['first_match','games25','games150','games250','wins200','allrounder','def50','atk50',
+    'allwetter']);
+  return id => s.has(id);
+})();
 const BADGES=[
   // ══ EINMALIGE BADGES (Karriere-Meilensteine) ══
   // Zeile 1 — Debütant, Stammgast

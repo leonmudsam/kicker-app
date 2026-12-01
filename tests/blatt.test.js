@@ -6838,6 +6838,33 @@ return JSON.stringify(funde,null,1);
     finally { znFeuer = _f; closeSheet(true); } })()`);
   ok(vorn.length > 0 && vorn.every(Boolean), 'In der Top-5-Liste liegt jedes Gesicht vor seinem Feuer', vorn.filter(Boolean).length + ' von ' + vorn.length);
 
+  // Im Kalender eines Rückblicks steht die Tageszahl auf jedem Feld lesbar:
+  // auf dem hellsten Feld, dem stärksten Tag, hatte `--faint` dieselbe
+  // Helligkeit wie das Feld, und das Datum fehlte. Gemessen wird der Kontrast
+  // der Zahl gegen das Feld, mit dem Grund darunter verrechnet.
+  const kal = await K(`(() => {
+    const ms = [];
+    for(let i = 0; i < 20; i++) ms.push({created_at:new Date(2026, 10, 11, 18, i).toISOString()});
+    for(let i = 0; i < 3; i++) ms.push({created_at:new Date(2026, 10, 19, 18, i).toISOString()});
+    for(let i = 0; i < 9; i++) ms.push({created_at:new Date(2026, 10, 25, 18, i).toISOString()});
+    openSheet('<div class="rcp">' + rcpKalenderHtml(ms, new Date(2026, 10, 1), 30) + '</div>');
+    const rgb = c => (c.match(/[\\d.]+/g) || []).map(Number);
+    const lum = ([r, g, b]) => [r, g, b].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); })
+      .reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+    const grund = el => { for(let e = el.parentElement; e; e = e.parentElement){ const c = rgb(getComputedStyle(e).backgroundColor); if(c.length >= 3 && (c[3] == null || c[3] >= .99)) return c.slice(0, 3); } return [0, 0, 0]; };
+    const schlecht = []; let n = 0;
+    document.querySelectorAll('#sheet .rcp-kal-t').forEach(t => {
+      const sm = t.querySelector('small'); if(!sm) return; n++;
+      const g = grund(t), f = rgb(getComputedStyle(t).backgroundColor), a = f[3] == null ? 1 : f[3];
+      const feld = [0, 1, 2].map(i => f[i] * a + g[i] * (1 - a));
+      const z = rgb(getComputedStyle(sm).color).slice(0, 3);
+      const l1 = lum(z), l2 = lum(feld), k = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05);
+      if(k < 2) schlecht.push(sm.textContent + ' ' + k.toFixed(2) + ' ' + t.className);
+    });
+    closeSheet(true);
+    return JSON.stringify({n, schlecht:schlecht.slice(0, 4)});
+  })()`).then(JSON.parse);
+  ok(kal.n > 0 && kal.schlecht.length === 0, 'Im Kalender eines Rückblicks steht die Tageszahl auf jedem Feld lesbar', JSON.stringify(kal));
   // Das Feuer der Top-5-Liste liegt wie in der Rangliste: ohne `transform`
   // und unter keinem Zuschnitt mit runden Ecken. Verschoben und unter dem
   // Zuschnitt der Zeile zeichnete Safari an der Kante seiner Ebene einen

@@ -1191,10 +1191,8 @@ function showPlayerBadges(playerId){
   _sheetSetReopen(()=>showPlayerBadges(playerId));
   const earned = getCachedBadges(playerId);
   const earnedIds = new Map(earned.map(b => [b.id, b.count]));
-  // ONCE_ONLY: Badges, die man nur einmal erreicht (keine Wiederholung als ×N)
+  // Einmalige Auszeichnungen (`badgeEinmalig`, keine Wiederholung als ×N)
   // — werden in der Sortierung VOR den mehrfach-erreichbaren angezeigt.
-  const ONCE_ONLY = new Set(['first_match','games25','games150','games250','wins200','allrounder','def50','atk50',
-    'allwetter']);
 
   // ─── Aggregation pro Tier ───
   // Pro Rarity: BADGES-Array in Buckets sortieren. Die goldene Vitrine folgt
@@ -1238,7 +1236,7 @@ function showPlayerBadges(playerId){
   const renderCard = (b, r) => {
     const cnt = earnedIds.get(b.id) || 0;
     const unlocked = cnt > 0;
-    const isRepeatable = !ONCE_ONLY.has(b.id);
+    const isRepeatable = !badgeEinmalig(b.id);
     if(!unlocked){
       // Locked: neutral grau, Lock-Icon zentral, winziger Tier-Dot oben links
       return `<div class="bsh-card locked ${r}" data-bid="${esc(b.id)}">

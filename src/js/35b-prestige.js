@@ -99,7 +99,10 @@ const PRESTIGE_AUSZEICHNUNG = {
 // 10er Serie 25 und die 5er 3, und die Stufen dazwischen sagten nichts.
 // Ihre Abnahme bleibt die ihrer Klasse.
 const PRESTIGE_AUSZEICHNUNG_SPEZIAL = {
-  champion:       {basis:150, abnahme:0.05},
+  // Der dritte und vierte Titel zählen 10 % weniger, nicht 5 %: wer jeden
+  // Monat Meister wird, stieg sonst fast linear weiter, schneller als jede
+  // andere Quelle des Prestiges, und die Leiter hielt nicht.
+  champion:       {basis:150, abnahme:0.10},
   wins200:        {basis:150, abnahme:0.18},
   streak20:       {basis:120, abnahme:0.10},
   dynasty_600:    {basis:120, abnahme:0.10},
@@ -1262,7 +1265,7 @@ function _prestigeRegelListe(){
   return zeilen.map(({id, b, r}) => `<div class="lb-regel-z" data-id="${id}" data-kl="${r.klasse}">
       <span><b>${esc(b.name)}</b><em>${esc(b.desc || '')}</em></span>
       <strong>${r.basis} P <i>Start</i></strong>
-      <small>3. + 4. Mal −${Math.round(r.abnahme * 100)} %</small>
+      <small>${badgeEinmalig(id) ? 'einmalig' : `3. + 4. Mal −${Math.round(r.abnahme * 100)} %`}</small>
       <i class="lb-regel-b" style="--w:${Math.round(r.basis / max * 1000) / 10}%"></i>
     </div>`).join('');
 }
@@ -1320,7 +1323,8 @@ function _prestigeQuellSatz(q, ohneKopf){
   }
   else if(q.q === 'auszeichnung'){
     teile.push((RARITY_META[q.klasse] || RARITY_META.common).label);
-    teile.push(`${q.mal}× erreicht`);
+    // Eine einmalige Auszeichnung ist freigeschaltet, nicht „1× erreicht".
+    teile.push(badgeEinmalig(q.id) ? 'freigeschaltet' : `${q.mal}× erreicht`);
     teile.push(q.mal > 1
       ? `zuletzt ${zahl(auszeichnungsTeilwert(q.id, q.mal))} P`
       : `${zahl(q.basis)} P Startwert`);

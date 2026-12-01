@@ -11,6 +11,7 @@
 - Eine Erklärung sagt, was zählt, und steht für sich: kein „Der Nenner sind …", kein „Dieselbe Rechnung wie beim …", kein „Das Gegenstück zu …", keine Begründung der Rechnung („damit …", „logarithmisch, weil …"). Die Richtung steht im Wort, nicht im Vorzeichen („12 %-Punkte unter der Rechnung", nicht „−12 %-Punkte über"), und eine Zahl über 100 % ist keine Wahrscheinlichkeit.
 - Ein leeres Feld liest sich als Fehler: nicht vergebene Auszeichnungen gestrichelt, eine ungerade Kachel nimmt die ganze Reihe. Ein leeres Blatt sagt, was noch fehlt, dasselbe wie seine Kachel (`AW_LEER`, `_awLeerHtml`), nie „Keine Daten“; ein leerer Zustand steht ohne Schlusspunkt, eine Schwelle darin als Ziffer aus ihrer Konstante (`DUOS_AB`, `DUOS_SAISON_AB`).
 - Was zusammengehört, sieht gleich aus: Geschwister — die Erklärkarten der Reiter, die Kopfzeilen der Ansichten, die Hilfe-Blätter, die Überschriften der Abschnitte, die leeren Zustände — tragen dieselbe Größe, denselben Satzbau, dieselbe Art Beschriftung und für dieselbe Sache denselben Namen; weicht eines ab, wird es an das klarere angepasst. Die Schriftgröße bestimmt das CSS, nie der Browser (`html{text-size-adjust:100%}`). Der Satz einer Erklärkarte und eines Hilfe-Blatts steht in 14 px; die Karte sagt (1) was der Reiter zeigt, (2) ab wann es zählt, die Schwelle fett, (3) in einem eigenen Satz „Ein Tippen zeigt …“ oder „Ein Tippen öffnet …“, (4) höchstens einen Satz mehr. Die Kopfzeile darunter nennt nur Zeitraum und Zahl. Überschriften der Abschnitte eines Reiters stehen in 10 px Mono, fett, Laufweite .18em; ein langer Absatz steht nicht unter 13 px.
+- Eine einmalige Auszeichnung ist freigeschaltet: wer eine Schwelle der Laufbahn erreicht (die erste Partie, 300 Siege …), holt sie kein zweites Mal. Feed, Ehrung, Rückblick, Laufbahn und Prestige schreiben „freigeschaltet“ oder „schaltet … frei“, nie „zum ersten Mal“ oder „1×“, und das Prestige nennt für sie „einmalig“ statt einer Abstufung; welche das sind, sagt eine Liste (`badgeEinmalig`), wie in der Sammlung.
 - Ein Blatt zeigt alles: kein „+1", kein „und 3 weitere", kein „Mehr anzeigen". Jeder Name, jedes Wappen, jeder Grund, jeder Posten steht da; was nicht in eine Reihe passt, bricht um. Ausnahmen, alle mit genauer Zahl und an Ort und Stelle aufklappbar (`_chronMehrKnopf`): die Liga-Rekorde im Profil zeigen zwei („8 weitere anzeigen"), die Laufbahn je Gruppe ihre fünf wertvollsten Posten, die Chronik der Saison je Spieler den Eintrag, der zählt; dazu stehen die Mitspieler unter den Beziehungen in einer Zeile mit „+N weitere" (N mindestens drei), und ihre ganze Liste ist ein Tippen weiter.
 
 ## Stellen
@@ -97,6 +98,12 @@ Wortlaut zitiert, nicht mit einer Nummer.
 - **Ein leeres Feld liest sich als Fehler.** Nicht vergebene Auszeichnungen
   werden gestrichelt gezeigt, nicht halbdurchsichtig; eine ungerade Kachel
   nimmt die ganze Reihe statt ein Loch zu lassen.
+- **Eine einmalige Auszeichnung ist freigeschaltet.** Die Siegermaschine
+  (300 Siege) kam im Feed „zum ersten Mal“, als gäbe es ein zweites, und trug
+  im Prestige „3. + 4. Mal −18 %“, eine Abstufung für etwas, das sich nicht
+  wiederholt. Die Sammlung schrieb schon „Freigeschaltet“; ihre Liste stand
+  aber zweimal im Code und wurde sonst nirgends gelesen. Jetzt fragt jede
+  Stelle `badgeEinmalig`.
 - **Ein Blatt zeigt alles.** Die Blätter schnitten an zwölf Stellen ab und
   zählten den Rest: die Gründe der Wirkung nach drei („+1"), die Halter eines
   Rekords nach vier, die Gesichter eines Felds der Leiter nach drei, die

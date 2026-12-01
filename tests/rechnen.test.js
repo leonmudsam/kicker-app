@@ -620,5 +620,24 @@ ok(avatare.length>54&&!avFalsch.length,'Die Bildauswahl: '+avatare.length+' Bild
   const fest=(html.match(/ab [35] Siegen ·|mindestens [35] Siegen\)|Kalenderwoche \(ab 5|Spieltags \(ab 3\)|s >= 5 && zeig|regel==='tag' \? 3/g)||[]);
   ok(/PERIODE_MIN_SIEGE/.test(html)&&!fest.length,'Die Mindestzahl des Spielers des Tages und der Woche steht an einer Stelle'+(fest.length?' — fest im Code: '+[...new Set(fest)].join(', '):''));
 }
+// Eine einmalige Auszeichnung (300 Siege, die erste Partie …) ist
+// freigeschaltet, nicht „zum ersten Mal" geholt, und hat keine Abstufung:
+// die Siegermaschine kam im Feed „zum ersten Mal" und trug im Prestige
+// „3. + 4. Mal −18 %". Eine Liste für alle (`badgeEinmalig`).
+{
+  let e; try { e = JSON.parse(K(`JSON.stringify((()=>{const _p=players;players=[{id:'e1',name:'Eins',hidden:false,elo:0}];invalidateCache();
+    try{const liste=_prestigeRegelListe(), zeile=(liste.split('data-id="wins200"')[1]||'').split('</div>')[0];
+      const med=_spMedailleBild({id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',ids:['e1'],traeger:['e1'],alle:[{pid:'e1',rang:1}]})||'';
+      const abs=_newsAbschlussHtml([{id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',spieler:[{pid:'e1',mal:1}]}])||'';
+      const ehr=_ehrungBrkSatz([{pid:'e1',id:'wins200',name:'Siegermaschine',bis:1}],'tag')||'';
+      return {fn:typeof badgeEinmalig==='function' && badgeEinmalig('wins200') && !badgeEinmalig('champion'),
+        prestige:/einmalig/.test(zeile) && !/Mal −/.test(zeile), medaille:/freigeschaltet/.test(med) && !/ersten/.test(med),
+        abschluss:/frei/.test(abs) && !/ersten/.test(abs), ehrung:!/ersten Mal/.test(ehr)};}
+    finally{players=_p;invalidateCache();}})())`)); } catch(x) { e = {fehler:String(x).slice(0, 80)}; }
+  ok(!!e.fn && !!e.prestige && !!e.medaille && !!e.abschluss && !!e.ehrung,
+    'Einmalige Auszeichnungen heißen freigeschaltet und tragen keine Abstufung: ' + JSON.stringify(e));
+}
+// Der dritte und vierte Meistertitel zählen 10 % weniger, nicht 5 %.
+ok(JSON.parse(K(`JSON.stringify(_auszeichnungsRegel('champion').abnahme)`)) === 0.10, 'Meister der Saison: der dritte und vierte Titel zählen 10 % weniger');
 console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
 process.exitCode=fails?1:0;

@@ -710,7 +710,7 @@ function _spMedailleDaten(a){
   const alle = [a.x.pid].concat((quelle[a.m && a.m.id] || []).filter(ev => ev.badge && ev.badge.id === b.id).map(ev => ev.playerId))
     .filter((pid, k, l) => pid && sicht.has(pid) && l.indexOf(pid) === k)
     .map(pid => { const r = pid === a.x.pid ? rang : rangVon(pid); return {pid, rang:r, naechste:_badgeNaechsteMarke(r)}; });
-  return {name:b.name, ic:b.ic, klasse:rarityOf(b.id), wer:a.x.pid, rang, ids, traeger, alle,
+  return {id:b.id, name:b.name, ic:b.ic, klasse:rarityOf(b.id), wer:a.x.pid, rang, ids, traeger, alle,
     wiederholung:rang > 1, marken:erreicht.concat(_badgeNaechsteMarke(rang))};
 }
 // Geprägt in der Farbe ihrer Klasse, mit dem Zeichen der Auszeichnung, am
@@ -725,9 +725,12 @@ function _spMedailleBild(d){
   const alle = (Array.isArray(d.alle) && d.alle.length ? d.alle
     : d.wer ? [{pid:d.wer, rang:d.rang, naechste:(d.marken || []).find(n => n > d.rang)}] : []).filter(x => pmap()[x.pid]);
   const hier = new Set(alle.map(x => x.pid)), tr = new Set(d.traeger || []);
+  // Eine einmalige Auszeichnung ist freigeschaltet, nicht „zum ersten Mal"
+  // geholt: die Siegermaschine kommt kein zweites Mal.
+  const einmal = badgeEinmalig(d.id || (BADGES.find(x => x.name === d.name) || {}).id);
   // Der Name bricht um statt abzuschneiden; das Mal steht ungeteilt dahinter.
   const wer = alle.map(x => `<div class="sp-md-w">${_spChip(x.pid)}<span><b>${esc(_spName(x.pid))}</b> `
-    + `<em class="sp-md-zahl num">${x.rang > 1 ? `<b>${_spZahl(x.rang)}.</b> Mal` : 'zum ersten Mal'}</em></span></div>`).join('');
+    + `<em class="sp-md-zahl num">${einmal ? 'freigeschaltet' : x.rang > 1 ? `<b>${_spZahl(x.rang)}.</b> Mal` : 'zum ersten Mal'}</em></span></div>`).join('');
   // Die nächste Marke nur für einen: bei zweien stünden zwei Rechnungen
   // untereinander, die niemand vergleicht.
   const eins = alle.length === 1 && alle[0].rang > 1 && alle[0].naechste > alle[0].rang ? alle[0] : null;

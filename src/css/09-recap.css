@@ -631,6 +631,11 @@
 .rcp-kal-t{position:relative;height:40px;border-radius:9px;display:grid;place-items:center;min-width:0;
   background:rgba(194,201,208,var(--kal-a,.04));box-shadow:inset 0 0 0 1px rgba(194,201,208,var(--kal-r,.1))}
 .rcp-kal-t small{position:absolute;left:5px;top:3px;font-size:8px;color:var(--faint);line-height:1}
+/* Auf den hellen Feldern steht die Tageszahl hell: `--faint` hatte dort
+   dieselbe Helligkeit wie das Feld, und am stärksten Tag des Monats fehlte
+   das Datum. */
+.rcp-kal-t.k2 small{color:var(--muted)}
+.rcp-kal-t.k3 small,.rcp-kal-t.k4 small{color:var(--ink2)}
 .rcp-kal-t b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:14px;line-height:1;color:var(--ink);margin-top:6px}
 .rcp-kal-t.k0{background:none;box-shadow:inset 0 0 0 1px rgba(194,201,208,.07)}
 .rcp-kal-t.k1{--kal-a:.07;--kal-r:.14}

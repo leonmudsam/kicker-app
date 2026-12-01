@@ -357,9 +357,7 @@ function showBadgePopover(badgeId, playerId){
   const earned = getCachedBadges(playerId);
   const cnt = (earned.find(e => e.id === badgeId)||{}).count || 0;
   const unlocked = cnt > 0;
-  const ONCE_ONLY = new Set(['first_match','games25','games150','games250','wins200','allrounder','def50','atk50',
-    'allwetter']);
-  const isRepeatable = !ONCE_ONLY.has(b.id);
+  const isRepeatable = !badgeEinmalig(b.id);
 
   // ─── Body je nach Modus ───
   let bodyHtml;

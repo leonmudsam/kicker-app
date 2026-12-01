@@ -146,7 +146,7 @@ function _ehrungBrkSatz(l, art){
     const [pid, qs] = [...je][0];
     if(qs.length > 1) return `${pname(pid)} holt sich ${wann} die legendären Auszeichnungen ${titel(qs)}.`;
     const n = qs[0].bis;
-    const mal = n === 1 ? ', zum ersten Mal' : n > 1 ? `, zum ${n}.\u00a0Mal` : '';
+    const mal = badgeEinmalig(qs[0].id) ? '' : n === 1 ? ', zum ersten Mal' : n > 1 ? `, zum ${n}.\u00a0Mal` : '';
     return `${pname(pid)} holt sich ${wann} die legendäre Auszeichnung ${titel(qs)}${mal}.`;
   }
   // Mehrere Spieler: je einer mit seinen Titeln, ab dem vierten gezählt

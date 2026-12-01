@@ -46,7 +46,7 @@ rückwirkend das Prestige jeder Laufbahn. `tests/disziplinen` und
 den Standard (`PRESTIGE_AUSZEICHNUNG`): Rare **25 / −18 %**, Common
 **3 / −25 %**. **Jede legendäre Auszeichnung trägt ihren eigenen
 Startwert** in `PRESTIGE_AUSZEICHNUNG_SPEZIAL`, dazu die Wochen- und
-Tageswertung: Meister der Saison **150** (−5 %), 20er Serie und Dynastie
+Tageswertung: Meister der Saison **150** (−10 %), 20er Serie und Dynastie
 **120**, 15er Serie und Team der Saison **75**, Dominator, Award-Sammler
 und Untouchable **70**, Player of the Week **50** (−12 %), Mr. Perfect
 **50**, Absoluter Sieger **40** (−15 %), Player of the Day **10** (−25 %),
