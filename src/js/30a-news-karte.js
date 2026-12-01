@@ -1305,17 +1305,10 @@ function _renderNewsFeed(){
     // Der Faden öffnet die frühere Karte, nicht die, in der er steht.
     const f = ev.target.closest && ev.target.closest('.nf-faden[data-ziel]');
     if(f){ ev.stopPropagation(); openNewsDetail(f.dataset.ziel); return; }
-    // Ein Gesicht öffnet das Profil seines Spielers, nicht die Karte, in
-    // der es steht: wer auf ein Gesicht tippt, will zu der Person. Die Karte
-    // wird dabei nicht als gelesen markiert, gelesen ist sie nicht.
-    const g = ev.target.closest && ev.target.closest('[data-av-pid]');
-    if(g && liste.contains(g) && pmap()[g.dataset.avPid]){
-      ev.stopPropagation();
-      const pid = g.dataset.avPid;
-      sheetNav(() => { try { showPlayer(pid); } catch(e){} });
-      return;
-    }
-    // Karten + Hero klickbar → Detail.
+    // Karten + Hero klickbar → Detail. Auch ein Gesicht in der Karte öffnet
+    // die Story und nicht das Profil: die Gesichter stehen überall in der
+    // Karte, und wer die Story lesen wollte, landete aus Versehen im Profil.
+    // Zum Profil führt das Blatt der Story.
     const el = ev.target.closest && ev.target.closest('[data-sid]');
     if(!el || !liste.contains(el)) return;
     const sid = el.dataset.sid;

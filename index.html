@@ -6320,6 +6320,9 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-zw-m>span.ff-zw-p{display:flex;align-items:center;gap:6px}
   .nd-ff{padding:4px 0 2px}
   .nd-ff .ff{margin:0}
+  .nd-ff-mitte .nd-stat-row{flex-wrap:wrap;gap:3px 14px}
+  .nd-ff-mitte .nd-stat-label{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+  .nd-ff-mitte .nd-stat-val{flex:0 0 auto;max-width:100%;margin-left:auto;text-align:right;overflow-wrap:anywhere}
   .ff-zw-m small b{color:var(--ink);font-weight:600}
 
   .nd-ff-erkl{margin:0 0 12px;font-size:13px}
@@ -6416,18 +6419,42 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-cm-ew{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
   .ff-cm-ew .ff-ew-b i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
 
-  .ff-lk{position:relative;height:118px}
-  .ff-lk svg{position:absolute;inset:0;width:100%;height:100%}
-  .ff-lk-f{position:absolute;left:8px;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--faint);
-    letter-spacing:.04em}
-  .ff-lk-f.o{top:6px}.ff-lk-f.u{bottom:6px}
-  .ff-lk.re .ff-lk-f{left:auto;right:8px;text-align:right}
-  .ff-lk-w{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-  .ff-lk-v{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;vector-effect:non-scaling-stroke}
-  .ff-lk .rk-p{transform:translate(-50%,-13px)}
-  .ff-lk .rk-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb))}
-  .ff .rk-ax{display:flex;justify-content:space-between;margin-top:4px;font-family:'Sometype Mono',monospace;
-    font-size:9px;color:var(--muted)}
+  .ff-ro-n{margin-bottom:6px}
+  .ff-ro-n .ff-nm{font-size:13px}
+  .ff-ro{display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+  .ff-ro-z{display:grid;grid-template-columns:50px minmax(44px,1fr) auto auto;gap:7px;align-items:center;
+    padding:4px 8px;margin:0 -8px;border-radius:10px}
+  .ff-ro-z.st{background:linear-gradient(90deg,rgba(var(--story-rgb),.14),rgba(var(--story-rgb),.03))}
+  .ff-ro-k{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-family:'Sometype Mono',monospace;
+    font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .ff-ro-k svg{width:13px;height:13px;fill:none;stroke:currentColor}
+  .ff-ro-k b{font-weight:700}
+  .ff-ro-k small{font-size:9px;letter-spacing:.04em;text-transform:none;color:rgb(var(--story-rgb))}
+  .ff-ro-z.st .ff-ro-k{color:var(--ink)}
+  .ff-ro-s{position:relative;height:46px}
+  .ff-ro-g{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;
+    background:linear-gradient(180deg,var(--silber),var(--muted))}
+  .ff-ro-z.st .ff-ro-g{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  .ff-ro-f{position:absolute;top:50%;width:8px;height:16px;margin:-8px 0 0 -4px;border-radius:3px;background:var(--surface3);
+    box-shadow:inset 0 0 0 1px var(--line2)}
+  .ff-ro-p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex}
+  .ff-ro-p .av{box-shadow:0 0 0 2px var(--bg2)}
+  .ff-ro-z:not(.meist) .ff-ro-p{opacity:.7}
+  .ff-ro-z.st .ff-ro-p .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-ro-w{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+  .ff-ro-w b{font-family:'Archivo Black',sans-serif;font-size:15px;line-height:1;color:var(--ink2);white-space:nowrap}
+  .ff-ro-z.meist .ff-ro-w b{color:var(--ink);font-size:18px}
+  .ff-ro-w small{font-size:9px;white-space:nowrap}
+  .ff-ro-e{display:flex;justify-content:flex-end}
+  .ff-ro-l{font-style:normal;font-family:'Sometype Mono',monospace;font-size:11px;font-weight:700;padding:2px 5px;
+    border-radius:6px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+  .ff-ro-l.auf{color:var(--acid);background:rgba(190,242,100,.1)}
+  .ff-ro-l.ab{color:var(--red);background:rgba(240,86,106,.1)}
+  @container (max-width:250px){
+    .ff-ro-z{grid-template-columns:48px minmax(40px,1fr) auto;row-gap:2px}
+    .ff-ro-k,.ff-ro-s{grid-row:span 2}
+    .ff-ro-e{grid-column:3}
+  }
 
   .ff-lg-k{display:flex;gap:12px;align-items:center;margin-bottom:9px}
   .ff-lg-k .sp-chips .av{--av:26px}
@@ -6599,6 +6626,205 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-rv i.o{align-self:flex-start;background:rgb(var(--story-rgb))}
   .ff-rv i.u{align-self:flex-end;background:var(--muted);opacity:.7}
   .ff-rv-l{margin-top:4px}
+
+  .ff-sg,.ff-sr,.ff-bg-f,.ff-fd,.ff-tr{position:relative}
+  .ff-sg svg,.ff-bg-f svg,.ff-fd svg,.ff-tr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-sg line,.ff-bg-r,.ff-fd svg *,.ff-tr svg *{vector-effect:non-scaling-stroke}
+
+  .ff-sg{height:108px}
+  .ff.gross .ff-sg{height:132px}
+  .ff-sg-a{stroke:var(--line2);stroke-width:1}
+  .ff-sg-h{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+  .ff-sg-l{stroke:var(--muted);stroke-width:1.6;opacity:.7}
+  .ff-sg-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6;opacity:1;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-sg-v{stroke:var(--line2);stroke-width:1;stroke-dasharray:2 2}
+  .ff-sg-v.hl{stroke:rgba(var(--story-rgb),.6)}
+  .ff-sg-p{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--muted)}
+  .ff-sg-p.v{background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
+  .ff-sg-p.hl.j{width:10px;height:10px;margin:-5px 0 0 -5px;background:rgb(var(--story-rgb))}
+  .ff-sg-p.hl.v{box-shadow:inset 0 0 0 2px rgb(var(--story-rgb))}
+  .ff-sg-t{position:absolute;left:0;transform:translateY(-50%);font-style:normal;font-family:'Sometype Mono',monospace;
+    font-size:9px;color:var(--faint);white-space:nowrap}
+  .ff-sg-n{position:absolute;left:47%;right:0;transform:translateY(-50%);display:grid;
+    grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center}
+  .ff-sg-n .av{--av:20px}
+  .ff-sg-n:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-sg-n b{font-family:'Sometype Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+  .ff-sg-n.hl b{color:var(--acid);font-weight:700}
+  .ff-sg-x{position:relative;height:13px;margin-top:2px;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
+  .ff-sg-x span{position:absolute;transform:translateX(-50%);white-space:nowrap;letter-spacing:.04em}
+  .ff-sg-x span:first-child{left:8%}
+  .ff-sg-x span:last-child{left:40%}
+  .ff-sg-n .ff-nm{font-size:11.5px;white-space:nowrap}
+
+  .ff-sr{height:96px;margin-top:2px}
+  .ff-sr-b{position:absolute;left:3%;right:3%;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:var(--line2)}
+  .ff-sr-d{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(var(--story-rgb),.55)}
+  .ff-sr-w{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--muted);opacity:.8}
+  .ff-sr-w.hl{background:rgb(var(--story-rgb))}
+  .ff-sr-g{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;
+    background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
+  .ff-sr-p{position:absolute;transform:translate(-50%,-50%);display:flex}
+  .ff-sr-p.o{top:30%}
+  .ff-sr-p.u{top:70%}
+  .ff-sr-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2)}
+  .ff-sr-p.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-sr-p::after{content:'';position:absolute;left:50%;width:1px;height:8px;background:var(--line2)}
+  .ff-sr-p.o::after{top:100%}
+  .ff-sr-p.u::after{bottom:100%}
+  .ff-sr-n{position:absolute;display:flex;align-items:baseline;gap:6px;white-space:nowrap;margin-left:-12px}
+  .ff-sr-n.re{margin-left:0;margin-right:-12px}
+  .ff-sr-n.o{top:0}
+  .ff-sr-n.u{bottom:0}
+  .ff-sr-n b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2)}
+  .ff-sr-n:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-sr-n.hl b{color:var(--ink);font-weight:700}
+
+  .ff-il{position:relative;display:flex;flex-direction:column}
+  .ff-il::before,.ff-il::after{content:'';position:absolute;top:6px;bottom:6px;width:2px;border-radius:1px;background:var(--line2)}
+  .ff-il::before{left:4px}
+  .ff-il::after{left:70px}
+  .ff-il-z{position:relative;display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;
+    min-height:40px;padding:4px 0;border-top:2px solid var(--line2)}
+  .ff-il-z:first-child{border-top-color:transparent}
+  .ff-il-z.ziel{min-height:34px}
+  .ff-il-s{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 4px}
+  .ff-il-s svg{width:26px;height:26px;display:block}
+  .ff-il-z.ziel .ff-il-s svg{opacity:.45}
+  .ff-il-s small{font-size:9px;color:var(--muted);white-space:nowrap;letter-spacing:.02em}
+  .ff-il-p{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start;min-width:0}
+  .ff-il-z.ziel .ff-il-p{align-self:stretch;border:1px dashed var(--line2);border-radius:8px;min-height:22px}
+  .ff-il-w{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+  .ff-il-w .ff-nm{font-size:10.5px;white-space:nowrap}
+  .ff-il-w:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-il-w.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-il-pt{display:none}
+  .ff.gross .ff-il-pt{display:block;font-size:9.5px}
+
+  .ff-sk{display:flex;justify-content:center;align-items:flex-end;gap:22px;padding-top:2px}
+  .ff-sk-s{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .ff-sk-s>b{font-family:'Archivo Black',sans-serif;font-size:12px;line-height:1;color:var(--ink2)}
+  .ff-sk-s.hl>b{color:var(--ink);font-size:14px}
+  .ff-sk-t{display:flex;flex-direction:column;gap:2px;width:20px}
+  .ff-sk-s.hl .ff-sk-t{width:24px}
+  .ff-sk-t i{flex:1 1 0;min-height:3px;border-radius:2px}
+  .ff-sk-t i:first-child{border-radius:5px 5px 2px 2px}
+  .ff-sk-t i.legendary{background:var(--gold)}
+  .ff-sk-t i.rare{background:var(--purple)}
+  .ff-sk-t i.common{background:var(--muted)}
+  .ff-sk-s:not(.hl) .ff-sk-t{opacity:.6}
+  .ff-sk-s.hl .ff-sk-t i.legendary{box-shadow:0 0 8px rgba(247,207,74,.45)}
+  .ff-sk-s .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-sk-s:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+
+  .ff-bg{margin-top:4px}
+  .ff-bg-k{flex-wrap:wrap;gap:2px 10px}
+  .ff-bg-k .ff-leg span{white-space:nowrap}
+  .ff-fd-k{flex-wrap:wrap;row-gap:2px}
+  .ff-fd-k small{white-space:nowrap}
+  .ff-bg-f{height:78px;margin-top:22px}
+  .ff.gross .ff-bg-f{height:100px}
+  .ff-bg-m{fill:var(--surface3);stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.9}
+  .ff-bg-m.jetzt{fill:rgba(var(--story-rgb),.42);stroke:rgb(var(--story-rgb));filter:drop-shadow(0 0 6px rgba(var(--story-rgb),.35))}
+  .ff-bg-r{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 3}
+  .ff-bg-p{position:absolute;transform:translate(-50%,calc(-100% - 2px));display:flex}
+  .ff-bg-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-bg-x{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:4px;text-align:center}
+  .ff-bg-x small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+  .ff-bg-x small.jetzt{color:var(--ink)}
+
+  .ff-tc{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);gap:6px;align-items:center}
+  .ff-tc-s .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-tc-s{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+  .ff-tc-s.re{align-items:flex-end;text-align:right}
+  .ff-tc-s .av{--av:26px}
+  .ff-tc-s>b{font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink);white-space:nowrap}
+  .ff-tc-s.re>b{color:var(--gold)}
+  .ff-tc-s.re .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-tc-s .ff-nms{display:flex;flex-direction:column;align-items:flex-end}
+  .ff-tc-g{position:relative;display:block}
+  .ff-tc-g svg{display:block;width:100%;height:auto;overflow:visible}
+  .ff-tc-t{fill:none;stroke:var(--surface3);stroke-width:7;stroke-linecap:round}
+  .ff-tc-f{fill:none;stroke:rgb(var(--story-rgb));stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-tc-z{stroke:var(--gold);stroke-width:3;stroke-linecap:round}
+  .ff-tc-n{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+  .ff-tc-c{fill:var(--ink)}
+  .ff-tc-k{position:absolute;left:90%;top:100%;transform:translate(-50%,2px) scale(.75);transform-origin:50% 0;display:flex}
+  .ff-tc{padding-bottom:18px}
+
+  .ff-kl-k{display:flex;justify-content:center;gap:14px;margin-bottom:8px}
+  .ff-kl-a{display:flex;align-items:center;gap:6px;min-width:0}
+  .ff-kl-a .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-kl-a .av,.ff-kl-c.sp .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px var(--mt,var(--line2))}
+  .ff-kl-a.m1,.ff-kl-c.m1{--mt:var(--gold)}
+  .ff-kl-a.m2,.ff-kl-c.m2{--mt:var(--silber)}
+  .ff-kl-a.m3,.ff-kl-c.m3{--mt:var(--bronze)}
+  .ff-kl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .ff-kl-w{text-align:center;font-size:9px;letter-spacing:.04em}
+  .ff-kl-c{display:grid;place-items:center;height:28px;border-radius:6px;background:var(--surface2)}
+  .ff-kl-c.aus{background:none}
+  .ff-kl-c small{font-size:9px;color:var(--faint)}
+  .ff-kl-c.sp{background:rgba(var(--story-rgb),.08)}
+  .ff-kl-c.sp .av{--av:20px}
+  .ff-kl-c.fremd .av{opacity:.65}
+  .ff-kl-c.heute{box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.7)}
+
+  .ff-fd{height:118px;margin-top:2px}
+  .ff.gross .ff-fd{height:140px}
+  .ff-fd-r{fill:none;stroke:var(--line2);stroke-width:1}
+  .ff-fd-t{fill:rgba(var(--story-rgb),.12);stroke:var(--line2);stroke-width:1}
+  .ff-fd-s{stroke:rgba(var(--story-rgb),.55);stroke-width:3;stroke-linecap:round}
+  .ff-fd-p{position:absolute;transform:translate(-50%,-17px);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .ff-fd-p .av{box-shadow:0 0 0 2px var(--bg2)}
+  .ff-fd-p.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-fd-p .ff-nm{font-size:10px;white-space:nowrap;padding:0 3px;border-radius:4px;background:var(--bg2)}
+  .ff-fd-p:not(.hl):not(.eins) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-fd-p.eins .ff-nm{font-size:11px}
+
+  .ff-dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ff-dg-d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+  .ff-dg-r{position:relative;width:58px;height:58px}
+  .ff-dg-r svg{position:absolute;inset:0;width:100%;height:100%}
+  .ff-dg-r .sp-chips{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .ff-dg-t{fill:none;stroke:var(--surface3);stroke-width:4}
+  .ff-dg-f{fill:none;stroke:var(--muted);stroke-width:4;stroke-linecap:round}
+  .ff-dg-d.hl .ff-dg-f{stroke:rgb(var(--story-rgb));filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.5))}
+  .ff-dg-d .ff-nms{display:flex;flex-direction:column;align-items:center}
+  .ff-dg-d .ff-nm{font-size:10.5px;white-space:nowrap}
+  .ff-dg-d:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-dg-d>b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2)}
+  .ff-dg-d.hl>b{color:var(--ink);font-weight:700}
+
+  .ff-kt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start}
+  .ff-kt svg{display:block;width:100%;height:20px;margin-top:6px;overflow:visible}
+  .ff-kt-p{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  .ff-kt-p .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-kt-g{fill:none;stroke-width:2.2}
+  .ff-kt-g.w{stroke:rgb(var(--story-rgb));filter:drop-shadow(0 0 3px rgba(var(--story-rgb),.4))}
+  .ff-kt-g.ziel{stroke:rgba(var(--story-rgb),.55);stroke-dasharray:2 2}
+  .ff-kt-g.leer{stroke:var(--line2)}
+  .ff-kt-l{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+
+  .ff-tr{height:78px;margin:2px 0 6px}
+  .ff.gross .ff-tr{height:100px}
+  .ff-tr-0{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+  .ff-tr-l{fill:none;stroke-width:1.6;stroke-linejoin:round}
+  .ff-tr-l.m1{stroke:var(--muted)}
+  .ff-tr-l.m2{stroke:var(--muted);stroke-dasharray:4 3;opacity:.75}
+  .ff-tr-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-tr-z{display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:2px 0}
+  .ff-tr-z .av{--av:18px}
+  .ff-tr-m{display:block;height:0;border-top:2px solid var(--muted)}
+  .ff-tr-z.m2 .ff-tr-m{border-top-style:dashed;opacity:.75}
+  .ff-tr-z.hl .ff-tr-m{border-top:3px solid rgb(var(--story-rgb))}
+  .ff-tr-z .ff-nms{gap:0 4px}
+  .ff-tr-z .ff-nm{font-size:11px}
+  .ff-tr-z:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-tr-z>b{font-family:'Sometype Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+  .ff-tr-z.hl>b{color:var(--ink);font-weight:700}
+  @media (prefers-reduced-motion:no-preference){
+    .ff-il-z,.ff-sk-s,.ff-dg-d,.ff-tr-z{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+  }
   @media (prefers-reduced-motion:no-preference){
     .ff-tb-z,.ff-aj-z,.ff-ms-c,.ff-lt-z,.ff-ab-z,.ff-dr-z,.ff-se i,.ff-rv i,.ff-pn-p{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
     .ff-se i,.ff-rv i{animation-delay:calc(var(--k,0) * 22ms)}
@@ -7009,7 +7235,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.11.28.40e93ab8';
+const BUILD_VERSION='2026.12.01.e7861ecf';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -8375,10 +8601,9 @@ function rcpAvHtml(pid, px, o){
   const p = pmap()[pid];
   if(!p) return `<span class="rcp-av leer" style="--rav:${px}px">?</span>`;
   const em = p.avatar_id ? avatarEmoji(p.avatar_id) : null;
-  const wer = ` data-av-pid="${esc(pid)}"`;
   const inner = em
-    ? `<span class="av av-emoji"${wer}><span class="em">${em}</span></span>`
-    : `<span class="av"${wer} style="background:${avColor(pid)}">${esc(initials(p.name))}</span>`;
+    ? `<span class="av av-emoji"><span class="em">${em}</span></span>`
+    : `<span class="av" style="background:${avColor(pid)}">${esc(initials(p.name))}</span>`;
   if(px < 48) return `<span class="rcp-av" style="--rav:${px}px">${inner}</span>`;
   return insAvWrap(pid, inner, {px:px, band:!!o.band, pos:o.pos, titel:o.titel,
                                 feuer:0, klasse:o.klasse});
@@ -11046,7 +11271,6 @@ function avHtml(player, extraStyle, opts){
     if(r){ cls = r.cls; style = r.style; attr = r.attr; }
   }
   const em = player.avatar_id ? avatarEmoji(player.avatar_id) : null;
-  attr += ` data-av-pid="${esc(player.id)}"`;
   const inner = em
     ? `<span class="av av-emoji${cls}"${attr} style="${style}${extraStyle||''}"><span class="em">${em}</span></span>`
     : `<span class="av${cls}"${attr} style="${style}background:${avColor(player.id)};${extraStyle||''}">${initials(player.name)}</span>`;
@@ -22686,7 +22910,14 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   if(!Array.isArray(AMBIENT_SLOTS) || !AMBIENT_SLOTS.length) return out;
   if(!_isAmbientDay(now)) return out;
 
-  const templates = _ambientTemplatePool(now, pm, nameOf);
+  const zuletztJe = {};
+  (Array.isArray(_cache._stories) ? _cache._stories : []).forEach(s => {
+    const m = s && typeof s.id === 'string' ? /^ambient_(\d{4}-\d{2}-\d{2})_/.exec(s.id) : null, sub = m && s.dataRef && s.dataRef.sub;
+    if(!sub) return;
+    const t = new Date(m[1] + 'T15:00:00').getTime();
+    if(t <= now.getTime() && !(zuletztJe[sub] >= t)) zuletztJe[sub] = t;
+  });
+  const templates = _ambientTemplatePool(now, pm, nameOf, zuletztJe);
   if(!templates.length) return out;
 
   const _dayMs = 86400000;
@@ -22744,11 +22975,9 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     rivalitaet:'duell',
     liga_marke:'liga', saison_spitze:'liga'
   };
-  const FORM_FAMILIE = {aufwind:'kurve', gipfel:'kurve',
-    erwartung:'bahnen', hantel:'bahnen', ausbeute:'bahnen', duorennen:'bahnen', aufholjagd:'bahnen', leiter:'bahnen', ziel:'bahnen', halbzeit:'bahnen',
-    karriere:'podest', position:'podest', vormonat:'podest', duopodest:'podest',
-    serie:'felder', duoserie:'felder', chronik:'felder', rivale:'felder', meister:'monate', saisons:'monate'};
-  const familieVon = dr => { const f = ((dr || {}).bild || {}).f; return f ? (FORM_FAMILIE[f] || f) : null; };
+  const familieVon = dr => { const f = ((dr || {}).bild || {}).f; return f ? (FF_FAMILIE[f] || f) : null; };
+  const TERMIN_FAMILIE = {rueckblick_halbzeit:'bahnen', rueckblick_jahr:'saeulen'};
+  const VORLAGE_SPERRE_TAGE = 30;
   const rubrikVon = key => {
     if(RUBRIK[key]) return RUBRIK[key];
     if(/^award_/.test(key)) return 'auszeichnung';
@@ -22788,6 +23017,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     const usedPids = new Set();
     const recentPids = new Set();
     const recentPaare = new Set();
+    const vorlage30 = new Set();
     for(const h of history){
       if(h.day === slot.dateKey){
         if(h.sub) usedToday.add(h.sub);
@@ -22797,6 +23027,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       const age = refMs - h.ts;
       if(age < 0) continue;
       if(h.sub && age <= (cooldownDaysOf[h.sub] || AMBIENT_COOLDOWN_DAYS) * _dayMs) cooldownKeys.add(h.sub);
+      if(h.sub && !TERMIN_FAMILIE[h.sub] && age <= VORLAGE_SPERRE_TAGE * _dayMs) vorlage30.add(h.sub);
       if(h.rubrik && age <= AMBIENT_RUBRIK_COOLDOWN_DAYS * _dayMs) recentRubriken.add(h.rubrik);
       if(age <= AMBIENT_PLAYER_COOLDOWN_DAYS * _dayMs){ for(const pid of h.pids) recentPids.add(pid); }
       if(h.sub && age <= AMBIENT_PAAR_COOLDOWN_DAYS * _dayMs){
@@ -22808,7 +23039,13 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     let letzte = null;
     for(const h of history){ if(h.ts < refMs && h.rubrik && (!letzte || h.ts > letzte.ts)) letzte = h; }
     if(letzte) recentRubriken.add(letzte.rubrik);
-    const letzteFamilie = letzte ? letzte.familie : null;
+    const gesperrteFamilien = new Set(letzte && letzte.familie ? [letzte.familie] : []);
+    for(let i = 1; i <= 7; i++){
+      const k = tagKey(new Date(refMs + i * _dayMs + 12 * 3600000));
+      Object.keys(TERMIN_FAMILIE).forEach(key => { if(AMBIENT_TERMIN[key] && AMBIENT_TERMIN[key](k)) gesperrteFamilien.add(TERMIN_FAMILIE[key]); });
+    }
+    const zuletztAm = {};
+    for(const h of history){ if(h.sub && h.ts < refMs && (zuletztAm[h.sub] == null || h.ts > zuletztAm[h.sub])) zuletztAm[h.sub] = h.ts; }
     const feedPids = feedPidsZwischen(refMs - 3 * _dayMs, slot.when.getTime());
 
     const rng = _ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour));
@@ -22828,31 +23065,55 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     }
 
     const rolle = _ambientRolleFuerSlot(slot.slotHour);
-    for(let pass = -1; pass < 4 && !chosen; pass++){
+    const karten = {};
+    const kartenVon = idx => {
+      if(karten[idx]) return karten[idx];
+      const t = templates[idx], l = [], titel = new Set();
+      for(let k = 0; k < 3; k++){
+        let res = null;
+        try { res = t.make(_ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour + '_' + t.key + '_' + k))); } catch(e){ res = null; }
+        if(res && !titel.has(res.title)){ titel.add(res.title); l.push(res); }
+        if(!res) break;
+      }
+      return karten[idx] = l;
+    };
+    const wrng = _ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour + '_w'));
+    const lose = {};
+    order.forEach(idx => { lose[idx] = wrng(); });
+    const gewicht = (idx, res) => {
+      const key = templates[idx].key;
+      const seit = zuletztAm[key] == null ? 90 : Math.min(90, (refMs - zuletztAm[key]) / _dayMs);
+      const an = res.anlass != null ? (slot.when.getTime() - res.anlass) / _dayMs : Infinity;
+      return seit + (an <= 7 ? 15 : 0) + (an <= 2 ? 5 : 0) + lose[idx] * 10;
+    };
+    for(let pass = -1; pass < 4 && !chosen && !chosenPflicht; pass++){
+      let best = null, bestW = -Infinity;
       for(const idx of order){
         const t = templates[idx];
         if(typeof t.pflicht === 'function') continue;
-        if(usedToday.has(t.key)) continue;
+        if(usedToday.has(t.key) || vorlage30.has(t.key)) continue;
         if(pass <= 0 && cooldownKeys.has(t.key)) continue;
         if(pass < 2 && (usedRubriken.has(rubrikVon(t.key)) || recentRubriken.has(rubrikVon(t.key)))) continue;
         if(pass < 2){
           const r = _ambientRolleVon(t.key);
           if(rolle !== 'mix' && r && r !== rolle) continue;
         }
-        let res = null;
-        try { res = t.make(rng); } catch(e){ res = null; }
-        if(!res) continue;
-        const pids = pidsOf(res.dataRef);
-        if(pass < 2){
-          if(pids.length && pids.some(p => usedPids.has(p) || recentPids.has(p))) continue;
+        for(const res of kartenVon(idx)){
+          const pids = pidsOf(res.dataRef);
+          if(pass < 2){
+            if(pids.length && pids.some(p => usedPids.has(p) || recentPids.has(p))) continue;
+          }
+          if(pass < 0 && (!pids.length || pids.some(p => feedPids.has(p)))) continue;
+          if(gesperrteFamilien.has(familieVon(res.dataRef))) continue;
+          if(pids.length
+              ? pids.some(p => recentPaare.has(t.key + '|' + p))
+              : recentPaare.has(t.key + '|')) continue;
+          const w = gewicht(idx, res);
+          if(w > bestW){ bestW = w; best = {res, key:t.key}; }
+          break;
         }
-        if(pass < 0 && (!pids.length || pids.some(p => feedPids.has(p)))) continue;
-        if(pass < 2 && letzteFamilie && familieVon(res.dataRef) === letzteFamilie) continue;
-        if(pids.length
-            ? pids.some(p => recentPaare.has(t.key + '|' + p))
-            : recentPaare.has(t.key + '|')) continue;
-        chosen = res; chosenKey = t.key; break;
       }
+      if(best){ chosen = best.res; chosenKey = best.key; }
     }
     if(chosenPflicht){ chosen = chosenPflicht; chosenKey = chosenPflichtKey; }
     if(!chosen) continue;
@@ -22869,6 +23130,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       prio:  STORY_PRIO.ambient
              + Math.max(0, Math.min(AMBIENT_PRIO_SPANNE, (chosen.prio || 4))),
       dataRef: Object.assign({type:'ambient', sub: chosenKey, ambientRubrik:rubrikVon(chosenKey)},
+                             chosen.anlass != null ? {anlass:tagKey(new Date(chosen.anlass))} : {},
                              chosen.dataRef || {},
                              chosen.vv != null ? {vv: tausender(chosen.vv), vl: chosen.vl || ''} : {})
     });
@@ -22899,7 +23161,7 @@ function _ambientShuffle(arr, rng){
   return a;
 }
 
-function _ambientTemplatePool(now, pm, nameOf){
+function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   const aktiv = id => ligaAktiv(pm[id]);
   const activePids = Object.keys(pm).filter(aktiv);
   const T = [];
@@ -22912,14 +23174,14 @@ function _ambientTemplatePool(now, pm, nameOf){
     const je = {};
     const zu = id => je[id] || (je[id] = {g:0, w:0, gf:0, g14:0, w14:0, e14:0, d14:0, gf14:0,
       aG14:0, dG14:0, gV:0, wV:0, aGV:0, dGV:0, dV:0, tage:new Map(), tageN:new Map(), tage14:new Set(),
-      fav:[0, 0, 0], aus:[0, 0, 0]});
+      fav:[0, 0, 0], aus:[0, 0, 0], t:0});
     bis.forEach(m => {
       const t = mts(m), e = m.exp_a != null && isFinite(m.exp_a) ? Number(m.exp_a) : .5, aW = m.winner === 'A';
       [[m.a1, m.a1_pos, true], [m.a2, m.a2_pos, true], [m.b1, m.b1_pos, false], [m.b2, m.b2_pos, false]].forEach(([id, pos, aufA]) => {
         if(!id || !pm[id]) return;
         const x = zu(id), w = aufA ? aW : !aW, gf = (aufA ? m.score_a : m.score_b) || 0;
         const dl = Number((m.deltas || {})[id]) || 0;
-        x.g++; if(w) x.w++; x.gf += gf;
+        x.g++; if(w) x.w++; x.gf += gf; x.t = Math.max(x.t, t);
         if(t >= ab56){
           const k = (t >= ab14 ? 'b' : 'a') + tagKey(m.created_at);
           x.tage.set(k, (x.tage.get(k) || 0) + dl); x.tageN.set(k, (x.tageN.get(k) || 0) + 1);
@@ -22940,12 +23202,15 @@ function _ambientTemplatePool(now, pm, nameOf){
     return _memo = {bis, je};
   };
   const von = id => lage().je[id] || null;
+  const zuletzt = id => (von(id) || {}).t || null;
   const besteNach = (ids, wert) => ids.map(id => ({id, v:wert(id)})).filter(x => x.v != null && isFinite(x.v))
     .sort((a, b) => b.v - a.v || (von(b.id).g14 - von(a.id).g14) || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
   const pct = q => Math.round(q * 100);
   const ziehe = (l, rng) => l[Math.min(l.length - 1, Math.floor((rng ? rng() : 0) * Math.min(3, l.length)))];
   const wort = n => ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][n] || String(n);
   const seit14 = datumFmt(new Date(ab14), 'tm');
+  const vergleichAb = key => { const z = (zuletztJe || {})[key];
+    return z != null ? Math.max(jetzt - 60 * TAG, Math.min(jetzt - 14 * TAG, z)) : jetzt - 30 * TAG; };
 
 
   const AUFWIND_MIN_PARTIEN = 8, AUFWIND_MIN_ELO = 100, AUFWIND_MIN_DAVOR = 20;
@@ -22963,7 +23228,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       return [datumFmt(d, 'wt').slice(0, 2) + ' ' + datumFmt(d, 'tm'), Math.round(x.tage.get(z)), x.tageN.get(z)]; });
     const i = r.findIndex(y => y.id === pid), neben = i === 0 ? r[1] : r[0];
     const zweiter = neben ? {p:neben.id, d:Math.round(von(neben.id).d14), vorn:i !== 0} : null;
-    return { cat:'personal', ic:'trendUp', prio:5,
+    return { cat:'personal', ic:'trendUp', prio:5, anlass:zuletzt(pid),
       title:`${nameOf(pid)} holt in 14 Tagen ${plus} Elo`,
       desc:`Gezählt sind die Elo-Punkte aller Partien seit dem ${seit14}, über die Grenze des Monats hinweg. `
         + `Zum Vergleich stehen die sechs Wochen davor. Ein Aufwind braucht mindestens ${AUFWIND_MIN_ELO} Elo und mehr als in diesen sechs Wochen.`,
@@ -22982,7 +23247,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const zeilen = r.slice(0, 3).concat(i > 2 ? [c] : []).slice(-3).map(y => { const z = von(y.id);
       return {p:y.id, w:z.w14, g:z.g14, e:+z.e14.toFixed(1), hell:y === c ? 1 : 0}; });
     const neben = i === 0 ? r[1] : r[0];
-    return { cat:'personal', ic:'sollPlus', prio:5,
+    return { cat:'personal', ic:'sollPlus', prio:5, anlass:zuletzt(pid),
       title:`${nameOf(pid)} gewinnt ${Math.round(c.v)} Partien mehr als erwartet`,
       desc:`Vor jeder Partie gibt die Elo der Spieler beider Teams jedem Team eine Siegchance. `
         + `Zusammengezählt ergeben die Chancen der Partien seit dem ${seit14} die erwarteten Siege. `
@@ -23001,12 +23266,12 @@ function _ambientTemplatePool(now, pm, nameOf){
     const c = ziehe(q, rng), pid = c.id, x = von(pid), jetztQ = pct(x.w14 / x.g14), sonst = pct(x.wV / x.gV);
     const zeilen = r.slice(0, 3).concat(r.indexOf(c) > 2 ? [c] : []).slice(-3).map(y => { const z = von(y.id);
       return {p:y.id, v:pct(z.wV / z.gV), j:pct(z.w14 / z.g14), g:z.g14, w:z.w14, hell:y === c ? 1 : 0}; });
-    return { cat:'personal', ic:'steigerung', prio:5,
+    return { cat:'personal', ic:'steigerung', prio:5, anlass:zuletzt(pid),
       title:`${nameOf(pid)} gewinnt zuletzt ${jetztQ}\u00a0% der Partien`,
       desc:`Verglichen ist die Siegquote der Partien seit dem ${seit14} mit der ganzen Laufbahn davor. `
         + `Genannt wird, wer zuletzt ${FORM_MIN_PARTIEN} und davor ${FORM_MIN_LAUFBAHN} Partien gespielt hat, und nur nach oben.`,
       vv:jetztQ + '\u00a0%', vl:'Siegquote in 14 Tagen',
-      dataRef:{ ambientPid:pid, bild:{f:'hantel', z:zeilen} } };
+      dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
   }});
 
   const MARKE_MIN_PARTIEN = 4, MARKE_PRESTIGE_REST = .06;
@@ -23054,7 +23319,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       const rund = c.art === 'tore' ? toreRund : (v => _rundeMarke(v, 50));
       for(let v = c.ist; v > 0; v--) if(rund(v)){ vorher = v; break; }
     }
-    return { cat:'personal', ic:c.art === 'prestige' ? 'peak' : 'marke', prio:5,
+    return { cat:'personal', ic:c.art === 'prestige' ? 'peak' : 'marke', prio:5, anlass:zuletzt(c.id),
       title, desc: tausender(desc), vv:String(c.rest), vl:c.art === 'prestige' ? 'Prestige fehlen' : c.art === 'siege' ? (einer ? 'Sieg fehlt' : 'Siege fehlen')
         : c.art === 'partien' ? (einer ? 'Partie fehlt' : 'Partien fehlen') : (einer ? 'Tor fehlt' : 'Tore fehlen'),
       dataRef:{ ambientPid:c.id, prestige:c.art === 'prestige',
@@ -23062,12 +23327,14 @@ function _ambientTemplatePool(now, pm, nameOf){
           stufe:c.stufe || null, name:c.name || null, vonKey:c.vonKey || null, z14:c.art === 'prestige' ? null : c.zu14} } };
   }});
 
-  const CHRONIK_MIN_REIHE = 3, CHRONIK_MAX_GLEICH = 2, CHRONIK_MIN_GOLD = 2;
+  const CHRONIK_MIN_REIHE = 3, CHRONIK_MAX_GLEICH = 2, CHRONIK_MIN_GOLD = 2, CHRONIK_FRISCH_TAGE = 16;
   T.push({ key:'chronik_reihe', make: rng => {
     let alle = [];
     try { alle = allSeasonTitles().slice().reverse(); } catch(e){ alle = []; }
     const zu = alle.filter(t => !t.live && seasonEnd(t.sid).getTime() <= jetzt);
     if(zu.length < 2) return null;
+    const schluss = seasonEnd(zu[zu.length - 1].sid).getTime();
+    if(jetzt - schluss > CHRONIK_FRISCH_TAGE * TAG) return null;
     const cols = alle.filter(t => seasonStart(t.sid).getTime() <= jetzt).slice(-8);
     const zellen = id => cols.map(t => {
       const a = chronikEintragVon(t, id), offen = !zu.includes(t);
@@ -23083,7 +23350,9 @@ function _ambientTemplatePool(now, pm, nameOf){
       for(let i = fest.length - 1; i >= 0 && positiv(fest[i]); i--) lauf++;
       for(let i = fest.length - 1; i >= 0 && fest[i][1] === 'legendaer'; i--) gold++;
       const gesamt = fest.filter(positiv).length, gespielt = fest.filter(c => c[1] !== null).length;
+      const legendaer = fest.filter(c => c[1] === 'legendaer').length;
       if(gold >= CHRONIK_MIN_GOLD) kand.push({id, art:'gold', z, lauf:gold, w:300 + gold});
+      else if(legendaer === 1 && fest.length && fest[fest.length - 1][1] === 'legendaer' && gespielt >= 2) kand.push({id, art:'erstgold', z, lauf:1, w:250});
       else if(lauf >= CHRONIK_MIN_REIHE) kand.push({id, art:'reihe', z, lauf, w:200 + lauf});
       else if(gesamt === 1 && positiv(fest[fest.length - 1]) && gespielt >= 3) kand.push({id, art:'neu', z, lauf:1, w:100 + gespielt});
     });
@@ -23096,22 +23365,26 @@ function _ambientTemplatePool(now, pm, nameOf){
     const e = chronikEintragVon(letzterT, c.id) || {};
     const andere = gleich(c);
     const title = c.art === 'gold' ? `${n} hält ${wort(c.lauf)} Monate in Folge eine legendäre Chronik`
+      : c.art === 'erstgold' ? `${n} hält zum ersten Mal eine legendäre Chronik`
       : c.art === 'reihe' ? `${n} steht seit ${monat(c.z.filter(y => !y[4]).slice(-c.lauf)[0][0])} in jedem Monat der Chronik`
       : `${n} steht zum ersten Mal in der Chronik`;
     const ohne = c.z.filter(y => !y[4] && y[1] !== null).length - 1;
-    const desc = c.art === 'neu'
+    const desc = c.art === 'erstgold'
+      ? `Legendär ist die höchste Stufe eines Eintrags der Chronik. Im ${monat(letzterT.sid)} kam „${e.name || 'der Eintrag'}“ dazu, `
+        + `nach ${ohne === 1 ? 'einem gewerteten Monat' : wort(ohne) + ' gewerteten Monaten'} ohne legendären Eintrag.`
+      : c.art === 'neu'
       ? `Jeder Monat vergibt die Einträge der Chronik neu. Im ${monat(letzterT.sid)} kam „${e.name || 'der erste Eintrag'}“ dazu, `
         + `nach ${ohne === 1 ? 'einem gewerteten Monat' : wort(ohne) + ' gewerteten Monaten'} ohne.`
       : (c.art === 'gold' ? `Legendär ist die höchste Stufe eines Eintrags der Chronik. ` : `Jeder Monat vergibt die Einträge der Chronik neu. `)
         + `Gezählt sind abgeschlossene Monate, der laufende kann bis zum Monatsende noch wechseln. `
         + (andere > 0 ? (andere === 1 ? `So lange in Folge schaffte das sonst nur einer.` : `So lange in Folge schafften das sonst nur ${wort(andere)}.`)
           : `So lange in Folge schaffte das sonst keiner.`);
-    return { cat:'history', ic:'verlauf', prio:4, title, desc,
-      vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : 'Monate in Folge',
+    return { cat:'history', ic:'verlauf', prio:4, title, desc, anlass:schluss,
+      vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : c.art === 'erstgold' ? 'erste legendäre' : 'Monate in Folge',
       dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art, z:c.z, lauf:c.lauf} } };
   }});
 
-  const CHEMIE_MIN_PARTIEN = 12, CHEMIE_MIN_WERT = .05;
+  const CHEMIE_MIN_PARTIEN = 12, CHEMIE_MIN_WERT = .05, CHEMIE_MIN_ZULETZT = 1;
   T.push({ key:'duo_chemie', make: rng => {
     const duo = {};
     lage().bis.forEach(m => {
@@ -23119,19 +23392,21 @@ function _ambientTemplatePool(now, pm, nameOf){
       [[m.a1, m.a2, m.winner === 'A', m.score_a, m.score_b, e], [m.b1, m.b2, m.winner === 'B', m.score_b, m.score_a, 1 - e]]
         .forEach(([a, b, w, gf, ga, ex]) => {
           if(!a || !b || !aktiv(a) || !aktiv(b)) return;
-          const k = paarKey(a, b), d = duo[k] || (duo[k] = {g:0, s:0, w:0, e:0, t:0});
+          const k = paarKey(a, b), d = duo[k] || (duo[k] = {g:0, s:0, w:0, e:0, t:0, w14:0, e14:0});
           d.g++; if(w) d.w++; d.e += ex; d.t = Math.max(d.t, mts(m));
+          if(mts(m) >= ab14){ if(w) d.w14++; d.e14 += ex; }
           d.s += ((w ? 1 : 0) - ex + posTorLeistung(gf, ga, ex)) / 2;
         });
     });
     const wert = k => duo[k].s / (duo[k].g + POS_SCHRUMPF);
-    const ks = Object.keys(duo).filter(k => duo[k].g >= CHEMIE_MIN_PARTIEN && duo[k].t >= ab14 && wert(k) >= CHEMIE_MIN_WERT)
+    const ks = Object.keys(duo).filter(k => duo[k].g >= CHEMIE_MIN_PARTIEN && duo[k].t >= ab14 && wert(k) >= CHEMIE_MIN_WERT
+        && duo[k].w14 - duo[k].e14 >= CHEMIE_MIN_ZULETZT)
       .sort((a, b) => wert(b) - wert(a) || duo[b].g - duo[a].g || (a < b ? -1 : 1));
     if(!ks.length) return null;
     const k = ziehe(ks, rng), d = duo[k], [a, b] = k.split('|');
     const pp = Math.round(wert(k) * 100), mehr = Math.round(d.w - d.e);
     const nn = `${nameOf(a)} und ${nameOf(b)}`;
-    return { cat:'team', ic:'duo', prio:5,
+    return { cat:'team', ic:'duo', prio:5, anlass:d.t,
       title:mehr >= 2 ? `${nn} gewinnen ${wort(mehr)} Partien mehr als erwartet` : `${nn} gewinnen zusammen mehr als erwartet`,
       desc:`Vor jeder gemeinsamen Partie gibt die Elo beider Duos eine Siegchance; zusammengezählt sind das die erwarteten Siege. `
         + `Genannt wird ein Duo ab ${CHEMIE_MIN_PARTIEN} gemeinsamen Partien, das seit dem ${seit14} zusammen spielte.`,
@@ -23139,8 +23414,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'chemie', a, b, pp, m:mehr, g:d.g, w:d.w, e:+d.e.toFixed(1)} } };
   }});
 
-  const ROLLE_MIN_PARTIEN = 10, ROLLE_MIN_LAUFBAHN = 30, ROLLE_MIN_WECHSEL = .35;
-  const ROLLE_MIN_GESAMT = 40, ROLLE_MIN_ABSTAND = .05, ROLLE_MIN_ANTEIL = .6;
+  const ROLLE_MIN_PARTIEN = 10, ROLLE_MIN_LAUFBAHN = 30, ROLLE_MIN_WECHSEL = .15, ROLLE_MIN_MEIST = .55;
   T.push({ key:'rolle_seite', make: rng => {
     const L = {};
     activePids.forEach(id => { try { L[id] = positionsLage(posPerfFrom(id, lage().bis)); } catch(e){} });
@@ -23150,18 +23424,14 @@ function _ambientTemplatePool(now, pm, nameOf){
     const pp = v => Math.round(Math.abs(v) * 100);
     const bonus = (l, pos) => { try { return Math.round((posFactor(l, pos, cfg.pos_swing) - 1) * 100); } catch(e){ return 0; } };
     const wechsel = besteNach(ids.filter(id => { const x = von(id); return x && x.g14 >= ROLLE_MIN_PARTIEN && x.gV >= ROLLE_MIN_LAUFBAHN; }),
-      id => { const x = von(id); return Math.abs(x.aG14 / x.g14 - x.aGV / x.gV); }).filter(y => y.v >= ROLLE_MIN_WECHSEL);
+      id => { const x = von(id); return Math.abs(x.aG14 / x.g14 - x.aGV / x.gV); })
+      .filter(y => { const x = von(y.id), q = x.aG14 / x.g14, v = x.aGV / x.gV, sturm = q > v;
+        return y.v >= ROLLE_MIN_WECHSEL && (sturm ? q : 1 - q) >= ROLLE_MIN_MEIST && (sturm ? v : 1 - v) < .5; });
     const bild = (id, art, a, a0) => ({f:'landkarte', p:id, art, a:+a.toFixed(3), d:+(L[id].rA - L[id].rD).toFixed(3),
       st:L[id].staerker, s:+skala.toFixed(3), a0:a0 == null ? null : +a0.toFixed(3),
       aG:L[id].aG, dG:L[id].dG, rA:Math.round(L[id].rA * 100), rD:Math.round(L[id].rD * 100),
       fa:bonus(L[id], 'atk'), fd:bonus(L[id], 'def')});
-    const schwach = besteNach(ids.filter(id => {
-      const l = L[id];
-      if(l.aG + l.dG < ROLLE_MIN_GESAMT || l.staerker === 'beide' || Math.abs(l.rA - l.rD) < ROLLE_MIN_ABSTAND) return false;
-      return (l.staerker === 'atk' ? 1 - l.anteil : l.anteil) >= ROLLE_MIN_ANTEIL;
-    }), id => Math.abs(L[id].rA - L[id].rD));
-    const alle = wechsel.map(y => ({id:y.id, art:'wechsel'}))
-      .concat(schwach.filter(y => !wechsel.some(w => w.id === y.id)).map(y => ({id:y.id, art:'schwach'})));
+    const alle = wechsel.map(y => ({id:y.id, art:'wechsel'}));
     if(!alle.length) return null;
     const wahl = ziehe(alle, rng);
     if(wahl.art === 'wechsel'){
@@ -23169,22 +23439,14 @@ function _ambientTemplatePool(now, pm, nameOf){
       const jetztN = sturm ? x.aG14 : x.dG14, vorQ = pct(sturm ? x.aGV / x.gV : x.dGV / x.gV);
       const wo = sturm ? 'im Sturm' : 'in der Abwehr';
       const st = L[id].staerker;
-      return { cat:'personal', ic:'sideSwap', prio:5,
+      return { cat:'personal', ic:'sideSwap', prio:5, anlass:zuletzt(id),
         title:`${nameOf(id)} steht zuletzt meist ${wo}`,
         desc:`Verglichen ist, wo ${nameOf(id)} in den Partien seit dem ${seit14} stand, mit allen Partien davor. `
           + `Stärker heißt: auf dieser Position gewinnt jemand über die ganze Laufbahn gegen die Erwartung mehr als im eigenen Schnitt.`,
         vv:pct(jetztN / x.g14) + '\u00a0%', vl:wo,
         dataRef:{ ambientPid:id, bild:bild(id, 'wechsel', x.aG14 / x.g14, x.aGV / x.gV) } };
     }
-    const id = wahl.id, l = L[id], sturmStark = l.staerker === 'atk';
-    const n = l.aG + l.dG, dort = sturmStark ? l.dG : l.aG;
-    const stark = sturmStark ? l.rA : l.rD, schw = sturmStark ? l.rD : l.rA;
-    return { cat:'personal', ic:'sideSwap', prio:4,
-      title:`${nameOf(id)} steht meist ${sturmStark ? 'in der Abwehr' : 'im Sturm'} und ist ${sturmStark ? 'im Sturm' : 'in der Abwehr'} stärker`,
-      desc:`Das Positionsprofil vergleicht Sturm und Abwehr mit dem eigenen Schnitt: wo jemand gegen die Erwartung mehr gewinnt, ist er stärker. `
-        + `Genannt wird ab ${ROLLE_MIN_GESAMT} Partien, wenn mindestens drei von fünf auf der schwächeren Position stehen.`,
-      vv:pct(dort / n) + '\u00a0%', vl:sturmStark ? 'in der Abwehr' : 'im Sturm',
-      dataRef:{ ambientPid:id, bild:bild(id, 'schwach', l.anteil, null) } };
+    return null;
   }});
 
   const LIGA_FRISCH_TAGE = 7;
@@ -23209,7 +23471,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const sieger = (hit.m.winner === 'A' ? [hit.m.a1, hit.m.a2] : [hit.m.b1, hit.m.b2]).filter(id => sichtbar(pm[id]));
     const tag = datumFmt(hit.m.created_at, 'tmx');
     const einheit = hit.art === 'partien' ? 'Partien' : 'Tore';
-    return { cat:'history', ic:'hundred', prio:5,
+    return { cat:'history', ic:'hundred', prio:5, anlass:mts(hit.m),
       title: hit.art === 'partien' ? `Die Liga hat ihre ${hit.n}. Partie gespielt` : `In der Liga ist das ${hit.n}. Tor gefallen`,
       desc: tausender(hit.art === 'partien'
         ? `Gezählt ist jede Partie seit dem ${datumFmt(bis[0].created_at, 'tmx')}, dem ersten Spieltag der Liga. Runde Marken sind jede hundertste, ab der tausendsten jede fünfhundertste.`
@@ -23251,7 +23513,7 @@ function _ambientTemplatePool(now, pm, nameOf){
         const k = paarKey(x, y), d = duo[k] || (duo[k] = {g:0, w:0, gf:0, ga:0, serie:0, best:0, t:0, se:{}, sg:{}, l:[]});
         d.g++; if(w) d.w++; d.gf += gf || 0; d.ga += ga || 0; d.t = t;
         d.serie = w ? d.serie + 1 : 0; if(d.serie > d.best) d.best = d.serie;
-        d.l.push([t, w ? 1 : 0, gf || 0, ga || 0]);
+        d.l.push([t, w ? 1 : 0, gf || 0, ga || 0, (Number(dl[x]) || 0) + (Number(dl[y]) || 0)]);
         d.se[sid] = (d.se[sid] || 0) + (Number(dl[x]) || 0) + (Number(dl[y]) || 0);
         d.sg[sid] = (d.sg[sid] || 0) + 1;
       });
@@ -23346,29 +23608,36 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = `Die Tabelle des ${mon} ordnet nach der Elo, die jeden Monat neu beginnt. `
       + `Verglichen ist mit dem Stand der Vorwoche; genannt wird ab ${SPITZE_MIN_PARTIEN} Partien im Monat.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
-    return { cat:'season', ic:'chartBar', prio:5, title, desc,
+    return { cat:'season', ic:'chartBar', prio:5, title, desc, anlass:zuletzt(c.id),
       vv:String(x.elo), vl:'Elo im ' + mon,
       dataRef:{ ambientPids:pids, bild:{f:'tabelle', sid:sidJetzt, seit:datumFmt(new Date(ab), 'tm'), hl:pids, pl:[c.id, plus],
         z:l.slice(0, 5).map(r => [r.id, r.elo, platzIn(v, r.id), r.g])} } };
   }});
 
-  const TAFEL_MIN_PARTIEN = 40, TAFEL_ENG = 10;
+  const TAFEL_MIN_PARTIEN = 40, TAFEL_ENG = 10, TAFEL_AUF = 20;
   T.push({ key:'tafel_karriere', make: rng => {
-    const l = karriere(jetzt), v = karriere(ab14);
+    const abT = vergleichAb('tafel_karriere'), l = karriere(jetzt), v = karriere(abT);
     if(l.length < 4 || v.length < 4) return null;
     const kand = podestLage(l, v, x => x.elo, () => TAFEL_ENG)
       .filter(c => l[c.platz - 1].g >= TAFEL_MIN_PARTIEN && (c.art !== 'eng' || l[c.platz - 2].g >= TAFEL_MIN_PARTIEN));
+    for(let i = 0; i < 2 && !kand.length; i++){
+      const a = l[i], b = l[i + 1], a0 = v.find(x => x.id === a.id), b0 = v.find(x => x.id === b.id);
+      if(!a0 || !b0 || b.g < TAFEL_MIN_PARTIEN || a.g < TAFEL_MIN_PARTIEN) continue;
+      const auf = (a0.elo - b0.elo) - (a.elo - b.elo);
+      if(auf >= TAFEL_AUF && a.elo - b.elo > TAFEL_ENG) kand.push({art:'auf', id:b.id, vor:a.id, platz:i + 2, d:auf});
+    }
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id), x = l[c.platz - 1];
     const title = c.art === 'spitze' ? (c.ueber ? `${n} überholt ${nameOf(c.ueber)} an der Spitze der Ewigen Tafel` : `${n} führt die Ewige Tafel an`)
       : c.art === 'podest' ? `${n} steht neu auf Platz ${c.platz} der Ewigen Tafel`
+      : c.art === 'auf' ? `${n} rückt auf der Ewigen Tafel ${c.d} Elo an ${nameOf(c.vor)} heran`
       : c.d === 0 ? `${nameOf(c.vor)} und ${n} stehen auf der Ewigen Tafel gleichauf`
       : `${nameOf(c.vor)} liegt auf der Ewigen Tafel ${c.d} Elo vor ${n}`;
     const desc = `Die Karriere-Elo ist der Schnitt der Elo am Ende jedes Monats, gewichtet nach den Partien darin. `
-      + `Verglichen ist mit dem Stand vom ${seit14}; genannt wird ab ${TAFEL_MIN_PARTIEN} Partien der Laufbahn.`;
-    const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
-    return { cat:'history', ic:'tafelStein', prio:5, title, desc, vv:String(x.elo), vl:'Karriere-Elo',
-      dataRef:{ ambientPids:pids, bild:{f:'karriere', hl:pids,
+      + `Genannt wird ab ${TAFEL_MIN_PARTIEN} Partien der Laufbahn.`;
+    const pids = c.art === 'eng' || c.art === 'auf' ? [c.vor, c.id] : [c.id];
+    return { cat:'history', ic:'tafelStein', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(x.elo), vl:'Karriere-Elo',
+      dataRef:{ ambientPids:pids, bild:{f:'karriere', hl:pids, seit:datumFmt(new Date(abT), 'tm'),
         pd:l.slice(0, 5).map(z => ({p:z.id, t:z.elo + ' Elo', v:(v.findIndex(q => q.id === z.id) + 1) || 0, g:z.g}))} } };
   }});
 
@@ -23403,17 +23672,19 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = `Gezählt ist die ganze Laufbahn. Ein Rennen steht hier, wenn der Zweite seit dem ${datumFmt(new Date(ab30), 'tm')} `
       + `vorbeizog oder fast ein Drittel des Abstands aufholte.`;
     const fuehrt = c.an === 'vorbei' ? c.p : c.q, folgt = c.an === 'vorbei' ? c.q : c.p;
-    return { cat:'personal', ic:'trendUp', prio:5, title, desc, vv:tausender(String(A[c.p][c.art])), vl:wortE[1],
-      dataRef:{ ambientPid:c.p, bild:{f:'aufholjagd', art:c.art, an:c.an,
+    return { cat:'personal', ic:'trendUp', prio:5, title, desc, anlass:zuletzt(c.p), vv:tausender(String(A[c.p][c.art])), vl:wortE[1],
+      dataRef:{ ambientPid:c.p, bild:{f:'strecke', art:c.art, an:c.an,
         z:[[fuehrt, A[fuehrt][c.art], (B[fuehrt] || {})[c.art] || 0], [folgt, A[folgt][c.art], (B[folgt] || {})[c.art] || 0]], hl:c.p} } };
   }});
 
-  const TITEL_MIN_SAISONS = 3;
+  const TITEL_MIN_SAISONS = 3, TITEL_FRISCH_TAGE = 14;
   T.push({ key:'titel_sterne', make: () => {
     let zu = [];
     try { zu = (allPastSeasons() || []).filter(sid => seasonEnd(sid).getTime() < jetzt).sort(); } catch(e){ zu = []; }
     const meister = zu.map(sid => [sid, seasonChampion(sid)]).filter(x => x[1] && pm[x[1]]);
     if(meister.length < TITEL_MIN_SAISONS) return null;
+    const schluss = seasonEnd(meister[meister.length - 1][0]).getTime();
+    if(jetzt - schluss > TITEL_FRISCH_TAGE * TAG) return null;
     const n = {};
     meister.forEach(([, pid]) => { n[pid] = (n[pid] || 0) + 1; });
     const r = Object.keys(n).filter(aktiv).sort((a, b) => n[b] - n[a] || nameOf(a).localeCompare(nameOf(b), 'de'));
@@ -23429,14 +23700,15 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nameOf(eins)} holte ${wort(k)} der ${wort(N)} Meistertitel der Liga`;
     const desc = `Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. `
       + `Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`;
-    return { cat:'history', ic:'trophy', prio:4, title, desc:desc.trim(), vv:String(alleVerschieden ? N : k), vl:'Meistertitel',
+    return { cat:'history', ic:'trophy', prio:4, title, desc:desc.trim(), anlass:schluss, vv:String(alleVerschieden ? N : k), vl:'Meistertitel',
       dataRef:{ ambientPids:alleVerschieden ? [] : [eins], bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate} } };
   }});
 
   const PRESTIGE_ENG = .03, PRESTIGE_MIN = 300;
   T.push({ key:'prestige_leiter', make: rng => {
     let A = null, B = null;
-    try { A = prestigeTabelle(jetzt); B = prestigeTabelle(ab14); } catch(e){ return null; }
+    const abP = vergleichAb('prestige_leiter');
+    try { A = prestigeTabelle(jetzt); B = prestigeTabelle(abP); } catch(e){ return null; }
     const liste = P => (P.rang || []).filter(aktiv).map(id => ({id, p:Math.round(P.byPid[id].punkte)})).filter(x => x.p > 0);
     const l = liste(A), v = liste(B);
     if(l.length < 4) return null;
@@ -23447,16 +23719,16 @@ function _ambientTemplatePool(now, pm, nameOf){
       : c.art === 'podest' ? `${n} steht im Prestige neu auf Platz ${c.platz}`
       : `${nameOf(c.vor)} liegt im Prestige ${c.d} Punkte vor ${n}`;
     const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden, und die Leiter des Insigniums teilt es in Stufen. `
-      + `Verglichen ist mit dem Stand vom ${seit14}; genannt wird ab ${PRESTIGE_MIN} Prestige.`;
+      + `Genannt wird ab ${PRESTIGE_MIN} Prestige.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
     const stufen = INSIGNIEN.map(s => [s.key, s.min, s.name]);
-    return { cat:'personal', ic:'peak', prio:5, title, desc, vv:tausender(String(x.p)), vl:'Prestige',
-      dataRef:{ ambientPids:pids, prestige:true, bild:{f:'leiter', hl:pids, st:stufen, pl:y && y.p > 0 ? [c.id, x.p - y.p] : null,
+    return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(x.p)), vl:'Prestige',
+      dataRef:{ ambientPids:pids, prestige:true, bild:{f:'insleiter', hl:pids, st:stufen, seit:datumFmt(new Date(abP), 'tm'), pl:y && y.p > 0 ? [c.id, x.p - y.p] : null,
         z:l.slice(0, 5).map(z => { let q = null; try { q = prestigeOf(z.id, jetzt); } catch(e){}
           return [z.id, z.p, q ? q.insignie.key : null]; })} } };
   }});
 
-  const AUSZ_MIN = 8, AUSZ_MIN_TAGE = 5;
+  const AUSZ_MIN = 8, AUSZ_MIN_TAGE = 5, AUSZ_ENG = 2;
   T.push({ key:'auszeichnung_monat', make: rng => {
     if(!sidJetzt || tagImMonat < 8) return null;
     if(new Set(lage().bis.filter(m => (seasonOf(m.created_at) || {}).id === sidJetzt).map(m => tagKey(m.created_at))).size < AUSZ_MIN_TAGE) return null;
@@ -23468,7 +23740,15 @@ function _ambientTemplatePool(now, pm, nameOf){
     const zahl = x => (x.posten || []).reduce((n, q) => n + (q.mal || 0), 0);
     const r = D.filter(x => aktiv(x.pid)).map(x => ({id:x.pid, n:zahl(x), posten:x.posten || []}))
       .filter(x => x.n > 0).sort((a, b) => b.n - a.n || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
-    const q = r.filter(x => x.n >= AUSZ_MIN);
+    let D7 = [];
+    try { D7 = jetzt - 7 * TAG > von ? rcpLaufbahnDaten(von, jetzt - 7 * TAG) : []; } catch(e){ D7 = []; }
+    const r7 = D7.filter(x => aktiv(x.pid)).map(x => ({id:x.pid, n:zahl(x)})).filter(x => x.n > 0)
+      .sort((a, b) => b.n - a.n || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    const rang = (l, id) => { const x = l.find(y => y.id === id); return x ? l.filter(y => y.n > x.n).length + 1 : 0; };
+    const bewegt = x => { const i = r.indexOf(x), nb = [r[i - 1], r[i + 1]].filter(Boolean);
+      const vor = rang(r7, x.id);
+      return !vor || vor > rang(r, x.id) || nb.some(y => Math.abs(y.n - x.n) <= AUSZ_ENG); };
+    const q = r.filter(x => x.n >= AUSZ_MIN && r.indexOf(x) < 3 && bewegt(x));
     if(!q.length || r.length < 3) return null;
     const c = ziehe(q, rng), n = nameOf(c.id), mon = monatVon(sidJetzt);
     const vor = V.find(x => x.pid === c.id), vorN = vor ? zahl(vor) : 0;
@@ -23483,8 +23763,8 @@ function _ambientTemplatePool(now, pm, nameOf){
       + (vorN ? `Im ganzen ${monatVon(vs)} holte ${n} ${vorN}.` : vorGespielt ? `Im ${monatVon(vs)} holte ${n} keine.` : '');
     const klassen = x => ['legendary', 'rare', 'common'].map(k => x.posten.filter(p => p.klasse === k).reduce((s, p) => s + p.mal, 0));
     const zeilen = r.slice(0, 3).concat(r.indexOf(c) > 2 ? [c] : []).slice(-3);
-    return { cat:'personal', ic:'medal', prio:5, title, desc:desc.trim(), vv:String(c.n), vl:'im ' + mon,
-      dataRef:{ ambientPid:c.id, bild:{f:'ausbeute', sid:sidJetzt, hl:c.id, vor:vorN, vm:monatVon(vs),
+    return { cat:'personal', ic:'medal', prio:5, title, desc:desc.trim(), anlass:zuletzt(c.id), vv:String(c.n), vl:'im ' + mon,
+      dataRef:{ ambientPid:c.id, bild:{f:'stapel', sid:sidJetzt, hl:c.id, vor:vorN, vm:monatVon(vs),
         z:zeilen.map(x => [x.id, x.n].concat(klassen(x)))} } };
   }});
 
@@ -23502,7 +23782,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${n} gewinnt seit ${z.serie} Partien`;
     const desc = `Gezählt sind Siege in Folge bis zur Karte, mit jedem Partner. `
       + `Verglichen wird mit der eigenen besten Serie und der längsten eines anderen Spielers der Liga.`;
-    return { cat:'personal', ic:'flame', prio:5, title, desc, vv:String(z.serie), vl:'Siege in Folge',
+    return { cat:'personal', ic:'flame', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(z.serie), vl:'Siege in Folge',
       dataRef:{ ambientPid:c.id, bild:{f:'serie', p:c.id, n:z.serie, best:eigen, liga, seit:ab} } };
   }});
 
@@ -23537,8 +23817,13 @@ function _ambientTemplatePool(now, pm, nameOf){
         : `Verglichen ist der Verlauf des ${mon} mit dem eigenen Höchststand aus dem ${monatVon(c.sid)}. `)
       + `Genannt wird ab ${GIPFEL_MIN_PARTIEN} Partien im Monat und einem Höchststand von ${GIPFEL_MIN_ELO} Elo.`;
     const tg = tage;
-    return { cat:'personal', ic:'peak', prio:5, title, desc:desc.trim(), vv:String(c.elo), vl:'Elo im ' + mon,
-      dataRef:{ ambientPid:c.id, bild:{f:'gipfel', p:c.id, v, peak:neu ? (vorher ? vorher.e : null) : c.peak, neu:neu ? 1 : 0,
+    const zs = vl(c.id).sid, berge = Object.keys(zs).filter(sid => sid && sid !== 'undefined' && sid <= sidJetzt).sort().slice(-6).map(sid => {
+      let e = cfg.start_elo, hoch = cfg.start_elo;
+      lage().bis.forEach(m => { if((seasonOf(m.created_at) || {}).id !== sid || ![m.a1, m.a2, m.b1, m.b2].includes(c.id)) return;
+        e += Number((m.deltas || {})[c.id]) || 0; if(e > hoch) hoch = e; });
+      return [monatVon(sid).slice(0, 3), Math.round(hoch)]; });
+    return { cat:'personal', ic:'peak', prio:5, title, desc:desc.trim(), anlass:zuletzt(c.id), vv:String(c.elo), vl:'Elo im ' + mon,
+      dataRef:{ ambientPid:c.id, bild:{f:'berge', p:c.id, mp:berge, jetzt:c.elo, v, peak:neu ? (vorher ? vorher.e : null) : c.peak, neu:neu ? 1 : 0,
         x:tg.length ? [datumFmt(new Date(tg[0] + 'T12:00:00'), 'tm'), datumFmt(new Date(tg[tg.length - 1] + 'T12:00:00'), 'tm')] : [], mon} } };
   }});
 
@@ -23548,9 +23833,11 @@ function _ambientTemplatePool(now, pm, nameOf){
     const vs = sidVor(sidJetzt);
     const l = tabelle(sidJetzt, jetzt), v = tabelle(vs, seasonEnd(vs).getTime());
     if(l.length < 5 || v.length < 5) return null;
+    const l7 = tabelle(sidJetzt, jetzt - 7 * TAG);
     const kand = l.slice(0, 3).map((x, i) => ({x, i, y:v.find(z => z.id === x.id)}))
       .filter(c => aktiv(c.x.id) && c.y && c.x.g >= VERGLEICH_MIN_PARTIEN && c.y.g >= VERGLEICH_MIN_PARTIEN
-        && platzIn(v, c.x.id) - (c.i + 1) >= VERGLEICH_SPRUNG);
+        && platzIn(v, c.x.id) - (c.i + 1) >= VERGLEICH_SPRUNG
+        && !(platzIn(l7, c.x.id) > 0 && platzIn(l7, c.x.id) <= c.i + 1));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.x.id), pv = platzIn(v, c.x.id), mon = monatVon(sidJetzt);
     const sids = [];
@@ -23558,7 +23845,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const reihe = sids.map(s => { const t = s === sidJetzt ? l : tabelle(s, seasonEnd(s).getTime());
       const p = platzIn(t, c.x.id); return [s, p, t.length]; }).filter(x => x[1] > 0);
     const qj = pct(c.x.w / c.x.g), qv = pct(c.y.w / c.y.g);
-    return { cat:'season', ic:'steigerung', prio:5,
+    return { cat:'season', ic:'steigerung', prio:5, anlass:zuletzt(c.x.id),
       title:`${n} springt von Platz ${pv} im ${monatVon(vs)} auf Platz ${c.i + 1}`,
       desc:`Verglichen ist der Platz in der Tabelle des ${mon} mit dem Endstand des ${monatVon(vs)}. `
         + `Die Tabelle ordnet nach der Elo, die jeden Monat neu beginnt; genannt wird ab ${VERGLEICH_MIN_PARTIEN} Partien in beiden Monaten.`,
@@ -23596,8 +23883,8 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = c.cid === 'lauf'
       ? `Der Rekord „${def.name}“ zählt die Siege der letzten ${c.fenster} Partien. Mit jeder neuen Partie fällt die älteste heraus, der Rekord ist der beste Wert der Liga.`
       : `Der Rekord „${def.name}“ zählt, wie viele Siege die letzten ${c.fenster} Partien mehr bringen als die ${c.fenster} davor. Mit jeder neuen Partie rückt das Fenster weiter.`;
-    return { cat:'history', ic:def.ic || 'trophy', prio:5, title, desc, vv:String(c.fehlt), vl:c.fehlt === 1 ? 'Sieg fehlt' : 'Siege fehlen',
-      dataRef:{ ambientPid:c.id, chronicle:c.cid, bild:{f:'ziel', p:c.id, ic:def.ic || 'trophy', halter, mein, stand,
+    return { cat:'history', ic:def.ic || 'trophy', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(c.fehlt), vl:c.fehlt === 1 ? 'Sieg fehlt' : 'Siege fehlen',
+      dataRef:{ ambientPid:c.id, chronicle:c.cid, bild:{f:'tacho', p:c.id, ic:def.ic || 'trophy', halter, mein, stand,
         w:c.cid === 'lauf' ? null : [Math.round(c.P.hfNeu * 20), Math.round(c.P.hfAlt * 20)],
         nah:Math.max(0, Math.min(1, c.v / Math.max(1e-9, c.lead.val))), cid:c.cid, name:def.name} } };
   }});
@@ -23623,9 +23910,19 @@ function _ambientTemplatePool(now, pm, nameOf){
     const team2 = team && pm[team[0]] && pm[team[1]] ? `${nameOf(team[0])} und ${nameOf(team[1])}` : '';
     const desc = `Das Podest ist der Endstand des ${mv}, die Tabelle des ${mon} beginnt wieder bei null. `
       + (team2 ? `Team der Saison wurden ${team2}. ` : '') + (meisterVorn ? '' : `Im ${mon} führt ${nameOf(l[0].id)}.`);
-    return { cat:'season', ic:'calendar', prio:4, title, desc:desc.trim(), vv:jetztP[0] ? 'Platz ' + jetztP[0] : String(alt[0].elo),
+    const [kj, km] = String(sidJetzt).split('-').map(Number), erster = new Date(kj, km - 1, 1);
+    const kal = [];
+    for(let d = 1; d <= tagImMonat; d++){
+      const tag = new Date(erster.getFullYear(), erster.getMonth(), d), k = tagKey(tag);
+      if(!tage.has(k)){ kal.push([d, null]); continue; }
+      const t = tabelle(sidJetzt, Math.min(jetzt, new Date(tag.getFullYear(), tag.getMonth(), d, 23, 59, 59).getTime()));
+      kal.push([d, t[0] ? t[0].id : null]);
+    }
+    return { cat:'season', ic:'calendar', prio:4, title, desc:desc.trim(), anlass:seasonEnd(vs).getTime(),
+      vv:jetztP[0] ? 'Platz ' + jetztP[0] : String(alt[0].elo),
       vl:jetztP[0] ? 'Meister im ' + mon : 'Elo im ' + mv,
-      dataRef:{ ambientPids:alt.map(x => x.id).filter(aktiv), seasonRecap:vs, bild:{f:'vormonat', sid:vs, mon,
+      dataRef:{ ambientPids:alt.map(x => x.id).filter(aktiv), seasonRecap:vs, bild:{f:'kalender', sid:vs, mon,
+        kal, wd:(erster.getDay() + 6) % 7,
         pd:alt.map((x, i) => ({p:x.id, t:x.elo + ' Elo', j:jetztP[i], g:x.g})), team:team || null} } };
   }});
 
@@ -23647,7 +23944,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       ['atk', 'def'].forEach(pos => je[pos].sort((a, b) => b.wert - a.wert || b.pa - a.pa || b.w / b.g - a.w / a.g));
       return je;
     };
-    const A = liste(jetzt), B = liste(ab14);
+    const abS = vergleichAb('positionen_spitze'), A = liste(jetzt), B = liste(abS);
     const kand = [];
     ['atk', 'def'].forEach(pos => { if(A[pos].length < 4) return;
       podestLage(A[pos], B[pos], x => x.wert, () => POSITION_ENG)
@@ -23662,10 +23959,10 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nameOf(c.vor)} liegt ${wo} knapp vor ${n}`;
     const desc = `Der Wert der Positions-Rangliste verbindet die Siegquote ${wo}, die Leistung gegen die Erwartung und `
       + `${c.pos === 'atk' ? 'die geschossenen Tore' : 'wenige Gegentore'}, gewogen mit der Erfahrung dort. `
-      + `Verglichen ist mit dem Stand vom ${seit14}; genannt wird ab ${POSITION_MIN} Partien auf der Position.`;
+      + `Verglichen ist mit dem Stand vom ${datumFmt(new Date(abS), 'tm')}; genannt wird ab ${POSITION_MIN} Partien auf der Position.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
-    return { cat:'personal', ic:c.pos === 'atk' ? 'bolt' : 'shield', prio:5, title, desc, vv:String(x.wert), vl:'Wert ' + wo,
-      dataRef:{ ambientPids:pids, bild:{f:'position', pos:c.pos, hl:pids,
+    return { cat:'personal', ic:c.pos === 'atk' ? 'bolt' : 'shield', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(x.wert), vl:'Wert ' + wo,
+      dataRef:{ ambientPids:pids, bild:{f:'stange', pos:c.pos, hl:pids,
         pd:l.slice(0, 5).map(z => ({p:z.id, t:String(z.wert), v:(B[c.pos].findIndex(q => q.id === z.id) + 1) || 0, g:z.g, w:z.w}))} } };
   }});
 
@@ -23695,7 +23992,8 @@ function _ambientTemplatePool(now, pm, nameOf){
       ? `Gezählt sind alle Partien als Duo seit der ersten Partie der Liga. Zuletzt kam ${nameOf(c.letzter)} dazu.`
       : `Gezählt sind alle Partien als Duo, mit jedem, der selbst ${NETZ_MIN_PARTNER} Partien gespielt hat. `
         + `Wer fehlt, spielte seit dem ${seit14} selbst, das Duo ist also möglich.`;
-    return { cat:'personal', ic:'users', prio:4, title, desc, vv:String(c.n - (c.fehlt || []).length), vl:'von ' + c.n + ' Partnern',
+    return { cat:'personal', ic:'users', prio:4, title, desc, anlass:c.art === 'voll' ? z.mitAb.get(c.letzter) : zuletzt(c.id),
+      vv:String(c.n - (c.fehlt || []).length), vl:'von ' + c.n + ' Partnern',
       dataRef:{ ambientPid:c.id, bild:{f:'partnernetz', p:c.id, fehlt:c.fehlt || [], neu:c.letzter || null,
         z:feld.filter(o => o !== c.id).map(o => [o, z.partner.get(o) || 0])} } };
   }});
@@ -23707,7 +24005,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       const gd = l.reduce((s, e) => s + e[2] - e[3], 0); return {id:k, g, w, gd}; })
       .filter(x => x.g >= DUOS_AB && x.id.split('|').every(aktiv))
       .sort((a, b) => b.w / b.g - a.w / a.g || b.gd - a.gd || b.g - a.g);
-    const l = liste(jetzt), v = liste(ab14);
+    const abD = vergleichAb('duo_rangliste'), seitD = datumFmt(new Date(abD), 'tm'), l = liste(jetzt), v = liste(abD);
     if(l.length < 5) return null;
     const kand = podestLage(l, v, x => x.w / x.g, () => -1).filter(c => (l[c.platz - 1] || {}).g >= DUOLISTE_MIN);
     if(!kand.length) return null;
@@ -23715,9 +24013,9 @@ function _ambientTemplatePool(now, pm, nameOf){
     const nn = `${nameOf(a)} und ${nameOf(b)}`;
     const title = c.art === 'spitze' ? `${nn} führen die Rangliste der Duos an` : `${nn} stehen bei den Duos neu auf Platz ${c.platz}`;
     const desc = `Die Rangliste der Duos ordnet nach der Siegquote, dann nach der Torbilanz, ab ${DUOS_AB} gemeinsamen Partien. `
-      + (c.vorher ? `Am ${seit14} standen die beiden auf Platz ${c.vorher}.` : `Am ${seit14} standen die beiden noch nicht in der Liste.`);
-    return { cat:'team', ic:'duo', prio:5, title, desc, vv:pct(x.w / x.g) + '\u00a0%', vl:'Siegquote zusammen',
-      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duopodest', hl:c.id,
+      + (c.vorher ? `Am ${seitD} standen die beiden auf Platz ${c.vorher}.` : `Am ${seitD} standen die beiden noch nicht in der Liste.`);
+    return { cat:'team', ic:'duo', prio:5, title, desc, anlass:verlauf().duo[c.id].t, vv:pct(x.w / x.g) + '\u00a0%', vl:'Siegquote zusammen',
+      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duoringe', hl:c.id,
         pd:l.slice(0, 5).map(z => [...z.id.split('|'), z.w, z.g, (v.findIndex(q => q.id === z.id) + 1) || 0])} } };
   }});
 
@@ -23733,18 +24031,22 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nn} gewinnen zusammen seit ${d.serie} Partien`;
     const desc = `Gezählt sind die gemeinsamen Siege der beiden in Folge, bis zur Karte. `
       + `Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`;
-    return { cat:'team', ic:'duo', prio:5, title, desc, vv:String(d.serie), vl:'Siege in Folge',
-      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duoserie', a, b, n:d.serie, best:d.best, liga, w:d.w, g:d.g, seit:datumFmt(new Date((d.l[d.l.length - d.serie] || [d.t])[0]), 'tm')} } };
+    return { cat:'team', ic:'duo', prio:5, title, desc, anlass:d.t, vv:String(d.serie), vl:'Siege in Folge',
+      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'kette', a, b, n:d.serie, best:d.best, liga, w:d.w, g:d.g, seit:datumFmt(new Date((d.l[d.l.length - d.serie] || [d.t])[0]), 'tm')} } };
   }});
 
-  const DUOSAISON_MIN = 5;
+  const DUOSAISON_MIN = 5, DUOSAISON_ENG = 20;
   T.push({ key:'duo_saison', make: rng => {
     if(!sidJetzt || tagImMonat < 8) return null;
     const D = verlauf().duo;
     const ks = Object.keys(D).filter(k => (D[k].sg[sidJetzt] || 0) >= DUOSAISON_MIN && D[k].se[sidJetzt] > 0 && k.split('|').every(sichtbarId))
       .sort((a, b) => D[b].se[sidJetzt] - D[a].se[sidJetzt] || (a < b ? -1 : 1));
     if(ks.length < 3) return null;
-    const q = ks.slice(0, 3).filter(k => k.split('|').every(aktiv));
+    const ab7 = jetzt - 7 * TAG, imMonat = (k, bis) => D[k].l.filter(e => e[0] <= bis && (seasonOf(new Date(e[0])) || {}).id === sidJetzt);
+    const vor7 = ks.slice().sort((a, b) => imMonat(b, ab7).reduce((n, e) => n + e[4], 0) - imMonat(a, ab7).reduce((n, e) => n + e[4], 0) || (a < b ? -1 : 1))[0];
+    const se = k => D[k].se[sidJetzt];
+    const q = ks.slice(0, 3).filter((k, i) => k.split('|').every(aktiv)
+      && ((i === 0 && vor7 !== k) || Math.abs(se(k) - se(ks[i === 0 ? 1 : i - 1])) <= DUOSAISON_ENG));
     if(!q.length) return null;
     const k = ziehe(q, rng), i = ks.indexOf(k), d = D[k], [a, b] = k.split('|'), mon = monatVon(sidJetzt);
     const e = Math.round(d.se[sidJetzt]), nn = `${nameOf(a)} und ${nameOf(b)}`;
@@ -23753,9 +24055,13 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nn} liegen ${ne - e} Elo hinter ${nameOf(c1)} und ${nameOf(c2)}`;
     const desc = `Team der Saison wird das Duo, das im ${mon} zusammen die meisten Elo holt, gezählt aus den gemeinsamen Partien. `
       + `Im Rennen ist ein Duo ab ${DUOSAISON_MIN} gemeinsamen Partien im Monat.`;
-    return { cat:'team', ic:'duo', prio:5, title, desc, vv:'+' + e, vl:'Elo zusammen',
-      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duorennen', sid:sidJetzt, hl:k,
-        z:ks.slice(0, 3).concat(i > 2 ? [k] : []).slice(-3).map(y => [...y.split('|'), Math.round(D[y].se[sidJetzt]), D[y].sg[sidJetzt]])} } };
+    const verlaufVon = y => { let sum = 0; const o = new Map();
+      imMonat(y, jetzt).forEach(e2 => { sum += e2[4]; o.set(new Date(e2[0]).getDate(), Math.round(sum)); });
+      return [...o.entries()]; };
+    const drei = ks.slice(0, 3).concat(i > 2 ? [k] : []).slice(-3);
+    return { cat:'team', ic:'duo', prio:5, title, desc, anlass:d.t, vv:'+' + e, vl:'Elo zusammen',
+      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'teamrennen', sid:sidJetzt, hl:k, tag:tagImMonat,
+        z:drei.map(y => [...y.split('|'), Math.round(D[y].se[sidJetzt]), D[y].sg[sidJetzt], verlaufVon(y)])} } };
   }});
 
   const RIVALE_MIN = 20, RIVALE_SERIE = 5, RIVALE_WENDE = 7;
@@ -23785,7 +24091,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       + (c.art === 'knapp' ? `Das letzte ging an ${nameOf(c.l[c.l.length - 1][1])}.`
         : c.art === 'wende' ? (wo > ws ? `Über alle Duelle liegt ${no} trotzdem noch vorn.` : `Über alle Duelle liegt ${ns} vorn.`)
         : `Die Serie läuft bis zur jüngsten Begegnung.`);
-    return { cat:'rivalry', ic:'crossedSwords', prio:5, title, desc, vv:String(c.n), vl:c.art === 'knapp' ? 'Duelle' : 'Siege',
+    return { cat:'rivalry', ic:'crossedSwords', prio:5, title, desc, anlass:c.l[c.l.length - 1][0], vv:String(c.n), vl:c.art === 'knapp' ? 'Duelle' : 'Siege',
       dataRef:{ ambientPids:[c.a, c.b], pairKind:'duell', bild:{f:'rivale', a:c.a, b:c.b, wa:c.wa, wb:c.wb, art:c.art, h:s === c.b ? 'b' : 'a',
         z:c.l.slice(-12).map(e => e[1] === c.a ? 'a' : 'b').join('')} } };
   }});
@@ -26692,13 +26998,6 @@ function _renderNewsFeed(){
   if(liste) liste.onclick = ev => {
     const f = ev.target.closest && ev.target.closest('.nf-faden[data-ziel]');
     if(f){ ev.stopPropagation(); openNewsDetail(f.dataset.ziel); return; }
-    const g = ev.target.closest && ev.target.closest('[data-av-pid]');
-    if(g && liste.contains(g) && pmap()[g.dataset.avPid]){
-      ev.stopPropagation();
-      const pid = g.dataset.avPid;
-      sheetNav(() => { try { showPlayer(pid); } catch(e){} });
-      return;
-    }
     const el = ev.target.closest && ev.target.closest('[data-sid]');
     if(!el || !liste.contains(el)) return;
     const sid = el.dataset.sid;
@@ -28997,21 +29296,26 @@ const _FF_FORM = (() => {
         + `<div class="ff-leg"><span class="g">Siege</span><span class="e">erwartet</span></div>` : '');
   };
 
+  const ROLLE = [['atk', 'bolt', 'Sturm'], ['def', 'shield', 'Abwehr']];
   const landkarte = b => {
     if(!pm()[b.p]) return '';
-    const W = 300, H = 120, MX = W / 2, MY = H / 2, s = Math.max(.10, Number(b.s) || .10);
-    const X = a => 24 + Math.max(0, Math.min(1, a)) * (W - 48);
-    const Y = d => MY - Math.max(-1, Math.min(1, d / s)) * (MY - 22);
-    const x = X(b.a), y = Y(b.d), x0 = b.a0 == null ? null : X(b.a0);
-    const pfeil = x0 == null ? '' : `<line class="ff-lk-w" x1="${x0.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + (x0 < x ? -16 : 16)).toFixed(1)}" y2="${y.toFixed(1)}"/>`
-      + `<circle class="ff-lk-v" cx="${x0.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/>`;
-    return `<div class="ff-lk${x < MX ? ' re' : ''}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
-      + `<rect class="rk-q" x="${MX}" y="0" width="${MX}" height="${MY}"/><rect class="rk-q" x="0" y="${MY}" width="${MX}" height="${MY}"/>`
-      + `<line class="rk-m" x1="${MX}" x2="${MX}" y1="0" y2="${H}"/><line class="rk-m" x1="0" x2="${W}" y1="${MY}" y2="${MY}"/>`
-      + `<rect class="rk-a" x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="8"/>${pfeil}</svg>`
-      + `<span class="ff-lk-f o">im Sturm stärker</span><span class="ff-lk-f u">in der Abwehr stärker</span>`
-      + `<span class="rk-p" data-pid="${esc(b.p)}" style="left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%;--r:13px">${rcpAvHtml(b.p, 26, {})}<b>${esc(_spName(b.p))}</b></span></div>`
-      + `<div class="rk-ax"><span>← meist in der Abwehr</span><span>meist im Sturm →</span></div>`;
+    const a = Math.max(0, Math.min(1, Number(b.a) || 0)), a0 = b.a0 == null ? null : Math.max(0, Math.min(1, Number(b.a0)));
+    const st = b.st === 'atk' || b.st === 'def' ? b.st : null;
+    const leist = v => v == null || !isFinite(v) ? '' : `<i class="ff-ro-l ${v > 0 ? 'auf' : v < 0 ? 'ab' : ''}">${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(Math.round(v))}</i>`;
+    const stange = ([pos, ic, wort]) => {
+      const q = pos === 'atk' ? a : 1 - a, q0 = a0 == null ? null : pos === 'atk' ? a0 : 1 - a0;
+      const px = Math.round(18 + q * 20), r = pos === 'atk' ? b.rA : b.rD;
+      const figur = x => `<i class="ff-ro-f" style="left:${x}%"></i>`;
+      return `<div class="ff-ro-z${st === pos ? ' st' : ''}${q >= .5 ? ' meist' : ''}">`
+        + `<span class="ff-ro-k">${svgI(ic)}<b>${wort}</b>${st === pos ? '<small>stärker</small>' : ''}</span>`
+        + `<span class="ff-ro-s"><i class="ff-ro-g"></i>${figur(16)}${figur(84)}`
+        + `<span class="ff-ro-p"><span class="ff-av" style="--av:${px}px">${chip(b.p)}</span></span></span>`
+        + `<span class="ff-ro-w"><b class="num">${Math.round(q * 100)}\u00a0%</b>`
+        + (q0 != null ? `<small class="num">davor ${Math.round(q0 * 100)}\u00a0%</small>` : '') + `</span>`
+        + `<span class="ff-ro-e">${leist(r)}</span></div>`;
+    };
+    return `<div class="ff-ro-n">${_ffNm(b.p)}</div><div class="ff-ro">${ROLLE.map(stange).join('')}</div>`
+      + `<div class="ff-leg"><span>Anteil der Partien</span><span>Leistung zum Schnitt</span></div>`;
   };
 
   const liga = b => {
@@ -29057,7 +29361,7 @@ const _FF_FORM = (() => {
   const mitBewegung = (b, o) => {
     const l = (b.pd || []).slice(0, 3), still = l.every((x, k) => x.v === k + 1);
     const h = podest(b.pd, Object.assign({hl:b.hl}, o, still ? {} : {u:(x, k) => bewegung(k + 1, x.v)}));
-    return h && !still ? h + `<div class="ff-leg"><span>Bewegung in 14 Tagen</span></div>` : h;
+    return h && !still ? h + `<div class="ff-leg"><span>Bewegung ${b.seit ? 'seit dem ' + esc(b.seit) : 'in 14 Tagen'}</span></div>` : h;
   };
   const karriere = b => mitBewegung(b, {ins:true});
 
@@ -29210,7 +29514,191 @@ const _FF_FORM = (() => {
         + `<div class="ff-leg ff-rv-l"><span>jüngstes Duell rechts</span></div>` : '');
   };
 
+  const pc = v => (Math.round(v * 100) / 100).toFixed(2) + '%';
+
+  const steigung = b => {
+    const r = (b.z || []).filter(x => pm()[x.p]);
+    if(!r.length) return '';
+    const werte = r.flatMap(x => [x.v, x.j]);
+    const lo = Math.max(0, Math.floor((Math.min(...werte) - 4) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...werte) + 4) / 10) * 10);
+    const XL = 8, XR = 40, Y = q => 10 + (hi - q) / Math.max(1, hi - lo) * 80;
+    const folge = r.slice().sort((a, c) => c.j - a.j || (a.hell ? -1 : 1));
+    const slot = i => folge.length === 1 ? Y(folge[0].j) : 14 + i * 72 / (folge.length - 1);
+    const linien = r.map(x => `<line class="ff-sg-l${x.hell ? ' hl' : ''}" x1="${XL}" y1="${Y(x.v).toFixed(1)}" x2="${XR}" y2="${Y(x.j).toFixed(1)}"/>`).join('')
+      + folge.map((x, i) => `<line class="ff-sg-v${x.hell ? ' hl' : ''}" x1="${XR}" y1="${Y(x.j).toFixed(1)}" x2="45" y2="${slot(i).toFixed(1)}"/>`).join('');
+    const punkte = r.map(x => [[XL, x.v, 'v'], [XR, x.j, 'j']].map(([px, q, k]) =>
+      `<i class="ff-sg-p ${k}${x.hell ? ' hl' : ''}" style="left:${px}%;top:${pc(Y(q))}"></i>`).join('')).join('');
+    return `<div class="ff-sg"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + `<line class="ff-sg-a" x1="${XL}" x2="${XL}" y1="6" y2="94"/><line class="ff-sg-a" x1="${XR}" x2="${XR}" y1="6" y2="94"/>`
+      + (lo < 50 && hi > 50 ? `<line class="ff-sg-h" x1="${XL}" x2="${XR}" y1="${Y(50).toFixed(1)}" y2="${Y(50).toFixed(1)}"/>` : '') + `${linien}</svg>${punkte}`
+      + (lo < 50 && hi > 50 ? `<em class="ff-sg-t num" style="top:${pc(Y(50))}">50\u00a0%</em>` : '')
+      + folge.map((x, i) => `<span class="ff-sg-n${x.hell ? ' hl' : ''}" style="top:${pc(slot(i))}">${chip(x.p)}${_ffNm(x.p)}<b class="num">${esc(vz(x.j - x.v))}</b></span>`).join('')
+      + `</div><div class="ff-sg-x"><span>davor</span><span>14 Tage</span></div>`;
+  };
+
+  const strecke = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]]);
+    if(z.length !== 2) return '';
+    const werte = z.flatMap(x => [x[1], x[2]]), lo0 = Math.min(...werte), hi = Math.max(...werte);
+    const lo = Math.max(0, lo0 - Math.max(1, (hi - lo0) * .12)), sp = Math.max(1, hi - lo);
+    const X = v => 6 + (v - lo) / sp * 88;
+    const [vorn, hinten] = z;
+    const a = X(vorn[1]), c = X(hinten[1]);
+    const lauf = (x, k) => `<i class="ff-sr-w${x[0] === b.hl ? ' hl' : ''}" style="left:${pc(Math.min(X(x[2]), X(x[1])))};width:${pc(Math.abs(X(x[1]) - X(x[2])))}"></i>`
+      + `<i class="ff-sr-g" style="left:${pc(X(x[2]))}"></i>`;
+    const laeufer = (x, k) => { const px = X(x[1]), re = px > 55;
+      return `<span class="ff-sr-p ${k ? 'u' : 'o'}${x[0] === b.hl ? ' hl' : ''}" style="left:${pc(px)}">${chip(x[0])}</span>`
+        + `<span class="ff-sr-n ${k ? 'u' : 'o'}${re ? ' re' : ''}${x[0] === b.hl ? ' hl' : ''}" style="${re ? 'right:' + pc(100 - px) : 'left:' + pc(px)}">${_ffNm(x[0])}<b class="num">${zahl(x[1])}</b></span>`; };
+    return `<div class="ff-hz-k">${svgI(b.art === 'tore' ? 'ball' : b.art === 'siege' ? 'trophy' : 'spielfeld')}<b>${esc(AUF_WORT[b.art] || '')} der Laufbahn</b></div>`
+      + `<div class="ff-sr"><i class="ff-sr-b"></i><i class="ff-sr-d" style="left:${pc(Math.min(a, c))};width:${pc(Math.abs(a - c))}"></i>`
+      + z.map(lauf).join('') + z.map(laeufer).join('') + `</div>`
+      + `<div class="ff-leg"><span class="j">heute</span><span class="v">vor 30 Tagen</span></div>`;
+  };
+
+  const insleiter = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]]), st = (b.st || []).slice().sort((x, y) => x[1] - y[1]);
+    if(z.length < 3 || !st.length) return '';
+    const stufe = p => { let k = 0; st.forEach((s, i) => { if(p >= s[1]) k = i; }); return k; };
+    const ks = z.map(x => stufe(x[1])), oben = Math.min(st.length - 1, Math.max(...ks) + 1), unten = Math.min(...ks);
+    const hl = new Set(b.hl || []);
+    const rang = (getPlayerRank(z[0][0]) || {}).label;
+    const zeichen = s => { try { return insigniumStufeSvg(s[0], rang, 0, {bild:true}) || ''; } catch(e){ return ''; } };
+    let h = '';
+    for(let i = oben; i >= unten; i--){
+      const da = z.filter((x, j) => ks[j] === i);
+      h += `<div class="ff-il-z${da.length ? '' : ' ziel'}" style="--k:${oben - i}"><span class="ff-il-s">${zeichen(st[i])}<small>${esc(st[i][2])}</small></span>`
+        + `<span class="ff-il-p">${da.map(x => `<span class="ff-il-w${hl.has(x[0]) ? ' hl' : ''}">${chip(x[0])}${_ffNm(x[0])}`
+          + `<small class="num ff-il-pt">${zahl(x[1])}</small></span>`).join('')}</span></div>`;
+    }
+    return `<div class="ff-il">${h}</div>`;
+  };
+
+  const stapel = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]]);
+    if(!z.length) return '';
+    const max = Math.max(1, ...z.map(x => x[1]));
+    return `<div class="ff-sk">` + z.map((x, i) => `<span class="ff-sk-s${x[0] === b.hl ? ' hl' : ''}" style="--k:${i}">`
+      + `<b class="num">${zahl(x[1])}</b><span class="ff-sk-t" style="height:${Math.max(8, Math.round(x[1] / max * 66))}px">`
+      + [['legendary', x[2]], ['rare', x[3]], ['common', x[4]]].filter(q => q[1] > 0).map(q => `<i class="${q[0]}" style="flex-grow:${q[1]}"></i>`).join('')
+      + `</span>${gesicht(x[0], 26)}${_ffNm(x[0])}</span>`).join('') + `</div>`
+      + `<div class="ff-leg ff-ab-leg"><span class="legendary">legendär</span><span class="rare">selten</span><span class="common">gewöhnlich</span></div>`;
+  };
+
+  const berge = b => {
+    const mp = (b.mp || []).map(x => [String(x[0] || ''), Number(x[1]) || 0]);
+    if(!pm()[b.p] || mp.length < 2) return '';
+    const n = mp.length, basis = Math.min(cfg.start_elo, ...mp.map(x => x[1])), top = Math.max(...mp.map(x => x[1]), b.peak || 0);
+    const Y = e => 96 - (e - basis) / Math.max(1, top - basis) * 84;
+    const cx = i => (i + .5) / n * 100, hw = 100 / n * .78;
+    const rand = v => Math.max(0, Math.min(100, v)).toFixed(1);
+    const berg = (x, i) => `<path class="ff-bg-m${i === n - 1 ? ' jetzt' : ''}" d="M${rand(cx(i) - hw)} 100L${cx(i).toFixed(1)} ${Y(x[1]).toFixed(1)}L${rand(cx(i) + hw)} 100Z"/>`;
+    const vorher = b.peak != null ? Y(b.peak) : null;
+    return `<div class="ff-af-k ff-bg-k">${_ffNm(b.p)}${vorher != null ? `<span class="ff-leg"><span class="r">${b.neu ? 'bester Monat davor' : 'eigener Höchststand'}</span></span>` : ''}</div>`
+      + `<div class="ff-bg"><div class="ff-bg-f"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${mp.map(berg).join('')}`
+      + (vorher != null ? `<line class="ff-bg-r" x1="0" x2="100" y1="${vorher.toFixed(1)}" y2="${vorher.toFixed(1)}"/>` : '') + `</svg>`
+      + `<span class="ff-bg-p" style="left:${pc(cx(n - 1))};top:${pc(Y(mp[n - 1][1]))}">${chip(b.p)}</span></div>`
+      + `<div class="ff-bg-x" style="--n:${n}">${mp.map((x, i) => `<small class="${i === n - 1 ? 'jetzt' : ''}">${esc(x[0])}</small>`).join('')}</div></div>`;
+  };
+
+  const tacho = b => {
+    if(!pm()[b.p]) return '';
+    const halter = (b.halter || []).filter(id => pm()[id]);
+    const q = Math.max(0, Math.min(1, Number(b.nah) || 0)), R = 40, CX = 50, CY = 48;
+    const P = t => [CX - R * Math.cos(Math.PI * t), CY - R * Math.sin(Math.PI * t)];
+    const [ex, ey] = P(q), [nx, ny] = P(q).map((v, i) => i ? CY + (v - CY) * .78 : CX + (v - CX) * .78);
+    const bogen = t => { const [x, y] = P(t); return `M${CX - R} ${CY}A${R} ${R} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`; };
+    const svg = `<svg viewBox="0 0 100 56" aria-hidden="true"><path class="ff-tc-t" d="${bogen(1)}"/>`
+      + (q > 0 ? `<path class="ff-tc-f" d="${bogen(q)}"/>` : '')
+      + `<line class="ff-tc-z" x1="${CX + R - 7}" y1="${CY}" x2="${CX + R + 5}" y2="${CY}"/>`
+      + `<line class="ff-tc-n" x1="${CX}" y1="${CY}" x2="${nx.toFixed(2)}" y2="${ny.toFixed(2)}"/><circle class="ff-tc-c" cx="${CX}" cy="${CY}" r="3.5"/></svg>`;
+    return `<div class="ff-tc"><span class="ff-tc-s">${chip(b.p)}${_ffNm(b.p)}<b class="num">${esc(b.mein || '')}</b></span>`
+      + `<span class="ff-tc-g">${svg}<span class="ff-tc-k">${zkHtml(b.ic || 'trophy', '', '')}</span></span>`
+      + `<span class="ff-tc-s re">${halter.length ? `<span class="sp-chips">${halter.map(chip).join('')}</span><span class="ff-nms">${halter.map(_ffNm).join('')}</span>` : ''}`
+      + `<b class="num">${esc(b.stand || '')}</b></span></div>`;
+  };
+
+  const KAL_WT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const kalender = b => {
+    const pd = (b.pd || []).filter(x => pm()[x.p]), kal = (b.kal || []);
+    if(!pd.length || !kal.length) return '';
+    const metall = {}; (b.pd || []).forEach((x, i) => { metall[x.p] = 'm' + (i + 1); });
+    const kopf = `<div class="ff-kl-k">${(b.pd || []).map((x, i) => pm()[x.p] ? `<span class="ff-kl-a m${i + 1}">${chip(x.p)}${_ffNm(x.p)}</span>` : '').join('')}</div>`;
+    const leer = Array.from({length:Math.max(0, b.wd | 0)}, () => '<span class="ff-kl-c aus"></span>').join('');
+    const zellen = kal.map((c, i) => { const [d, p] = c, last = i === kal.length - 1;
+      if(!p || !pm()[p]) return `<span class="ff-kl-c${last ? ' heute' : ''}"><small class="num">${d}</small></span>`;
+      return `<span class="ff-kl-c sp ${metall[p] || 'fremd'}${last ? ' heute' : ''}">${chip(p)}</span>`; }).join('');
+    return kopf + `<div class="ff-kl">${KAL_WT.map(w => `<small class="ff-kl-w">${w}</small>`).join('')}${leer}${zellen}</div>`
+      + `<div class="ff-leg"><span>Spitze nach jedem Spieltag</span></div>`;
+  };
+
+  const stange = b => {
+    const r = (b.pd || []).filter(x => pm()[x.p]).slice(0, 4);
+    if(r.length < 2) return '';
+    const sturm = b.pos === 'atk', hl = new Set(b.hl || []);
+    const max = Math.max(1, ...r.map(x => Number(x.t) || 0)), min = Math.min(...r.map(x => Number(x.t) || 0));
+    const gr = x => Math.round(22 + 10 * ((Number(x.t) || 0) - min) / Math.max(1, max - min));
+    const XS = sturm ? 78 : 22, xs = [XS].concat([0, 1, 2].map(i => sturm ? 56 - i * 20 : 44 + i * 20));
+    const ys = [50, 30, 70, 30];
+    const feld = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + `<rect class="ff-fd-r" x="1" y="2" width="98" height="96" rx="6"/>`
+      + (sturm ? `<rect class="ff-fd-t" x="95" y="34" width="4" height="32"/><path class="ff-fd-r" d="M1 30A20 20 0 0 1 1 70"/>`
+        : `<rect class="ff-fd-t" x="1" y="34" width="4" height="32"/><path class="ff-fd-r" d="M99 30A20 20 0 0 0 99 70"/>`)
+      + `<line class="ff-fd-s" x1="${XS}" x2="${XS}" y1="0" y2="100"/></svg>`;
+    const fig = (x, i) => `<span class="ff-fd-p${i ? '' : ' eins'}${hl.has(x.p) ? ' hl' : ''}" style="left:${xs[i]}%;top:${ys[i]}%">`
+      + `<span class="ff-av" style="--av:${i ? gr(x) : 34}px">${chip(x.p)}</span>${_ffNm(x.p)}</span>`;
+    return `<div class="ff-hz-k ff-po-k ff-fd-k">${svgI(sturm ? 'bolt' : 'shield')}<b>${sturm ? 'Sturm' : 'Abwehr'}</b><small>Wert der Rangliste</small></div>`
+      + `<div class="ff-fd${sturm ? ' st' : ''}">${feld}${r.map(fig).join('')}</div>`;
+  };
+
+  const duoringe = b => {
+    const r = (b.pd || []).filter(x => pm()[x[0]] && pm()[x[1]]).slice(0, 3);
+    if(!r.length) return '';
+    const U = 2 * Math.PI * 25;
+    return `<div class="ff-dg">` + r.map((x, i) => { const q = x[2] / Math.max(1, x[3]), key = paarKey(x[0], x[1]);
+      return `<span class="ff-dg-d${key === b.hl ? ' hl' : ''}" style="--k:${i}"><span class="ff-dg-r"><svg viewBox="0 0 60 60" aria-hidden="true">`
+        + `<circle class="ff-dg-t" cx="30" cy="30" r="25"/><circle class="ff-dg-f" cx="30" cy="30" r="25" stroke-dasharray="${(U * q).toFixed(1)} ${U.toFixed(1)}" transform="rotate(-90 30 30)"/></svg>`
+        + `<span class="sp-chips">${chip(x[0])}${chip(x[1])}</span></span>`
+        + `<span class="ff-nms">${_ffNm(x[0])}${_ffNm(x[1])}</span><b class="num">${Math.round(q * 100)} %</b></span>`; }).join('') + `</div>`;
+  };
+
+  const kette = b => {
+    if(!pm()[b.a] || !pm()[b.b]) return '';
+    const n = b.n | 0, best = b.best | 0, liga = b.liga | 0, len = Math.min(24, Math.max(n, best, liga, 2));
+    const glieder = Array.from({length:len}, (_, i) => { const k = i < n ? 'w' : i < best ? 'ziel' : 'leer', x = 6 + i * 9;
+      return i % 2 ? `<rect class="ff-kt-g ${k}" x="${x - 4.5}" y="5.5" width="9" height="5" rx="2.5"/>`
+        : `<rect class="ff-kt-g ${k}" x="${x - 6}" y="3" width="12" height="10" rx="5"/>`; }).join('')
+      + (liga > n && liga <= len ? `<line class="ff-kt-l" x1="${(6 + (liga - 1) * 9 + 6).toFixed(1)}" x2="${(6 + (liga - 1) * 9 + 6).toFixed(1)}" y1="0" y2="16"/>` : '');
+    return `<div class="ff-kt"><span class="ff-kt-p">${gesicht(b.a, 30)}${_ffNm(b.a)}</span>`
+      + `<svg viewBox="0 0 ${len * 9 + 3} 16" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${glieder}</svg>`
+      + `<span class="ff-kt-p">${gesicht(b.b, 30)}${_ffNm(b.b)}</span></div>`
+      + `<div class="ff-leg"><span class="g">seit dem ${esc(b.seit || '')}</span>`
+      + (best > n ? `<span class="z">beste der beiden ${best}</span>` : '')
+      + (liga > n ? `<span class="l">längste eines Duos ${liga}</span>` : '') + `</div>`;
+  };
+
+  const teamrennen = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]] && pm()[x[1]]);
+    if(!z.length) return '';
+    const tage = Math.max(2, b.tag | 0);
+    const alle = z.flatMap(x => (x[4] || []).map(e => e[1])).concat([0]);
+    const lo = Math.min(...alle), hi = Math.max(1, ...alle);
+    const X = d => 2 + (d - 1) / (tage - 1) * 96, Y = e => 92 - (e - lo) / Math.max(1, hi - lo) * 84;
+    const andere = z.filter(x => paarKey(x[0], x[1]) !== b.hl);
+    const art = x => paarKey(x[0], x[1]) === b.hl ? 'hl' : andere.indexOf(x) ? 'm2' : 'm1';
+    const linie = (x, i) => { const l = x[4] || []; let d = `M${X(1).toFixed(1)} ${Y(0).toFixed(1)}`, y0 = Y(0);
+      l.forEach(e => { const xx = X(e[0]).toFixed(1); d += `L${xx} ${y0.toFixed(1)}L${xx} ${Y(e[1]).toFixed(1)}`; y0 = Y(e[1]); });
+      d += `L${X(tage).toFixed(1)} ${y0.toFixed(1)}`;
+      return `<path class="ff-tr-l ${art(x)}" d="${d}"/>`; };
+    const svg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="ff-tr-0" x1="0" x2="100" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`
+      + andere.concat(z.filter(x => andere.indexOf(x) < 0)).map(linie).join('') + `</svg>`;
+    return `<div class="ff-tr">${svg}</div>`
+      + z.map((x, i) => `<div class="ff-tr-z ${art(x)}" style="--k:${i}"><i class="ff-tr-m"></i><span class="sp-chips">${chip(x[0])}${chip(x[1])}</span>`
+        + `<span class="ff-nms ff-und">${_ffNm(x[0])}${_ffNm(x[1])}</span><b class="num">${esc(vz(x[2]))}</b></div>`).join('')
+      + `<div class="ff-leg"><span>Elo zusammen im Monat</span></div>`;
+  };
+
   return {
+    steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
@@ -29219,6 +29707,19 @@ const _FF_FORM = (() => {
     partnernetz, duopodest, duorennen, rivale
   };
 })();
+
+const FF_FAMILIE = {
+  aufwind:'kurve', teamrennen:'kurve', gipfel:'kurve',
+  erwartung:'bahnen', halbzeit:'bahnen', hantel:'bahnen', ausbeute:'bahnen', duorennen:'bahnen', aufholjagd:'bahnen', leiter:'bahnen', ziel:'bahnen', rennen:'bahnen',
+  karriere:'podest', position:'podest', vormonat:'podest', duopodest:'podest', podest:'podest',
+  serie:'felder', duoserie:'felder', sammlung:'felder', lauf:'felder', duo:'felder',
+  chronik:'matrix', tafel:'matrix',
+  marke:'ring', duoringe:'ring',
+  liga:'saeulen', saeulen:'saeulen', verteilung:'saeulen',
+  rivale:'tauziehen', duell:'tauziehen',
+  chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', meister:'sterne', sterne:'sterne',
+  saisons:'plaetze', platz:'plaetze', steigung:'steigung', strecke:'strecke', insleiter:'leiter', stufe:'leiter',
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette'};
 
 const INS_ORDNUNG = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte'];
 
@@ -31069,11 +31570,8 @@ function _ndFaktBlatt(s){
       + ab(pm[b.a] && pm[b.b] ? `Die letzten zehn Partien von ${pm[b.a].name} und ${pm[b.b].name}` : '', duoLauf(b.a, b.b))
       + fuss([pm[b.a] && pm[b.b] ? {label:'Zum Duo', ic:'duo', attr:`data-ffziel="team:${esc(b.a)}|${esc(b.b)}"`, prim:true} : null,
         {label:'Zu allen Duos', ic:'users', attr:'data-ffziel="teams:netz"'}]),
-    landkarte:(b, ab) => (b.art === 'wechsel' && b.a0 != null ? ab('Im Sturm gestanden',
-        zeile('Zuletzt', `${Math.round(b.a * 100)}\u00a0% der Partien`) + zeile('Davor', `${Math.round(b.a0 * 100)}\u00a0% der Partien`)) : '')
-      + (b.aG != null ? ab('Das Positionsprofil über die Laufbahn',
-        zeile(`Im Sturm, ${b.aG} Partien`, b.rA > 0 ? 'besser als im Schnitt' : b.rA < 0 ? 'schlechter als im Schnitt' : 'wie im Schnitt')
-        + zeile(`In der Abwehr, ${b.dG} Partien`, b.rD > 0 ? 'besser als im Schnitt' : b.rD < 0 ? 'schlechter als im Schnitt' : 'wie im Schnitt')) : '')
+    landkarte:(b, ab) => (b.aG != null ? ab('Partien über die Laufbahn',
+        zeile('Im Sturm', `${b.aG} ${b.aG === 1 ? 'Partie' : 'Partien'}`) + zeile('In der Abwehr', `${b.dG} ${b.dG === 1 ? 'Partie' : 'Partien'}`)) : '')
       + ab('Was ein Sieg in der Elo bringt', b.fa == null ? '' : [['Im Sturm', b.fa], ['In der Abwehr', b.fd]].map(([l, f]) =>
         zeile(l, f > 0 ? `${f}\u00a0% mehr` : f < 0 ? `${-f}\u00a0% weniger` : 'so viel wie sonst')).join(''))
       + fuss([{label:'Zur Rollen-Landkarte', ic:'sideSwap', attr:'data-ffziel="positions:rollen"', prim:true}]),
@@ -31099,7 +31597,7 @@ function _ndFaktBlatt(s){
           + (x[3] && pm[x[3]] ? `, vor ${pm[x[3]].name} mit ${x[4]}` : ''), x[1])).join(''))
         + fuss([letzt ? {label:'Zum Saison-Rückblick', ic:'calendar', attr:`data-ffziel="saison:${esc(letzt[0])}"`, prim:true} : null, profil(b.hl)]); },
     leiter:(b, ab) => { const id = (b.hl || [])[b.hl && b.hl.length > 1 ? 1 : 0];
-      return (Array.isArray(b.pl) && pm[b.pl[0]] ? ab('In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
+      return (Array.isArray(b.pl) && pm[b.pl[0]] ? ab(b.seit ? 'Seit dem ' + b.seit : 'In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
         + ab('Der Stand am Zeichen', pm[id] ? _newsInsigniumBlock(id) : '')
         + fuss([pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`, prim:true} : null, profil(id)]); },
     ausbeute:(b, ab) => ab('Nach Klassen', (b.z || []).filter(x => pm[x[0]]).map(x => zeile(pm[x[0]].name,
@@ -31144,7 +31642,18 @@ function _ndFaktBlatt(s){
         + fuss([{label:'Zur Rangliste der Duos', ic:'chartBar', attr:'data-ffziel="ranking:duos"', prim:true},
           pm[a1] && pm[a2] ? {label:'Zum Duo', ic:'duo', attr:`data-ffziel="team:${esc(a1)}|${esc(a2)}"`} : null]); },
     rivale:(b, ab) => ab('Jede Begegnung', pm[b.a] && pm[b.b] ? h2hBegegnungenHtml(b.a, b.b) : '')
-      + fuss([pm[b.a] && pm[b.b] ? {label:'Zum Direkten Vergleich', ic:'crossedSwords', attr:`data-ffziel="h2h:${esc(b.a)}|${esc(b.b)}"`, prim:true} : null])
+      + fuss([pm[b.a] && pm[b.b] ? {label:'Zum Direkten Vergleich', ic:'crossedSwords', attr:`data-ffziel="h2h:${esc(b.a)}|${esc(b.b)}"`, prim:true} : null]),
+    steigung:(b, ab) => FF_FRAGEN.hantel(b, ab),
+    strecke:(b, ab) => FF_FRAGEN.aufholjagd(b, ab),
+    insleiter:(b, ab) => FF_FRAGEN.leiter(b, ab),
+    stapel:(b, ab) => FF_FRAGEN.ausbeute(b, ab),
+    berge:(b, ab) => FF_FRAGEN.gipfel(b, ab),
+    tacho:(b, ab) => FF_FRAGEN.ziel(b, ab),
+    kalender:(b, ab) => FF_FRAGEN.vormonat(b, ab),
+    stange:(b, ab) => FF_FRAGEN.position(b, ab),
+    duoringe:(b, ab) => FF_FRAGEN.duopodest(b, ab),
+    kette:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', `${b.w | 0} von ${b.g | 0}`)) : '') + FF_FRAGEN.duo(b, ab),
+    teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab)
   };
   if(bild){
     const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
@@ -31160,15 +31669,17 @@ function _ndFaktBlatt(s){
     else if(d.prestige && pid && pm[pid]) mitte = ab('Der Stand am Zeichen', _newsInsigniumBlock(pid));
     else if(pid && pm[pid]) mitte = ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s));
     const erkl = String(s.desc || '').trim();
-    return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + (erkl ? `<div class="nd-desc nd-ff-erkl">${_newsBetont(erkl)}</div>` : ''), mitte};
+    return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + (erkl ? `<div class="nd-desc nd-ff-erkl">${_newsBetont(erkl)}</div>` : ''),
+      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : ''};
   }
   if(d.leiter || !pid || !pm[pid] || d.vv == null || d.vv === '') return null;
   const kopf = _ndHeldBuehne(pid, d.vv, d.vl || '', false, '');
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
-  if(d.prestige) return {kopf, mitte:ab('Der Stand am Zeichen', _newsInsigniumBlock(pid))};
-  if(d.chronicle) return {kopf, mitte:_newsVerfolger(d.chronicle, [pid], null)
-    || ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s))};
-  return {kopf, mitte:ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s))};
+  const rahmen = h => h ? `<div class="nd-ff-mitte">${h}</div>` : '';
+  if(d.prestige) return {kopf, mitte:rahmen(ab('Der Stand am Zeichen', _newsInsigniumBlock(pid)))};
+  if(d.chronicle) return {kopf, mitte:rahmen(_newsVerfolger(d.chronicle, [pid], null)
+    || ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s)))};
+  return {kopf, mitte:rahmen(ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s)))};
 }
 function _ndFaktLauf(pid, s){
   const t = new Date(s.when).getTime();

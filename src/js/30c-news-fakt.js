@@ -453,29 +453,38 @@ const _FF_FORM = (() => {
         + `<div class="ff-leg"><span class="g">Siege</span><span class="e">erwartet</span></div>` : '');
   };
 
-  // ── Die Rolle: ein Ausschnitt der Rollen-Landkarte ─────────────────
-  // Dieselbe Karte wie über der Positions-Rangliste [§C44]: waagerecht der
-  // Anteil im Sturm, senkrecht, wo die Leistung gegen den eigenen Schnitt
-  // besser ist, die beiden passenden Felder getönt. Hier steht nur der eine
-  // Spieler darin; beim Wechsel zeigt ein Pfeil, woher er kommt.
+  // ── Die Rolle: die Stangen von Sturm und Abwehr ────────────────────
+  // Die Karte war ein Ausschnitt der Rollen-Landkarte: ein leeres Viereck,
+  // ein Gesicht darin und blasse Feldnamen, und wo jemand stärker ist, las
+  // man erst nach dem Satz im Blatt. Jetzt steht er auf beiden Stangen,
+  // so groß wie sein Anteil der Partien dort; daneben der Anteil und die
+  // Leistung gegen den eigenen Schnitt [§C44], Grün darüber, Rot darunter
+  // [§C25]. Die stärkere Stange trägt die Farbe der Karte. Beim Wechsel
+  // steht unter dem Anteil, wie viel es davor waren. Die Rollen-Landkarte
+  // der App bleibt, wie sie ist; gespeicherte Karten mit diesem Bild
+  // zeichnen sich ebenso.
+  const ROLLE = [['atk', 'bolt', 'Sturm'], ['def', 'shield', 'Abwehr']];
   const landkarte = b => {
     if(!pm()[b.p]) return '';
-    const W = 300, H = 120, MX = W / 2, MY = H / 2, s = Math.max(.10, Number(b.s) || .10);
-    const X = a => 24 + Math.max(0, Math.min(1, a)) * (W - 48);
-    const Y = d => MY - Math.max(-1, Math.min(1, d / s)) * (MY - 22);
-    const x = X(b.a), y = Y(b.d), x0 = b.a0 == null ? null : X(b.a0);
-    const pfeil = x0 == null ? '' : `<line class="ff-lk-w" x1="${x0.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + (x0 < x ? -16 : 16)).toFixed(1)}" y2="${y.toFixed(1)}"/>`
-      + `<circle class="ff-lk-v" cx="${x0.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/>`;
-    // Die Felder stehen auf der Seite, auf der das Gesicht nicht steht:
-    // links lag „in der Abwehr stärker" unter dem Namen dessen, der meist in
-    // der Abwehr spielt.
-    return `<div class="ff-lk${x < MX ? ' re' : ''}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
-      + `<rect class="rk-q" x="${MX}" y="0" width="${MX}" height="${MY}"/><rect class="rk-q" x="0" y="${MY}" width="${MX}" height="${MY}"/>`
-      + `<line class="rk-m" x1="${MX}" x2="${MX}" y1="0" y2="${H}"/><line class="rk-m" x1="0" x2="${W}" y1="${MY}" y2="${MY}"/>`
-      + `<rect class="rk-a" x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="8"/>${pfeil}</svg>`
-      + `<span class="ff-lk-f o">im Sturm stärker</span><span class="ff-lk-f u">in der Abwehr stärker</span>`
-      + `<span class="rk-p" data-pid="${esc(b.p)}" style="left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%;--r:13px">${rcpAvHtml(b.p, 26, {})}<b>${esc(_spName(b.p))}</b></span></div>`
-      + `<div class="rk-ax"><span>← meist in der Abwehr</span><span>meist im Sturm →</span></div>`;
+    const a = Math.max(0, Math.min(1, Number(b.a) || 0)), a0 = b.a0 == null ? null : Math.max(0, Math.min(1, Number(b.a0)));
+    const st = b.st === 'atk' || b.st === 'def' ? b.st : null;
+    const leist = v => v == null || !isFinite(v) ? '' : `<i class="ff-ro-l ${v > 0 ? 'auf' : v < 0 ? 'ab' : ''}">${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(Math.round(v))}</i>`;
+    const stange = ([pos, ic, wort]) => {
+      const q = pos === 'atk' ? a : 1 - a, q0 = a0 == null ? null : pos === 'atk' ? a0 : 1 - a0;
+      const px = Math.round(18 + q * 20), r = pos === 'atk' ? b.rA : b.rD;
+      // Zwei Figuren aus Metall links und rechts, das Gesicht in der Mitte:
+      // eine Stange am Tisch.
+      const figur = x => `<i class="ff-ro-f" style="left:${x}%"></i>`;
+      return `<div class="ff-ro-z${st === pos ? ' st' : ''}${q >= .5 ? ' meist' : ''}">`
+        + `<span class="ff-ro-k">${svgI(ic)}<b>${wort}</b>${st === pos ? '<small>stärker</small>' : ''}</span>`
+        + `<span class="ff-ro-s"><i class="ff-ro-g"></i>${figur(16)}${figur(84)}`
+        + `<span class="ff-ro-p"><span class="ff-av" style="--av:${px}px">${chip(b.p)}</span></span></span>`
+        + `<span class="ff-ro-w"><b class="num">${Math.round(q * 100)}\u00a0%</b>`
+        + (q0 != null ? `<small class="num">davor ${Math.round(q0 * 100)}\u00a0%</small>` : '') + `</span>`
+        + `<span class="ff-ro-e">${leist(r)}</span></div>`;
+    };
+    return `<div class="ff-ro-n">${_ffNm(b.p)}</div><div class="ff-ro">${ROLLE.map(stange).join('')}</div>`
+      + `<div class="ff-leg"><span>Anteil der Partien</span><span>Leistung zum Schnitt</span></div>`;
   };
 
   // ── Die Liga in Zahlen: die Marke auf Klappziffern, die Monate als Säulen
@@ -539,7 +548,9 @@ const _FF_FORM = (() => {
   const mitBewegung = (b, o) => {
     const l = (b.pd || []).slice(0, 3), still = l.every((x, k) => x.v === k + 1);
     const h = podest(b.pd, Object.assign({hl:b.hl}, o, still ? {} : {u:(x, k) => bewegung(k + 1, x.v)}));
-    return h && !still ? h + `<div class="ff-leg"><span>Bewegung in 14 Tagen</span></div>` : h;
+    // Die Ewige Tafel vergleicht mit dem Tag ihrer letzten Karte (`seit`);
+    // gespeicherte Karten ohne ihn mit vierzehn Tagen.
+    return h && !still ? h + `<div class="ff-leg"><span>Bewegung ${b.seit ? 'seit dem ' + esc(b.seit) : 'in 14 Tagen'}</span></div>` : h;
   };
   const karriere = b => mitBewegung(b, {ins:true});
 
@@ -755,7 +766,262 @@ const _FF_FORM = (() => {
         + `<div class="ff-leg ff-rv-l"><span>jüngstes Duell rechts</span></div>` : '');
   };
 
+  // ══ Die Bilder der vierten Runde [28-news-ambient] ════════════════════
+  // Vier Fragen trugen ein Podest, sieben Bahnen, zwei dieselbe Kurve und
+  // zwei dieselben Felder, und im Feed stand dasselbe Bild an zwei Tagen
+  // hintereinander, obwohl die Frage eine andere war. Jede Frage zeichnet
+  // jetzt ihre Sache: die Stange der Position, die Leiter des Insigniums,
+  // die Berge der Monate, den Kalender des Monats, die Kette eines Duos.
+  // Die Formen der Runden davor bleiben für gespeicherte Karten [§C33].
+  // Gesichter, Punkte und Beschriftungen stehen als HTML über der Zeichnung,
+  // weil eine gedehnte Zeichnung (`preserveAspectRatio="none"`) einen Kreis
+  // und eine Schrift verzerrt; die Linien dehnen sich mit, ohne dicker zu
+  // werden (`vector-effect`).
+  const pc = v => (Math.round(v * 100) / 100).toFixed(2) + '%';
+
+  // ── Form gegen Laufbahn: zwei Achsen, die Linie ist der Sprung ─────
+  // Links die Siegquote der Laufbahn davor, rechts die der vierzehn Tage;
+  // je Spieler eine Linie, die steigt, wenn er über sich hinauswächst.
+  // Rechts stehen die Namen in der Folge der vierzehn Tage, jeder mit
+  // seinem Sprung, und eine feine Linie führt von der Achse zu ihm. Die
+  // Quote der vierzehn Tage nennt der Titel; hier ist sie die Höhe.
+  const steigung = b => {
+    const r = (b.z || []).filter(x => pm()[x.p]);
+    if(!r.length) return '';
+    const werte = r.flatMap(x => [x.v, x.j]);
+    const lo = Math.max(0, Math.floor((Math.min(...werte) - 4) / 10) * 10), hi = Math.min(100, Math.ceil((Math.max(...werte) + 4) / 10) * 10);
+    const XL = 8, XR = 40, Y = q => 10 + (hi - q) / Math.max(1, hi - lo) * 80;
+    const folge = r.slice().sort((a, c) => c.j - a.j || (a.hell ? -1 : 1));
+    const slot = i => folge.length === 1 ? Y(folge[0].j) : 14 + i * 72 / (folge.length - 1);
+    const linien = r.map(x => `<line class="ff-sg-l${x.hell ? ' hl' : ''}" x1="${XL}" y1="${Y(x.v).toFixed(1)}" x2="${XR}" y2="${Y(x.j).toFixed(1)}"/>`).join('')
+      + folge.map((x, i) => `<line class="ff-sg-v${x.hell ? ' hl' : ''}" x1="${XR}" y1="${Y(x.j).toFixed(1)}" x2="45" y2="${slot(i).toFixed(1)}"/>`).join('');
+    const punkte = r.map(x => [[XL, x.v, 'v'], [XR, x.j, 'j']].map(([px, q, k]) =>
+      `<i class="ff-sg-p ${k}${x.hell ? ' hl' : ''}" style="left:${px}%;top:${pc(Y(q))}"></i>`).join('')).join('');
+    return `<div class="ff-sg"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + `<line class="ff-sg-a" x1="${XL}" x2="${XL}" y1="6" y2="94"/><line class="ff-sg-a" x1="${XR}" x2="${XR}" y1="6" y2="94"/>`
+      + (lo < 50 && hi > 50 ? `<line class="ff-sg-h" x1="${XL}" x2="${XR}" y1="${Y(50).toFixed(1)}" y2="${Y(50).toFixed(1)}"/>` : '') + `${linien}</svg>${punkte}`
+      // Eine Bezugslinie bei der Hälfte statt Ziffern an den Enden: die
+      // Enden der gezoomten Achse waren runde Zahlen, die in der Erklärung
+      // als Mindestmenge standen („10 %" über „ab 10 Partien").
+      + (lo < 50 && hi > 50 ? `<em class="ff-sg-t num" style="top:${pc(Y(50))}">50\u00a0%</em>` : '')
+      + folge.map((x, i) => `<span class="ff-sg-n${x.hell ? ' hl' : ''}" style="top:${pc(slot(i))}">${chip(x.p)}${_ffNm(x.p)}<b class="num">${esc(vz(x.j - x.v))}</b></span>`).join('')
+      + `</div><div class="ff-sg-x"><span>davor</span><span>14 Tage</span></div>`;
+  };
+
+  // ── Die Aufholjagd: eine Strecke, zwei Läufer ───────────────────────
+  // Beide stehen auf derselben Bahn, gezoomt auf das Stück, auf dem sie
+  // laufen; der Ring ist, wo jeder vor dreißig Tagen stand, der Pfeil sein
+  // Weg seitdem. Der Abstand von heute ist das helle Stück dazwischen. Der
+  // Führende steht über der Bahn, der Verfolger darunter, damit sich zwei
+  // nahe Gesichter nicht decken.
+  const strecke = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]]);
+    if(z.length !== 2) return '';
+    const werte = z.flatMap(x => [x[1], x[2]]), lo0 = Math.min(...werte), hi = Math.max(...werte);
+    const lo = Math.max(0, lo0 - Math.max(1, (hi - lo0) * .12)), sp = Math.max(1, hi - lo);
+    const X = v => 6 + (v - lo) / sp * 88;
+    const [vorn, hinten] = z;
+    const a = X(vorn[1]), c = X(hinten[1]);
+    const lauf = (x, k) => `<i class="ff-sr-w${x[0] === b.hl ? ' hl' : ''}" style="left:${pc(Math.min(X(x[2]), X(x[1])))};width:${pc(Math.abs(X(x[1]) - X(x[2])))}"></i>`
+      + `<i class="ff-sr-g" style="left:${pc(X(x[2]))}"></i>`;
+    const laeufer = (x, k) => { const px = X(x[1]), re = px > 55;
+      return `<span class="ff-sr-p ${k ? 'u' : 'o'}${x[0] === b.hl ? ' hl' : ''}" style="left:${pc(px)}">${chip(x[0])}</span>`
+        + `<span class="ff-sr-n ${k ? 'u' : 'o'}${re ? ' re' : ''}${x[0] === b.hl ? ' hl' : ''}" style="${re ? 'right:' + pc(100 - px) : 'left:' + pc(px)}">${_ffNm(x[0])}<b class="num">${zahl(x[1])}</b></span>`; };
+    return `<div class="ff-hz-k">${svgI(b.art === 'tore' ? 'ball' : b.art === 'siege' ? 'trophy' : 'spielfeld')}<b>${esc(AUF_WORT[b.art] || '')} der Laufbahn</b></div>`
+      + `<div class="ff-sr"><i class="ff-sr-b"></i><i class="ff-sr-d" style="left:${pc(Math.min(a, c))};width:${pc(Math.abs(a - c))}"></i>`
+      + z.map(lauf).join('') + z.map(laeufer).join('') + `</div>`
+      + `<div class="ff-leg"><span class="j">heute</span><span class="v">vor 30 Tagen</span></div>`;
+  };
+
+  // ── Die Leiter des Insigniums: wer auf welcher Stufe steht ─────────
+  // Die Stufen stehen übereinander, oben die nächste, die noch keiner der
+  // fünf erreicht hat, gestrichelt als Ziel; auf jeder Stufe ihr Zeichen
+  // und, wer dort steht, der Vordere zuerst [§C30]. Die Punkte stehen im
+  // Blatt; hier zählt die Stufe.
+  const insleiter = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]]), st = (b.st || []).slice().sort((x, y) => x[1] - y[1]);
+    if(z.length < 3 || !st.length) return '';
+    const stufe = p => { let k = 0; st.forEach((s, i) => { if(p >= s[1]) k = i; }); return k; };
+    const ks = z.map(x => stufe(x[1])), oben = Math.min(st.length - 1, Math.max(...ks) + 1), unten = Math.min(...ks);
+    const hl = new Set(b.hl || []);
+    const rang = (getPlayerRank(z[0][0]) || {}).label;
+    const zeichen = s => { try { return insigniumStufeSvg(s[0], rang, 0, {bild:true}) || ''; } catch(e){ return ''; } };
+    let h = '';
+    for(let i = oben; i >= unten; i--){
+      const da = z.filter((x, j) => ks[j] === i);
+      h += `<div class="ff-il-z${da.length ? '' : ' ziel'}" style="--k:${oben - i}"><span class="ff-il-s">${zeichen(st[i])}<small>${esc(st[i][2])}</small></span>`
+        + `<span class="ff-il-p">${da.map(x => `<span class="ff-il-w${hl.has(x[0]) ? ' hl' : ''}">${chip(x[0])}${_ffNm(x[0])}`
+          + `<small class="num ff-il-pt">${zahl(x[1])}</small></span>`).join('')}</span></div>`;
+    }
+    return `<div class="ff-il">${h}</div>`;
+  };
+
+  // ── Die Auszeichnungen des Monats: je Spieler ein Stapel ───────────
+  // Dieselbe Säule wie in der Ehrung [§C27]: gestapelt aus den Klassen,
+  // legendär oben in Gold, selten in Violett, gewöhnlich in Metall
+  // [§C25], so hoch wie die Zahl; darunter Gesicht und Name.
+  const stapel = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]]);
+    if(!z.length) return '';
+    const max = Math.max(1, ...z.map(x => x[1]));
+    return `<div class="ff-sk">` + z.map((x, i) => `<span class="ff-sk-s${x[0] === b.hl ? ' hl' : ''}" style="--k:${i}">`
+      + `<b class="num">${zahl(x[1])}</b><span class="ff-sk-t" style="height:${Math.max(8, Math.round(x[1] / max * 66))}px">`
+      + [['legendary', x[2]], ['rare', x[3]], ['common', x[4]]].filter(q => q[1] > 0).map(q => `<i class="${q[0]}" style="flex-grow:${q[1]}"></i>`).join('')
+      + `</span>${gesicht(x[0], 26)}${_ffNm(x[0])}</span>`).join('') + `</div>`
+      + `<div class="ff-leg ff-ab-leg"><span class="legendary">legendär</span><span class="rare">selten</span><span class="common">gewöhnlich</span></div>`;
+  };
+
+  // ── So hoch wie nie: je Monat ein Berg ─────────────────────────────
+  // Der höchste Stand jedes Monats als Gipfel, der laufende in der Farbe
+  // der Karte und mit dem Gesicht auf seiner Spitze; die gestrichelte Linie
+  // ist der höchste Stand davor. Ob der Berg darüber hinausragt, ist die
+  // Aussage; die Zahl steht im Titel.
+  const berge = b => {
+    const mp = (b.mp || []).map(x => [String(x[0] || ''), Number(x[1]) || 0]);
+    if(!pm()[b.p] || mp.length < 2) return '';
+    const n = mp.length, basis = Math.min(cfg.start_elo, ...mp.map(x => x[1])), top = Math.max(...mp.map(x => x[1]), b.peak || 0);
+    const Y = e => 96 - (e - basis) / Math.max(1, top - basis) * 84;
+    const cx = i => (i + .5) / n * 100, hw = 100 / n * .78;
+    // Der Fuß eines Bergs am Rand endet am Rand: über ihn hinaus lief die
+    // Zeichnung aus der Karte.
+    const rand = v => Math.max(0, Math.min(100, v)).toFixed(1);
+    const berg = (x, i) => `<path class="ff-bg-m${i === n - 1 ? ' jetzt' : ''}" d="M${rand(cx(i) - hw)} 100L${cx(i).toFixed(1)} ${Y(x[1]).toFixed(1)}L${rand(cx(i) + hw)} 100Z"/>`;
+    const vorher = b.peak != null ? Y(b.peak) : null;
+    return `<div class="ff-af-k ff-bg-k">${_ffNm(b.p)}${vorher != null ? `<span class="ff-leg"><span class="r">${b.neu ? 'bester Monat davor' : 'eigener Höchststand'}</span></span>` : ''}</div>`
+      + `<div class="ff-bg"><div class="ff-bg-f"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${mp.map(berg).join('')}`
+      + (vorher != null ? `<line class="ff-bg-r" x1="0" x2="100" y1="${vorher.toFixed(1)}" y2="${vorher.toFixed(1)}"/>` : '') + `</svg>`
+      + `<span class="ff-bg-p" style="left:${pc(cx(n - 1))};top:${pc(Y(mp[n - 1][1]))}">${chip(b.p)}</span></div>`
+      + `<div class="ff-bg-x" style="--n:${n}">${mp.map((x, i) => `<small class="${i === n - 1 ? 'jetzt' : ''}">${esc(x[0])}</small>`).join('')}</div></div>`;
+  };
+
+  // ── Ein Rekord in Reichweite: der Zeiger vor der Marke ─────────────
+  // Der Bogen reicht von null bis zum Wert des Rekords, die goldene Marke
+  // am Ende ist er; der Zeiger steht, wo der Spieler jetzt ist. Links er
+  // mit seinem Wert, rechts, wer den Rekord hält [§C25: Gold heißt ein
+  // heute gehaltener Rekord].
+  const tacho = b => {
+    if(!pm()[b.p]) return '';
+    const halter = (b.halter || []).filter(id => pm()[id]);
+    const q = Math.max(0, Math.min(1, Number(b.nah) || 0)), R = 40, CX = 50, CY = 48;
+    const P = t => [CX - R * Math.cos(Math.PI * t), CY - R * Math.sin(Math.PI * t)];
+    const [ex, ey] = P(q), [nx, ny] = P(q).map((v, i) => i ? CY + (v - CY) * .78 : CX + (v - CX) * .78);
+    const bogen = t => { const [x, y] = P(t); return `M${CX - R} ${CY}A${R} ${R} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`; };
+    const svg = `<svg viewBox="0 0 100 56" aria-hidden="true"><path class="ff-tc-t" d="${bogen(1)}"/>`
+      + (q > 0 ? `<path class="ff-tc-f" d="${bogen(q)}"/>` : '')
+      + `<line class="ff-tc-z" x1="${CX + R - 7}" y1="${CY}" x2="${CX + R + 5}" y2="${CY}"/>`
+      + `<line class="ff-tc-n" x1="${CX}" y1="${CY}" x2="${nx.toFixed(2)}" y2="${ny.toFixed(2)}"/><circle class="ff-tc-c" cx="${CX}" cy="${CY}" r="3.5"/></svg>`;
+    return `<div class="ff-tc"><span class="ff-tc-s">${chip(b.p)}${_ffNm(b.p)}<b class="num">${esc(b.mein || '')}</b></span>`
+      + `<span class="ff-tc-g">${svg}<span class="ff-tc-k">${zkHtml(b.ic || 'trophy', '', '')}</span></span>`
+      + `<span class="ff-tc-s re">${halter.length ? `<span class="sp-chips">${halter.map(chip).join('')}</span><span class="ff-nms">${halter.map(_ffNm).join('')}</span>` : ''}`
+      + `<b class="num">${esc(b.stand || '')}</b></span></div>`;
+  };
+
+  // ── Der Monat danach als Kalender ──────────────────────────────────
+  // Oben das Podest des Vormonats, jeder im Ring seines Metalls; darunter
+  // jeder Tag des neuen Monats, an einem Spieltag mit dem Gesicht dessen,
+  // der die Tabelle am Abend anführte — im Ring seines Metalls, wenn er auf
+  // dem Podest des Vormonats stand. So sieht man, ob das alte Podest den
+  // neuen Monat trägt, ohne ein zweites Podest.
+  const KAL_WT = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+  const kalender = b => {
+    const pd = (b.pd || []).filter(x => pm()[x.p]), kal = (b.kal || []);
+    if(!pd.length || !kal.length) return '';
+    const metall = {}; (b.pd || []).forEach((x, i) => { metall[x.p] = 'm' + (i + 1); });
+    const kopf = `<div class="ff-kl-k">${(b.pd || []).map((x, i) => pm()[x.p] ? `<span class="ff-kl-a m${i + 1}">${chip(x.p)}${_ffNm(x.p)}</span>` : '').join('')}</div>`;
+    const leer = Array.from({length:Math.max(0, b.wd | 0)}, () => '<span class="ff-kl-c aus"></span>').join('');
+    const zellen = kal.map((c, i) => { const [d, p] = c, last = i === kal.length - 1;
+      if(!p || !pm()[p]) return `<span class="ff-kl-c${last ? ' heute' : ''}"><small class="num">${d}</small></span>`;
+      return `<span class="ff-kl-c sp ${metall[p] || 'fremd'}${last ? ' heute' : ''}">${chip(p)}</span>`; }).join('');
+    return kopf + `<div class="ff-kl">${KAL_WT.map(w => `<small class="ff-kl-w">${w}</small>`).join('')}${leer}${zellen}</div>`
+      + `<div class="ff-leg"><span>Spitze nach jedem Spieltag</span></div>`;
+  };
+
+  // ── Eine Position: die Stange auf dem halben Feld ──────────────────
+  // Die Abwehr steht vor dem eigenen Tor links, der Sturm vor dem Tor
+  // gegenüber rechts. Auf der Stange der Erste der Rangliste, dahinter die
+  // nächsten, je kleiner, je kleiner ihr Wert; wer gemeint ist, in der
+  // Farbe der Karte.
+  const stange = b => {
+    const r = (b.pd || []).filter(x => pm()[x.p]).slice(0, 4);
+    if(r.length < 2) return '';
+    const sturm = b.pos === 'atk', hl = new Set(b.hl || []);
+    const max = Math.max(1, ...r.map(x => Number(x.t) || 0)), min = Math.min(...r.map(x => Number(x.t) || 0));
+    const gr = x => Math.round(22 + 10 * ((Number(x.t) || 0) - min) / Math.max(1, max - min));
+    const XS = sturm ? 78 : 22, xs = [XS].concat([0, 1, 2].map(i => sturm ? 56 - i * 20 : 44 + i * 20));
+    const ys = [50, 30, 70, 30];
+    const feld = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + `<rect class="ff-fd-r" x="1" y="2" width="98" height="96" rx="6"/>`
+      + (sturm ? `<rect class="ff-fd-t" x="95" y="34" width="4" height="32"/><path class="ff-fd-r" d="M1 30A20 20 0 0 1 1 70"/>`
+        : `<rect class="ff-fd-t" x="1" y="34" width="4" height="32"/><path class="ff-fd-r" d="M99 30A20 20 0 0 0 99 70"/>`)
+      + `<line class="ff-fd-s" x1="${XS}" x2="${XS}" y1="0" y2="100"/></svg>`;
+    const fig = (x, i) => `<span class="ff-fd-p${i ? '' : ' eins'}${hl.has(x.p) ? ' hl' : ''}" style="left:${xs[i]}%;top:${ys[i]}%">`
+      + `<span class="ff-av" style="--av:${i ? gr(x) : 34}px">${chip(x.p)}</span>${_ffNm(x.p)}</span>`;
+    return `<div class="ff-hz-k ff-po-k ff-fd-k">${svgI(sturm ? 'bolt' : 'shield')}<b>${sturm ? 'Sturm' : 'Abwehr'}</b><small>Wert der Rangliste</small></div>`
+      + `<div class="ff-fd${sturm ? ' st' : ''}">${feld}${r.map(fig).join('')}</div>`;
+  };
+
+  // ── Die Rangliste der Duos: drei Ringe ─────────────────────────────
+  // Je Duo seine beiden Gesichter im Ring seiner Siegquote, in der Folge
+  // der Liste; das gemeinte in der Farbe der Karte. Ein Duo hat keinen
+  // Rang und kein Wappen [allgemein]: kein Sockel, keine Platzziffer.
+  const duoringe = b => {
+    const r = (b.pd || []).filter(x => pm()[x[0]] && pm()[x[1]]).slice(0, 3);
+    if(!r.length) return '';
+    const U = 2 * Math.PI * 25;
+    return `<div class="ff-dg">` + r.map((x, i) => { const q = x[2] / Math.max(1, x[3]), key = paarKey(x[0], x[1]);
+      return `<span class="ff-dg-d${key === b.hl ? ' hl' : ''}" style="--k:${i}"><span class="ff-dg-r"><svg viewBox="0 0 60 60" aria-hidden="true">`
+        + `<circle class="ff-dg-t" cx="30" cy="30" r="25"/><circle class="ff-dg-f" cx="30" cy="30" r="25" stroke-dasharray="${(U * q).toFixed(1)} ${U.toFixed(1)}" transform="rotate(-90 30 30)"/></svg>`
+        + `<span class="sp-chips">${chip(x[0])}${chip(x[1])}</span></span>`
+        + `<span class="ff-nms">${_ffNm(x[0])}${_ffNm(x[1])}</span><b class="num">${Math.round(q * 100)} %</b></span>`; }).join('') + `</div>`;
+  };
+
+  // ── Ein Duo in Serie: die Kette zwischen zwei Gesichtern ───────────
+  // Jeder gemeinsame Sieg ein Glied; gestrichelt bis zur besten Serie der
+  // beiden, der Strich die längste eines anderen Duos — wie die Serie
+  // eines Spielers, aber als Kette, die die beiden verbindet.
+  const kette = b => {
+    if(!pm()[b.a] || !pm()[b.b]) return '';
+    const n = b.n | 0, best = b.best | 0, liga = b.liga | 0, len = Math.min(24, Math.max(n, best, liga, 2));
+    const glieder = Array.from({length:len}, (_, i) => { const k = i < n ? 'w' : i < best ? 'ziel' : 'leer', x = 6 + i * 9;
+      return i % 2 ? `<rect class="ff-kt-g ${k}" x="${x - 4.5}" y="5.5" width="9" height="5" rx="2.5"/>`
+        : `<rect class="ff-kt-g ${k}" x="${x - 6}" y="3" width="12" height="10" rx="5"/>`; }).join('')
+      + (liga > n && liga <= len ? `<line class="ff-kt-l" x1="${(6 + (liga - 1) * 9 + 6).toFixed(1)}" x2="${(6 + (liga - 1) * 9 + 6).toFixed(1)}" y1="0" y2="16"/>` : '');
+    return `<div class="ff-kt"><span class="ff-kt-p">${gesicht(b.a, 30)}${_ffNm(b.a)}</span>`
+      + `<svg viewBox="0 0 ${len * 9 + 3} 16" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${glieder}</svg>`
+      + `<span class="ff-kt-p">${gesicht(b.b, 30)}${_ffNm(b.b)}</span></div>`
+      + `<div class="ff-leg"><span class="g">seit dem ${esc(b.seit || '')}</span>`
+      + (best > n ? `<span class="z">beste der beiden ${best}</span>` : '')
+      + (liga > n ? `<span class="l">längste eines Duos ${liga}</span>` : '') + `</div>`;
+  };
+
+  // ── Das Rennen um das Team der Saison: der Verlauf des Monats ──────
+  // Je Duo seine Elo zusammen nach jedem Spieltag, an dem es spielte, als
+  // Treppe über die Tage des Monats; das gemeinte in der Farbe der Karte,
+  // die übrigen in Metall, das dritte gestrichelt. Darunter die Duos mit
+  // dem Stand von heute in derselben Linie.
+  const teamrennen = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]] && pm()[x[1]]);
+    if(!z.length) return '';
+    const tage = Math.max(2, b.tag | 0);
+    const alle = z.flatMap(x => (x[4] || []).map(e => e[1])).concat([0]);
+    const lo = Math.min(...alle), hi = Math.max(1, ...alle);
+    const X = d => 2 + (d - 1) / (tage - 1) * 96, Y = e => 92 - (e - lo) / Math.max(1, hi - lo) * 84;
+    const andere = z.filter(x => paarKey(x[0], x[1]) !== b.hl);
+    const art = x => paarKey(x[0], x[1]) === b.hl ? 'hl' : andere.indexOf(x) ? 'm2' : 'm1';
+    const linie = (x, i) => { const l = x[4] || []; let d = `M${X(1).toFixed(1)} ${Y(0).toFixed(1)}`, y0 = Y(0);
+      l.forEach(e => { const xx = X(e[0]).toFixed(1); d += `L${xx} ${y0.toFixed(1)}L${xx} ${Y(e[1]).toFixed(1)}`; y0 = Y(e[1]); });
+      d += `L${X(tage).toFixed(1)} ${y0.toFixed(1)}`;
+      return `<path class="ff-tr-l ${art(x)}" d="${d}"/>`; };
+    const svg = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line class="ff-tr-0" x1="0" x2="100" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`
+      + andere.concat(z.filter(x => andere.indexOf(x) < 0)).map(linie).join('') + `</svg>`;
+    return `<div class="ff-tr">${svg}</div>`
+      + z.map((x, i) => `<div class="ff-tr-z ${art(x)}" style="--k:${i}"><i class="ff-tr-m"></i><span class="sp-chips">${chip(x[0])}${chip(x[1])}</span>`
+        + `<span class="ff-nms ff-und">${_ffNm(x[0])}${_ffNm(x[1])}</span><b class="num">${esc(vz(x[2]))}</b></div>`).join('')
+      + `<div class="ff-leg"><span>Elo zusammen im Monat</span></div>`;
+  };
+
   return {
+    steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
@@ -764,3 +1030,21 @@ const _FF_FORM = (() => {
     partnernetz, duopodest, duorennen, rivale
   };
 })();
+
+// ── Die Familien der Bildformen [§C33] ─────────────────────────────────
+// Formen, die gleich aussehen, gehören zu einer Familie; die Ziehung sperrt
+// die Familie der Karte davor (28-news-ambient.js), und tests/ambient liest
+// dieselbe Tafel. Alte Formen stehen dabei, weil gespeicherte Karten sie
+// tragen.
+const FF_FAMILIE = {
+  aufwind:'kurve', teamrennen:'kurve', gipfel:'kurve',
+  erwartung:'bahnen', halbzeit:'bahnen', hantel:'bahnen', ausbeute:'bahnen', duorennen:'bahnen', aufholjagd:'bahnen', leiter:'bahnen', ziel:'bahnen', rennen:'bahnen',
+  karriere:'podest', position:'podest', vormonat:'podest', duopodest:'podest', podest:'podest',
+  serie:'felder', duoserie:'felder', sammlung:'felder', lauf:'felder', duo:'felder',
+  chronik:'matrix', tafel:'matrix',
+  marke:'ring', duoringe:'ring',
+  liga:'saeulen', saeulen:'saeulen', verteilung:'saeulen',
+  rivale:'tauziehen', duell:'tauziehen',
+  chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', meister:'sterne', sterne:'sterne',
+  saisons:'plaetze', platz:'plaetze', steigung:'steigung', strecke:'strecke', insleiter:'leiter', stufe:'leiter',
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette'};

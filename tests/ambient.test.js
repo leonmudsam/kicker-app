@@ -94,7 +94,7 @@ function build(iso, existing){
     _cache._stories = ${JSON.stringify(existing || [])}.map(s => Object.assign({}, s, {when:new Date(s.when)}));
     return _buildAmbientStories(new Date(${JSON.stringify(iso)}), pmap(), id=>pname(id))
       .map(s => ({id:s.id, when:s.when.toISOString(), sub:s.dataRef.sub, title:s.title,
-                  rubrik:s.dataRef.ambientRubrik,
+                  rubrik:s.dataRef.ambientRubrik, bild:s.dataRef.bild || null,
                   pids:(s.dataRef.ambientPids||(s.dataRef.ambientPid?[s.dataRef.ambientPid]:[]))}));
   })()`);
 }
@@ -306,6 +306,9 @@ ok(_kleinerPool.n >= 1 && _kleinerPool.sauber,
 // Monatshalbzeit gehoert dem 15. und der Jahresblick dem 1. Januar, sie
 // haengen nicht am Losverfahren. Gemessen stand `rueckblick_halbzeit`
 // nach 23 Tagen wieder da — einmal gezogen, einmal als Pflicht am 15.
+// Die Familien der Bildformen liest der Test aus der App (`FF_FAMILIE`).
+const _ffFamilie = JSON.parse(K.eval(`typeof FF_FAMILIE === 'object' ? JSON.stringify(FF_FAMILIE)
+  : JSON.stringify({karriere:'podest', position:'podest', vormonat:'podest', duopodest:'podest', podest:'podest'})`));
 const _pflichtKeys = new Set(K.eval(
   `_ambientTemplatePool(new Date(), pmap(), id=>pname(id))`
   + `.filter(t => typeof t.pflicht === 'function').map(t => t.key)`));
@@ -326,7 +329,8 @@ const _thesen = (function(){
   const start = new Date('2026-08-20T00:00:00').getTime();
   const bestand = [];
   const wann = {};   // These -> letzter Tag
-  let verstoesse = [], thesen = 0;
+  const wannFrage = {}, folge = [];
+  let verstoesse = [], thesen = 0, gleicheFolge = 0, frageWieder = [];
   for(let d = 0; d < 40; d++){
     [10, 19].forEach(std => {
       const t = new Date(start + d * 864e5);
@@ -336,7 +340,7 @@ const _thesen = (function(){
       neu.forEach(x => {
         bestand.push({id:x.id, when:x.when, title:x.title, desc:'gespeichert',
           prio:20, cat:'season', ic:'sparkle',
-          dataRef:{type:'ambient', sub:x.sub, ambientRubrik:x.rubrik, ambientPids:x.pids}});
+          dataRef:{type:'ambient', sub:x.sub, ambientRubrik:x.rubrik, ambientPids:x.pids, bild:x.bild}});
         // Der Abstand zaehlt am Datum der KARTE, nicht am Tag des Nachlaufs:
         // der erste Durchgang traegt das ganze Feed-Fenster auf einmal nach,
         // und alle diese Karten standen als Tag 0 da. „personal_glanztag"
@@ -344,6 +348,16 @@ const _thesen = (function(){
         // nach 19 Tagen, obwohl 31 dazwischen liegen — die Sperre der App
         // rechnet ebenso am Zeitpunkt der Karte.
         const tag = Math.round(new Date(x.when).getTime() / 864e5);
+        // Dieselbe Frage höchstens einmal in 30 Tagen, über wen auch immer, und
+        // nie zweimal dieselbe Bildform hintereinander: an zwei Tagen
+        // hintereinander standen zwei Podeste im Feed [§C33].
+        if(!_pflichtKeys.has(x.sub)){
+          if(wannFrage[x.sub] != null && tag - wannFrage[x.sub] < 30) frageWieder.push(x.sub + ' nach ' + (tag - wannFrage[x.sub]) + ' Tagen');
+          wannFrage[x.sub] = tag;
+        }
+        const f = (x.bild || {}).f || null, fam = f ? (_ffFamilie[f] || f) : null;
+        if(fam && folge.length && folge[folge.length - 1] === fam) gleicheFolge++;
+        folge.push(fam);
         // Halbzeit und Jahresblick haben ihren Tag: sie lagen auch im
         // gewöhnlichen Losverfahren (die Halbzeit stand am 9.08.).
         const slotTag = String(x.id).slice(8, 18);
@@ -359,17 +373,21 @@ const _thesen = (function(){
       });
     });
   }
-  return {thesen, karten:bestand.length, verstoesse:[...new Set(verstoesse)]};
+  return {thesen, karten:bestand.length, verstoesse:[...new Set(verstoesse)], gleicheFolge, frageWieder};
 })();
 console.log('  Vierzig Tage Rotation: ' + _thesen.karten + ' Karten, '
   + _thesen.thesen + ' Thesen');
 // Vierzig Tage, an denen die Liga spielt: Tage mit einer Partie vor 15 Uhr
 // haben keinen Slot, also sind es weniger als vierzig Karten.
-// Ein Fun Fact entsteht nur, wenn er etwas Neues sagt [§C33]. Mit acht
-// Fragen blieb an den echten Partien jeder zweite Slot leer (21 Karten);
-// mit 25 Fragen sind es über dreißig, ohne Wiederholung.
-ok(_thesen.karten >= 30, 'der Nachlauf fuellt die meisten Slots',
+// Ein Fun Fact entsteht nur, wenn er etwas Neues sagt [§C33]. Jede Frage
+// steht höchstens einmal in 30 Tagen: vierzig Tage mit einem Slot an jedem
+// Tag fassen bei 25 Fragen kaum mehr als zwei Drittel; an allen echten
+// Partien (Mai bis Oktober) bleibt die Füllung bei 61 Karten.
+ok(_thesen.karten >= 22, 'der Nachlauf fuellt die meisten Slots',
    _thesen.karten + ' Karten');
+ok(_thesen.frageWieder.length === 0, 'dieselbe Frage steht höchstens einmal in 30 Tagen',
+   _thesen.frageWieder.slice(0, 4).join(' · ') || 'keine Wiederholung');
+ok(_thesen.gleicheFolge === 0, 'nie zweimal dieselbe Bildfamilie hintereinander', _thesen.gleicheFolge + ' Folgen');
 // Keine These über dieselbe Person zweimal in 30 Tagen, in keinem
 // Durchgang: der Notnagel liess die Sperre fallen und schrieb dieselbe
 // Duo-Chemie über dieselben zwei nach acht Tagen wieder.
@@ -588,7 +606,10 @@ console.log('\n=== 8b. JEDER FUN FACT HAT SEIN BILD ===');
 const _ffB = JSON.parse(K.eval(`(function(){
   const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
   const out = [], seen = new Set(), h2h = _ensureH2HMap();
-  [new Date(2026, 7, 26, 15, 5), new Date(2026, 6, 20, 15, 5), new Date(2026, 5, 18, 15, 5), new Date(2026, 6, 8, 15, 5)].forEach(now => {
+  // Chronik und Meistertitel stehen nur in den ersten Tagen nach einem
+  // Monatsende: zwei Tage dort gehören dazu.
+  [new Date(2026, 7, 26, 15, 5), new Date(2026, 6, 20, 15, 5), new Date(2026, 5, 18, 15, 5), new Date(2026, 6, 8, 15, 5),
+   new Date(2026, 6, 3, 15, 5), new Date(2026, 7, 4, 15, 5)].forEach(now => {
     const T = _ambientTemplatePool(now, pm, nameOf);
     for(let seed = 1; seed <= 6; seed++) T.forEach(t => {
       let r = null; try { r = t.make(_ambientRng(seed)); } catch(e){ out.push({k:t.key, err:e.message}); return; }
@@ -646,9 +667,21 @@ const _ffB = JSON.parse(K.eval(`(function(){
 const _ffOhne = _ffB.filter(x => !x.err && !x.leiter && !x.f).map(x => x.k);
 ok(_ffB.length >= 8 && !_ffB.some(x => x.err) && _ffOhne.length === 0,
    'jede Fun-Fact-Vorlage trägt die Daten ihres Bilds', [...new Set(_ffOhne)].join(' ') || _ffB.filter(x => x.err).map(x => x.k + ': ' + x.err).join(' '));
-const FF_BILDER = ['aufwind','erwartung','hantel','marke','chronik','chemie','landkarte','liga',
-  'tabelle','karriere','aufholjagd','meister','leiter','ausbeute','serie','gipfel','saisons','ziel',
-  'vormonat','position','partnernetz','duopodest','duoserie','duorennen','rivale'];
+// Jede Frage hat ihr eigenes Bild [§C33]: vier Vorlagen teilten sich das
+// Podest und sieben dieselben Bahnen.
+const FF_BILDER = ['aufwind','erwartung','steigung','marke','chronik','chemie','landkarte','liga',
+  'tabelle','karriere','strecke','meister','insleiter','stapel','serie','berge','saisons','tacho',
+  'kalender','stange','partnernetz','duoringe','kette','teamrennen','rivale'];
+// Keine Bildform gehört zwei Vorlagen, und eine Familie (Formen, die gleich
+// aussehen, `FF_FAMILIE`) trägt höchstens zwei; das Podest nur eine.
+const _formVon = {}, _famVon = {};
+_ffB.filter(x => x.f && !x.err).forEach(x => {
+  (_formVon[x.f] = _formVon[x.f] || new Set()).add(x.k);
+  const fam = _ffFamilie[x.f] || x.f; (_famVon[fam] = _famVon[fam] || new Set()).add(x.k); });
+const _formGeteilt = Object.keys(_formVon).filter(f => _formVon[f].size > 1).map(f => f + ': ' + [..._formVon[f]].join(', '));
+const _famVoll = Object.keys(_famVon).filter(f => _famVon[f].size > (f === 'podest' ? 1 : 2)).map(f => f + ': ' + [..._famVon[f]].join(', '));
+ok(_formGeteilt.length === 0 && _famVoll.length === 0, 'keine Bildform gehört zwei Vorlagen, keine Familie mehr als zwei, das Podest einer',
+   _formGeteilt.concat(_famVoll).join(' · ') || 'keine');
 ok(FF_BILDER.every(f => _ffB.some(x => x.f === f)),
    'und jede Frage hat ihr eigenes Bild', [...new Set(_ffB.map(x => x.f))].join(' '));
 const _ffFalsch = _ffB.filter(x => x.f && (!x.gezeichnet || x.namen.length || x.fehler.length));

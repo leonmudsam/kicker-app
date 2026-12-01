@@ -23,7 +23,17 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   // Taeglich; _isAmbientDay ist derzeit immer true.
   if(!_isAmbientDay(now)) return out;
 
-  const templates = _ambientTemplatePool(now, pm, nameOf);
+  // Wann jede Frage zuletzt im Feed stand: eine Rangliste vergleicht mit
+  // dem Stand dieses Tages, denn neu ist, was sich seit der letzten Karte
+  // derselben Frage bewegt hat [§C33].
+  const zuletztJe = {};
+  (Array.isArray(_cache._stories) ? _cache._stories : []).forEach(s => {
+    const m = s && typeof s.id === 'string' ? /^ambient_(\d{4}-\d{2}-\d{2})_/.exec(s.id) : null, sub = m && s.dataRef && s.dataRef.sub;
+    if(!sub) return;
+    const t = new Date(m[1] + 'T15:00:00').getTime();
+    if(t <= now.getTime() && !(zuletztJe[sub] >= t)) zuletztJe[sub] = t;
+  });
+  const templates = _ambientTemplatePool(now, pm, nameOf, zuletztJe);
   if(!templates.length) return out;
 
   // ── Fällige Slots samt Nachlauf ──────────────────────────────────────
@@ -134,11 +144,29 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   // Leiter, das Rennen der Duos unter der Ausbeute —, obwohl die Rubrik
   // wechselte; mit dieser Sperre sind es 4, alle in der ersten Woche der
   // Liga, bei derselben Zahl an Karten [§C33].
-  const FORM_FAMILIE = {aufwind:'kurve', gipfel:'kurve',
-    erwartung:'bahnen', hantel:'bahnen', ausbeute:'bahnen', duorennen:'bahnen', aufholjagd:'bahnen', leiter:'bahnen', ziel:'bahnen', halbzeit:'bahnen',
-    karriere:'podest', position:'podest', vormonat:'podest', duopodest:'podest',
-    serie:'felder', duoserie:'felder', chronik:'felder', rivale:'felder', meister:'monate', saisons:'monate'};
-  const familieVon = dr => { const f = ((dr || {}).bild || {}).f; return f ? (FORM_FAMILIE[f] || f) : null; };
+  //
+  // Die Familie ist, was im Feed gleich aussieht, und sie steht nur hier.
+  // Am 28.11. stand in der Padel-Liga „führt die Rangliste der Drive-Seite
+  // an" als Podest unter „führt die Prestige-Rangliste an" als dasselbe
+  // Podest; vier Fragen trugen ein Podest und sieben Bahnen. Jetzt hat jede
+  // Frage ihre eigene Zeichnung aus ihrer Sache, und eine Familie mit zwei
+  // Formen hat zwei, die sich nur im Grundzug gleichen (der Ring der Marke
+  // und die Ringe der Duos, die Bahnen der Erwartung und die der Halbzeit,
+  // die Säulen der Liga und die des Jahres, die Kurve des Aufwinds und das
+  // Rennen der Duos). Die alten Formen stehen dabei, weil gespeicherte
+  // Karten sie tragen (`bild.f`) und die Sperre auch sie kennt. Die Tafel
+  // steht als `FF_FAMILIE` bei den Zeichnern (30c), damit Ziehung und
+  // Prüfung dieselbe lesen.
+  const familieVon = dr => { const f = ((dr || {}).bild || {}).f; return f ? (FF_FAMILIE[f] || f) : null; };
+  // Die Familie der Rückblicke mit festem Termin: sie stehen an ihrem Tag
+  // ohne Los, und keine Sperre hält sie auf. Damit die Halbzeit nicht unter
+  // Bahnen steht, ist ihre Familie in der Woche davor gesperrt.
+  const TERMIN_FAMILIE = {rueckblick_halbzeit:'bahnen', rueckblick_jahr:'saeulen'};
+  // Jede Frage höchstens einmal in dreißig Tagen, in jedem Durchgang: im
+  // Feed eines Monats stand „mehr Siege als erwartet" dreimal und die Marke
+  // in Sicht sechsmal in fünf Monaten. `AMBIENT_COOLDOWN_DAYS` (sieben Tage)
+  // galt nur im ersten Durchgang. Die Termine haben ihren Tag.
+  const VORLAGE_SPERRE_TAGE = 30;
   const rubrikVon = key => {
     if(RUBRIK[key]) return RUBRIK[key];
     if(/^award_/.test(key)) return 'auszeichnung';
@@ -200,6 +228,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     const recentPids = new Set();
     // Typ und Kopf zusammen: `sub|pid` der letzten AMBIENT_PAAR_COOLDOWN_DAYS Tage.
     const recentPaare = new Set();
+    // Die Fragen der letzten dreißig Tage, gesperrt in jedem Durchgang.
+    const vorlage30 = new Set();
     for(const h of history){
       if(h.day === slot.dateKey){
         if(h.sub) usedToday.add(h.sub);
@@ -209,6 +239,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       const age = refMs - h.ts;
       if(age < 0) continue;   // liegt nach diesem Slot — zählt hier nicht
       if(h.sub && age <= (cooldownDaysOf[h.sub] || AMBIENT_COOLDOWN_DAYS) * _dayMs) cooldownKeys.add(h.sub);
+      if(h.sub && !TERMIN_FAMILIE[h.sub] && age <= VORLAGE_SPERRE_TAGE * _dayMs) vorlage30.add(h.sub);
       if(h.rubrik && age <= AMBIENT_RUBRIK_COOLDOWN_DAYS * _dayMs) recentRubriken.add(h.rubrik);
       if(age <= AMBIENT_PLAYER_COOLDOWN_DAYS * _dayMs){ for(const pid of h.pids) recentPids.add(pid); }
       if(h.sub && age <= AMBIENT_PAAR_COOLDOWN_DAYS * _dayMs){
@@ -231,27 +262,28 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     let letzte = null;
     for(const h of history){ if(h.ts < refMs && h.rubrik && (!letzte || h.ts > letzte.ts)) letzte = h; }
     if(letzte) recentRubriken.add(letzte.rubrik);
-    const letzteFamilie = letzte ? letzte.familie : null;
+    // Gesperrte Familien: die des Fun Facts davor und die eines Termins in
+    // den sieben Tagen danach.
+    const gesperrteFamilien = new Set(letzte && letzte.familie ? [letzte.familie] : []);
+    for(let i = 1; i <= 7; i++){
+      const k = tagKey(new Date(refMs + i * _dayMs + 12 * 3600000));
+      Object.keys(TERMIN_FAMILIE).forEach(key => { if(AMBIENT_TERMIN[key] && AMBIENT_TERMIN[key](k)) gesperrteFamilien.add(TERMIN_FAMILIE[key]); });
+    }
+    // Wann jede Frage zuletzt stand: was am längsten fehlt, ist an der Reihe.
+    const zuletztAm = {};
+    for(const h of history){ if(h.sub && h.ts < refMs && (zuletztAm[h.sub] == null || h.ts > zuletztAm[h.sub])) zuletztAm[h.sub] = h.ts; }
     const feedPids = feedPidsZwischen(refMs - 3 * _dayMs, slot.when.getTime());
 
     const rng = _ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour));
-    // Templates in geseedeter Reihenfolge prüfen; erstes passende mit Ergebnis
-    // gewinnt → variiert pro Slot/Tag, bleibt aber deterministisch.
-    // v9.11: GEWICHTETE Reihenfolge — ein Template mit `weight` > 1 kommt
-    // `weight`-fach in den Lostopf und landet dadurch statistisch früher, wird
-    // also bei gleicher Eignung öfter gewählt (mehr „Mischung", kein Monopol).
+    // Die Vorlagen in geseedeter Reihenfolge; sie entscheidet nur noch bei
+    // gleichem Gewicht (unten). Ein Template mit `weight` > 1 kommt
+    // `weight`-fach in den Lostopf.
     const bag = [];
     templates.forEach((t, i) => { const w = Math.max(1, t.weight || 1); for(let k = 0; k < w; k++) bag.push(i); });
     const seenIdx = new Set();
     const order = [];
     for(const i of _ambientShuffle(bag, rng)){ if(!seenIdx.has(i)){ seenIdx.add(i); order.push(i); } }
     let chosen = null, chosenKey = null;
-    // Pass 0: Typ-Cooldown + heute-schon-genutzter Typ + Same-Player (heute UND
-    //         letzte Tage) meiden → ideal frisch.
-    // Pass 1: Typ-Cooldown gelockert, Same-Player (heute + letzte Tage) bleibt
-    //         gesperrt → Namens-Rotation hat Vorrang vor Typ-Frische.
-    // Pass 2: Notnagel — auch Same-Player erlaubt (falls nur der Platzhirsch
-    //         überhaupt Templates befüllt), Typ-Sperre des Tages bleibt.
     // PFLICHT-SLOTS gehen vor: Ein Rückblick, der auf ein Datum gehört,
     // darf nicht vom Losverfahren abhängen. Trifft eine Pflicht-Bedingung
     // zu und liefert das Template ein Ergebnis, ist der Slot vergeben.
@@ -266,45 +298,85 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
 
     // Der 15-Uhr-Slot mischt aktuelle Staende und Rueckblicke.
     const rolle = _ambientRolleFuerSlot(slot.slotHour);
+    // Jede Vorlage zieht bis zu drei Karten, jede mit ihrem eigenen Los aus
+    // Tag und Frage: die Sperre einer Person nimmt so nicht die ganze Frage,
+    // und welche Karte eine Frage liefert, hängt nicht davon ab, welche
+    // Fragen vor ihr gezogen wurden.
+    const karten = {};
+    const kartenVon = idx => {
+      if(karten[idx]) return karten[idx];
+      const t = templates[idx], l = [], titel = new Set();
+      for(let k = 0; k < 3; k++){
+        let res = null;
+        try { res = t.make(_ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour + '_' + t.key + '_' + k))); } catch(e){ res = null; }
+        if(res && !titel.has(res.title)){ titel.add(res.title); l.push(res); }
+        if(!res) break;
+      }
+      return karten[idx] = l;
+    };
+    // Der Vorrang ordnet, er verdrängt nicht [§C33]. Unter allen Karten,
+    // die ein Durchgang zulässt, gewinnt die mit dem höchsten Gewicht: die
+    // Tage, seit die Frage zuletzt stand (höchstens neunzig; nie gezeigt
+    // zählt wie neunzig), dazu fünfzehn, wenn ihr Anlass in den sieben Tagen
+    // vor dem Slot liegt, fünf mehr in den zwei Tagen, und ein Los bis zehn.
+    // Eine feste Reihenfolge „Jüngeres zuerst" ließ die Fragen der Laufbahn
+    // und der Chronik nie mehr zum Zug kommen; als Gewicht kommen sie, wenn
+    // sie am längsten fehlen, und Jüngeres gewinnt unter denen, die gerade
+    // an der Reihe sind.
+    const wrng = _ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour + '_w'));
+    const lose = {};
+    order.forEach(idx => { lose[idx] = wrng(); });
+    const gewicht = (idx, res) => {
+      const key = templates[idx].key;
+      const seit = zuletztAm[key] == null ? 90 : Math.min(90, (refMs - zuletztAm[key]) / _dayMs);
+      const an = res.anlass != null ? (slot.when.getTime() - res.anlass) / _dayMs : Infinity;
+      return seit + (an <= 7 ? 15 : 0) + (an <= 2 ? 5 : 0) + lose[idx] * 10;
+    };
     // Vier Durchgaenge. Die Paar-Sperre (derselbe Fakt ueber dieselbe Person
-    // hoechstens einmal im Monat) gilt in jedem: findet keiner etwas Frisches,
-    // bleibt der Slot leer — ein Fun Fact entsteht nur, wenn er etwas Neues
-    // sagt. Seit ein Fun Fact eine von acht Fragen beantwortet [§C33], liess
-    // der letzte Durchgang sie fallen und schrieb dieselbe Duo-Chemie ueber
-    // dieselben zwei nach acht Tagen wieder, in vierzig Tagen fuenfzehnmal.
+    // hoechstens einmal im Monat), die Sperre der Frage über dreißig Tage und
+    // die der Bildfamilie davor gelten in jedem: findet keiner etwas
+    // Frisches, bleibt der Slot leer — ein Fun Fact entsteht nur, wenn er
+    // etwas Neues sagt. Seit ein Fun Fact eine von acht Fragen beantwortet
+    // [§C33], liess der letzte Durchgang die Paar-Sperre fallen und schrieb
+    // dieselbe Duo-Chemie ueber dieselben zwei nach acht Tagen wieder, in
+    // vierzig Tagen fuenfzehnmal; die Familie fiel ab dem dritten Durchgang,
+    // und die Halbzeit stand in Bahnen unter Bahnen.
     // Durchgang −1 ist Durchgang 0 mit einer Bedingung mehr: die Karte zeigt
     // jemanden, der in den drei Tagen davor keine eigene Karte hatte.
-    for(let pass = -1; pass < 4 && !chosen; pass++){
+    for(let pass = -1; pass < 4 && !chosen && !chosenPflicht; pass++){
+      let best = null, bestW = -Infinity;
       for(const idx of order){
         const t = templates[idx];
         // Ein Rückblick mit festem Termin gehört seinem Tag und nicht dem
         // Los: die Halbzeit stand gezogen am 9. im Feed.
         if(typeof t.pflicht === 'function') continue;
-        if(usedToday.has(t.key)) continue;
+        if(usedToday.has(t.key) || vorlage30.has(t.key)) continue;
         if(pass <= 0 && cooldownKeys.has(t.key)) continue;
         if(pass < 2 && (usedRubriken.has(rubrikVon(t.key)) || recentRubriken.has(rubrikVon(t.key)))) continue;
         if(pass < 2){
           const r = _ambientRolleVon(t.key);
           if(rolle !== 'mix' && r && r !== rolle) continue;
         }
-        let res = null;
-        try { res = t.make(rng); } catch(e){ res = null; }
-        if(!res) continue;
-        const pids = pidsOf(res.dataRef);
-        if(pass < 2){
-          // Sowohl heute schon gefeierte (usedPids) als auch in den letzten
-          // AMBIENT_PLAYER_COOLDOWN_DAYS Tagen gefeierte (recentPids) Köpfe meiden.
-          if(pids.length && pids.some(p => usedPids.has(p) || recentPids.has(p))) continue;
+        for(const res of kartenVon(idx)){
+          const pids = pidsOf(res.dataRef);
+          if(pass < 2){
+            // Sowohl heute schon gefeierte (usedPids) als auch in den letzten
+            // AMBIENT_PLAYER_COOLDOWN_DAYS Tagen gefeierte (recentPids) Köpfe meiden.
+            if(pids.length && pids.some(p => usedPids.has(p) || recentPids.has(p))) continue;
+          }
+          if(pass < 0 && (!pids.length || pids.some(p => feedPids.has(p)))) continue;
+          if(gesperrteFamilien.has(familieVon(res.dataRef))) continue;
+          // Derselbe Fakt über dieselbe Person nicht zweimal im Monat, in
+          // keinem Durchgang.
+          if(pids.length
+              ? pids.some(p => recentPaare.has(t.key + '|' + p))
+              : recentPaare.has(t.key + '|')) continue;
+          const w = gewicht(idx, res);
+          if(w > bestW){ bestW = w; best = {res, key:t.key}; }
+          break;
         }
-        if(pass < 0 && (!pids.length || pids.some(p => feedPids.has(p)))) continue;
-        if(pass < 2 && letzteFamilie && familieVon(res.dataRef) === letzteFamilie) continue;
-        // Derselbe Fakt über dieselbe Person nicht zweimal im Monat, in
-        // keinem Durchgang.
-        if(pids.length
-            ? pids.some(p => recentPaare.has(t.key + '|' + p))
-            : recentPaare.has(t.key + '|')) continue;
-        chosen = res; chosenKey = t.key; break;
       }
+      if(best){ chosen = best.res; chosenKey = best.key; }
     }
     if(chosenPflicht){ chosen = chosenPflicht; chosenKey = chosenPflichtKey; }
     if(!chosen) continue;
@@ -332,7 +404,10 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       // (_newsVisual). Fun Facts standen bisher als reiner Text im Feed, während
       // jede andere Story ihre Zahl groß anzeigt — die Kennzahl macht sie auf
       // einen Blick lesbar. Wandert in dataRef, damit sie mitpersistiert wird.
+      // `anlass`: der Tag, an dem geschah, wovon die Karte erzählt — die
+      // Ziehung gibt Jüngerem Vorrang, und die Messung zählt ihn nach.
       dataRef: Object.assign({type:'ambient', sub: chosenKey, ambientRubrik:rubrikVon(chosenKey)},
+                             chosen.anlass != null ? {anlass:tagKey(new Date(chosen.anlass))} : {},
                              chosen.dataRef || {},
                              // Der große Wert wie der Satz: lange Zahlen mit Tausenderpunkt.
                              chosen.vv != null ? {vv: tausender(chosen.vv), vl: chosen.vl || ''} : {})
@@ -425,7 +500,7 @@ function _ambientShuffle(arr, rng){
 // (`mts(m) <= now`): die Karte von 15 Uhr weiß nichts von einer Partie um
 // 17 Uhr. Gesperrt ist jeder Ruheständler [§C40] — ein Fun Fact vergleicht
 // über die Laufbahn mit der Liga von heute (`ligaAktiv`).
-function _ambientTemplatePool(now, pm, nameOf){
+function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   const aktiv = id => ligaAktiv(pm[id]);
   const activePids = Object.keys(pm).filter(aktiv);
   const T = [];
@@ -442,14 +517,14 @@ function _ambientTemplatePool(now, pm, nameOf){
     const je = {};
     const zu = id => je[id] || (je[id] = {g:0, w:0, gf:0, g14:0, w14:0, e14:0, d14:0, gf14:0,
       aG14:0, dG14:0, gV:0, wV:0, aGV:0, dGV:0, dV:0, tage:new Map(), tageN:new Map(), tage14:new Set(),
-      fav:[0, 0, 0], aus:[0, 0, 0]});
+      fav:[0, 0, 0], aus:[0, 0, 0], t:0});
     bis.forEach(m => {
       const t = mts(m), e = m.exp_a != null && isFinite(m.exp_a) ? Number(m.exp_a) : .5, aW = m.winner === 'A';
       [[m.a1, m.a1_pos, true], [m.a2, m.a2_pos, true], [m.b1, m.b1_pos, false], [m.b2, m.b2_pos, false]].forEach(([id, pos, aufA]) => {
         if(!id || !pm[id]) return;
         const x = zu(id), w = aufA ? aW : !aW, gf = (aufA ? m.score_a : m.score_b) || 0;
         const dl = Number((m.deltas || {})[id]) || 0;
-        x.g++; if(w) x.w++; x.gf += gf;
+        x.g++; if(w) x.w++; x.gf += gf; x.t = Math.max(x.t, t);
         // Der Verlauf je Spieltag, im Fenster getrennt vom Tag davor: der
         // Tag, an dem das Fenster um 15 Uhr beginnt, hat Partien auf beiden
         // Seiten der Grenze.
@@ -473,6 +548,9 @@ function _ambientTemplatePool(now, pm, nameOf){
     return _memo = {bis, je};
   };
   const von = id => lage().je[id] || null;
+  // Die letzte Partie eines Spielers bis zur Ziehung: der Anlass der Karte,
+  // wo die Karte von seiner Form oder seinem Stand erzählt [§C33].
+  const zuletzt = id => (von(id) || {}).t || null;
   // Der Beste nach einem Wert, bei Gleichstand der mit mehr Partien im
   // Fenster und dann der Name: dieselbe Ziehung auf jedem Gerät.
   const besteNach = (ids, wert) => ids.map(id => ({id, v:wert(id)})).filter(x => x.v != null && isFinite(x.v))
@@ -488,6 +566,13 @@ function _ambientTemplatePool(now, pm, nameOf){
   const wort = n => ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][n] || String(n);
   // Der erste Tag des Fensters, so wie ihn die Erklärung im Blatt nennt.
   const seit14 = datumFmt(new Date(ab14), 'tm');
+  // Womit eine Rangliste vergleicht: mit dem Stand am Tag der letzten Karte
+  // derselben Frage, höchstens sechzig Tage zurück; stand sie nie, mit dem
+  // Stand vor dreißig Tagen. Eine Frage steht höchstens einmal in dreißig
+  // Tagen [28 `VORLAGE_SPERRE_TAGE`]: mit vierzehn Tagen fiel jede Bewegung
+  // dazwischen unter den Tisch, und die Ewige Tafel stand nach Juli nie mehr.
+  const vergleichAb = key => { const z = (zuletztJe || {})[key];
+    return z != null ? Math.max(jetzt - 60 * TAG, Math.min(jetzt - 14 * TAG, z)) : jetzt - 30 * TAG; };
 
   // ── Die Karte zeigt, das Blatt erklärt [§C33] ─────────────────────────
   // Titel, Bild und Satz sagten dreimal dasselbe: „gewinnen sieben Partien
@@ -530,7 +615,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     // der noch mehr holte.
     const i = r.findIndex(y => y.id === pid), neben = i === 0 ? r[1] : r[0];
     const zweiter = neben ? {p:neben.id, d:Math.round(von(neben.id).d14), vorn:i !== 0} : null;
-    return { cat:'personal', ic:'trendUp', prio:5,
+    return { cat:'personal', ic:'trendUp', prio:5, anlass:zuletzt(pid),
       title:`${nameOf(pid)} holt in 14 Tagen ${plus} Elo`,
       desc:`Gezählt sind die Elo-Punkte aller Partien seit dem ${seit14}, über die Grenze des Monats hinweg. `
         + `Zum Vergleich stehen die sechs Wochen davor. Ein Aufwind braucht mindestens ${AUFWIND_MIN_ELO} Elo und mehr als in diesen sechs Wochen.`,
@@ -561,7 +646,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const zeilen = r.slice(0, 3).concat(i > 2 ? [c] : []).slice(-3).map(y => { const z = von(y.id);
       return {p:y.id, w:z.w14, g:z.g14, e:+z.e14.toFixed(1), hell:y === c ? 1 : 0}; });
     const neben = i === 0 ? r[1] : r[0];
-    return { cat:'personal', ic:'sollPlus', prio:5,
+    return { cat:'personal', ic:'sollPlus', prio:5, anlass:zuletzt(pid),
       title:`${nameOf(pid)} gewinnt ${Math.round(c.v)} Partien mehr als erwartet`,
       desc:`Vor jeder Partie gibt die Elo der Spieler beider Teams jedem Team eine Siegchance. `
         + `Zusammengezählt ergeben die Chancen der Partien seit dem ${seit14} die erwarteten Siege. `
@@ -585,12 +670,12 @@ function _ambientTemplatePool(now, pm, nameOf){
     const c = ziehe(q, rng), pid = c.id, x = von(pid), jetztQ = pct(x.w14 / x.g14), sonst = pct(x.wV / x.gV);
     const zeilen = r.slice(0, 3).concat(r.indexOf(c) > 2 ? [c] : []).slice(-3).map(y => { const z = von(y.id);
       return {p:y.id, v:pct(z.wV / z.gV), j:pct(z.w14 / z.g14), g:z.g14, w:z.w14, hell:y === c ? 1 : 0}; });
-    return { cat:'personal', ic:'steigerung', prio:5,
+    return { cat:'personal', ic:'steigerung', prio:5, anlass:zuletzt(pid),
       title:`${nameOf(pid)} gewinnt zuletzt ${jetztQ}\u00a0% der Partien`,
       desc:`Verglichen ist die Siegquote der Partien seit dem ${seit14} mit der ganzen Laufbahn davor. `
         + `Genannt wird, wer zuletzt ${FORM_MIN_PARTIEN} und davor ${FORM_MIN_LAUFBAHN} Partien gespielt hat, und nur nach oben.`,
       vv:jetztQ + '\u00a0%', vl:'Siegquote in 14 Tagen',
-      dataRef:{ ambientPid:pid, bild:{f:'hantel', z:zeilen} } };
+      dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
   }});
 
   // ── 4. Eine Marke in Sicht ──────────────────────────────────────────
@@ -659,7 +744,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       const rund = c.art === 'tore' ? toreRund : (v => _rundeMarke(v, 50));
       for(let v = c.ist; v > 0; v--) if(rund(v)){ vorher = v; break; }
     }
-    return { cat:'personal', ic:c.art === 'prestige' ? 'peak' : 'marke', prio:5,
+    return { cat:'personal', ic:c.art === 'prestige' ? 'peak' : 'marke', prio:5, anlass:zuletzt(c.id),
       title, desc: tausender(desc), vv:String(c.rest), vl:c.art === 'prestige' ? 'Prestige fehlen' : c.art === 'siege' ? (einer ? 'Sieg fehlt' : 'Siege fehlen')
         : c.art === 'partien' ? (einer ? 'Partie fehlt' : 'Partien fehlen') : (einer ? 'Tor fehlt' : 'Tore fehlen'),
       dataRef:{ ambientPid:c.id, prestige:c.art === 'prestige',
@@ -684,12 +769,22 @@ function _ambientTemplatePool(now, pm, nameOf){
   //          zwölf im Juni und im Juli einen Eintrag, und „steht in jedem
   //          Monat" war dann die Regel und keine Nachricht
   //   neu    der erste Eintrag überhaupt im letzten Monat, nach Monaten ohne
-  const CHRONIK_MIN_REIHE = 3, CHRONIK_MAX_GLEICH = 2, CHRONIK_MIN_GOLD = 2;
+  //   erstgold  der erste legendäre Eintrag überhaupt im letzten Monat: an
+  //          den echten Partien hielt fast jeder jeden Monat einen Eintrag,
+  //          und die Reihe stand nur im Oktober zur Wahl; der erste legendäre
+  //          ist dagegen jedes Mal eine Nachricht
+  // Die Reihe ist ein Stand und wächst nur am Monatsende: sie steht in den
+  // CHRONIK_FRISCH_TAGE nach dem Schluss des Monats, der sie verlängert hat
+  // [§C33]. „steht seit Juni in jedem Monat der Chronik" stand am 30.10.,
+  // einen Monat nach dem Schluss, der es zuletzt bewegt hatte.
+  const CHRONIK_MIN_REIHE = 3, CHRONIK_MAX_GLEICH = 2, CHRONIK_MIN_GOLD = 2, CHRONIK_FRISCH_TAGE = 16;
   T.push({ key:'chronik_reihe', make: rng => {
     let alle = [];
     try { alle = allSeasonTitles().slice().reverse(); } catch(e){ alle = []; }
     const zu = alle.filter(t => !t.live && seasonEnd(t.sid).getTime() <= jetzt);
     if(zu.length < 2) return null;
+    const schluss = seasonEnd(zu[zu.length - 1].sid).getTime();
+    if(jetzt - schluss > CHRONIK_FRISCH_TAGE * TAG) return null;
     const cols = alle.filter(t => seasonStart(t.sid).getTime() <= jetzt).slice(-8);
     const zellen = id => cols.map(t => {
       const a = chronikEintragVon(t, id), offen = !zu.includes(t);
@@ -705,7 +800,9 @@ function _ambientTemplatePool(now, pm, nameOf){
       for(let i = fest.length - 1; i >= 0 && positiv(fest[i]); i--) lauf++;
       for(let i = fest.length - 1; i >= 0 && fest[i][1] === 'legendaer'; i--) gold++;
       const gesamt = fest.filter(positiv).length, gespielt = fest.filter(c => c[1] !== null).length;
+      const legendaer = fest.filter(c => c[1] === 'legendaer').length;
       if(gold >= CHRONIK_MIN_GOLD) kand.push({id, art:'gold', z, lauf:gold, w:300 + gold});
+      else if(legendaer === 1 && fest.length && fest[fest.length - 1][1] === 'legendaer' && gespielt >= 2) kand.push({id, art:'erstgold', z, lauf:1, w:250});
       else if(lauf >= CHRONIK_MIN_REIHE) kand.push({id, art:'reihe', z, lauf, w:200 + lauf});
       else if(gesamt === 1 && positiv(fest[fest.length - 1]) && gespielt >= 3) kand.push({id, art:'neu', z, lauf:1, w:100 + gespielt});
     });
@@ -718,18 +815,22 @@ function _ambientTemplatePool(now, pm, nameOf){
     const e = chronikEintragVon(letzterT, c.id) || {};
     const andere = gleich(c);
     const title = c.art === 'gold' ? `${n} hält ${wort(c.lauf)} Monate in Folge eine legendäre Chronik`
+      : c.art === 'erstgold' ? `${n} hält zum ersten Mal eine legendäre Chronik`
       : c.art === 'reihe' ? `${n} steht seit ${monat(c.z.filter(y => !y[4]).slice(-c.lauf)[0][0])} in jedem Monat der Chronik`
       : `${n} steht zum ersten Mal in der Chronik`;
     const ohne = c.z.filter(y => !y[4] && y[1] !== null).length - 1;
-    const desc = c.art === 'neu'
+    const desc = c.art === 'erstgold'
+      ? `Legendär ist die höchste Stufe eines Eintrags der Chronik. Im ${monat(letzterT.sid)} kam „${e.name || 'der Eintrag'}“ dazu, `
+        + `nach ${ohne === 1 ? 'einem gewerteten Monat' : wort(ohne) + ' gewerteten Monaten'} ohne legendären Eintrag.`
+      : c.art === 'neu'
       ? `Jeder Monat vergibt die Einträge der Chronik neu. Im ${monat(letzterT.sid)} kam „${e.name || 'der erste Eintrag'}“ dazu, `
         + `nach ${ohne === 1 ? 'einem gewerteten Monat' : wort(ohne) + ' gewerteten Monaten'} ohne.`
       : (c.art === 'gold' ? `Legendär ist die höchste Stufe eines Eintrags der Chronik. ` : `Jeder Monat vergibt die Einträge der Chronik neu. `)
         + `Gezählt sind abgeschlossene Monate, der laufende kann bis zum Monatsende noch wechseln. `
         + (andere > 0 ? (andere === 1 ? `So lange in Folge schaffte das sonst nur einer.` : `So lange in Folge schafften das sonst nur ${wort(andere)}.`)
           : `So lange in Folge schaffte das sonst keiner.`);
-    return { cat:'history', ic:'verlauf', prio:4, title, desc,
-      vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : 'Monate in Folge',
+    return { cat:'history', ic:'verlauf', prio:4, title, desc, anlass:schluss,
+      vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : c.art === 'erstgold' ? 'erste legendäre' : 'Monate in Folge',
       dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art, z:c.z, lauf:c.lauf} } };
   }});
 
@@ -742,7 +843,12 @@ function _ambientTemplatePool(now, pm, nameOf){
   // seine Elo es versprach. Gezeigt wird nur ein Duo, das in den vierzehn
   // Tagen zusammen gespielt hat — die Chemie von vor drei Monaten ist
   // Geschichte, kein Fun Fact.
-  const CHEMIE_MIN_PARTIEN = 12, CHEMIE_MIN_WERT = .05;
+  // Die Chemie über die Laufbahn ist ein Stand; erzählt wird sie, wenn sie
+  // in den vierzehn Tagen gewachsen ist, mindestens um CHEMIE_MIN_ZULETZT
+  // Siege über der Erwartung [§C33]. Sonst stand dasselbe Duo nach einem
+  // Monat mit demselben Satz wieder da („Leon und Martin gewinnen sechs
+  // Partien mehr als erwartet", 5.08. und 9.09.).
+  const CHEMIE_MIN_PARTIEN = 12, CHEMIE_MIN_WERT = .05, CHEMIE_MIN_ZULETZT = 1;
   T.push({ key:'duo_chemie', make: rng => {
     const duo = {};
     lage().bis.forEach(m => {
@@ -750,13 +856,15 @@ function _ambientTemplatePool(now, pm, nameOf){
       [[m.a1, m.a2, m.winner === 'A', m.score_a, m.score_b, e], [m.b1, m.b2, m.winner === 'B', m.score_b, m.score_a, 1 - e]]
         .forEach(([a, b, w, gf, ga, ex]) => {
           if(!a || !b || !aktiv(a) || !aktiv(b)) return;
-          const k = paarKey(a, b), d = duo[k] || (duo[k] = {g:0, s:0, w:0, e:0, t:0});
+          const k = paarKey(a, b), d = duo[k] || (duo[k] = {g:0, s:0, w:0, e:0, t:0, w14:0, e14:0});
           d.g++; if(w) d.w++; d.e += ex; d.t = Math.max(d.t, mts(m));
+          if(mts(m) >= ab14){ if(w) d.w14++; d.e14 += ex; }
           d.s += ((w ? 1 : 0) - ex + posTorLeistung(gf, ga, ex)) / 2;
         });
     });
     const wert = k => duo[k].s / (duo[k].g + POS_SCHRUMPF);
-    const ks = Object.keys(duo).filter(k => duo[k].g >= CHEMIE_MIN_PARTIEN && duo[k].t >= ab14 && wert(k) >= CHEMIE_MIN_WERT)
+    const ks = Object.keys(duo).filter(k => duo[k].g >= CHEMIE_MIN_PARTIEN && duo[k].t >= ab14 && wert(k) >= CHEMIE_MIN_WERT
+        && duo[k].w14 - duo[k].e14 >= CHEMIE_MIN_ZULETZT)
       .sort((a, b) => wert(b) - wert(a) || duo[b].g - duo[a].g || (a < b ? -1 : 1));
     if(!ks.length) return null;
     const k = ziehe(ks, rng), d = duo[k], [a, b] = k.split('|');
@@ -766,7 +874,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     // ersten Lesen niemand.
     const pp = Math.round(wert(k) * 100), mehr = Math.round(d.w - d.e);
     const nn = `${nameOf(a)} und ${nameOf(b)}`;
-    return { cat:'team', ic:'duo', prio:5,
+    return { cat:'team', ic:'duo', prio:5, anlass:d.t,
       title:mehr >= 2 ? `${nn} gewinnen ${wort(mehr)} Partien mehr als erwartet` : `${nn} gewinnen zusammen mehr als erwartet`,
       // Der Satz sagt, woher die Erwartung kommt. „Die Elo der vier ließ
       // 43,7 erwarten" warf die Frage auf, was die Gegner damit zu tun haben.
@@ -780,14 +888,13 @@ function _ambientTemplatePool(now, pm, nameOf){
 
   // ── 7. Die Rolle: wo jemand spielt und wo er besser ist ─────────────
   // Das Positionsprofil [§C44] und seine Landkarte: waagerecht, wo jemand
-  // spielt, senkrecht, wo er gegen den eigenen Schnitt besser ist. Zwei
-  // Geschichten erzählt sie: der Wechsel (in den vierzehn Tagen steht
-  // jemand deutlich öfter auf der anderen Seite als davor) und der Spieler,
-  // der meist auf der Seite steht, auf der er schwächer ist. Der Wechsel
-  // geht vor, er ist eine Entwicklung. „X gehört nach vorn" maß die rohe
+  // spielt, senkrecht, wo er gegen den eigenen Schnitt besser ist. Erzählt
+  // wird der Wechsel: in den vierzehn Tagen steht jemand deutlich öfter auf
+  // der anderen Seite als davor. Der Spieler, der meist auf der schwächeren
+  // Seite steht, ist ein Stand und stand Monat für Monat gleich da; gespeicherte
+  // Karten dieser Art zeichnet die Landkarte weiter. „X gehört nach vorn" maß die rohe
   // Siegquote je Position und widersprach damit dem Profil im Profil.
-  const ROLLE_MIN_PARTIEN = 10, ROLLE_MIN_LAUFBAHN = 30, ROLLE_MIN_WECHSEL = .35;
-  const ROLLE_MIN_GESAMT = 40, ROLLE_MIN_ABSTAND = .05, ROLLE_MIN_ANTEIL = .6;
+  const ROLLE_MIN_PARTIEN = 10, ROLLE_MIN_LAUFBAHN = 30, ROLLE_MIN_WECHSEL = .15, ROLLE_MIN_MEIST = .55;
   T.push({ key:'rolle_seite', make: rng => {
     const L = {};
     activePids.forEach(id => { try { L[id] = positionsLage(posPerfFrom(id, lage().bis)); } catch(e){} });
@@ -797,7 +904,13 @@ function _ambientTemplatePool(now, pm, nameOf){
     const pp = v => Math.round(Math.abs(v) * 100);
     const bonus = (l, pos) => { try { return Math.round((posFactor(l, pos, cfg.pos_swing) - 1) * 100); } catch(e){ return 0; } };
     const wechsel = besteNach(ids.filter(id => { const x = von(id); return x && x.g14 >= ROLLE_MIN_PARTIEN && x.gV >= ROLLE_MIN_LAUFBAHN; }),
-      id => { const x = von(id); return Math.abs(x.aG14 / x.g14 - x.aGV / x.gV); }).filter(y => y.v >= ROLLE_MIN_WECHSEL);
+      id => { const x = von(id); return Math.abs(x.aG14 / x.g14 - x.aGV / x.gV); })
+      // Ein Wechsel heißt: die Mehrheit der Partien kippt auf die andere
+      // Seite — davor weniger als die Hälfte dort, zuletzt mindestens
+      // ROLLE_MIN_MEIST. Ein Sprung von 10 auf 45 % stand als „meist" im
+      // Titel, und einer von 62 auf 86 % in der Abwehr war keiner.
+      .filter(y => { const x = von(y.id), q = x.aG14 / x.g14, v = x.aGV / x.gV, sturm = q > v;
+        return y.v >= ROLLE_MIN_WECHSEL && (sturm ? q : 1 - q) >= ROLLE_MIN_MEIST && (sturm ? v : 1 - v) < .5; });
     // Beim Wechsel steht das Gesicht dort, wo der Spieler in den vierzehn
     // Tagen stand, und der Ring dort, wo er davor stand; die Höhe bleibt die
     // des Profils über die ganze Laufbahn.
@@ -807,13 +920,10 @@ function _ambientTemplatePool(now, pm, nameOf){
       // Was das Profil in der Elo bewirkt: der Positionsbonus eines Siegs
       // auf jeder Seite [§C44], so wie er am Tag der Karte galt.
       fa:bonus(L[id], 'atk'), fd:bonus(L[id], 'def')});
-    const schwach = besteNach(ids.filter(id => {
-      const l = L[id];
-      if(l.aG + l.dG < ROLLE_MIN_GESAMT || l.staerker === 'beide' || Math.abs(l.rA - l.rD) < ROLLE_MIN_ABSTAND) return false;
-      return (l.staerker === 'atk' ? 1 - l.anteil : l.anteil) >= ROLLE_MIN_ANTEIL;
-    }), id => Math.abs(L[id].rA - L[id].rD));
-    const alle = wechsel.map(y => ({id:y.id, art:'wechsel'}))
-      .concat(schwach.filter(y => !wechsel.some(w => w.id === y.id)).map(y => ({id:y.id, art:'schwach'})));
+    // Nur der Wechsel: „steht meist in der Abwehr und ist im Sturm stärker"
+    // ist ein Stand, der sich über Monate nicht bewegt, und ein Stand ist
+    // kein Fun Fact [§C33].
+    const alle = wechsel.map(y => ({id:y.id, art:'wechsel'}));
     if(!alle.length) return null;
     const wahl = ziehe(alle, rng);
     if(wahl.art === 'wechsel'){
@@ -821,25 +931,14 @@ function _ambientTemplatePool(now, pm, nameOf){
       const jetztN = sturm ? x.aG14 : x.dG14, vorQ = pct(sturm ? x.aGV / x.gV : x.dGV / x.gV);
       const wo = sturm ? 'im Sturm' : 'in der Abwehr';
       const st = L[id].staerker;
-      return { cat:'personal', ic:'sideSwap', prio:5,
+      return { cat:'personal', ic:'sideSwap', prio:5, anlass:zuletzt(id),
         title:`${nameOf(id)} steht zuletzt meist ${wo}`,
         desc:`Verglichen ist, wo ${nameOf(id)} in den Partien seit dem ${seit14} stand, mit allen Partien davor. `
           + `Stärker heißt: auf dieser Position gewinnt jemand über die ganze Laufbahn gegen die Erwartung mehr als im eigenen Schnitt.`,
         vv:pct(jetztN / x.g14) + '\u00a0%', vl:wo,
         dataRef:{ ambientPid:id, bild:bild(id, 'wechsel', x.aG14 / x.g14, x.aGV / x.gV) } };
     }
-    const id = wahl.id, l = L[id], sturmStark = l.staerker === 'atk';
-    const n = l.aG + l.dG, dort = sturmStark ? l.dG : l.aG;
-    const stark = sturmStark ? l.rA : l.rD, schw = sturmStark ? l.rD : l.rA;
-    return { cat:'personal', ic:'sideSwap', prio:4,
-      title:`${nameOf(id)} steht meist ${sturmStark ? 'in der Abwehr' : 'im Sturm'} und ist ${sturmStark ? 'im Sturm' : 'in der Abwehr'} stärker`,
-      // Die Zahl des Profils steht im Bild und im Blatt; der Satz sagt,
-      // was sie heißt. „5 Prozentpunkte über dem eigenen Schnitt" las
-      // niemand als „spielt dort besser".
-      desc:`Das Positionsprofil vergleicht Sturm und Abwehr mit dem eigenen Schnitt: wo jemand gegen die Erwartung mehr gewinnt, ist er stärker. `
-        + `Genannt wird ab ${ROLLE_MIN_GESAMT} Partien, wenn mindestens drei von fünf auf der schwächeren Position stehen.`,
-      vv:pct(dort / n) + '\u00a0%', vl:sturmStark ? 'in der Abwehr' : 'im Sturm',
-      dataRef:{ ambientPid:id, bild:bild(id, 'schwach', l.anteil, null) } };
+    return null;
   }});
 
   // ── 8. Die Liga in Zahlen: eine runde Marke und wie sie wuchs ───────
@@ -871,7 +970,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const sieger = (hit.m.winner === 'A' ? [hit.m.a1, hit.m.a2] : [hit.m.b1, hit.m.b2]).filter(id => sichtbar(pm[id]));
     const tag = datumFmt(hit.m.created_at, 'tmx');
     const einheit = hit.art === 'partien' ? 'Partien' : 'Tore';
-    return { cat:'history', ic:'hundred', prio:5,
+    return { cat:'history', ic:'hundred', prio:5, anlass:mts(hit.m),
       title: hit.art === 'partien' ? `Die Liga hat ihre ${hit.n}. Partie gespielt` : `In der Liga ist das ${hit.n}. Tor gefallen`,
       desc: tausender(hit.art === 'partien'
         ? `Gezählt ist jede Partie seit dem ${datumFmt(bis[0].created_at, 'tmx')}, dem ersten Spieltag der Liga. Runde Marken sind jede hundertste, ab der tausendsten jede fünfhundertste.`
@@ -929,7 +1028,9 @@ function _ambientTemplatePool(now, pm, nameOf){
         const k = paarKey(x, y), d = duo[k] || (duo[k] = {g:0, w:0, gf:0, ga:0, serie:0, best:0, t:0, se:{}, sg:{}, l:[]});
         d.g++; if(w) d.w++; d.gf += gf || 0; d.ga += ga || 0; d.t = t;
         d.serie = w ? d.serie + 1 : 0; if(d.serie > d.best) d.best = d.serie;
-        d.l.push([t, w ? 1 : 0, gf || 0, ga || 0]);
+        // Fünftens die Elo beider aus der Partie: der Verlauf im Rennen um
+        // das Team der Saison.
+        d.l.push([t, w ? 1 : 0, gf || 0, ga || 0, (Number(dl[x]) || 0) + (Number(dl[y]) || 0)]);
         // Der gemeinsame Elo-Zuwachs eines Monats, die Rechnung des Teams
         // der Saison (`_seasonTeamOfBerechnet`: die Punkte beider aus den
         // gemeinsamen Partien).
@@ -1046,7 +1147,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = `Die Tabelle des ${mon} ordnet nach der Elo, die jeden Monat neu beginnt. `
       + `Verglichen ist mit dem Stand der Vorwoche; genannt wird ab ${SPITZE_MIN_PARTIEN} Partien im Monat.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
-    return { cat:'season', ic:'chartBar', prio:5, title, desc,
+    return { cat:'season', ic:'chartBar', prio:5, title, desc, anlass:zuletzt(c.id),
       vv:String(x.elo), vl:'Elo im ' + mon,
       // `pl`: die Elo des Genannten in den sieben Tagen, eine Zeile im Blatt.
       dataRef:{ ambientPids:pids, bild:{f:'tabelle', sid:sidJetzt, seit:datumFmt(new Date(ab), 'tm'), hl:pids, pl:[c.id, plus],
@@ -1062,23 +1163,35 @@ function _ambientTemplatePool(now, pm, nameOf){
   // Reiter; wer genannt wird, hat TAFEL_MIN_PARTIEN Partien der Laufbahn,
   // so viele wie ein Monat — mit zwanzig Partien stand jemand nach seinem
   // ersten guten Monat auf dem Podest.
-  const TAFEL_MIN_PARTIEN = 40, TAFEL_ENG = 10;
+  // Steht das Podest still — an den echten Partien von Juli bis Oktober
+  // dieselben drei —, ist eine Bewegung, wenn ein Nachbar seit dem Vergleich
+  // mindestens TAFEL_AUF Elo aufgeholt hat [§C33].
+  const TAFEL_MIN_PARTIEN = 40, TAFEL_ENG = 10, TAFEL_AUF = 20;
   T.push({ key:'tafel_karriere', make: rng => {
-    const l = karriere(jetzt), v = karriere(ab14);
+    const abT = vergleichAb('tafel_karriere'), l = karriere(jetzt), v = karriere(abT);
     if(l.length < 4 || v.length < 4) return null;
     const kand = podestLage(l, v, x => x.elo, () => TAFEL_ENG)
       .filter(c => l[c.platz - 1].g >= TAFEL_MIN_PARTIEN && (c.art !== 'eng' || l[c.platz - 2].g >= TAFEL_MIN_PARTIEN));
+    for(let i = 0; i < 2 && !kand.length; i++){
+      const a = l[i], b = l[i + 1], a0 = v.find(x => x.id === a.id), b0 = v.find(x => x.id === b.id);
+      if(!a0 || !b0 || b.g < TAFEL_MIN_PARTIEN || a.g < TAFEL_MIN_PARTIEN) continue;
+      const auf = (a0.elo - b0.elo) - (a.elo - b.elo);
+      if(auf >= TAFEL_AUF && a.elo - b.elo > TAFEL_ENG) kand.push({art:'auf', id:b.id, vor:a.id, platz:i + 2, d:auf});
+    }
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id), x = l[c.platz - 1];
     const title = c.art === 'spitze' ? (c.ueber ? `${n} überholt ${nameOf(c.ueber)} an der Spitze der Ewigen Tafel` : `${n} führt die Ewige Tafel an`)
       : c.art === 'podest' ? `${n} steht neu auf Platz ${c.platz} der Ewigen Tafel`
+      : c.art === 'auf' ? `${n} rückt auf der Ewigen Tafel ${c.d} Elo an ${nameOf(c.vor)} heran`
       : c.d === 0 ? `${nameOf(c.vor)} und ${n} stehen auf der Ewigen Tafel gleichauf`
       : `${nameOf(c.vor)} liegt auf der Ewigen Tafel ${c.d} Elo vor ${n}`;
     const desc = `Die Karriere-Elo ist der Schnitt der Elo am Ende jedes Monats, gewichtet nach den Partien darin. `
-      + `Verglichen ist mit dem Stand vom ${seit14}; genannt wird ab ${TAFEL_MIN_PARTIEN} Partien der Laufbahn.`;
-    const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
-    return { cat:'history', ic:'tafelStein', prio:5, title, desc, vv:String(x.elo), vl:'Karriere-Elo',
-      dataRef:{ ambientPids:pids, bild:{f:'karriere', hl:pids,
+      // Der Tag des Vergleichs steht unter dem Podest (`seit`), nicht noch
+      // einmal hier.
+      + `Genannt wird ab ${TAFEL_MIN_PARTIEN} Partien der Laufbahn.`;
+    const pids = c.art === 'eng' || c.art === 'auf' ? [c.vor, c.id] : [c.id];
+    return { cat:'history', ic:'tafelStein', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(x.elo), vl:'Karriere-Elo',
+      dataRef:{ ambientPids:pids, bild:{f:'karriere', hl:pids, seit:datumFmt(new Date(abT), 'tm'),
         pd:l.slice(0, 5).map(z => ({p:z.id, t:z.elo + ' Elo', v:(v.findIndex(q => q.id === z.id) + 1) || 0, g:z.g}))} } };
   }});
 
@@ -1124,8 +1237,8 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = `Gezählt ist die ganze Laufbahn. Ein Rennen steht hier, wenn der Zweite seit dem ${datumFmt(new Date(ab30), 'tm')} `
       + `vorbeizog oder fast ein Drittel des Abstands aufholte.`;
     const fuehrt = c.an === 'vorbei' ? c.p : c.q, folgt = c.an === 'vorbei' ? c.q : c.p;
-    return { cat:'personal', ic:'trendUp', prio:5, title, desc, vv:tausender(String(A[c.p][c.art])), vl:wortE[1],
-      dataRef:{ ambientPid:c.p, bild:{f:'aufholjagd', art:c.art, an:c.an,
+    return { cat:'personal', ic:'trendUp', prio:5, title, desc, anlass:zuletzt(c.p), vv:tausender(String(A[c.p][c.art])), vl:wortE[1],
+      dataRef:{ ambientPid:c.p, bild:{f:'strecke', art:c.art, an:c.an,
         z:[[fuehrt, A[fuehrt][c.art], (B[fuehrt] || {})[c.art] || 0], [folgt, A[folgt][c.art], (B[folgt] || {})[c.art] || 0]], hl:c.p} } };
   }});
 
@@ -1134,12 +1247,17 @@ function _ambientTemplatePool(now, pm, nameOf){
   // beendet (`seasonChampion`). Ab TITEL_MIN_SAISONS abgeschlossenen Monaten
   // ist das eine Reihe; ging jeder Titel an einen anderen, sagt die Karte
   // das, ohne Person.
-  const TITEL_MIN_SAISONS = 3;
+  // Die Verteilung der Titel ändert sich nur am Monatsende: sie steht in den
+  // TITEL_FRISCH_TAGE nach dem Schluss eines Monats [§C33]. „Leon holte vier
+  // der fünf Meistertitel" stand am 20.10., drei Wochen nach dem Titel.
+  const TITEL_MIN_SAISONS = 3, TITEL_FRISCH_TAGE = 14;
   T.push({ key:'titel_sterne', make: () => {
     let zu = [];
     try { zu = (allPastSeasons() || []).filter(sid => seasonEnd(sid).getTime() < jetzt).sort(); } catch(e){ zu = []; }
     const meister = zu.map(sid => [sid, seasonChampion(sid)]).filter(x => x[1] && pm[x[1]]);
     if(meister.length < TITEL_MIN_SAISONS) return null;
+    const schluss = seasonEnd(meister[meister.length - 1][0]).getTime();
+    if(jetzt - schluss > TITEL_FRISCH_TAGE * TAG) return null;
     const n = {};
     meister.forEach(([, pid]) => { n[pid] = (n[pid] || 0) + 1; });
     const r = Object.keys(n).filter(aktiv).sort((a, b) => n[b] - n[a] || nameOf(a).localeCompare(nameOf(b), 'de'));
@@ -1157,7 +1275,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nameOf(eins)} holte ${wort(k)} der ${wort(N)} Meistertitel der Liga`;
     const desc = `Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. `
       + `Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`;
-    return { cat:'history', ic:'trophy', prio:4, title, desc:desc.trim(), vv:String(alleVerschieden ? N : k), vl:'Meistertitel',
+    return { cat:'history', ic:'trophy', prio:4, title, desc:desc.trim(), anlass:schluss, vv:String(alleVerschieden ? N : k), vl:'Meistertitel',
       dataRef:{ ambientPids:alleVerschieden ? [] : [eins], bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate} } };
   }});
 
@@ -1171,7 +1289,8 @@ function _ambientTemplatePool(now, pm, nameOf){
   const PRESTIGE_ENG = .03, PRESTIGE_MIN = 300;
   T.push({ key:'prestige_leiter', make: rng => {
     let A = null, B = null;
-    try { A = prestigeTabelle(jetzt); B = prestigeTabelle(ab14); } catch(e){ return null; }
+    const abP = vergleichAb('prestige_leiter');
+    try { A = prestigeTabelle(jetzt); B = prestigeTabelle(abP); } catch(e){ return null; }
     const liste = P => (P.rang || []).filter(aktiv).map(id => ({id, p:Math.round(P.byPid[id].punkte)})).filter(x => x.p > 0);
     const l = liste(A), v = liste(B);
     if(l.length < 4) return null;
@@ -1184,12 +1303,13 @@ function _ambientTemplatePool(now, pm, nameOf){
       : c.art === 'podest' ? `${n} steht im Prestige neu auf Platz ${c.platz}`
       : `${nameOf(c.vor)} liegt im Prestige ${c.d} Punkte vor ${n}`;
     const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden, und die Leiter des Insigniums teilt es in Stufen. `
-      + `Verglichen ist mit dem Stand vom ${seit14}; genannt wird ab ${PRESTIGE_MIN} Prestige.`;
+      // Der Tag des Vergleichs steht im Blatt über dem, was seitdem dazukam.
+      + `Genannt wird ab ${PRESTIGE_MIN} Prestige.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
     const stufen = INSIGNIEN.map(s => [s.key, s.min, s.name]);
-    return { cat:'personal', ic:'peak', prio:5, title, desc, vv:tausender(String(x.p)), vl:'Prestige',
+    return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(x.p)), vl:'Prestige',
       // `pl`: was der Genannte in den vierzehn Tagen holte, eine Zeile im Blatt.
-      dataRef:{ ambientPids:pids, prestige:true, bild:{f:'leiter', hl:pids, st:stufen, pl:y && y.p > 0 ? [c.id, x.p - y.p] : null,
+      dataRef:{ ambientPids:pids, prestige:true, bild:{f:'insleiter', hl:pids, st:stufen, seit:datumFmt(new Date(abP), 'tm'), pl:y && y.p > 0 ? [c.id, x.p - y.p] : null,
         z:l.slice(0, 5).map(z => { let q = null; try { q = prestigeOf(z.id, jetzt); } catch(e){}
           return [z.id, z.p, q ? q.insignie.key : null]; })} } };
   }});
@@ -1205,7 +1325,10 @@ function _ambientTemplatePool(now, pm, nameOf){
   // in ihrer ersten Woche stand diese Karte viermal, weil sonst noch keine
   // Frage Daten hatte — „holt im Mai die meisten Auszeichnungen" nach zwei
   // Spieltagen.
-  const AUSZ_MIN = 8, AUSZ_MIN_TAGE = 5;
+  // Wer im Monat vorn liegt, ist ein Stand; erzählt wird er, wenn er in
+  // sieben Tagen neu ist (der Platz war vor einer Woche ein anderer) oder
+  // knapp (höchstens AUSZ_ENG Auszeichnungen zum Nachbarn) [§C33].
+  const AUSZ_MIN = 8, AUSZ_MIN_TAGE = 5, AUSZ_ENG = 2;
   T.push({ key:'auszeichnung_monat', make: rng => {
     if(!sidJetzt || tagImMonat < 8) return null;
     if(new Set(lage().bis.filter(m => (seasonOf(m.created_at) || {}).id === sidJetzt).map(m => tagKey(m.created_at))).size < AUSZ_MIN_TAGE) return null;
@@ -1217,7 +1340,15 @@ function _ambientTemplatePool(now, pm, nameOf){
     const zahl = x => (x.posten || []).reduce((n, q) => n + (q.mal || 0), 0);
     const r = D.filter(x => aktiv(x.pid)).map(x => ({id:x.pid, n:zahl(x), posten:x.posten || []}))
       .filter(x => x.n > 0).sort((a, b) => b.n - a.n || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
-    const q = r.filter(x => x.n >= AUSZ_MIN);
+    let D7 = [];
+    try { D7 = jetzt - 7 * TAG > von ? rcpLaufbahnDaten(von, jetzt - 7 * TAG) : []; } catch(e){ D7 = []; }
+    const r7 = D7.filter(x => aktiv(x.pid)).map(x => ({id:x.pid, n:zahl(x)})).filter(x => x.n > 0)
+      .sort((a, b) => b.n - a.n || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    const rang = (l, id) => { const x = l.find(y => y.id === id); return x ? l.filter(y => y.n > x.n).length + 1 : 0; };
+    const bewegt = x => { const i = r.indexOf(x), nb = [r[i - 1], r[i + 1]].filter(Boolean);
+      const vor = rang(r7, x.id);
+      return !vor || vor > rang(r, x.id) || nb.some(y => Math.abs(y.n - x.n) <= AUSZ_ENG); };
+    const q = r.filter(x => x.n >= AUSZ_MIN && r.indexOf(x) < 3 && bewegt(x));
     if(!q.length || r.length < 3) return null;
     const c = ziehe(q, rng), n = nameOf(c.id), mon = monatVon(sidJetzt);
     const vor = V.find(x => x.pid === c.id), vorN = vor ? zahl(vor) : 0;
@@ -1237,8 +1368,8 @@ function _ambientTemplatePool(now, pm, nameOf){
     // Je Zeile die Felder ihrer Klassen: legendär, selten, gewöhnlich.
     const klassen = x => ['legendary', 'rare', 'common'].map(k => x.posten.filter(p => p.klasse === k).reduce((s, p) => s + p.mal, 0));
     const zeilen = r.slice(0, 3).concat(r.indexOf(c) > 2 ? [c] : []).slice(-3);
-    return { cat:'personal', ic:'medal', prio:5, title, desc:desc.trim(), vv:String(c.n), vl:'im ' + mon,
-      dataRef:{ ambientPid:c.id, bild:{f:'ausbeute', sid:sidJetzt, hl:c.id, vor:vorN, vm:monatVon(vs),
+    return { cat:'personal', ic:'medal', prio:5, title, desc:desc.trim(), anlass:zuletzt(c.id), vv:String(c.n), vl:'im ' + mon,
+      dataRef:{ ambientPid:c.id, bild:{f:'stapel', sid:sidJetzt, hl:c.id, vor:vorN, vm:monatVon(vs),
         z:zeilen.map(x => [x.id, x.n].concat(klassen(x)))} } };
   }});
 
@@ -1263,7 +1394,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${n} gewinnt seit ${z.serie} Partien`;
     const desc = `Gezählt sind Siege in Folge bis zur Karte, mit jedem Partner. `
       + `Verglichen wird mit der eigenen besten Serie und der längsten eines anderen Spielers der Liga.`;
-    return { cat:'personal', ic:'flame', prio:5, title, desc, vv:String(z.serie), vl:'Siege in Folge',
+    return { cat:'personal', ic:'flame', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(z.serie), vl:'Siege in Folge',
       dataRef:{ ambientPid:c.id, bild:{f:'serie', p:c.id, n:z.serie, best:eigen, liga, seit:ab} } };
   }});
 
@@ -1308,8 +1439,15 @@ function _ambientTemplatePool(now, pm, nameOf){
         : `Verglichen ist der Verlauf des ${mon} mit dem eigenen Höchststand aus dem ${monatVon(c.sid)}. `)
       + `Genannt wird ab ${GIPFEL_MIN_PARTIEN} Partien im Monat und einem Höchststand von ${GIPFEL_MIN_ELO} Elo.`;
     const tg = tage;
-    return { cat:'personal', ic:'peak', prio:5, title, desc:desc.trim(), vv:String(c.elo), vl:'Elo im ' + mon,
-      dataRef:{ ambientPid:c.id, bild:{f:'gipfel', p:c.id, v, peak:neu ? (vorher ? vorher.e : null) : c.peak, neu:neu ? 1 : 0,
+    // Der höchste Stand jedes Monats als Berg, der laufende zuletzt: so hoch
+    // wie in keinem Monat zuvor heißt, sein Berg ist der höchste [30c `berge`].
+    const zs = vl(c.id).sid, berge = Object.keys(zs).filter(sid => sid && sid !== 'undefined' && sid <= sidJetzt).sort().slice(-6).map(sid => {
+      let e = cfg.start_elo, hoch = cfg.start_elo;
+      lage().bis.forEach(m => { if((seasonOf(m.created_at) || {}).id !== sid || ![m.a1, m.a2, m.b1, m.b2].includes(c.id)) return;
+        e += Number((m.deltas || {})[c.id]) || 0; if(e > hoch) hoch = e; });
+      return [monatVon(sid).slice(0, 3), Math.round(hoch)]; });
+    return { cat:'personal', ic:'peak', prio:5, title, desc:desc.trim(), anlass:zuletzt(c.id), vv:String(c.elo), vl:'Elo im ' + mon,
+      dataRef:{ ambientPid:c.id, bild:{f:'berge', p:c.id, mp:berge, jetzt:c.elo, v, peak:neu ? (vorher ? vorher.e : null) : c.peak, neu:neu ? 1 : 0,
         x:tg.length ? [datumFmt(new Date(tg[0] + 'T12:00:00'), 'tm'), datumFmt(new Date(tg[tg.length - 1] + 'T12:00:00'), 'tm')] : [], mon} } };
   }});
 
@@ -1326,9 +1464,14 @@ function _ambientTemplatePool(now, pm, nameOf){
     const vs = sidVor(sidJetzt);
     const l = tabelle(sidJetzt, jetzt), v = tabelle(vs, seasonEnd(vs).getTime());
     if(l.length < 5 || v.length < 5) return null;
+    // Der Sprung ist eine Nachricht, solange er neu ist: vor sieben Tagen
+    // stand der Spieler im Monat noch nicht so weit vorn [§C33]. Sonst stand
+    // derselbe Sprung bis zum Monatsende jeden Tag zur Wahl.
+    const l7 = tabelle(sidJetzt, jetzt - 7 * TAG);
     const kand = l.slice(0, 3).map((x, i) => ({x, i, y:v.find(z => z.id === x.id)}))
       .filter(c => aktiv(c.x.id) && c.y && c.x.g >= VERGLEICH_MIN_PARTIEN && c.y.g >= VERGLEICH_MIN_PARTIEN
-        && platzIn(v, c.x.id) - (c.i + 1) >= VERGLEICH_SPRUNG);
+        && platzIn(v, c.x.id) - (c.i + 1) >= VERGLEICH_SPRUNG
+        && !(platzIn(l7, c.x.id) > 0 && platzIn(l7, c.x.id) <= c.i + 1));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.x.id), pv = platzIn(v, c.x.id), mon = monatVon(sidJetzt);
     // Die Plätze der letzten sechs Monate, der laufende zuletzt.
@@ -1337,7 +1480,7 @@ function _ambientTemplatePool(now, pm, nameOf){
     const reihe = sids.map(s => { const t = s === sidJetzt ? l : tabelle(s, seasonEnd(s).getTime());
       const p = platzIn(t, c.x.id); return [s, p, t.length]; }).filter(x => x[1] > 0);
     const qj = pct(c.x.w / c.x.g), qv = pct(c.y.w / c.y.g);
-    return { cat:'season', ic:'steigerung', prio:5,
+    return { cat:'season', ic:'steigerung', prio:5, anlass:zuletzt(c.x.id),
       title:`${n} springt von Platz ${pv} im ${monatVon(vs)} auf Platz ${c.i + 1}`,
       desc:`Verglichen ist der Platz in der Tabelle des ${mon} mit dem Endstand des ${monatVon(vs)}. `
         + `Die Tabelle ordnet nach der Elo, die jeden Monat neu beginnt; genannt wird ab ${VERGLEICH_MIN_PARTIEN} Partien in beiden Monaten.`,
@@ -1393,8 +1536,8 @@ function _ambientTemplatePool(now, pm, nameOf){
     const desc = c.cid === 'lauf'
       ? `Der Rekord „${def.name}“ zählt die Siege der letzten ${c.fenster} Partien. Mit jeder neuen Partie fällt die älteste heraus, der Rekord ist der beste Wert der Liga.`
       : `Der Rekord „${def.name}“ zählt, wie viele Siege die letzten ${c.fenster} Partien mehr bringen als die ${c.fenster} davor. Mit jeder neuen Partie rückt das Fenster weiter.`;
-    return { cat:'history', ic:def.ic || 'trophy', prio:5, title, desc, vv:String(c.fehlt), vl:c.fehlt === 1 ? 'Sieg fehlt' : 'Siege fehlen',
-      dataRef:{ ambientPid:c.id, chronicle:c.cid, bild:{f:'ziel', p:c.id, ic:def.ic || 'trophy', halter, mein, stand,
+    return { cat:'history', ic:def.ic || 'trophy', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(c.fehlt), vl:c.fehlt === 1 ? 'Sieg fehlt' : 'Siege fehlen',
+      dataRef:{ ambientPid:c.id, chronicle:c.cid, bild:{f:'tacho', p:c.id, ic:def.ic || 'trophy', halter, mein, stand,
         w:c.cid === 'lauf' ? null : [Math.round(c.P.hfNeu * 20), Math.round(c.P.hfAlt * 20)],
         nah:Math.max(0, Math.min(1, c.v / Math.max(1e-9, c.lead.val))), cid:c.cid, name:def.name} } };
   }});
@@ -1428,9 +1571,22 @@ function _ambientTemplatePool(now, pm, nameOf){
     // Der große Wert wechselt mit dem Titel: der Platz des Meisters von
     // jetzt. Die Elo des Vormonats stand über allen Titeln gleich, die Zahl
     // der Podestplätze über zweien.
-    return { cat:'season', ic:'calendar', prio:4, title, desc:desc.trim(), vv:jetztP[0] ? 'Platz ' + jetztP[0] : String(alt[0].elo),
+    // Der Monat als Kalender: an jedem Spieltag, wer die Tabelle am Abend
+    // anführte. So sieht man, ob das Podest des Vormonats den neuen Monat
+    // trägt, ohne dass ein zweites Podest unter dem der Ewigen Tafel steht.
+    const [kj, km] = String(sidJetzt).split('-').map(Number), erster = new Date(kj, km - 1, 1);
+    const kal = [];
+    for(let d = 1; d <= tagImMonat; d++){
+      const tag = new Date(erster.getFullYear(), erster.getMonth(), d), k = tagKey(tag);
+      if(!tage.has(k)){ kal.push([d, null]); continue; }
+      const t = tabelle(sidJetzt, Math.min(jetzt, new Date(tag.getFullYear(), tag.getMonth(), d, 23, 59, 59).getTime()));
+      kal.push([d, t[0] ? t[0].id : null]);
+    }
+    return { cat:'season', ic:'calendar', prio:4, title, desc:desc.trim(), anlass:seasonEnd(vs).getTime(),
+      vv:jetztP[0] ? 'Platz ' + jetztP[0] : String(alt[0].elo),
       vl:jetztP[0] ? 'Meister im ' + mon : 'Elo im ' + mv,
-      dataRef:{ ambientPids:alt.map(x => x.id).filter(aktiv), seasonRecap:vs, bild:{f:'vormonat', sid:vs, mon,
+      dataRef:{ ambientPids:alt.map(x => x.id).filter(aktiv), seasonRecap:vs, bild:{f:'kalender', sid:vs, mon,
+        kal, wd:(erster.getDay() + 6) % 7,
         pd:alt.map((x, i) => ({p:x.id, t:x.elo + ' Elo', j:jetztP[i], g:x.g})), team:team || null} } };
   }});
 
@@ -1461,7 +1617,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       ['atk', 'def'].forEach(pos => je[pos].sort((a, b) => b.wert - a.wert || b.pa - a.pa || b.w / b.g - a.w / a.g));
       return je;
     };
-    const A = liste(jetzt), B = liste(ab14);
+    const abS = vergleichAb('positionen_spitze'), A = liste(jetzt), B = liste(abS);
     const kand = [];
     ['atk', 'def'].forEach(pos => { if(A[pos].length < 4) return;
       podestLage(A[pos], B[pos], x => x.wert, () => POSITION_ENG)
@@ -1478,10 +1634,10 @@ function _ambientTemplatePool(now, pm, nameOf){
     // Wert, den die Karte nicht erklärt. Das Blatt sagt, woraus er besteht.
     const desc = `Der Wert der Positions-Rangliste verbindet die Siegquote ${wo}, die Leistung gegen die Erwartung und `
       + `${c.pos === 'atk' ? 'die geschossenen Tore' : 'wenige Gegentore'}, gewogen mit der Erfahrung dort. `
-      + `Verglichen ist mit dem Stand vom ${seit14}; genannt wird ab ${POSITION_MIN} Partien auf der Position.`;
+      + `Verglichen ist mit dem Stand vom ${datumFmt(new Date(abS), 'tm')}; genannt wird ab ${POSITION_MIN} Partien auf der Position.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
-    return { cat:'personal', ic:c.pos === 'atk' ? 'bolt' : 'shield', prio:5, title, desc, vv:String(x.wert), vl:'Wert ' + wo,
-      dataRef:{ ambientPids:pids, bild:{f:'position', pos:c.pos, hl:pids,
+    return { cat:'personal', ic:c.pos === 'atk' ? 'bolt' : 'shield', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(x.wert), vl:'Wert ' + wo,
+      dataRef:{ ambientPids:pids, bild:{f:'stange', pos:c.pos, hl:pids,
         pd:l.slice(0, 5).map(z => ({p:z.id, t:String(z.wert), v:(B[c.pos].findIndex(q => q.id === z.id) + 1) || 0, g:z.g, w:z.w}))} } };
   }});
 
@@ -1522,7 +1678,8 @@ function _ambientTemplatePool(now, pm, nameOf){
       ? `Gezählt sind alle Partien als Duo seit der ersten Partie der Liga. Zuletzt kam ${nameOf(c.letzter)} dazu.`
       : `Gezählt sind alle Partien als Duo, mit jedem, der selbst ${NETZ_MIN_PARTNER} Partien gespielt hat. `
         + `Wer fehlt, spielte seit dem ${seit14} selbst, das Duo ist also möglich.`;
-    return { cat:'personal', ic:'users', prio:4, title, desc, vv:String(c.n - (c.fehlt || []).length), vl:'von ' + c.n + ' Partnern',
+    return { cat:'personal', ic:'users', prio:4, title, desc, anlass:c.art === 'voll' ? z.mitAb.get(c.letzter) : zuletzt(c.id),
+      vv:String(c.n - (c.fehlt || []).length), vl:'von ' + c.n + ' Partnern',
       dataRef:{ ambientPid:c.id, bild:{f:'partnernetz', p:c.id, fehlt:c.fehlt || [], neu:c.letzter || null,
         z:feld.filter(o => o !== c.id).map(o => [o, z.partner.get(o) || 0])} } };
   }});
@@ -1540,7 +1697,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       const gd = l.reduce((s, e) => s + e[2] - e[3], 0); return {id:k, g, w, gd}; })
       .filter(x => x.g >= DUOS_AB && x.id.split('|').every(aktiv))
       .sort((a, b) => b.w / b.g - a.w / a.g || b.gd - a.gd || b.g - a.g);
-    const l = liste(jetzt), v = liste(ab14);
+    const abD = vergleichAb('duo_rangliste'), seitD = datumFmt(new Date(abD), 'tm'), l = liste(jetzt), v = liste(abD);
     if(l.length < 5) return null;
     const kand = podestLage(l, v, x => x.w / x.g, () => -1).filter(c => (l[c.platz - 1] || {}).g >= DUOLISTE_MIN);
     if(!kand.length) return null;
@@ -1548,9 +1705,9 @@ function _ambientTemplatePool(now, pm, nameOf){
     const nn = `${nameOf(a)} und ${nameOf(b)}`;
     const title = c.art === 'spitze' ? `${nn} führen die Rangliste der Duos an` : `${nn} stehen bei den Duos neu auf Platz ${c.platz}`;
     const desc = `Die Rangliste der Duos ordnet nach der Siegquote, dann nach der Torbilanz, ab ${DUOS_AB} gemeinsamen Partien. `
-      + (c.vorher ? `Am ${seit14} standen die beiden auf Platz ${c.vorher}.` : `Am ${seit14} standen die beiden noch nicht in der Liste.`);
-    return { cat:'team', ic:'duo', prio:5, title, desc, vv:pct(x.w / x.g) + '\u00a0%', vl:'Siegquote zusammen',
-      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duopodest', hl:c.id,
+      + (c.vorher ? `Am ${seitD} standen die beiden auf Platz ${c.vorher}.` : `Am ${seitD} standen die beiden noch nicht in der Liste.`);
+    return { cat:'team', ic:'duo', prio:5, title, desc, anlass:verlauf().duo[c.id].t, vv:pct(x.w / x.g) + '\u00a0%', vl:'Siegquote zusammen',
+      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duoringe', hl:c.id,
         pd:l.slice(0, 5).map(z => [...z.id.split('|'), z.w, z.g, (v.findIndex(q => q.id === z.id) + 1) || 0])} } };
   }});
 
@@ -1571,8 +1728,8 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nn} gewinnen zusammen seit ${d.serie} Partien`;
     const desc = `Gezählt sind die gemeinsamen Siege der beiden in Folge, bis zur Karte. `
       + `Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`;
-    return { cat:'team', ic:'duo', prio:5, title, desc, vv:String(d.serie), vl:'Siege in Folge',
-      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duoserie', a, b, n:d.serie, best:d.best, liga, w:d.w, g:d.g, seit:datumFmt(new Date((d.l[d.l.length - d.serie] || [d.t])[0]), 'tm')} } };
+    return { cat:'team', ic:'duo', prio:5, title, desc, anlass:d.t, vv:String(d.serie), vl:'Siege in Folge',
+      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'kette', a, b, n:d.serie, best:d.best, liga, w:d.w, g:d.g, seit:datumFmt(new Date((d.l[d.l.length - d.serie] || [d.t])[0]), 'tm')} } };
   }});
 
   // ── 24. Das Rennen um das Team der Saison ────────────────────────────
@@ -1581,14 +1738,22 @@ function _ambientTemplatePool(now, pm, nameOf){
   // liegt und mit welchem Abstand, ab DUOSAISON_MIN gemeinsamen Partien im
   // Monat: die Regel des Titels verlangt zwei, und ein Duo mit zwei
   // Partien führt am 8. zufällig.
-  const DUOSAISON_MIN = 5;
+  // Wer vorn liegt, ist ein Stand; erzählt wird das Rennen, wenn die
+  // Spitze in sieben Tagen gewechselt hat oder zwei Duos höchstens
+  // DUOSAISON_ENG Elo trennen [§C33].
+  const DUOSAISON_MIN = 5, DUOSAISON_ENG = 20;
   T.push({ key:'duo_saison', make: rng => {
     if(!sidJetzt || tagImMonat < 8) return null;
     const D = verlauf().duo;
     const ks = Object.keys(D).filter(k => (D[k].sg[sidJetzt] || 0) >= DUOSAISON_MIN && D[k].se[sidJetzt] > 0 && k.split('|').every(sichtbarId))
       .sort((a, b) => D[b].se[sidJetzt] - D[a].se[sidJetzt] || (a < b ? -1 : 1));
     if(ks.length < 3) return null;
-    const q = ks.slice(0, 3).filter(k => k.split('|').every(aktiv));
+    // Der Stand vor sieben Tagen: wer damals vorn lag.
+    const ab7 = jetzt - 7 * TAG, imMonat = (k, bis) => D[k].l.filter(e => e[0] <= bis && (seasonOf(new Date(e[0])) || {}).id === sidJetzt);
+    const vor7 = ks.slice().sort((a, b) => imMonat(b, ab7).reduce((n, e) => n + e[4], 0) - imMonat(a, ab7).reduce((n, e) => n + e[4], 0) || (a < b ? -1 : 1))[0];
+    const se = k => D[k].se[sidJetzt];
+    const q = ks.slice(0, 3).filter((k, i) => k.split('|').every(aktiv)
+      && ((i === 0 && vor7 !== k) || Math.abs(se(k) - se(ks[i === 0 ? 1 : i - 1])) <= DUOSAISON_ENG));
     if(!q.length) return null;
     const k = ziehe(q, rng), i = ks.indexOf(k), d = D[k], [a, b] = k.split('|'), mon = monatVon(sidJetzt);
     const e = Math.round(d.se[sidJetzt]), nn = `${nameOf(a)} und ${nameOf(b)}`;
@@ -1597,9 +1762,15 @@ function _ambientTemplatePool(now, pm, nameOf){
       : `${nn} liegen ${ne - e} Elo hinter ${nameOf(c1)} und ${nameOf(c2)}`;
     const desc = `Team der Saison wird das Duo, das im ${mon} zusammen die meisten Elo holt, gezählt aus den gemeinsamen Partien. `
       + `Im Rennen ist ein Duo ab ${DUOSAISON_MIN} gemeinsamen Partien im Monat.`;
-    return { cat:'team', ic:'duo', prio:5, title, desc, vv:'+' + e, vl:'Elo zusammen',
-      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duorennen', sid:sidJetzt, hl:k,
-        z:ks.slice(0, 3).concat(i > 2 ? [k] : []).slice(-3).map(y => [...y.split('|'), Math.round(D[y].se[sidJetzt]), D[y].sg[sidJetzt]])} } };
+    // Je Duo der Verlauf des Monats: die Summe nach jedem Spieltag, an dem
+    // es spielte, als Tag des Monats und Elo [30c `teamrennen`].
+    const verlaufVon = y => { let sum = 0; const o = new Map();
+      imMonat(y, jetzt).forEach(e2 => { sum += e2[4]; o.set(new Date(e2[0]).getDate(), Math.round(sum)); });
+      return [...o.entries()]; };
+    const drei = ks.slice(0, 3).concat(i > 2 ? [k] : []).slice(-3);
+    return { cat:'team', ic:'duo', prio:5, title, desc, anlass:d.t, vv:'+' + e, vl:'Elo zusammen',
+      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'teamrennen', sid:sidJetzt, hl:k, tag:tagImMonat,
+        z:drei.map(y => [...y.split('|'), Math.round(D[y].se[sidJetzt]), D[y].sg[sidJetzt], verlaufVon(y)])} } };
   }});
 
   // ── 25. Ein Duell, das sich gedreht hat ───────────────────────────────
@@ -1638,7 +1809,7 @@ function _ambientTemplatePool(now, pm, nameOf){
       + (c.art === 'knapp' ? `Das letzte ging an ${nameOf(c.l[c.l.length - 1][1])}.`
         : c.art === 'wende' ? (wo > ws ? `Über alle Duelle liegt ${no} trotzdem noch vorn.` : `Über alle Duelle liegt ${ns} vorn.`)
         : `Die Serie läuft bis zur jüngsten Begegnung.`);
-    return { cat:'rivalry', ic:'crossedSwords', prio:5, title, desc, vv:String(c.n), vl:c.art === 'knapp' ? 'Duelle' : 'Siege',
+    return { cat:'rivalry', ic:'crossedSwords', prio:5, title, desc, anlass:c.l[c.l.length - 1][0], vv:String(c.n), vl:c.art === 'knapp' ? 'Duelle' : 'Siege',
       dataRef:{ ambientPids:[c.a, c.b], pairKind:'duell', bild:{f:'rivale', a:c.a, b:c.b, wa:c.wa, wb:c.wb, art:c.art, h:s === c.b ? 'b' : 'a',
         z:c.l.slice(-12).map(e => e[1] === c.a ? 'a' : 'b').join('')} } };
   }});

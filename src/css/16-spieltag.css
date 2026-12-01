@@ -1791,6 +1791,13 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-zw-m>span.ff-zw-p{display:flex;align-items:center;gap:6px}
   .nd-ff{padding:4px 0 2px}
   .nd-ff .ff{margin:0}
+  /* Die Zahlen-Zeilen unter einem Fun Fact: Bezeichnung links, Wert
+     rechtsbündig mit Abstand; passen beide nicht in eine Zeile, bricht der
+     Wert unter die Bezeichnung. Ohne das stieß „Im Sturm, 104 Partien" an
+     „schlechter als im Schnitt". */
+  .nd-ff-mitte .nd-stat-row{flex-wrap:wrap;gap:3px 14px}
+  .nd-ff-mitte .nd-stat-label{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+  .nd-ff-mitte .nd-stat-val{flex:0 0 auto;max-width:100%;margin-left:auto;text-align:right;overflow-wrap:anywhere}
   .ff-zw-m small b{color:var(--ink);font-weight:600}
 
   .nd-ff-erkl{margin:0 0 12px;font-size:13px}
@@ -1905,21 +1912,47 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-cm-ew{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
   .ff-cm-ew .ff-ew-b i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
 
-  /* Die Rolle: ein Ausschnitt der Landkarte, dieselben Felder und Linien. */
-  .ff-lk{position:relative;height:118px}
-  .ff-lk svg{position:absolute;inset:0;width:100%;height:100%}
-  .ff-lk-f{position:absolute;left:8px;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--faint);
-    letter-spacing:.04em}
-  .ff-lk-f.o{top:6px}.ff-lk-f.u{bottom:6px}
-  /* Steht das Gesicht links, stehen die Felder rechts: sonst lag
-     „in der Abwehr stärker" unter dem Namen. */
-  .ff-lk.re .ff-lk-f{left:auto;right:8px;text-align:right}
-  .ff-lk-w{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-  .ff-lk-v{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;vector-effect:non-scaling-stroke}
-  .ff-lk .rk-p{transform:translate(-50%,-13px)}
-  .ff-lk .rk-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb))}
-  .ff .rk-ax{display:flex;justify-content:space-between;margin-top:4px;font-family:'Sometype Mono',monospace;
-    font-size:9px;color:var(--muted)}
+  /* Die Rolle: die Stangen von Sturm und Abwehr, das Gesicht so groß wie
+     der Anteil der Partien dort, daneben Anteil und Leistung. Vorher ein
+     Ausschnitt der Landkarte, ein leeres Viereck mit einem Gesicht. */
+  .ff-ro-n{margin-bottom:6px}
+  .ff-ro-n .ff-nm{font-size:13px}
+  .ff-ro{display:flex;flex-direction:column;gap:6px;container-type:inline-size}
+  .ff-ro-z{display:grid;grid-template-columns:50px minmax(44px,1fr) auto auto;gap:7px;align-items:center;
+    padding:4px 8px;margin:0 -8px;border-radius:10px}
+  .ff-ro-z.st{background:linear-gradient(90deg,rgba(var(--story-rgb),.14),rgba(var(--story-rgb),.03))}
+  .ff-ro-k{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-family:'Sometype Mono',monospace;
+    font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .ff-ro-k svg{width:13px;height:13px;fill:none;stroke:currentColor}
+  .ff-ro-k b{font-weight:700}
+  .ff-ro-k small{font-size:9px;letter-spacing:.04em;text-transform:none;color:rgb(var(--story-rgb))}
+  .ff-ro-z.st .ff-ro-k{color:var(--ink)}
+  .ff-ro-s{position:relative;height:46px}
+  .ff-ro-g{position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;
+    background:linear-gradient(180deg,var(--silber),var(--muted))}
+  .ff-ro-z.st .ff-ro-g{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  .ff-ro-f{position:absolute;top:50%;width:8px;height:16px;margin:-8px 0 0 -4px;border-radius:3px;background:var(--surface3);
+    box-shadow:inset 0 0 0 1px var(--line2)}
+  .ff-ro-p{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex}
+  .ff-ro-p .av{box-shadow:0 0 0 2px var(--bg2)}
+  .ff-ro-z:not(.meist) .ff-ro-p{opacity:.7}
+  .ff-ro-z.st .ff-ro-p .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-ro-w{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+  .ff-ro-w b{font-family:'Archivo Black',sans-serif;font-size:15px;line-height:1;color:var(--ink2);white-space:nowrap}
+  .ff-ro-z.meist .ff-ro-w b{color:var(--ink);font-size:18px}
+  .ff-ro-w small{font-size:9px;white-space:nowrap}
+  .ff-ro-e{display:flex;justify-content:flex-end}
+  .ff-ro-l{font-style:normal;font-family:'Sometype Mono',monospace;font-size:11px;font-weight:700;padding:2px 5px;
+    border-radius:6px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+  .ff-ro-l.auf{color:var(--acid);background:rgba(190,242,100,.1)}
+  .ff-ro-l.ab{color:var(--red);background:rgba(240,86,106,.1)}
+  /* Im schmalen Blatt (288 px) steht die Leistung unter dem Anteil: in
+     einer Reihe lief sie aus der Bühne. */
+  @container (max-width:250px){
+    .ff-ro-z{grid-template-columns:48px minmax(40px,1fr) auto;row-gap:2px}
+    .ff-ro-k,.ff-ro-s{grid-row:span 2}
+    .ff-ro-e{grid-column:3}
+  }
 
   /* Die Liga in Zahlen: Klappziffern, darunter die Monate als Säulen. */
   .ff-lg-k{display:flex;gap:12px;align-items:center;margin-bottom:9px}
@@ -2110,6 +2143,223 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-rv i.o{align-self:flex-start;background:rgb(var(--story-rgb))}
   .ff-rv i.u{align-self:flex-end;background:var(--muted);opacity:.7}
   .ff-rv-l{margin-top:4px}
+
+  /* ── Die vierte Runde [§C33] ────────────────────────────────────────
+     Jede Frage ihre eigene Zeichnung: im Feed stand dasselbe Podest an zwei
+     Tagen hintereinander über zwei Fragen. Linien in einer gedehnten
+     Zeichnung bleiben gleich dick (`vector-effect`); Gesichter, Punkte und
+     Schrift stehen als HTML darüber und werden nicht verzerrt. */
+  .ff-sg,.ff-sr,.ff-bg-f,.ff-fd,.ff-tr{position:relative}
+  .ff-sg svg,.ff-bg-f svg,.ff-fd svg,.ff-tr svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-sg line,.ff-bg-r,.ff-fd svg *,.ff-tr svg *{vector-effect:non-scaling-stroke}
+
+  /* Form gegen Laufbahn: zwei Achsen, je Spieler eine Linie. */
+  .ff-sg{height:108px}
+  .ff.gross .ff-sg{height:132px}
+  .ff-sg-a{stroke:var(--line2);stroke-width:1}
+  .ff-sg-h{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+  .ff-sg-l{stroke:var(--muted);stroke-width:1.6;opacity:.7}
+  .ff-sg-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6;opacity:1;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-sg-v{stroke:var(--line2);stroke-width:1;stroke-dasharray:2 2}
+  .ff-sg-v.hl{stroke:rgba(var(--story-rgb),.6)}
+  .ff-sg-p{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--muted)}
+  .ff-sg-p.v{background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
+  .ff-sg-p.hl.j{width:10px;height:10px;margin:-5px 0 0 -5px;background:rgb(var(--story-rgb))}
+  .ff-sg-p.hl.v{box-shadow:inset 0 0 0 2px rgb(var(--story-rgb))}
+  .ff-sg-t{position:absolute;left:0;transform:translateY(-50%);font-style:normal;font-family:'Sometype Mono',monospace;
+    font-size:9px;color:var(--faint);white-space:nowrap}
+  .ff-sg-n{position:absolute;left:47%;right:0;transform:translateY(-50%);display:grid;
+    grid-template-columns:20px minmax(0,1fr) auto;gap:6px;align-items:center}
+  .ff-sg-n .av{--av:20px}
+  .ff-sg-n:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-sg-n b{font-family:'Sometype Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+  .ff-sg-n.hl b{color:var(--acid);font-weight:700}
+  .ff-sg-x{position:relative;height:13px;margin-top:2px;font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
+  .ff-sg-x span{position:absolute;transform:translateX(-50%);white-space:nowrap;letter-spacing:.04em}
+  .ff-sg-x span:first-child{left:8%}
+  .ff-sg-x span:last-child{left:40%}
+  .ff-sg-n .ff-nm{font-size:11.5px;white-space:nowrap}
+
+  /* Die Aufholjagd: eine Strecke, zwei Läufer, der Ring vor dreißig Tagen. */
+  .ff-sr{height:96px;margin-top:2px}
+  .ff-sr-b{position:absolute;left:3%;right:3%;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:var(--line2)}
+  .ff-sr-d{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(var(--story-rgb),.55)}
+  .ff-sr-w{position:absolute;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:var(--muted);opacity:.8}
+  .ff-sr-w.hl{background:rgb(var(--story-rgb))}
+  .ff-sr-g{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;
+    background:var(--surface);box-shadow:inset 0 0 0 2px var(--muted)}
+  .ff-sr-p{position:absolute;transform:translate(-50%,-50%);display:flex}
+  .ff-sr-p.o{top:30%}
+  .ff-sr-p.u{top:70%}
+  .ff-sr-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2)}
+  .ff-sr-p.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-sr-p::after{content:'';position:absolute;left:50%;width:1px;height:8px;background:var(--line2)}
+  .ff-sr-p.o::after{top:100%}
+  .ff-sr-p.u::after{bottom:100%}
+  .ff-sr-n{position:absolute;display:flex;align-items:baseline;gap:6px;white-space:nowrap;margin-left:-12px}
+  .ff-sr-n.re{margin-left:0;margin-right:-12px}
+  .ff-sr-n.o{top:0}
+  .ff-sr-n.u{bottom:0}
+  .ff-sr-n b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2)}
+  .ff-sr-n:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-sr-n.hl b{color:var(--ink);font-weight:700}
+
+  /* Die Leiter des Insigniums: Stufe über Stufe, wer darauf steht. */
+  .ff-il{position:relative;display:flex;flex-direction:column}
+  .ff-il::before,.ff-il::after{content:'';position:absolute;top:6px;bottom:6px;width:2px;border-radius:1px;background:var(--line2)}
+  .ff-il::before{left:4px}
+  .ff-il::after{left:70px}
+  .ff-il-z{position:relative;display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:center;
+    min-height:40px;padding:4px 0;border-top:2px solid var(--line2)}
+  .ff-il-z:first-child{border-top-color:transparent}
+  .ff-il-z.ziel{min-height:34px}
+  .ff-il-s{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:0 4px}
+  .ff-il-s svg{width:26px;height:26px;display:block}
+  .ff-il-z.ziel .ff-il-s svg{opacity:.45}
+  .ff-il-s small{font-size:9px;color:var(--muted);white-space:nowrap;letter-spacing:.02em}
+  .ff-il-p{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:flex-start;min-width:0}
+  .ff-il-z.ziel .ff-il-p{align-self:stretch;border:1px dashed var(--line2);border-radius:8px;min-height:22px}
+  .ff-il-w{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+  .ff-il-w .ff-nm{font-size:10.5px;white-space:nowrap}
+  .ff-il-w:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-il-w.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-il-pt{display:none}
+  .ff.gross .ff-il-pt{display:block;font-size:9.5px}
+
+  /* Die Auszeichnungen des Monats: je Spieler ein Stapel der Klassen. */
+  .ff-sk{display:flex;justify-content:center;align-items:flex-end;gap:22px;padding-top:2px}
+  .ff-sk-s{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+  .ff-sk-s>b{font-family:'Archivo Black',sans-serif;font-size:12px;line-height:1;color:var(--ink2)}
+  .ff-sk-s.hl>b{color:var(--ink);font-size:14px}
+  .ff-sk-t{display:flex;flex-direction:column;gap:2px;width:20px}
+  .ff-sk-s.hl .ff-sk-t{width:24px}
+  .ff-sk-t i{flex:1 1 0;min-height:3px;border-radius:2px}
+  .ff-sk-t i:first-child{border-radius:5px 5px 2px 2px}
+  .ff-sk-t i.legendary{background:var(--gold)}
+  .ff-sk-t i.rare{background:var(--purple)}
+  .ff-sk-t i.common{background:var(--muted)}
+  .ff-sk-s:not(.hl) .ff-sk-t{opacity:.6}
+  .ff-sk-s.hl .ff-sk-t i.legendary{box-shadow:0 0 8px rgba(247,207,74,.45)}
+  .ff-sk-s .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-sk-s:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+
+  /* So hoch wie nie: je Monat ein Berg, der laufende mit dem Gesicht. */
+  .ff-bg{margin-top:4px}
+  .ff-bg-k{flex-wrap:wrap;gap:2px 10px}
+  .ff-bg-k .ff-leg span{white-space:nowrap}
+  .ff-fd-k{flex-wrap:wrap;row-gap:2px}
+  .ff-fd-k small{white-space:nowrap}
+  .ff-bg-f{height:78px;margin-top:22px}
+  .ff.gross .ff-bg-f{height:100px}
+  .ff-bg-m{fill:var(--surface3);stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.9}
+  .ff-bg-m.jetzt{fill:rgba(var(--story-rgb),.42);stroke:rgb(var(--story-rgb));filter:drop-shadow(0 0 6px rgba(var(--story-rgb),.35))}
+  .ff-bg-r{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 3}
+  .ff-bg-p{position:absolute;transform:translate(-50%,calc(-100% - 2px));display:flex}
+  .ff-bg-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-bg-x{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:4px;text-align:center}
+  .ff-bg-x small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
+  .ff-bg-x small.jetzt{color:var(--ink)}
+
+  /* Ein Rekord in Reichweite: der Zeiger vor der goldenen Marke. */
+  .ff-tc{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);gap:6px;align-items:center}
+  .ff-tc-s .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-tc-s{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+  .ff-tc-s.re{align-items:flex-end;text-align:right}
+  .ff-tc-s .av{--av:26px}
+  .ff-tc-s>b{font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink);white-space:nowrap}
+  .ff-tc-s.re>b{color:var(--gold)}
+  .ff-tc-s.re .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-tc-s .ff-nms{display:flex;flex-direction:column;align-items:flex-end}
+  .ff-tc-g{position:relative;display:block}
+  .ff-tc-g svg{display:block;width:100%;height:auto;overflow:visible}
+  .ff-tc-t{fill:none;stroke:var(--surface3);stroke-width:7;stroke-linecap:round}
+  .ff-tc-f{fill:none;stroke:rgb(var(--story-rgb));stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-tc-z{stroke:var(--gold);stroke-width:3;stroke-linecap:round}
+  .ff-tc-n{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+  .ff-tc-c{fill:var(--ink)}
+  /* Die Kachel des Rekords unter der goldenen Marke, nicht unter dem
+     Zeiger: dort lag sie auf seinem Drehpunkt. */
+  .ff-tc-k{position:absolute;left:90%;top:100%;transform:translate(-50%,2px) scale(.75);transform-origin:50% 0;display:flex}
+  .ff-tc{padding-bottom:18px}
+
+  /* Der Monat danach als Kalender: das alte Podest, darunter jeder Tag. */
+  .ff-kl-k{display:flex;justify-content:center;gap:14px;margin-bottom:8px}
+  .ff-kl-a{display:flex;align-items:center;gap:6px;min-width:0}
+  .ff-kl-a .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-kl-a .av,.ff-kl-c.sp .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px var(--mt,var(--line2))}
+  .ff-kl-a.m1,.ff-kl-c.m1{--mt:var(--gold)}
+  .ff-kl-a.m2,.ff-kl-c.m2{--mt:var(--silber)}
+  .ff-kl-a.m3,.ff-kl-c.m3{--mt:var(--bronze)}
+  .ff-kl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .ff-kl-w{text-align:center;font-size:9px;letter-spacing:.04em}
+  .ff-kl-c{display:grid;place-items:center;height:28px;border-radius:6px;background:var(--surface2)}
+  .ff-kl-c.aus{background:none}
+  .ff-kl-c small{font-size:9px;color:var(--faint)}
+  .ff-kl-c.sp{background:rgba(var(--story-rgb),.08)}
+  .ff-kl-c.sp .av{--av:20px}
+  .ff-kl-c.fremd .av{opacity:.65}
+  .ff-kl-c.heute{box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.7)}
+
+  /* Eine Position: die Stange auf dem halben Feld. */
+  .ff-fd{height:118px;margin-top:2px}
+  .ff.gross .ff-fd{height:140px}
+  .ff-fd-r{fill:none;stroke:var(--line2);stroke-width:1}
+  .ff-fd-t{fill:rgba(var(--story-rgb),.12);stroke:var(--line2);stroke-width:1}
+  .ff-fd-s{stroke:rgba(var(--story-rgb),.55);stroke-width:3;stroke-linecap:round}
+  .ff-fd-p{position:absolute;transform:translate(-50%,-17px);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .ff-fd-p .av{box-shadow:0 0 0 2px var(--bg2)}
+  .ff-fd-p.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-fd-p .ff-nm{font-size:10px;white-space:nowrap;padding:0 3px;border-radius:4px;background:var(--bg2)}
+  .ff-fd-p:not(.hl):not(.eins) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-fd-p.eins .ff-nm{font-size:11px}
+
+  /* Die Rangliste der Duos: je Duo ein Ring seiner Siegquote. */
+  .ff-dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .ff-dg-d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+  .ff-dg-r{position:relative;width:58px;height:58px}
+  .ff-dg-r svg{position:absolute;inset:0;width:100%;height:100%}
+  .ff-dg-r .sp-chips{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .ff-dg-t{fill:none;stroke:var(--surface3);stroke-width:4}
+  .ff-dg-f{fill:none;stroke:var(--muted);stroke-width:4;stroke-linecap:round}
+  .ff-dg-d.hl .ff-dg-f{stroke:rgb(var(--story-rgb));filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.5))}
+  .ff-dg-d .ff-nms{display:flex;flex-direction:column;align-items:center}
+  .ff-dg-d .ff-nm{font-size:10.5px;white-space:nowrap}
+  .ff-dg-d:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-dg-d>b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2)}
+  .ff-dg-d.hl>b{color:var(--ink);font-weight:700}
+
+  /* Ein Duo in Serie: die Kette zwischen zwei Gesichtern. */
+  .ff-kt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:start}
+  .ff-kt svg{display:block;width:100%;height:20px;margin-top:6px;overflow:visible}
+  .ff-kt-p{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+  .ff-kt-p .ff-nm{font-size:11px;white-space:nowrap}
+  .ff-kt-g{fill:none;stroke-width:2.2}
+  .ff-kt-g.w{stroke:rgb(var(--story-rgb));filter:drop-shadow(0 0 3px rgba(var(--story-rgb),.4))}
+  .ff-kt-g.ziel{stroke:rgba(var(--story-rgb),.55);stroke-dasharray:2 2}
+  .ff-kt-g.leer{stroke:var(--line2)}
+  .ff-kt-l{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+
+  /* Das Rennen um das Team der Saison: die Treppe des Monats. */
+  .ff-tr{height:78px;margin:2px 0 6px}
+  .ff.gross .ff-tr{height:100px}
+  .ff-tr-0{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+  .ff-tr-l{fill:none;stroke-width:1.6;stroke-linejoin:round}
+  .ff-tr-l.m1{stroke:var(--muted)}
+  .ff-tr-l.m2{stroke:var(--muted);stroke-dasharray:4 3;opacity:.75}
+  .ff-tr-l.hl{stroke:rgb(var(--story-rgb));stroke-width:2.6;filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.45))}
+  .ff-tr-z{display:grid;grid-template-columns:14px auto minmax(0,1fr) auto;gap:7px;align-items:center;padding:2px 0}
+  .ff-tr-z .av{--av:18px}
+  .ff-tr-m{display:block;height:0;border-top:2px solid var(--muted)}
+  .ff-tr-z.m2 .ff-tr-m{border-top-style:dashed;opacity:.75}
+  .ff-tr-z.hl .ff-tr-m{border-top:3px solid rgb(var(--story-rgb))}
+  .ff-tr-z .ff-nms{gap:0 4px}
+  .ff-tr-z .ff-nm{font-size:11px}
+  .ff-tr-z:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
+  .ff-tr-z>b{font-family:'Sometype Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap}
+  .ff-tr-z.hl>b{color:var(--ink);font-weight:700}
+  @media (prefers-reduced-motion:no-preference){
+    .ff-il-z,.ff-sk-s,.ff-dg-d,.ff-tr-z{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+  }
   @media (prefers-reduced-motion:no-preference){
     .ff-tb-z,.ff-aj-z,.ff-ms-c,.ff-lt-z,.ff-ab-z,.ff-dr-z,.ff-se i,.ff-rv i,.ff-pn-p{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
     .ff-se i,.ff-rv i{animation-delay:calc(var(--k,0) * 22ms)}

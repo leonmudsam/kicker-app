@@ -1805,13 +1805,13 @@ function _ndFaktBlatt(s){
       + ab(pm[b.a] && pm[b.b] ? `Die letzten zehn Partien von ${pm[b.a].name} und ${pm[b.b].name}` : '', duoLauf(b.a, b.b))
       + fuss([pm[b.a] && pm[b.b] ? {label:'Zum Duo', ic:'duo', attr:`data-ffziel="team:${esc(b.a)}|${esc(b.b)}"`, prim:true} : null,
         {label:'Zu allen Duos', ic:'users', attr:'data-ffziel="teams:netz"'}]),
-    // Beim Wechsel das Profil über die Laufbahn (der Satz nennt nur die
-    // vierzehn Tage), bei beiden, was es in der Elo bewirkt.
-    landkarte:(b, ab) => (b.art === 'wechsel' && b.a0 != null ? ab('Im Sturm gestanden',
-        zeile('Zuletzt', `${Math.round(b.a * 100)}\u00a0% der Partien`) + zeile('Davor', `${Math.round(b.a0 * 100)}\u00a0% der Partien`)) : '')
-      + (b.aG != null ? ab('Das Positionsprofil über die Laufbahn',
-        zeile(`Im Sturm, ${b.aG} Partien`, b.rA > 0 ? 'besser als im Schnitt' : b.rA < 0 ? 'schlechter als im Schnitt' : 'wie im Schnitt')
-        + zeile(`In der Abwehr, ${b.dG} Partien`, b.rD > 0 ? 'besser als im Schnitt' : b.rD < 0 ? 'schlechter als im Schnitt' : 'wie im Schnitt')) : '')
+    // Anteil, davor und Leistung je Position stehen auf den Stangen der
+    // Bühne (30c `landkarte`); hier, was sie nicht zeigt: die Partien je
+    // Position über die Laufbahn und was ein Sieg in der Elo bringt. Unter
+    // den Stangen stand „Im Sturm, 104 Partien" neben „schlechter als im
+    // Schnitt", dasselbe wie oben in Worten.
+    landkarte:(b, ab) => (b.aG != null ? ab('Partien über die Laufbahn',
+        zeile('Im Sturm', `${b.aG} ${b.aG === 1 ? 'Partie' : 'Partien'}`) + zeile('In der Abwehr', `${b.dG} ${b.dG === 1 ? 'Partie' : 'Partien'}`)) : '')
       + ab('Was ein Sieg in der Elo bringt', b.fa == null ? '' : [['Im Sturm', b.fa], ['In der Abwehr', b.fd]].map(([l, f]) =>
         zeile(l, f > 0 ? `${f}\u00a0% mehr` : f < 0 ? `${-f}\u00a0% weniger` : 'so viel wie sonst')).join(''))
       + fuss([{label:'Zur Rollen-Landkarte', ic:'sideSwap', attr:'data-ffziel="positions:rollen"', prim:true}]),
@@ -1845,7 +1845,7 @@ function _ndFaktBlatt(s){
           + (x[3] && pm[x[3]] ? `, vor ${pm[x[3]].name} mit ${x[4]}` : ''), x[1])).join(''))
         + fuss([letzt ? {label:'Zum Saison-Rückblick', ic:'calendar', attr:`data-ffziel="saison:${esc(letzt[0])}"`, prim:true} : null, profil(b.hl)]); },
     leiter:(b, ab) => { const id = (b.hl || [])[b.hl && b.hl.length > 1 ? 1 : 0];
-      return (Array.isArray(b.pl) && pm[b.pl[0]] ? ab('In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
+      return (Array.isArray(b.pl) && pm[b.pl[0]] ? ab(b.seit ? 'Seit dem ' + b.seit : 'In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
         + ab('Der Stand am Zeichen', pm[id] ? _newsInsigniumBlock(id) : '')
         + fuss([pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`, prim:true} : null, profil(id)]); },
     ausbeute:(b, ab) => ab('Nach Klassen', (b.z || []).filter(x => pm[x[0]]).map(x => zeile(pm[x[0]].name,
@@ -1898,7 +1898,23 @@ function _ndFaktBlatt(s){
         + fuss([{label:'Zur Rangliste der Duos', ic:'chartBar', attr:'data-ffziel="ranking:duos"', prim:true},
           pm[a1] && pm[a2] ? {label:'Zum Duo', ic:'duo', attr:`data-ffziel="team:${esc(a1)}|${esc(a2)}"`} : null]); },
     rivale:(b, ab) => ab('Jede Begegnung', pm[b.a] && pm[b.b] ? h2hBegegnungenHtml(b.a, b.b) : '')
-      + fuss([pm[b.a] && pm[b.b] ? {label:'Zum Direkten Vergleich', ic:'crossedSwords', attr:`data-ffziel="h2h:${esc(b.a)}|${esc(b.b)}"`, prim:true} : null])
+      + fuss([pm[b.a] && pm[b.b] ? {label:'Zum Direkten Vergleich', ic:'crossedSwords', attr:`data-ffziel="h2h:${esc(b.a)}|${esc(b.b)}"`, prim:true} : null]),
+    // ── Die vierte Runde [§C33] ──────────────────────────────────────
+    // Jede Frage zeichnet ihre Sache (30c), und ihre Daten sind dieselben
+    // wie die der Form davor: das Blatt darunter bleibt dasselbe, mit
+    // demselben Weg in die App. Eine neue Bildform ohne Eintrag hier stand
+    // im Blatt nur mit den letzten zehn Partien da.
+    steigung:(b, ab) => FF_FRAGEN.hantel(b, ab),
+    strecke:(b, ab) => FF_FRAGEN.aufholjagd(b, ab),
+    insleiter:(b, ab) => FF_FRAGEN.leiter(b, ab),
+    stapel:(b, ab) => FF_FRAGEN.ausbeute(b, ab),
+    berge:(b, ab) => FF_FRAGEN.gipfel(b, ab),
+    tacho:(b, ab) => FF_FRAGEN.ziel(b, ab),
+    kalender:(b, ab) => FF_FRAGEN.vormonat(b, ab),
+    stange:(b, ab) => FF_FRAGEN.position(b, ab),
+    duoringe:(b, ab) => FF_FRAGEN.duopodest(b, ab),
+    kette:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', `${b.w | 0} von ${b.g | 0}`)) : '') + FF_FRAGEN.duo(b, ab),
+    teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab)
   };
   if(bild){
     const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
@@ -1927,15 +1943,21 @@ function _ndFaktBlatt(s){
     // Auf der Karte steht sie nicht [§C33]; gespeicherte Karten zeigen hier
     // ihren alten Satz.
     const erkl = String(s.desc || '').trim();
-    return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + (erkl ? `<div class="nd-desc nd-ff-erkl">${_newsBetont(erkl)}</div>` : ''), mitte};
+    // Die Mitte eines Fun Facts in einem eigenen Rahmen (`nd-ff-mitte`):
+    // seine Zahlen-Zeilen trennen Bezeichnung und Wert und brechen den Wert
+    // unter die Bezeichnung, wenn beide nicht in eine Zeile passen. Vorher
+    // stand „Im Sturm, 104 Partienschlechter als im Schnitt".
+    return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + (erkl ? `<div class="nd-desc nd-ff-erkl">${_newsBetont(erkl)}</div>` : ''),
+      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : ''};
   }
   if(d.leiter || !pid || !pm[pid] || d.vv == null || d.vv === '') return null;
   const kopf = _ndHeldBuehne(pid, d.vv, d.vl || '', false, '');
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
-  if(d.prestige) return {kopf, mitte:ab('Der Stand am Zeichen', _newsInsigniumBlock(pid))};
-  if(d.chronicle) return {kopf, mitte:_newsVerfolger(d.chronicle, [pid], null)
-    || ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s))};
-  return {kopf, mitte:ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s))};
+  const rahmen = h => h ? `<div class="nd-ff-mitte">${h}</div>` : '';
+  if(d.prestige) return {kopf, mitte:rahmen(ab('Der Stand am Zeichen', _newsInsigniumBlock(pid)))};
+  if(d.chronicle) return {kopf, mitte:rahmen(_newsVerfolger(d.chronicle, [pid], null)
+    || ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s)))};
+  return {kopf, mitte:rahmen(ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s)))};
 }
 // Die zehn Partien vor der Karte als Lauf und als Bilanz.
 function _ndFaktLauf(pid, s){
