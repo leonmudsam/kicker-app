@@ -680,8 +680,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
 
   // ── 4. Eine Marke in Sicht ──────────────────────────────────────────
   // Siege und Partien an denselben Marken wie die Karte einer Partie
-  // (`_rundeMarke`: jede fünfzigste, dazu 100, 250, 500 …), Tore an jeder
-  // fünfhundertsten und der Leiter ab 100, Prestige an der nächsten Stufe
+  // (`_rundeMarke`: jede fünfzigste bis 1.000, dann jede fünfhundertste,
+  // dazu 100, 250, 500 …), Tore an jeder fünfhundertsten bis 10.000, dann
+  // jeder fünftausendsten, und der Leiter, Prestige an der nächsten Stufe
   // des Insigniums. „In Sicht" heißt: am nächsten Spieltag erreichbar, so
   // schnell, wie der Spieler in den vierzehn Tagen Partien, Siege und Tore
   // sammelte — eine Marke, die rechnerisch drei Spieltage entfernt liegt,
@@ -692,7 +693,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // kommt auf rund acht je Partie, und „7 Tore bis zum 100. Tor" war nach
   // zwölf Partien erreicht.
   const MARKE_MIN_PARTIEN = 4, MARKE_PRESTIGE_REST = .06;
-  const toreRund = v => v >= 500 && (v % 500 === 0 || _ladderCrossing(v - 1, v, 500) === v);
+  // Der Schritt wächst wie bei Siegen und Partien: mit festen Fünfhundertern
+  // stand über Jahre alle sechs Wochen „noch 23 Tore bis zum 12.500. Tor".
+  const toreRund = v => _rundeMarke(v, 500, 500);
   T.push({ key:'laufbahn_marke', make: rng => {
     const kand = [];
     const naechste = (ist, rund) => { let v = ist + 1; while(!rund(v)) v++; return v; };
@@ -785,7 +788,12 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     if(zu.length < 2) return null;
     const schluss = seasonEnd(zu[zu.length - 1].sid).getTime();
     if(jetzt - schluss > CHRONIK_FRISCH_TAGE * TAG) return null;
-    const cols = alle.filter(t => seasonStart(t.sid).getTime() <= jetzt).slice(-8);
+    // Gezählt wird über die ganze Laufbahn, gezeichnet die letzten acht
+    // Monate. Mit acht Monaten als Zählfenster hieß es nach Jahren „hält zum
+    // ersten Mal eine legendäre Chronik", wenn die letzte zwei Jahre alt
+    // war, und eine Reihe über zwanzig Monate stand als acht da, „seit" dem
+    // Monat, an dem das Fenster begann.
+    const cols = alle.filter(t => seasonStart(t.sid).getTime() <= jetzt);
     const zellen = id => cols.map(t => {
       const a = chronikEintragVon(t, id), offen = !zu.includes(t);
       const gewertet = (t.awarded || []).some(x => x.pid === id) || (t.empty || []).includes(id);
@@ -801,6 +809,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       for(let i = fest.length - 1; i >= 0 && fest[i][1] === 'legendaer'; i--) gold++;
       const gesamt = fest.filter(positiv).length, gespielt = fest.filter(c => c[1] !== null).length;
       const legendaer = fest.filter(c => c[1] === 'legendaer').length;
+      // `z` ist die ganze Laufbahn; das Bild trägt davon die letzten acht.
       if(gold >= CHRONIK_MIN_GOLD) kand.push({id, art:'gold', z, lauf:gold, w:300 + gold});
       else if(legendaer === 1 && fest.length && fest[fest.length - 1][1] === 'legendaer' && gespielt >= 2) kand.push({id, art:'erstgold', z, lauf:1, w:250});
       else if(lauf >= CHRONIK_MIN_REIHE) kand.push({id, art:'reihe', z, lauf, w:200 + lauf});
@@ -811,7 +820,10 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       .sort((a, b) => b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     if(!r.length) return null;
     const c = ziehe(r, rng), n = nameOf(c.id), letzterT = zu[zu.length - 1];
-    const monat = sid => String(seasonLabel(sid)).split(' ')[0];
+    // Der Monat mit Jahr, wenn es nicht das laufende ist: „seit Mai" hieß
+    // nach Jahren nicht mehr, welcher Mai.
+    const monat = sid => { const l = String(seasonLabel(sid));
+      return String(sid).slice(0, 4) === String(sidJetzt || '').slice(0, 4) ? l.split(' ')[0] : l; };
     const e = chronikEintragVon(letzterT, c.id) || {};
     const andere = gleich(c);
     const title = c.art === 'gold' ? `${n} hält ${wort(c.lauf)} Monate in Folge eine legendäre Chronik`
@@ -827,11 +839,14 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         + `nach ${ohne === 1 ? 'einem gewerteten Monat' : wort(ohne) + ' gewerteten Monaten'} ohne.`
       : (c.art === 'gold' ? `Legendär ist die höchste Stufe eines Eintrags der Chronik. ` : `Jeder Monat vergibt die Einträge der Chronik neu. `)
         + `Gezählt sind abgeschlossene Monate, der laufende kann bis zum Monatsende noch wechseln. `
-        + (andere > 0 ? (andere === 1 ? `So lange in Folge schaffte das sonst nur einer.` : `So lange in Folge schafften das sonst nur ${wort(andere)}.`)
-          : `So lange in Folge schaffte das sonst keiner.`);
+        // Verglichen ist mit den Reihen, die gerade laufen: „schaffte das
+        // sonst keiner" hieß über Jahre auch alle Reihen davor, und die
+        // wurden nie gezählt.
+        + (andere > 0 ? (andere === 1 ? `Gerade steht sonst nur einer so lange in Folge darin.` : `Gerade stehen sonst nur ${wort(andere)} so lange in Folge darin.`)
+          : `Gerade steht sonst keiner so lange in Folge darin.`);
     return { cat:'history', ic:'verlauf', prio:4, title, desc, anlass:schluss,
       vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : c.art === 'erstgold' ? 'erste legendäre' : 'Monate in Folge',
-      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art, z:c.z, lauf:c.lauf} } };
+      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art, z:c.z.slice(-8), lauf:c.lauf} } };
   }});
 
   // ── 6. Die Chemie eines Duos ────────────────────────────────────────
@@ -944,41 +959,49 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // ── 8. Die Liga in Zahlen: eine runde Marke und wie sie wuchs ───────
   // Hier standen „7.512 Tore in 466 Partien" und „Die Liga lebt seit 96
   // Tagen" — Zahlen, die jeden Tag stimmten und an keinem eine Nachricht
-  // waren. Die Karte meldet sich jetzt nur, wenn die Liga eine runde Marke
-  // überschritten hat, in den sieben Tagen davor, und zeigt dazu jeden
-  // Monat als Säule: so sieht man, ob die Liga schneller wird. Die Partie,
-  // die die Marke riss, steht mit ihren Siegern im Satz.
+  // waren. Die Karte meldet sich nur, wenn die Liga eine runde Marke
+  // überschritten hat, in den sieben Tagen davor.
+  //
+  // Das Bild zeigt die Marke selbst: die letzten runden Marken als Punkte
+  // auf einer Zeitleiste, jeder an dem Tag, an dem er fiel, die neue in der
+  // Farbe der Karte (30c `liga`). Stehen die Punkte enger, kam die Liga
+  // schneller voran. Vorher stand oben die Partie, die die Marke riss —
+  // „Stefan und Leo 10:9 02.12." über „Das 11.000. Tor" —, und wer nicht
+  // nachdachte, las ein Ergebnis ohne Bezug; darunter Säulen je Monat, deren
+  // letzte zwei Tage alt war und wie ein Einbruch aussah. Die Partie steht
+  // jetzt als Satz im Blatt (31 `liga`), und die Karte nennt keinen Spieler.
+  //
+  // Wie oft: `_ligaMarkeRund` (26c) zählt Partien in Hunderten, Tore in
+  // Tausenden, mit einem Schritt, der mit der Liga wächst. Mit festen
+  // Fünftausendern kam die Karte bei 100.000 Toren alle paar Wochen.
   const LIGA_FRISCH_TAGE = 7;
   T.push({ key:'liga_marke', make: () => {
     const bis = lage().bis;
     if(bis.length < 50) return null;
-    const rundP = v => v >= 100 && (v < 1000 ? v % 100 === 0 : v % 500 === 0);
-    const rundT = v => v >= 1000 && (v < 20000 ? v % 1000 === 0 : v % 5000 === 0);
     let tore = 0, hit = null;
     bis.forEach((m, i) => {
       const vor = tore; tore += (m.score_a || 0) + (m.score_b || 0);
       if(mts(m) < jetzt - LIGA_FRISCH_TAGE * TAG) return;
-      if(rundP(i + 1)) hit = {art:'partien', n:i + 1, m};
-      else if(!hit || hit.art !== 'partien'){ for(let v = vor + 1; v <= tore; v++) if(rundT(v)){ hit = {art:'tore', n:v, m}; } }
+      if(_ligaMarkeRund('partien', i + 1)) hit = {art:'partien', n:i + 1, m};
+      else if(!hit || hit.art !== 'partien'){
+        const s = _markenSchritt(tore, LIGA_MARKE_BASIS.tore);
+        for(let v = Math.floor(vor / s) * s + s; v <= tore; v += s) if(_ligaMarkeRund('tore', v)) hit = {art:'tore', n:v, m};
+      }
     });
     if(!hit) return null;
-    const mon = {};
-    bis.forEach(m => { const sid = (seasonOf(m.created_at) || {}).id; if(!sid) return;
-      mon[sid] = (mon[sid] || 0) + (hit.art === 'partien' ? 1 : (m.score_a || 0) + (m.score_b || 0)); });
-    const sids = Object.keys(mon).sort().slice(-8);
-    const cur = (seasonOf(hit.m.created_at) || {}).id;
-    const sieger = (hit.m.winner === 'A' ? [hit.m.a1, hit.m.a2] : [hit.m.b1, hit.m.b2]).filter(id => sichtbar(pm[id]));
-    const tag = datumFmt(hit.m.created_at, 'tmx');
-    const einheit = hit.art === 'partien' ? 'Partien' : 'Tore';
+    const mk = _ligaMarken(hit.art, hit.n, bis);
+    if(mk.length < 2) return null;
     return { cat:'history', ic:'hundred', prio:5, anlass:mts(hit.m),
       title: hit.art === 'partien' ? `Die Liga hat ihre ${hit.n}. Partie gespielt` : `In der Liga ist das ${hit.n}. Tor gefallen`,
-      desc: tausender(hit.art === 'partien'
-        ? `Gezählt ist jede Partie seit dem ${datumFmt(bis[0].created_at, 'tmx')}, dem ersten Spieltag der Liga. Runde Marken sind jede hundertste, ab der tausendsten jede fünfhundertste.`
-        : `Gezählt sind die Tore beider Teams seit dem ${datumFmt(bis[0].created_at, 'tmx')}, dem ersten Spieltag der Liga. Runde Marken sind jedes tausendste Tor.`),
-      vv:String(hit.n), vl:einheit,
-      dataRef:{ ambientPids:sieger.slice(0, 2), bild:{f:'liga', art:hit.art, n:hit.n, mid:hit.m.id, sieger, tag,
-        summe:[bis.length, tore, new Set(bis.map(m => tagKey(m.created_at))).size], stand:standFuer(hit.m),
-        m:sids.map(s => [String(seasonLabel(s)).split(' ')[0].slice(0, 3), mon[s]]), hl:sids.indexOf(cur)} } };
+      // Was gemessen ist und wie das Bild zu lesen ist; die Partie, die die
+      // Marke riss, setzt das Blatt aus `mid` dazu, auch unter gespeicherten
+      // Karten. Keine Zahl des Bilds: der Schritt steht in dessen Legende.
+      desc: (hit.art === 'partien' ? 'Gezählt ist jede Partie' : 'Gezählt sind die Tore beider Teams')
+        + ` seit dem ersten Spieltag am ${datumFmt(bis[0].created_at, 'tmj')}. Jeder Punkt der Leiste ist eine runde Marke`
+        + ` an dem Tag, an dem sie fiel. Stehen die Punkte enger, kam die Liga schneller voran.`,
+      vv:String(hit.n), vl:hit.art === 'partien' ? 'Partien' : 'Tore',
+      dataRef:{ bild:{f:'liga', art:hit.art, n:hit.n, mid:hit.m.id, mk, s:_markenSchritt(hit.n, LIGA_MARKE_BASIS[hit.art]),
+        summe:[bis.length, tore, new Set(bis.map(m => tagKey(m.created_at))).size]} } };
   }});
 
   // ══ Die zweite Runde: Stände der Liga, Duos, Saisons ══════════════════
@@ -994,6 +1017,10 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   const sidJetzt = (seasonOf(now) || {}).id || null;
   const tagImMonat = now.getDate();
   const monatVon = sid => String(seasonLabel(sid)).split(' ')[0];
+  // Ein Monat, der länger zurückliegen kann, trägt sein Jahr, wenn es nicht
+  // das laufende ist: „Höchststand aus dem Mai" hieß in einer Liga über
+  // Jahre nicht, welcher Mai.
+  const monatGenau = sid => String(sid).slice(0, 4) === String(sidJetzt || '').slice(0, 4) ? monatVon(sid) : String(seasonLabel(sid));
   const sidVor = sid => { const [y, mo] = String(sid).split('-').map(Number);
     return mo > 1 ? y + '-' + String(mo - 1).padStart(2, '0') : (y - 1) + '-12'; };
   const sichtbarId = id => !!pm[id] && sichtbar(pm[id]);
@@ -1436,12 +1463,16 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       : `${n} fehlen ${c.peak - c.elo} Elo zum eigenen Höchststand`;
     const desc = `Die Elo beginnt jeden Monat neu. `
       + (neu ? `Verglichen ist der Verlauf des ${mon} mit dem höchsten Stand, den ${n} in einem Monat davor erreichte. `
-        : `Verglichen ist der Verlauf des ${mon} mit dem eigenen Höchststand aus dem ${monatVon(c.sid)}. `)
+        : `Verglichen ist der Verlauf des ${mon} mit dem eigenen Höchststand aus dem ${monatGenau(c.sid)}. `)
       + `Genannt wird ab ${GIPFEL_MIN_PARTIEN} Partien im Monat und einem Höchststand von ${GIPFEL_MIN_ELO} Elo.`;
     const tg = tage;
     // Der höchste Stand jedes Monats als Berg, der laufende zuletzt: so hoch
     // wie in keinem Monat zuvor heißt, sein Berg ist der höchste [30c `berge`].
-    const zs = vl(c.id).sid, berge = Object.keys(zs).filter(sid => sid && sid !== 'undefined' && sid <= sidJetzt).sort().slice(-6).map(sid => {
+    // Nur die sechs Kalendermonate bis jetzt: die letzten sechs gespielten
+    // reichten bei einer Pause über ein Jahr zurück, und unter den Bergen
+    // stand zweimal „MAI".
+    let ab6 = sidJetzt; for(let k = 0; k < 5; k++) ab6 = sidVor(ab6);
+    const zs = vl(c.id).sid, berge = Object.keys(zs).filter(sid => sid && sid !== 'undefined' && sid <= sidJetzt && sid >= ab6).sort().map(sid => {
       let e = cfg.start_elo, hoch = cfg.start_elo;
       lage().bis.forEach(m => { if((seasonOf(m.created_at) || {}).id !== sid || ![m.a1, m.a2, m.b1, m.b2].includes(c.id)) return;
         e += Number((m.deltas || {})[c.id]) || 0; if(e > hoch) hoch = e; });
@@ -1913,7 +1944,11 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           + (bester ? `${nameOf(bester)} holte ${zaehler[bester]} von ${meister.length} Meistertiteln.`
             : spitze ? `Im Prestige liegt ${nameOf(spitze)} vorn, mit ${Math.round(prestigeOf(spitze).punkte)} Punkten.` : '')).trim(),
         vv:String(imJahr.length), vl:'Partien',
-        dataRef:{ ambientPid: spitze || null, prestige: !!spitze, bild:{f:'saeulen', v, hl:[hoch], l:'Partien je Monat'} } };
+        // Das Gesicht ist der, den der Text nennt. Vorher stand immer die
+        // Prestige-Spitze auf der Karte, auch wenn der Satz den Spieler mit
+        // den meisten Meistertiteln nannte: ein Gesicht ohne Bezug.
+        dataRef: Object.assign(bester ? { ambientPid: bester } : { ambientPid: spitze || null, prestige: !!spitze },
+          { bild:{f:'saeulen', v, hl:[hoch], l:'Partien je Monat'} }) };
     }});
 
   return T;

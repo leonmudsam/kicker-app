@@ -1975,6 +1975,7 @@
   .nfc-history   {--story:var(--silber);--story-rgb:194,201,208}
 
   .nf-wrap{padding:6px 16px 4px}
+  @media (max-width:340px){ .nf-wrap{padding:6px 0 4px;margin:0 -10px} }
   .nf-kopf{border-bottom:2px solid var(--line2);padding-bottom:8px;margin-bottom:10px}
   .nf-kopf-tafel{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .nf-gelesen{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;
@@ -2238,9 +2239,15 @@
   .nf-wl-i svg{width:14px;height:14px;display:block}
   .nf-wl-z.held .nf-wl-i{color:var(--gold)}
   .nf-wl-z span{color:var(--ink);font-weight:600;flex:0 0 auto}
-  .nf-wl-z i{font-style:normal;color:var(--muted);min-width:0;overflow:hidden;
-    text-overflow:ellipsis;white-space:nowrap}
+  .nf-wl-z i{font-style:normal;color:var(--muted);min-width:0;flex:1 1 auto;line-height:1.25}
   .nf-wl-z b{margin-left:auto;font-family:'Sometype Mono',monospace;color:var(--gold);flex:0 0 auto}
+  @media (max-width:340px){
+    .nf-wl-z{display:grid;grid-template-columns:15px minmax(0,1fr) auto;column-gap:9px;row-gap:1px}
+    .nf-wl-z .nf-wl-i{grid-row:1 / span 2}
+    .nf-wl-z span{grid-column:2}
+    .nf-wl-z i{grid-column:2;grid-row:2}
+    .nf-wl-z b{grid-column:3;grid-row:1 / span 2;align-self:center}
+  }
 
   .nf-sam{border-top:1px solid var(--line);display:flex;flex-direction:column}
   .nf-verlust{display:flex;flex-direction:column;gap:5px;padding:7px 13px 8px;min-width:0;
@@ -6467,24 +6474,28 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     .ff-ro-e{grid-column:3}
   }
 
-  .ff-lg-k{display:flex;gap:12px;align-items:center;margin-bottom:9px}
-  .ff-lg-k .sp-chips .av{--av:26px}
-  .ff-lg-n{display:flex;flex-wrap:wrap;gap:2px 5px;align-items:baseline;min-width:0}
-  .ff-lg-n i{font-style:normal;font-size:11px;color:var(--muted)}
-  .ff-lg-p{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1;flex-shrink:0}
-  .ff-lg-p b{font-family:'Archivo Black',sans-serif;font-size:18px;color:var(--ink)}
-  .ff-lg-p small{margin-top:4px;font-size:9.5px;color:var(--muted)}
-  .ff-mo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:76px}
-  .ff-mo>span{display:flex;flex-direction:column;align-items:center;min-width:0}
-  .ff-mo em{flex:1;display:flex;align-items:flex-end;width:100%;max-width:34px}
-  .ff-mo em i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--surface3),var(--surface2))}
-  .ff-mo .hl em i{background:rgb(var(--story-rgb));box-shadow:0 0 10px rgba(var(--story-rgb),.4)}
-  .ff-mo b{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:400;color:var(--muted);margin-bottom:3px}
-  .ff-mo .hl b{color:var(--ink);font-weight:700}
-  .ff-mo small{font-size:9px;margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
-  .ff-mo .hl small{color:var(--ink)}
+  .ff-lzw{container-type:inline-size}
+  .ff-lz{position:relative;height:66px;margin:2px 0 0}
+  .ff-lz-a,.ff-lz-n{position:absolute;top:27px;height:2px;border-radius:1px}
+  .ff-lz-a{left:4%;right:4%;background:var(--surface3)}
+  .ff-lz-n{background:rgb(var(--story-rgb));opacity:.7}
+  .ff-lz-p{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;
+    line-height:1;white-space:nowrap}
+  .ff-lz-p b{height:12px;font-family:'Sometype Mono',monospace;font-size:9px;font-weight:400;letter-spacing:-.02em;color:var(--muted)}
+  .ff-lz-p i{display:block;width:10px;height:10px;margin:5px 0 6px;border-radius:50%;background:var(--surface);
+    box-shadow:inset 0 0 0 2px var(--muted)}
+  .ff-lz-p.neu i{width:14px;height:14px;margin:3px 0 4px;background:rgb(var(--story-rgb));box-shadow:0 0 10px rgba(var(--story-rgb),.5)}
+  .ff-lz-p small{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .ff-lz-p small.j{margin-top:3px;min-height:10px;font-size:9px;letter-spacing:.02em;text-transform:none}
+  .ff-lz-p.neu small{color:var(--ink)}
+  @container (max-width:250px){
+    .ff-lz{height:78px;padding-top:12px}
+    .ff-lz-a,.ff-lz-n{top:39px}
+    .ff-lz-p{top:12px}
+    .ff-lz-p.h b{position:relative;top:-12px}
+  }
   @media (prefers-reduced-motion:no-preference){
-    .ff-ew-z,.ff-ht-z,.ff-cr-c,.ff-mo>span{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+    .ff-ew-z,.ff-ht-z,.ff-cr-c,.ff-lz-p{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
   }
 
   .ff-pd2 .ff-pd-s{gap:3px}
@@ -7246,7 +7257,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.01.0a22f14f';
+const BUILD_VERSION='2026.12.04.ef888755';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7797,7 +7808,7 @@ function matchesInSeason(seasonId){
   const key='mseason_'+seasonId+'_'+matches.length+'_'+_cache.version;
   if(!_cache._mseason) _cache._mseason={};
   if(_cache._mseason[key]) return _cache._mseason[key];
-  _topfDeckel(_cache._mseason, 40);
+  _topfDeckel(_cache._mseason, _deckelMonate(40));
   const start=seasonStart(seasonId),end=seasonEnd(seasonId);
   const result=matches.filter(m=>{const d=new Date(m.created_at);return d>=start&&d<=end;});
   _cache._mseason[key]=result;
@@ -7857,6 +7868,13 @@ let _cache={version:0};
 function _topfDeckel(topf, max){
   const k = Object.keys(topf);
   for(let i = 0; k.length - i > max; i++) delete topf[k[i]];
+}
+
+function _deckelMonate(min){
+  const l = matches || [];
+  if(!l.length) return min;
+  const a = new Date(l[0].created_at), b = new Date(l[l.length - 1].created_at);
+  return min + Math.abs((b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth()) + 1;
 }
 
 function invalidateCache(keys=null){
@@ -8247,7 +8265,7 @@ function getCachedAwardRankings(period, sid){
   const key=period+'_'+cacheSuffix+'_'+matches.length+'_'+_cache.version;
   if(!_cache._awards) _cache._awards={};
   if(_cache._awards[key]) return _cache._awards[key];
-  _topfDeckel(_cache._awards, 40);
+  _topfDeckel(_cache._awards, _deckelMonate(40));
   const r=_awardRankingsUncached(period, sid);
   _cache._awards[key]=r;
   return r;
@@ -11515,7 +11533,7 @@ function matchesInPeriod(period, seasonId){
   const key='mperiod_'+period+'_'+sid+'_'+(start?start.getTime():'')+'_'+matches.length+'_'+_cache.version;
   if(!_cache._mperiod) _cache._mperiod={};
   if(_cache._mperiod[key]) return _cache._mperiod[key];
-  _topfDeckel(_cache._mperiod, 40);
+  _topfDeckel(_cache._mperiod, _deckelMonate(40));
   let result;
   if(period==='season') result=matchesInSeason(sid);
   else{
@@ -16038,7 +16056,7 @@ function seasonTeamOf(sid){
   if(!_cache._seasonTeam) _cache._seasonTeam = {};
   if(key in _cache._seasonTeam) return _cache._seasonTeam[key];
   const wert = _seasonTeamOfBerechnet(sid);
-  _topfDeckel(_cache._seasonTeam, 60);
+  _topfDeckel(_cache._seasonTeam, _deckelMonate(60));
   _cache._seasonTeam[key] = wert;
   return wert;
 }
@@ -20739,8 +20757,40 @@ function _ladderCrossing(before, after, min){
   return hit;
 }
 
-function _rundeMarke(n, min){
-  return n >= min && (n % 50 === 0 || _ladderCrossing(n - 1, n, min) === n);
+function _markenSchritt(n, basis){
+  let s = basis > 0 ? basis : 50;
+  while(n >= s * 20) s *= 10;
+  return s;
+}
+
+function _rundeMarke(n, min, basis){
+  return Number.isInteger(n) && n >= min && (n % _markenSchritt(n, basis) === 0 || _ladderCrossing(n - 1, n, min) === n);
+}
+
+function _duellMarke(n){
+  return Number.isInteger(n) && n >= 50 && /^[125]0+$/.test(String(n));
+}
+
+const LIGA_MARKE_BASIS = {partien:100, tore:1000};
+function _ligaMarkeRund(art, v){
+  const b = LIGA_MARKE_BASIS[art];
+  return !!b && v >= b && v % _markenSchritt(v, b) === 0;
+}
+function _ligaMarken(art, n, liste, schritt){
+  const b = LIGA_MARKE_BASIS[art];
+  if(!b || !(n >= (schritt || b))) return [];
+  const s = schritt || _markenSchritt(n, b), l = liste || [];
+  const out = [];
+  let z = 0;
+  for(const m of l){
+    const vor = z;
+    z += art === 'partien' ? 1 : (m.score_a || 0) + (m.score_b || 0);
+    for(let v = Math.floor(vor / s) * s + s; v <= z && v <= n; v += s) out.push([v, mts(m)]);
+    if(z >= n) break;
+  }
+  if(!out.length || out[out.length - 1][0] !== n) return [];
+  if(out.length < 5 && l.length) out.unshift([0, mts(l[0])]);
+  return out.slice(-5);
 }
 
 function _isAmbientDay(d){
@@ -21403,8 +21453,9 @@ function _buildStories(){
         const ersterAufA = (a < b ? a : b) === a;
         const aGewinnt = ersterAufA ? m.winner === 'A' : m.winner === 'B';
         if(aGewinnt) pairCnt[k].aw++;
-        if(pairCnt[k].n % 10 === 0)
-          pairCnt[k].zehn = {n:pairCnt[k].n, aw:pairCnt[k].aw, t:mts(m), when:m.created_at, mid:m.id};
+        if(_rundeMarke(pairCnt[k].n, 10, 10))
+          pairCnt[k].zehn = {n:pairCnt[k].n, aw:pairCnt[k].aw, t:mts(m), when:m.created_at, mid:m.id,
+            allein:Object.keys(pairCnt).every(j => j === k || pairCnt[j].n < pairCnt[k].n)};
         if(mts(m) >= pairCnt[k].t){
           pairCnt[k].last = m.created_at; pairCnt[k].t = mts(m); pairCnt[k].mid = m.id;
         }
@@ -21413,10 +21464,10 @@ function _buildStories(){
     const _seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     const ranked = Object.entries(pairCnt)
       .filter(([k,v]) => v.n >= 50 && v.zehn && v.zehn.n >= 50 && v.zehn.t >= _seit
-        && ![50, 100, 200, 500].includes(v.zehn.n))
+        && !_duellMarke(v.zehn.n))
       .map(([k,v]) => {
         const [a,b] = k.split('|');
-        return {a, b, n: v.zehn.n, aw: v.zehn.aw, when: new Date(v.zehn.when), matchId:v.zehn.mid, gesamt:v.n};
+        return {a, b, n: v.zehn.n, aw: v.zehn.aw, when: new Date(v.zehn.when), matchId:v.zehn.mid, gesamt:v.n, allein:v.zehn.allein};
       })
       .sort((a,b) => b.gesamt - a.gesamt)
       .slice(0, NEWS_LIMITS.rivalry);
@@ -21430,8 +21481,8 @@ function _buildStories(){
         desc: (() => { const va = r.aw, vb = r.n - r.aw;
           return va === vb
             ? `${nameOf(r.a)} und ${nameOf(r.b)} stehen nach ${r.n} Duellen exakt bei ${va}:${vb}.`
-            : `${nameOf(va > vb ? r.a : r.b)} führt ${Math.max(va, vb)}:${Math.min(va, vb)}. `
-              + `Kein anderes Paar der Liga hat öfter gegeneinander gespielt.`;
+            : `${nameOf(va > vb ? r.a : r.b)} führt ${Math.max(va, vb)}:${Math.min(va, vb)}.`
+              + (r.allein ? ` Kein anderes Paar der Liga hat öfter gegeneinander gespielt.` : '');
         })(),
         when: r.when,
         prio: STORY_PRIO.rivalry + (r.n >= 200 ? 4 : r.n >= 100 ? 2 : 0),
@@ -21474,7 +21525,8 @@ function _buildStories(){
 
   try {
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
-    const DUO_STUFEN = new Set([25, 50, 75, 100, 150, 200, 250, 300, 400, 500]);
+    const DUO_LISTE = new Set([25, 50, 75, 100, 150, 200, 250, 300, 400, 500]);
+    const DUO_STUFEN = {has:n => DUO_LISTE.has(n) || (n > 500 && _rundeMarke(n, 750, 250))};
     const TAG_STUFEN = new Set([10, 15, 20, 25, 30, 40]);
     const sieger = m => m.winner === 'A' ? [m.a1, m.a2] : [m.b1, m.b2];
     const verlierer = m => m.winner === 'A' ? [m.b1, m.b2] : [m.a1, m.a2];
@@ -21497,6 +21549,7 @@ function _buildStories(){
     };
     const neuSt = [];
     const zeig = id => sichtbar(pm[id]);
+    const sprungTag = new Set();
     chronoMatches.forEach(m => {
       const t = mts(m), W = sieger(m), L = verlierer(m), neu = t >= seit;
       if(!W[0] || !L[0]) return;
@@ -21565,8 +21618,10 @@ function _buildStories(){
         } else r.seit++;
       });
       if(neu && frei(m)) W.filter(zeig).forEach(id => {
-        const r = _newsRankChange(id, m.id);
-        if(r && r.pre && r.post && r.pre - r.post >= 3)
+        const r = _newsRankChange(id, m.id), tk = id + '|' + tagKey(m.created_at);
+        if(!r || !r.pre || !r.post || sprungTag.has(tk)) return;
+        const sn = getRankSnapshots()[m.id], feld = sn && sn.postRank ? Object.keys(sn.postRank).length : 0;
+        if(r.pre - r.post >= Math.max(3, Math.round(feld / 5)) && sprungTag.add(tk))
           neuSt.push({id:'sprung_' + id + '_' + m.id, cat:'personal', ic:'stepsUp',
             title:`${nameOf(id)} springt von Platz ${r.pre} auf Platz ${r.post}`,
             desc:`${r.pre - r.post} Plätze mit einem Sieg.`,
@@ -21841,7 +21896,7 @@ function _buildStories(){
           id: 'milestone_wins_'+p.id+'_'+mark,
           cat: 'personal',
           ic: 'trophy',
-          title: `${nameOf(p.id)}: Sieg Nummer ${mark}`,
+          title: `${nameOf(p.id)} holt den ${mark}. Sieg`,
           desc: (function(){
             const t = mts(last);
             const ges = (matchesOfPlayer(p.id, matches) || []).filter(m => mts(m) <= t).length;
@@ -21961,7 +22016,7 @@ function _buildStories(){
       const m = bestUpset.m;
       _wochenTeile.push({
         art: 'upset', ic: 'thriller', label: 'Größte Überraschung',
-        pids: bestUpset.winners.slice(0, 2), wert: 'Platz ' + bestUpset.winnerBest, matchId: m.id,
+        pids: bestUpset.winners.slice(0, 2), wert: bestUpset.winnerBest + ' schlägt ' + bestUpset.loserBest, matchId: m.id,
         satz: `${bestUpset.winners.map(nameOf).join(' und ')} stehen auf Platz ${bestUpset.winnerBest} und schlagen Platz ${bestUpset.loserBest}. Der größte Sprung dieser Woche.`
       });
     }
@@ -22218,7 +22273,6 @@ function _buildStories(){
   } catch(e){}
 
   try {
-    const pairThresholds = [50, 100, 200, 500];
     const pairCnt = {};
     const gekreuzt = [];
     chronoMatches.forEach(m => {
@@ -22231,7 +22285,7 @@ function _buildStories(){
         const sieger = (m.winner === 'A') ? (A.indexOf(a) >= 0 ? a : b)
                                           : (B.indexOf(a) >= 0 ? a : b);
         pairCnt[k].w[sieger] = (pairCnt[k].w[sieger] || 0) + 1;
-        if(pairThresholds.includes(pairCnt[k].n))
+        if(_duellMarke(pairCnt[k].n))
           gekreuzt.push({k, n: pairCnt[k].n, ts: mts(m), mid: m.id,
                          wa: pairCnt[k].w[a] || 0, wb: pairCnt[k].w[b] || 0});
       }));
@@ -23299,7 +23353,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   }});
 
   const MARKE_MIN_PARTIEN = 4, MARKE_PRESTIGE_REST = .06;
-  const toreRund = v => v >= 500 && (v % 500 === 0 || _ladderCrossing(v - 1, v, 500) === v);
+  const toreRund = v => _rundeMarke(v, 500, 500);
   T.push({ key:'laufbahn_marke', make: rng => {
     const kand = [];
     const naechste = (ist, rund) => { let v = ist + 1; while(!rund(v)) v++; return v; };
@@ -23359,7 +23413,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     if(zu.length < 2) return null;
     const schluss = seasonEnd(zu[zu.length - 1].sid).getTime();
     if(jetzt - schluss > CHRONIK_FRISCH_TAGE * TAG) return null;
-    const cols = alle.filter(t => seasonStart(t.sid).getTime() <= jetzt).slice(-8);
+    const cols = alle.filter(t => seasonStart(t.sid).getTime() <= jetzt);
     const zellen = id => cols.map(t => {
       const a = chronikEintragVon(t, id), offen = !zu.includes(t);
       const gewertet = (t.awarded || []).some(x => x.pid === id) || (t.empty || []).includes(id);
@@ -23385,7 +23439,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       .sort((a, b) => b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     if(!r.length) return null;
     const c = ziehe(r, rng), n = nameOf(c.id), letzterT = zu[zu.length - 1];
-    const monat = sid => String(seasonLabel(sid)).split(' ')[0];
+    const monat = sid => { const l = String(seasonLabel(sid));
+      return String(sid).slice(0, 4) === String(sidJetzt || '').slice(0, 4) ? l.split(' ')[0] : l; };
     const e = chronikEintragVon(letzterT, c.id) || {};
     const andere = gleich(c);
     const title = c.art === 'gold' ? `${n} hält ${wort(c.lauf)} Monate in Folge eine legendäre Chronik`
@@ -23401,11 +23456,11 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         + `nach ${ohne === 1 ? 'einem gewerteten Monat' : wort(ohne) + ' gewerteten Monaten'} ohne.`
       : (c.art === 'gold' ? `Legendär ist die höchste Stufe eines Eintrags der Chronik. ` : `Jeder Monat vergibt die Einträge der Chronik neu. `)
         + `Gezählt sind abgeschlossene Monate, der laufende kann bis zum Monatsende noch wechseln. `
-        + (andere > 0 ? (andere === 1 ? `So lange in Folge schaffte das sonst nur einer.` : `So lange in Folge schafften das sonst nur ${wort(andere)}.`)
-          : `So lange in Folge schaffte das sonst keiner.`);
+        + (andere > 0 ? (andere === 1 ? `Gerade steht sonst nur einer so lange in Folge darin.` : `Gerade stehen sonst nur ${wort(andere)} so lange in Folge darin.`)
+          : `Gerade steht sonst keiner so lange in Folge darin.`);
     return { cat:'history', ic:'verlauf', prio:4, title, desc, anlass:schluss,
       vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : c.art === 'erstgold' ? 'erste legendäre' : 'Monate in Folge',
-      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art, z:c.z, lauf:c.lauf} } };
+      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art, z:c.z.slice(-8), lauf:c.lauf} } };
   }});
 
   const CHEMIE_MIN_PARTIEN = 12, CHEMIE_MIN_WERT = .05, CHEMIE_MIN_ZULETZT = 1;
@@ -23477,39 +23532,34 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   T.push({ key:'liga_marke', make: () => {
     const bis = lage().bis;
     if(bis.length < 50) return null;
-    const rundP = v => v >= 100 && (v < 1000 ? v % 100 === 0 : v % 500 === 0);
-    const rundT = v => v >= 1000 && (v < 20000 ? v % 1000 === 0 : v % 5000 === 0);
     let tore = 0, hit = null;
     bis.forEach((m, i) => {
       const vor = tore; tore += (m.score_a || 0) + (m.score_b || 0);
       if(mts(m) < jetzt - LIGA_FRISCH_TAGE * TAG) return;
-      if(rundP(i + 1)) hit = {art:'partien', n:i + 1, m};
-      else if(!hit || hit.art !== 'partien'){ for(let v = vor + 1; v <= tore; v++) if(rundT(v)){ hit = {art:'tore', n:v, m}; } }
+      if(_ligaMarkeRund('partien', i + 1)) hit = {art:'partien', n:i + 1, m};
+      else if(!hit || hit.art !== 'partien'){
+        const s = _markenSchritt(tore, LIGA_MARKE_BASIS.tore);
+        for(let v = Math.floor(vor / s) * s + s; v <= tore; v += s) if(_ligaMarkeRund('tore', v)) hit = {art:'tore', n:v, m};
+      }
     });
     if(!hit) return null;
-    const mon = {};
-    bis.forEach(m => { const sid = (seasonOf(m.created_at) || {}).id; if(!sid) return;
-      mon[sid] = (mon[sid] || 0) + (hit.art === 'partien' ? 1 : (m.score_a || 0) + (m.score_b || 0)); });
-    const sids = Object.keys(mon).sort().slice(-8);
-    const cur = (seasonOf(hit.m.created_at) || {}).id;
-    const sieger = (hit.m.winner === 'A' ? [hit.m.a1, hit.m.a2] : [hit.m.b1, hit.m.b2]).filter(id => sichtbar(pm[id]));
-    const tag = datumFmt(hit.m.created_at, 'tmx');
-    const einheit = hit.art === 'partien' ? 'Partien' : 'Tore';
+    const mk = _ligaMarken(hit.art, hit.n, bis);
+    if(mk.length < 2) return null;
     return { cat:'history', ic:'hundred', prio:5, anlass:mts(hit.m),
       title: hit.art === 'partien' ? `Die Liga hat ihre ${hit.n}. Partie gespielt` : `In der Liga ist das ${hit.n}. Tor gefallen`,
-      desc: tausender(hit.art === 'partien'
-        ? `Gezählt ist jede Partie seit dem ${datumFmt(bis[0].created_at, 'tmx')}, dem ersten Spieltag der Liga. Runde Marken sind jede hundertste, ab der tausendsten jede fünfhundertste.`
-        : `Gezählt sind die Tore beider Teams seit dem ${datumFmt(bis[0].created_at, 'tmx')}, dem ersten Spieltag der Liga. Runde Marken sind jedes tausendste Tor.`),
-      vv:String(hit.n), vl:einheit,
-      dataRef:{ ambientPids:sieger.slice(0, 2), bild:{f:'liga', art:hit.art, n:hit.n, mid:hit.m.id, sieger, tag,
-        summe:[bis.length, tore, new Set(bis.map(m => tagKey(m.created_at))).size], stand:standFuer(hit.m),
-        m:sids.map(s => [String(seasonLabel(s)).split(' ')[0].slice(0, 3), mon[s]]), hl:sids.indexOf(cur)} } };
+      desc: (hit.art === 'partien' ? 'Gezählt ist jede Partie' : 'Gezählt sind die Tore beider Teams')
+        + ` seit dem ersten Spieltag am ${datumFmt(bis[0].created_at, 'tmj')}. Jeder Punkt der Leiste ist eine runde Marke`
+        + ` an dem Tag, an dem sie fiel. Stehen die Punkte enger, kam die Liga schneller voran.`,
+      vv:String(hit.n), vl:hit.art === 'partien' ? 'Partien' : 'Tore',
+      dataRef:{ bild:{f:'liga', art:hit.art, n:hit.n, mid:hit.m.id, mk, s:_markenSchritt(hit.n, LIGA_MARKE_BASIS[hit.art]),
+        summe:[bis.length, tore, new Set(bis.map(m => tagKey(m.created_at))).size]} } };
   }});
 
 
   const sidJetzt = (seasonOf(now) || {}).id || null;
   const tagImMonat = now.getDate();
   const monatVon = sid => String(seasonLabel(sid)).split(' ')[0];
+  const monatGenau = sid => String(sid).slice(0, 4) === String(sidJetzt || '').slice(0, 4) ? monatVon(sid) : String(seasonLabel(sid));
   const sidVor = sid => { const [y, mo] = String(sid).split('-').map(Number);
     return mo > 1 ? y + '-' + String(mo - 1).padStart(2, '0') : (y - 1) + '-12'; };
   const sichtbarId = id => !!pm[id] && sichtbar(pm[id]);
@@ -23838,10 +23888,11 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       : `${n} fehlen ${c.peak - c.elo} Elo zum eigenen Höchststand`;
     const desc = `Die Elo beginnt jeden Monat neu. `
       + (neu ? `Verglichen ist der Verlauf des ${mon} mit dem höchsten Stand, den ${n} in einem Monat davor erreichte. `
-        : `Verglichen ist der Verlauf des ${mon} mit dem eigenen Höchststand aus dem ${monatVon(c.sid)}. `)
+        : `Verglichen ist der Verlauf des ${mon} mit dem eigenen Höchststand aus dem ${monatGenau(c.sid)}. `)
       + `Genannt wird ab ${GIPFEL_MIN_PARTIEN} Partien im Monat und einem Höchststand von ${GIPFEL_MIN_ELO} Elo.`;
     const tg = tage;
-    const zs = vl(c.id).sid, berge = Object.keys(zs).filter(sid => sid && sid !== 'undefined' && sid <= sidJetzt).sort().slice(-6).map(sid => {
+    let ab6 = sidJetzt; for(let k = 0; k < 5; k++) ab6 = sidVor(ab6);
+    const zs = vl(c.id).sid, berge = Object.keys(zs).filter(sid => sid && sid !== 'undefined' && sid <= sidJetzt && sid >= ab6).sort().map(sid => {
       let e = cfg.start_elo, hoch = cfg.start_elo;
       lage().bis.forEach(m => { if((seasonOf(m.created_at) || {}).id !== sid || ![m.a1, m.a2, m.b1, m.b2].includes(c.id)) return;
         e += Number((m.deltas || {})[c.id]) || 0; if(e > hoch) hoch = e; });
@@ -24193,7 +24244,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           + (bester ? `${nameOf(bester)} holte ${zaehler[bester]} von ${meister.length} Meistertiteln.`
             : spitze ? `Im Prestige liegt ${nameOf(spitze)} vorn, mit ${Math.round(prestigeOf(spitze).punkte)} Punkten.` : '')).trim(),
         vv:String(imJahr.length), vl:'Partien',
-        dataRef:{ ambientPid: spitze || null, prestige: !!spitze, bild:{f:'saeulen', v, hl:[hoch], l:'Partien je Monat'} } };
+        dataRef: Object.assign(bester ? { ambientPid: bester } : { ambientPid: spitze || null, prestige: !!spitze },
+          { bild:{f:'saeulen', v, hl:[hoch], l:'Partien je Monat'} }) };
     }});
 
   return T;
@@ -25964,8 +26016,9 @@ function _newsPids(s){
       if(typeof id === 'string' && id.length > 8 && raus.indexOf(id) < 0 && pmap()[id]) raus.push(id);
     });
   };
+  const ohnePartie = d.sub === 'liga_marke';
   ['playerId','ambientPid','pid','championId','a','b','playerIds','ambientPids',
-   'breakerIds','victimPid'].forEach(k => { if(d[k] != null) dazu(d[k]); });
+   'breakerIds','victimPid'].forEach(k => { if(d[k] != null && !(ohnePartie && k === 'ambientPids')) dazu(d[k]); });
   return raus;
 }
 
@@ -29207,11 +29260,13 @@ function _ffHalbzeit(b){
 }
 
 function _ffZaehler(b){
-  const ziffern = String(b.n | 0).split('').map((z, i) => `<i class="num" style="--k:${i}">${z}</i>`).join('');
-  const s = (b.sieger || []).filter(id => pmap()[id]);
-  return `<div class="ff-zw"><span class="ff-zw-z">${ziffern}</span><span class="ff-zw-m">`
-    + (s.length ? `<span class="sp-chips">${s.map(_ffChip).join('')}</span><span>${s.map(_ffNm).join('<i>und</i>')}</span>` : '')
-    + (b.stand ? `<b class="num">${esc(b.stand)}</b>` : '') + `</span></div>`;
+  const n = b.n | 0, l = matches || [];
+  if(n > 0 && n <= l.length){
+    const mk = _ligaMarken('partien', n, l.slice(0, n), n >= 1000 ? 500 : n >= 300 ? 100 : 50);
+    if(mk.length >= 2) return _FF_FORM.liga({art:'partien', n, mk});
+  }
+  const ziffern = String(n).split('').map((z, i) => `<i class="num" style="--k:${i}">${z}</i>`).join('');
+  return `<div class="ff-zw"><span class="ff-zw-z">${ziffern}</span></div>`;
 }
 
 function _ffLauf(b){
@@ -29345,17 +29400,31 @@ const _FF_FORM = (() => {
   };
 
   const liga = b => {
-    const m = (b.m || []).map(x => [String(x[0] || ''), Math.max(0, Number(x[1]) || 0)]);
-    if(!(b.n > 0) || !m.length) return '';
-    const max = Math.max(1, ...m.map(x => x[1]));
-    const s = (b.sieger || []).filter(id => pm()[id]);
-    const mm = b.mid ? (matches || []).find(x => x.id === b.mid) : null;
-    const tag = b.tag || (mm ? datumFmt(mm.created_at, 'tmx') : '');
-    return `<div class="ff-lg-k">${s.length ? `<span class="sp-chips">${s.map(chip).join('')}</span><span class="ff-lg-n">${s.map(_ffNm).join('<i>und</i>')}</span>` : ''}`
-      + `<span class="ff-lg-p">${b.stand ? `<b class="num">${esc(b.stand)}</b>` : ''}${tag ? `<small class="num">${esc(tag)}</small>` : ''}</span></div>`
-      + `<div class="ff-mo">${m.map((x, i) => `<span class="${i === b.hl ? 'hl' : ''}" style="--k:${i}"><b class="num">${zahl(x[1])}</b>`
-        + `<em><i style="height:${Math.max(4, x[1] / max * 100).toFixed(1)}%"></i></em><small>${esc(x[0])}</small></span>`).join('')}</div>`
-      + `<div class="ff-leg"><span>${b.art === 'tore' ? 'Tore' : 'Partien'} je Monat</span></div>`;
+    let mk = Array.isArray(b.mk) ? b.mk.filter(x => Array.isArray(x) && isFinite(x[0]) && isFinite(x[1])) : null;
+    if(!mk || mk.length < 2){
+      const bis = b.mid ? (matches || []).findIndex(x => x.id === b.mid) : -1;
+      mk = bis >= 0 ? _ligaMarken(b.art, b.n | 0, matches.slice(0, bis + 1)) : [];
+    }
+    if(!(b.n > 0) || mk.length < 2) return '';
+    const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const t0 = mk[0][1], t1 = mk[mk.length - 1][1], k = mk.length;
+    const g = .92 / (k - 1);
+    const x = mk.map(m => t1 > t0 ? (m[1] - t0) / (t1 - t0) : 0);
+    for(let i = 1; i < k; i++) x[i] = Math.max(x[i], x[i - 1] + g);
+    x[k - 1] = Math.min(x[k - 1], 1);
+    for(let i = k - 2; i >= 0; i--) x[i] = Math.min(x[i], x[i + 1] - g);
+    const lage = i => (9 + Math.max(0, x[i]) * 82).toFixed(2);
+    let jahrVor = null;
+    const punkte = mk.map((m, i) => {
+      const d = new Date(m[1]), neu = i === k - 1, j = d.getFullYear();
+      const jahr = j !== jahrVor ? j : '';
+      jahrVor = j;
+      return `<span class="ff-lz-p${neu ? ' neu' : ''}${(k - 1 - i) % 2 ? ' h' : ''}" style="left:${lage(i)}%;--k:${i}">`
+        + `<b class="num">${neu ? '' : m[0] ? esc(zahl(m[0])) : 'Start'}</b><i></i>`
+        + `<small>${MON[d.getMonth()]}</small><small class="j num">${jahr}</small></span>`;
+    }).join('');
+    return `<div class="ff-lzw"><div class="ff-lz"><i class="ff-lz-a"></i><i class="ff-lz-n" style="left:${lage(k - 2)}%;right:${(100 - lage(k - 1)).toFixed(2)}%"></i>${punkte}</div></div>`
+      + `<div class="ff-leg"><span class="v">${b.art === 'tore' ? 'frühere Marken der Tore' : 'frühere Marken der Partien'}</span><span class="j">diese</span></div>`;
   };
 
 
@@ -29741,7 +29810,7 @@ const FF_FAMILIE = {
   serie:'felder', duoserie:'felder', sammlung:'felder', lauf:'felder', duo:'felder',
   chronik:'matrix', tafel:'matrix',
   marke:'ring', duoringe:'ring',
-  liga:'saeulen', saeulen:'saeulen', verteilung:'saeulen',
+  liga:'zeitleiste', zaehler:'zeitleiste', saeulen:'saeulen', verteilung:'saeulen',
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', strecke:'strecke', insleiter:'leiter', stufe:'leiter',
@@ -31601,11 +31670,25 @@ function _ndFaktBlatt(s){
       + ab('Was ein Sieg in der Elo bringt', b.fa == null ? '' : [['Im Sturm', b.fa], ['In der Abwehr', b.fd]].map(([l, f]) =>
         zeile(l, f > 0 ? `${f}\u00a0% mehr` : f < 0 ? `${-f}\u00a0% weniger` : 'so viel wie sonst')).join(''))
       + fuss([{label:'Zur Rollen-Landkarte', ic:'sideSwap', attr:'data-ffziel="positions:rollen"', prim:true}]),
-    liga:(b, ab) => ab('Die Liga bis zu diesem Tag', Array.isArray(b.summe) ? zeile('Partien', _spZahl(b.summe[0]))
-        + zeile('Tore', _spZahl(b.summe[1])) + zeile('Spieltage', _spZahl(b.summe[2]))
-        + zeile('Tore je Partie', komma(b.summe[1] / Math.max(1, b.summe[0]))) : '')
-      + ab(b.art === 'tore' ? 'Die Partie des Tors' : 'Die Partie', b.mid ? _newsBlattErgebnis(b.mid) : '')
-      + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking"', prim:true}]),
+    liga:(b, ab) => {
+      const m = b.mid ? (matches || []).find(x => x.id === b.mid) : null;
+      const team = ids => ids.filter(id => pm[id] && sichtbar(pm[id])).map(id => pm[id].name).join(' und ');
+      let satz = '';
+      if(m){
+        const w = m.winner === 'A' ? [m.a1, m.a2] : [m.b1, m.b2], l = m.winner === 'A' ? [m.b1, m.b2] : [m.a1, m.a2];
+        const tw = team(w), tl = team(l), n = tausender(String(b.n | 0));
+        const wer = tw ? ` von ${tw}${tl ? ' gegen ' + tl : ''}` : '';
+        satz = b.art === 'tore'
+          ? `Das ${n}. Tor fiel am ${datumFmt(m.created_at, 'tmx')} beim ${standFuer(m)}${wer}.`
+          : `Die ${n}. Partie war am ${datumFmt(m.created_at, 'tmx')} das ${standFuer(m)}${wer}.`;
+      }
+      const su = Array.isArray(b.summe) ? b.summe : null, ohne = (v, w) => v === (b.n | 0) && b.art === w;
+      return ab(b.art === 'tore' ? 'Die Partie des Tors' : 'Die Partie', satz ? `<div class="nd-desc nd-ff-erkl">${esc(satz)}</div>` : '')
+        + ab('Die Liga bis zu diesem Tag', su ? (ohne(su[0], 'partien') ? '' : zeile('Partien', _spZahl(su[0])))
+          + (ohne(su[1], 'tore') ? '' : zeile('Tore', _spZahl(su[1]))) + zeile('Spieltage', _spZahl(su[2]))
+          + zeile('Tore je Partie', komma(su[1] / Math.max(1, su[0]))) : '')
+        + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking"', prim:true}]);
+    },
     tabelle:(b, ab) => (Array.isArray(b.pl) && pm[b.pl[0]] ? ab('In sieben Tagen', zeile(pm[b.pl[0]].name, vz(b.pl[1] | 0) + ' Elo', b.pl[0])) : '')
       + ab('Partien im Monat', (b.z || []).filter(x => pm[x[0]] && (b.hl || []).includes(x[0])).map(x => zeile(pm[x[0]].name, String(x[3]), x[0])).join(''))
       + lauf((b.hl || [])[0])
@@ -36032,7 +36115,7 @@ function seasonTitles(sid, bisMs){
   if(!_cache._seasonTitles) _cache._seasonTitles = {};
   const hit = _cache._seasonTitles[key];
   if(hit) return hit;
-  _topfDeckel(_cache._seasonTitles, 60);
+  _topfDeckel(_cache._seasonTitles, _deckelMonate(60));
 
   if(!bisMs && sid !== currentSeason().id){
     const frozen = _frozenTitlesOf((seasons || []).find(x => x && x.id === sid));

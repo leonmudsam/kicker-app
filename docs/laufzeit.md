@@ -239,6 +239,15 @@ die Deckel und misst, dass ein Eintrag zu viel einen Eintrag kostet —
 Stichproben genügen dafür nicht, weil ein neuer Topf gerade
 der ist, an den niemand denkt.
 
+Ein Topf mit einem Eintrag je Monat (`_seasonTitles`, `_seasonTeam`,
+`_mseason`, `_mperiod`, `_awards`) hat keinen festen Deckel, sondern
+`_deckelMonate(min)` = min plus die Zahl der Monate der Liga. Mit festem
+Deckel 60 bzw. 40 warf ein Durchlauf über alle Monate (`countChampion`,
+die Laufbahn) ab dem 61. Monat jedes Mal genau den Monat hinaus, der als
+nächster kam: das Memo war aus, und `prestigeTabelle` brauchte bei 9.500
+Partien 132 s statt 4. `tests/rechnen` sieht nach, dass jeder dieser Töpfe
+70 Monate hält.
+
 **Ein Zeitschnitt, der nichts abschneidet, ist kein Zeitschnitt**
 (`_schnitt`, `_schnittSaison`). Der Feed vergleicht „vor dem letzten
 Spieltag" mit „heute" und schrieb „heute" als den Zeitstempel der letzten

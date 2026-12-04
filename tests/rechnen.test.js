@@ -639,5 +639,96 @@ ok(avatare.length>54&&!avFalsch.length,'Die Bildauswahl: '+avatare.length+' Bild
 }
 // Der dritte und vierte Meistertitel zählen 10 % weniger, nicht 5 %.
 ok(JSON.parse(K(`JSON.stringify(_auszeichnungsRegel('champion').abnahme)`)) === 0.10, 'Meister der Saison: der dritte und vierte Titel zählen 10 % weniger');
+// ── Eine Liga über Jahre: Marken, die mitwachsen ───────────────────────
+// Eine feste Fünfzig meldete in einer Liga mit 10.000 Partien die 3.700.
+// Partie eines Spielers, die Duell-Leiter endete bei 500, und die Karte der
+// Liga-Marke trug oben die Partie, die die Marke riss („Stefan und Leo 10:9
+// 02.12."), und Säulen je Monat, deren letzte zwei Tage alt war. Geprüft an
+// gezielten Zahlen und an einer erzeugten Liga mit 100.000 Toren.
+{
+  const m = JSON.parse(K(`JSON.stringify({
+    r:[10, 25, 450, 950, 1000, 1050, 1500, 3500, 3700, 12000, 15000].map(n => [n, _rundeMarke(n, 10)]),
+    d:[50, 100, 200, 300, 500, 1000, 2000, 2500, 5000].map(n => { try { return [n, _duellMarke(n)]; } catch(e){ return [n, null]; } })})`));
+  const r = Object.fromEntries(m.r), d = Object.fromEntries(m.d);
+  ok(r[10] && r[25] && r[450] && r[950] && r[1000] && r[1500] && r[3500] && r[15000] && !r[1050] && !r[3700] && !r[12000],
+    'Eine runde Marke wächst mit der Zahl: jede fünfzigste bis 1.000, dann jede fünfhundertste, ab 10.000 jede fünftausendste ' + JSON.stringify(m.r));
+  ok(d[50] && d[100] && d[200] && d[500] && d[1000] && d[2000] && d[5000] && !d[300] && !d[2500],
+    'Die Duell-Leiter endet nicht bei 500: 1.000, 2.000, 5.000 … ' + JSON.stringify(m.d));
+  let L; try { L = JSON.parse(K(`JSON.stringify((() => {
+    const _p = players, _m = matches, _s = seasons;
+    try {
+      // 6.250 Partien zu je 16 Toren, alle acht Stunden eine: das 100.000. Tor
+      // fällt in der letzten, nach rund sechs Jahren.
+      players = ['a','b','c','d'].map((id, i) => ({id, name:'Spieler ' + i, hidden:false, elo:0, atk:.5}));
+      const t0 = Date.UTC(2026, 4, 22, 12), l = [];
+      for(let i = 0; i < 6250; i++) l.push({id:'j' + i, a1:'a', a2:'b', b1:'c', b2:'d', a1_pos:'atk', a2_pos:'def', b1_pos:'atk', b2_pos:'def',
+        score_a:i % 2 ? 6 : 10, score_b:i % 2 ? 10 : 6, winner:i % 2 ? 'B' : 'A', exp_a:.5, deltas:{}, created_at:new Date(t0 + i * 8 * 3600e3).toISOString()});
+      matches = l; seasons = []; invalidateCache();
+      const jetzt = mts(l[l.length - 1]) + 3600e3, now = new Date(jetzt);
+      const pm = pmap(), t = _ambientTemplatePool(now, pm, id => (pm[id] || {}).name || '?').find(x => x.key === 'liga_marke');
+      const c = t && t.make(_ambientRng(1));
+      if(!c) return {fehlt:true};
+      const s = {id:'ambient_x_15', title:c.title, desc:c.desc, when:now, dataRef:Object.assign({type:'ambient', sub:'liga_marke'}, c.dataRef)};
+      const html = _faktBild(s, false);
+      const txt = html.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+      // Monat und Jahr je Punkt: das Jahr steht, wo es wechselt.
+      const mon = [...html.matchAll(/<small>([^<]*)<\\/small><small class="j num">([^<]*)<\\/small>/g)].map(x => [x[1], x[2]]);
+      let j = '', paare = mon.map(([mo, jj]) => { if(jj) j = jj; return mo + ' ' + j; });
+      // Die gespeicherte Karte der runden Partie (zaehler): Sieger und
+      // Ergebnis standen ohne Bezug neben der Ziffer.
+      const z = _faktBild({id:'ambient_y_19', title:'Die 250. Partie der Liga', desc:'', when:now,
+        dataRef:{type:'ambient', sub:'history_age', bild:{f:'zaehler', n:250, sieger:['a','b'], stand:'10:6'}}}, false);
+      // Ein Topf je Monat hält alle Monate der Liga: ein Durchlauf über sie
+      // warf bei einem festen Deckel von 60 jeden Monat vor seiner Abfrage
+      // hinaus, und prestigeTabelle rechnete ab dem 61. Monat 141 s.
+      const sids = [...new Set(l.map(m => seasonOf(m.created_at).id))];
+      sids.forEach(sid => { seasonTitles(sid); matchesInSeason(sid); seasonTeamOf(sid); });
+      const toepfe = {monate:sids.length, titel:Object.keys(_cache._seasonTitles || {}).length,
+        partien:Object.keys(_cache._mseason || {}).length, duo:Object.keys(_cache._seasonTeam || {}).length};
+      return {title:c.title, mk:(c.dataRef.bild.mk || []).map(x => x[0]), pids:_newsPids(s), txt, paare, toepfe,
+        zaehler:{leiste:/ff-lz-p/.test(z), kopf:/sp-chips|10:6|Spieler/.test(z), marken:[...z.matchAll(/<b class="num">([^<]*)<\\/b>/g)].map(x => x[1])},
+        kopf:/sp-chips|ff-lg|10:6|6:10|Spieler/.test(html), saeulen:/ff-mo/.test(html),
+        jahr:mon.length > 0 && !!mon[0][1]};
+    } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); }
+  })())`)); } catch(e){ L = {fehlt:true, fehler:String(e).slice(0, 80)}; }
+  ok(!L.fehlt && /100000\. Tor/.test(L.title) && JSON.stringify(L.mk) === '[60000,70000,80000,90000,100000]',
+    'Die Liga-Marke bei 100.000 Toren zeigt die letzten Marken im selben Schritt ' + JSON.stringify(L.mk || L));
+  ok(!L.fehlt && !L.kopf && !L.saeulen && L.pids.length === 0,
+    'Die Karte der Liga-Marke zeigt keine Partie, kein Gesicht und keine Monatssäulen: ' + (L.txt || ''));
+  ok(!L.fehlt && L.jahr && new Set(L.paare).size === L.paare.length,
+    'Kein Monat steht ohne Jahr zweimal auf der Zeitleiste: ' + JSON.stringify(L.paare));
+  ok(!L.fehlt && L.zaehler && L.zaehler.leiste && !L.zaehler.kopf && JSON.stringify(L.zaehler.marken) === '["50","100","150","200",""]',
+    'Die gespeicherte Karte der runden Partie bekommt die Zeitleiste statt Sieger und Ergebnis: ' + JSON.stringify(L.zaehler));
+  ok(!L.fehlt && L.toepfe && L.toepfe.monate > 60 && L.toepfe.titel >= L.toepfe.monate && L.toepfe.partien >= L.toepfe.monate && L.toepfe.duo >= L.toepfe.monate,
+    'Die Töpfe je Monat halten alle Monate einer Liga über fünf Jahre: ' + JSON.stringify(L.toepfe));
+}
+{
+  // Der Tabellensprung wächst mit dem Feld: mit zwanzig Spielern waren drei
+  // Plätze Alltag, und derselbe Spieler sprang an einem Tag zweimal.
+  setNow(Date.UTC(2026, 8, 26, 20));
+  let S; try { S = JSON.parse(K(`JSON.stringify((() => {
+    const _p = players, _m = matches, _s = seasons;
+    try {
+      let z = 7; const rnd = () => (z = (z * 48271) % 2147483647) / 2147483647;
+      players = Array.from({length:20}, (_, i) => ({id:'p' + String(i).padStart(9, '0'), name:'Spieler ' + i, hidden:false, elo:0, atk:.5}));
+      const l = [];
+      for(let d = 1; d <= 25; d++) for(let k = 0; k < 10; k++){
+        const ids = players.map(p => p.id).sort(() => rnd() - .5).slice(0, 4), a = rnd() < .5;
+        l.push({id:'s' + d + '_' + k, a1:ids[0], a2:ids[1], b1:ids[2], b2:ids[3], a1_pos:'atk', a2_pos:'def', b1_pos:'atk', b2_pos:'def',
+          score_a:a ? 10 : Math.floor(rnd() * 10), score_b:a ? Math.floor(rnd() * 10) : 10, winner:a ? 'A' : 'B', exp_a:.5, deltas:{},
+          created_at:new Date(Date.UTC(2026, 8, d, 12, k * 6)).toISOString()});
+      }
+      matches = l; seasons = []; invalidateCache();
+      const d = {}; simulateEloWithSliders(matches).history.forEach(h => d[h.matchId] = h.deltas);
+      matches.forEach(m => m.deltas = d[m.id] || {}); invalidateCache();
+      const st = (_buildStories() || []).filter(s => s.dataRef && s.dataRef.type === 'tabellensprung');
+      const tage = {}; let klein = 0;
+      st.forEach(s => { const k = s.dataRef.pid + tagKey(s.when); tage[k] = (tage[k] || 0) + 1; if(s.dataRef.pre - s.dataRef.post < 4) klein++; });
+      return {n:st.length, doppelt:Object.values(tage).filter(v => v > 1).length, klein};
+    } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); }
+  })())`)); } catch(e){ S = {fehler:String(e).slice(0, 80)}; }
+  ok(S.n > 0 && S.klein === 0 && S.doppelt === 0,
+    'Bei zwanzig Spielern braucht der Tabellensprung vier Plätze, je Spieler und Tag einmal: ' + JSON.stringify(S));
+}
 console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
 process.exitCode=fails?1:0;

@@ -436,7 +436,7 @@ function seasonTeamOf(sid){
   if(!_cache._seasonTeam) _cache._seasonTeam = {};
   if(key in _cache._seasonTeam) return _cache._seasonTeam[key];
   const wert = _seasonTeamOfBerechnet(sid);
-  _topfDeckel(_cache._seasonTeam, 60);
+  _topfDeckel(_cache._seasonTeam, _deckelMonate(60));
   _cache._seasonTeam[key] = wert;
   return wert;
 }

@@ -430,6 +430,38 @@ const _abTermin = _tSlot ? build(NOW, [_abKarte(_tSlot.id, 'rueckblick_halbzeit'
 ok(!!_tSlot && _abTermin.some(x => x.id === _tSlot.id + '_2'),
    'eine Halbzeit außerhalb des 15. gibt ihren Slot frei', (_tSlot ? _tSlot.id : 'kein Slot') + ' → ' + (_tSlot && _abTermin.filter(x => x.id.indexOf(_tSlot.id) === 0).map(x => x.id).join(', ') || 'kein Ersatz'));
 
+// Der Jahresrückblick zeigt das Gesicht dessen, den sein Satz nennt. Vorher
+// stand immer die Prestige-Spitze auf der Karte, auch wenn der Satz den
+// Spieler mit den meisten Meistertiteln nannte.
+const _jahr = JSON.parse(K.eval(`(function(){
+  const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
+  // Die Spitze im Prestige ist hier ein anderer als der mit den meisten
+  // Titeln: nur dann sieht man, wessen Gesicht die Karte trägt.
+  const _pt = prestigeTabelle, echt = _pt();
+  prestigeTabelle = () => Object.assign({}, echt, {rang:echt.rang.slice(1).concat(echt.rang.slice(0, 1))});
+  let r = null;
+  try {
+    const t = _ambientTemplatePool(new Date(2027, 0, 1, 15, 5), pm, nameOf).find(x => x.key === 'rueckblick_jahr');
+    r = t ? t.make(_ambientRng(1)) : null;
+  } finally { prestigeTabelle = _pt; }
+  if(!r) return JSON.stringify(null);
+  const id = (r.dataRef || {}).ambientPid, n = id ? nameOf(id) : '';
+  return JSON.stringify({gesicht:n, nennt:!!n && (r.title + ' ' + r.desc).indexOf(n) >= 0, desc:r.desc});
+})()`));
+ok(!!_jahr && _jahr.nennt, 'der Jahresrückblick zeigt das Gesicht dessen, den sein Satz nennt', JSON.stringify(_jahr));
+
+// Die Siegmarke spricht ohne Etikett und Doppelpunkt („Alex: Sieg Nummer
+// 150"), und die Größte Überraschung nennt beide Plätze: „Platz 7" allein
+// sagte nicht, wen sie schlugen.
+const _texte = JSON.parse(K.eval(`(function(){
+  const st = _buildStories() || [];
+  const etikett = st.filter(s => /^milestone_wins_/.test(s.id) && /: /.test(s.title || '')).map(s => s.title).slice(0, 3);
+  const siege = st.filter(s => /^milestone_wins_/.test(s.id)).length;
+  const up = []; st.forEach(s => ((s.dataRef || {}).teile || []).forEach(t => { if(t.art === 'upset') up.push(t.wert); }));
+  return JSON.stringify({etikett, siege, up:up.slice(0, 4)});
+})()`));
+ok(_texte.etikett.length === 0 && _texte.up.length > 0 && _texte.up.every(w => /^\d+ schlägt \d+$/.test(w)),
+   'die Siegmarke ohne Etikett, die Größte Überraschung nennt beide Plätze', JSON.stringify(_texte));
 console.log('\n=== 6. ZUKUENFTIGE SLOTS BLEIBEN ZU ===');
 const morning = build('2026-08-27T11:30:00Z', []);   // vor 15:00 lokal
 ok(!morning.some(s => s.id === 'ambient_2026-08-27_15'), 'der heutige 15-Uhr-Slot wartet noch');

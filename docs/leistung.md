@@ -574,3 +574,26 @@ Jahren hieß „nach 130 Wochen", Gold von vor dreizehn Monaten „vor 400 Tagen
 ```
 node mockup/langlebig-lauf.js && node mockup/langlebig-pruef.js
 ```
+
+## Elfte Runde: sechs Jahre Liga
+
+Gemessen an einer Liga, die aus den echten Spieltagen mit festem Startwert
+erzeugt ist: 10.842 Partien, 174.559 Tore, 73 Monate, 28 Spieler mit acht
+Karriereenden, für die Spitze 14.299 Partien über 97 Monate. Im Browser
+auf dem Rechner, kalt/warm in ms:
+
+| Partien | Liga | Profil | Prestige | Generator | Chronik |
+|--:|--:|--:|--:|--:|--:|
+| 1.000 | 380/4 | 217/12 | 219/0 | 1.634/58 | 172/5 |
+| 10.000 | 3.083/4 | 2.924/14 | 2.965/0 | 13.755/343 | 2.549/7 |
+| 14.299 | 6.514/5 | 5.725/15 | 6.705/0 | 31.238/7 | 4.919/10 |
+
+Vorher, bei 10.000 Partien: Liga 145 s, Generator 32 Minuten. Ab dem 61.
+Monat rissen die Töpfe je Monat ihren Deckel (`docs/laufzeit.md`). In der
+echten Datenbank fängt das eingefrorene `seasons.titles` das meist ab,
+nach „Neu berechnen“ oder einer neuen Fassung der Titel nicht.
+
+Offen bleibt `prestigeTabelle` kalt: Liga, Profil und Positionen warten
+nach jeder neuen Partie fast nur darauf, bei 14.000 Partien auf dem Telefon
+geschätzt 20 s. Der Weg ist, das Prestige je abgeschlossenem Monat
+einzufrieren wie `seasons.titles` und nur den laufenden Monat zu rechnen.

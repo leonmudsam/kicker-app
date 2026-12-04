@@ -21,6 +21,21 @@ function _topfDeckel(topf, max){
   for(let i = 0; k.length - i > max; i++) delete topf[k[i]];
 }
 
+// ─── Ein Topf je Monat wächst mit der Liga ───
+// Meistertitel je Spieler, Monatsauszeichnungen und Chronik fragen alle
+// Monate der Reihe nach ab. Ein fester Deckel unter der Zahl der Monate
+// wirft dabei jedes Mal genau den Monat hinaus, der als nächster kommt: das
+// Memo ist dann nicht beschnitten, es ist aus. In einer Liga mit 61 Monaten
+// rechnete `prestigeTabelle` so 141 statt 3 Sekunden, der News-Generator
+// über eine halbe Stunde. `min` bleibt als Spielraum für Zeitschnitte und
+// Wochen darüber, was ein Blick in den Wähler zusätzlich ablegt.
+function _deckelMonate(min){
+  const l = matches || [];
+  if(!l.length) return min;
+  const a = new Date(l[0].created_at), b = new Date(l[l.length - 1].created_at);
+  return min + Math.abs((b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth()) + 1;
+}
+
 function invalidateCache(keys=null){
   _cache.version++;
   // Nur spezifische Caches löschen, nicht alles
@@ -537,7 +552,7 @@ function getCachedAwardRankings(period, sid){
   if(!_cache._awards) _cache._awards={};
   if(_cache._awards[key]) return _cache._awards[key];
   // Mit der Version im Schluessel waechst der Topf sonst ueber jede Version mit.
-  _topfDeckel(_cache._awards, 40);
+  _topfDeckel(_cache._awards, _deckelMonate(40));
   const r=_awardRankingsUncached(period, sid);
   _cache._awards[key]=r;
   return r;

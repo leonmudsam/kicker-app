@@ -273,12 +273,21 @@ function _ffHalbzeit(b){
 }
 
 // ── Das Zählwerk: die runde Partie, wer sie gewonnen hat ───────────────
+// Gespeicherte Karten der runden Partie („Die 450. Partie der Liga") trugen
+// die Marke ein zweites Mal als Ziffern und daneben Sieger und Ergebnis ohne
+// Bezug, wie die Liga-Marke [§C33]. Sie bekommen deren Zeitleiste, aus den
+// Partien bis zu ihrer; nur wo die nicht zu bilden ist, bleibt das Zählwerk,
+// dann ohne Sieger und Ergebnis.
 function _ffZaehler(b){
-  const ziffern = String(b.n | 0).split('').map((z, i) => `<i class="num" style="--k:${i}">${z}</i>`).join('');
-  const s = (b.sieger || []).filter(id => pmap()[id]);
-  return `<div class="ff-zw"><span class="ff-zw-z">${ziffern}</span><span class="ff-zw-m">`
-    + (s.length ? `<span class="sp-chips">${s.map(_ffChip).join('')}</span><span>${s.map(_ffNm).join('<i>und</i>')}</span>` : '')
-    + (b.stand ? `<b class="num">${esc(b.stand)}</b>` : '') + `</span></div>`;
+  const n = b.n | 0, l = matches || [];
+  if(n > 0 && n <= l.length){
+    // Der Abstand ihrer Zeit: bis 300 jede fünfzigste, bis 1.000 jede
+    // hundertste, dann jede fünfhundertste Partie.
+    const mk = _ligaMarken('partien', n, l.slice(0, n), n >= 1000 ? 500 : n >= 300 ? 100 : 50);
+    if(mk.length >= 2) return _FF_FORM.liga({art:'partien', n, mk});
+  }
+  const ziffern = String(n).split('').map((z, i) => `<i class="num" style="--k:${i}">${z}</i>`).join('');
+  return `<div class="ff-zw"><span class="ff-zw-z">${ziffern}</span></div>`;
 }
 
 // ── Die laufende Serie: derselbe Lauf wie auf der Karte einer Serie [§C27]
@@ -487,23 +496,51 @@ const _FF_FORM = (() => {
       + `<div class="ff-leg"><span>Anteil der Partien</span><span>Leistung zum Schnitt</span></div>`;
   };
 
-  // ── Die Liga in Zahlen: die Marke auf Klappziffern, die Monate als Säulen
-  // Die Klappziffern sind die des Zählwerks [§C27]; die Säule des Monats,
-  // in dem die Marke fiel, trägt die Farbe der Karte, die übrigen Metall.
+  // ── Die Liga in Zahlen: die runden Marken auf einer Zeitleiste ──────
+  // Jeder Punkt eine Marke an dem Tag, an dem sie fiel; die neue in der
+  // Farbe der Karte, ohne Zahl, denn die steht im Titel. Stehen die Punkte
+  // enger, kam die Liga schneller voran. Vorher stand hier oben die Partie,
+  // die die Marke riss („Stefan und Leo 10:9 02.12."), ohne dass die Karte
+  // sagte, wofür, und darunter je Monat eine Säule: die des laufenden Monats
+  // war zwei Tage alt und sah wie ein Einbruch aus. Über Jahre wurden es
+  // zudem zu viele Monate, und „MAI … MAI" sagte nicht, welcher Mai.
+  //
+  // Unter dem Monat steht das Jahr am ersten Punkt und dort, wo es wechselt.
+  // Die Punkte stehen nach der Zeit, aber nie enger, als ihre Zahlen breit
+  // sind: in einer Woche mit vielen Partien fielen zwei Marken an einem Tag.
+  // Gespeicherte Karten tragen statt der Marken die Monate (`m`); für sie
+  // entstehen die Marken beim Zeichnen aus den Partien bis zu ihrer.
   const liga = b => {
-    const m = (b.m || []).map(x => [String(x[0] || ''), Math.max(0, Number(x[1]) || 0)]);
-    if(!(b.n > 0) || !m.length) return '';
-    const max = Math.max(1, ...m.map(x => x[1]));
-    const s = (b.sieger || []).filter(id => pm()[id]);
-    // Die Marke steht im Titel; die Klappziffern zeigten sie ein zweites
-    // Mal. Oben steht jetzt die Partie, die sie riss: Sieger, Stand, Tag.
-    const mm = b.mid ? (matches || []).find(x => x.id === b.mid) : null;
-    const tag = b.tag || (mm ? datumFmt(mm.created_at, 'tmx') : '');
-    return `<div class="ff-lg-k">${s.length ? `<span class="sp-chips">${s.map(chip).join('')}</span><span class="ff-lg-n">${s.map(_ffNm).join('<i>und</i>')}</span>` : ''}`
-      + `<span class="ff-lg-p">${b.stand ? `<b class="num">${esc(b.stand)}</b>` : ''}${tag ? `<small class="num">${esc(tag)}</small>` : ''}</span></div>`
-      + `<div class="ff-mo">${m.map((x, i) => `<span class="${i === b.hl ? 'hl' : ''}" style="--k:${i}"><b class="num">${zahl(x[1])}</b>`
-        + `<em><i style="height:${Math.max(4, x[1] / max * 100).toFixed(1)}%"></i></em><small>${esc(x[0])}</small></span>`).join('')}</div>`
-      + `<div class="ff-leg"><span>${b.art === 'tore' ? 'Tore' : 'Partien'} je Monat</span></div>`;
+    let mk = Array.isArray(b.mk) ? b.mk.filter(x => Array.isArray(x) && isFinite(x[0]) && isFinite(x[1])) : null;
+    if(!mk || mk.length < 2){
+      const bis = b.mid ? (matches || []).findIndex(x => x.id === b.mid) : -1;
+      mk = bis >= 0 ? _ligaMarken(b.art, b.n | 0, matches.slice(0, bis + 1)) : [];
+    }
+    if(!(b.n > 0) || mk.length < 2) return '';
+    const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const t0 = mk[0][1], t1 = mk[mk.length - 1][1], k = mk.length;
+    // Lage zwischen 9 und 91 %, damit die Zahl am Rand nicht hinausragt;
+    // der Mindestabstand hält „100.000" neben „90.000" lesbar, auch im
+    // Blatt bei 288 px (mit 85 % des gleichen Abstands überlappten sie dort).
+    const g = .92 / (k - 1);
+    const x = mk.map(m => t1 > t0 ? (m[1] - t0) / (t1 - t0) : 0);
+    for(let i = 1; i < k; i++) x[i] = Math.max(x[i], x[i - 1] + g);
+    x[k - 1] = Math.min(x[k - 1], 1);
+    for(let i = k - 2; i >= 0; i--) x[i] = Math.min(x[i], x[i + 1] - g);
+    const lage = i => (9 + Math.max(0, x[i]) * 82).toFixed(2);
+    let jahrVor = null;
+    const punkte = mk.map((m, i) => {
+      const d = new Date(m[1]), neu = i === k - 1, j = d.getFullYear();
+      const jahr = j !== jahrVor ? j : '';
+      jahrVor = j;
+      // `h` hebt jede zweite Zahl eine Zeile an, wenn der Platz nicht reicht
+      // (im Blatt bei 288 px standen „140.000" und „150.000" ineinander).
+      return `<span class="ff-lz-p${neu ? ' neu' : ''}${(k - 1 - i) % 2 ? ' h' : ''}" style="left:${lage(i)}%;--k:${i}">`
+        + `<b class="num">${neu ? '' : m[0] ? esc(zahl(m[0])) : 'Start'}</b><i></i>`
+        + `<small>${MON[d.getMonth()]}</small><small class="j num">${jahr}</small></span>`;
+    }).join('');
+    return `<div class="ff-lzw"><div class="ff-lz"><i class="ff-lz-a"></i><i class="ff-lz-n" style="left:${lage(k - 2)}%;right:${(100 - lage(k - 1)).toFixed(2)}%"></i>${punkte}</div></div>`
+      + `<div class="ff-leg"><span class="v">${b.art === 'tore' ? 'frühere Marken der Tore' : 'frühere Marken der Partien'}</span><span class="j">diese</span></div>`;
   };
 
   // ══ Die Bilder der zweiten Runde [28-news-ambient] ════════════════════
@@ -1043,7 +1080,7 @@ const FF_FAMILIE = {
   serie:'felder', duoserie:'felder', sammlung:'felder', lauf:'felder', duo:'felder',
   chronik:'matrix', tafel:'matrix',
   marke:'ring', duoringe:'ring',
-  liga:'saeulen', saeulen:'saeulen', verteilung:'saeulen',
+  liga:'zeitleiste', zaehler:'zeitleiste', saeulen:'saeulen', verteilung:'saeulen',
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', strecke:'strecke', insleiter:'leiter', stufe:'leiter',

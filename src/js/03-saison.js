@@ -189,7 +189,7 @@ function matchesInSeason(seasonId){
   if(!_cache._mseason) _cache._mseason={};
   if(_cache._mseason[key]) return _cache._mseason[key];
   // Mit der Version im Schluessel waechst der Topf sonst ueber jede Version mit.
-  _topfDeckel(_cache._mseason, 40);
+  _topfDeckel(_cache._mseason, _deckelMonate(40));
   const start=seasonStart(seasonId),end=seasonEnd(seasonId);
   const result=matches.filter(m=>{const d=new Date(m.created_at);return d>=start&&d<=end;});
   _cache._mseason[key]=result;

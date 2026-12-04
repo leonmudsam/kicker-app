@@ -434,8 +434,12 @@ function _newsPids(s){
       if(typeof id === 'string' && id.length > 8 && raus.indexOf(id) < 0 && pmap()[id]) raus.push(id);
     });
   };
+  // Die Liga-Marke handelt von der Liga, nicht von Spielern: gespeicherte
+  // Karten tragen in `ambientPids` die Sieger der Partie, die die Marke riss,
+  // und ihre Gesichter standen ohne Erklärung neben „Das 11.000. Tor".
+  const ohnePartie = d.sub === 'liga_marke';
   ['playerId','ambientPid','pid','championId','a','b','playerIds','ambientPids',
-   'breakerIds','victimPid'].forEach(k => { if(d[k] != null) dazu(d[k]); });
+   'breakerIds','victimPid'].forEach(k => { if(d[k] != null && !(ohnePartie && k === 'ambientPids')) dazu(d[k]); });
   // Nicht hier kürzen: Große Tafel-Bundles brauchen die vollständige Zahl,
   // damit „+3" auch wirklich drei weitere Beteiligte meint. Wie viele
   // Gesichter stehen und wie viele zusammengefasst werden, entscheidet

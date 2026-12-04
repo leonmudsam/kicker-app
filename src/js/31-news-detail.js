@@ -1815,11 +1815,31 @@ function _ndFaktBlatt(s){
       + ab('Was ein Sieg in der Elo bringt', b.fa == null ? '' : [['Im Sturm', b.fa], ['In der Abwehr', b.fd]].map(([l, f]) =>
         zeile(l, f > 0 ? `${f}\u00a0% mehr` : f < 0 ? `${-f}\u00a0% weniger` : 'so viel wie sonst')).join(''))
       + fuss([{label:'Zur Rollen-Landkarte', ic:'sideSwap', attr:'data-ffziel="positions:rollen"', prim:true}]),
-    liga:(b, ab) => ab('Die Liga bis zu diesem Tag', Array.isArray(b.summe) ? zeile('Partien', _spZahl(b.summe[0]))
-        + zeile('Tore', _spZahl(b.summe[1])) + zeile('Spieltage', _spZahl(b.summe[2]))
-        + zeile('Tore je Partie', komma(b.summe[1] / Math.max(1, b.summe[0]))) : '')
-      + ab(b.art === 'tore' ? 'Die Partie des Tors' : 'Die Partie', b.mid ? _newsBlattErgebnis(b.mid) : '')
-      + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking"', prim:true}]),
+    // Welche Partie die Marke riss, steht hier als Satz: Tag, Ergebnis,
+    // Sieger und Verlierer. Auf der Karte stand sie als Kopf ohne Bezug
+    // („Stefan und Leo 10:9 02.12." über „Das 11.000. Tor"), und darunter
+    // hier noch einmal als Ergebnisblock. Der Satz entsteht beim Zeichnen
+    // aus `mid`, auch unter gespeicherten Karten. Die Summen lassen die Zahl
+    // des Titels aus, wenn die Marke die letzte Partie des Tages war.
+    liga:(b, ab) => {
+      const m = b.mid ? (matches || []).find(x => x.id === b.mid) : null;
+      const team = ids => ids.filter(id => pm[id] && sichtbar(pm[id])).map(id => pm[id].name).join(' und ');
+      let satz = '';
+      if(m){
+        const w = m.winner === 'A' ? [m.a1, m.a2] : [m.b1, m.b2], l = m.winner === 'A' ? [m.b1, m.b2] : [m.a1, m.a2];
+        const tw = team(w), tl = team(l), n = tausender(String(b.n | 0));
+        const wer = tw ? ` von ${tw}${tl ? ' gegen ' + tl : ''}` : '';
+        satz = b.art === 'tore'
+          ? `Das ${n}. Tor fiel am ${datumFmt(m.created_at, 'tmx')} beim ${standFuer(m)}${wer}.`
+          : `Die ${n}. Partie war am ${datumFmt(m.created_at, 'tmx')} das ${standFuer(m)}${wer}.`;
+      }
+      const su = Array.isArray(b.summe) ? b.summe : null, ohne = (v, w) => v === (b.n | 0) && b.art === w;
+      return ab(b.art === 'tore' ? 'Die Partie des Tors' : 'Die Partie', satz ? `<div class="nd-desc nd-ff-erkl">${esc(satz)}</div>` : '')
+        + ab('Die Liga bis zu diesem Tag', su ? (ohne(su[0], 'partien') ? '' : zeile('Partien', _spZahl(su[0])))
+          + (ohne(su[1], 'tore') ? '' : zeile('Tore', _spZahl(su[1]))) + zeile('Spieltage', _spZahl(su[2]))
+          + zeile('Tore je Partie', komma(su[1] / Math.max(1, su[0]))) : '')
+        + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking"', prim:true}]);
+    },
     // ── Die zweite Runde [§C33] ──────────────────────────────────────
     // Jede Frage führt in den Teil der App, der sie stellt: die Tabelle
     // des Monats, die Ewige Tafel, die Positions- und die Teams-Liste, die

@@ -517,6 +517,11 @@
      der Ausgabe, dazwischen ein Strich. Das kostet keine Fläche und
      sagt sofort, was man vor sich hat. */
   .nf-wrap{padding:6px 16px 4px}
+  /* Unter 340 px frassen Blattrand (20) und Zeitungsrand (16) je Seite 36 px:
+     bei 288 px blieben der Karte 214, und Zahlen einer Partie liefen
+     ineinander, die Zeit des Breaking stand ausserhalb der Karte und
+     „Player of the Day" endete in drei Punkten. */
+  @media (max-width:340px){ .nf-wrap{padding:6px 0 4px;margin:0 -10px} }
   .nf-kopf{border-bottom:2px solid var(--line2);padding-bottom:8px;margin-bottom:10px}
   /* Der Gelesen-Knopf steht neben der Zahl, die ihn erklaert. Stand er in einer
      eigenen Leiste darunter, kostete er eine ganze Zeile fuer zwei Woerter. */
@@ -968,9 +973,19 @@
   .nf-wl-i svg{width:14px;height:14px;display:block}
   .nf-wl-z.held .nf-wl-i{color:var(--gold)}
   .nf-wl-z span{color:var(--ink);font-weight:600;flex:0 0 auto}
-  .nf-wl-z i{font-style:normal;color:var(--muted);min-width:0;overflow:hidden;
-    text-overflow:ellipsis;white-space:nowrap}
+  /* Die Namen brechen um, statt abgeschnitten zu werden: „Anton u…" stand
+     bei 390 px neben „Größte Überraschung", und wer es war, stand nirgends. */
+  .nf-wl-z i{font-style:normal;color:var(--muted);min-width:0;flex:1 1 auto;line-height:1.25}
   .nf-wl-z b{margin-left:auto;font-family:'Sometype Mono',monospace;color:var(--gold);flex:0 0 auto}
+  /* Unter 340 px bleibt neben Wertung und Wert kein Platz für die Namen; sie
+     stehen dann unter der Wertung statt über dem Wert. */
+  @media (max-width:340px){
+    .nf-wl-z{display:grid;grid-template-columns:15px minmax(0,1fr) auto;column-gap:9px;row-gap:1px}
+    .nf-wl-z .nf-wl-i{grid-row:1 / span 2}
+    .nf-wl-z span{grid-column:2}
+    .nf-wl-z i{grid-column:2;grid-row:2}
+    .nf-wl-z b{grid-column:3;grid-row:1 / span 2;align-self:center}
+  }
 
   /* Das Sammelband: was die Karte ausser ihrer Schlagzeile noch buendelt.
      Es stand vorher nur im Blatt, und wer die Karte ueberflog, sah von der

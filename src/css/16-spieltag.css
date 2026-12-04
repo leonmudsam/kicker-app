@@ -1954,26 +1954,35 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     .ff-ro-e{grid-column:3}
   }
 
-  /* Die Liga in Zahlen: Klappziffern, darunter die Monate als Säulen. */
-  .ff-lg-k{display:flex;gap:12px;align-items:center;margin-bottom:9px}
-  /* Die Partie der Marke: Sieger, Stand, Tag. Die Marke selbst steht im Titel. */
-  .ff-lg-k .sp-chips .av{--av:26px}
-  .ff-lg-n{display:flex;flex-wrap:wrap;gap:2px 5px;align-items:baseline;min-width:0}
-  .ff-lg-n i{font-style:normal;font-size:11px;color:var(--muted)}
-  .ff-lg-p{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1;flex-shrink:0}
-  .ff-lg-p b{font-family:'Archivo Black',sans-serif;font-size:18px;color:var(--ink)}
-  .ff-lg-p small{margin-top:4px;font-size:9.5px;color:var(--muted)}
-  .ff-mo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;height:76px}
-  .ff-mo>span{display:flex;flex-direction:column;align-items:center;min-width:0}
-  .ff-mo em{flex:1;display:flex;align-items:flex-end;width:100%;max-width:34px}
-  .ff-mo em i{display:block;width:100%;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--surface3),var(--surface2))}
-  .ff-mo .hl em i{background:rgb(var(--story-rgb));box-shadow:0 0 10px rgba(var(--story-rgb),.4)}
-  .ff-mo b{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:400;color:var(--muted);margin-bottom:3px}
-  .ff-mo .hl b{color:var(--ink);font-weight:700}
-  .ff-mo small{font-size:9px;margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
-  .ff-mo .hl small{color:var(--ink)}
+  /* Die Liga in Zahlen: die runden Marken auf einer Zeitleiste. Über der
+     Linie die Zahl jeder früheren Marke, darunter Monat und, wo es wechselt,
+     das Jahr; die neue Marke trägt die Farbe der Karte, ihr Stück Linie auch.
+     Die Punkte stehen absolut, ihre Schrift ist mittig über ihnen und ragt
+     nie über den Rand (die Lage reicht von 9 bis 91 %, 30c `liga`). */
+  .ff-lzw{container-type:inline-size}
+  .ff-lz{position:relative;height:66px;margin:2px 0 0}
+  .ff-lz-a,.ff-lz-n{position:absolute;top:27px;height:2px;border-radius:1px}
+  .ff-lz-a{left:4%;right:4%;background:var(--surface3)}
+  .ff-lz-n{background:rgb(var(--story-rgb));opacity:.7}
+  .ff-lz-p{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;
+    line-height:1;white-space:nowrap}
+  .ff-lz-p b{height:12px;font-family:'Sometype Mono',monospace;font-size:9px;font-weight:400;letter-spacing:-.02em;color:var(--muted)}
+  .ff-lz-p i{display:block;width:10px;height:10px;margin:5px 0 6px;border-radius:50%;background:var(--surface);
+    box-shadow:inset 0 0 0 2px var(--muted)}
+  .ff-lz-p.neu i{width:14px;height:14px;margin:3px 0 4px;background:rgb(var(--story-rgb));box-shadow:0 0 10px rgba(var(--story-rgb),.5)}
+  .ff-lz-p small{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .ff-lz-p small.j{margin-top:3px;min-height:10px;font-size:9px;letter-spacing:.02em;text-transform:none}
+  .ff-lz-p.neu small{color:var(--ink)}
+  /* Schmal (Blatt bei 288 px) reicht die Breite nicht für fünf Zahlen in
+     einer Zeile: jede zweite steht eine Zeile höher. */
+  @container (max-width:250px){
+    .ff-lz{height:78px;padding-top:12px}
+    .ff-lz-a,.ff-lz-n{top:39px}
+    .ff-lz-p{top:12px}
+    .ff-lz-p.h b{position:relative;top:-12px}
+  }
   @media (prefers-reduced-motion:no-preference){
-    .ff-ew-z,.ff-ht-z,.ff-cr-c,.ff-mo>span{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+    .ff-ew-z,.ff-ht-z,.ff-cr-c,.ff-lz-p{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
   }
 
   /* ── Die zweite Runde [§C33] ────────────────────────────────────────

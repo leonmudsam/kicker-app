@@ -905,9 +905,17 @@ function _buildStories(){
         const ersterAufA = (a < b ? a : b) === a;
         const aGewinnt = ersterAufA ? m.winner === 'A' : m.winner === 'B';
         if(aGewinnt) pairCnt[k].aw++;
-        // Der Stand beim letzten zehnten Duell: nur der wird gemeldet.
-        if(pairCnt[k].n % 10 === 0)
-          pairCnt[k].zehn = {n:pairCnt[k].n, aw:pairCnt[k].aw, t:mts(m), when:m.created_at, mid:m.id};
+        // Der Stand beim letzten runden Duell: nur der wird gemeldet. Bis
+        // 200 jedes zehnte, danach jedes hundertste (`_rundeMarke`, Basis
+        // zehn): in einer Liga über Jahre stand ein Paar bei 870 Duellen,
+        // und „zum 870. Mal" alle paar Wochen ist keine Nachricht mehr.
+        if(_rundeMarke(pairCnt[k].n, 10, 10))
+          pairCnt[k].zehn = {n:pairCnt[k].n, aw:pairCnt[k].aw, t:mts(m), when:m.created_at, mid:m.id,
+            // „Kein anderes Paar hat öfter gegeneinander gespielt" stand unter
+            // jedem gemeldeten Paar; in einer Liga mit Jahren und zwanzig
+            // Spielern ist es fast nie das Paar mit den meisten Duellen. Der
+            // Satz gilt nur, wenn es bis zu dieser Partie das eine ist.
+            allein:Object.keys(pairCnt).every(j => j === k || pairCnt[j].n < pairCnt[k].n)};
         if(mts(m) >= pairCnt[k].t){
           pairCnt[k].last = m.created_at; pairCnt[k].t = mts(m); pairCnt[k].mid = m.id;
         }
@@ -924,10 +932,10 @@ function _buildStories(){
     const _seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     const ranked = Object.entries(pairCnt)
       .filter(([k,v]) => v.n >= 50 && v.zehn && v.zehn.n >= 50 && v.zehn.t >= _seit
-        && ![50, 100, 200, 500].includes(v.zehn.n))
+        && !_duellMarke(v.zehn.n))
       .map(([k,v]) => {
         const [a,b] = k.split('|');
-        return {a, b, n: v.zehn.n, aw: v.zehn.aw, when: new Date(v.zehn.when), matchId:v.zehn.mid, gesamt:v.n};
+        return {a, b, n: v.zehn.n, aw: v.zehn.aw, when: new Date(v.zehn.when), matchId:v.zehn.mid, gesamt:v.n, allein:v.zehn.allein};
       })
       .sort((a,b) => b.gesamt - a.gesamt)
       .slice(0, NEWS_LIMITS.rivalry);
@@ -945,8 +953,8 @@ function _buildStories(){
         desc: (() => { const va = r.aw, vb = r.n - r.aw;
           return va === vb
             ? `${nameOf(r.a)} und ${nameOf(r.b)} stehen nach ${r.n} Duellen exakt bei ${va}:${vb}.`
-            : `${nameOf(va > vb ? r.a : r.b)} führt ${Math.max(va, vb)}:${Math.min(va, vb)}. `
-              + `Kein anderes Paar der Liga hat öfter gegeneinander gespielt.`;
+            : `${nameOf(va > vb ? r.a : r.b)} führt ${Math.max(va, vb)}:${Math.min(va, vb)}.`
+              + (r.allein ? ` Kein anderes Paar der Liga hat öfter gegeneinander gespielt.` : '');
         })(),
         when: r.when,
         prio: STORY_PRIO.rivalry + (r.n >= 200 ? 4 : r.n >= 100 ? 2 : 0),
@@ -959,7 +967,7 @@ function _buildStories(){
     });
   } catch(e){}
 
-  // ── 8. Jubiläum (Spiele-Meilensteine: Leiter ab 10, jede fünfzigste) ──
+  // ── 8. Jubiläum (Spiele-Meilensteine: Leiter ab 10, jede fünfzigste, der Schritt wächst) ──
   // Die ID enthält die Marke: keine Wiederholung in späteren Läufen.
   try {
     const candidates = [];
@@ -969,7 +977,9 @@ function _buildStories(){
     // eines Spielers zugleich an, riss die erste die Marke, und gefragt
     // wurde nur die zweite. Die Leiter (10, 25, 50, 100, 250 …) und dazu
     // jede fünfzigste: die 450. Partie stand nur im Zählwerk des Fußes,
-    // ohne Satz und nur, wenn der Fuß gerade sie wählte.
+    // ohne Satz und nur, wenn der Fuß gerade sie wählte. Ab 1.000 wächst der
+    // Schritt (`_rundeMarke`): über Jahre meldete die Fünfzig sonst die
+    // 3.700. Partie jedes Spielers.
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     players.filter(p => sichtbar(p)).forEach(p => {
       const arr = byPlayer[p.id] || [];
@@ -1020,7 +1030,11 @@ function _buildStories(){
   // Stufen und nicht jeden Schritt.
   try {
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
-    const DUO_STUFEN = new Set([25, 50, 75, 100, 150, 200, 250, 300, 400, 500]);
+    // Über 500 gemeinsame Partien endete die Liste, und ein Duo, das über
+    // Jahre zusammen spielt, hörte danach nie wieder ein Jubiläum. Ab dort
+    // jedes Vielfache von 250 mit wachsendem Schritt (`_rundeMarke`).
+    const DUO_LISTE = new Set([25, 50, 75, 100, 150, 200, 250, 300, 400, 500]);
+    const DUO_STUFEN = {has:n => DUO_LISTE.has(n) || (n > 500 && _rundeMarke(n, 750, 250))};
     const TAG_STUFEN = new Set([10, 15, 20, 25, 30, 40]);
     const sieger = m => m.winner === 'A' ? [m.a1, m.a2] : [m.b1, m.b2];
     const verlierer = m => m.winner === 'A' ? [m.b1, m.b2] : [m.a1, m.a2];
@@ -1054,6 +1068,7 @@ function _buildStories(){
     // `sichtbar` [§C40 Regel 1]; nach dem Abschied hält ihn das Tor des
     // Generators ohnehin heraus.
     const zeig = id => sichtbar(pm[id]);
+    const sprungTag = new Set();
     chronoMatches.forEach(m => {
       const t = mts(m), W = sieger(m), L = verlierer(m), neu = t >= seit;
       if(!W[0] || !L[0]) return;
@@ -1139,11 +1154,17 @@ function _buildStories(){
           r.max = e; r.seit = 0; r.wann = t;
         } else r.seit++;
       });
-      // (6) Der Tabellensprung: ein Sieger gewinnt drei Plätze oder mehr,
-      // sobald die Tabelle belastbar ist.
+      // (6) Der Tabellensprung: ein Sieger gewinnt ein Fünftel des Feldes,
+      // mindestens drei Plätze, sobald die Tabelle belastbar ist; je Spieler
+      // und Tag einmal. Mit festen drei Plätzen und zwanzig Spielern in der
+      // Tabelle waren drei Plätze Alltag: an einem Spieltag im fünften Jahr
+      // der großen Testliga standen siebzehn Sprünge im Feed, Anton zweimal
+      // „von Platz 14 auf Platz 11".
       if(neu && frei(m)) W.filter(zeig).forEach(id => {
-        const r = _newsRankChange(id, m.id);
-        if(r && r.pre && r.post && r.pre - r.post >= 3)
+        const r = _newsRankChange(id, m.id), tk = id + '|' + tagKey(m.created_at);
+        if(!r || !r.pre || !r.post || sprungTag.has(tk)) return;
+        const sn = getRankSnapshots()[m.id], feld = sn && sn.postRank ? Object.keys(sn.postRank).length : 0;
+        if(r.pre - r.post >= Math.max(3, Math.round(feld / 5)) && sprungTag.add(tk))
           neuSt.push({id:'sprung_' + id + '_' + m.id, cat:'personal', ic:'stepsUp',
             title:`${nameOf(id)} springt von Platz ${r.pre} auf Platz ${r.post}`,
             desc:`${r.pre - r.post} Plätze mit einem Sieg.`,
@@ -1484,7 +1505,7 @@ function _buildStories(){
     });
   } catch(e){}
 
-  // ── 11. Persönliche Sieg-Milestones (Leiter ab 100, jede fünfzigste ab 50) ──
+  // ── 11. Persönliche Sieg-Milestones (Leiter ab 100, jede fünfzigste ab 50, der Schritt wächst) ──
   // Die ID enthält die Marke: stabil und einmalig.
   try {
     // Aus seinen eigenen Partien: auch nach dem Karriereende eine Nachricht
@@ -1504,7 +1525,8 @@ function _buildStories(){
           id: 'milestone_wins_'+p.id+'_'+mark,
           cat: 'personal',
           ic: 'trophy',
-          title: `${nameOf(p.id)}: Sieg Nummer ${mark}`,
+          // Kein Etikett mit Doppelpunkt: „Alex: Sieg Nummer 150".
+          title: `${nameOf(p.id)} holt den ${mark}. Sieg`,
           // Der Satz hiess „X feiert den 100. Sieg" und stand damit wortgleich
           // ueber sich selbst. Jeder Text nennt eine Zahl, die die Schlagzeile
           // noch nicht hat [§C33]: hier die Quote, aus der die Marke kommt.
@@ -1651,7 +1673,9 @@ function _buildStories(){
       const m = bestUpset.m;
       _wochenTeile.push({
         art: 'upset', ic: 'thriller', label: 'Größte Überraschung',
-        pids: bestUpset.winners.slice(0, 2), wert: 'Platz ' + bestUpset.winnerBest, matchId: m.id,
+        // Der Wert nennt beide Plätze: „Platz 11" allein sagte nicht, wen
+        // sie schlugen, und damit nicht, worin die Überraschung lag.
+        pids: bestUpset.winners.slice(0, 2), wert: bestUpset.winnerBest + ' schlägt ' + bestUpset.loserBest, matchId: m.id,
         satz: `${bestUpset.winners.map(nameOf).join(' und ')} stehen auf Platz ${bestUpset.winnerBest} und schlagen Platz ${bestUpset.loserBest}. Der größte Sprung dieser Woche.`
       });
     }
@@ -2006,7 +2030,7 @@ function _buildStories(){
     }
   } catch(e){}
 
-  // ── 19. Rivalitäts-Meilenstein (50/100/200/500 H2H-Duelle ERREICHT) ──
+  // ── 19. Rivalitäts-Meilenstein (50/100/200/500/1000 … H2H-Duelle ERREICHT) ──
   // Im Gegensatz zu Story 7 (Rivalry) triggert das nur, wenn das jüngste
   // Match der Paarung gerade eine Schwelle riss → "100. Aufeinandertreffen!".
   try {
@@ -2020,7 +2044,6 @@ function _buildStories(){
     //
     // Der Zeitpunkt ist der der KREUZENDEN Partie, nicht der letzten: die
     // Karte gehoert an den Tag, an dem das 50. Duell gespielt wurde.
-    const pairThresholds = [50, 100, 200, 500];
     const pairCnt = {};
     const gekreuzt = [];
     chronoMatches.forEach(m => {
@@ -2036,7 +2059,7 @@ function _buildStories(){
         const sieger = (m.winner === 'A') ? (A.indexOf(a) >= 0 ? a : b)
                                           : (B.indexOf(a) >= 0 ? a : b);
         pairCnt[k].w[sieger] = (pairCnt[k].w[sieger] || 0) + 1;
-        if(pairThresholds.includes(pairCnt[k].n))
+        if(_duellMarke(pairCnt[k].n))
           gekreuzt.push({k, n: pairCnt[k].n, ts: mts(m), mid: m.id,
                          wa: pairCnt[k].w[a] || 0, wb: pairCnt[k].w[b] || 0});
       }));

@@ -78,11 +78,65 @@ function _ladderCrossing(before, after, min){
   return hit;
 }
 
-// Eine runde Zahl: die Leiter ab `min` (10, 25, 50, 100, 250 …) und jede
-// fünfzigste ab 50. Die 150. und 450. Partie zählte vorher nur das Zählwerk
-// eines Fußes, ohne eigene Meldung.
-function _rundeMarke(n, min){
-  return n >= min && (n % 50 === 0 || _ladderCrossing(n - 1, n, min) === n);
+// ── Der Schritt einer runden Marke wächst mit der Zahl ──────────────
+// Eine feste Fünfzig hielt nicht über die Jahre: in einer Liga mit 10.000
+// Partien meldete sie die 3.700. Partie eines Spielers, und jeder bekam
+// alle paar Wochen eine Karte für eine Zahl, die niemand mehr feiert. Der
+// Schritt ist `basis`, bis die Zahl das Zwanzigfache erreicht, dann das
+// Zehnfache und so fort: mit der Basis 50 jede fünfzigste bis 1.000, jede
+// fünfhundertste bis 10.000, danach jede fünftausendste. Er endet nie, und
+// unter 1.000 ist er derselbe wie vorher.
+function _markenSchritt(n, basis){
+  let s = basis > 0 ? basis : 50;
+  while(n >= s * 20) s *= 10;
+  return s;
+}
+
+// Eine runde Zahl: die Leiter ab `min` (10, 25, 50, 100, 250 …) und jedes
+// Vielfache des Schritts. Die 150. und 450. Partie zählte vorher nur das
+// Zählwerk eines Fußes, ohne eigene Meldung.
+function _rundeMarke(n, min, basis){
+  return Number.isInteger(n) && n >= min && (n % _markenSchritt(n, basis) === 0 || _ladderCrossing(n - 1, n, min) === n);
+}
+
+// Die Meilensteine eines Duells: 50, 100, 200, 500, 1.000, 2.000, 5.000 …
+// Die Liste endete bei 500, und ein Paar, das sich über Jahre tausendmal
+// gegenüberstand, hörte nach dem 500. Duell nie wieder eine Marke.
+function _duellMarke(n){
+  return Number.isInteger(n) && n >= 50 && /^[125]0+$/.test(String(n));
+}
+
+// ── Die runden Marken der Liga und wann jede fiel ───────────────────
+// Partien zählen ab 100 in Hunderten, Tore ab 1.000 in Tausenden; beide mit
+// wachsendem Schritt (`_markenSchritt`), damit die Karte in einer Liga mit
+// 100.000 Toren nicht alle zwei Wochen kommt und in einer jungen nicht
+// schweigt. `liste` ist chronologisch. Für die Marke `n` die letzten fünf
+// Marken mit demselben Schritt bis zu ihr, als [Wert, Zeitpunkt]; sind es
+// weniger, steht der erste Spieltag als [0, Zeitpunkt] davor. Gleicher
+// Schritt, weil ein Sprung von 1.000 auf 10.000 die Punkte auseinanderzieht
+// und eine Liga, die gleich schnell spielt, langsamer aussähe.
+const LIGA_MARKE_BASIS = {partien:100, tore:1000};
+function _ligaMarkeRund(art, v){
+  const b = LIGA_MARKE_BASIS[art];
+  return !!b && v >= b && v % _markenSchritt(v, b) === 0;
+}
+// `schritt` setzt den Abstand selbst, für gespeicherte Karten aus der Zeit,
+// als jede fünfzigste Partie eine Marke war.
+function _ligaMarken(art, n, liste, schritt){
+  const b = LIGA_MARKE_BASIS[art];
+  if(!b || !(n >= (schritt || b))) return [];
+  const s = schritt || _markenSchritt(n, b), l = liste || [];
+  const out = [];
+  let z = 0;
+  for(const m of l){
+    const vor = z;
+    z += art === 'partien' ? 1 : (m.score_a || 0) + (m.score_b || 0);
+    for(let v = Math.floor(vor / s) * s + s; v <= z && v <= n; v += s) out.push([v, mts(m)]);
+    if(z >= n) break;
+  }
+  if(!out.length || out[out.length - 1][0] !== n) return [];
+  if(out.length < 5 && l.length) out.unshift([0, mts(l[0])]);
+  return out.slice(-5);
 }
 
 // Ambient-Tag (v9.6): Fun Facts erscheinen TÄGLICH (um 19:00). Früher (v9.5)

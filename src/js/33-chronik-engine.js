@@ -769,7 +769,7 @@ function seasonTitles(sid, bisMs){
   if(!_cache._seasonTitles) _cache._seasonTitles = {};
   const hit = _cache._seasonTitles[key];
   if(hit) return hit;
-  _topfDeckel(_cache._seasonTitles, 60);
+  _topfDeckel(_cache._seasonTitles, _deckelMonate(60));
 
   // Eingefrorene Saison → gelesen statt gerechnet. Die laufende Saison ist
   // ausgenommen: sie ändert sich bis zum Monatsende bei jedem Match.
