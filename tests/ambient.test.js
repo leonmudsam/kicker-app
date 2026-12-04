@@ -1028,12 +1028,23 @@ const _brkZu = JSON.parse(K.eval(`JSON.stringify((function(){
   const tage = [...new Set(alle.map(m => tagKey(mts(m))))].sort()
     .filter(t => t >= '2026-07-28' && t <= '2026-08-26');
   let brk = 0, fremd = [], geerbt = 0;
+  // Nebenbei: diese Schlagzeilen waren Etiketten mit Doppelpunkt
+  // („Leon: Dominator", „Leon: 500. Tor", „Serien-Rekord: Leon",
+  // „100. Duell: A vs B"). Sie sind Sätze geworden.
+  const SATZ = new Set(['badge_unlocked','badgegrp','milestone_goals','streak_record','rivalry_milestone']);
+  const gesehen = {}, etikett = [];
   tage.forEach(t => {
     matches = alle.filter(m => mts(m) <= new Date(t + 'T23:59:59').getTime());
     invalidateCache();
     _cache._buildStoriesKey = null; _cache._buildStoriesResult = null;
     let r = []; try { r = _buildStories() || []; } catch(e){ return; }
     let f = []; try { f = _consolidateStories(r) || []; } catch(e){}
+    r.concat(f).forEach(x => {
+      const ty = /^badgegrp_/.test(x.id || '') ? 'badgegrp' : (x.dataRef || {}).type;
+      if(!SATZ.has(ty)) return;
+      gesehen[ty] = (gesehen[ty] || 0) + 1;
+      if(/: /.test(x.title || '')) etikett.push(x.title);
+    });
     f.filter(_isBreaking).forEach(x => {
       brk++;
       const d = x.dataRef || {};
@@ -1052,8 +1063,11 @@ const _brkZu = JSON.parse(K.eval(`JSON.stringify((function(){
   });
   matches = alle; invalidateCache();
   _cache._buildStoriesKey = null; _cache._buildStoriesResult = null;
-  return {brk, geerbt, fremd:[...new Set(fremd)]};
+  return {brk, geerbt, fremd:[...new Set(fremd)], gesehen, etikett:[...new Set(etikett)].slice(0, 4)};
 })())`));
+ok(_brkZu.gesehen.badge_unlocked > 0 && _brkZu.gesehen.rivalry_milestone > 0 && _brkZu.etikett.length === 0,
+   'Auszeichnung, Marke, Serien-Rekord und Duell sprechen als Satz, nicht als Etikett',
+   JSON.stringify({gesehen:_brkZu.gesehen, etikett:_brkZu.etikett}));
 ok(_brkZu.brk > 0, 'der Durchlauf trifft ueberhaupt Breaking-Karten',
    _brkZu.brk + ' Karten, ' + _brkZu.geerbt + ' davon gebuendelt');
 ok(_brkZu.fremd.length === 0, 'keine Karte traegt Breaking ohne einen Anlass von der Liste',

@@ -298,6 +298,40 @@ alte Filter. Wer in welchem Monat gespielt hat, steht je Liste einmal in
 die ganze Liga), und die Badge-Vergabe sucht ein Badge in einer Map statt
 in `BADGES`.
 
+**Ein früherer Schnitt überlebt neue Partien** (`_schnittGedaechtnis`,
+`_schnittGemerkt`, `_schnittMerken`, `04-cache.js`). Prestige, Allzeit-Rekorde
+und Monatstitel an einem Schnitt (`prestigeTabelle(bis)`, `allChronicles(bis)`,
+`seasonTitles(sid, bis)`) hängen nur an den Partien bis dahin. Der Generator
+fragt sie je Lauf an rund dreißig Schnitten, und jede neue Partie leerte alle
+Töpfe: bei 10.000 Partien rechnete er dieselben Schnitte nach jeder Partie von
+vorn, 784 Badge-Durchläufe über die ganze Liga, gemessen 12 s im Browser. Das
+Gedächtnis steht deshalb außerhalb von `_cache` und übersteht
+`invalidateCache()`. Sein Schlüssel ist der Inhalt: ein fortlaufender
+Fingerabdruck über jede Partie bis zum Schnitt, wie sie aus der Datenbank
+kommt (`_schnittAbdruck`, je Fassung einmal, 50 ms bei 10.000 Partien), dazu
+Spieler mit Ruhestand, das Saisonarchiv, die Einstellungen und der laufende
+Monat. Der Kalendertag gehört nicht dazu: ob ein Tag zu ist, fragt ein Schnitt
+nach dem Schnitt (`_tagZu(tag, bis)`), und mit dem Tag im Schlüssel rechnete
+der erste Lauf jedes Spieltags alles neu. Eine geänderte alte Partie ändert
+jeden späteren Abdruck. Gemerkt werden höchstens 120 Ergebnisse (ein Lauf
+fragt rund 95), der zuletzt gefragte steht hinten; das sind bei 10.000
+Partien rund 13 MB als JSON, das meiste Prestige. Der Kontext der Rekorde
+(`_chronicleCtx`) wird nicht gemerkt: er trägt jede Partie je Spieler.
+Damit das Gedächtnis stimmt, darf ein Schnitt nichts nach dem Schnitt lesen.
+Die Monatstabelle an einem Schnitt nahm ihre Elo aus dem Sim der ganzen
+Liga und sortierte damit nach Partien, die erst danach kamen; sie liest
+jetzt `getSimAt(bis)`. `tests/rechnen` vergleicht an fünf Schnitten den
+gemerkten Stand mit dem frisch gerechneten, nach einer Partie danach, nach
+einer geänderten alten Partie, nach einem Karriereende und am nächsten Tag.
+
+**Ein Monat, eine Liste** (`_monatsFaecher`, `03-saison.js`): alle Partien
+einmal nach Monat sortiert, je Fassung und Liste. `matchesInSeason` filterte
+vorher für jeden Monat die ganze Liga mit einem neuen `Date` je Partie, bei
+10.000 Partien und 73 Monaten 730.000 Datumsobjekte für das beste Duo jedes
+Monats. Die Positionszähler aller Spieler entstehen ebenso in einem Durchlauf
+je Liste (`_posPerfAlle`, `WeakMap` mit der Länge der Liste): die Fun Facts zu
+Rolle und Positionsspitze fragten jeden Spieler einzeln über die ganze Liga.
+
 **Der Verlauf eines Rekords** (`_rekVerlauf`, Schlüssel Rekord, Partienzahl
 und Version, Deckel 16) wird nach dem Öffnen des Blatts gerechnet, ein
 Monatsende je Takt: ein Zeitschnitt rechnet die Elo-Bahn bis dorthin nach,

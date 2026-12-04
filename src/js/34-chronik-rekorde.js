@@ -928,6 +928,9 @@ function allChronicles(bisMs){
     if(_cache._chronAllBis[bk]) return _cache._chronAllBis[bk];
     _topfDeckel(_cache._chronAllBis, 24);
   }
+  // Ein früherer Schnitt überlebt neue Partien (`_schnittGemerkt`).
+  const gemerkt = bisMs ? _schnittGemerkt('rekorde', bisMs) : null;
+  if(gemerkt && gemerkt.da){ _cache._chronAllBis[bisMs + '_' + key] = gemerkt.r; return gemerkt.r; }
   const C = _chronicleCtx(bisMs);
   const byPid = {}, byId = {};
   CHRONICLES.forEach(def => {
@@ -965,7 +968,7 @@ function allChronicles(bisMs){
     });
   });
   const res = {byPid, byId, rated:Object.keys(C.P).length};
-  if(bisMs){ _cache._chronAllBis[bisMs + '_' + key] = res; return res; }
+  if(bisMs){ _cache._chronAllBis[bisMs + '_' + key] = res; _schnittMerken(gemerkt, res); return res; }
   _cache._chronAllKey = key;
   _cache._chronAll = res;
   return res;

@@ -730,5 +730,84 @@ ok(JSON.parse(K(`JSON.stringify(_auszeichnungsRegel('champion').abnahme)`)) === 
   ok(S.n > 0 && S.klein === 0 && S.doppelt === 0,
     'Bei zwanzig Spielern braucht der Tabellensprung vier Plätze, je Spieler und Tag einmal: ' + JSON.stringify(S));
 }
+{
+  // Das Gedächtnis der Schnitte: Prestige, Rekorde und Monatstitel an einem
+  // früheren Zeitpunkt überleben eine neue Partie am Ende. Der Generator
+  // rechnete dieselben dreißig Schnitte nach jeder Partie von vorn, bei
+  // 10.000 Partien 12 s. Eine geänderte alte Partie oder ein Karriereende
+  // gibt einen neuen Stand, und jeder gemerkte Stand ist der frisch
+  // gerechnete — auch mit einer Partie nach dem Schnitt: die Monatstabelle
+  // an einem Schnitt sortierte nach der Elo von heute. Dazu die Monate in einem Durchlauf und die Positionszähler
+  // aller Spieler in einem: dieselben Werte wie die Rechnung je Monat und je
+  // Spieler.
+  setNow(Date.parse(fixture[fixture.length - 1].created_at) + 3600e3);
+  K(`players=${JSON.stringify(names.map((name,i)=>({id:ids[i],name,hidden:false,elo:0,atk:.5})))};
+    matches=${JSON.stringify(fixture)};seasons=[];cfg={...window.__cfgBasis};invalidateCache();
+    const fixtureDeltas=new Map(simulateEloWithSliders(matches).history.map(h=>[h.matchId,h.deltas]));
+    matches.forEach(m=>m.deltas=fixtureDeltas.get(m.id)||{});invalidateCache();`);
+  let G; try { G = JSON.parse(K(`JSON.stringify((() => {
+    const _p = players, _m = matches, _s = seasons;
+    try {
+      const alle = matches.slice(), n = alle.length;
+      // Fünf Schnitte über die letzten Wochen, wie der Generator sie fragt.
+      const schnitte = [200, 120, 60, 25, 5].map(k => [mts(alle[n - k]), seasonOf(alle[n - k].created_at).id]);
+      const bis = schnitte[2][0];
+      const drei = () => schnitte.flatMap(([b, sid]) => [prestigeTabelle(b), allChronicles(b), seasonTitles(sid, b)]);
+      const json = l => JSON.stringify(l);
+      matches = alle.slice(0, n - 1); invalidateCache(); _schnittGedaechtnis.clear();
+      const a = drei();
+      matches = alle.slice(); invalidateCache();
+      const b = drei();
+      const bleibt = a.every((x, i) => x === b[i]);
+      _schnittGedaechtnis.clear(); invalidateCache();
+      const frisch = json(drei()) === json(a);
+      // Eine alte Partie dreht ihr Ergebnis: ein neuer Stand, wieder der frische.
+      matches = alle.map((m, i) => i === 10 ? Object.assign({}, m, {score_a:m.score_b, score_b:m.score_a, winner:m.winner === 'A' ? 'B' : 'A'}) : m);
+      invalidateCache();
+      const c = drei(), cj = json(c);
+      _schnittGedaechtnis.clear(); invalidateCache();
+      const edit = c[0] !== a[0] && cj === json(drei());
+      // Ein Karriereende vor dem Schnitt ändert den Vergleich der Liga.
+      players = _p.map((p, i) => i === 0 ? Object.assign({}, p, {retired_at:new Date(bis - 30 * 864e5).toISOString()}) : p);
+      invalidateCache();
+      const ruhe = drei()[0] !== c[0];
+      players = _p; matches = alle; invalidateCache();
+      const monate = [...new Set(alle.map(m => seasonOf(m.created_at).id))];
+      const faecher = monate.every(id => {
+        const st = seasonStart(id), en = seasonEnd(id);
+        return json(matchesInSeason(id).map(m => m.id)) === json(alle.filter(m => { const d = new Date(m.created_at); return d >= st && d <= en; }).map(m => m.id));
+      });
+      const teil = alle.slice(0, n - 30);
+      const pos = players.every(p => json(posPerfFrom(p.id, teil))
+        === json(posPerfFrom(p.id, teil.filter(m => [m.a1, m.a2, m.b1, m.b2].indexOf(p.id) >= 0))));
+      return {bleibt, frisch, edit, ruhe, faecher, monate:monate.length, pos};
+    } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); }
+  })())`)); } catch(e){ G = {fehler:String(e).slice(0, 100)}; }
+  ok(G.bleibt && G.frisch, 'Prestige, Rekorde und Monatstitel eines früheren Schnitts überleben eine neue Partie und sind der frisch gerechnete Stand: ' + JSON.stringify(G));
+  ok(G.edit && G.ruhe, 'Eine geänderte alte Partie und ein Karriereende geben einen neuen Stand, gleich dem frisch gerechneten');
+  ok(G.faecher && G.monate > 1 && G.pos, 'Die Monate in einem Durchlauf und die Positionszähler aller Spieler in einem rechnen dasselbe wie je Monat und je Spieler');
+}
+{
+  // Ein neuer Kalendertag ohne neue Partie ändert keinen Schnitt: der erste
+  // Lauf jedes Spieltags rechnete sonst alle dreißig Schnitte neu. Gemerkt
+  // am Abend, am nächsten Tag aus dem Gedächtnis — und gleich dem, was der
+  // neue Tag frisch rechnet.
+  const T = Date.parse(fixture[fixture.length - 1].created_at) + 3600e3;
+  const ziehe = frisch => K(`(() => { if(${frisch}) _schnittGedaechtnis.clear(); invalidateCache();
+    const n = matches.length;
+    const l = [200, 60, 5].flatMap(k => { const b = mts(matches[n - k]);
+      return [prestigeTabelle(b), allChronicles(b), seasonTitles(seasonOf(matches[n - k].created_at).id, b)]; });
+    if(${frisch}) window.__tagA = l; else window.__tagB = l;
+    return JSON.stringify(l); })()`);
+  let T1 = null;
+  try {
+    setNow(T); const abend = ziehe(true);
+    setNow(T + 30 * 3600e3); ziehe(false);
+    const gleich = K(`window.__tagA.every((x, i) => x === window.__tagB[i])`);
+    const frisch = ziehe(true);
+    T1 = {gleich, frisch:frisch === abend};
+  } catch(e){ T1 = {fehler:String(e).slice(0, 100)}; }
+  ok(T1.gleich && T1.frisch, 'Ein neuer Kalendertag ohne neue Partie ändert keinen gemerkten Schnitt: ' + JSON.stringify(T1));
+}
 console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
 process.exitCode=fails?1:0;

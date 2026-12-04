@@ -430,6 +430,9 @@ function prestigeTabelle(bisMs){
     if(_cache._prestigeBis[key]) return _cache._prestigeBis[key];
     _topfDeckel(_cache._prestigeBis, 20);
   }
+  // Ein früherer Schnitt überlebt neue Partien (`_schnittGemerkt`).
+  const gemerkt = bisMs ? _schnittGemerkt('prestige', bisMs) : null;
+  if(gemerkt && gemerkt.da){ _cache._prestigeBis[key] = gemerkt.r; return gemerkt.r; }
 
   // Der Rang im Prestige ist ein Laufbahn-Vergleich und vergleicht, wer noch
   // antritt [§C40]. Ein Ruheständler wird mit derselben Rechnung geführt, aber
@@ -569,7 +572,7 @@ function prestigeTabelle(bisMs){
   aktive.forEach(p => { byPid[p.id] = out[p.id]; });
   ruhe.forEach(p => { ruheOut[p.id] = out[p.id]; });
   const res = {byPid, ruhe:ruheOut, gesamt, rang:Object.values(byPid).sort((a,b) => b.punkte - a.punkte).map(x => x.pid)};
-  if(bisMs) _cache._prestigeBis[key] = res;
+  if(bisMs){ _cache._prestigeBis[key] = res; _schnittMerken(gemerkt, res); }
   else { _cache._prestigeKey = key; _cache._prestige = res; }
   return res;
 }

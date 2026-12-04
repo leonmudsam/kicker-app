@@ -255,9 +255,29 @@ function posPerfFrom(id, matchSubset){
   }
   // Ohne die Elo-Rechnung fehlt der Stand vor jeder Partie: Gegner und
   // Mitspieler bleiben hier leer statt null Elo Abstand zu zeigen.
-  const t = {...posZaehler(), aGeg:null, dGeg:null, aMit:null, dMit:null};
-  for(const m of matchSubset) posZaehlenPartie({[id]:t}, m, m.winner==='A', m.exp_a!=null ? m.exp_a : 0.5);
+  const t = _posPerfAlle(matchSubset)[id] || {...posZaehler(), aGeg:null, dGeg:null, aMit:null, dMit:null};
   return aus(t);
+}
+// Alle Spieler in einem Durchlauf, einmal je Liste. Gefragt wird je Spieler
+// über dieselbe Liste — die Fun Facts zu Rolle und Positionsspitze für alle
+// zwanzig Spieler eines Stichtags —, und jeder Aufruf lief die ganze Liga
+// für einen einzigen Spieler durch: bei 10.000 Partien gemessen ein Viertel
+// des Generators. Die Zähler eines Spielers hängen nur an seinen Partien und
+// sammeln in derselben Reihenfolge; das Ergebnis ist dasselbe. Ändert sich
+// die Länge der Liste, wird neu gezählt.
+const _posPerfMemo = new WeakMap();
+function _posPerfAlle(ms){
+  const hit = _posPerfMemo.get(ms);
+  if(hit && hit.n === ms.length) return hit.alle;
+  const alle = {};
+  for(const m of ms){
+    [m.a1, m.a2, m.b1, m.b2].forEach(x => {
+      if(x && !alle[x]) alle[x] = {...posZaehler(), aGeg:null, dGeg:null, aMit:null, dMit:null};
+    });
+    posZaehlenPartie(alle, m, m.winner==='A', m.exp_a!=null ? m.exp_a : 0.5);
+  }
+  _posPerfMemo.set(ms, {n:ms.length, alle});
+  return alle;
 }
 
 // ─── Der Positionswert [§5.2] ────────────────────────────────────────

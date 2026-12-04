@@ -727,10 +727,13 @@ function _consolidateStoriesLegacy(list){
       if(g.pids.length <= 1){ result.push(g.rep); continue; }
       const rep = g.rep, d = rep.dataRef || {};
       const names = g.pids.map(nameOf).sort((a, b) => a.localeCompare(b, 'de'));
-      const bn = d.badgeName || (rep.title.includes(': ') ? rep.title.split(': ').slice(1).join(': ') : 'Badge');
+      // Der Name kam ersatzweise aus der Schlagzeile hinter „Name: ". Die
+      // Schlagzeile ist ein Satz geworden; der Katalog weiß den Namen.
+      const bn = d.badgeName || ((typeof BADGES !== 'undefined'
+        && BADGES.find(b => b.id === d.badgeId)) || {}).name || 'Auszeichnung';
       result.push(Object.assign({}, rep, {
         id: 'badgegrp_' + d.badgeId + '_' + (d.matchId || ''),
-        title: `${fmtNames(names)}: ${bn}`,
+        title: `${_namenListe(names)} holen „${bn}“`,
         dataRef: Object.assign({}, d, { playerIds: g.pids, memberIds:g.members.map(m => m.id) })
       }));
       continue;

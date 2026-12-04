@@ -593,7 +593,35 @@ Monat rissen die Töpfe je Monat ihren Deckel (`docs/laufzeit.md`). In der
 echten Datenbank fängt das eingefrorene `seasons.titles` das meist ab,
 nach „Neu berechnen“ oder einer neuen Fassung der Titel nicht.
 
-Offen bleibt `prestigeTabelle` kalt: Liga, Profil und Positionen warten
-nach jeder neuen Partie fast nur darauf, bei 14.000 Partien auf dem Telefon
-geschätzt 20 s. Der Weg ist, das Prestige je abgeschlossenem Monat
-einzufrieren wie `seasons.titles` und nur den laufenden Monat zu rechnen.
+## Zwölfte Runde: was eine neue Partie nicht ändert
+
+Gemessen im Browser an der großen Liga bis 10.000 Partien, abgeschlossene
+Monate eingefroren wie in der Datenbank, in ms:
+
+| | vorher | nachher |
+|--|--:|--:|
+| Liga kalt | 1.545 | 919 |
+| Positionen kalt | 1.168 | 728 |
+| Prestige kalt | 904 | 720 |
+| Generator nach einer neuen Partie | 12.024 | 3.920 |
+| Generator nach vier weiteren, am nächsten Tag | 14.671 | 4.980 |
+| Generator kalt | 12.605 | 11.451 |
+
+Jeder der rund dreißig Schnitte eines Laufs rechnete Prestige, Rekorde und
+Monatstitel über alle Partien bis dahin neu, nach jeder Partie wieder,
+obwohl eine Partie am Ende keinen davon ändert: 784 Badge-Durchläufe je
+Lauf. Sie stehen jetzt in einem Gedächtnis, dessen Schlüssel der Inhalt bis
+zum Schnitt ist (`_schnittGedaechtnis`, `docs/laufzeit.md`). Dazu filterte
+`matchesInSeason` je Monat die ganze Liga (`_monatsFaecher`, fast die Hälfte
+von `prestigeTabelle`), und die Positionszähler liefen je Spieler durch die
+ganze Liga (`_posPerfAlle`). Dabei fiel auf, dass die Monatstabelle an
+einem Schnitt nach der Elo von heute sortierte; sie liest jetzt den Stand
+am Schnitt.
+
+Offen bleiben der erste Lauf einer Sitzung (der Worker rechnet alle
+Schnitte einmal) und das Prestige von jetzt auf dem Hauptthread: Liga,
+Profil und Positionen warten nach jeder Partie fast nur darauf, bei 10.000
+Partien rund 0,7 s auf dem Rechner, auf dem Telefon das Drei- bis
+Vierfache. Der Weg dorthin ist, Auszeichnungen und Rekorde je Partie
+fortzuschreiben statt über alle Partien neu zu zählen; bei 688 Partien in
+der Datenbank ist das noch nicht nötig.

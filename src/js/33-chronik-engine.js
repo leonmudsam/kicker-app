@@ -183,7 +183,14 @@ function _seasonTitleCtxRechnen(sid, bisMs){
   const offen = {tag: t => !_tagZu(t, stand)};
   // Elo-Quelle: abgeschlossene Saison → archivierter End-Stand aus dem Sim,
   // laufende Saison → aktueller Stand. Beides derselbe Sim wie die Rangliste.
-  const eloMap = live ? (gSim.elo || {}) : (gSim.seasonEndElos[sid] || {});
+  // An einem Schnitt der Stand bis zum Schnitt: der ganze Sim nahm die Elo
+  // von heute, und die Monatstabelle eines früheren Tages sortierte nach
+  // Partien, die erst danach kamen. „Der Abrutsch" an einem Spieltagsende
+  // hing so an der Partie von heute Abend. Der Sim schließt seinen letzten
+  // Monat am Ende ab (`_eloSaisonZu`), also steht der Stand am Schnitt in
+  // `seasonEndElos`.
+  const eloMap = !bisMs ? (live ? (gSim.elo || {}) : (gSim.seasonEndElos[sid] || {}))
+                        : (getSimAt(bisMs).seasonEndElos[sid] || {});
   // Ein Monat ist ein Zeitraum [§C40]: wer darin spielte, steht in seiner
   // Chronik, auch wenn er danach aufgehört hat.
   const P = {};
@@ -785,6 +792,10 @@ function seasonTitles(sid, bisMs){
     }
   }
 
+  // Der laufende Monat an einem früheren Schnitt überlebt neue Partien
+  // (`_schnittGemerkt`): der Generator fragt ihn an jedem Spieltagsende.
+  const gemerkt = bisMs ? _schnittGemerkt('titel|' + sid, bisMs) : null;
+  if(gemerkt && gemerkt.da){ _cache._seasonTitles[key] = gemerkt.r; return gemerkt.r; }
   const C = _seasonTitleCtx(sid, bisMs);
   const out = [];
   // Gewertet wird vom ersten Spieltag an, je Spieler ab fünfzehn Partien
@@ -829,6 +840,7 @@ function seasonTitles(sid, bisMs){
                awarded:out, empty:Object.keys(C.P).filter(id => C.P[id].games >= CHRONIK_MIN_SPIELE && !out.some(o => o.pid === id)),
                zuWenig:C.rankAll.filter(r => r.games > 0 && r.games < CHRONIK_MIN_SPIELE).map(r => r.id)};
   _cache._seasonTitles[key] = res;
+  _schnittMerken(gemerkt, res);
   return res;
 }
 

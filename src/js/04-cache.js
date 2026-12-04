@@ -176,6 +176,94 @@ function _partienBis(bisMs){
   }
   return a;
 }
+
+// ─── Das Gedächtnis der Schnitte ─────────────────────────────────────
+// Prestige und Allzeit-Rekorde an einem früheren Zeitpunkt hängen nur an
+// den Partien bis dahin. Der Generator fragt sie je Lauf an rund dreißig
+// Schnitten (die letzten vierzehn Spieltage, Woche, Monat), und jede neue
+// Partie leert alle Töpfe: bei 10.000 Partien rechnete er dieselben
+// achtundzwanzig Schnitte nach jeder Partie wieder von vorn, gemessen 13 s
+// im Browser, 784 Badge-Durchläufe über die ganze Liga je Lauf. Eine Partie
+// am Ende ändert keinen Schnitt davor.
+//
+// Der Schlüssel ist deshalb der INHALT und nicht die Fassung der Töpfe: ein
+// Fingerabdruck über jede Partie bis zum Schnitt, so wie sie aus der
+// Datenbank kommt (mit Elo-Deltas, Positionen, Ergebnis), dazu was sonst in
+// die Rechnung geht: Spieler mit Ruhestand, das Saisonarchiv, die
+// Einstellungen und der laufende Monat. Eine geänderte oder gelöschte alte
+// Partie ändert den Abdruck jedes späteren Schnitts; ein Monatsarchiv oder
+// ein Regler ändert alle. Die Ergebnisse sind nur zu lesen, wie in den Töpfen.
+// Eine Liga, die nicht aufsteigend vorliegt, wird nicht gemerkt.
+const _schnittGedaechtnis = new Map();
+// Ein Lauf fragt bei 10.000 Partien rund 95 Schnitte (Prestige, Rekorde,
+// Monatstitel); mit weniger Plätzen als Schnitten verdrängt jeder Lauf den
+// nächsten, und nichts trifft. Gemessen 13 MB als JSON, das meiste Prestige.
+const SCHNITT_GEDAECHTNIS_MAX = 120;
+function _schnittAbdruck(){
+  const t = _cache._schnittAbdruck;
+  if(t && t.quelle === matches && t.n === matches.length && t.version === _cache.version) return t;
+  // Zwei unabhängige 32-Bit-Summen über den Text jeder Partie, fortlaufend:
+  // der Abdruck an Stelle i deckt alle Partien bis i.
+  let h1 = 0x811c9dc5, h2 = 5381, sortiert = true;
+  const ts = new Array(matches.length), abdruck = new Array(matches.length);
+  for(let i = 0; i < matches.length; i++){
+    const m = matches[i];
+    ts[i] = mts(m);
+    if(i && ts[i] < ts[i - 1]) sortiert = false;
+    const s = JSON.stringify(m);
+    for(let j = 0; j < s.length; j++){
+      const c = s.charCodeAt(j);
+      h1 = Math.imul(h1 ^ c, 16777619);
+      h2 = (Math.imul(h2, 33) + c) | 0;
+    }
+    abdruck[i] = (h1 >>> 0).toString(36) + '.' + (h2 >>> 0).toString(36);
+  }
+  // Die Uhr geht nur über den laufenden Monat ein (Monat, Jahr in den
+  // Datumsangaben); ob ein Tag zu ist, fragt ein Schnitt nach dem Schnitt
+  // und nicht nach der Uhr (`_tagZu(tag, bis)`). Mit dem Kalendertag im
+  // Schlüssel rechnete der erste Lauf jedes Spieltags alle Schnitte neu.
+  // Die Spieler gehen ganz ein, nicht als Auswahl von Feldern: wer
+  // `sichtbar` und `ligaAktiv` umgeht, um ein Feld einzeln zu lesen, umgeht
+  // die Regel des Karriereendes [§C40], und ein Feld, das später dazukommt,
+  // fehlte im Schlüssel, ohne dass es jemand merkt.
+  const umfeld = JSON.stringify([players || [], seasons || [], cfg || null, currentSeason().id]);
+  let u1 = 0x811c9dc5, u2 = 5381;
+  for(let j = 0; j < umfeld.length; j++){
+    const c = umfeld.charCodeAt(j);
+    u1 = Math.imul(u1 ^ c, 16777619);
+    u2 = (Math.imul(u2, 33) + c) | 0;
+  }
+  const neu = {quelle:matches, n:matches.length, version:_cache.version, sortiert, ts, abdruck,
+               umfeld:(u1 >>> 0).toString(36) + '.' + (u2 >>> 0).toString(36)};
+  _cache._schnittAbdruck = neu;
+  return neu;
+}
+function _schnittSchluessel(art, bisMs){
+  const t = _schnittAbdruck();
+  if(!t.sortiert) return null;
+  let lo = 0, hi = t.ts.length;
+  while(lo < hi){
+    const mitte = (lo + hi) >>> 1;
+    if(t.ts[mitte] <= bisMs) lo = mitte + 1;
+    else hi = mitte;
+  }
+  return art + '|' + bisMs + '|' + lo + '|' + (lo ? t.abdruck[lo - 1] : '-') + '|' + t.umfeld;
+}
+// Zwei Hälften, damit der Rechner nicht in eine zweite Funktion umziehen
+// muss: lesen am Anfang, merken am Ende.
+function _schnittGemerkt(art, bisMs){
+  const k = _schnittSchluessel(art, bisMs);
+  if(k === null || !_schnittGedaechtnis.has(k)) return {k};
+  const r = _schnittGedaechtnis.get(k);
+  // Zuletzt gefragt steht hinten; geräumt wird vorn.
+  _schnittGedaechtnis.delete(k); _schnittGedaechtnis.set(k, r);
+  return {k, r, da:true};
+}
+function _schnittMerken(g, r){
+  if(!g || g.k === null) return;
+  _schnittGedaechtnis.set(g.k, r);
+  if(_schnittGedaechtnis.size > SCHNITT_GEDAECHTNIS_MAX) _schnittGedaechtnis.delete(_schnittGedaechtnis.keys().next().value);
+}
 const _subsetSimMemo = new WeakMap();
 function getSimForMatches(quelle){
   if(quelle === matches) return getGlobalSim();

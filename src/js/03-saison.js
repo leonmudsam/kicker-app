@@ -190,10 +190,31 @@ function matchesInSeason(seasonId){
   if(_cache._mseason[key]) return _cache._mseason[key];
   // Mit der Version im Schluessel waechst der Topf sonst ueber jede Version mit.
   _topfDeckel(_cache._mseason, _deckelMonate(40));
-  const start=seasonStart(seasonId),end=seasonEnd(seasonId);
-  const result=matches.filter(m=>{const d=new Date(m.created_at);return d>=start&&d<=end;});
+  const result=(_monatsFaecher().get(seasonId) || []).slice();
   _cache._mseason[key]=result;
   return result;
+}
+// Alle Partien, einmal nach Monat sortiert. Jeder Monat filterte vorher die
+// ganze Liga für sich, mit einem neuen Date je Partie: bei 10.000 Partien und
+// 73 Monaten 730.000 Datumsobjekte, gemessen fast die Hälfte von
+// `prestigeTabelle`, weil das beste Duo jedes Monats danach fragt. `seasonOf`
+// ist je Zeitstempel gemerkt und rechnet in derselben Ortszeit wie
+// `seasonStart`/`seasonEnd`; ein Monat enthält dieselben Partien in derselben
+// Reihenfolge wie der Filter.
+function _monatsFaecher(){
+  const key = matches.length + '_' + _cache.version;
+  if(_cache._monatsFaecherKey === key && _cache._monatsFaecherQuelle === matches) return _cache._monatsFaecher;
+  const f = new Map();
+  for(const m of matches){
+    if(!m || !Number.isFinite(new Date(m.created_at).getTime())) continue;
+    const id = seasonOf(m.created_at).id;
+    const fach = f.get(id);
+    if(fach) fach.push(m); else f.set(id, [m]);
+  }
+  _cache._monatsFaecherKey = key;
+  _cache._monatsFaecherQuelle = matches;
+  _cache._monatsFaecher = f;
+  return f;
 }
 
 function allPastSeasons(){

@@ -7257,7 +7257,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.04.ef888755';
+const BUILD_VERSION='2026.12.04.2651a357';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7809,10 +7809,24 @@ function matchesInSeason(seasonId){
   if(!_cache._mseason) _cache._mseason={};
   if(_cache._mseason[key]) return _cache._mseason[key];
   _topfDeckel(_cache._mseason, _deckelMonate(40));
-  const start=seasonStart(seasonId),end=seasonEnd(seasonId);
-  const result=matches.filter(m=>{const d=new Date(m.created_at);return d>=start&&d<=end;});
+  const result=(_monatsFaecher().get(seasonId) || []).slice();
   _cache._mseason[key]=result;
   return result;
+}
+function _monatsFaecher(){
+  const key = matches.length + '_' + _cache.version;
+  if(_cache._monatsFaecherKey === key && _cache._monatsFaecherQuelle === matches) return _cache._monatsFaecher;
+  const f = new Map();
+  for(const m of matches){
+    if(!m || !Number.isFinite(new Date(m.created_at).getTime())) continue;
+    const id = seasonOf(m.created_at).id;
+    const fach = f.get(id);
+    if(fach) fach.push(m); else f.set(id, [m]);
+  }
+  _cache._monatsFaecherKey = key;
+  _cache._monatsFaecherQuelle = matches;
+  _cache._monatsFaecher = f;
+  return f;
 }
 
 function allPastSeasons(){
@@ -7978,6 +7992,61 @@ function _partienBis(bisMs){
     if(topf.je.size > 24) topf.je.delete(topf.je.keys().next().value);
   }
   return a;
+}
+
+const _schnittGedaechtnis = new Map();
+const SCHNITT_GEDAECHTNIS_MAX = 120;
+function _schnittAbdruck(){
+  const t = _cache._schnittAbdruck;
+  if(t && t.quelle === matches && t.n === matches.length && t.version === _cache.version) return t;
+  let h1 = 0x811c9dc5, h2 = 5381, sortiert = true;
+  const ts = new Array(matches.length), abdruck = new Array(matches.length);
+  for(let i = 0; i < matches.length; i++){
+    const m = matches[i];
+    ts[i] = mts(m);
+    if(i && ts[i] < ts[i - 1]) sortiert = false;
+    const s = JSON.stringify(m);
+    for(let j = 0; j < s.length; j++){
+      const c = s.charCodeAt(j);
+      h1 = Math.imul(h1 ^ c, 16777619);
+      h2 = (Math.imul(h2, 33) + c) | 0;
+    }
+    abdruck[i] = (h1 >>> 0).toString(36) + '.' + (h2 >>> 0).toString(36);
+  }
+  const umfeld = JSON.stringify([players || [], seasons || [], cfg || null, currentSeason().id]);
+  let u1 = 0x811c9dc5, u2 = 5381;
+  for(let j = 0; j < umfeld.length; j++){
+    const c = umfeld.charCodeAt(j);
+    u1 = Math.imul(u1 ^ c, 16777619);
+    u2 = (Math.imul(u2, 33) + c) | 0;
+  }
+  const neu = {quelle:matches, n:matches.length, version:_cache.version, sortiert, ts, abdruck,
+               umfeld:(u1 >>> 0).toString(36) + '.' + (u2 >>> 0).toString(36)};
+  _cache._schnittAbdruck = neu;
+  return neu;
+}
+function _schnittSchluessel(art, bisMs){
+  const t = _schnittAbdruck();
+  if(!t.sortiert) return null;
+  let lo = 0, hi = t.ts.length;
+  while(lo < hi){
+    const mitte = (lo + hi) >>> 1;
+    if(t.ts[mitte] <= bisMs) lo = mitte + 1;
+    else hi = mitte;
+  }
+  return art + '|' + bisMs + '|' + lo + '|' + (lo ? t.abdruck[lo - 1] : '-') + '|' + t.umfeld;
+}
+function _schnittGemerkt(art, bisMs){
+  const k = _schnittSchluessel(art, bisMs);
+  if(k === null || !_schnittGedaechtnis.has(k)) return {k};
+  const r = _schnittGedaechtnis.get(k);
+  _schnittGedaechtnis.delete(k); _schnittGedaechtnis.set(k, r);
+  return {k, r, da:true};
+}
+function _schnittMerken(g, r){
+  if(!g || g.k === null) return;
+  _schnittGedaechtnis.set(g.k, r);
+  if(_schnittGedaechtnis.size > SCHNITT_GEDAECHTNIS_MAX) _schnittGedaechtnis.delete(_schnittGedaechtnis.keys().next().value);
 }
 const _subsetSimMemo = new WeakMap();
 function getSimForMatches(quelle){
@@ -8439,9 +8508,22 @@ function posPerfFrom(id, matchSubset){
     const t = getGlobalSim().posTracker[id];
     if (t) return aus(t);
   }
-  const t = {...posZaehler(), aGeg:null, dGeg:null, aMit:null, dMit:null};
-  for(const m of matchSubset) posZaehlenPartie({[id]:t}, m, m.winner==='A', m.exp_a!=null ? m.exp_a : 0.5);
+  const t = _posPerfAlle(matchSubset)[id] || {...posZaehler(), aGeg:null, dGeg:null, aMit:null, dMit:null};
   return aus(t);
+}
+const _posPerfMemo = new WeakMap();
+function _posPerfAlle(ms){
+  const hit = _posPerfMemo.get(ms);
+  if(hit && hit.n === ms.length) return hit.alle;
+  const alle = {};
+  for(const m of ms){
+    [m.a1, m.a2, m.b1, m.b2].forEach(x => {
+      if(x && !alle[x]) alle[x] = {...posZaehler(), aGeg:null, dGeg:null, aMit:null, dMit:null};
+    });
+    posZaehlenPartie(alle, m, m.winner==='A', m.exp_a!=null ? m.exp_a : 0.5);
+  }
+  _posPerfMemo.set(ms, {n:ms.length, alle});
+  return alle;
 }
 
 function posLeistung(pos, g, w, goalsAvg, perfAvg){
@@ -21381,7 +21463,7 @@ function _buildStories(){
         id: 'badge_'+ev.playerId+'_'+ev.badge.id+'_'+ev.matchId,
         cat: 'badge',
         ic: ev.badge.ic || 'trophy',
-        title: `${nameOf(ev.playerId)}: ${ev.badge.name}`,
+        title: `${nameOf(ev.playerId)} holt „${ev.badge.name}“`,
         desc: _bdesc,
         when: ev.when,
         prio: rarPrio,
@@ -22082,7 +22164,7 @@ function _buildStories(){
         stories.push({
           id: 'streak_record_'+rec.streakRec.matchId,
           cat: 'highlight', ic: 'crownFlame',
-          title: `Serien-Rekord: ${nameOf(pid)}`,
+          title: `${nameOf(pid)} stellt den Serien-Rekord auf`,
           desc: `${rec.streakRec.val} Siege am Stück. Die längste Siegesserie, die die Liga je gesehen hat.`,
           when: new Date(rec.streakRec.when), prio: STORY_PRIO.streak_record,
           dataRef: {type:'streak_record', pid, streak: rec.streakRec.val, matchId: rec.streakRec.matchId}
@@ -22297,7 +22379,7 @@ function _buildStories(){
         id: 'rivalry_milestone_'+g.k+'_'+g.n,
         cat: 'rivalry',
         ic: 'crossedSwords',
-        title: `${g.n}. Duell: ${nameOf(a)} vs ${nameOf(b)}`,
+        title: `${g.n}. Duell zwischen ${nameOf(a)} und ${nameOf(b)}`,
         desc: g.wa === g.wb
           ? `Nach ${g.n} Duellen steht es ${g.wa}:${g.wb}. Keiner liegt vorn.`
           : `Nach ${g.n} Duellen steht es ${Math.max(g.wa, g.wb)}:${Math.min(g.wa, g.wb)} `
@@ -22327,7 +22409,7 @@ function _buildStories(){
           id: 'milestone_goals_'+p.id+'_'+mark,
           cat: 'personal',
           ic: 'target',
-          title: `${nameOf(p.id)}: ${mark}. Tor`,
+          title: `${nameOf(p.id)} erzielt das ${mark}. Tor`,
           desc: `${goals} Tore stehen jetzt in der Karriere-Bilanz von ${nameOf(p.id)}.`,
           when: new Date(last.created_at),
           prio: STORY_PRIO.milestone_goals + (mark >= 1000 ? 4 : 0),
@@ -24624,10 +24706,11 @@ function _consolidateStoriesLegacy(list){
       if(g.pids.length <= 1){ result.push(g.rep); continue; }
       const rep = g.rep, d = rep.dataRef || {};
       const names = g.pids.map(nameOf).sort((a, b) => a.localeCompare(b, 'de'));
-      const bn = d.badgeName || (rep.title.includes(': ') ? rep.title.split(': ').slice(1).join(': ') : 'Badge');
+      const bn = d.badgeName || ((typeof BADGES !== 'undefined'
+        && BADGES.find(b => b.id === d.badgeId)) || {}).name || 'Auszeichnung';
       result.push(Object.assign({}, rep, {
         id: 'badgegrp_' + d.badgeId + '_' + (d.matchId || ''),
-        title: `${fmtNames(names)}: ${bn}`,
+        title: `${_namenListe(names)} holen „${bn}“`,
         dataRef: Object.assign({}, d, { playerIds: g.pids, memberIds:g.members.map(m => m.id) })
       }));
       continue;
@@ -35720,7 +35803,8 @@ function _seasonTitleCtxRechnen(sid, bisMs){
   const gSim = getGlobalSim();
   const stand = bisMs || Date.now();
   const offen = {tag: t => !_tagZu(t, stand)};
-  const eloMap = live ? (gSim.elo || {}) : (gSim.seasonEndElos[sid] || {});
+  const eloMap = !bisMs ? (live ? (gSim.elo || {}) : (gSim.seasonEndElos[sid] || {}))
+                        : (getSimAt(bisMs).seasonEndElos[sid] || {});
   const P = {};
   const daySet = {};
   const dayCount = {};
@@ -36129,6 +36213,8 @@ function seasonTitles(sid, bisMs){
     }
   }
 
+  const gemerkt = bisMs ? _schnittGemerkt('titel|' + sid, bisMs) : null;
+  if(gemerkt && gemerkt.da){ _cache._seasonTitles[key] = gemerkt.r; return gemerkt.r; }
   const C = _seasonTitleCtx(sid, bisMs);
   const out = [];
   if(Object.keys(C.P).length){
@@ -36147,6 +36233,7 @@ function seasonTitles(sid, bisMs){
                awarded:out, empty:Object.keys(C.P).filter(id => C.P[id].games >= CHRONIK_MIN_SPIELE && !out.some(o => o.pid === id)),
                zuWenig:C.rankAll.filter(r => r.games > 0 && r.games < CHRONIK_MIN_SPIELE).map(r => r.id)};
   _cache._seasonTitles[key] = res;
+  _schnittMerken(gemerkt, res);
   return res;
 }
 
@@ -36772,6 +36859,8 @@ function allChronicles(bisMs){
     if(_cache._chronAllBis[bk]) return _cache._chronAllBis[bk];
     _topfDeckel(_cache._chronAllBis, 24);
   }
+  const gemerkt = bisMs ? _schnittGemerkt('rekorde', bisMs) : null;
+  if(gemerkt && gemerkt.da){ _cache._chronAllBis[bisMs + '_' + key] = gemerkt.r; return gemerkt.r; }
   const C = _chronicleCtx(bisMs);
   const byPid = {}, byId = {};
   CHRONICLES.forEach(def => {
@@ -36803,7 +36892,7 @@ function allChronicles(bisMs){
     });
   });
   const res = {byPid, byId, rated:Object.keys(C.P).length};
-  if(bisMs){ _cache._chronAllBis[bisMs + '_' + key] = res; return res; }
+  if(bisMs){ _cache._chronAllBis[bisMs + '_' + key] = res; _schnittMerken(gemerkt, res); return res; }
   _cache._chronAllKey = key;
   _cache._chronAll = res;
   return res;
@@ -38812,6 +38901,8 @@ function prestigeTabelle(bisMs){
     if(_cache._prestigeBis[key]) return _cache._prestigeBis[key];
     _topfDeckel(_cache._prestigeBis, 20);
   }
+  const gemerkt = bisMs ? _schnittGemerkt('prestige', bisMs) : null;
+  if(gemerkt && gemerkt.da){ _cache._prestigeBis[key] = gemerkt.r; return gemerkt.r; }
 
   const aktive = (players || []).filter(p => ligaAktiv(p));
   const ruhe = (players || []).filter(p => sichtbar(p) && imRuhestand(p));
@@ -38909,7 +39000,7 @@ function prestigeTabelle(bisMs){
   aktive.forEach(p => { byPid[p.id] = out[p.id]; });
   ruhe.forEach(p => { ruheOut[p.id] = out[p.id]; });
   const res = {byPid, ruhe:ruheOut, gesamt, rang:Object.values(byPid).sort((a,b) => b.punkte - a.punkte).map(x => x.pid)};
-  if(bisMs) _cache._prestigeBis[key] = res;
+  if(bisMs){ _cache._prestigeBis[key] = res; _schnittMerken(gemerkt, res); }
   else { _cache._prestigeKey = key; _cache._prestige = res; }
   return res;
 }
