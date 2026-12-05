@@ -484,8 +484,8 @@ function _storyFolge(a, b){
 // Ambiente Fun-Fact-Stories — Fun Facts / persönliche Nuggets, damit der Feed
 // an einem Tag ohne Partie lebt.
 //   RHYTHMUS:      höchstens einer am Tag, um 15:00, wenn bis dahin an diesem
-//                  Tag keine Partie und kein Saisonabschluss lag und die letzte
-//                  Partie weniger als AMBIENT_RUHE_TAGE zurückliegt.
+//                  Tag keine Partie und kein Saisonabschluss lag und der Tag
+//                  einer der AMBIENT_RUHE_TAGE nach dem letzten Spieltag ist.
 //   AMBIENT_SLOTS  = die eine Slot-Stunde; die Story erscheint erst ab ihr.
 //   Anti-Spam:     IDs sind tages+stunden-deterministisch (`ambient_<datum>_<stunde>`)
 //                  → ON CONFLICT DO NOTHING → keine Doppel über Geräte/Syncs.
@@ -494,18 +494,16 @@ function _storyFolge(a, b){
 //                  verwendete Fun-Fact-Typen werden gesperrt → Rotation statt
 //                  vorhersehbarer Reihenfolge, keine schnellen Wiederholungen.
 const AMBIENT_SLOTS = [15];
-// Ein Fun Fact gehört zu einer Liga, die gerade spielt. Liegt die letzte
-// Partie vor dem Slot drei Tage (72 Stunden) oder länger zurück, bleibt er
-// leer, bis wieder gespielt wird. Ohne diese Grenze stand in jeder Pause Tag
-// für Tag ein Fun Fact im Feed: nach der Partie vom 12.10. um 17:20 sieben
-// hintereinander, vom 13. bis 19.10.; jetzt sind es die drei bis zum 15.
-// Die Grenze sind 72 Stunden, nicht Kalendertage: nach einer Partie am
-// Donnerstag um 14 Uhr bleibt der Sonntag leer, nach einer um 16 Uhr nicht.
-// Gezählt wird ab der letzten Partie VOR dem Slot, sodass jedes Gerät
+// Ein Fun Fact gehört zu einer Liga, die gerade spielt: an den drei
+// Kalendertagen nach dem letzten Spieltag steht je einer, danach keiner, bis
+// wieder gespielt wird. Ohne Grenze stand in jeder Pause Tag für Tag einer im
+// Feed, nach der Partie vom 12.10. sieben hintereinander. Die Grenze waren
+// dann 72 Stunden ab der letzten Partie, und ob der dritte Tag noch einen
+// bekam, hing an ihrer Uhrzeit: nach dem Spieltag vom 02.12. fiel der 05.12.
+// aus. Gezählt wird ab der letzten Partie VOR dem Slot, sodass jedes Gerät
 // denselben Slot sieht; eine Partie nach 15 Uhr öffnet erst den Slot des
-// nächsten Tages.
-// Jede Partie zählt, auch die eines späteren Ruheständlers [§C40]: gefragt
-// ist, ob die Liga spielt, nicht wer.
+// nächsten Tages. Jede Partie zählt, auch die eines späteren Ruheständlers
+// [§C40]: gefragt ist, ob die Liga spielt, nicht wer.
 const AMBIENT_RUHE_TAGE = 3;
 // Die Halbzeit nennt je Position die besten drei des Monats nach Siegquote.
 // Ab vier Partien auf der Position: mit zweien stand ein 2:0 über einem

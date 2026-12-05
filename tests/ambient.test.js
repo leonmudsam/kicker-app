@@ -505,12 +505,11 @@ ok(!_slotNachMatch.vorzeitig,
 ok(!_slotNachMatch.nachSaisonende,
    'ein Saisonabschluss vor 15 Uhr verhindert den Funfact dieses Tages');
 
-// Ein Fun Fact gehört zu einer Liga, die spielt (`AMBIENT_RUHE_TAGE`): liegt
-// die letzte Partie vor dem Slot drei Tage oder länger zurück, bleibt er
-// leer. Vorher stand in jeder Pause Tag für Tag einer im Feed, nach dem
-// 12.10. sieben hintereinander. Gerechnet wird in der Uhr des Prüflaufs:
-// jeder Slot, der kommt, liegt weniger als 72 Stunden nach der letzten
-// Partie, und der Tag nach dem letzten liegt darüber.
+// Ein Fun Fact gehört zu den drei Kalendertagen nach dem letzten Spieltag
+// (`AMBIENT_RUHE_TAGE`), danach bleibt er leer. Vorher stand in jeder Pause
+// Tag für Tag einer im Feed, nach dem 12.10. sieben hintereinander; danach
+// zählten 72 Stunden, und der dritte Tag fiel aus, wenn der Spieltag vor
+// 15 Uhr endete. Erwartet sind genau die drei Tage nach dem letzten.
 const _ruhe = JSON.parse(K.eval(`JSON.stringify((function(){
   const vorher = _cache._stories, pm = pmap(), nameOf = id => pname(id);
   const tage = l => l.filter(s => /^ambient_/.test(s.id)).map(s => s.id.slice(8, 18));
@@ -524,18 +523,20 @@ const _ruhe = JSON.parse(K.eval(`JSON.stringify((function(){
     _cache._stories = [];
     const danach = tage(_buildAmbientStories(new Date('2026-09-04T15:30:00'), pm, nameOf, []));
     const letzte = Math.max(...matches.filter(m => m.id !== 'ruhe-zurueck').map(mts));
-    const slot = t => new Date(t + 'T15:00:00').getTime();
-    const naechster = t => { const d = new Date(t + 'T15:00:00'); d.setDate(d.getDate() + 1); return d.getTime(); };
-    const ok72 = pause.every(t => slot(t) - letzte < 72 * 3600000)
-      && pause.length > 0 && naechster(pause[pause.length - 1]) - letzte >= 72 * 3600000;
-    return {pause, amTag, danach, ok72};
+    const l = new Date(letzte), erwartet = [1, 2, 3].map(i => tagKey(new Date(l.getFullYear(), l.getMonth(), l.getDate() + i)));
+    // Die Uhr der Prüfung muss hinter dem dritten Tag liegen, sonst sagt die
+    // Zusicherung nichts über sein Ende.
+    // Frühere Pausen im Fenster stehen davor und zählen hier nicht.
+    const okTage = erwartet[2] < '2026-09-05' && JSON.stringify(pause.filter(t => t > tagKey(l))) === JSON.stringify(erwartet);
+    return {pause, amTag, danach, okTage, erwartet};
   } finally {
     matches = matches.filter(m => m.id !== 'ruhe-zurueck');
     _cache._stories = vorher;
   }
 })())`));
-ok(_ruhe.ok72 && !_ruhe.pause.some(t => t >= '2026-08-30'),
-   'drei Tage nach der letzten Partie steht kein Fun Fact mehr', _ruhe.pause.join(', '));
+ok(_ruhe.okTage,
+   'an den drei Tagen nach dem letzten Spieltag steht je ein Fun Fact, danach keiner',
+   _ruhe.pause.join(', ') + ' / erwartet ' + _ruhe.erwartet.join(', '));
 ok(!_ruhe.amTag.includes('2026-09-03') && _ruhe.danach.includes('2026-09-04'),
    'eine Partie nach 15 Uhr öffnet den Slot des nächsten Tages, nicht den eigenen',
    JSON.stringify(_ruhe));
