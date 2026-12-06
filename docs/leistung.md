@@ -625,3 +625,26 @@ Partien rund 0,7 s auf dem Rechner, auf dem Telefon das Drei- bis
 Vierfache. Der Weg dorthin ist, Auszeichnungen und Rekorde je Partie
 fortzuschreiben statt über alle Partien neu zu zählen; bei 688 Partien in
 der Datenbank ist das noch nicht nötig.
+
+## Dreizehnte Runde: der Start rechnet nicht, was er schon weiß
+
+Gemessen mit `tests/start` als Gerüst: echter Start, gespeicherter Stand,
+Netz mit 600 ms, CPU vierfach gedrosselt, der dritte Start in Folge, in ms:
+
+| | vorher | nachher |
+|--|--:|--:|
+| Liga sichtbar | 1.532 | 1.002 |
+| Zeichnen aus dem Stand (eine Aufgabe) | 853 | 281 |
+| Summe der Aufgaben über 50 ms | 1.555 | 1.084 |
+| Liga zeichnen, kalt, ohne und mit Ergebnis im Stand | 375 | 135 |
+
+Der Schnellstart zeichnete aus den rohen Antworten und rechnete dafür bei
+jedem Start das Prestige, die Tafel des laufenden Monats und die Wappen
+neu — dasselbe Ergebnis wie beim Start davor. Der Stand trägt sie jetzt mit
+(`docs/laufzeit.md`), gültig zu genau seinen Antworten, am selben Tag und im
+selben Monat. Antwortet die Datenbank vor dem Gerät, nimmt der Live-Abruf
+dasselbe Ergebnis, wenn seine Antwort dieselbe ist.
+
+Offen bleibt das Auswerten des Skripts selbst, rund 400 ms in der Aufgabe
+vor dem Zeichnen. Nach einer neuen Partie rechnet der erste Start weiter
+alles neu.

@@ -7257,7 +7257,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.05.9b383c07';
+const BUILD_VERSION='2026.12.06.6ec16a48';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9470,7 +9470,7 @@ async function _loadAllDurchlauf(){
     _partienGeholt = abrufBeginn;
     const [p,m,c,se]=antworten.map(a=>a.value);
     const _fp = JSON.stringify([p.data, m.data, c.data, se.data]);
-    const _today = new Date().toDateString() + (_tagZu(tagKey(Date.now())) ? '|zu' : '');
+    const _today = _standTag();
     if(_fp === _lastLoadFingerprint && _today === _lastLoadDay){
       setConn(activePlayers().length+' Spieler · '+matches.length+' Partien','ok');
       return;
@@ -9484,6 +9484,7 @@ async function _loadAllDurchlauf(){
     if(!bestaetigt){
       _datenEinbauen(roh);
       invalidateCache(LADEN_TOEPFE);
+      _standRestEinsetzen(fp);
     }
     _overridesNachziehen();
     const active=activePlayers();
@@ -9492,6 +9493,7 @@ async function _loadAllDurchlauf(){
     const vorArchiv=_cache.version;
     await autoArchiveSeasons();
     if(_cache.version!==vorArchiv) neuZeichnen();
+    const gezeichnet=_cache.version;
     _nachholen();
     if(window._updateRecapBtn) window._updateRecapBtn();
     if(window._updatePosHistBtn) window._updatePosHistBtn();
@@ -9500,12 +9502,12 @@ async function _loadAllDurchlauf(){
       await syncStoriesViaDb();
     } catch(e){ console.warn('[news] sync failed', e); }
     try { if(window.newsBadgeRefresh) window.newsBadgeRefresh(); } catch(e){}
-    _standSchreiben(roh, fp);
+    _standSchreiben(roh, fp, gezeichnet);
     setTimeout(autoZeigeAbschied, 900);
     setTimeout(_ruheAbschliessen, 2500);
     setTimeout(autoShowPotwRecap, 900);
   }catch(e){
-    _lastLoadFingerprint=null; _lastLoadDay=null; _standGezeigt=null;
+    _lastLoadFingerprint=null; _lastLoadDay=null; _standGezeigt=null; _standRest=null;
     console.error(e); setConn('Verbindung fehlgeschlagen','bad');
     if(_loadAllLeise || ausStand || _eingabeOffen()) toast('Konnte nicht laden.',true);
     else document.getElementById('main').innerHTML=`<div class="card"><div class="leerstand" style="color:var(--red)">
@@ -10061,6 +10063,7 @@ const STAND_DB = 'kicker-stand', STAND_TOPF = 'stand', STAND_SCHLUESSEL = 'liga'
 const STAND_WARTEN_MS = 400;
 let _standOffen = true;
 let _standGezeigt = null;
+let _standRest = null;
 
 function _standHash(text){
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
@@ -10103,13 +10106,37 @@ async function _standLesen(){
   } catch(e){ return null; }
 }
 
-async function _standSchreiben(roh, fp){
+function _standTag(){
+  return new Date().toDateString() + (_tagZu(tagKey(Date.now())) ? '|zu' : '');
+}
+
+function _standAbgeleitet(version){
+  if(_cache.version !== version) return null;
+  const n = matches.length, sid = currentSeason().id, a = {tag:_standTag(), saison:sid};
+  if(_cache._prestigeKey === n + '_' + version && _cache._prestige) a.prestige = _cache._prestige;
+  const t = _cache._seasonTitles && _cache._seasonTitles[sid + '_' + n + '_' + version];
+  if(t) a.titel = t;
+  return a.prestige || a.titel ? a : null;
+}
+function _standAbgeleitetEinsetzen(a){
+  if(!a || a.tag !== _standTag() || a.saison !== currentSeason().id) return false;
+  if(a.prestige){ _cache._prestige = a.prestige; _cache._prestigeKey = matches.length + '_' + _cache.version; }
+  if(a.titel){
+    if(!_cache._seasonTitles) _cache._seasonTitles = {};
+    _cache._seasonTitles[a.saison + '_' + matches.length + '_' + _cache.version] = a.titel;
+  }
+  return true;
+}
+
+async function _standSchreiben(roh, fp, version){
   try {
+    const abgeleitet = _standAbgeleitet(version);
+    const bilder = _izBilderText();
     const db = await _standDb();
     try {
       await new Promise((ja, nein) => {
         const tx = db.transaction(STAND_TOPF, 'readwrite');
-        tx.objectStore(STAND_TOPF).put({version:BUILD_VERSION, fp, roh,
+        tx.objectStore(STAND_TOPF).put({version:BUILD_VERSION, fp, roh, abgeleitet, bilder,
           stories:Array.isArray(_cache._stories) ? _cache._stories : null, zeit:Date.now()}, STAND_SCHLUESSEL);
         tx.oncomplete = () => ja();
         tx.onerror = () => nein(tx.error);
@@ -10122,15 +10149,26 @@ async function _standSchreiben(roh, fp){
 async function _standZeigen(abrufFertig){
   const rec = await _standLesen();
   if(!rec && !abrufFertig() && !_lastLoadFingerprint) _startGeruest();
+  if(rec && (abrufFertig() || _lastLoadFingerprint)) _standRest = rec;
   if(!rec || abrufFertig() || _lastLoadFingerprint) return false;
   _datenEinbauen(rec.roh);
   invalidateCache(LADEN_TOEPFE);
+  _standAbgeleitetEinsetzen(rec.abgeleitet);
+  _izBilderEinsetzen(rec.bilder);
   if(Array.isArray(rec.stories)) _cache._stories = rec.stories;
   _standGezeigt = rec.fp;
   if(!_eingabeOffen()) render();
   if(Array.isArray(rec.stories) && window.newsBadgeRefresh) window.newsBadgeRefresh();
   _vorwaermen();
   return true;
+}
+
+function _standRestEinsetzen(fp){
+  const rec = _standRest;
+  _standRest = null;
+  if(!rec) return;
+  _izBilderEinsetzen(rec.bilder);
+  if(rec.fp === fp) _standAbgeleitetEinsetzen(rec.abgeleitet);
 }
 
 function _posvAvSvg(player, color, dataPid){
@@ -38698,6 +38736,7 @@ function insBild(key, nr, rang){
   return u;
 }
 const _IZ_BLOB = new Map();
+const _IZ_TEXT = new Map();
 function insBildHref(key, nr, rang){
   if(typeof Blob !== 'function' || typeof URL === 'undefined' || !URL.createObjectURL)
     return insBild(key, nr, rang);
@@ -38705,12 +38744,24 @@ function insBildHref(key, nr, rang){
   let u = _IZ_BLOB.get(schl);
   if(!u){
     const t = _izTeile(key, nr, INS_RANGFARBE[rang] || INS_RANGFARBE.Solide);
-    u = URL.createObjectURL(new Blob(
-      [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">${t.defs}${t.bild}</svg>`],
-      {type:'image/svg+xml'}));
+    const text = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">${t.defs}${t.bild}</svg>`;
+    u = URL.createObjectURL(new Blob([text], {type:'image/svg+xml'}));
     _IZ_BLOB.set(schl, u);
+    _IZ_TEXT.set(schl, text);
   }
   return u;
+}
+function _izBilderText(){
+  return _IZ_TEXT.size ? Object.fromEntries(_IZ_TEXT) : null;
+}
+function _izBilderEinsetzen(bilder){
+  if(!bilder || typeof bilder !== 'object' || typeof Blob !== 'function'
+     || typeof URL === 'undefined' || !URL.createObjectURL) return;
+  for(const [schl, text] of Object.entries(bilder)){
+    if(_IZ_BLOB.has(schl) || typeof text !== 'string') continue;
+    _IZ_BLOB.set(schl, URL.createObjectURL(new Blob([text], {type:'image/svg+xml'})));
+    _IZ_TEXT.set(schl, text);
+  }
 }
 function _izPraefix(s, p){
   return s.replace(/id="([^"]+)"/g, 'id="' + p + '$1"')

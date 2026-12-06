@@ -1011,6 +1011,11 @@ function insBild(key, nr, rang){
 // Ausserhalb eines Dokuments (Tests, Rastern als eigenes Bild) bleibt es bei
 // der Daten-URL: ein Blob gilt nur in der Seite, die ihn angelegt hat.
 const _IZ_BLOB = new Map();
+// Der Text jeder Zeichnung, die als Blob im Dokument steht: der Stand des
+// Geräts nimmt ihn mit [§3.1b]. Gezeichnet kosteten die Wappen der
+// Rangliste beim Start rund 90 ms bei vierfach gedrosselter CPU, bei jedem
+// Start dieselben — die Zeichnung hängt nur am Code.
+const _IZ_TEXT = new Map();
 function insBildHref(key, nr, rang){
   if(typeof Blob !== 'function' || typeof URL === 'undefined' || !URL.createObjectURL)
     return insBild(key, nr, rang);
@@ -1018,12 +1023,25 @@ function insBildHref(key, nr, rang){
   let u = _IZ_BLOB.get(schl);
   if(!u){
     const t = _izTeile(key, nr, INS_RANGFARBE[rang] || INS_RANGFARBE.Solide);
-    u = URL.createObjectURL(new Blob(
-      [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">${t.defs}${t.bild}</svg>`],
-      {type:'image/svg+xml'}));
+    const text = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">${t.defs}${t.bild}</svg>`;
+    u = URL.createObjectURL(new Blob([text], {type:'image/svg+xml'}));
     _IZ_BLOB.set(schl, u);
+    _IZ_TEXT.set(schl, text);
   }
   return u;
+}
+function _izBilderText(){
+  return _IZ_TEXT.size ? Object.fromEntries(_IZ_TEXT) : null;
+}
+// Nur, was noch nicht als Blob steht: eine Adresse im Dokument bleibt gültig.
+function _izBilderEinsetzen(bilder){
+  if(!bilder || typeof bilder !== 'object' || typeof Blob !== 'function'
+     || typeof URL === 'undefined' || !URL.createObjectURL) return;
+  for(const [schl, text] of Object.entries(bilder)){
+    if(_IZ_BLOB.has(schl) || typeof text !== 'string') continue;
+    _IZ_BLOB.set(schl, URL.createObjectURL(new Blob([text], {type:'image/svg+xml'})));
+    _IZ_TEXT.set(schl, text);
+  }
 }
 // Die Kennungen einer Zeichnung mit einem Präfix: im Dokument stehen viele
 // Zeichnungen nebeneinander, und jede hat einen Verlauf namens „bsilber".

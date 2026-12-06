@@ -162,10 +162,9 @@ async function _loadAllDurchlauf(){
     _partienGeholt = abrufBeginn;
     const [p,m,c,se]=antworten.map(a=>a.value);
     const _fp = JSON.stringify([p.data, m.data, c.data, se.data]);
-    // Zweimal am Tag ändert sich etwas ohne neue Partie: um 23:59 geht der
-    // Tag zu (`_tagZu`), um Mitternacht beginnt der nächste. Nur mit
-    // Mitternacht stand „Unschlagbar" erst am nächsten Morgen im Profil.
-    const _today = new Date().toDateString() + (_tagZu(tagKey(Date.now())) ? '|zu' : '');
+    // Zweimal am Tag ändert sich etwas ohne neue Partie (`_standTag`). Nur
+    // mit Mitternacht stand „Unschlagbar" erst am nächsten Morgen im Profil.
+    const _today = _standTag();
     if(_fp === _lastLoadFingerprint && _today === _lastLoadDay){
       // Nichts geändert seit dem letzten Tick → UI in Ruhe lassen.
       setConn(activePlayers().length+' Spieler · '+matches.length+' Partien','ok');
@@ -183,6 +182,7 @@ async function _loadAllDurchlauf(){
     if(!bestaetigt){
       _datenEinbauen(roh);
       invalidateCache(LADEN_TOEPFE);
+      _standRestEinsetzen(fp);
     }
     _overridesNachziehen();
     // Nur aktive Spieler zählen für Anzeige
@@ -198,6 +198,9 @@ async function _loadAllDurchlauf(){
     const vorArchiv=_cache.version;
     await autoArchiveSeasons();
     if(_cache.version!==vorArchiv) neuZeichnen();
+    // Die Töpfe, wie sie zu dieser Antwort gezeichnet sind: nur sie kommen
+    // mit ihr in den Stand [§3.1b].
+    const gezeichnet=_cache.version;
     // Ein abgebrochenes Nachschreiben holt der Live-Abruf nach [§3.1c].
     _nachholen();
     if(window._updateRecapBtn) window._updateRecapBtn();
@@ -217,7 +220,7 @@ async function _loadAllDurchlauf(){
     } catch(e){ console.warn('[news] sync failed', e); }
     try { if(window.newsBadgeRefresh) window.newsBadgeRefresh(); } catch(e){}
     // Der Stand für den nächsten Start [§3.1b], mit den Stories von eben.
-    _standSchreiben(roh, fp);
+    _standSchreiben(roh, fp, gezeichnet);
     // Automatisch aufpoppen dürfen nur zwei Dinge: der Wochen-Recap (POTW)
     // und der Saison-Abschluss. Der Tages-Recap (POTD) kam an jedem Spieltag
     // hoch — das war schlicht zu oft. Er ist weiterhin über den Button in
@@ -231,7 +234,7 @@ async function _loadAllDurchlauf(){
     setTimeout(_ruheAbschliessen, 2500);
     setTimeout(autoShowPotwRecap, 900);
   }catch(e){
-    _lastLoadFingerprint=null; _lastLoadDay=null; _standGezeigt=null;
+    _lastLoadFingerprint=null; _lastLoadDay=null; _standGezeigt=null; _standRest=null;
     console.error(e); setConn('Verbindung fehlgeschlagen','bad');
     if(_loadAllLeise || ausStand || _eingabeOffen()) toast('Konnte nicht laden.',true);
     else document.getElementById('main').innerHTML=`<div class="card"><div class="leerstand" style="color:var(--red)">

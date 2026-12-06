@@ -599,6 +599,39 @@ async function neueSeite(ctx){
     ok(q.fehler.length === 0, 'Schnellstart ohne Seitenfehler' + (q.fehler.length ? ': ' + q.fehler[0] : ''));
     // Ohne Netz bleibt der Stand stehen; die Fehlerkarte ersetzt ihn nicht.
     await q.page.close();
+
+    // ── Das Ergebnis im Stand [§3.1b] ─────────────────────────────────
+    // Der Stand trägt das Prestige, die Tafel des laufenden Monats und die
+    // Zeichnungen der Wappen. Vorher rechnete der Schnellstart sie aus den
+    // rohen Antworten neu, mehr als die Hälfte seines ersten Zeichnens. Was
+    // er einsetzt, muss sein, was die Rechnung ergäbe, und ein Ergebnis
+    // eines anderen Tages gilt nicht.
+    const e = await neueSeite(ctx);
+    await e.page.addInitScript(() => {
+      window.__langsam = 3000;
+      window.__vorStart = K => { window.__K = K; window.__gerechnet = {badges:0, titel:0, bild:0};
+        K(`const __gb = getCachedBadges; getCachedBadges = function(){ window.__gerechnet.badges++; return __gb.apply(this, arguments); };
+           const __tc = _seasonTitleCtx; _seasonTitleCtx = function(){ window.__gerechnet.titel++; return __tc.apply(this, arguments); };
+           const __it = _izTeile; _izTeile = function(){ window.__gerechnet.bild++; return __it.apply(this, arguments); }; 0`); };
+    });
+    await e.page.goto(BASIS);
+    await e.page.waitForFunction(() => document.querySelector('#main .rlist'), null, {timeout:10000});
+    const ergebnis = await e.page.evaluate(() => {
+      const g = Object.assign({}, window.__gerechnet), K = window.__K;
+      const live = K('_lastLoadFingerprint') !== null;
+      const gestern = K(`typeof _standAbgeleitetEinsetzen === 'function' ? _standAbgeleitetEinsetzen({tag:'gestern', saison:currentSeason().id, prestige:{}}) : null`);
+      const gleich = K(`(() => {
+        const a = JSON.stringify(_cache._prestige), t = JSON.stringify((_cache._seasonTitles || {})[currentSeason().id + '_' + matches.length + '_' + _cache.version]);
+        invalidateCache();
+        return !!a && !!t && a === JSON.stringify(prestigeTabelle()) && t === JSON.stringify(seasonTitles());
+      })()`);
+      return {g, live, gestern, gleich};
+    });
+    ok(!ergebnis.live && ergebnis.g.badges === 0 && ergebnis.g.titel === 0 && ergebnis.g.bild === 0,
+      'Der Schnellstart rechnet weder Auszeichnungen noch die Tafel des Monats noch eine Zeichnung neu ' + JSON.stringify(ergebnis.g));
+    ok(ergebnis.gleich && ergebnis.gestern === false,
+      'Prestige und Monatstafel aus dem Stand sind, was die Rechnung ergibt, und ein Ergebnis eines anderen Tages gilt nicht');
+    await e.page.close();
     const o = await neueSeite(ctx);
     await o.page.addInitScript(() => { window.__fehler = true; window.__langsam = 300; window.__vorStart = K => { window.__K = K; }; });
     await o.page.goto(BASIS);

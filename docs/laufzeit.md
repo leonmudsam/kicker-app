@@ -34,10 +34,12 @@ neue Partie oder ein anderer Zeitraum klappt nichts zu, was man gerade
 liest —, der Tabwechsel und der Klick aufs Logo leeren ihn: ein neuer Reiter
 beginnt mit der Rangliste oben und nicht mit einer Grafik darüber.
 
-Der Schnellstart [§C42] hält zwei Werte in `06c-stand.js`: `_standOffen`
-(nur der erste `loadAll`-Durchlauf darf den gespeicherten Stand zeigen) und
+Der Schnellstart [§C42] hält drei Werte in `06c-stand.js`: `_standOffen`
+(nur der erste `loadAll`-Durchlauf darf den gespeicherten Stand zeigen),
 `_standGezeigt` (sein Fingerabdruck, bis der Live-Abruf ihn bestätigt oder
-ersetzt; ein Fehler leert ihn).
+ersetzt; ein Fehler leert ihn) und `_standRest` (der gelesene Stand, wenn
+die Datenbank zuerst antwortete: der Live-Abruf nimmt sein Ergebnis, wenn
+die Antwort dieselbe ist, und leert ihn; ein Fehler ebenso).
 
 Die Erklärkarten [§C27] merken sich in `25-helpers.js`, welche auf diesem
 Gerät geschlossen sind: `_hinweiseWeg` (die Titel, einmal je Start aus
@@ -419,7 +421,15 @@ hält die vier Antworten der Datenbank, wie sie kamen, den Story-Bestand und
 den Fingerabdruck `_standHash` über ihren Text; geschrieben wird er am Ende
 jedes Live-Durchlaufs mit neuen Daten, gelesen nur im ersten. Liefert der
 Live-Abruf denselben Fingerabdruck, bleiben Daten, Töpfe und DOM aus dem
-Stand stehen — sonst rechnete der Start alles zweimal kalt.
+Stand stehen — sonst rechnete der Start alles zweimal kalt. Dazu trägt er
+ein Ergebnis (`abgeleitet`, `_standAbgeleitet`): das Prestige von jetzt und
+die Tafel des laufenden Monats, wie sie zu genau diesen Antworten gezeichnet
+wurden, mit dem Tag (`_standTag`, derselbe wie im Abruf) und dem Monat. Der
+Start setzt sie in ihre Töpfe (`_standAbgeleitetEinsetzen`), nur bei
+gleichem Tag und Monat — der Schluss eines Tages ändert beides ohne neue
+Partie. Und er trägt den Text der Wappen-Zeichnungen (`bilder`, `_IZ_TEXT`),
+die nur am Code hängen; der Start legt sie als Blob an
+(`_izBilderEinsetzen`), statt sie neu zu zeichnen.
 
 **Die Töpfe des Service Workers** (`src/sw.js`) überleben ebenfalls:
 `kicker-seite-<Fassung>` hält Seite und Symbol, `kicker-fremd` Schriften und

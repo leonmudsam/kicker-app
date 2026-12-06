@@ -19,6 +19,7 @@ const STAND_DB = 'kicker-stand', STAND_TOPF = 'stand', STAND_SCHLUESSEL = 'liga'
 const STAND_WARTEN_MS = 400;
 let _standOffen = true;        // nur der erste Durchlauf darf ihn zeigen
 let _standGezeigt = null;      // Fingerabdruck des gezeigten Stands, bis der Live-Abruf kommt
+let _standRest = null;         // der gelesene, nicht gezeigte Stand, bis der Live-Abruf ihn nimmt
 
 // Ein kurzer Fingerabdruck über den Text der vier Antworten (cyrb53, 53 Bit).
 // Der ganze Text stünde sonst ein zweites Mal im Speicher des Geräts.
@@ -63,13 +64,53 @@ async function _standLesen(){
   } catch(e){ return null; }
 }
 
-async function _standSchreiben(roh, fp){
+// Der Tag, an dem eine Antwort gilt: zweimal am Tag ändert sich etwas ohne
+// neue Partie — um 23:59 geht der Tag zu (`_tagZu`), um Mitternacht beginnt
+// der nächste. Der Abruf und das Ergebnis im Stand fragen dasselbe.
+function _standTag(){
+  return new Date().toDateString() + (_tagZu(tagKey(Date.now())) ? '|zu' : '');
+}
+
+// ── Das Ergebnis im Stand ───────────────────────────────────────────────
+// Der Schnellstart zeichnete die Rangliste aus den rohen Antworten und
+// rechnete dafür das Prestige jedes Spielers und die Tafel des laufenden
+// Monats neu: gemessen 450 ms bei vierfach gedrosselter CPU, mehr als die
+// Hälfte des ersten Zeichnens, und bei jedem Start dasselbe Ergebnis wie
+// beim letzten. Beides hängt nur an den Antworten und am Tag; es liegt
+// deshalb mit ihnen im Stand und gilt nur, solange Fassung, Antworten,
+// Tag und Monat dieselben sind. Mitgenommen wird nur, was zu genau den
+// gespeicherten Antworten gerechnet ist: `version` ist der Stand der Töpfe
+// nach dem Zeichnen; hat ein späterer Abruf sie seitdem ersetzt, gehört
+// das Ergebnis nicht mehr zu `roh`.
+function _standAbgeleitet(version){
+  if(_cache.version !== version) return null;
+  const n = matches.length, sid = currentSeason().id, a = {tag:_standTag(), saison:sid};
+  if(_cache._prestigeKey === n + '_' + version && _cache._prestige) a.prestige = _cache._prestige;
+  const t = _cache._seasonTitles && _cache._seasonTitles[sid + '_' + n + '_' + version];
+  if(t) a.titel = t;
+  return a.prestige || a.titel ? a : null;
+}
+function _standAbgeleitetEinsetzen(a){
+  if(!a || a.tag !== _standTag() || a.saison !== currentSeason().id) return false;
+  // Dieselben Schlüssel wie `prestigeTabelle` und `seasonTitles`.
+  if(a.prestige){ _cache._prestige = a.prestige; _cache._prestigeKey = matches.length + '_' + _cache.version; }
+  if(a.titel){
+    if(!_cache._seasonTitles) _cache._seasonTitles = {};
+    _cache._seasonTitles[a.saison + '_' + matches.length + '_' + _cache.version] = a.titel;
+  }
+  return true;
+}
+
+async function _standSchreiben(roh, fp, version){
   try {
+    const abgeleitet = _standAbgeleitet(version);
+    // Die Zeichnungen des Insigniums hängen nur am Code, nicht an der Liga.
+    const bilder = _izBilderText();
     const db = await _standDb();
     try {
       await new Promise((ja, nein) => {
         const tx = db.transaction(STAND_TOPF, 'readwrite');
-        tx.objectStore(STAND_TOPF).put({version:BUILD_VERSION, fp, roh,
+        tx.objectStore(STAND_TOPF).put({version:BUILD_VERSION, fp, roh, abgeleitet, bilder,
           stories:Array.isArray(_cache._stories) ? _cache._stories : null, zeit:Date.now()}, STAND_SCHLUESSEL);
         tx.oncomplete = () => ja();
         tx.onerror = () => nein(tx.error);
@@ -86,9 +127,15 @@ async function _standZeigen(abrufFertig){
   const rec = await _standLesen();
   // Kein Stand: bis die Datenbank antwortet, steht das Gerüst [§C43].
   if(!rec && !abrufFertig() && !_lastLoadFingerprint) _startGeruest();
+  // Kam die Datenbank zuerst, zeigt der Stand nichts mehr, aber sein
+  // Ergebnis gilt noch, wenn die Antwort dieselbe ist (`_standRestEinsetzen`):
+  // sonst rechnete gerade das schnelle Netz alles neu.
+  if(rec && (abrufFertig() || _lastLoadFingerprint)) _standRest = rec;
   if(!rec || abrufFertig() || _lastLoadFingerprint) return false;
   _datenEinbauen(rec.roh);
   invalidateCache(LADEN_TOEPFE);
+  _standAbgeleitetEinsetzen(rec.abgeleitet);
+  _izBilderEinsetzen(rec.bilder);
   if(Array.isArray(rec.stories)) _cache._stories = rec.stories;
   _standGezeigt = rec.fp;
   if(!_eingabeOffen()) render();
@@ -98,4 +145,14 @@ async function _standZeigen(abrufFertig){
   if(Array.isArray(rec.stories) && window.newsBadgeRefresh) window.newsBadgeRefresh();
   _vorwaermen();
   return true;
+}
+
+// Der Live-Abruf nach einem Stand, der nicht gezeigt wurde: dieselbe
+// Antwort bekommt das Ergebnis des Stands, jede die Zeichnungen.
+function _standRestEinsetzen(fp){
+  const rec = _standRest;
+  _standRest = null;
+  if(!rec) return;
+  _izBilderEinsetzen(rec.bilder);
+  if(rec.fp === fp) _standAbgeleitetEinsetzen(rec.abgeleitet);
 }
