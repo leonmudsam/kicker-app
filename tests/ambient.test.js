@@ -838,13 +838,16 @@ const _sprint = JSON.parse(K.eval(`JSON.stringify((function(){
   try {
     getGlobalSim = () => bau(12);       const eng = hol();
     getGlobalSim = () => bau(60);       const weit = hol();
+    getGlobalSim = () => bau(-5);       const gleich = hol();
     const letzte = mts(matches[matches.length - 1]);
     return {eng: eng.length, weit: weit.length,
       tage: eng.length ? eng[0].dataRef.daysLeft : 0,
       abstand: eng.length ? eng[0].dataRef.gap : 0,
       breaking: eng.length ? _isBreaking(eng[0]) : false,
       amSpieltag: eng.length ? +new Date(eng[0].when) === letzte : false,
-      grenze: SAISON_ENDSPURT_ELO, frei: _storyRangFrei(sid).frei};
+      grenze: SAISON_ENDSPURT_ELO, frei: _storyRangFrei(sid).frei,
+      titel: eng.length ? eng[0].title : '', text: eng.length ? eng[0].desc : '',
+      gleich: gleich.length ? gleich[0].desc : ''};
   } finally {
     getGlobalSim = orig;
     _cache._buildStoriesKey = null; _cache._buildStoriesResult = null;
@@ -853,6 +856,13 @@ const _sprint = JSON.parse(K.eval(`JSON.stringify((function(){
 ok(_sprint.frei && _sprint.eng === 1 && _sprint.tage <= 7,
    'bei offener Lage in den letzten sieben Tagen steht der Schlusssprint',
    JSON.stringify(_sprint));
+// „Noch 6 Tage um den Monat" war kein Satz, „liegt 17 dahinter" liess offen,
+// 17 wovon, und bei gleicher Elo stand „liegt 0 dahinter".
+ok(/^Noch \d+ Tage? bis zum Monatsende$/.test(_sprint.titel)
+   && / liegt 17 Elo dahinter\.$/.test(_sprint.text)
+   && / liegen mit \d+ Elo gleichauf\.$/.test(_sprint.gleich),
+   'der Schlusssprint nennt die Frist als Satz und den Abstand in Elo, gleichauf ohne Führenden',
+   [_sprint.titel, _sprint.text, _sprint.gleich].join(' | '));
 ok(_sprint.weit === 0, 'bei klarem Vorsprung gar nicht',
    _sprint.weit + ' Karten bei 60 Elo Abstand, Grenze ' + _sprint.grenze);
 ok(_sprint.breaking, 'und dann ist er Breaking');

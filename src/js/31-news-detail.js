@@ -929,7 +929,7 @@ function _ndEloWirkung(matchId, pids){
       return `<div class="nd-elo" data-pid="${esc(x.pid)}" style="cursor:pointer">
         <span class="nd-elo-n">${esc((pm[x.pid] && pm[x.pid].name) || '?')}</span>
         <span class="nd-elo-b"><i class="${x.d >= 0 ? 'p' : 'n'}" style="width:${breit}%"></i></span>
-        <span class="nd-elo-v ${x.d >= 0 ? 'g' : 'r'}">${x.d >= 0 ? '+' : ''}${x.d}</span>
+        <span class="nd-elo-v ${x.d >= 0 ? 'g' : 'r'}">${x.d>=0?'+':'−'}${Math.abs(x.d)}</span>
         ${rang}
       </div>`;
     }).join('');

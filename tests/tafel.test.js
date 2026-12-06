@@ -398,7 +398,9 @@ const _aktive = K.eval(`activePlayers().length`);
 // vorn, wer am meisten gespielt hatte — in Gesamt und unter den Teams.
 {
   const MIN = K.eval(`AW_MIN.spielerSaldo`);
-  const ziffer = v => { const r = Math.round(v * 10) / 10; return 'Ø ' + (r >= 0 ? '+' : '') + (r === 0 ? 0 : r).toFixed(1).replace('.', ','); };
+  // Ein negativer Schnitt trägt das Minuszeichen wie jede Elo-Änderung,
+  // nicht den Bindestrich.
+  const ziffer = v => { const r = Math.round(v * 10) / 10; return 'Ø ' + (r >= 0 ? '+' : '\u2212') + Math.abs(r).toFixed(1).replace('.', ','); };
   const h = K.eval(`period='all'; rankMetric='goaldiff'; vRanking()`);
   const tafel = h.slice(h.indexOf('class="rlist"'));
   const ids = [...tafel.matchAll(/class="rrow[^"]*" data-detail="([^"]+)"/g)].map(m => m[1]);

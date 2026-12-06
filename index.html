@@ -7257,7 +7257,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.06.6ec16a48';
+const BUILD_VERSION='2026.12.06.16967cce';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9132,7 +9132,7 @@ function rcpEloBahnHtml(ms, pid){
     <path class="rcp-elo-fl" d="${d}L${x(pts.length - 1)},${null0}L${x(0)},${null0}Z"/>
     <path class="rcp-elo-l" pathLength="1" d="${d}"/>
     ${pts.map((v, i) => i ? `<circle class="${v >= pts[i - 1] ? 'w' : 'l'}" style="--i:${(i / (pts.length - 1)).toFixed(2)}" cx="${x(i)}" cy="${y(v)}" r="3"/>` : '').join('')}
-  </svg><div class="rcp-elo-z num"><span>Erste Partie</span><b class="${s >= 0 ? 'pos' : 'neg'}">${s >= 0 ? '+' : ''}${s} Elo</b></div></div>`;
+  </svg><div class="rcp-elo-z num"><span>Erste Partie</span><b class="${s >= 0 ? 'pos' : 'neg'}">${s>=0?'+':'−'}${Math.abs(s)} Elo</b></div></div>`;
 }
 
 
@@ -10557,7 +10557,7 @@ function showPotwRecap(opts){
     const games=mainPotwStats.wins+mainPotwStats.losses;
     const winrate=games?Math.round((mainPotwStats.wins/games)*100):0;
     const eloDelta=Math.round(mainPotwStats.eloDelta);
-    const eloDeltaStr=(eloDelta>=0?'+':'')+eloDelta;
+    const eloDeltaStr=(eloDelta>=0?'+':'−')+Math.abs(eloDelta);
 
     const uniquePlayers=new Set();
     ms.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>uniquePlayers.add(id)));
@@ -10818,7 +10818,7 @@ function showPotdRecap(opts){
     const games=s.wins+s.losses;
     const winrate=games?Math.round((s.wins/games)*100):0;
     const eloDelta=Math.round(s.eloDelta);
-    const eloDeltaStr=(eloDelta>=0?'+':'')+eloDelta;
+    const eloDeltaStr=(eloDelta>=0?'+':'−')+Math.abs(eloDelta);
 
     const uniquePlayers=new Set();
     dayMatches.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>uniquePlayers.add(id)));
@@ -12960,13 +12960,13 @@ function _vRankingCore(){
       const wr=x.games?Math.round(x.wins/x.games*100):0;
       if(metrik==='wins')     return {big:x.wins, small:'Siege'};
       if(metrik==='winrate')  return {big:wr+'\u00A0%', small:x.wins+'–'+x.losses};
-      if(metrik==='goaldiff') return {big:(x.gd>=0?'+':'')+x.gd, small:'Torbilanz'};
+      if(metrik==='goaldiff') return {big:(x.gd>=0?'+':'−')+Math.abs(x.gd), small:'Torbilanz'};
       if(metrik==='streak')   return {big:x.curStreak>0?x.curStreak+'W':x.curStreak<0?(-x.curStreak)+'L':'–',
                                       small:x.curStreak>0?'Siege':x.curStreak<0?'Niederlagen':'neutral'};
       if(metrik==='games')    return {big:x.games, small:'Partien'};
       return period==='season'
         ? {big:x.elo, small:'Elo'}
-        : {big:(x.eloNet>=0?'+':'')+x.eloNet, small:'Elo'};
+        : {big:(x.eloNet>=0?'+':'−')+Math.abs(x.eloNet), small:'Elo'};
     };
     const leitgroesse = (PERIOD_METRICS[period]||PERIOD_METRICS.all)[0];
     const zeigtKopf   = period==='season' && metrik===leitgroesse;
@@ -13035,7 +13035,7 @@ function _vRankingCore(){
                 <div class="nw-meta">${winner.wins}–${winner.losses} · ${wWr}\u00A0% Quote</div>
               </div>
               <div class="nw-val"><div class="v num${winner.eloNet<0?' minus':''}">${
-                winner.eloNet>=0?'+':''}${winner.eloNet}</div><div class="l">${eloLabel}</div></div>
+                winner.eloNet>=0?'+':'−'}${Math.abs(winner.eloNet)}</div><div class="l">${eloLabel}</div></div>
             </div>
           </div>`;
       } else {
@@ -13159,7 +13159,7 @@ function _vRankingCore(){
             <div class="rmeta"><span>${t.w}–${t.g-t.w}</span>
               <span class="wbar"><i style="width:${wr}%"></i></span><span>${wr}\u00A0%</span></div>
           </div>
-          <div class="rval"><div class="big num">${e>=0?'+':''}${e}</div>
+          <div class="rval"><div class="big num">${e>=0?'+':'−'}${Math.abs(e)}</div>
             <div class="small">Elo</div></div>
         </div>`;
       };
@@ -14279,7 +14279,7 @@ const AW_WERT = {
                 b:x=>x.v+' von '+x.n+' als Player of the Week', f:x=>x.q},
   dayKing:     {l:R=>R.dayKingList||[], s:x=>Math.round(x.q*1000), z:x=>_awPz(x.q), e:()=>'der eigenen Spieltage',
                 b:x=>x.v+' von '+x.n+' als Player of the Day', f:x=>x.q},
-  mvt:         {l:R=>R.mvt, s:x=>Math.round(x.v), z:x=>(x.v>=0?'+':'')+Math.round(x.v), e:()=>'Elo zusammen', b:x=>x.g+' Partien zusammen'},
+  mvt:         {l:R=>R.mvt, s:x=>Math.round(x.v), z:x=>(Math.round(x.v)>=0?'+':'−')+Math.abs(Math.round(x.v)), e:()=>'Elo zusammen', b:x=>x.g+' Partien zusammen'},
   bestDuo:     {l:R=>R.bestDuo, s:x=>x.g, z:x=>x.g, e:()=>'Partien zusammen', b:x=>x.w+' davon gewonnen', gilt:x=>x.g>=2},
   unstoppable: {l:R=>R.unstoppableList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg in Folge','Siege in Folge'), lauf:true},
   concreteWall:{l:R=>R.concreteWallList, s:x=>-Math.round(x.v*100), z:x=>'Ø '+komma(x.v,2), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Partien zusammen', f:x=>x.v},
@@ -14290,7 +14290,7 @@ const AW_WERT = {
   scorer:      {l:R=>R.scorer, s:x=>Math.round(x.avg*10), z:x=>'Ø '+komma(x.avg,1), e:()=>'Tore je Partie', b:x=>'aus '+x.g+' Sturmpartien', f:x=>x.avg},
   wall:        {l:R=>R.wall, s:x=>-Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Abwehrpartien', f:x=>x.v/x.g},
   ice:         {l:R=>R.iceList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg zu null','Siege zu null'), b:()=>'in der Abwehr', gilt:x=>x.v>=1},
-  plusMinus:   {l:R=>R.plusMinusList, s:x=>Math.round(x.v*10), z:x=>{ const v=Math.round(x.v*10)/10; return 'Ø '+(v>=0?'+':'')+komma(v,1); }, e:()=>'Torbilanz je Partie', b:x=>x.gf+':'+x.ga+' aus '+x.g+' Partien', f:x=>x.v},
+  plusMinus:   {l:R=>R.plusMinusList, s:x=>Math.round(x.v*10), z:x=>{ const v=Math.round(x.v*10)/10; return 'Ø '+(v>=0?'+':'−')+komma(Math.abs(v), 1); }, e:()=>'Torbilanz je Partie', b:x=>x.gf+':'+x.ga+' aus '+x.g+' Partien', f:x=>x.v},
   endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Begegnungen', f:x=>x.pct},
   clutch:      {l:R=>R.clutchList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote in engen Partien', b:x=>x.w+' von '+x.g+' engen Partien gewonnen', f:x=>x.wr},
   carryKing:   {l:R=>R.carryList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg mit dem Schwächsten','Siege mit dem Schwächsten'), gilt:x=>x.v>=1},
@@ -14498,7 +14498,7 @@ function showTopList(c){
 
 function openTopList(kind){
   const teamRow=t=>({ids:t.ids, name:t.ids.map(pname).join(' & '),
-    val:(t.elo>=0?'+':'')+Math.round(t.elo)+' Elo', detail:t.w+'/'+t.g+' Siege'});
+    val:(Math.round(t.elo)>=0?'+':'−')+Math.abs(Math.round(t.elo))+' Elo', detail:t.w+'/'+t.g+' Siege'});
   if(kind==='periodTeam'){
     return showTopList({title:'Bestes Team', sub:periodLabel(period),
       ic:AW_IC.mvt, cls:'blue', rows:_teamEloRanking(matchesInPeriod(period),1).filter(t=>t.elo>0).map(teamRow),
@@ -14884,7 +14884,7 @@ function vTeams(nurErgebnis=false){
       mainColor=gd>=0?'var(--acid)':'var(--red)';
     } else if(teamSort==='elo'){
       const eloGainTotal=Math.round(gSim.teamElo[keyTeam]||0);
-      mainValue=(eloGainTotal>=0?'+':'')+eloGainTotal;
+      mainValue=(eloGainTotal>=0?'+':'−')+Math.abs(eloGainTotal);
       mainColor=eloGainTotal>=0?'var(--acid)':'var(--red)';
     }
 
@@ -14902,7 +14902,7 @@ function vTeams(nurErgebnis=false){
         ${avPair(t.ids[0],t.ids[1])}
         <div class="tm-mitte">
           <div class="tm-name">${esc(t.ids.map(pname).join(' & '))}</div>
-          <div class="tm-bil num">${t.w}–${t.g-t.w} · ${gd>=0?'+':''}${gd} Tore</div>
+          <div class="tm-bil num">${t.w}–${t.g-t.w} · ${gd>=0?'+':'−'}${Math.abs(gd)} Tore</div>
           <div class="tm-bar"><i style="width:${(t.w/t.g*100).toFixed(1)}%"></i></div>
         </div>
         <div class="tm-wert" style="color:${i===0&&isTop&&teamSort==='wr'?'var(--gold)':mainColor}">${mainValue}</div>
@@ -14964,7 +14964,7 @@ function vHistory(){
     const team=(ids,w,r)=>`<div class="mteam${r?' r':''} ${w?'won':'lost'}"><span class="mteam-av">${ids.map(id=>{const p=pmap()[id];return p?avHtml(p,'',{}):'';}).join('')}</span>`
       +`<span class="mteam-n">${esc(pname(ids[0]))} & ${esc(pname(ids[1]))}</span></div>`;
     const dl=ids=>ids.map(id=>{const d=(m.deltas||{})[id]||0;
-      return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${d>=0?'+':''}${Math.round(d)}</span></span>`;}).join('');
+      return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></span>`;}).join('');
     const earned=badgesEarnedInMatch(m.id);
     const badgeChips=earned.length?`<div class="mrow-bd">${earned.map(e=>
       `<span>${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
@@ -15281,7 +15281,7 @@ function updatePreview(){
       <span class="dn">${esc(P[s.id].name)}
         <span class="chip ${s.pos}">${s.pos==='atk'?'STU':'ABW'}</span>
       </span>
-      <span class="delta-v ${d>=0?'pos':'neg'}">${d>=0?'+':''}${Math.round(d)}</span>
+      <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span>
     </div>`;
   };
   slot.innerHTML = `<div class="preview">
@@ -17349,7 +17349,7 @@ function showPlayer(id){
       const last=points[points.length-1];
       const net=Math.round(series[series.length-1])-Math.round(series[0]);
       const netCls=net>=0?'pos':'neg';
-      const netTxt=(net>=0?'+':'')+net;
+      const netTxt=(net>=0?'+':'−')+Math.abs(net);
       const lineCol='var(--ak)';
       const gradId='ppspark-'+id;
       sparkHtml=`
@@ -17500,7 +17500,7 @@ function showPlayer(id){
         const cls = sn.place===1?'gold':sn.place===2?'silver':sn.place===3?'bronze':'';
         const medal = sn.place>=1&&sn.place<=3 ? medalB(sn.place-1) : '';
         const eloCls = sn.eloDelta>=0?'pos':'neg';
-        const eloTxt = (sn.eloDelta>=0?'+':'')+sn.eloDelta;
+        const eloTxt = (sn.eloDelta>=0?'+':'−')+Math.abs(sn.eloDelta);
         return `<div class="pp-sn ${cls}">
           <div class="mo">${esc(sn.label)}</div>
           <div class="pl"><span class="n big">${sn.place?sn.place+'.':'–'}</span></div>
@@ -17689,7 +17689,7 @@ const rankProgHtml = rInfo ? `
       <div class="pp-kpi">
         <div class="pp-k"><div class="v">${s.wins}</div><div class="l">Siege</div></div>
         <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}"><div class="v">${wr}\u00A0%</div><div class="l">Siegquote</div></div>
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}"><div class="v">${s.gd>=0?'+':''}${s.gd}</div><div class="l">Torbilanz</div></div>
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}"><div class="v">${s.gd>=0?'+':'−'}${Math.abs(s.gd)}</div><div class="l">Torbilanz</div></div>
       </div>
     </div>
 
@@ -19340,12 +19340,12 @@ function showH2H(idA, idB){
   const oppWr   = d.asOppForA.g ? Math.round(d.asOppForA.w / d.asOppForA.g * 100) : 0;
   const teamGdRaw  = d.asTeam.gf - d.asTeam.ga;
   const oppGdRaw   = d.asOppForA.gf - d.asOppForA.ga;
-  const teamGd  = (teamGdRaw>=0?'+':'') + teamGdRaw;
-  const oppGd   = (oppGdRaw>=0?'+':'') + oppGdRaw;
+  const teamGd  = (teamGdRaw>=0?'+':'−')+Math.abs(teamGdRaw);
+  const oppGd   = (oppGdRaw>=0?'+':'−')+Math.abs(oppGdRaw);
   const teamElo = Math.round(d.asTeam.eloDelta);
   const oppElo  = Math.round(d.asOppForA.eloDelta);
-  const teamEloStr = (teamElo>=0?'+':'') + teamElo;
-  const oppEloStr  = (oppElo>=0?'+':'') + oppElo;
+  const teamEloStr = (teamElo>=0?'+':'−')+Math.abs(teamElo);
+  const oppEloStr  = (oppElo>=0?'+':'−')+Math.abs(oppElo);
   const teamEloCol = teamElo>=0 ? 'var(--acid)' : 'var(--red)';
   const oppEloCol  = oppElo>=0  ? 'var(--acid)' : 'var(--red)';
 
@@ -19511,8 +19511,8 @@ function showTeam(p1Id,p2Id){
   }
 
   const wr=Math.round(d.wr*100);
-  const gdStr=(d.gd>=0?'+':'')+d.gd;
-  const eloStr=(d.eloDelta>=0?'+':'')+d.eloDelta;
+  const gdStr=(d.gd>=0?'+':'−')+Math.abs(d.gd);
+  const eloStr=(d.eloDelta>=0?'+':'−')+Math.abs(d.eloDelta);
 
   const avBig=(p)=>avHtml(p, '', {ins:true, px:96});
   const avSm=(p,marginLeft)=>{
@@ -19602,7 +19602,7 @@ function showTeam(p1Id,p2Id){
         <div class="duo-kz-s num">${d.wins} ${d.wins === 1 ? 'Sieg' : 'Siege'} · ${d.losses} ${d.losses === 1 ? 'Niederlage' : 'Niederlagen'}${folge.length > 50 ? ' · die letzten 50' : ''}</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${d.gd >= 0 ? 'auf' : 'ab'}">${gdStr}</b><span>Torbilanz</span></div>
         <div class="duo-kz-skala"><i class="${jePartie >= 0 ? 'auf' : 'ab'}" style="${jePartie >= 0 ? 'left:50%' : 'right:50%'};width:${bw.toFixed(1)}%"></i></div>
-        <div class="duo-kz-s num">Ø ${jePartie >= 0 ? '+' : ''}${komma(jePartie, 1)} je Partie</div></div>
+        <div class="duo-kz-s num">Ø ${jePartie>=0?'+':'−'}${komma(Math.abs(jePartie), 1)} je Partie</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${d.eloDelta >= 0 ? 'auf' : 'ab'}">${eloStr}</b><span>Elo zusammen</span></div>
         <svg class="duo-kz-linie ${d.eloDelta >= 0 ? 'auf' : 'ab'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pfad}"/></svg>
         <div class="duo-kz-s num">aus ${d.games} ${d.games === 1 ? 'Partie' : 'Partien'}, alle Saisons</div></div>
@@ -19820,7 +19820,7 @@ function showMatchDetail(mid){
   _sheetSetReopen(()=>showMatchDetail(mid));
   const line=(id,pos)=>{
     const d=(m.deltas||{})[id]||0;
-    return `<div class="delta-row" data-md-spieler="${esc(id)}" style="cursor:pointer"><span class="dn">${esc(pname(id))} <span class="chip ${pos}">${svgI(pos==='atk'?'bolt':'shield')}${pos==='atk'?'Sturm':'Abwehr'}</span></span><span class="delta-v ${d>=0?'pos':'neg'}">${d>=0?'+':''}${Math.round(d)}</span></div>`;
+    return `<div class="delta-row" data-md-spieler="${esc(id)}" style="cursor:pointer"><span class="dn">${esc(pname(id))} <span class="chip ${pos}">${svgI(pos==='atk'?'bolt':'shield')}${pos==='atk'?'Sturm':'Abwehr'}</span></span><span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></div>`;
   };
   const earned=badgesEarnedInMatch(mid);
   const earnedHtml=earned.length?`
@@ -19910,7 +19910,7 @@ function showMatchDetail(mid){
         <div><span style="color:var(--ink)">${f.label}</span> <span style="color:var(--muted);font-size:10px">${f.desc}</span></div>
         <span class="ea-wert" style="font-family:'Sometype Mono',monospace;font-weight:700;color:${f.val>=0?'var(--acid)':'var(--red)'}">${sign(f.val)}</span>
       </div>`).join('');
-      const divergeNote=rowDiverged?`<div class="ea-heute" style="font-size:10px;color:var(--gold);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-family:'Sometype Mono',monospace">Verbucht wurden ${dbDeltas[id]>=0?'+':''}${dbDeltas[id]} mit den Einstellungen vom Tag der Partie</div>`:'';
+      const divergeNote=rowDiverged?`<div class="ea-heute" style="font-size:10px;color:var(--gold);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-family:'Sometype Mono',monospace">Verbucht wurden ${dbDeltas[id]>=0?'+':'−'}${Math.abs(dbDeltas[id])} mit den Einstellungen vom Tag der Partie</div>`:'';
       return `<div class="ea-spieler" style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;margin-top:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span style="font-weight:700;font-size:13px">${esc(pname(id))}</span>
@@ -21104,9 +21104,10 @@ function _buildStories(){
           id: 'season_endspurt_'+sid,
           cat: 'highlight',
           ic: 'saisonKal',
-          title: `Noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'} um den Monat`,
-          desc: `${nameOf(rankList[0].pid)} führt mit ${rankList[0].elo} Elo, `
-              + `${nameOf(rankList[1].pid)} liegt ${gap} dahinter.`,
+          title: `Noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'} bis zum Monatsende`,
+          desc: gap > 0
+            ? `${nameOf(rankList[0].pid)} führt mit ${rankList[0].elo} Elo, ${nameOf(rankList[1].pid)} liegt ${gap} Elo dahinter.`
+            : `${nameOf(rankList[0].pid)} und ${nameOf(rankList[1].pid)} liegen mit ${rankList[0].elo} Elo gleichauf.`,
           when: matches.length ? new Date(mts(matches[matches.length - 1])) : now,
           prio: STORY_PRIO.season_endgame,
           dataRef: {type:'season_endgame', sid, leader:rankList[0], second:rankList[1],
@@ -31129,7 +31130,7 @@ function _ndEloWirkung(matchId, pids){
       return `<div class="nd-elo" data-pid="${esc(x.pid)}" style="cursor:pointer">
         <span class="nd-elo-n">${esc((pm[x.pid] && pm[x.pid].name) || '?')}</span>
         <span class="nd-elo-b"><i class="${x.d >= 0 ? 'p' : 'n'}" style="width:${breit}%"></i></span>
-        <span class="nd-elo-v ${x.d >= 0 ? 'g' : 'r'}">${x.d >= 0 ? '+' : ''}${x.d}</span>
+        <span class="nd-elo-v ${x.d >= 0 ? 'g' : 'r'}">${x.d>=0?'+':'−'}${Math.abs(x.d)}</span>
         ${rang}
       </div>`;
     }).join('');
@@ -32403,7 +32404,7 @@ function _ndMitteRoh(s){
           </div>
           ${eloChg !== null ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Elo-Veränderung</div>
-            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':''}${eloChg}</div>
+            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':'−'}${Math.abs(eloChg)}</div>
           </div>` : ''}
           ${rankInfo ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Tabelle</div>
@@ -32450,7 +32451,7 @@ function _ndMitteRoh(s){
         return medaille + playersHtml + nemRow
           + (eloChg !== null ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Elo aus dieser Partie</div>
-            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':''}${eloChg}</div></div>` : '')
+            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':'−'}${Math.abs(eloChg)}</div></div>` : '')
           + (matchHtml ? `<div class="nd-section">Die Partie</div>${matchHtml}` : '');
       }
       case 'badge_marken': {
@@ -32569,7 +32570,7 @@ function _ndMitteRoh(s){
         let elo = null;
         try { elo = Math.round(((getGlobalSim() || {}).careerElo || {})[d.pid]); } catch(e){}
         return `<div class="nd-gwert ${d.delta >= 0 ? '' : 'rot'}">
-            <b>${d.delta >= 0 ? '+' : ''}${d.delta}</b><span>Elo an diesem Tag</span></div>
+            <b>${d.delta>=0?'+':'−'}${Math.abs(d.delta)}</b><span>Elo an diesem Tag</span></div>
           ${form.strip ? `<div class="nd-section">Die letzten Partien</div>
             <div class="nd-form-strip">${form.strip}</div>` : ''}
           ${elo ? `<div class="nd-stat-row"><div class="nd-stat-label">Stand jetzt</div>

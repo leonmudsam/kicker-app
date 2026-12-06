@@ -217,13 +217,13 @@ function _vRankingCore(){
       const wr=x.games?Math.round(x.wins/x.games*100):0;
       if(metrik==='wins')     return {big:x.wins, small:'Siege'};
       if(metrik==='winrate')  return {big:wr+'\u00A0%', small:x.wins+'–'+x.losses};
-      if(metrik==='goaldiff') return {big:(x.gd>=0?'+':'')+x.gd, small:'Torbilanz'};
+      if(metrik==='goaldiff') return {big:(x.gd>=0?'+':'−')+Math.abs(x.gd), small:'Torbilanz'};
       if(metrik==='streak')   return {big:x.curStreak>0?x.curStreak+'W':x.curStreak<0?(-x.curStreak)+'L':'–',
                                       small:x.curStreak>0?'Siege':x.curStreak<0?'Niederlagen':'neutral'};
       if(metrik==='games')    return {big:x.games, small:'Partien'};
       return period==='season'
         ? {big:x.elo, small:'Elo'}
-        : {big:(x.eloNet>=0?'+':'')+x.eloNet, small:'Elo'};
+        : {big:(x.eloNet>=0?'+':'−')+Math.abs(x.eloNet), small:'Elo'};
     };
     // Der Erste bekommt eine Aufschrift — aber nur, wenn nach der Leitgröße
     // sortiert ist. Unter „Tordiff" wäre „Player of the Season" eine
@@ -317,7 +317,7 @@ function _vRankingCore(){
                 <div class="nw-meta">${winner.wins}–${winner.losses} · ${wWr}\u00A0% Quote</div>
               </div>
               <div class="nw-val"><div class="v num${winner.eloNet<0?' minus':''}">${
-                winner.eloNet>=0?'+':''}${winner.eloNet}</div><div class="l">${eloLabel}</div></div>
+                winner.eloNet>=0?'+':'−'}${Math.abs(winner.eloNet)}</div><div class="l">${eloLabel}</div></div>
             </div>
           </div>`;
       } else {
@@ -509,7 +509,7 @@ function _vRankingCore(){
             <div class="rmeta"><span>${t.w}–${t.g-t.w}</span>
               <span class="wbar"><i style="width:${wr}%"></i></span><span>${wr}\u00A0%</span></div>
           </div>
-          <div class="rval"><div class="big num">${e>=0?'+':''}${e}</div>
+          <div class="rval"><div class="big num">${e>=0?'+':'−'}${Math.abs(e)}</div>
             <div class="small">Elo</div></div>
         </div>`;
       };

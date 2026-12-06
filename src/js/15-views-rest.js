@@ -109,7 +109,7 @@ function vTeams(nurErgebnis=false){
       mainColor=gd>=0?'var(--acid)':'var(--red)';
     } else if(teamSort==='elo'){
       const eloGainTotal=Math.round(gSim.teamElo[keyTeam]||0);
-      mainValue=(eloGainTotal>=0?'+':'')+eloGainTotal;
+      mainValue=(eloGainTotal>=0?'+':'−')+Math.abs(eloGainTotal);
       mainColor=eloGainTotal>=0?'var(--acid)':'var(--red)';
     }
 
@@ -125,13 +125,15 @@ function vTeams(nurErgebnis=false){
     // [§C25]. Die Zeile nannte „26–4" als Zahl, und ob ein Duo knapp oder
     // klar vorn liegt, musste man ausrechnen — die Ranglistenzeile der
     // Spieler zeigt dasselbe seit jeher als Balken [§C27].
+    // Eine negative Bilanz trägt das Minuszeichen wie jede Elo-Änderung der
+    // App; mit dem Bindestrich stand „-3“ schmaler und tiefer als „+3“.
     return `<div class="rrow tm-row${top ? ' tm-top' : ''}" data-team="${esc(t.ids.join('|'))}" style="--tm-rand:${borderColor}">
       <div class="tm-zeile">
         ${rankBlock}
         ${avPair(t.ids[0],t.ids[1])}
         <div class="tm-mitte">
           <div class="tm-name">${esc(t.ids.map(pname).join(' & '))}</div>
-          <div class="tm-bil num">${t.w}–${t.g-t.w} · ${gd>=0?'+':''}${gd} Tore</div>
+          <div class="tm-bil num">${t.w}–${t.g-t.w} · ${gd>=0?'+':'−'}${Math.abs(gd)} Tore</div>
           <div class="tm-bar"><i style="width:${(t.w/t.g*100).toFixed(1)}%"></i></div>
         </div>
         <div class="tm-wert" style="color:${i===0&&isTop&&teamSort==='wr'?'var(--gold)':mainColor}">${mainValue}</div>
@@ -213,7 +215,7 @@ function vHistory(){
     const team=(ids,w,r)=>`<div class="mteam${r?' r':''} ${w?'won':'lost'}"><span class="mteam-av">${ids.map(id=>{const p=pmap()[id];return p?avHtml(p,'',{}):'';}).join('')}</span>`
       +`<span class="mteam-n">${esc(pname(ids[0]))} & ${esc(pname(ids[1]))}</span></div>`;
     const dl=ids=>ids.map(id=>{const d=(m.deltas||{})[id]||0;
-      return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${d>=0?'+':''}${Math.round(d)}</span></span>`;}).join('');
+      return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></span>`;}).join('');
     const earned=badgesEarnedInMatch(m.id);
     const badgeChips=earned.length?`<div class="mrow-bd">${earned.map(e=>
       `<span>${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
@@ -555,7 +557,7 @@ function updatePreview(){
       <span class="dn">${esc(P[s.id].name)}
         <span class="chip ${s.pos}">${s.pos==='atk'?'STU':'ABW'}</span>
       </span>
-      <span class="delta-v ${d>=0?'pos':'neg'}">${d>=0?'+':''}${Math.round(d)}</span>
+      <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span>
     </div>`;
   };
   // Die Siegchance steht schon unter dem Stand (_matchChanceHtml); hier

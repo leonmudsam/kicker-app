@@ -70,7 +70,7 @@ function showPotwRecap(opts){
     const games=mainPotwStats.wins+mainPotwStats.losses;
     const winrate=games?Math.round((mainPotwStats.wins/games)*100):0;
     const eloDelta=Math.round(mainPotwStats.eloDelta);
-    const eloDeltaStr=(eloDelta>=0?'+':'')+eloDelta;
+    const eloDeltaStr=(eloDelta>=0?'+':'−')+Math.abs(eloDelta);
 
     const uniquePlayers=new Set();
     ms.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>uniquePlayers.add(id)));
@@ -435,7 +435,7 @@ function showPotdRecap(opts){
     const games=s.wins+s.losses;
     const winrate=games?Math.round((s.wins/games)*100):0;
     const eloDelta=Math.round(s.eloDelta);
-    const eloDeltaStr=(eloDelta>=0?'+':'')+eloDelta;
+    const eloDeltaStr=(eloDelta>=0?'+':'−')+Math.abs(eloDelta);
 
     const uniquePlayers=new Set();
     dayMatches.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>uniquePlayers.add(id)));

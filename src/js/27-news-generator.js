@@ -191,9 +191,14 @@ function _buildStories(){
           id: 'season_endspurt_'+sid,
           cat: 'highlight',
           ic: 'saisonKal',
-          title: `Noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'} um den Monat`,
-          desc: `${nameOf(rankList[0].pid)} führt mit ${rankList[0].elo} Elo, `
-              + `${nameOf(rankList[1].pid)} liegt ${gap} dahinter.`,
+          // „Noch 6 Tage um den Monat" war kein Satz, und „liegt 2 dahinter"
+          // ließ offen, zwei wovon.
+          title: `Noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'} bis zum Monatsende`,
+          // Bei gleicher Elo stand „liegt 0 dahinter" oder „führt …, liegt
+          // gleichauf" — wer gleichauf liegt, führt nicht.
+          desc: gap > 0
+            ? `${nameOf(rankList[0].pid)} führt mit ${rankList[0].elo} Elo, ${nameOf(rankList[1].pid)} liegt ${gap} Elo dahinter.`
+            : `${nameOf(rankList[0].pid)} und ${nameOf(rankList[1].pid)} liegen mit ${rankList[0].elo} Elo gleichauf.`,
           // NICHT `now`: der Zeitstempel wäre der Moment, in dem jemand die
           // App öffnet, und die Karte stünde im Feed über der letzten Partie
           // statt unter ihr. Sie beschreibt den Stand nach dem letzten

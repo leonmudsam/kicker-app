@@ -187,7 +187,7 @@ function showPlayer(id){
       // Konsistenz mit der Elo-Anzeige: gerundete Endsumme minus gerundeter Start
       const net=Math.round(series[series.length-1])-Math.round(series[0]);
       const netCls=net>=0?'pos':'neg';
-      const netTxt=(net>=0?'+':'')+net;
+      const netTxt=(net>=0?'+':'−')+Math.abs(net);
       // [§C25] Regel 1: Die eigene Elo-Kurve heißt „ich" — sie trägt die
       // Rangfarbe, nicht Grün oder Rot. Die Richtung steht als Vorzeichen
       // im Fuß darunter, wo Regel 3 gilt.
@@ -373,7 +373,7 @@ function showPlayer(id){
         const cls = sn.place===1?'gold':sn.place===2?'silver':sn.place===3?'bronze':'';
         const medal = sn.place>=1&&sn.place<=3 ? medalB(sn.place-1) : '';
         const eloCls = sn.eloDelta>=0?'pos':'neg';
-        const eloTxt = (sn.eloDelta>=0?'+':'')+sn.eloDelta;
+        const eloTxt = (sn.eloDelta>=0?'+':'−')+Math.abs(sn.eloDelta);
         return `<div class="pp-sn ${cls}">
           <div class="mo">${esc(sn.label)}</div>
           <div class="pl"><span class="n big">${sn.place?sn.place+'.':'–'}</span></div>
@@ -614,7 +614,7 @@ const rankProgHtml = rInfo ? `
       <div class="pp-kpi">
         <div class="pp-k"><div class="v">${s.wins}</div><div class="l">Siege</div></div>
         <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}"><div class="v">${wr}\u00A0%</div><div class="l">Siegquote</div></div>
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}"><div class="v">${s.gd>=0?'+':''}${s.gd}</div><div class="l">Torbilanz</div></div>
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}"><div class="v">${s.gd>=0?'+':'−'}${Math.abs(s.gd)}</div><div class="l">Torbilanz</div></div>
       </div>
     </div>
 

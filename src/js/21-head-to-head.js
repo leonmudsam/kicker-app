@@ -41,12 +41,12 @@ function showH2H(idA, idB){
   const oppWr   = d.asOppForA.g ? Math.round(d.asOppForA.w / d.asOppForA.g * 100) : 0;
   const teamGdRaw  = d.asTeam.gf - d.asTeam.ga;
   const oppGdRaw   = d.asOppForA.gf - d.asOppForA.ga;
-  const teamGd  = (teamGdRaw>=0?'+':'') + teamGdRaw;
-  const oppGd   = (oppGdRaw>=0?'+':'') + oppGdRaw;
+  const teamGd  = (teamGdRaw>=0?'+':'−')+Math.abs(teamGdRaw);
+  const oppGd   = (oppGdRaw>=0?'+':'−')+Math.abs(oppGdRaw);
   const teamElo = Math.round(d.asTeam.eloDelta);
   const oppElo  = Math.round(d.asOppForA.eloDelta);
-  const teamEloStr = (teamElo>=0?'+':'') + teamElo;
-  const oppEloStr  = (oppElo>=0?'+':'') + oppElo;
+  const teamEloStr = (teamElo>=0?'+':'−')+Math.abs(teamElo);
+  const oppEloStr  = (oppElo>=0?'+':'−')+Math.abs(oppElo);
   const teamEloCol = teamElo>=0 ? 'var(--acid)' : 'var(--red)';
   const oppEloCol  = oppElo>=0  ? 'var(--acid)' : 'var(--red)';
 
