@@ -724,6 +724,7 @@ function showSeasonRecap(season, opts){
   _recapMarkSeen('recap_shown_'+sid, 'season:'+sid);
   document.getElementById('closeRecapBtn').onclick = () => closeSheet();
   const wurzel = document.getElementById('sheet');
+  saisonWaehlerZeigen(wurzel);
   wurzel.querySelectorAll('[data-rcpsaison]').forEach(b => b.onclick = () => {
     const s = seasons.find(x => x.id === b.dataset.rcpsaison);
     if(s) showSeasonRecap(s, {wechsel:true});

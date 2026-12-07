@@ -856,7 +856,12 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           : `Gerade steht sonst keiner so lange in Folge darin.`);
     return { cat:'history', ic:'verlauf', prio:4, title, desc, anlass:schluss,
       vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : c.art === 'erstgold' ? 'erste legendäre' : 'Monate in Folge',
-      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art, z:c.z.slice(-8), lauf:c.lauf} } };
+      // So viele Zeilen zu acht Monaten, dass der Monat aus dem Titel im
+      // Bild ist (dazu der laufende und einer davor), höchstens drei: der
+      // Titel nannte den ersten Monat der Reihe, und bei mehr als acht
+      // Monaten in Folge lag er vor der ersten Zelle.
+      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art,
+        z:c.z.slice(-Math.min(24, Math.max(8, Math.ceil(((c.art === 'reihe' || c.art === 'gold' ? c.lauf : 0) + 2) / 8) * 8))), lauf:c.lauf} } };
   }});
 
   // ── 6. Die Chemie eines Duos ────────────────────────────────────────

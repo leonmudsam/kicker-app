@@ -661,7 +661,7 @@
   .aw-t-held > .av{--av:40px}
   .aw-t-wer{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
   .aw-t-name{font-size:13px;font-weight:700;color:var(--ink);line-height:1.2;overflow-wrap:break-word;hyphens:auto}
-  .aw-t-beleg{font-size:10.5px;color:var(--muted);line-height:1.3}
+  .aw-t-beleg{font-size:10.5px;color:var(--muted);line-height:1.3;overflow-wrap:break-word;hyphens:auto}
   .aw-t-leer{width:40px;height:40px;border-radius:50%;
     border:1px dashed var(--line2);display:grid;place-items:center;
     color:var(--faint);font-family:'Sometype Mono',monospace;font-size:15px}
@@ -1234,7 +1234,8 @@
   .pp-k:active{transform:scale(.985)}
   .pp-k.f{background:radial-gradient(120% 100% at 50% 0%,rgba(190,242,100,.08) 0%,transparent 70%),var(--surface);
     border-color:rgba(190,242,100,.18)}
-  .pp-k .v{font-family:'Archivo Black',sans-serif;font-size:24px;line-height:1;letter-spacing:-.02em}
+  .pp-k{container-type:inline-size}
+  .pp-k .v{font-family:'Archivo Black',sans-serif;font-size:min(24px, calc(100cqi / (var(--z, 1) * .56)));line-height:1;letter-spacing:-.02em;white-space:nowrap}
   .pp-k.f .v{color:var(--acid)}
   .pp-k.pos .v{color:var(--acid)} .pp-k.neg .v{color:var(--red)}
   .pp-k .l{margin-top:7px;font-size:9.5px;font-weight:700;letter-spacing:.16em;
@@ -3098,7 +3099,9 @@
   .rcp-label.metall{color:var(--silber);background:rgba(194,201,208,.08);border-color:rgba(194,201,208,.3)}
   .rcp-month{font-family:'Archivo Black',sans-serif;font-size:32px;letter-spacing:-.03em;margin-top:10px;line-height:1}
   .rcp-meta{font-size:11.5px;color:var(--muted);font-family:'Sometype Mono',monospace;margin-top:6px;letter-spacing:.04em}
-  .rcp-head .saisonwahl{justify-content:center;margin:10px 0 0}
+  .rcp-head .saisonwahl{margin:10px 0 0}
+  .rcp-head .saisonwahl > :first-child{margin-left:auto}
+  .rcp-head .saisonwahl > :last-child{margin-right:auto}
 
   .rcp-section{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
     letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:4px 2px 10px;
@@ -6426,7 +6429,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-mk-z svg{width:44px;height:44px;display:block;opacity:.6}
 
   .ff-cr-k{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .ff-cr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+  .ff-cr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:9px 5px}
   .ff-cr-c{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
   .ff-cr-c small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
   .ff-cr .lc-cell{width:100%;max-width:64px;cursor:inherit;padding:7px 2px}
@@ -7266,7 +7269,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.06.86ebb28b';
+const BUILD_VERSION='2026.12.07.203cfcd9';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9835,6 +9838,7 @@ function showSeasonRecap(season, opts){
   _recapMarkSeen('recap_shown_'+sid, 'season:'+sid);
   document.getElementById('closeRecapBtn').onclick = () => closeSheet();
   const wurzel = document.getElementById('sheet');
+  saisonWaehlerZeigen(wurzel);
   wurzel.querySelectorAll('[data-rcpsaison]').forEach(b => b.onclick = () => {
     const s = seasons.find(x => x.id === b.dataset.rcpsaison);
     if(s) showSeasonRecap(s, {wechsel:true});
@@ -10315,9 +10319,9 @@ function _posvPfad(pts){
 function posvVorschauHtml(sid){
   const data = getSeasonPositionHistory(sid);
   if(data.empty || !data.activeIds.length || !data.lastDay) return '';
-  const W = 320, H = 132, ML = 16, MR = 10, MT = 8, MB = 16;
-  const PW = W - ML - MR, PH = H - MT - MB;
   const N = data.activeIds.length, D = data.lastDay;
+  const W = 320, H = 132, ML = N >= 10 ? 22 : 16, MR = 10, MT = 8, MB = 16;
+  const PW = W - ML - MR, PH = H - MT - MB;
   const xOf = day => ML + (D <= 1 ? PW / 2 : (day - 1) / (D - 1) * PW);
   const yOf = pos => MT + (N <= 1 ? PH / 2 : (pos - 1) / (N - 1) * PH);
   const ids = data.activeIds.filter(id => _posvJetzt(data, id) !== null)
@@ -11698,6 +11702,15 @@ function saisonWaehlerHtml(id, gewaehlt, opts){
         title="${esc(seasonLabel(sid))}${sid===cur?' · läuft':''}">${
         sid===cur?'<i class="sw-live"></i>':''}${esc(kurz)}</button>`;
     }).join('')}</div>`;
+}
+
+function saisonWaehlerZeigen(root){
+  if(!root) return;
+  root.querySelectorAll('.saisonwahl').forEach(el => {
+    const on = el.querySelector('button.on');
+    if(!on || el.scrollWidth <= el.clientWidth) return;
+    el.scrollLeft = Math.max(0, on.offsetLeft - el.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);
+  });
 }
 
 function wochentagMo(d){ return (d.getDay() + 6) % 7; }
@@ -17296,6 +17309,7 @@ function showPlayer(id){
   const {best,worst}=bestWorstMate(id, s, _bezWer);
   const {nemesis:nem,favorite:fav}=nemesis(id, s, _bezWer);
   const wr=Math.round(s.wr*100);
+  const kachelZahl = t => `<div class="v" style="--z:${String(t).replace(/&nbsp;/g, ' ').length}">${t}</div>`;
   const atkWr=s.atkWr!==null?Math.round(s.atkWr*100):null;
   const defWr=s.defWr!==null?Math.round(s.defWr*100):null;
   const gSim=getGlobalSim();
@@ -17696,9 +17710,9 @@ const rankProgHtml = rInfo ? `
         <div class="m">${s.games} ${s.games === 1 ? 'Partie' : 'Partien'}</div>
       </div>
       <div class="pp-kpi">
-        <div class="pp-k"><div class="v">${s.wins}</div><div class="l">Siege</div></div>
-        <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}"><div class="v">${wr}\u00A0%</div><div class="l">Siegquote</div></div>
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}"><div class="v">${s.gd>=0?'+':'−'}${Math.abs(s.gd)}</div><div class="l">Torbilanz</div></div>
+        <div class="pp-k">${kachelZahl(s.wins)}<div class="l">Siege</div></div>
+        <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}">${kachelZahl(`${wr}\u00A0%`)}<div class="l">Siegquote</div></div>
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl((s.gd>=0?'+':'−') + Math.abs(s.gd))}<div class="l">Torbilanz</div></div>
       </div>
     </div>
 
@@ -19054,6 +19068,7 @@ function bind(){
       if(b && el.contains(b)) fn(b.dataset.saisonwahl);
     };
   };
+  saisonWaehlerZeigen(main);
   swBind('awSeasonPicker', sid=>{awPeriod='season';awSeasonId=sid;_renderNachEingabe();});
   swBind('ligaSeasonPicker', sid=>{
     period='season';
@@ -23608,7 +23623,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           : `Gerade steht sonst keiner so lange in Folge darin.`);
     return { cat:'history', ic:'verlauf', prio:4, title, desc, anlass:schluss,
       vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : c.art === 'erstgold' ? 'erste legendäre' : 'Monate in Folge',
-      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art, z:c.z.slice(-8), lauf:c.lauf} } };
+      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art,
+        z:c.z.slice(-Math.min(24, Math.max(8, Math.ceil(((c.art === 'reihe' || c.art === 'gold' ? c.lauf : 0) + 2) / 8) * 8))), lauf:c.lauf} } };
   }});
 
   const CHEMIE_MIN_PARTIEN = 12, CHEMIE_MIN_WERT = .05, CHEMIE_MIN_ZULETZT = 1;
@@ -29511,7 +29527,7 @@ const _FF_FORM = (() => {
         + `<span class="i">${svgI(ic || 'trophy')}</span><span class="n">${esc(kurz || '')}</span></span>${mon}</span>`;
     }).join('');
     return `<div class="ff-cr-k">${chip(b.p)}${_ffNm(b.p)}</div>`
-      + `<div class="ff-cr" style="--n:${z.length}">${zellen}</div>`;
+      + `<div class="ff-cr" style="--n:${Math.min(8, z.length)}">${zellen}</div>`;
   };
 
   const chemie = b => {

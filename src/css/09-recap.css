@@ -11,7 +11,13 @@
   .rcp-meta{font-size:11.5px;color:var(--muted);font-family:'Sometype Mono',monospace;margin-top:6px;letter-spacing:.04em}
   /* Der Monatsstreifen steht mittig wie alles andere im Kopf; im Liga-Tab
      beginnt er links, weil er dort am Zeilenanfang eines Fließtextes sitzt. */
-  .rcp-head .saisonwahl{justify-content:center;margin:10px 0 0}
+  /* Mittig über die Ränder des ersten und letzten Knopfs, nicht über
+     justify-content: eine mittige Leiste, die überläuft, ragt auf beiden
+     Seiten hinaus, und den linken Teil erreicht kein Wischen. Bei dreißig
+     Saisons fehlten so die jüngsten fünfzehn. */
+  .rcp-head .saisonwahl{margin:10px 0 0}
+  .rcp-head .saisonwahl > :first-child{margin-left:auto}
+  .rcp-head .saisonwahl > :last-child{margin-right:auto}
 
   .rcp-section{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
     letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:4px 2px 10px;

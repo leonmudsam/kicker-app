@@ -432,7 +432,8 @@ const _FF_FORM = (() => {
     }).join('');
     // Wie viele Monate in Folge, sagt der Titel; die Zellen zeigen sie.
     return `<div class="ff-cr-k">${chip(b.p)}${_ffNm(b.p)}</div>`
-      + `<div class="ff-cr" style="--n:${z.length}">${zellen}</div>`;
+      // Mehr als acht Monate stehen in Zeilen zu acht.
+      + `<div class="ff-cr" style="--n:${Math.min(8, z.length)}">${zellen}</div>`;
   };
 
   // ── Die Chemie eines Duos: zwei Gesichter und ihr Bogen ───────────

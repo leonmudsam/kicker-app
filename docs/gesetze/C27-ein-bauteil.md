@@ -660,6 +660,11 @@ Der Saisonwähler (`.saisonwahl`, `saisonWaehlerHtml`) ist bewusst **keins**
 von beiden: er wählt weder Ansicht noch Filter, sondern den Zeitpunkt, von
 dem alles darunter handelt. Als `.ui-tabs` stand er zwischen zwei echten
 Reiterstreifen und war von ihnen nicht zu unterscheiden.
+Er wächst mit jedem Monat und schiebt nach dem Zeichnen die gewählte
+Saison ins Bild (`saisonWaehlerZeigen`): bei dreißig Saisons stand sie
+sonst hinter dem rechten Rand. Mittig steht er nur über die Ränder des
+ersten und letzten Knopfs, nie über `justify-content` — eine mittige Leiste,
+die überläuft, ragt links hinaus, wohin kein Wischen reicht.
 **Eine Grafik über einer Rangliste ist eine Zeile, die aufklappt**
 (`einblickHtml`, `15b-einblick.js`): die Rollen-Landkarte über den
 Positionen, das Netz der Duos über den Teams. Als volle Karte nahm jede

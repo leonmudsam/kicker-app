@@ -1888,7 +1888,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 
   /* Die Chronik einer Laufbahn: Zellen der Matrix in einer Reihe. */
   .ff-cr-k{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .ff-cr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:5px}
+  .ff-cr{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:9px 5px}
   .ff-cr-c{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
   .ff-cr-c small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
   .ff-cr .lc-cell{width:100%;max-width:64px;cursor:inherit;padding:7px 2px}

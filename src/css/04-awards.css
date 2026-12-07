@@ -170,7 +170,10 @@
   .aw-t-held > .av{--av:40px}
   .aw-t-wer{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
   .aw-t-name{font-size:13px;font-weight:700;color:var(--ink);line-height:1.2;overflow-wrap:break-word;hyphens:auto}
-  .aw-t-beleg{font-size:10.5px;color:var(--muted);line-height:1.3}
+  /* Trennbar wie der Name: neben zwei Gesichtern ist die Spalte schmal,
+     und ein langes Wort des Belegs liefe ungetrennt über den Rand der
+     Karte. */
+  .aw-t-beleg{font-size:10.5px;color:var(--muted);line-height:1.3;overflow-wrap:break-word;hyphens:auto}
   .aw-t-leer{width:40px;height:40px;border-radius:50%;
     border:1px dashed var(--line2);display:grid;place-items:center;
     color:var(--faint);font-family:'Sometype Mono',monospace;font-size:15px}

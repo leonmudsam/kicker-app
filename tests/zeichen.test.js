@@ -1278,6 +1278,126 @@ const ok = (c, msg, det) => {
     } finally { await h.browser.close(); }
   }
 
+  // ── Eine Liga nach dreißig Saisons ────────────────────────────────
+  // Die Testliga, dreißig Monate lang wiederholt: so sieht die Liga nach
+  // zweieinhalb Jahren aus. Gemessen stand dann die gewählte Saison hinter
+  // dem rechten Rand der Leiste, im Saison-Rückblick waren die jüngsten
+  // Saisons links aus der Leiste geschoben und nicht mehr erreichbar, die
+  // Platzzahl „12“ am Positionsverlauf ragte aus der Grafik, und die Reihe
+  // der Chronik zeigte acht Monate unter „seit“ einem Monat, der weiter
+  // zurücklag. Die Torbilanz ist bei 14 000 Partien vierstellig mit
+  // Vorzeichen („−4980“); die Kachel nimmt eine längere Zahl kleiner auf,
+  // statt sie abzuschneiden.
+  {
+    const {createHarness} = require('../tools/performance.cjs');
+    const LIGA = require('../tools/performance.cjs').fixtures;
+    const MONATE = 30, PRO_MONAT = 29;
+    const quelle = LIGA.matches.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    const step = Math.max(1, Math.floor(quelle.length / PRO_MONAT));
+    const auswahl = quelle.filter((_, i) => i % step === 0);
+    const t0 = new Date(auswahl[0].created_at).getTime(), t1 = new Date(auswahl[auswahl.length - 1].created_at).getTime();
+    const lm = [], ls = [];
+    for(let k = MONATE - 1; k >= 0; k--){
+      const anf = new Date(2026, 7 - k, 1), end = k === 0 ? new Date(2026, 7, 26, 18) : new Date(2026, 8 - k, 0, 22);
+      const id = `${anf.getFullYear()}-${String(anf.getMonth() + 1).padStart(2, '0')}`;
+      ls.push({id, start_date:id + '-01', end_date:`${id}-${String(new Date(anf.getFullYear(), anf.getMonth() + 1, 0).getDate()).padStart(2, '0')}`});
+      const span = end.getTime() - anf.getTime() - 86400000;
+      auswahl.forEach((m, i) => {
+        const f = (new Date(m.created_at).getTime() - t0) / (t1 - t0 || 1);
+        let t = anf.getTime() + 3600000 * 17 + Math.floor(f * span / 86400000) * 86400000 + i * 60000;
+        if(t > end.getTime()) t = end.getTime() - (i % 50) * 60000;
+        lm.push(Object.assign({}, m, {id:`L${id}-${i}`, created_at:new Date(t).toISOString(), deltas:{}}));
+      });
+    }
+    lm.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+    const lh = await createHarness({kontext:{viewport:{width:390, height:844}},
+      daten:{players:LIGA.players.map(p => Object.assign({}, p, {created_at:'2020-01-01T08:00:00.000Z'})), matches:lm, seasons:ls}});
+    try {
+      const warte = () => lh.page.waitForTimeout(500);
+      // Die gewählte Saison steht ganz in der Leiste, in der Ansicht und im Rückblick.
+      const imBild = () => lh.page.evaluate(() => [...document.querySelectorAll('.saisonwahl')]
+        .filter(el => el.getBoundingClientRect().width > 0).map(el => {
+          const on = el.querySelector('button.on'), r = el.getBoundingClientRect();
+          if(!on) return 'ohne Wahl';
+          const b = on.getBoundingClientRect();
+          return b.left >= r.left - 1 && b.right <= r.right + 1 ? null : on.textContent.trim() + ' bei ' + Math.round(b.left) + '–' + Math.round(b.right) + ' in ' + Math.round(r.left) + '–' + Math.round(r.right);
+        }).filter(Boolean));
+      const sids = JSON.parse(await lh.K(`JSON.stringify(allPastSeasons().slice().sort())`));
+      const raus = [];
+      for(const sid of [sids[0], sids[Math.floor(sids.length / 2)], sids[sids.length - 1]]){
+        await lh.K(`closeSheet(true);tab='awards';awView='awards';awPeriod='season';awSeasonId=${JSON.stringify(sid)};render()`);
+        await warte();
+        raus.push(...await imBild());
+      }
+      ok(sids.length >= 25 && !raus.length, `Bei ${sids.length} Saisons steht die gewählte ganz in der Leiste der Awards${raus.length ? ' — ' + raus.join(' | ') : ''}`);
+
+      const rueck = [];
+      for(const sid of [sids[0], sids[sids.length - 1]]){
+        await lh.K(`closeSheet(true);showSeasonRecap({id:${JSON.stringify(sid)}})`);
+        await lh.page.waitForTimeout(900);
+        rueck.push(...await imBild());
+        // Der erste Knopf ist erreichbar: eine mittig gesetzte Leiste, die
+        // überläuft, schob ihn links aus dem Bild, wohin kein Wischen reicht.
+        rueck.push(...await lh.page.evaluate(() => [...document.querySelectorAll('#sheet .saisonwahl')].map(el => {
+          const a = el.firstElementChild; if(!a) return null;
+          const vor = el.scrollLeft; el.scrollLeft = 0;
+          const x = a.getBoundingClientRect().left - el.getBoundingClientRect().left;
+          el.scrollLeft = vor;
+          return x >= -1 ? null : 'erster Knopf ' + Math.round(-x) + ' px links außerhalb';
+        }).filter(Boolean)));
+      }
+      ok(!rueck.length, `Im Saison-Rückblick steht die gewählte Saison in der Leiste, und jede ist erreichbar${rueck.length ? ' — ' + rueck.join(' | ') : ''}`);
+
+      // Die Platzzahlen am Positionsverlauf stehen in seiner Grafik.
+      await lh.K(`closeSheet(true);tab='ranking';period='season';rankMetric='elo';render()`);
+      await warte();
+      const posv = await lh.page.evaluate(() => [...document.querySelectorAll('.posv-mini svg')].map(svg => {
+        const vb = svg.viewBox.baseVal;
+        return [...svg.querySelectorAll('text')].map(t => { const b = t.getBBox(); return b.x >= vb.x && b.x + b.width <= vb.x + vb.width ? null : '„' + t.textContent + '“ bei x ' + b.x.toFixed(1); }).filter(Boolean);
+      }));
+      ok(posv.length > 0 && !posv.flat().length, `Die Platzzahlen stehen in der Grafik des Positionsverlaufs${posv.length ? (posv.flat().length ? ' — ' + posv.flat().join(' | ') : '') : ' — keine Grafik'}`);
+
+      // Die Reihe der Chronik zeigt den Anfang der Serie.
+      const reihe = JSON.parse(await lh.K(`(() => {
+        const pm = pmap(), nameOf = pid => (pm[pid] || {}).name || '?';
+        // Zehn Tage nach dem Monatsschluss: die Reihe meldet sich nur in
+        // den ersten Wochen nach einem geschlossenen Monat.
+        const jetzt = new Date(2026, 7, 10, 12);
+        const t = _ambientTemplatePool(jetzt, pm, nameOf).find(x => x.key === 'chronik_reihe');
+        const monate = allPastSeasons().filter(s => seasonEnd(s).getTime() <= jetzt.getTime()).length;
+        const aus = [];
+        for(let s = 1; s <= 40; s++){
+          let k = s; const rng = () => (k = (k * 9301 + 49297) % 233280) / 233280;
+          const c = t && t.make(rng); if(!c) continue;
+          const b = c.dataRef.bild, lauf = (b.art === 'reihe' || b.art === 'gold' ? b.lauf : null);
+          if(lauf == null) continue;
+          aus.push([c.title, lauf, b.z.length, monate]);
+        }
+        return JSON.stringify(aus);
+      })()`));
+      const lang = reihe.filter(([, lauf]) => lauf > 8);
+      const kurz = lang.filter(([, lauf, n, monate]) => n < Math.min(24, lauf + 1, monate));
+      ok(lang.length > 0 && !kurz.length, `Eine Serie über ${8} Monate steht in der Reihe der Chronik von ihrem Anfang an (${lang.length} Fälle${kurz.length ? ' — ' + kurz.slice(0, 2).map(x => x[0] + ': ' + x[2] + ' Zellen').join(' | ') : ''})`);
+
+      // Lange Zahlen werden in der Kachel kleiner, statt über den Rand zu laufen.
+      await lh.page.setViewportSize({width:320, height:740});
+      await lh.K(`closeSheet(true);showPlayer(players[0].id)`);
+      await lh.page.waitForTimeout(600);
+      const kpi = await lh.page.evaluate(() => {
+        const v = [...document.querySelectorAll('.pp-k .v')];
+        const falsch = v.filter(e => e.style.getPropertyValue('--z') !== String(e.textContent.length)).map(e => e.textContent);
+        // Sieben Zeichen, länger als jede gemessene Torbilanz.
+        const e = v[0]; if(!e) return ['keine Kachel'];
+        e.textContent = '−123456'; e.style.setProperty('--z', '7');
+        const r = document.createRange(); r.selectNodeContents(e);
+        const b = r.getBoundingClientRect(), k = e.parentElement.getBoundingClientRect();
+        if(b.left < k.left || b.right > k.right) falsch.push('„−123456“ ' + Math.round(b.width) + ' px in ' + Math.round(k.width) + ' px');
+        return falsch;
+      });
+      ok(!kpi.length, `Bei 320 px bleibt auch eine siebenstellige Zahl in ihrer Kachel${kpi.length ? ' — ' + kpi.join(' | ') : ''}`);
+    } finally { await lh.browser.close(); }
+  }
+
   console.log('\n' + '═'.repeat(60));
   console.log(fails === 0 ? `ALLE ${checks} CHECKS BESTANDEN` : `${fails} von ${checks} CHECKS FEHLGESCHLAGEN`);
   await browser.close();

@@ -479,6 +479,20 @@ function saisonWaehlerHtml(id, gewaehlt, opts){
     }).join('')}</div>`;
 }
 
+// Die gewählte Saison steht im Bild. Die Leiste wächst mit jedem Monat:
+// bei dreißig Saisons stand die gewählte nach dem Neuzeichnen hinter dem
+// rechten Rand, und nichts zeigte, welche gerade offen ist. Gesetzt wird
+// `scrollLeft` der Leiste selbst, nicht `scrollIntoView`: das schöbe auch
+// die Seite oder das Blatt senkrecht.
+function saisonWaehlerZeigen(root){
+  if(!root) return;
+  root.querySelectorAll('.saisonwahl').forEach(el => {
+    const on = el.querySelector('button.on');
+    if(!on || el.scrollWidth <= el.clientWidth) return;
+    el.scrollLeft = Math.max(0, on.offsetLeft - el.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);
+  });
+}
+
 // Der Wochentag mit Montag als 0. `getDay()` zählt ab Sonntag; die Liga
 // rechnet Wochen ab Montag, und `(getDay()+6)%7` stand dafür an sieben
 // Stellen ausgeschrieben.

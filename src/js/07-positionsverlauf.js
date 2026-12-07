@@ -171,9 +171,11 @@ function _posvPfad(pts){
 function posvVorschauHtml(sid){
   const data = getSeasonPositionHistory(sid);
   if(data.empty || !data.activeIds.length || !data.lastDay) return '';
-  const W = 320, H = 132, ML = 16, MR = 10, MT = 8, MB = 16;
-  const PW = W - ML - MR, PH = H - MT - MB;
   const N = data.activeIds.length, D = data.lastDay;
+  // Links steht die letzte Platzzahl: „12" ragte bei 16 Pixeln Rand aus
+  // der Grafik, sobald die Liga zweistellig wurde.
+  const W = 320, H = 132, ML = N >= 10 ? 22 : 16, MR = 10, MT = 8, MB = 16;
+  const PW = W - ML - MR, PH = H - MT - MB;
   const xOf = day => ML + (D <= 1 ? PW / 2 : (day - 1) / (D - 1) * PW);
   const yOf = pos => MT + (N <= 1 ? PH / 2 : (pos - 1) / (N - 1) * PH);
   const ids = data.activeIds.filter(id => _posvJetzt(data, id) !== null)

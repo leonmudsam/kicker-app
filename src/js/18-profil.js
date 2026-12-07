@@ -101,6 +101,12 @@ function showPlayer(id){
   const {best,worst}=bestWorstMate(id, s, _bezWer);
   const {nemesis:nem,favorite:fav}=nemesis(id, s, _bezWer);
   const wr=Math.round(s.wr*100);
+  // Die Zahl einer Kachel wird kleiner, wenn sie lang ist, statt dass
+  // `overflow:hidden` sie an beiden Seiten abschneidet. Bei 14 000 Partien
+  // ist die Torbilanz vierstellig mit Vorzeichen („−4980") und passt bei
+  // 24 px gerade noch; jede Stelle mehr fiele heraus. `--z` ist die Zahl
+  // der Zeichen, die CSS-Regel teilt die Breite der Kachel dadurch.
+  const kachelZahl = t => `<div class="v" style="--z:${String(t).replace(/&nbsp;/g, ' ').length}">${t}</div>`;
   const atkWr=s.atkWr!==null?Math.round(s.atkWr*100):null;
   const defWr=s.defWr!==null?Math.round(s.defWr*100):null;
   // Saison-Platzierung: nur Spieler mit Spielen IN DIESER SAISON werden gerankt.
@@ -612,9 +618,9 @@ const rankProgHtml = rInfo ? `
         <div class="m">${s.games} ${s.games === 1 ? 'Partie' : 'Partien'}</div>
       </div>
       <div class="pp-kpi">
-        <div class="pp-k"><div class="v">${s.wins}</div><div class="l">Siege</div></div>
-        <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}"><div class="v">${wr}\u00A0%</div><div class="l">Siegquote</div></div>
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}"><div class="v">${s.gd>=0?'+':'−'}${Math.abs(s.gd)}</div><div class="l">Torbilanz</div></div>
+        <div class="pp-k">${kachelZahl(s.wins)}<div class="l">Siege</div></div>
+        <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}">${kachelZahl(`${wr}\u00A0%`)}<div class="l">Siegquote</div></div>
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl((s.gd>=0?'+':'−') + Math.abs(s.gd))}<div class="l">Torbilanz</div></div>
       </div>
     </div>
 

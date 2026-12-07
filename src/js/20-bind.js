@@ -94,6 +94,7 @@ function bind(){
     };
   };
   // Aus demselben Grund wie im Liga-Tab darunter setzt die Wahl den Zeitraum mit.
+  saisonWaehlerZeigen(main);
   swBind('awSeasonPicker', sid=>{awPeriod='season';awSeasonId=sid;_renderNachEingabe();});
   // Die Zeitleiste steht nur unter „Saison", ihre Wahl meint also immer die
   // Saison. Der Zeitraum wird trotzdem mitgesetzt: die Ansicht baut sich erst
