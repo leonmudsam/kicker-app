@@ -312,7 +312,10 @@ Gedächtnis steht deshalb außerhalb von `_cache` und übersteht
 Fingerabdruck über jede Partie bis zum Schnitt, wie sie aus der Datenbank
 kommt (`_schnittAbdruck`, je Fassung einmal, 50 ms bei 10.000 Partien), dazu
 Spieler mit Ruhestand, das Saisonarchiv, die Einstellungen und der laufende
-Monat. Der Kalendertag gehört nicht dazu: ob ein Tag zu ist, fragt ein Schnitt
+Monat. Die Spieler gehen ohne `elo` und `atk` ein: beide schreibt
+jede neue Partie in jede Zeile (`_spielerSchreiben`), kein Schnitt liest sie,
+und mit ihnen im Schlüssel traf das Gedächtnis nach dem ersten Speichern
+nichts mehr. Der Kalendertag gehört nicht dazu: ob ein Tag zu ist, fragt ein Schnitt
 nach dem Schnitt (`_tagZu(tag, bis)`), und mit dem Tag im Schlüssel rechnete
 der erste Lauf jedes Spieltags alles neu. Eine geänderte alte Partie ändert
 jeden späteren Abdruck. Gemerkt werden höchstens 300 Ergebnisse, der zuletzt
@@ -331,6 +334,17 @@ Liga und sortierte damit nach Partien, die erst danach kamen; sie liest
 jetzt `getSimAt(bis)`. `tests/rechnen` vergleicht an fünf Schnitten den
 gemerkten Stand mit dem frisch gerechneten, nach einer Partie danach, nach
 einer geänderten alten Partie, nach einem Karriereende und am nächsten Tag.
+
+**Das Gedächtnis übersteht den Neustart** (`_schnittSichern`,
+`_schnittLaden`, `04-cache.js`). Der Story-Worker begann mit jeder Sitzung
+leer und rechnete im ersten Lauf jeden Schnitt der letzten Spieltage neu —
+gemessen bei 14.000 Partien im Browser 43 s statt 6 s, nach einer neuen Partie 8 s. Er lädt es deshalb vor seinem
+ersten Lauf aus dem Stand des Geräts (Eintrag `schnitte`, höchstens
+3 s, `SCHNITT_LADEN_MS`) und sichert es nach jeder Antwort, wenn er etwas
+Neues gemerkt hat (`_schnittNeu`, die Zahl der gemerkten Schnitte seit dem
+letzten Sichern). Es gilt nur für dieselbe Fassung: der Schlüssel trägt den
+Inhalt der Liga, nicht den Code. Geschrieben wird nur im Worker; das Klonen
+einiger Megabyte hielte sonst die Ansicht an. `tests/start` sieht im Browser nach, dass ein zweiter Start mit denselben Daten nichts nachschreibt.
 
 **Ein Monat, eine Liste** (`_monatsFaecher`, `03-saison.js`): alle Partien
 einmal nach Monat sortiert, je Fassung und Liste. `matchesInSeason` filterte
@@ -421,13 +435,18 @@ selben Durchlauf ab — gemessen 8,6 auf 10,3 ms kalt, warm weiterhin null. `tes
 Cache eine Liste trägt.
 
 **Der Stand des Geräts** (IndexedDB `kicker-stand`, ein Eintrag `liga`)
-ist der einzige Topf, der eine Sitzung überlebt. Sein Schlüssel ist
+ist neben dem Gedächtnis der Schnitte (Eintrag `schnitte`) der einzige Topf,
+der eine Sitzung überlebt. Sein Schlüssel ist
 `BUILD_VERSION`: ein Stand einer anderen Fassung wird nicht gezeichnet. Er
 hält die vier Antworten der Datenbank, wie sie kamen, den Story-Bestand und
 den Fingerabdruck `_standHash` über ihren Text; geschrieben wird er am Ende
 jedes Live-Durchlaufs mit neuen Daten, gelesen nur im ersten. Liefert der
 Live-Abruf denselben Fingerabdruck, bleiben Daten, Töpfe und DOM aus dem
-Stand stehen — sonst rechnete der Start alles zweimal kalt. Dazu trägt er
+Stand stehen — sonst rechnete der Start alles zweimal kalt. Dasselbe gilt
+für einen Abruf am selben Tag, dessen Inhalt schon im Speicher steht
+(`_speicherWieAbruf`): nach dem Speichern einer Partie leerte er alle
+Töpfe und zeichnete noch einmal, was eben schon stand — gemessen bei 14 000
+Partien und vierfach gedrosselter CPU 3,2 bis 4,1 statt 0,2 bis 0,5 Sekunden. Dazu trägt er
 ein Ergebnis (`abgeleitet`, `_standAbgeleitet`): das Prestige von jetzt und
 die Tafel des laufenden Monats, wie sie zu genau diesen Antworten gezeichnet
 wurden, mit dem Tag (`_standTag`, derselbe wie im Abruf) und dem Monat. Der

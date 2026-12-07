@@ -229,7 +229,12 @@ function _schnittAbdruck(){
   // `sichtbar` und `ligaAktiv` umgeht, um ein Feld einzeln zu lesen, umgeht
   // die Regel des Karriereendes [§C40], und ein Feld, das später dazukommt,
   // fehlte im Schlüssel, ohne dass es jemand merkt.
-  const umfeld = JSON.stringify([players || [], seasons || [], cfg || null, currentSeason().id]);
+  // Ohne `elo` und `atk`: die Datenbank hält darin Saison-Elo und
+  // Positionsstärke von heute, beides aus den Partien gerechnet und nach
+  // jeder neuen Partie neu geschrieben (`_spielerSchreiben`). Kein Schnitt liest
+  // sie, aber im Schlüssel änderten sie nach jeder gespeicherten Partie jeden
+  // Schlüssel: das Gedächtnis hielt nur, solange niemand speicherte.
+  const umfeld = JSON.stringify([(players || []).map(({elo, atk, ...rest}) => rest), seasons || [], cfg || null, currentSeason().id]);
   let u1 = 0x811c9dc5, u2 = 5381;
   for(let j = 0; j < umfeld.length; j++){
     const c = umfeld.charCodeAt(j);
@@ -265,7 +270,64 @@ function _schnittGemerkt(art, bisMs){
 function _schnittMerken(g, r){
   if(!g || g.k === null) return;
   _schnittGedaechtnis.set(g.k, r);
+  _schnittNeu++;
   if(_schnittGedaechtnis.size > SCHNITT_GEDAECHTNIS_MAX) _schnittGedaechtnis.delete(_schnittGedaechtnis.keys().next().value);
+}
+
+// Das Gedächtnis über den Neustart. Der Story-Worker beginnt mit jeder
+// Sitzung leer, und sein erster Lauf rechnete jeden Schnitt der letzten
+// vierzehn Spieltage neu, obwohl der letzte Lauf derselben Fassung sie schon
+// kannte — gemessen bei 14 000 Partien im Browser 43 s statt 6 s, nach
+// einer neuen Partie 8 s. Es liegt deshalb neben dem Stand des Geräts [§3.1b],
+// unter eigenem Schlüssel und nur für dieselbe Fassung der App: die
+// Schlüssel tragen den Inhalt der Liga, nicht den Code, der aus ihm rechnet.
+// Geschrieben wird nur, wenn ein Lauf etwas Neues gemerkt hat, und nur im
+// Worker: das Klonen von einigen Megabyte hielte sonst die Ansicht an.
+const SCHNITT_STAND_SCHLUESSEL = 'schnitte';
+// Ein Telefon liest einige Megabyte nicht in den 400 ms des Stands; wer
+// länger schweigt (privater Modus), rechnet wie ohne Gedächtnis.
+const SCHNITT_LADEN_MS = 3000;
+let _schnittNeu = 0;   // gemerkte Schnitte seit dem letzten Sichern
+async function _schnittLaden(){
+  try {
+    const lesen = (async () => {
+      const db = await _standDb();
+      try {
+        return await new Promise((ja, nein) => {
+          const q = db.transaction(STAND_TOPF, 'readonly').objectStore(STAND_TOPF).get(SCHNITT_STAND_SCHLUESSEL);
+          q.onsuccess = () => ja(q.result || null);
+          q.onerror = () => nein(q.error);
+        });
+      } finally { db.close(); }
+    })();
+    const rec = await Promise.race([lesen, new Promise(ja => setTimeout(() => ja(null), SCHNITT_LADEN_MS))]);
+    if(!rec || rec.version !== BUILD_VERSION || !Array.isArray(rec.eintraege)) return 0;
+    // Älteste zuerst, wie sie gemerkt wurden; was dieser Lauf schon selbst
+    // gemerkt hat, bleibt dahinter.
+    const eigene = [..._schnittGedaechtnis];
+    _schnittGedaechtnis.clear();
+    rec.eintraege.forEach(([k, v]) => _schnittGedaechtnis.set(k, v));
+    eigene.forEach(([k, v]) => { _schnittGedaechtnis.delete(k); _schnittGedaechtnis.set(k, v); });
+    while(_schnittGedaechtnis.size > SCHNITT_GEDAECHTNIS_MAX) _schnittGedaechtnis.delete(_schnittGedaechtnis.keys().next().value);
+    return rec.eintraege.length;
+  } catch(e){ return 0; }
+}
+async function _schnittSichern(){
+  if(!_schnittNeu) return false;
+  _schnittNeu = 0;
+  try {
+    const db = await _standDb();
+    try {
+      await new Promise((ja, nein) => {
+        const tx = db.transaction(STAND_TOPF, 'readwrite');
+        tx.objectStore(STAND_TOPF).put({version:BUILD_VERSION, eintraege:[..._schnittGedaechtnis]}, SCHNITT_STAND_SCHLUESSEL);
+        tx.oncomplete = () => ja();
+        tx.onerror = () => nein(tx.error);
+        tx.onabort = () => nein(tx.error);
+      });
+    } finally { db.close(); }
+    return true;
+  } catch(e){ return false; /* kein Speicher, voll oder nicht klonbar: der nächste Start rechnet wie früher */ }
 }
 const _subsetSimMemo = new WeakMap();
 function getSimForMatches(quelle){

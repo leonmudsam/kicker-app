@@ -358,6 +358,45 @@ async function neueSeite(ctx){
     // Ein zweiter Lauf ohne neue Daten schickt den Stand nicht noch einmal.
     ok(await w.page.evaluate(async () => { const K = window.__K; const v = K('_storyWorkerStand');
       await K('_storiesImWorker()'); return K('_storyWorkerStand') === v; }), 'Unveränderter Stand wird nicht erneut übertragen');
+    // ── Das Gedächtnis der Schnitte über den Neustart ─────────────────
+    // Der Worker sichert, was er gemerkt hat, neben dem Stand des Geräts.
+    // Ein neuer Start derselben Fassung lädt es in seinen Worker, bevor er
+    // rechnet: mit denselben Daten findet er jeden Schnitt und schreibt
+    // nichts Neues — die Marke im gesicherten Eintrag bleibt stehen. Vorher
+    // begann jeder Start kalt.
+    const gedaechtnis = (seite, marke) => seite.evaluate(marke => new Promise(ja => {
+      const r = indexedDB.open('kicker-stand');
+      r.onerror = () => ja(null);
+      r.onsuccess = () => {
+        const db = r.result;
+        try {
+          const topf = db.transaction('stand', marke ? 'readwrite' : 'readonly').objectStore('stand');
+          const q = topf.get('schnitte');
+          q.onsuccess = () => {
+            const e = q.result;
+            if(e && marke) topf.put(Object.assign({}, e, {marke}), 'schnitte');
+            db.close();
+            ja(e ? {version:e.version, n:(e.eintraege || []).length, marke:e.marke || null} : null);
+          };
+          q.onerror = () => { db.close(); ja(null); };
+        } catch(err){ db.close(); ja(null); }
+      };
+    }), marke || null);
+    let gesichert = null;
+    for(let i = 0; i < 40 && !(gesichert && gesichert.n); i++){ await w.page.waitForTimeout(250); gesichert = await gedaechtnis(w.page); }
+    const wFassung = await w.page.evaluate(() => window.__K('BUILD_VERSION'));
+    ok(!!gesichert && gesichert.n > 0 && gesichert.version === wFassung,
+      `Der Worker sichert das Gedächtnis der Schnitte für diese Fassung: ${JSON.stringify(gesichert)}`);
+    await gedaechtnis(w.page, 'vom ersten Start');
+    const w2 = await neueSeite(ctx);
+    await w2.page.addInitScript(() => { window.__vorStart = K => { window.__K = K; }; });
+    await w2.page.goto(BASIS);
+    await w2.page.waitForFunction(() => window.__K && window.__K('Array.isArray(_cache._stories) && _cache._stories.length > 20'), null, {timeout:60000});
+    await w2.page.waitForTimeout(1500);
+    const nachStart = await gedaechtnis(w2.page);
+    ok(!!nachStart && nachStart.marke === 'vom ersten Start' && nachStart.n === gesichert.n,
+      `Ein neuer Start lädt das Gedächtnis in seinen Worker und muss mit denselben Daten nichts nachrechnen: ${JSON.stringify(nachStart)}`);
+    await w2.page.close();
     // ── Der Feed reicht einen Monat zurück [§C33] ─────────────────────
     // Gelesen wurden vierzehn Tage, das Fenster des Generators; was älter
     // war, stand nicht mehr im Feed, obwohl die Datenbank es trug. Jetzt

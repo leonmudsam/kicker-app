@@ -75,10 +75,18 @@ function _storyWorkerAttrappe(){
 // So trifft der Memo von `_buildStories` im Worker genau dann, wenn er auf
 // dem Hauptthread getroffen hätte.
 function _storyWorkerAntwort(){
+  // Das Gedächtnis der Schnitte aus dem letzten Lauf dieser Fassung; der
+  // erste Lauf wartet darauf, statt kalt zu beginnen.
+  const geladen = self.__kickerEval('_schnittLaden()');
+  // Ein Lauf nach dem anderen: der zweite wartet auf das Laden wie der erste.
+  let reihe = Promise.resolve();
   self.onmessage = (e) => {
     const d = e.data;
     // Zuerst sagen, dass er rechnet: von hier an gilt die Frist des Rechnens.
     self.postMessage({nr:d.nr, angenommen:true});
+    reihe = reihe.then(() => geladen).then(() => lauf(d), () => lauf(d));
+  };
+  const lauf = (d) => {
     try {
       self.__jetzt = d.jetzt;
       self.__nachricht = d;
@@ -86,6 +94,8 @@ function _storyWorkerAntwort(){
         + 'cfg=self.__nachricht.stand.cfg;seasons=self.__nachricht.stand.seasons;invalidateCache();');
       const stories = self.__kickerEval('_cache._stories=self.__nachricht.bestand;_buildStories()||[]');
       self.postMessage({nr:d.nr, ok:true, stories});
+      // Nach der Antwort: wer auf die Stories wartet, wartet nicht aufs Sichern.
+      self.__kickerEval('_schnittSichern()');
     } catch(err){
       self.postMessage({nr:d.nr, ok:false, fehler:String((err && err.message) || err)});
     }

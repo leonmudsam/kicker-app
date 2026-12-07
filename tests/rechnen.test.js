@@ -760,7 +760,11 @@ ok(JSON.parse(K(`JSON.stringify(_auszeichnungsRegel('champion').abnahme)`)) === 
       const json = l => JSON.stringify(l);
       matches = alle.slice(0, n - 1); invalidateCache(); _schnittGedaechtnis.clear();
       const a = drei();
-      matches = alle.slice(); invalidateCache();
+      // Wie nach dem Speichern: die neue Partie und die Elo und
+      // Positionsstärke, die sie in jede Spielerzeile schreibt
+      // (_spielerSchreiben).
+      matches = alle.slice(); players = players.map((p, i) => Object.assign({}, p, {elo:900 + 37 * i, atk:0.31 + 0.04 * i}));
+      invalidateCache();
       const b = drei();
       const bleibt = a.every((x, i) => x === b[i]);
       _schnittGedaechtnis.clear(); invalidateCache();
@@ -787,7 +791,7 @@ ok(JSON.parse(K(`JSON.stringify(_auszeichnungsRegel('champion').abnahme)`)) === 
       return {bleibt, frisch, edit, ruhe, faecher, monate:monate.length, pos};
     } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); }
   })())`)); } catch(e){ G = {fehler:String(e).slice(0, 100)}; }
-  ok(G.bleibt && G.frisch, 'Prestige, Rekorde, Monatstitel und die Halter der Monatstafel eines früheren Schnitts und eines geschlossenen Monats überleben eine neue Partie und sind der frisch gerechnete Stand: ' + JSON.stringify(G));
+  ok(G.bleibt && G.frisch, 'Prestige, Rekorde, Monatstitel und die Halter der Monatstafel eines früheren Schnitts und eines geschlossenen Monats überleben eine neue Partie samt der Elo und Positionsstärke, die sie in die Spielerzeilen schreibt, und sind der frisch gerechnete Stand: ' + JSON.stringify(G));
   ok(G.edit && G.ruhe, 'Eine geänderte alte Partie und ein Karriereende geben einen neuen Stand, gleich dem frisch gerechneten');
   ok(G.faecher && G.monate > 1 && G.pos, 'Die Monate in einem Durchlauf und die Positionszähler aller Spieler in einem rechnen dasselbe wie je Monat und je Spieler');
 }
@@ -813,5 +817,100 @@ ok(JSON.parse(K(`JSON.stringify(_auszeichnungsRegel('champion').abnahme)`)) === 
   } catch(e){ T1 = {fehler:String(e).slice(0, 100)}; }
   ok(T1.gleich && T1.frisch, 'Ein neuer Kalendertag ohne neue Partie ändert keinen gemerkten Schnitt: ' + JSON.stringify(T1));
 }
-console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
-process.exitCode=fails?1:0;
+// Das Gedächtnis der Schnitte übersteht den Neustart: gesichert neben dem
+// Stand des Geräts, geladen von einem leeren Gedächtnis mit neuen Objekten,
+// und dann rechnet kein Schnitt mehr eine Auszeichnung — mit demselben
+// Ergebnis wie frisch gerechnet. Ein Gedächtnis einer anderen Fassung gilt
+// nicht, und ohne Neues wird nicht noch einmal geschrieben. IndexedDB ist
+// hier eine Attrappe im Speicher; was sie ablegt, muss strukturiert
+// klonbar sein wie in IndexedDB.
+const sichernLauf = (setup) => K(`(async () => {
+  const _p = players, _m = matches, _s = seasons, _db = window.indexedDB;
+  const ablage = new Map();
+  const anfrage = f => { const q = {}; Promise.resolve().then(() => { try { q.result = f(); q.onsuccess && q.onsuccess(); } catch(e){ q.error = e; q.onerror && q.onerror(); } }); return q; };
+  window.indexedDB = {open(){ return anfrage(() => ({
+    transaction(){ const tx = {objectStore:() => ({
+      get:k => anfrage(() => ablage.has(k) ? window.__klon(ablage.get(k)) : undefined),
+      put:(v, k) => { ablage.set(k, window.__klon(v)); Promise.resolve().then(() => tx.oncomplete && tx.oncomplete()); }})}; return tx; },
+    close(){} })); }};
+  try {
+    ${setup}
+    const alle = matches.slice(), n = alle.length;
+    const schnitte = [120, 60, 25].map(k => [mts(alle[n - k]), seasonOf(alle[n - k].created_at).id]);
+    const drei = () => schnitte.flatMap(([b, sid]) => [prestigeTabelle(b), allChronicles(b), seasonTitles(sid, b), seasonTitleHalter(sid, b)]);
+    _schnittGedaechtnis.clear(); invalidateCache();
+    const frisch = JSON.stringify(drei());
+    const gesichert = typeof _schnittSichern === 'function' ? await _schnittSichern() : false;
+    const nochmal = typeof _schnittSichern === 'function' ? await _schnittSichern() : null;
+    const rec = ablage.get('schnitte');
+    // Neustart: leeres Gedächtnis, neue Objekte.
+    _schnittGedaechtnis.clear();
+    matches = JSON.parse(JSON.stringify(alle)); players = JSON.parse(JSON.stringify(players)); invalidateCache();
+    const geladen = typeof _schnittLaden === 'function' ? await _schnittLaden() : 0;
+    let gerechnet = 0; const __gb = getCachedBadges;
+    getCachedBadges = function(){ gerechnet++; return __gb.apply(this, arguments); };
+    let danach; try { danach = JSON.stringify(drei()); } finally { getCachedBadges = __gb; }
+    // Eine andere Fassung
+    if(rec) ablage.set('schnitte', Object.assign({}, rec, {version:'andere'}));
+    _schnittGedaechtnis.clear();
+    const fremd = typeof _schnittLaden === 'function' ? await _schnittLaden() : -1;
+    return JSON.stringify({gesichert, nochmal, eintraege:rec ? rec.eintraege.length : 0, geladen, gerechnet,
+      gleich:danach === frisch, fremd});
+  } finally { players = _p; matches = _m; seasons = _s; window.indexedDB = _db; _schnittGedaechtnis.clear(); invalidateCache(); }
+})()`).then(JSON.parse);
+// Ein Abruf, der bringt, was schon im Speicher steht — wie nach dem
+// Speichern —, lässt Daten, Töpfe und Ansicht stehen. Die Datenbank
+// liefert dabei die Spieler nach Elo und `deltas` in ihrer eigenen
+// Schlüsselfolge; beides ist derselbe Inhalt. Vorher baute er neue Objekte
+// ein und leerte alle Töpfe. Ein Abruf mit einem anderen Ergebnis geht
+// weiter den vollen Weg, ebenso derselbe Inhalt an einem anderen Tag: um
+// 23:59 geht der Tag zu, und dieselben Daten ergeben eine andere Ansicht.
+const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
+  if(typeof _spielerFolge === 'function') players = _spielerFolge(players);
+  getGlobalSim();
+  const roh = JSON.parse(JSON.stringify({players, matches, seasons, config: cfg}));
+  roh.players.sort((a, b) => (b.elo || 0) - (a.elo || 0) || (a.id < b.id ? 1 : -1));
+  const letzte = roh.matches[roh.matches.length - 1];
+  letzte.deltas = Object.fromEntries(Object.entries(letzte.deltas || {}).reverse());
+  ${aendern}
+  const vorP = players, vorM = matches, vorV = _cache.version, fr = sb.from;
+  sb.from = t => ({select: () => { const r = Promise.resolve({data: roh[t] || [], error: null});
+    r.order = () => r; r.eq = () => ({single: () => r}); r.limit = () => r; return r; }});
+  _lastLoadFingerprint = 'vorher'; _lastLoadDay = ${tag}; _standGezeigt = null; _standOffen = false;
+  try {
+    _loadAllDurchlauf();
+    // Bis Einbau und Zeichnen entschieden sind; Archiv und Stories danach
+    // warten in der Attrappe auf Zeitgeber, die nie feuern.
+    for(let i = 0; i < 200; i++) await null;
+  } finally { sb.from = fr; }
+  return JSON.stringify({spieler: players === vorP, partien: matches === vorM, toepfe: _cache.version === vorV});
+})()`).then(JSON.parse);
+(async () => {
+  K(`players=${JSON.stringify(names.map((name,i)=>({id:ids[i],name,hidden:false,elo:0,atk:.5})))};
+    matches=${JSON.stringify(fixture)};seasons=[];cfg={...window.__cfgBasis};invalidateCache();
+    const fixtureDeltas=new Map(simulateEloWithSliders(matches).history.map(h=>[h.matchId,h.deltas]));
+    matches.forEach(m=>m.deltas=fixtureDeltas.get(m.id)||{});invalidateCache();0`);
+  let A;
+  try {
+    const gleich = await abrufLauf('');
+    const anders = await abrufLauf('roh.matches[5].score_b = roh.matches[5].score_b === 9 ? 8 : 9;');
+    const tag = await abrufLauf('', "'ein anderer Tag'");
+    A = {gleich, anders, tag};
+  } catch(e){ A = {fehler:String(e).slice(0, 100)}; }
+  ok(A.gleich && A.gleich.spieler && A.gleich.partien && A.gleich.toepfe && !A.anders.partien && !A.anders.toepfe && !A.tag.toepfe,
+    'Ein Abruf mit dem Inhalt des Speichers lässt Daten und Töpfe stehen, ein Abruf mit einer anderen Partie baut neu ein, auch derselbe Inhalt an einem anderen Tag: ' + JSON.stringify(A));
+  setNow(Date.parse(fixture[fixture.length - 1].created_at) + 3600e3);
+  // Der Klon von IndexedDB: Node hat ihn, der Kontext der App nicht.
+  K('window').__klon = structuredClone;
+  let G;
+  try {
+    G = await sichernLauf(`players=${JSON.stringify(names.map((name,i)=>({id:ids[i],name,hidden:false,elo:0,atk:.5})))};
+      matches=${JSON.stringify(fixture)};seasons=[];cfg={...window.__cfgBasis};invalidateCache();
+      const d = new Map(simulateEloWithSliders(matches).history.map(h => [h.matchId, h.deltas]));
+      matches.forEach(m => { m.deltas = d.get(m.id) || {}; }); invalidateCache();`);
+  } catch(e){ G = {fehler:String(e).slice(0, 100)}; }
+  ok(G.gesichert === true && G.nochmal === false && G.eintraege > 0 && G.geladen === G.eintraege && G.gerechnet === 0 && G.gleich && G.fremd === 0,
+    'Das Gedächtnis der Schnitte übersteht den Neustart: gesichert, geladen, ohne neue Rechnung und gleich dem frischen Stand; eine andere Fassung gilt nicht, ohne Neues kein zweites Schreiben: ' + JSON.stringify(G));
+  console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
+  process.exitCode=fails?1:0;
+})();

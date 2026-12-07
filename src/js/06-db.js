@@ -99,6 +99,49 @@ function _datenEinbauen(roh){
   }catch(e){}
   seasons=roh.se||[];
 }
+// Die Spieler in einer Folge, die keine Partie verschiebt. Die Datenbank
+// liefert sie nach Elo, und jede gespeicherte Partie, nach der zwei Spieler
+// die Plätze tauschen, ergab eine neue Folge: der Abruf danach sah anders
+// aus als der Speicher, obwohl er dasselbe enthielt. Bei gleicher Elo war
+// die Folge sogar beliebig, und ein Abruf ohne jede Änderung konnte die
+// ganze Liga neu rechnen. Gleichstände in einer Liste lösen sich weiter
+// nach dieser Folge auf, jetzt aber auf jedem Gerät und bei jedem Abruf
+// gleich.
+function _spielerFolge(liste){
+  return (liste || []).slice().sort((a, b) =>
+    String(a.created_at).localeCompare(String(b.created_at)) || String(a.id).localeCompare(String(b.id)));
+}
+// JSON mit sortierten Schlüsseln. Die Datenbank gibt jsonb-Felder (`deltas`)
+// in ihrer eigenen Schlüsselfolge zurück, das Gerät hält sie in der Folge
+// der Rechnung — derselbe Inhalt, zwei Texte.
+function _kanonisch(v){
+  if(v === null || typeof v !== 'object') return JSON.stringify(v);
+  if(Array.isArray(v)) return '[' + v.map(x => x === undefined ? 'null' : _kanonisch(x)).join(',') + ']';
+  return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined)
+    .map(k => JSON.stringify(k) + ':' + _kanonisch(v[k])).join(',') + '}';
+}
+function _listeGleich(a, b){
+  if(a.length !== b.length) return false;
+  if(JSON.stringify(a) === JSON.stringify(b)) return true;
+  for(let i = 0; i < a.length; i++)
+    if(a[i] !== b[i] && JSON.stringify(a[i]) !== JSON.stringify(b[i]) && _kanonisch(a[i]) !== _kanonisch(b[i])) return false;
+  return true;
+}
+// Bringt der Abruf genau das, was schon im Speicher steht? Nach dem
+// Speichern ist das die Regel: die Partie ist lokal angehängt und gezeichnet,
+// Positionsstärke und Saison-Elo sind geschrieben und im Speicher nachgezogen,
+// und der Abruf danach holt nur zurück, was eben geschrieben wurde. Er baute
+// trotzdem neue Objekte ein, leerte die Töpfe und zeichnete noch einmal —
+// gemessen bei 14 000 Partien und vierfach gedrosselter CPU sechs Sekunden,
+// in denen die Ansicht stand, die eben schon fertig war. Was das Gerät
+// selbst an den Daten ändert (ein lokales Profilbild, ein Regler, der nur auf dem Gerät steht), lässt den Vergleich
+// scheitern; dann geht es den vollen Weg wie bisher.
+function _speicherWieAbruf(roh){
+  if(!Array.isArray(matches) || !Array.isArray(players) || !Array.isArray(seasons)) return false;
+  if(roh.c && _kanonisch(roh.c) !== _kanonisch(cfg)) return false;
+  return _listeGleich(players, roh.p || []) && _listeGleich(seasons, roh.se || [])
+    && _listeGleich(matches, roh.m || []);
+}
 // Auto-Migration: wenn die DB inzwischen die Spalten kennt, Overrides
 // synchronisieren und localStorage aufräumen. Läuft fire-and-forget im
 // Hintergrund — blockt loadAll nicht.
@@ -161,6 +204,7 @@ async function _loadAllDurchlauf(){
     // von jetzt [§C42].
     _partienGeholt = abrufBeginn;
     const [p,m,c,se]=antworten.map(a=>a.value);
+    p.data = _spielerFolge(p.data);
     const _fp = JSON.stringify([p.data, m.data, c.data, se.data]);
     // Zweimal am Tag ändert sich etwas ohne neue Partie (`_standTag`). Nur
     // mit Mitternacht stand „Unschlagbar" erst am nächsten Morgen im Profil.
@@ -170,6 +214,13 @@ async function _loadAllDurchlauf(){
       setConn(activePlayers().length+' Spieler · '+matches.length+' Partien','ok');
       return;
     }
+    // Nur ein Speicher, den schon ein Abruf gefüllt hat, kann ihm gleichen:
+    // beim ersten ist er leer, und eine leere Liga sähe aus wie bestätigt.
+    const geladen = _lastLoadFingerprint !== null;
+    // Und nur am selben Tag: um 23:59 geht der Tag zu, und dieselben Daten
+    // ergeben eine andere Ansicht (`_standTag`). Ohne diese Bedingung blieben
+    // die Töpfe dann stehen, und „Unschlagbar" kam erst mit dem nächsten Partie.
+    const tagGleich = _today === _lastLoadDay;
     _lastLoadFingerprint = _fp;
     _lastLoadDay = _today;
     const roh={p:p.data, m:m.data, c:c.data, se:se.data};
@@ -179,7 +230,11 @@ async function _loadAllDurchlauf(){
     // dieselbe Ansicht noch einmal, nur nach einer zweiten kalten Rechnung.
     const bestaetigt = !!_standGezeigt && _standGezeigt === fp;
     _standGezeigt = null;
-    if(!bestaetigt){
+    // Ebenso, wenn der Speicher schon trägt, was der Abruf bringt: nach dem
+    // Speichern steht die Ansicht dazu schon [§3.1c].
+    const gleich = !bestaetigt && geladen && tagGleich && _speicherWieAbruf(roh);
+    if(gleich) _standRest = null;
+    if(!bestaetigt && !gleich){
       _datenEinbauen(roh);
       invalidateCache(LADEN_TOEPFE);
       _standRestEinsetzen(fp);
@@ -194,7 +249,7 @@ async function _loadAllDurchlauf(){
     // gezeichnet.
     // Ein Abruf kann schon vor dem Öffnen der Eingabe begonnen haben: die
     // Daten werden frisch, das Formular bleibt (`neuZeichnen`).
-    if(!bestaetigt) neuZeichnen();
+    if(!bestaetigt && !gleich) neuZeichnen();
     const vorArchiv=_cache.version;
     await autoArchiveSeasons();
     if(_cache.version!==vorArchiv) neuZeichnen();
@@ -206,6 +261,8 @@ async function _loadAllDurchlauf(){
     if(window._updateRecapBtn) window._updateRecapBtn();
     if(window._updatePosHistBtn) window._updatePosHistBtn();
     // Die übrigen Reiter rechnen im Leerlauf vor [§2.1b].
+    // Auch, wenn der Speicher dem Abruf glich: nach dem Speichern hat noch
+    // niemand die anderen Reiter vorgerechnet.
     if(!bestaetigt || _cache.version!==vorArchiv) _vorwaermen();
     // News-System v8.3: Stories aus DB synchronisieren.
     //   1. Generator erzeugt Story-Objekte aus Live-Daten

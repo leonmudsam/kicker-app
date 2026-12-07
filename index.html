@@ -7269,7 +7269,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.07.c5c671fc';
+const BUILD_VERSION='2026.12.07.8cdf4f1c';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -8025,7 +8025,7 @@ function _schnittAbdruck(){
     }
     abdruck[i] = (h1 >>> 0).toString(36) + '.' + (h2 >>> 0).toString(36);
   }
-  const umfeld = JSON.stringify([players || [], seasons || [], cfg || null, currentSeason().id]);
+  const umfeld = JSON.stringify([(players || []).map(({elo, atk, ...rest}) => rest), seasons || [], cfg || null, currentSeason().id]);
   let u1 = 0x811c9dc5, u2 = 5381;
   for(let j = 0; j < umfeld.length; j++){
     const c = umfeld.charCodeAt(j);
@@ -8058,7 +8058,51 @@ function _schnittGemerkt(art, bisMs){
 function _schnittMerken(g, r){
   if(!g || g.k === null) return;
   _schnittGedaechtnis.set(g.k, r);
+  _schnittNeu++;
   if(_schnittGedaechtnis.size > SCHNITT_GEDAECHTNIS_MAX) _schnittGedaechtnis.delete(_schnittGedaechtnis.keys().next().value);
+}
+
+const SCHNITT_STAND_SCHLUESSEL = 'schnitte';
+const SCHNITT_LADEN_MS = 3000;
+let _schnittNeu = 0;
+async function _schnittLaden(){
+  try {
+    const lesen = (async () => {
+      const db = await _standDb();
+      try {
+        return await new Promise((ja, nein) => {
+          const q = db.transaction(STAND_TOPF, 'readonly').objectStore(STAND_TOPF).get(SCHNITT_STAND_SCHLUESSEL);
+          q.onsuccess = () => ja(q.result || null);
+          q.onerror = () => nein(q.error);
+        });
+      } finally { db.close(); }
+    })();
+    const rec = await Promise.race([lesen, new Promise(ja => setTimeout(() => ja(null), SCHNITT_LADEN_MS))]);
+    if(!rec || rec.version !== BUILD_VERSION || !Array.isArray(rec.eintraege)) return 0;
+    const eigene = [..._schnittGedaechtnis];
+    _schnittGedaechtnis.clear();
+    rec.eintraege.forEach(([k, v]) => _schnittGedaechtnis.set(k, v));
+    eigene.forEach(([k, v]) => { _schnittGedaechtnis.delete(k); _schnittGedaechtnis.set(k, v); });
+    while(_schnittGedaechtnis.size > SCHNITT_GEDAECHTNIS_MAX) _schnittGedaechtnis.delete(_schnittGedaechtnis.keys().next().value);
+    return rec.eintraege.length;
+  } catch(e){ return 0; }
+}
+async function _schnittSichern(){
+  if(!_schnittNeu) return false;
+  _schnittNeu = 0;
+  try {
+    const db = await _standDb();
+    try {
+      await new Promise((ja, nein) => {
+        const tx = db.transaction(STAND_TOPF, 'readwrite');
+        tx.objectStore(STAND_TOPF).put({version:BUILD_VERSION, eintraege:[..._schnittGedaechtnis]}, SCHNITT_STAND_SCHLUESSEL);
+        tx.oncomplete = () => ja();
+        tx.onerror = () => nein(tx.error);
+        tx.onabort = () => nein(tx.error);
+      });
+    } finally { db.close(); }
+    return true;
+  } catch(e){ return false;  }
 }
 const _subsetSimMemo = new WeakMap();
 function getSimForMatches(quelle){
@@ -9437,6 +9481,29 @@ function _datenEinbauen(roh){
   }catch(e){}
   seasons=roh.se||[];
 }
+function _spielerFolge(liste){
+  return (liste || []).slice().sort((a, b) =>
+    String(a.created_at).localeCompare(String(b.created_at)) || String(a.id).localeCompare(String(b.id)));
+}
+function _kanonisch(v){
+  if(v === null || typeof v !== 'object') return JSON.stringify(v);
+  if(Array.isArray(v)) return '[' + v.map(x => x === undefined ? 'null' : _kanonisch(x)).join(',') + ']';
+  return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined)
+    .map(k => JSON.stringify(k) + ':' + _kanonisch(v[k])).join(',') + '}';
+}
+function _listeGleich(a, b){
+  if(a.length !== b.length) return false;
+  if(JSON.stringify(a) === JSON.stringify(b)) return true;
+  for(let i = 0; i < a.length; i++)
+    if(a[i] !== b[i] && JSON.stringify(a[i]) !== JSON.stringify(b[i]) && _kanonisch(a[i]) !== _kanonisch(b[i])) return false;
+  return true;
+}
+function _speicherWieAbruf(roh){
+  if(!Array.isArray(matches) || !Array.isArray(players) || !Array.isArray(seasons)) return false;
+  if(roh.c && _kanonisch(roh.c) !== _kanonisch(cfg)) return false;
+  return _listeGleich(players, roh.p || []) && _listeGleich(seasons, roh.se || [])
+    && _listeGleich(matches, roh.m || []);
+}
 function _overridesNachziehen(){
   try{
     const overrides=JSON.parse(localStorage.getItem('cfg_overrides')||'{}');
@@ -9481,19 +9548,24 @@ async function _loadAllDurchlauf(){
     }
     _partienGeholt = abrufBeginn;
     const [p,m,c,se]=antworten.map(a=>a.value);
+    p.data = _spielerFolge(p.data);
     const _fp = JSON.stringify([p.data, m.data, c.data, se.data]);
     const _today = _standTag();
     if(_fp === _lastLoadFingerprint && _today === _lastLoadDay){
       setConn(activePlayers().length+' Spieler · '+matches.length+' Partien','ok');
       return;
     }
+    const geladen = _lastLoadFingerprint !== null;
+    const tagGleich = _today === _lastLoadDay;
     _lastLoadFingerprint = _fp;
     _lastLoadDay = _today;
     const roh={p:p.data, m:m.data, c:c.data, se:se.data};
     const fp=_standHash(_fp);
     const bestaetigt = !!_standGezeigt && _standGezeigt === fp;
     _standGezeigt = null;
-    if(!bestaetigt){
+    const gleich = !bestaetigt && geladen && tagGleich && _speicherWieAbruf(roh);
+    if(gleich) _standRest = null;
+    if(!bestaetigt && !gleich){
       _datenEinbauen(roh);
       invalidateCache(LADEN_TOEPFE);
       _standRestEinsetzen(fp);
@@ -9501,7 +9573,7 @@ async function _loadAllDurchlauf(){
     _overridesNachziehen();
     const active=activePlayers();
     setConn(active.length+' Spieler · '+matches.length+' Partien','ok');
-    if(!bestaetigt) neuZeichnen();
+    if(!bestaetigt && !gleich) neuZeichnen();
     const vorArchiv=_cache.version;
     await autoArchiveSeasons();
     if(_cache.version!==vorArchiv) neuZeichnen();
@@ -25811,9 +25883,14 @@ function _storyWorkerAttrappe(){
   };
 }
 function _storyWorkerAntwort(){
+  const geladen = self.__kickerEval('_schnittLaden()');
+  let reihe = Promise.resolve();
   self.onmessage = (e) => {
     const d = e.data;
     self.postMessage({nr:d.nr, angenommen:true});
+    reihe = reihe.then(() => geladen).then(() => lauf(d), () => lauf(d));
+  };
+  const lauf = (d) => {
     try {
       self.__jetzt = d.jetzt;
       self.__nachricht = d;
@@ -25821,6 +25898,7 @@ function _storyWorkerAntwort(){
         + 'cfg=self.__nachricht.stand.cfg;seasons=self.__nachricht.stand.seasons;invalidateCache();');
       const stories = self.__kickerEval('_cache._stories=self.__nachricht.bestand;_buildStories()||[]');
       self.postMessage({nr:d.nr, ok:true, stories});
+      self.__kickerEval('_schnittSichern()');
     } catch(err){
       self.postMessage({nr:d.nr, ok:false, fehler:String((err && err.message) || err)});
     }
