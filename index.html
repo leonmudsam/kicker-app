@@ -7269,7 +7269,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.07.203cfcd9';
+const BUILD_VERSION='2026.12.07.c5c671fc';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -8007,7 +8007,7 @@ function _partienBis(bisMs){
 }
 
 const _schnittGedaechtnis = new Map();
-const SCHNITT_GEDAECHTNIS_MAX = 120;
+const SCHNITT_GEDAECHTNIS_MAX = 300;
 function _schnittAbdruck(){
   const t = _cache._schnittAbdruck;
   if(t && t.quelle === matches && t.n === matches.length && t.version === _cache.version) return t;
@@ -36338,6 +36338,10 @@ function allSeasonTitles(){
 
 function seasonTitleHalter(sid, bisMs){
   bisMs = _schnittSaison(sid, bisMs);
+  const ende = seasonEnd(sid).getTime();
+  const gemerkt = bisMs ? _schnittGemerkt('halter|' + sid, bisMs)
+    : ende < Date.now() ? _schnittGemerkt('halter-zu|' + sid, ende) : null;
+  if(gemerkt && gemerkt.da) return gemerkt.r;
   const out = {};
   let C = null;
   try { C = _seasonTitleCtx(sid, bisMs); } catch(e){ return out; }
@@ -36351,6 +36355,7 @@ function seasonTitleHalter(sid, bisMs){
       out[t.id] = {pids: r.halter.slice().sort(), ev, wert: r.wert(r.halter[0])};
     }
   });
+  _schnittMerken(gemerkt, out);
   return out;
 }
 

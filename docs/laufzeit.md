@@ -315,9 +315,15 @@ Spieler mit Ruhestand, das Saisonarchiv, die Einstellungen und der laufende
 Monat. Der Kalendertag gehört nicht dazu: ob ein Tag zu ist, fragt ein Schnitt
 nach dem Schnitt (`_tagZu(tag, bis)`), und mit dem Tag im Schlüssel rechnete
 der erste Lauf jedes Spieltags alles neu. Eine geänderte alte Partie ändert
-jeden späteren Abdruck. Gemerkt werden höchstens 120 Ergebnisse (ein Lauf
-fragt rund 95), der zuletzt gefragte steht hinten; das sind bei 10.000
-Partien rund 13 MB als JSON, das meiste Prestige. Der Kontext der Rekorde
+jeden späteren Abdruck. Gemerkt werden höchstens 300 Ergebnisse, der zuletzt
+gefragte steht hinten. Ein Lauf und der nächste nach einer neuen Partie
+belegen bei 14.000 Partien 223 Plätze, rund 10 MB als JSON, das meiste
+Prestige; mit 120 Plätzen verdrängte jeder neue Schnitt einen, den derselbe
+Lauf noch brauchte, und der Lauf nach einer neuen Partie dauerte 27 s
+statt 6,5 s. Die Halter der Monatstafel an einem Schnitt
+(`seasonTitleHalter`) stehen mit darin, auch die eines geschlossenen Monats
+ohne Schnitt: der Generator fragt die Tafel vor und nach jedem der letzten
+Spieltage. Der Kontext der Rekorde
 (`_chronicleCtx`) wird nicht gemerkt: er trägt jede Partie je Spieler.
 Damit das Gedächtnis stimmt, darf ein Schnitt nichts nach dem Schnitt lesen.
 Die Monatstabelle an einem Schnitt nahm ihre Elo aus dem Sim der ganzen

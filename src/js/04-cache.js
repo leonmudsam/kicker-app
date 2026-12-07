@@ -195,10 +195,13 @@ function _partienBis(bisMs){
 // ein Regler ändert alle. Die Ergebnisse sind nur zu lesen, wie in den Töpfen.
 // Eine Liga, die nicht aufsteigend vorliegt, wird nicht gemerkt.
 const _schnittGedaechtnis = new Map();
-// Ein Lauf fragt bei 10.000 Partien rund 95 Schnitte (Prestige, Rekorde,
-// Monatstitel); mit weniger Plätzen als Schnitten verdrängt jeder Lauf den
-// nächsten, und nichts trifft. Gemessen 13 MB als JSON, das meiste Prestige.
-const SCHNITT_GEDAECHTNIS_MAX = 120;
+// Ein Lauf fragt Prestige, Rekorde, Monatstitel und Monatstafel an jedem
+// seiner Schnitte; ein Lauf und der nächste nach einer neuen Partie belegen
+// bei 14.000 Partien 223 Plätze. Mit weniger Plätzen verdrängt der erste
+// neue Schnitt einen, den derselbe Lauf noch braucht, und der wieder einen:
+// mit 120 Plätzen dauerte der Lauf nach einer neuen Partie im Browser
+// 27 s statt 6,5 s. Belegt sind dann rund 10 MB als JSON, das meiste Prestige.
+const SCHNITT_GEDAECHTNIS_MAX = 300;
 function _schnittAbdruck(){
   const t = _cache._schnittAbdruck;
   if(t && t.quelle === matches && t.n === matches.length && t.version === _cache.version) return t;

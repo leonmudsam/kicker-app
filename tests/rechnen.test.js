@@ -752,7 +752,11 @@ ok(JSON.parse(K(`JSON.stringify(_auszeichnungsRegel('champion').abnahme)`)) === 
       // Fünf Schnitte über die letzten Wochen, wie der Generator sie fragt.
       const schnitte = [200, 120, 60, 25, 5].map(k => [mts(alle[n - k]), seasonOf(alle[n - k].created_at).id]);
       const bis = schnitte[2][0];
-      const drei = () => schnitte.flatMap(([b, sid]) => [prestigeTabelle(b), allChronicles(b), seasonTitles(sid, b)]);
+      // Die Halter der Monatstafel an jedem Schnitt und die eines geschlossenen
+      // Monats ohne Schnitt: der Generator fragt sie vor und nach jedem Spieltag.
+      const zu = seasonOf(alle[0].created_at).id;
+      const drei = () => schnitte.flatMap(([b, sid]) => [prestigeTabelle(b), allChronicles(b), seasonTitles(sid, b),
+        seasonTitleHalter(sid, b)]).concat([seasonTitleHalter(zu)]);
       const json = l => JSON.stringify(l);
       matches = alle.slice(0, n - 1); invalidateCache(); _schnittGedaechtnis.clear();
       const a = drei();
@@ -783,7 +787,7 @@ ok(JSON.parse(K(`JSON.stringify(_auszeichnungsRegel('champion').abnahme)`)) === 
       return {bleibt, frisch, edit, ruhe, faecher, monate:monate.length, pos};
     } finally { players = _p; matches = _m; seasons = _s; invalidateCache(); }
   })())`)); } catch(e){ G = {fehler:String(e).slice(0, 100)}; }
-  ok(G.bleibt && G.frisch, 'Prestige, Rekorde und Monatstitel eines früheren Schnitts überleben eine neue Partie und sind der frisch gerechnete Stand: ' + JSON.stringify(G));
+  ok(G.bleibt && G.frisch, 'Prestige, Rekorde, Monatstitel und die Halter der Monatstafel eines früheren Schnitts und eines geschlossenen Monats überleben eine neue Partie und sind der frisch gerechnete Stand: ' + JSON.stringify(G));
   ok(G.edit && G.ruhe, 'Eine geänderte alte Partie und ein Karriereende geben einen neuen Stand, gleich dem frisch gerechneten');
   ok(G.faecher && G.monate > 1 && G.pos, 'Die Monate in einem Durchlauf und die Positionszähler aller Spieler in einem rechnen dasselbe wie je Monat und je Spieler');
 }
