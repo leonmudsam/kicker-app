@@ -257,7 +257,7 @@ function _buildStories(){
           ic: 'saisonKal',
           title: `${currentSeason().label} hat eine Tabelle`,
           desc: `${nameOf(rang[0].pid)} führt mit ${rang[0].elo} Elo, `
-              + `${vor} vor ${nameOf(rang[1].pid)}. `
+              + `${_vorText(vor, nameOf(rang[1].pid))}. `
               + `Gewertet sind ${frei.partien} Partien und `
               + `${frei.genug} Spieler mit mindestens vier Einsätzen.`,
           // Der Zeitpunkt ist die Partie, die die Tabelle freigegeben hat,
@@ -339,13 +339,15 @@ function _buildStories(){
         const title = zurueck
           ? `${nameOf(fuehrt.pid)} holt die Tabellenspitze zurück`
           : `${nameOf(fuehrt.pid)} übernimmt die Tabellenspitze`;
-        const malWort = ['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal'];
+        // Ab dem sechsten Wechsel stand „6-mal" neben „dreimal".
+        const malWort = ['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal', 'sechsmal',
+          'siebenmal', 'achtmal', 'neunmal', 'zehnmal', 'elfmal', 'zwölfmal'];
         const wieOft = malWort[wechsel.length] || (wechsel.length + '-mal');
         // Der Satz nennt den Stand, den Vorsprung und den Vorgaenger — und
         // nicht mehr die Partie, die das Band darueber zeigt.
         const desc = [
           `${nameOf(fuehrt.pid)} steht mit ${fuehrt.elo} Elo oben`
-            + (zweiter ? `, ${abstand} vor ${nameOf(zweiter.pid)}` : '') + '.',
+            + (zweiter ? `, ${_vorText(abstand, nameOf(zweiter.pid))}` : '') + '.',
           `Vorher stand dort ${nameOf(vorher)}.`,
           wechsel.length > 1 ? `Die Spitze wechselte an diesem Tag ${wieOft}.` : ''
         ].filter(Boolean).join(' ');
@@ -1270,7 +1272,7 @@ function _buildStories(){
           matchId:m.id, playerIds:[monatFakt.id]}});
       if(monatFakt && monatFakt.art === 'halb') neuSt.push({id:'monathalb_' + monatFakt.id + '_' + m.id, cat:'personal', ic:'scaleBalance',
         title:`${nameOf(monatFakt.id)} gewinnt im ${monatName} jetzt jede zweite Partie`,
-        desc:`${monatFakt.s} von ${monatFakt.n} Partien gewonnen, vor dieser waren es ${monatFakt.s - 1} von ${monatFakt.n - 1}.`,
+        desc:`${monatFakt.s} von ${monatFakt.n} Partien gewonnen, vor dieser Partie waren es ${monatFakt.s - 1} von ${monatFakt.n - 1}.`,
         when:zeit, prio:STORY_PRIO.monat_halb,
         dataRef:{type:'monat_halb', pid:monatFakt.id, s:monatFakt.s, n:monatFakt.n, matchId:m.id, playerIds:[monatFakt.id]}});
       // (11) Der beste Partner: mit diesem Partner die beste Quote unter
@@ -2001,7 +2003,9 @@ function _buildStories(){
         id: 'streak_killer_'+m.id,
         cat: 'highlight',
         ic: 'crossedSwords',
-        title: `${breakerNames} brechen ${nameOf(kill.victimPid)}s ${kill.streak}er-Serie`,
+        // „Hanness 6er-Serie": ein Name auf s, ß, x oder z bildet den Genitiv
+        // mit Apostroph, nicht mit einem zweiten s.
+        title: `${breakerNames} brechen ${(n => /[sßxz]$/i.test(n) ? n + '’' : n + 's')(nameOf(kill.victimPid))} ${kill.streak}er-Serie`,
         desc: `${nameOf(kill.victimPid)} hatte ${kill.streak} Partien in Folge gewonnen. Jetzt ist Schluss.`,
         when: new Date(kill.t),
         prio: STORY_PRIO.streak_killer + (kill.streak >= 10 ? 4 : 0),
@@ -2695,8 +2699,10 @@ function _buildStories(){
           // mit drin, und „Vorher hielt Leon … den Rekord" nannte ihn damit
           // als seinen eigenen Vorgaenger.
           title = `${namen} ${neuN.length > 1 ? 'halten' : 'hält'} „${def.name}“ jetzt allein`;
-          desc = `${belegSatz}. Vorher ${_namenListe(
-            altPids.filter(id => n.pids.indexOf(id) < 0).map(nameOf))} auch.`;
+          // „Vorher Leon auch." war kein Satz, nur sein Rest.
+          const _ab = altPids.filter(id => n.pids.indexOf(id) < 0);
+          desc = `${belegSatz}. Vorher ${_ab.length > 1 ? 'hielten' : 'hielt'} ihn auch `
+            + `${_namenListe(_ab.map(nameOf))}.`;
         } else if(fall === 'uebernommen'){
           // Genannt wird, wer WEG ist. Aus {A,B} kann {A,C} werden — dann
           // stand „A und C uebernehmen. Vorher hielten A und B" da, und A war
@@ -2718,8 +2724,16 @@ function _buildStories(){
           // schlechteren Wert, und der Satz erklaert nicht, wieso. Dieselbe
           // Begruendung wie beim ausgebliebenen „ausgebaut" [§C35]: was am
           // hinteren Ende herausfaellt, ist keine Leistung und kein Vergleich.
+          // ── Der alte Wert nur, wenn der neue ihn schlaegt ───────────
+          // Ein Anteil oder ein Schnitt des Vorgaengers kann fallen, bis ein
+          // anderer vorn liegt: gemessen stand „übernimmt ‚Der
+          // Drive-Virtuose'. +2 … Vorher hielt Hannes den Rekord mit +14" —
+          // eine Uebernahme mit dem schlechteren Wert. `val` ist der
+          // Sortierwert, gross heisst besser; nur ein hoeherer ist ein
+          // Ueberbieten. Und „mit −2 %-Punkte" fehlte der Dativ.
           desc = `${belegSatz}. ` + (wertAlt && wertAlt !== wertNeu && !def.fenster
-            ? `Vorher ${hielten} ${altN} den Rekord mit ${wertAlt}.`
+              && a && n.val > a.val
+            ? `Vorher ${hielten} ${altN} den Rekord mit ${wertAlt.replace(/Punkte$/, 'Punkten')}.`
             : `Vorher gehörte der Rekord ${altN}.`);
         } else {
           title = `${namen} ${baut} „${def.name}“ aus`;
@@ -2741,11 +2755,20 @@ function _buildStories(){
           .map(pid => ({pid, w:_tafelWirkung(pid)})).filter(x => x.w.delta < 0).slice(0, 2);
         if(_verlierer.length){
           if(!zeileText) zeileText = desc;
-          desc += _verlierer.map(x => {
-            const sv = insigniumStufeVon(x.w.vor), sn = insigniumStufeVon(x.w.nach);
-            return ` Für ${nameOf(x.pid)} heißt der Spieltag ${-x.w.delta} Prestige weniger`
-              + (sn < sv ? `, und das Zeichen fällt auf den ${INSIGNIEN[sn].name}.` : '.');
-          }).join('');
+          // Zwei Verlierer in einem Satz: „Für Leon heißt der Spieltag 5
+          // Prestige weniger. Für Jane heißt der Spieltag 3 Prestige
+          // weniger." sagte denselben Satz zweimal [allgemein].
+          const _fall = x => { const sv = insigniumStufeVon(x.w.vor), sn = insigniumStufeVon(x.w.nach);
+            return sn < sv ? INSIGNIEN[sn].name : ''; };
+          const [v1, v2] = _verlierer;
+          if(!v2){
+            desc += ` Für ${nameOf(v1.pid)} heißt der Spieltag ${-v1.w.delta} Prestige weniger`
+              + (_fall(v1) ? `, und das Zeichen fällt auf den ${_fall(v1)}.` : '.');
+          } else {
+            desc += ` Für ${nameOf(v1.pid)} heißt der Spieltag ${-v1.w.delta} Prestige weniger,`
+              + ` für ${nameOf(v2.pid)} ${-v2.w.delta}.`
+              + [v1, v2].filter(_fall).map(x => ` Das Zeichen von ${nameOf(x.pid)} fällt auf den ${_fall(x)}.`).join('');
+          }
         }
         stories.push({
           // ── Die ID ist das Ereignis, nicht der Stand des Augenblicks ──
@@ -2943,7 +2966,8 @@ function _buildStories(){
             // Nicht „Vorher zu 3. geteilt": eine Ordnungszahl mitten im Satz
             // liest sich als Satzende, und danach ging es klein weiter. Die
             // Karte nennt ohnehin lieber Namen als Zahlen [§C33].
-            ? ` Vorher ${_namenKurz(alt.filter(id => n.pids.indexOf(id) < 0).map(nameOf))} auch.`
+            ? ` Vorher ${alt.filter(id => n.pids.indexOf(id) < 0).length > 1 ? 'hielten' : 'hielt'} sie auch `
+              + `${_namenKurz(alt.filter(id => n.pids.indexOf(id) < 0).map(nameOf))}.`
             : '';
         // Wer im selben Monat mehrere Chroniken hält, erfährt hier, welche
         // davon ihn in der Tafel vertritt — und welche sie dafür überbietet.
@@ -3003,7 +3027,10 @@ function _buildStories(){
               + ` also kommt für die Laufbahn kein Prestige hinzu.`
             : ' Für die Laufbahn kommt durch diesen Wechsel kein Prestige hinzu.';
         } else {
-          prestigeSatz = ' Die Halterlage ändert sich, der Prestige-Stand nicht.';
+          // Wer nur allein uebrig bleibt, gewinnt keinen Eintrag dazu. „Die
+          // Halterlage ändert sich, der Prestige-Stand nicht" erklaerte die
+          // Mechanik, nicht den Spieltag [§C33] — der Satz entfaellt.
+          prestigeSatz = '';
         }
         // ── Die Zeile einer Sammelkarte ist kuerzer als die Karte ─────
         // Im Blatt eines Tafel-Moments steht jede Zeile mit dem ganzen Text

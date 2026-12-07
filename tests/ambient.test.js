@@ -7166,6 +7166,24 @@ const _worte = JSON.parse(K.eval(`JSON.stringify((function(){
         falschesVerb.push(s.title + ' || Vorher ' + v[1] + ' ' + wen);
     }
   });
+  // ── Wendungen, die keinen Satz ergeben ───────────────────────────
+  //    Gelesen ueber die ganze Ligageschichte: „zum 1. Mal", „15 vor Leon"
+  //    (15 wovon), „gingen 1 an", „Vorher Leon auch.", „mit −2 %-Punkte",
+  //    „52 % gespielt, 50 % erwartet" fuer eine Siegquote, „6-mal" neben
+  //    „dreimal", zweimal „Fuer … heisst der Spieltag …" hintereinander und
+  //    „Die Halterlage aendert sich".
+  const MUSTER = {
+    einsMal:/zum 1\\. Mal/, ziffernMal:/\\b\\d+-mal\\b/, ohneEinheit:/\\b\\d+ vor [A-ZÄÖÜ]/,
+    gingen1:/gingen 1 an/, vorherAuch:/Vorher [^.]* auch\\./, mechanik:/Halterlage/,
+    dativ:/mit [−+-]?[\\d,]+ %-Punkte\\./, gespielt:/% gespielt, /,
+    fragment:/(^|\\. )Auf \\d+ Partien/,
+    doppelt:/Für [^.]* heißt der Spieltag [^.]*\\. Für [^.]* heißt der Spieltag/,
+  };
+  const wendung = [];
+  roh.forEach(s => {
+    const t = (s.title || '') + ' || ' + (s.desc || '');
+    Object.keys(MUSTER).forEach(k => { if(MUSTER[k].test(t)) wendung.push(k + ': ' + t.slice(0, 140)); });
+  });
   const mitVorgaenger = roh.filter(s => {
     const typ = String((s.dataRef || {}).type || '');
     return (typ.indexOf('rekord_') === 0 || typ === 'chronik_geholt')
@@ -7177,9 +7195,12 @@ const _worte = JSON.parse(K.eval(`JSON.stringify((function(){
           mitVorgaenger, selbstVorgaenger:selbstVorgaenger.slice(0, 4),
           nSelbst:selbstVorgaenger.length,
           falschesVerb:falschesVerb.slice(0, 4), nVerb:falschesVerb.length,
+          wendung:wendung.slice(0, 3), nWendung:wendung.length,
           serien: roh.filter(x => (x.dataRef || {}).type === 'win_streak').length};
 })())`));
 ok(_worte.n > 0, 'der Generator bildet Texte', _worte.n + ' Karten');
+ok(_worte.nWendung === 0, 'jeder Satz des Feeds ist ein Satz und sagt, was er meint',
+   _worte.nWendung ? _worte.nWendung + ' Treffer, ' + _worte.wendung.join(' | ') : _worte.n + ' Karten');
 ok(_worte.mitMatch > 0, 'Karten mit einer konkreten Partie werden gebildet',
    _worte.mitMatch + ' von ' + _worte.n);
 ok(_worte.fremdeNamen.length === 0,

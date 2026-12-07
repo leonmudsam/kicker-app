@@ -1254,6 +1254,30 @@ const ok = (c, msg, det) => {
     } finally { await h.browser.close(); }
   }
 
+  // ── Bei 320 px passt jede Aufschrift in ihren Kasten ────────────────
+  // Gemessen ragten „SIEGQUOTE" und „TORBILANZ" aus der Kennzahl des
+  // Profils, „LIEBLINGSGEGNER", „ANGSTGEGNER" und „SCHWÄCHSTER" aus der
+  // halben Karte der Beziehungen und „GRÖSSTE ÜBERRASCHUNG" aus dem
+  // Tagesrückblick.
+  {
+    const {createHarness} = require('../tools/performance.cjs');
+    const h = await createHarness({kontext:{viewport:{width:320, height:740}}});
+    try {
+      const schmal = [];
+      const messen = async (code, sel) => {
+        await h.K(`closeSheet(true);${code}`);
+        await h.page.waitForTimeout(600);
+        schmal.push(...await h.page.evaluate(sel => [...document.querySelectorAll(sel)]
+          .filter(e => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1)
+          .map(e => e.textContent.trim().slice(0, 30)), sel));
+      };
+      await messen(`showPlayer(players[0].id)`, '.pp-k .l, .pp-r-rich .l');
+      await messen(`showPotdRecap({force:true})`, '.rcp-aw-label');
+      ok(schmal.length === 0, 'Bei 320 px passt jede Aufschrift in Profil und Tagesrückblick in ihren Kasten',
+        schmal.join(' | '));
+    } finally { await h.browser.close(); }
+  }
+
   console.log('\n' + '═'.repeat(60));
   console.log(fails === 0 ? `ALLE ${checks} CHECKS BESTANDEN` : `${fails} von ${checks} CHECKS FEHLGESCHLAGEN`);
   await browser.close();

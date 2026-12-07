@@ -68,7 +68,8 @@ function _ehrungKarte(roh, id, T, ref){
   // Das wievielte Mal als Ziffer, wie im Blatt darunter („1. Mal"): mit
   // „zum ersten Mal" stand im Satz keine Zahl, und Prestige soll er nicht
   // nennen — das steht bei den Klassen.
-  const desc = `${nm(top.pid)} holt dabei „${top.q.name}“ zum ${top.q.bis}. Mal${klasse}.`;
+  // „zum 1. Mal" las sich wie eine Zählung; das erste Mal ist ein Ereignis.
+  const desc = `${nm(top.pid)} holt dabei „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal${klasse}.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
     prio:STORY_PRIO.ehrung, title, desc,

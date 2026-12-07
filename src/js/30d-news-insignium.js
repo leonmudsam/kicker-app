@@ -44,9 +44,11 @@ function _insTagTexte(zuege, schluss){
         + (next ? ` Bis zum ${next.name} fehlen ${Math.max(0, next.min - z.nach.punkte)}.` : '')};
     return {
       title: `${n} fällt auf den ${S.name} zurück`,
-      desc: `Nach ${Math.max(0, z.vor.punkte - z.nach.punkte)} Prestige weniger `
-        + `${schluss === 'woche' ? 'mit dem Schluss der Woche' : 'an diesem Tag'} fehlen bis zum `
-        + `${vorS.name} wieder ${Math.max(0, vorS.min - z.nach.punkte)}.`};
+      // Der Satz nennt den Spieler: unter „Rückfall für Hannes und David"
+      // stand „Nach 113 Prestige weniger …", und offen blieb, wessen.
+      desc: `${n} verliert ${Math.max(0, z.vor.punkte - z.nach.punkte)} Prestige `
+        + `${schluss === 'woche' ? 'mit dem Schluss der Woche' : 'an diesem Tag'}, bis zum `
+        + `${vorS.name} fehlen wieder ${Math.max(0, vorS.min - z.nach.punkte)}.`};
   };
   if(l.length === 1) return satz(l[0]);
   // Mehrere: Etiketten mit ihren Leuten, dasselbe Etikett für mehrere einmal.

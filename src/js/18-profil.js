@@ -723,7 +723,11 @@ const rankProgHtml = rInfo ? `
             return `<div class="pp-r-rich ${cls}"${attr}${empty ? '' : ` style="--q:${(+wr).toFixed(2)}"`}>
               ${empty?`<div class="av empty">–</div>`:relAv(name.id)}
               <div class="info">
-                <div class="l">${svgI(icKey)}${label}</div>
+                <div class="l">${svgI(icKey)}${
+                  // Ein Wort ohne Trennstelle ragte aus der halben Karte:
+                  // „LIEBLINGSGEGNER“ braucht 97 px, die Karte lässt bei
+                  // 360 px Breite 87. Getrennt wird nur, wo es nicht passt.
+                  label.replace('gegner', '\u00adgegner').replace('Schwächster', 'Schwächs\u00adter')}</div>
                 <div class="name">${empty?'–':esc(name.label)}</div>
                 <div class="stat">${empty?'':`<span class="v">${Math.round(wr*100)}\u00A0%</span> <span class="g">(${Math.round(wr*g)}/${g})</span>`}</div>
               </div>

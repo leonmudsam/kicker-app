@@ -72,6 +72,12 @@
   .rcp-aw-info{flex:1;min-width:0}
   .rcp-aw-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-weight:700}
+  /* Bei 320 px blieben neben dem Zeichen 66 px, und „GRÖSSTE ÜBERRASCHUNG"
+     endete als „ÜBERRASCHU". */
+  @media (max-width:360px){
+    .rcp-aw{padding:10px;gap:8px}
+    .rcp-aw-label{letter-spacing:.04em}
+  }
   /* Der Name bricht um, statt mit „…" zu enden [§C31]: die größte
      Überraschung eines Tages gehört einem Duo, und „Leon & Johannes" stand
      bei 390 px als „Leon & Joha…" da. */

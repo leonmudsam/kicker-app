@@ -982,6 +982,11 @@ function _spImMonat(F, art){
 // Duell dieser zwei Duos, die gemeinsamen Siege, den Tag eines Siegers.
 // Welche, entscheidet die Partie selbst (`_spVisualHash`), damit nicht
 // jede Karte dieselbe Sorte Satz trägt.
+// Die zweite Zeile steht oft unter einem anderen Titel („retten ein 10:9
+// ins Ziel", „stürzen die Favoriten"): sie muss für sich stehen. Vorher
+// stand dort „4 Siege aus 6 Partien an diesem Tag", ohne zu sagen, wessen,
+// „gingen 1 an" und „zum 1. Mal zusammen".
+const _spTreffenAn = (s, W) => `${s === 1 ? 'ging eines' : `gingen ${_spZahl(s)}`} an ${W}`;
 function _spKontext(F){
   const W = _spNl(F.W), L = _spNl(F.L), n = F.treffen.length;
   const s = F.treffen.filter(x => _spGew(x, F.W[0])).length;
@@ -989,17 +994,17 @@ function _spKontext(F){
   if(n >= 3) wahl.push({
     t:s * 2 > n ? (s - 1) * 2 <= n - 1 ? `${W} gehen gegen ${L} in Führung` : `${W} bleiben gegen ${L} vorn`
       : s * 2 === n ? `${W} gleichen gegen ${L} aus` : `${W} verkürzen gegen ${L}`,
-    d:`Von ${_spZahl(n)} Treffen dieser beiden Duos gingen ${_spZahl(s)} an ${W}.`});
-  if(F.duo.p >= 2) wahl.push({t:`${W} gewinnen zum ${_spZahl(F.duo.s)}. Mal zusammen`,
-    d:`Das sind ${_spZahl(Math.round(F.duo.s / F.duo.p * 100))} % der ${_spZahl(F.duo.p)} gemeinsamen Partien.`});
+    d:`Von ${_spZahl(n)} Treffen dieser beiden Duos ${_spTreffenAn(s, W)}.`});
+  if(F.duo.p >= 2) wahl.push({t:`${W} gewinnen zum ${F.duo.s === 1 ? 'ersten' : _spZahl(F.duo.s) + '.'} Mal zusammen`,
+    d:`Zusammen ${_spZahl(F.duo.s)} von ${_spZahl(F.duo.p)} Partien gewonnen, ${_spZahl(Math.round(F.duo.s / F.duo.p * 100))} %.`});
   const tag = F.W.map(id => { const l = F.tag.filter(x => [x.a1, x.a2, x.b1, x.b2].includes(id));
     return {id, k:l.length, w:l.filter(x => _spGew(x, id)).length}; }).filter(x => x.k >= 3).sort((a, b) => b.w - a.w)[0];
   if(tag) wahl.push({t:`${_spName(tag.id)} holt den ${_spZahl(tag.w)}. Sieg des Tages`,
-    d:`${_spZahl(tag.w)} Siege aus ${_spZahl(tag.k)} Partien an diesem Tag.`});
+    d:`${_spName(tag.id)} kommt an diesem Tag auf ${_spZahl(tag.w)} ${tag.w === 1 ? 'Sieg' : 'Siege'} aus ${_spZahl(tag.k)} Partien.`});
   if(!wahl.length) wahl.push(F.duo.p <= 1 ? {t:`${W} gewinnen die erste gemeinsame Partie`,
-      d:n > 1 ? `Von ${_spZahl(n)} Treffen dieser beiden Duos gingen ${_spZahl(s)} an ${W}.` : `Es ist das erste Treffen dieser beiden Duos.`}
-    : {t:`${W} gewinnen zum ${_spZahl(F.duo.s)}. Mal zusammen`,
-      d:`Das sind ${_spZahl(Math.round(F.duo.s / F.duo.p * 100))} % der ${_spZahl(F.duo.p)} gemeinsamen Partien.`});
+      d:n > 1 ? `Von ${_spZahl(n)} Treffen dieser beiden Duos ${_spTreffenAn(s, W)}.` : `Es ist das erste Treffen dieser beiden Duos.`}
+    : {t:`${W} gewinnen zum ${F.duo.s === 1 ? 'ersten' : _spZahl(F.duo.s) + '.'} Mal zusammen`,
+      d:`Zusammen ${_spZahl(F.duo.s)} von ${_spZahl(F.duo.p)} Partien gewonnen, ${_spZahl(Math.round(F.duo.s / F.duo.p * 100))} %.`});
   return wahl[_spVisualHash(F.m.id + '|kontext') % wahl.length];
 }
 const _spKrimi = x => Math.abs(x.score_a - x.score_b) === 1;
@@ -1041,7 +1046,7 @@ const SP_FORM = {
       const g = als.filter(x => _spGew(x, w)).length;
       return {t:`${_spNl(F.W)} lösen die Favoritenrolle ein`,
         d:als.length >= 5 ? `${_spName(w)} gewinnt als Favorit ${Math.round(g / als.length * 100)} % aller Partien.`
-          : `${_spName(w)} geht zum ${als.length + 1}. Mal als Favorit in eine Partie.`};
+          : `${_spName(w)} geht zum ${als.length ? als.length + 1 + '.' : 'ersten'} Mal als Favorit in eine Partie.`};
     }},
   // Erwartung gegen Ergebnis: das Ergebnis weicht deutlich von der Rechnung
   // ab. Die Liga bis hier als Wolke, die Erwartung als Linie, diese Partie

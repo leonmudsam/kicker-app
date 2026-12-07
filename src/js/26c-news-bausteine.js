@@ -235,6 +235,13 @@ function _rekordArt(alt, neu){
 
 // Namen als Aufzählung: „Maxi, Julian und Leo". Mit `&` zwischen jedem Paar
 // las sich eine Dreiergruppe wie eine Formel.
+// Der Abstand an der Spitze in Worten. „Martin steht mit 388 Elo oben, 15
+// vor Leon" ließ offen, 15 wovon, und gerundet auf ganze Elo stünde bei
+// Gleichstand „0 vor" — ein Vorsprung, den es nicht gibt.
+function _vorText(abstand, name){
+  return abstand > 0 ? `${abstand} Elo vor ${name}` : `gleichauf mit ${name}`;
+}
+
 function _namenListe(namen){
   const a = (namen || []).filter(Boolean);
   if(a.length <= 1) return a[0] || '';
