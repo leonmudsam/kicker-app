@@ -1140,19 +1140,27 @@ function rekordZaehlung(){
   const key = matches.length + '_' + _cache.version;
   if(_cache._rekZKey === key) return _cache._rekZ;
   const A = allChronicles();
-  const zahl = {};
-  Object.keys(A.byPid).forEach(pid => { zahl[pid] = 0; });
+  // Die Fuegungen zaehlen mit, stehen aber fuer sich: sie wiegen weniger
+  // [§C35] und sind gerade dafuer da, dass auch ein schwacher Spieler einen
+  // Rekord haelt. In einer Saeule zusammen las sich ein Halter von fuenf
+  // Fuegungen und zwei Leistungen wie einer der Besten der Liga.
+  const zahl = {}, fueg = {};
   Object.keys(A.byId).forEach(cid => {
     if(A.byId[cid].neg) return;
-    (A.byId[cid].pids || []).forEach(pid => { zahl[pid] = (zahl[pid] || 0) + 1; });
+    const f = (CHRONICLE_BY_ID[cid] || {}).kind === 'fuegung';
+    (A.byId[cid].pids || []).forEach(pid => {
+      zahl[pid] = (zahl[pid] || 0) + 1;
+      if(f) fueg[pid] = (fueg[pid] || 0) + 1;
+    });
   });
-  // Auch wer nichts haelt, gehoert in die Leiste: eine fehlende Saeule sagt
-  // „ich habe ihn uebersehen", eine gestrichelte Null sagt „er haelt nichts".
-  const C = _chronicleCtx();
-  Object.keys(C.P).forEach(pid => { if(zahl[pid] === undefined) zahl[pid] = 0; });
+  // Wer nichts haelt, steht nicht in der Leiste: bei fuenfzig Spielern war
+  // sie zur Haelfte aus gestrichelten Nullen, und die Halter wurden schmal.
+  // Vorn steht, wer mehr durch Leistung haelt; die Fuegungen entscheiden
+  // erst bei Gleichstand.
   const res = Object.keys(zahl).filter(pid => pmap()[pid])
-    .map(pid => ({pid, n:zahl[pid]}))
-    .sort((a, b) => b.n - a.n || pname(a.pid).localeCompare(pname(b.pid)));
+    .map(pid => ({pid, n:zahl[pid], fueg:fueg[pid] || 0}))
+    .sort((a, b) => (b.n - b.fueg) - (a.n - a.fueg) || b.n - a.n
+      || pname(a.pid).localeCompare(pname(b.pid)));
   _cache._rekZKey = key;
   _cache._rekZ = res;
   return res;

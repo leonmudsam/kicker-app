@@ -600,6 +600,41 @@ const ok = (c, msg, det) => {
      })()`));
   ok(einig.length === 0, 'die Besitzleiste sagt je Spieler dieselbe Zahl wie das Podest',
      einig.map(r => r.n + ': ' + r.leiste + ' vs ' + r.podest).join(' · '));
+  // In der Leiste steht nur, wer etwas hält: bei fünfzig Spielern war sie
+  // zur Hälfte aus gestrichelten Nullen. Jede Säule trennt Leistung (Gold)
+  // und Fügung (Silber), und vorn steht, wer mehr durch Leistung hält — als
+  // eine Säule stand ein Halter von fünf Fügungen neben den Besten.
+  const saeule = await page.evaluate(() => {
+    window.__k.eval('tab = "awards"; awView = "rekorde"; rekKammer = ""; render()');
+    const soll = window.__k.eval(`(function(){ const n = {}, f = {};
+      Object.keys(allChronicles().byId).forEach(c => { const e = allChronicles().byId[c];
+        if(e.neg) return; e.pids.forEach(p => { n[p] = (n[p]||0)+1;
+          if(CHRONICLE_BY_ID[c].kind === 'fuegung') f[p] = (f[p]||0)+1; }); });
+      return {n, f}; })()`);
+    const ist = [...document.querySelectorAll('#app .rek-sl')].map(e => ({
+      pid: e.dataset.tplayer, n: +e.querySelector('.z').textContent,
+      fh: parseFloat((e.querySelector('.b i.f') || {style:{}}).style.height) || 0,
+      lh: parseFloat((e.querySelector('.b i.l') || {style:{}}).style.height) || 0 }));
+    return {soll, ist, kopf: (document.querySelector('#app .rek-bk .r') || {}).textContent || ''};
+  });
+  const nullen = saeule.ist.filter(z => !z.n).length;
+  const halterSoll = Object.keys(saeule.soll.n).length;
+  ok(nullen === 0 && saeule.ist.length === Math.min(12, halterSoll),
+     'die Besitzleiste zeigt nur, wer einen Rekord hält',
+     saeule.ist.length + ' Säulen, ' + nullen + ' mit null, ' + halterSoll + ' Halter');
+  const teilFalsch = saeule.ist.filter(z => {
+    const f = saeule.soll.f[z.pid] || 0, l = (saeule.soll.n[z.pid] || 0) - f;
+    return (f > 0) !== (z.fh > 0) || (l > 0) !== (z.lh > 0)
+      || (f && l && Math.abs(z.fh / z.lh - f / l) > 0.05);
+  });
+  ok(teilFalsch.length === 0 && saeule.ist.some(z => z.fh > 0),
+     'jede Säule trennt Leistung und Fügung im richtigen Verhältnis',
+     teilFalsch.map(z => z.pid).join(', ') || 'stimmt');
+  const leistung = saeule.ist.map(z => z.n - (saeule.soll.f[z.pid] || 0));
+  ok(leistung.every((l, i) => !i || leistung[i - 1] >= l),
+     'vorn steht, wer mehr durch Leistung hält', leistung.join(' '));
+  ok(/^\d+ von \d+ vergeben$/.test(saeule.kopf.trim()),
+     'der Kopf der Leiste sagt, wie viele Rekorde vergeben sind', saeule.kopf.trim());
   // Ein Rekord, den niemand hält, steht gestrichelt da statt zu fehlen.
   const unbesetzt = await page.evaluate(() => window.__k.eval(
     `(function(){ const h = chronicleHolders();

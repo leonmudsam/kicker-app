@@ -287,12 +287,19 @@
   .rek-sl{display:flex;flex-direction:column;align-items:center;gap:4px;
     justify-content:flex-end;height:100%;cursor:pointer;min-width:0}
   .rek-sl .z{font-size:9px;font-weight:700;color:var(--ink2)}
-  .rek-sl .b{width:100%;border-radius:3px;
-    background:linear-gradient(180deg,var(--gold),#b8952c)}
-  /* Wer nichts haelt, steht gestrichelt da statt zu fehlen: eine Luecke
-     liest sich als Fehler, eine gestrichelte Null als Aussage. */
-  .rek-sl.null .b{background:none;border:1px dashed var(--line2);height:3px}
-  .rek-sl.null .z{color:var(--faint)}
+  /* Die Säule ist ein Stapel: unten Gold für die Leistung, darüber Silber
+     für die Fügung [§C35]. Als eine goldene Säule stand ein Halter von
+     fünf Fügungen neben den Besten, als hielte er die Tafel durch sein Spiel. */
+  .rek-sl .b{width:100%;display:flex;flex-direction:column;gap:1px;
+    border-radius:3px;overflow:hidden}
+  .rek-sl .b i,.rek-leg i{display:block;background:linear-gradient(180deg,var(--gold),#b8952c)}
+  .rek-sl .b i{min-height:3px}
+  .rek-sl .b i.f,.rek-leg i.f{background:var(--silber);opacity:.75}
+  .rek-leg{display:flex;gap:12px;align-items:center;margin-top:8px;
+    font-size:10.5px;color:var(--muted)}
+  .rek-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .rek-leg i{width:8px;height:8px;border-radius:2px}
+  .rek-leg .rest{margin-left:auto}
   .rek-sl .rav,.rek-sl .av{flex:0 0 auto}
   .rek-sl .av{--av:20px;width:20px;height:20px;font-size:8px;box-shadow:none}
   /* Bis die Liga ihre Partien für die Rekorde hat, steht hier, wie weit sie
