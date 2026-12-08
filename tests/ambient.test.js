@@ -2327,20 +2327,52 @@ ok(_spBand.n > 0 && _spBand.doppelt.length === 0 && _spBand.leer.length === 0,
 ok(_spBand.ergBand,
    'und die Karte zweier Ergebnisse behaelt ihr Band', String(_spBand.ergBand));
 
-// ── Eine Pleitenserie sagt, wie lange der letzte Sieg her ist ────────
-// „Fuenf Niederlagen am Stueck." nannte die Zahl und sonst nichts: ob das
-// vor zwei Wochen oder gestern anfing, stand nirgends, und genau das ist die
-// Frage, die eine Durststrecke aufwirft.
+// ── Eine Pleitenserie sagt, wann der letzte Sieg war ────────────────
+// „Fuenf Niederlagen am Stueck." nannte die Zahl und sonst nichts. Danach
+// stand „Der letzte Sieg liegt vor dem 19.11." da, wo der letzte Sieg AM
+// 19.11. war: genannt war der Tag der ersten Niederlage, und am selben Tag
+// hatte es davor noch einen Sieg gegeben. Nachgezaehlt wird hier an den
+// Partien selbst, nicht am Wert, den die Karte mitbringt.
 const _lstr = JSON.parse(K.eval(`JSON.stringify((function(){
   const roh = _buildStories();
   const ls = roh.filter(s => (s.dataRef||{}).type === 'loss_streak');
-  return {n:ls.length,
-    ohne: ls.filter(s => !/\\d{2}\\.\\d{2}\\./.test(String(s.desc||'')))
-      .map(s => s.desc).slice(0, 3)};
+  const chrono = matches.slice().sort((a, b) => mts(a) - mts(b));
+  const falsch = [];
+  ls.forEach(s => {
+    const d = s.dataRef, bis = chrono.findIndex(m => m.id === d.matchId);
+    let sieg = 0;
+    chrono.slice(0, bis).forEach(m => {
+      const inA = m.a1 === d.pid || m.a2 === d.pid, inB = m.b1 === d.pid || m.b2 === d.pid;
+      if((inA && m.winner === 'A') || (inB && m.winner === 'B')) sieg = mts(m);
+    });
+    const soll = sieg ? 'Der letzte Sieg war ' + (typeof wannImSatz === 'function' ? wannImSatz(sieg, s.when) : '') : 'Ein Sieg steht noch aus.';
+    if(s.desc !== soll) falsch.push(s.desc + ' statt ' + soll);
+  });
+  return {n:ls.length, falsch:falsch.slice(0, 3),
+    beispiel:ls.map(s => s.desc).slice(0, 2)};
 })())`));
-ok(_lstr.n === 0 || _lstr.ohne.length === 0,
-   'jede Pleitenserie nennt den Tag, vor dem der letzte Sieg liegt',
-   _lstr.ohne.join(' | ') || _lstr.n + ' Pleitenserien');
+ok(_lstr.n > 0 && _lstr.falsch.length === 0,
+   'jede Pleitenserie nennt den Tag ihres letzten Siegs, am selben Tag mit Uhrzeit',
+   _lstr.falsch.join(' | ') || _lstr.n + ' Pleitenserien: ' + _lstr.beispiel.join(' / '));
+
+// ── Die Chronik nennt das Prestige ohne einen Wechsel, den es nicht gab ─
+// „Fuer die Laufbahn zaehlt der Wechsel wirklich" stand auch unter einer
+// Chronik, die vorher niemand hielt, und „wirklich" antwortete auf eine
+// Frage, die keiner gestellt hatte. Und ein gespeicherter bester Partner,
+// der nicht besser war als mit allen, tritt beim Anzeigen zurueck: Storys
+// sind Schnappschuesse, eine falsch gespeicherte Zeile heilt kein Code.
+const _chrPr = JSON.parse(K.eval(`JSON.stringify((function(){
+  const texte = _buildStories().filter(s => /^chronik/.test((s.dataRef||{}).type || '')).map(s => s.desc);
+  const pb = (s, n, allg) => _storyWiderrufen({dataRef:{type:'partner_best', s, n, allg}});
+  return {plus:texte.filter(t => /Das bringt Prestige für die Laufbahn: .+ \\+\\d+\\.$/.test(t)).length,
+    alt:texte.filter(t => /wirklich|durch diesen Wechsel/.test(t)).slice(0, 2),
+    widerruf:[pb(7, 16, 47), pb(8, 16, 50), pb(41, 64, 43)].join(',')};
+})())`));
+ok(_chrPr.plus > 0 && _chrPr.alt.length === 0,
+   'die Chronik nennt das Prestige als Satz, ohne „wirklich"',
+   _chrPr.alt.join(' | ') || _chrPr.plus + ' Chroniken mit Prestige');
+ok(_chrPr.widerruf === 'true,true,false',
+   'gespeicherte Karten vom besten Partner ohne Vorsprung treten zurueck', _chrPr.widerruf);
 
 // ── Der Elo-Gewinn gehoert einem, nicht der Partie ──────────────────
 // „Der Sieg bringt +19 Elo" stand da, und die Zahl ist die des STAERKEREN
@@ -4379,7 +4411,7 @@ const _zeil = JSON.parse(K.eval(`JSON.stringify((function(){
   const lang = zeilen.filter(t => saetze(t.text) > 3 || String(t.text||'').length > 130);
   // Gemeint sind die drei Saetze, die die Prestige-Mechanik erklaeren: „In
   // der Chronik bleibt ‚X' staerker, also kommt fuer die Laufbahn kein
-  // Prestige hinzu", „Fuer die Laufbahn kommt durch diesen Wechsel kein
+  // Prestige hinzu", „Fuer die Laufbahn kommt dadurch kein
   // Prestige hinzu" und „Die Halterlage aendert sich, der Prestige-Stand
   // nicht". Das blanke „staerker" traf daneben jeden Beleg, der das Wort
   // enthaelt: „Der Rückenwind" nennt „+4 Punkte staerkere Mitspieler als

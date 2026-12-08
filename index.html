@@ -7269,7 +7269,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.07.8cdf4f1c';
+const BUILD_VERSION='2026.12.08.48aefb8f';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -20250,6 +20250,10 @@ function tagImSatz(when){
   const t = datumFmt(when, 'tmx');
   return t.endsWith('.') ? t : t + '.';
 }
+function wannImSatz(when, bezug){
+  if(bezug != null && tagKey(when) === tagKey(bezug)) return `am selben Tag um ${datumFmt(when, 'uhr')} Uhr.`;
+  return 'am ' + tagImSatz(when);
+}
 function komma(v, n){
   const z = Number(v);
   return (isFinite(z) ? z : 0).toFixed(n == null ? 1 : n).replace('.', ',');
@@ -21244,8 +21248,9 @@ function _buildStories(){
           cat: 'season',
           ic: 'saisonKal',
           title: `${currentSeason().label} hat eine Tabelle`,
-          desc: `${nameOf(rang[0].pid)} führt mit ${rang[0].elo} Elo, `
-              + `${_vorText(vor, nameOf(rang[1].pid))}. `
+          desc: (vor === 0
+                ? `${nameOf(rang[0].pid)} und ${nameOf(rang[1].pid)} führen gemeinsam mit ${rang[0].elo} Elo. `
+                : `${nameOf(rang[0].pid)} führt mit ${rang[0].elo} Elo, ${_vorText(vor, nameOf(rang[1].pid))}. `)
               + `Gewertet sind ${frei.partien} Partien und `
               + `${frei.genug} Spieler mit mindestens vier Einsätzen.`,
           when: new Date(saison[k].created_at),
@@ -21287,16 +21292,20 @@ function _buildStories(){
         const m = letzter.m;
         const vorher = letzter.vor;
         const zurueck = fuehrt.pid === wechsel[0].vor;
-        const title = zurueck
+        const geteilt = !!zweiter && abstand === 0;
+        const title = geteilt
+          ? `${nameOf(fuehrt.pid)} und ${nameOf(zweiter.pid)} teilen sich die Tabellenspitze`
+          : zurueck
           ? `${nameOf(fuehrt.pid)} holt die Tabellenspitze zurück`
           : `${nameOf(fuehrt.pid)} übernimmt die Tabellenspitze`;
         const malWort = ['', 'einmal', 'zweimal', 'dreimal', 'viermal', 'fünfmal', 'sechsmal',
           'siebenmal', 'achtmal', 'neunmal', 'zehnmal', 'elfmal', 'zwölfmal'];
         const wieOft = malWort[wechsel.length] || (wechsel.length + '-mal');
         const desc = [
-          `${nameOf(fuehrt.pid)} steht mit ${fuehrt.elo} Elo oben`
+          geteilt ? `Beide stehen mit ${fuehrt.elo} Elo oben.`
+            : `${nameOf(fuehrt.pid)} steht mit ${fuehrt.elo} Elo oben`
             + (zweiter ? `, ${_vorText(abstand, nameOf(zweiter.pid))}` : '') + '.',
-          `Vorher stand dort ${nameOf(vorher)}.`,
+          geteilt && vorher === zweiter.pid ? `Vorher stand dort ${nameOf(vorher)} allein.` : `Vorher stand dort ${nameOf(vorher)}.`,
           wechsel.length > 1 ? `Die Spitze wechselte an diesem Tag ${wieOft}.` : ''
         ].filter(Boolean).join(' ');
         const ereignisse = wechsel.map(w => _storyEreignis({
@@ -21459,7 +21468,7 @@ function _buildStories(){
   try {
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     const marken = new Set([5, 8, 10]);
-    const lauf = {}, laufStart = {}, kand = [];
+    const lauf = {}, laufStart = {}, letzterSieg = {}, kand = [];
     chronoMatches.forEach(m => {
       if(mts(m) > now.getTime()) return;
       const aGewinnt = m.winner === 'A';
@@ -21467,13 +21476,14 @@ function _buildStories(){
         .forEach(([pid, sieg]) => {
         if(!pid) return;
         lauf[pid] = sieg ? 0 : (lauf[pid] || 0) + 1;
+        if(sieg) letzterSieg[pid] = mts(m);
         if(lauf[pid] === 1) laufStart[pid] = m.id;
         const n = lauf[pid];
         if(!(marken.has(n) || (n > 10 && n % 5 === 0))) return;
         if(mts(m) < seit) return;
         const _st = matchVonId.get(laufStart[pid]);
         kand.push({pid, streak:n, when:new Date(m.created_at), matchId:m.id,
-                   lauf:laufStart[pid] || '', seit:_st ? mts(_st) : 0});
+                   lauf:laufStart[pid] || '', seit:_st ? mts(_st) : 0, sieg:letzterSieg[pid] || 0});
       });
     });
     const jeTag = new Map();
@@ -21489,7 +21499,8 @@ function _buildStories(){
         cat: 'misfortune',
         ic: c.streak >= 7 ? 'dropTriple' : 'dropDouble',
         title: `${nameOf(c.pid)} verliert zum ${c.streak}. Mal in Folge`,
-        desc: c.seit ? `Der letzte Sieg liegt vor dem ${tagImSatz(c.seit)}` : '',
+        desc: c.sieg ? `Der letzte Sieg war ${wannImSatz(c.sieg, c.when)}`
+          : c.seit ? 'Ein Sieg steht noch aus.' : '',
         when: c.when,
         prio: STORY_PRIO.loss_streak + (c.streak >= 8 ? 4 : 0),
         dataRef: {type:'loss_streak', pid: c.pid, streak: c.streak,
@@ -21938,8 +21949,8 @@ function _buildStories(){
         if(!zeig(id) || !zeig(mit) || z.n < 8 || z.n % 8) continue;
         const liste = Object.keys(partner[id]).filter(x => partner[id][x].n >= 6 && zeig(x))
           .sort((a, b) => partner[id][b].s / partner[id][b].n - partner[id][a].s / partner[id][a].n || partner[id][b].n - partner[id][a].n);
-        if(liste[0] !== mit) continue;
         const g = gesamt[id];
+        if(liste[0] !== mit || liste.length < 2 || z.s * g.n <= g.s * z.n) continue;
         neuSt.push({id:'partner_' + id + '_' + mit + '_' + m.id, cat:'team', ic:'handshake',
           title:`${nameOf(id)} gewinnt mit ${nameOf(mit)} ${quote(z.s, z.n)} % der Partien`,
           desc:`${z.s} von ${z.n} gemeinsamen Partien gewonnen. Mit allen Partnern sind es ${quote(g.s, g.n)} %.`,
@@ -21951,7 +21962,7 @@ function _buildStories(){
         const n = pleiten[id] || 0;
         if(neu && n >= 5 && zeig(id)) neuSt.push({id:'pleitenende_' + id + '_' + m.id, cat:'comeback', ic:'comeback',
           title:`${nameOf(id)} beendet eine Serie von ${n} Niederlagen`,
-          desc:letzterSieg[id] ? `Der letzte Sieg davor war am ${tagImSatz(letzterSieg[id])}`
+          desc:letzterSieg[id] ? `Der letzte Sieg davor war ${wannImSatz(letzterSieg[id], t)}`
             : `Es ist der erste Sieg, nach ${n} Partien.`,
           when:zeit, prio:STORY_PRIO.pleiten_ende,
           dataRef:{type:'pleiten_ende', pid:id, n, matchId:m.id, playerIds:[id]}});
@@ -21959,7 +21970,7 @@ function _buildStories(){
       const dkW = duo(W), dn = duoPleiten[dkW] || 0;
       if(neu && dn >= 4 && W.every(zeig)) neuSt.push({id:'duopleitenende_' + dkW.replace('|', '_') + '_' + m.id, cat:'team', ic:'comeback',
         title:`${nameOf(W[0])} und ${nameOf(W[1])} gewinnen wieder zusammen, nach ${dn} Niederlagen`,
-        desc:duoSieg[dkW] ? `Zuletzt gewannen beide zusammen am ${tagImSatz(duoSieg[dkW])}`
+        desc:duoSieg[dkW] ? `Zuletzt gewannen beide zusammen ${wannImSatz(duoSieg[dkW], t)}`
           : `Es ist der erste gemeinsame Sieg, nach ${dn} gemeinsamen Partien.`,
         when:zeit, prio:STORY_PRIO.duo_pleiten_ende,
         dataRef:{type:'duo_pleiten_ende', a:W[0], b:W[1], n:dn, matchId:m.id, playerIds:W.slice()}});
@@ -23023,7 +23034,7 @@ function _buildStories(){
         let prestigeSatz = '';
         if(mitPlus.length){
           const teile = mitPlus.map(pid => `${nameOf(pid)} +${prestigeDelta[pid]}`);
-          prestigeSatz = ` Für die Laufbahn zählt der Wechsel wirklich: ${_namenListe(teile)} Prestige.`;
+          prestigeSatz = ` Das bringt Prestige für die Laufbahn: ${_namenListe(teile)}.`;
         } else if(ohnePlus.length){
           const istSelbst = ohnePlus.some(pid => titelJeSpieler[pid] === t.name);
           const staerker = [...new Set(ohnePlus.map(pid => titelJeSpieler[pid]).filter(Boolean))];
@@ -23035,7 +23046,7 @@ function _buildStories(){
             : (staerker.length === 1 && ohnePlus.length === 1)
             ? ` In der Chronik bleibt „${staerker[0]}“ stärker,`
               + ` also kommt für die Laufbahn kein Prestige hinzu.`
-            : ' Für die Laufbahn kommt durch diesen Wechsel kein Prestige hinzu.';
+            : ' Für die Laufbahn kommt dadurch kein Prestige hinzu.';
         } else {
           prestigeSatz = '';
         }
@@ -24536,6 +24547,8 @@ const STORY_ABGEMELDET = [
 ];
 function _storyWiderrufen(s){
   const d = (s && s.dataRef) || {};
+  if(d.type === 'partner_best' && Number(d.n) > 0)
+    return Math.round(100 * Number(d.s) / Number(d.n)) <= Number(d.allg);
   if(d.type !== 'karriereende') return false;
   const p = pmap()[d.pid];
   return !p || !p.retired_at || ruhestandMs(p) !== Date.parse(d.retiredAt);

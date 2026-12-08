@@ -911,6 +911,44 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
   } catch(e){ G = {fehler:String(e).slice(0, 100)}; }
   ok(G.gesichert === true && G.nochmal === false && G.eintraege > 0 && G.geladen === G.eintraege && G.gerechnet === 0 && G.gleich && G.fremd === 0,
     'Das Gedächtnis der Schnitte übersteht den Neustart: gesichert, geladen, ohne neue Rechnung und gleich dem frischen Stand; eine andere Fassung gilt nicht, ohne Neues kein zweites Schreiben: ' + JSON.stringify(G));
+  // Gleichauf oben ist eine geteilte Spitze. Zwei Teamkollegen mit
+  // denselben Deltas ziehen am zweiten Tag gemeinsam an p0 vorbei, und die
+  // Karte hieß „Spitze 2 übernimmt die Tabellenspitze … gleichauf mit
+  // Spitze 3": wer von beiden in der Schlagzeile stand, entschied die
+  // Sortierung. Mit festen Teams ist der einzige Partner zugleich der beste,
+  // und „gewinnt mit … 53 % der Partien" stand neben einem Schnitt, den
+  // derselbe Partner bestimmt.
+  setNow(Date.UTC(2026,9,19,22,0));
+  const spitze=K(`(() => {
+    players=Array.from({length:4},(_,i)=>({id:'g'+i,name:'Spitze '+i,hidden:false,elo:0,atk:.5}));
+    const p=(id,tag,h,a,stark)=>({...window.__partie,id,a1:'g0',a2:'g1',b1:'g2',b2:'g3',
+      created_at:new Date(Date.UTC(2026,9,tag,h,0)).toISOString(),winner:a?'A':'B',score_a:a?10:5,score_b:a?5:10,
+      deltas:a?{g0:12,g1:8,g2:-10,g3:-10}:{g0:-8,g1:-12,g2:stark?20:10,g3:stark?20:10}});
+    matches=Array.from({length:15},(_,k)=>p('s'+k,18,8+k%12,k%2===0,false))
+      .concat([0,1,2].map(k=>p('h'+k,19,17+k,false,true)));
+    seasons=[];cfg={...window.__cfgBasis};invalidateCache();
+    const l=_buildStories(), lc=l.find(s=>(s.dataRef||{}).type==='lead_change');
+    return {titel:lc?lc.title:'',desc:lc?lc.desc:'',
+      partner:l.filter(s=>(s.dataRef||{}).type==='partner_best').map(s=>s.title)};
+  })()`);
+  ok(/^Spitze [23] und Spitze [23] teilen sich die Tabellenspitze$/.test(spitze.titel)
+    &&/^Beide stehen mit 50 Elo oben\. Vorher stand dort Spitze 0\./.test(spitze.desc),
+    'Gleichauf oben ist eine geteilte Spitze, nicht die Übernahme durch den, den die Sortierung zuerst nennt: '+JSON.stringify(spitze));
+  // Gleichauf an der Spitze führen beide, wenn der Monat seine Tabelle hat:
+  // „Spitze 0 führt mit 10 Elo, gleichauf mit Spitze 1" stellte einen vor,
+  // den nur die Sortierung gewählt hatte.
+  const start=K(`(() => {
+    const p=(k)=>({...window.__partie,id:'f'+k,a1:'g0',a2:'g1',b1:'g2',b2:'g3',
+      created_at:new Date(Date.UTC(2026,9,18,8+k%12,k)).toISOString(),winner:k%2?'B':'A',score_a:k%2?5:10,score_b:k%2?10:5,
+      deltas:k%2?{g0:-10,g1:-10,g2:10,g3:10}:{g0:10,g1:10,g2:-10,g3:-10}});
+    matches=Array.from({length:15},(_,k)=>p(k));invalidateCache();
+    const s=_buildStories().find(x=>(x.dataRef||{}).type==='season_start');
+    return s?s.desc:'';
+  })()`);
+  ok(/^Spitze [01] und Spitze [01] führen gemeinsam mit 10 Elo\. Gewertet sind 15 Partien/.test(start),
+    'Gleichauf führen beide, wenn der Monat seine Tabelle hat: '+start);
+  ok(spitze.partner.length===0,
+    'Der einzige Partner ist nicht der beste: '+JSON.stringify(spitze.partner));
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
   process.exitCode=fails?1:0;
 })();

@@ -256,8 +256,11 @@ function _buildStories(){
           cat: 'season',
           ic: 'saisonKal',
           title: `${currentSeason().label} hat eine Tabelle`,
-          desc: `${nameOf(rang[0].pid)} führt mit ${rang[0].elo} Elo, `
-              + `${_vorText(vor, nameOf(rang[1].pid))}. `
+          // Gleichauf oben führen beide: „Domi führt mit 45 Elo, gleichauf
+          // mit Niggo" stellte einen vor, den nur die Sortierung gewählt hatte.
+          desc: (vor === 0
+                ? `${nameOf(rang[0].pid)} und ${nameOf(rang[1].pid)} führen gemeinsam mit ${rang[0].elo} Elo. `
+                : `${nameOf(rang[0].pid)} führt mit ${rang[0].elo} Elo, ${_vorText(vor, nameOf(rang[1].pid))}. `)
               + `Gewertet sind ${frei.partien} Partien und `
               + `${frei.genug} Spieler mit mindestens vier Einsätzen.`,
           // Der Zeitpunkt ist die Partie, die die Tabelle freigegeben hat,
@@ -336,7 +339,13 @@ function _buildStories(){
         // neue Erste — ein Wechsel hat zwei verschiedene Seiten.
         const vorher = letzter.vor;
         const zurueck = fuehrt.pid === wechsel[0].vor;
-        const title = zurueck
+        // Gleichauf oben ist eine geteilte Spitze: „Domi übernimmt die
+        // Tabellenspitze" stand über „gleichauf mit Niggo", und welcher von
+        // beiden in der Schlagzeile stand, entschied nur die Sortierung.
+        const geteilt = !!zweiter && abstand === 0;
+        const title = geteilt
+          ? `${nameOf(fuehrt.pid)} und ${nameOf(zweiter.pid)} teilen sich die Tabellenspitze`
+          : zurueck
           ? `${nameOf(fuehrt.pid)} holt die Tabellenspitze zurück`
           : `${nameOf(fuehrt.pid)} übernimmt die Tabellenspitze`;
         // Ab dem sechsten Wechsel stand „6-mal" neben „dreimal".
@@ -346,9 +355,10 @@ function _buildStories(){
         // Der Satz nennt den Stand, den Vorsprung und den Vorgaenger — und
         // nicht mehr die Partie, die das Band darueber zeigt.
         const desc = [
-          `${nameOf(fuehrt.pid)} steht mit ${fuehrt.elo} Elo oben`
+          geteilt ? `Beide stehen mit ${fuehrt.elo} Elo oben.`
+            : `${nameOf(fuehrt.pid)} steht mit ${fuehrt.elo} Elo oben`
             + (zweiter ? `, ${_vorText(abstand, nameOf(zweiter.pid))}` : '') + '.',
-          `Vorher stand dort ${nameOf(vorher)}.`,
+          geteilt && vorher === zweiter.pid ? `Vorher stand dort ${nameOf(vorher)} allein.` : `Vorher stand dort ${nameOf(vorher)}.`,
           wechsel.length > 1 ? `Die Spitze wechselte an diesem Tag ${wieOft}.` : ''
         ].filter(Boolean).join(' ');
         const ereignisse = wechsel.map(w => _storyEreignis({
@@ -575,7 +585,7 @@ function _buildStories(){
   try {
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     const marken = new Set([5, 8, 10]);
-    const lauf = {}, laufStart = {}, kand = [];
+    const lauf = {}, laufStart = {}, letzterSieg = {}, kand = [];
     chronoMatches.forEach(m => {
       if(mts(m) > now.getTime()) return;
       const aGewinnt = m.winner === 'A';
@@ -583,6 +593,7 @@ function _buildStories(){
         .forEach(([pid, sieg]) => {
         if(!pid) return;
         lauf[pid] = sieg ? 0 : (lauf[pid] || 0) + 1;
+        if(sieg) letzterSieg[pid] = mts(m);
         if(lauf[pid] === 1) laufStart[pid] = m.id;
         const n = lauf[pid];
         if(!(marken.has(n) || (n > 10 && n % 5 === 0))) return;
@@ -591,7 +602,7 @@ function _buildStories(){
         // Karte nennt ihn im Satz, damit sie nicht zweimal dasselbe sagt.
         const _st = matchVonId.get(laufStart[pid]);
         kand.push({pid, streak:n, when:new Date(m.created_at), matchId:m.id,
-                   lauf:laufStart[pid] || '', seit:_st ? mts(_st) : 0});
+                   lauf:laufStart[pid] || '', seit:_st ? mts(_st) : 0, sieg:letzterSieg[pid] || 0});
       });
     });
     // Eine Serie je Spieler und Tag, die laengste.
@@ -617,7 +628,12 @@ function _buildStories(){
         // Die Zahl steht in der Schlagzeile wie in der Zeile der Partie
         // („verliert zum 5. Mal in Folge"); „Fünf Niederlagen am Stück."
         // darunter sagte sie ein zweites Mal. Den Punkt setzt `tagImSatz`.
-        desc: c.seit ? `Der letzte Sieg liegt vor dem ${tagImSatz(c.seit)}` : '',
+        // „Der letzte Sieg liegt vor dem 19.11." stand da, wo der letzte
+        // Sieg AM 19.11. war: der Tag war der der ersten Niederlage der
+        // Serie, und am selben Tag hatte es davor noch einen Sieg gegeben.
+        // Genannt wird jetzt der Sieg selbst, wie beim Ende einer Serie.
+        desc: c.sieg ? `Der letzte Sieg war ${wannImSatz(c.sieg, c.when)}`
+          : c.seit ? 'Ein Sieg steht noch aus.' : '',
         when: c.when,
         prio: STORY_PRIO.loss_streak + (c.streak >= 8 ? 4 : 0),
         dataRef: {type:'loss_streak', pid: c.pid, streak: c.streak,
@@ -1287,8 +1303,12 @@ function _buildStories(){
         if(!zeig(id) || !zeig(mit) || z.n < 8 || z.n % 8) continue;
         const liste = Object.keys(partner[id]).filter(x => partner[id][x].n >= 6 && zeig(x))
           .sort((a, b) => partner[id][b].s / partner[id][b].n - partner[id][a].s / partner[id][a].n || partner[id][b].n - partner[id][a].n);
-        if(liste[0] !== mit) continue;
+        // Der beste unter mindestens zwei, und besser als mit allen: „Fabio
+        // gewinnt mit Leon 44 % … Mit allen Partnern sind es 47 %" stand im
+        // Feed, weil Leon der einzige Partner ab sechs gemeinsamen war und
+        // damit von selbst der beste — und schlechter als der Schnitt.
         const g = gesamt[id];
+        if(liste[0] !== mit || liste.length < 2 || z.s * g.n <= g.s * z.n) continue;
         neuSt.push({id:'partner_' + id + '_' + mit + '_' + m.id, cat:'team', ic:'handshake',
           // Der Vergleich gehört in den Satz: „…, mit allen 44 %" machte
           // die Schlagzeile drei Zeilen lang und hieß nicht, mit wem.
@@ -1308,7 +1328,7 @@ function _buildStories(){
         const n = pleiten[id] || 0;
         if(neu && n >= 5 && zeig(id)) neuSt.push({id:'pleitenende_' + id + '_' + m.id, cat:'comeback', ic:'comeback',
           title:`${nameOf(id)} beendet eine Serie von ${n} Niederlagen`,
-          desc:letzterSieg[id] ? `Der letzte Sieg davor war am ${tagImSatz(letzterSieg[id])}`
+          desc:letzterSieg[id] ? `Der letzte Sieg davor war ${wannImSatz(letzterSieg[id], t)}`
             : `Es ist der erste Sieg, nach ${n} Partien.`,
           when:zeit, prio:STORY_PRIO.pleiten_ende,
           dataRef:{type:'pleiten_ende', pid:id, n, matchId:m.id, playerIds:[id]}});
@@ -1319,7 +1339,7 @@ function _buildStories(){
       const dkW = duo(W), dn = duoPleiten[dkW] || 0;
       if(neu && dn >= 4 && W.every(zeig)) neuSt.push({id:'duopleitenende_' + dkW.replace('|', '_') + '_' + m.id, cat:'team', ic:'comeback',
         title:`${nameOf(W[0])} und ${nameOf(W[1])} gewinnen wieder zusammen, nach ${dn} Niederlagen`,
-        desc:duoSieg[dkW] ? `Zuletzt gewannen beide zusammen am ${tagImSatz(duoSieg[dkW])}`
+        desc:duoSieg[dkW] ? `Zuletzt gewannen beide zusammen ${wannImSatz(duoSieg[dkW], t)}`
           : `Es ist der erste gemeinsame Sieg, nach ${dn} gemeinsamen Partien.`,
         when:zeit, prio:STORY_PRIO.duo_pleiten_ende,
         dataRef:{type:'duo_pleiten_ende', a:W[0], b:W[1], n:dn, matchId:m.id, playerIds:W.slice()}});
@@ -2996,7 +3016,10 @@ function _buildStories(){
         let prestigeSatz = '';
         if(mitPlus.length){
           const teile = mitPlus.map(pid => `${nameOf(pid)} +${prestigeDelta[pid]}`);
-          prestigeSatz = ` Für die Laufbahn zählt der Wechsel wirklich: ${_namenListe(teile)} Prestige.`;
+          // „zählt der Wechsel wirklich" stand auch unter einer Chronik,
+          // die vorher niemand hielt: es gab keinen Wechsel, und „wirklich"
+          // antwortete auf eine Frage, die keiner gestellt hatte.
+          prestigeSatz = ` Das bringt Prestige für die Laufbahn: ${_namenListe(teile)}.`;
         } else if(ohnePlus.length){
           const istSelbst = ohnePlus.some(pid => titelJeSpieler[pid] === t.name);
           const staerker = [...new Set(ohnePlus.map(pid => titelJeSpieler[pid]).filter(Boolean))];
@@ -3025,7 +3048,7 @@ function _buildStories(){
             // Kein Semikolon mitten im Satz: die Karte spricht in Saetzen.
             ? ` In der Chronik bleibt „${staerker[0]}“ stärker,`
               + ` also kommt für die Laufbahn kein Prestige hinzu.`
-            : ' Für die Laufbahn kommt durch diesen Wechsel kein Prestige hinzu.';
+            : ' Für die Laufbahn kommt dadurch kein Prestige hinzu.';
         } else {
           // Wer nur allein uebrig bleibt, gewinnt keinen Eintrag dazu. „Die
           // Halterlage ändert sich, der Prestige-Stand nicht" erklaerte die

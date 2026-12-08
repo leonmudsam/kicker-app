@@ -160,6 +160,10 @@ const STORY_ABGEMELDET = [
 // eigene Karte.
 function _storyWiderrufen(s){
   const d = (s && s.dataRef) || {};
+  // Der beste Partner, der nicht besser war als mit allen: gespeichert,
+  // als die Karte nur einen Partner kannte (`partner_best` im Generator).
+  if(d.type === 'partner_best' && Number(d.n) > 0)
+    return Math.round(100 * Number(d.s) / Number(d.n)) <= Number(d.allg);
   if(d.type !== 'karriereende') return false;
   const p = pmap()[d.pid];
   return !p || !p.retired_at || ruhestandMs(p) !== Date.parse(d.retiredAt);
