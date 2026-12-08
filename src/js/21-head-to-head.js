@@ -153,7 +153,7 @@ function showH2H(idA, idB){
         <div data-detail="${esc(pB.id)}" style="cursor:pointer">${avBig(pB)}</div>
       </div>
       <div style="font-family:'Archivo Black',sans-serif;font-size:18px;letter-spacing:-.02em;line-height:1.1;margin-top:12px">${esc(pA.name)} <span style="color:var(--muted);font-size:14px">vs</span> ${esc(pB.name)}</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:5px;font-family:'Sometype Mono',monospace">${d.total} ${d.total===1?'gemeinsame Begegnung':'gemeinsame Begegnungen'}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;font-family:'Sometype Mono',monospace">${d.total} ${d.total===1?'Partie':'Partien'} miteinander und gegeneinander</div>
     </div>
 
     ${teamBlock}

@@ -50,7 +50,7 @@ function showTeam(p1Id,p2Id){
         ${avSm(op,false)}
         <div class="rmid" style="margin-left:11px">
           <div class="rname" style="font-size:13px">${esc(op.name)}</div>
-          <div class="rmeta"><span class="num">${opp.g} Begegnungen</span></div>
+          <div class="rmeta"><span class="num">${opp.g} ${opp.g===1?'Partie':'Partien'} gegeneinander</span></div>
         </div>
         <div class="num" style="font-size:13px;font-weight:600;flex-shrink:0">
           <span style="color:var(--acid)">${opp.w}</span><span style="color:var(--faint)"> · </span><span style="color:var(--red)">${opp.g-opp.w}</span>

@@ -949,6 +949,42 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
     'Gleichauf führen beide, wenn der Monat seine Tabelle hat: '+start);
   ok(spitze.partner.length===0,
     'Der einzige Partner ist nicht der beste: '+JSON.stringify(spitze.partner));
+  // ── Zahlen und Beziehungen im Profil ──────────────────────────────────
+  // Eine negative Zahl trug in der Rangliste, der Ewigen Tafel und beim
+  // Formtief („Hoch 62, jetzt -74") den Bindestrich, jede andere Zahl daneben
+  // das Minuszeichen.
+  {
+    const z = K(`typeof mitMinus === 'function' ? [mitMinus(-74), mitMinus(0), mitMinus(5)] : null`);
+    ok(Array.isArray(z) && z[0] === '−74' && z[1] === '0' && z[2] === '5',
+      'Eine negative Zahl trägt das Minuszeichen, null und positive bleiben, wie sie sind: ' + JSON.stringify(z));
+    // Bester und schwächster Partner ab zwei gemeinsamen Partien ergaben
+    // „100 % (2/2)", und mit nur einem Partner war derselbe Mensch der beste
+    // und der schwächste.
+    const b = K(`JSON.stringify([
+      bestWorstMate('x', {mates:{a:{w:2,g:2}, b:{w:7,g:10}, c:{w:2,g:6}}}),
+      bestWorstMate('x', {mates:{a:{w:1,g:3}, b:{w:7,g:10}}}),
+      nemesis('x', {opps:{a:{w:1,g:6}, b:{w:5,g:6}, c:{w:3,g:3}}}),
+    bestWorstMate('x', {mates:{a:{w:3,g:6}, b:{w:5,g:10}}})])`);
+    const [b1, b2, n1, b3] = JSON.parse(b);
+    ok(b1.best && b1.best.mid === 'b' && b1.worst && b1.worst.mid === 'c',
+      'Bester und schwächster Partner erst ab fünf gemeinsamen: ' + JSON.stringify(b1));
+    ok(!b2.best && !b2.worst && b2.n === 1, 'Mit nur einem Kandidaten gibt es weder besten noch schwächsten Partner: ' + JSON.stringify(b2));
+    ok(n1.nemesis && n1.nemesis.oid === 'a' && n1.favorite && n1.favorite.oid === 'b',
+      'Angstgegner und Lieblingsgegner nach derselben Schwelle: ' + JSON.stringify(n1));
+  ok(!b3.best && !b3.worst && b3.n === 2, 'Mit gleicher Quote bei allen ist keiner der beste und keiner der schwächste: ' + JSON.stringify(b3));
+  // Eine leere Karte zeigte nur „–“.
+  const leer = require('fs').readFileSync(require('./ziel.js'), 'utf8');
+  ok(leer.includes('noch keiner') && leer.includes('nur einer') && leer.includes('const leerBez'),
+    'Eine leere Beziehungskarte sagt, woran es liegt und ab wann sie sich füllt');
+  }
+  {
+    // „gemeinsame Begegnungen" zählte im Direktvergleich Partien miteinander
+    // und gegeneinander zusammen und nannte es wie eine dritte Art.
+    const html = require('fs').readFileSync(require('./ziel.js'), 'utf8');
+    ok(html.includes('miteinander und gegeneinander') && !html.includes('gemeinsame Begegnungen')
+      && html.includes("'Partie':'Partien'} gegeneinander") && !html.includes('${opp.g} Begegnungen'),
+      'Direktvergleich und Duo nennen, was sie zählen: Partien miteinander und gegeneinander');
+  }
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
   process.exitCode=fails?1:0;
 })();

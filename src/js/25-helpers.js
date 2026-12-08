@@ -40,6 +40,13 @@ function tagImSatz(when){
 // „am 11.11." über eine Partie vom selben Tag las sich, als läge sie Tage
 // zurück: an einem Spieltag mit zwanzig Partien ist der letzte Sieg oft eine
 // Stunde alt. Liegt `when` am Tag von `bezug`, nennt der Satz die Uhrzeit.
+// Eine negative Zahl trägt das Minuszeichen, nicht den Bindestrich. Die
+// Rangliste schrieb „-68" neben „−1 Tore" und „+31": der Bindestrich ist
+// schmaler und sitzt tiefer, die Spalte stand schief, und eine Zahl las
+// sich wie ein Gedankenstrich davor.
+function mitMinus(n){
+  return n < 0 ? '\u2212' + Math.abs(n) : String(n);
+}
 function wannImSatz(when, bezug){
   if(bezug != null && tagKey(when) === tagKey(bezug)) return `am selben Tag um ${datumFmt(when, 'uhr')} Uhr.`;
   return 'am ' + tagImSatz(when);

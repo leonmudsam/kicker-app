@@ -183,19 +183,34 @@ function allPlayerStats(){
 // sonst ein Ruheständler als bester Partner, mit dem niemand mehr spielt,
 // und verdrängte den besten, mit dem man noch spielt. Die Bilanz mit jedem
 // steht weiter in „alle Beziehungen" (`playerH2HList`), die fragt nicht.
+// ── Die Beziehungen im Profil ───────────────────────────────────────
+// Ab zwei gemeinsamen Partien zählte jeder: „Bester Partner: Jane 100 % (2/2)"
+// stand über einem Partner mit 30 von 40, und wer nur einen Partner hatte,
+// trug ihn als besten und als schwächsten zugleich. Gezählt wird jetzt ab
+// derselben Zahl wie in der Liste der Duos (`DUOS_AB`), bei gleicher Quote der mit
+// mehr gemeinsamen Partien, und ein Paar aus Bestem und Schwächstem gibt es
+// erst ab zwei, die in Frage kommen.
+function _bezPaar(liste, wer){
+  let hoch=null,tief=null,n=0;
+  Object.entries(liste).forEach(([pid,v])=>{ if(v.g<DUOS_AB)return; if(wer&&!wer(pid))return; const wr=v.w/v.g; n++;
+    if(!hoch||wr>hoch.wr||(wr===hoch.wr&&v.g>hoch.g))hoch={pid,wr,g:v.g};
+    if(!tief||wr<tief.wr||(wr===tief.wr&&v.g>tief.g))tief={pid,wr,g:v.g}; });
+  // Mit gleicher Quote bei allen ist keiner besser als der andere: beide
+  // Felder trugen sonst denselben Menschen, und das Profil blendete ihn als
+  // Schwächsten wieder aus.
+  // `n` sagt der leeren Karte, woran es liegt: an keinem, an einem einzigen
+  // oder an gleichen Quoten.
+  return n<2 || hoch.wr===tief.wr ? {hoch:null,tief:null,n} : {hoch,tief,n};
+}
 function bestWorstMate(id, s_param, wer){
-  const s= s_param || playerStats(id); // Nutzt übergebene Stats oder berechnet neu (was jetzt gecacht ist)
-  let best=null,worst=null;
-  Object.entries(s.mates).forEach(([mid,v])=>{ if(v.g<2)return; if(wer&&!wer(mid))return; const wr=v.w/v.g;
-    if(!best||wr>best.wr)best={mid,wr,g:v.g}; if(!worst||wr<worst.wr)worst={mid,wr,g:v.g}; });
-  return {best,worst};
+  const s= s_param || playerStats(id);
+  const {hoch,tief,n}=_bezPaar(s.mates, wer), m=x=>x&&{mid:x.pid,wr:x.wr,g:x.g};
+  return {best:m(hoch),worst:m(tief),n};
 }
 function nemesis(id, s_param, wer){
-  const s= s_param || playerStats(id); // Nutzt übergebene Stats oder berechnet neu (was jetzt gecacht ist)
-  let n=null,f=null;
-  Object.entries(s.opps).forEach(([oid,v])=>{ if(v.g<2)return; if(wer&&!wer(oid))return; const wr=v.w/v.g;
-    if(!n||wr<n.wr)n={oid,wr,g:v.g}; if(!f||wr>f.wr)f={oid,wr,g:v.g}; });
-  return {nemesis:n,favorite:f};
+  const s= s_param || playerStats(id);
+  const {hoch,tief,n}=_bezPaar(s.opps, wer), o=x=>x&&{oid:x.pid,wr:x.wr,g:x.g};
+  return {nemesis:o(tief),favorite:o(hoch),n};
 }
 
 

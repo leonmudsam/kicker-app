@@ -7269,7 +7269,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.48aefb8f';
+const BUILD_VERSION='2026.12.08.bcaa1059';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -11143,19 +11143,22 @@ function allPlayerStats(){
 }
 
 
+function _bezPaar(liste, wer){
+  let hoch=null,tief=null,n=0;
+  Object.entries(liste).forEach(([pid,v])=>{ if(v.g<DUOS_AB)return; if(wer&&!wer(pid))return; const wr=v.w/v.g; n++;
+    if(!hoch||wr>hoch.wr||(wr===hoch.wr&&v.g>hoch.g))hoch={pid,wr,g:v.g};
+    if(!tief||wr<tief.wr||(wr===tief.wr&&v.g>tief.g))tief={pid,wr,g:v.g}; });
+  return n<2 || hoch.wr===tief.wr ? {hoch:null,tief:null,n} : {hoch,tief,n};
+}
 function bestWorstMate(id, s_param, wer){
   const s= s_param || playerStats(id);
-  let best=null,worst=null;
-  Object.entries(s.mates).forEach(([mid,v])=>{ if(v.g<2)return; if(wer&&!wer(mid))return; const wr=v.w/v.g;
-    if(!best||wr>best.wr)best={mid,wr,g:v.g}; if(!worst||wr<worst.wr)worst={mid,wr,g:v.g}; });
-  return {best,worst};
+  const {hoch,tief,n}=_bezPaar(s.mates, wer), m=x=>x&&{mid:x.pid,wr:x.wr,g:x.g};
+  return {best:m(hoch),worst:m(tief),n};
 }
 function nemesis(id, s_param, wer){
   const s= s_param || playerStats(id);
-  let n=null,f=null;
-  Object.entries(s.opps).forEach(([oid,v])=>{ if(v.g<2)return; if(wer&&!wer(oid))return; const wr=v.w/v.g;
-    if(!n||wr<n.wr)n={oid,wr,g:v.g}; if(!f||wr>f.wr)f={oid,wr,g:v.g}; });
-  return {nemesis:n,favorite:f};
+  const {hoch,tief,n}=_bezPaar(s.opps, wer), o=x=>x&&{oid:x.pid,wr:x.wr,g:x.g};
+  return {nemesis:o(tief),favorite:o(hoch),n};
 }
 
 
@@ -12983,7 +12986,7 @@ function ruhestandTafelHtml(){
         <div class="rmeta"><span>Karriereende ${esc(datumFmt(ruhestandMs(p), 'tmj'))}</span></div>
         <div class="rmeta rmeta-tore">${esc(zweite)}</div>
       </div>
-      <div class="rval"><div class="big num">${elo(p.id)}</div><div class="small">${r ? `<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${esc(r.label)}` : 'Elo'}</div></div>
+      <div class="rval"><div class="big num">${mitMinus(elo(p.id))}</div><div class="small">${r ? `<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${esc(r.label)}` : 'Elo'}</div></div>
     </div>`;
   });
   return zeilen.length ? `<div class="rlist ruhe-liste">${zeilen.join('')}</div>` : '';
@@ -13059,7 +13062,7 @@ function _vRankingCore(){
                                       small:x.curStreak>0?'Siege':x.curStreak<0?'Niederlagen':'neutral'};
       if(metrik==='games')    return {big:x.games, small:'Partien'};
       return period==='season'
-        ? {big:x.elo, small:'Elo'}
+        ? {big:mitMinus(x.elo), small:'Elo'}
         : {big:(x.eloNet>=0?'+':'−')+Math.abs(x.eloNet), small:'Elo'};
     };
     const leitgroesse = (PERIOD_METRICS[period]||PERIOD_METRICS.all)[0];
@@ -13082,7 +13085,7 @@ function _vRankingCore(){
             <span class="wbar"><i style="width:${wr}%"></i></span><span>${wr}\u00A0%</span></div>
           ${dots||x.games?`<div class="rzuletzt">
             ${dots?`<div class="form-dots">${dots}</div>`:''}
-            ${x.games?`<div class="elo-gain-bar"><span class="gain">+${x.eloGain}</span><span class="loss">${x.eloLoss}</span></div>`:''}
+            ${x.games?`<div class="elo-gain-bar"><span class="gain">+${x.eloGain}</span><span class="loss">${mitMinus(x.eloLoss)}</span></div>`:''}
           </div>`:''}
         </div>
         <div class="rval"><div class="big num">${w.big}</div><div class="small">${w.small}</div></div>
@@ -13365,7 +13368,7 @@ function rrow(p, s, i, metric, globalElo, letzte){
   let big, small;
     if(metric==='elo'){
     const r=getPlayerRank(p.id);
-    big=elo;
+    big=mitMinus(elo);
     small=r?`<span class="ic svg-ic" style="font-size:11px;color:${r.color};margin-right:3px;vertical-align:-1px">${svgI(r.icon)}</span>${r.label}`:'–';
   }
 
@@ -14396,7 +14399,7 @@ const AW_WERT = {
   worstWr:     {l:R=>R.worstWr, s:x=>-Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote', b:x=>x.w+' von '+x.g+' Partien gewonnen', f:x=>x.wr},
   coldStreak:  {l:R=>R.coldStreak, s:x=>x.v, z:x=>x.v, e:()=>'Niederlagen in Folge', b:()=>'läuft noch', lauf:true, gilt:x=>x.v>=2},
   lossStreaks: {l:R=>R.lossStreaks, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Niederlage in Folge','Niederlagen in Folge'), lauf:true},
-  formtief:    {l:R=>R.formtief, s:x=>Math.round(x.drop), z:x=>'−'+Math.round(x.drop), e:()=>'Elo unter dem Hoch', b:x=>'Hoch '+x.peak+', jetzt '+x.cur},
+  formtief:    {l:R=>R.formtief, s:x=>Math.round(x.drop), z:x=>'−'+Math.round(x.drop), e:()=>'Elo unter dem Hoch', b:x=>'Hoch '+mitMinus(x.peak)+', jetzt '+mitMinus(x.cur)},
   worstAtk:    {l:R=>R.worstAtk, s:x=>-Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Tore je Partie', b:x=>'aus '+x.g+' Sturmpartien', f:x=>x.v/x.g},
   worstDef:    {l:R=>R.worstDef, s:x=>Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Abwehrpartien', f:x=>x.v/x.g},
   zirkus:      {l:R=>R.zirkusList, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'der Niederlagen hoch', b:x=>x.v+' von '+x.g+' Niederlagen', f:x=>x.pct},
@@ -15061,7 +15064,7 @@ function vHistory(){
       return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></span>`;}).join('');
     const earned=badgesEarnedInMatch(m.id);
     const badgeChips=earned.length?`<div class="mrow-bd">${earned.map(e=>
-      `<span>${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
+      `<span title="${esc(e.badge.name)}">${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
     ).join('')}</div>`:'';
     const k=tagKey(mts(m));
     const kopf=k!==tagVorher?`<div class="mtag"><b>${esc(datumFmt(mts(m),'wt'))}</b><span>${esc(datumFmt(mts(m),'tm'))}</span>`
@@ -17378,8 +17381,8 @@ function showPlayer(id){
   const allStats = allPlayerStats();
   const s = allStats[id] || playerStats(id);
   const _bezWer = imRuhestand(id) ? sichtbar : ligaAktiv;
-  const {best,worst}=bestWorstMate(id, s, _bezWer);
-  const {nemesis:nem,favorite:fav}=nemesis(id, s, _bezWer);
+  const {best,worst,n:nMate}=bestWorstMate(id, s, _bezWer);
+  const {nemesis:nem,favorite:fav,n:nOpp}=nemesis(id, s, _bezWer);
   const wr=Math.round(s.wr*100);
   const kachelZahl = t => `<div class="v" style="--z:${String(t).replace(/&nbsp;/g, ' ').length}">${t}</div>`;
   const atkWr=s.atkWr!==null?Math.round(s.atkWr*100):null;
@@ -17874,34 +17877,36 @@ const rankProgHtml = rInfo ? `
             if(em) return `<div class="av" style="background:var(--surface3);color:inherit">${em}</div>`;
             return `<div class="av" style="background:${avColor(pid)}">${esc(initials(pp.name))}</div>`;
           };
-          const card=(cls, attr, icKey, label, name, wr, w, g)=>{
+          const card=(cls, attr, icKey, label, name, wr, w, g, leer)=>{
             const empty = !name;
             return `<div class="pp-r-rich ${cls}"${attr}${empty ? '' : ` style="--q:${(+wr).toFixed(2)}"`}>
               ${empty?`<div class="av empty">–</div>`:relAv(name.id)}
               <div class="info">
                 <div class="l">${svgI(icKey)}${
                   label.replace('gegner', '\u00adgegner').replace('Schwächster', 'Schwächs\u00adter')}</div>
-                <div class="name">${empty?'–':esc(name.label)}</div>
-                <div class="stat">${empty?'':`<span class="v">${Math.round(wr*100)}\u00A0%</span> <span class="g">(${Math.round(wr*g)}/${g})</span>`}</div>
+                <div class="name">${empty?esc(leer.wer):esc(name.label)}</div>
+                <div class="stat">${empty?esc(leer.ab):`<span class="v">${Math.round(wr*100)}\u00A0%</span> <span class="g">(${Math.round(wr*g)}/${g})</span>`}</div>
               </div>
             </div>`;
           };
+          const leerBez = n => ({wer: n === 0 ? 'noch keiner' : n === 1 ? 'nur einer' : 'alle gleich',
+                                 ab: `ab ${DUOS_AB} Partien`});
           const bestAttr  = best?` data-team="${esc(paarKey(id, best.mid))}"`:'';
           const bestCard  = best
             ? card('good', bestAttr, 'handshake', 'Bester Partner', {id:best.mid,label:pname(best.mid)}, best.wr, Math.round(best.wr*best.g), best.g)
-            : card('good', '', 'handshake', 'Bester Partner', null);
+            : card('good', '', 'handshake', 'Bester Partner', null, 0, 0, 0, leerBez(nMate));
           const worstAttr = worst&&best&&worst.mid!==best.mid?` data-team="${esc(paarKey(id, worst.mid))}"`:'';
           const worstCard = worst&&best&&worst.mid!==best.mid
             ? card('bad', worstAttr, 'trendDown', 'Schwächster Partner', {id:worst.mid,label:pname(worst.mid)}, worst.wr, Math.round(worst.wr*worst.g), worst.g)
-            : card('bad', '', 'trendDown', 'Schwächster Partner', null);
+            : card('bad', '', 'trendDown', 'Schwächster Partner', null, 0, 0, 0, leerBez(nMate));
           const favAttr  = fav?` data-detail="${esc(fav.oid)}"`:'';
           const favCard  = fav
             ? card('fav', favAttr, 'target', 'Lieblingsgegner', {id:fav.oid,label:pname(fav.oid)}, fav.wr, Math.round(fav.wr*fav.g), fav.g)
-            : card('fav', '', 'target', 'Lieblingsgegner', null);
+            : card('fav', '', 'target', 'Lieblingsgegner', null, 0, 0, 0, leerBez(nOpp));
           const nemAttr  = nem&&fav&&nem.oid!==fav.oid?` data-detail="${esc(nem.oid)}"`:'';
           const nemCard  = nem&&fav&&nem.oid!==fav.oid
             ? card('nem', nemAttr, 'crown', 'Angstgegner', {id:nem.oid,label:pname(nem.oid)}, nem.wr, Math.round(nem.wr*nem.g), nem.g)
-            : card('nem', '', 'crown', 'Angstgegner', null);
+            : card('nem', '', 'crown', 'Angstgegner', null, 0, 0, 0, leerBez(nOpp));
           return bestCard + worstCard + favCard + nemCard;
         })()}
       </div>
@@ -19546,7 +19551,7 @@ function showH2H(idA, idB){
         <div data-detail="${esc(pB.id)}" style="cursor:pointer">${avBig(pB)}</div>
       </div>
       <div style="font-family:'Archivo Black',sans-serif;font-size:18px;letter-spacing:-.02em;line-height:1.1;margin-top:12px">${esc(pA.name)} <span style="color:var(--muted);font-size:14px">vs</span> ${esc(pB.name)}</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:5px;font-family:'Sometype Mono',monospace">${d.total} ${d.total===1?'gemeinsame Begegnung':'gemeinsame Begegnungen'}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:5px;font-family:'Sometype Mono',monospace">${d.total} ${d.total===1?'Partie':'Partien'} miteinander und gegeneinander</div>
     </div>
 
     ${teamBlock}
@@ -19628,7 +19633,7 @@ function showTeam(p1Id,p2Id){
         ${avSm(op,false)}
         <div class="rmid" style="margin-left:11px">
           <div class="rname" style="font-size:13px">${esc(op.name)}</div>
-          <div class="rmeta"><span class="num">${opp.g} Begegnungen</span></div>
+          <div class="rmeta"><span class="num">${opp.g} ${opp.g===1?'Partie':'Partien'} gegeneinander</span></div>
         </div>
         <div class="num" style="font-size:13px;font-weight:600;flex-shrink:0">
           <span style="color:var(--acid)">${opp.w}</span><span style="color:var(--faint)"> · </span><span style="color:var(--red)">${opp.g-opp.w}</span>
@@ -20249,6 +20254,9 @@ function datumFmt(when, art){
 function tagImSatz(when){
   const t = datumFmt(when, 'tmx');
   return t.endsWith('.') ? t : t + '.';
+}
+function mitMinus(n){
+  return n < 0 ? '\u2212' + Math.abs(n) : String(n);
 }
 function wannImSatz(when, bezug){
   if(bezug != null && tagKey(when) === tagKey(bezug)) return `am selben Tag um ${datumFmt(when, 'uhr')} Uhr.`;
