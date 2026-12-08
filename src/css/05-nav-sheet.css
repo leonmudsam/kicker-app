@@ -117,6 +117,9 @@
     font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;
     text-transform:uppercase;color:var(--muted)}
   .blatt-abschn .ic{font-size:13px;color:var(--faint)}
+  /* Der Titel bricht nicht: neben einer langen Zahl stand „Die
+     Tafel" in zwei Zeilen. */
+  .blatt-abschn > span{white-space:nowrap}
   .blatt-abschn em{margin-left:auto;font-style:normal;font-size:10.5px;font-weight:400;letter-spacing:normal;color:var(--muted);white-space:nowrap}
 
   /* ============ [§C12] BOTTOM NAV ============ */

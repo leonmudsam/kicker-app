@@ -311,41 +311,56 @@ function belegLuftHtml(a, zweiter){
     <div class="bl-satz">${satz}</div>`;
 }
 // Wie es dazu kam: der Wert der drei auf dem Podest an jedem Monatsende und
-// heute. `serie` = {labels, reihen:[{name, werte}], seit}, die Reihen in der
-// Folge des Podests; ein fehlender Wert (noch nicht in der Wertung)
+// heute. `serie` = {labels, reihen:[{name, werte, texte}], seit}, die Reihen
+// in der Folge des Podests; ein fehlender Wert (noch nicht in der Wertung)
 // unterbricht die Linie. Die Linien tragen die Metalle des Podests — Gold,
 // Silber, Bronze —, damit Linie und Karte darüber dieselbe Person meinen.
+// Gezeichnet als Treppe: ein Rekordwert springt, er wächst nicht gleichmäßig
+// von Monatsende zu Monatsende, und die schrägen Linien davor zeigten ein
+// Wachsen, das es nie gab. Die Werte stehen dabei: links der höchste und
+// der niedrigste, in der Legende der Stand von heute, unten jeder Monat.
+// Vorher stand keine einzige Zahl an der Grafik, und unten nur der erste
+// Monat und „heute".
 function belegVerlaufHtml(s){
   const PLATZ = ['p1', 'p2', 'p3'];
   if(!s || !s.labels || s.labels.length < 2 || !s.reihen || !s.reihen.length) return '';
-  const alle = [].concat(...s.reihen.map(r => r.werte)).filter(v => v != null && isFinite(v));
-  if(alle.length < 2) return '';
-  let lo = Math.min(...alle), hi = Math.max(...alle);
-  if(!(hi > lo)){ lo -= 1; hi += 1; }
-  const W = 300, H = 74, n = s.labels.length;
-  const x = i => (8 + i * (W - 16) / (n - 1)).toFixed(1);
-  const y = v => (H - 16 - (v - lo) / (hi - lo) * (H - 26)).toFixed(1);
+  const reihen = s.reihen.slice(0, 3), erste = reihen[0].werte;
+  const punkte = [];
+  reihen.forEach(r => r.werte.forEach((v, i) => { if(v != null && isFinite(v)) punkte.push({v, t:(r.texte || [])[i]}); }));
+  if(punkte.length < 2) return '';
+  const oben = punkte.reduce((a, b) => b.v > a.v ? b : a), unten = punkte.reduce((a, b) => b.v < a.v ? b : a);
+  let lo = unten.v, hi = oben.v;
+  const flach = !(hi > lo);
+  if(flach){ lo -= 1; hi += 1; }
+  const W = 300, H = 80, n = s.labels.length, f = v => v.toFixed(1);
+  const x = i => 6 + i * (W - 12) / (n - 1);
+  const y = v => H - 6 - (v - lo) / (hi - lo) * (H - 12);
   const linie = (werte, cls) => {
-    const teile = []; let lauf = [];
+    const teile = []; let lauf = [], vor = null;
     werte.forEach((v, i) => {
-      if(v == null || !isFinite(v)){ if(lauf.length) teile.push(lauf); lauf = []; return; }
-      lauf.push(x(i) + ',' + y(v));
+      if(v == null || !isFinite(v)){ if(lauf.length) teile.push(lauf); lauf = []; vor = null; return; }
+      if(vor != null) lauf.push(f(x(i)) + ',' + f(y(vor)));
+      lauf.push(f(x(i)) + ',' + f(y(v))); vor = v;
     });
     if(lauf.length) teile.push(lauf);
     return teile.map(t => t.length > 1
       ? `<polyline class="${cls}" points="${t.join(' ')}"/>`
       : `<circle class="${cls}" cx="${t[0].split(',')[0]}" cy="${t[0].split(',')[1]}" r="2"/>`).join('');
   };
-  const reihen = s.reihen.slice(0, 3), erste = reihen[0].werte;
   // Der Erste zuletzt, damit seine Linie über den anderen liegt.
   const linien = reihen.map((r, k) => linie(r.werte, 'bl-v-' + PLATZ[k])).reverse().join('');
   const seit = s.seit != null && erste[s.seit] != null
-    ? `<circle class="bl-v-seit" cx="${x(s.seit)}" cy="${y(erste[s.seit])}" r="4.5"/>` : '';
-  const achse = s.labels.map((l, i) => (i === 0 || i === n - 1 || n <= 6)
-    ? `<text x="${x(i)}" y="${H - 2}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${esc(l)}</text>` : '').join('');
-  return `<svg class="bl-verlauf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      ${linien}${seit}${achse}</svg>
-    <div class="bl-legende">${reihen.map((r, k) => `<span class="${PLATZ[k]}">${esc(r.name)}</span>`).join('')}${
+    ? `<circle class="bl-v-seit" cx="${f(x(s.seit))}" cy="${f(y(erste[s.seit]))}" r="4.5"/>` : '';
+  const pc = i => (x(i) / W * 100).toFixed(2);
+  const achse = s.labels.map((l, i) => `<span style="left:${pc(i)}%"${i === 0 ? ' class="a"' : i === n - 1 ? ' class="e"' : ''}>${esc(l)}</span>`).join('');
+  const heute = r => { const t = (r.texte || [])[r.werte.length - 1]; return t ? ` <b class="num">${esc(t)}</b>` : ''; };
+  return `<div class="bl-vl">
+      <div class="bl-vl-y num"><span>${esc(oben.t || '')}</span>${flach ? '' : `<span>${esc(unten.t || '')}</span>`}</div>
+      <div class="bl-vl-f"><svg class="bl-verlauf" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+        <path class="bl-v-gitter" d="M0 ${f(y(hi))}H${W}M0 ${f(y(lo))}H${W}"/>${linien}${seit}</svg>
+        <div class="bl-vl-x num">${achse}</div></div>
+    </div>
+    <div class="bl-legende">${reihen.map((r, k) => `<span class="${PLATZ[k]}">${esc(r.name)}${heute(r)}</span>`).join('')}${
       s.seit != null ? `<span class="seit">vorn seit ${esc(s.labels[s.seit])}</span>` : ''}</div>`;
 }
 // Der Beleg in seiner festen Reihenfolge — nur die Formen, die für die

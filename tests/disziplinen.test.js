@@ -798,16 +798,24 @@ ok(K.eval("CHRONICLES.every(c=>!!CHRON_KINDS[c.kind])"), 'jeder Rekord hat eine 
 ['social','shadow'].forEach(id =>
   ok(K.eval(`!SEASON_TITLE_BY_ID['${id}']`), 'partnerbasierter Saison-Eintrag ' + id + ' ist raus'));
 
-// Kein Beleg nennt noch einen zweiten Spieler beim Namen.
+// Kein Beleg nennt einen zweiten Spieler beim Namen: ein Rekord zeichnet
+// keine Verbindung aus. Ausgenommen ist der Gegner der drei Rekorde, die
+// gegen einen Gegner zählen — „17 Niederlagen in Folge gegen denselben
+// Gegner" sagte nicht, gegen wen, und genau das wollte man wissen.
 ok(K.eval(`(function(){
   const C=_chronicleCtx(), A=allChronicles();
   const names=Object.values(pmap()).map(p=>p.name);
+  const gegner={stammkunde:'bannGeg', angstgegner:'angstGeg', serienstopp:'stoppGeg'};
   const hits=[];
   Object.values(A.byId).forEach(e=>{
     const mine=(pmap()[e.pid]||{}).name;
     (e.holders||[]).forEach(h=>{
       const own=(pmap()[h.pid]||{}).name;
-      names.forEach(n=>{ if(n!==own && String(h.ev).indexOf(n)>=0) hits.push(e.id+':'+n); });
+      const erlaubt=gegner[e.id] && C.P[h.pid] ? pname(C.P[h.pid][gegner[e.id]]) : null;
+      // Als ganzes Wort: „Leo" steckt in „Leon".
+      const wort=(t,n)=>{ let i=t.indexOf(n); while(i>=0){ const a=t[i-1]||' ', b=t[i+n.length]||' ';
+        if(!/[A-Za-zÄÖÜäöüß]/.test(a) && !/[A-Za-zÄÖÜäöüß]/.test(b)) return true; i=t.indexOf(n,i+1); } return false; };
+      names.forEach(n=>{ if(n!==own && n!==erlaubt && wort(String(h.ev),n)) hits.push(e.id+':'+n); });
     });
   });
   return hits.join(',');

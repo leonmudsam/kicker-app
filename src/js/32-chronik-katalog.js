@@ -1245,7 +1245,8 @@ const DISZIPLINEN = [
       wie:'Die Elo beginnt jeden Monat neu, der Gipfel ist also der höchste Stand, den je jemand innerhalb eines Monats erreicht hat. Es ist dieselbe Elo, die auch die Liga-Rangliste zeigt.',
       cond:'Höchster Elo-Stand der Ligageschichte',
       unit:'Elo', raw:p => p.peak,
-      ev:(p,v) => `${Math.round(v)} Elo, nie stand jemand höher`
+      ev:(p,v) => `${Math.round(v)} Elo, nie stand jemand höher`,
+      zeit:p => p.peakLabel || ''
     }},
   // Ein einzelner Tag, an dem alles saß, gemessen an der eigenen Quote: so
   // haelt ihn nicht der, der ohnehin jeden Tag gewinnt [§C38].
@@ -1614,7 +1615,7 @@ const DISZIPLINEN = [
         p=>true,
         (p,c)=>p.bannLauf,
         15,
-        (p,v)=>`nach ${v} Pleiten in Folge gegen denselben Gegner wieder gewonnen`))}},
+        (p,v)=>`nach ${v} Pleiten in Folge gegen ${p.bannGegner ? pname(p.bannGegner) : 'denselben Gegner'} wieder gewonnen`))}},
 
   // Das Gegenstueck zum Ausbruch von der anderen Seite: nicht die eigene
   // Pleitenserie endet, sondern die Siegesserie eines Gegners. Gezaehlt
@@ -1628,7 +1629,8 @@ const DISZIPLINEN = [
       wie:'Vor jeder Partie steht für beide Gegner fest, wie viele Siege sie gerade in Folge tragen. Gewinnt das eigene Team, ist die längere der beiden Serien beendet. Gewertet wird die längste so beendete Serie, nicht die Zahl solcher Siege und nicht die Summe beider Gegner.',
       cond:'Längste Siegesserie eines Gegners, die mit einem eigenen Sieg endete',
       val:p => p.stoppMax > 0 ? p.stoppMax : null,
-      ev:(p,v) => `${v} Siege in Folge beim Gegner, mit einem eigenen Sieg beendet`,
+      // Wessen Serie, steht im Beleg: „beim Gegner" liess offen, bei wem.
+      ev:(p,v) => `${v} Siege in Folge ${p.stoppGeg ? 'von ' + pname(p.stoppGeg) : 'beim Gegner'}, mit einem eigenen Sieg beendet`,
       zeit:p => p.stoppLabel || ''
     }},
 
@@ -1895,7 +1897,7 @@ const DISZIPLINEN = [
       wie:'Für jeden Gegner mit mindestens zwanzig Duellen steht der eigene Niederlagenanteil gegen genau diesen Gegner. Gewertet wird der höchste davon.',
       cond:'Höchster Niederlagenanteil gegen einen einzelnen regelmäßigen Gegner, ab 20 Duellen',
       val:p => p.angstQ != null ? 1 - p.angstQ : null,
-      ev:p => `${Math.round((1-p.angstQ)*100)} % der ${p.angstN} Duelle gegen einen einzelnen Gegner verloren · ${p.angstN - p.angstW} Pleiten`
+      ev:p => `${Math.round((1-p.angstQ)*100)} % der ${p.angstN} Duelle gegen ${p.angstGeg ? pname(p.angstGeg) : 'einen einzelnen Gegner'} verloren · ${p.angstN - p.angstW} Pleiten`
     }},
 
   // Der Angstgegner als Folge statt als Anteil: wie oft in Folge gegen
@@ -1915,7 +1917,8 @@ const DISZIPLINEN = [
       wie:'Je Gegner werden die direkten Niederlagen in Folge gezählt, bis ein Sieg gegen genau diesen Gegner gelingt. Partien gegen andere Gegner dazwischen unterbrechen die Zählung nicht. Gewertet wird die Serie erst mit diesem Sieg, vorher steht nicht fest, wie lang sie wird.',
       cond:'Die meisten Niederlagen in Folge gegen einen einzelnen Gegner, bis ein Sieg gegen genau diesen Gegner gelang',
       val:p => p.bannMax > 0 ? p.bannMax : null,
-      ev:(p,v) => `${v} Niederlagen in Folge gegen denselben Gegner bis zum nächsten Sieg`,
+      // Gegen wen, steht im Beleg: „gegen denselben Gegner" nannte ihn nicht.
+      ev:(p,v) => `${v} Niederlagen in Folge gegen ${p.bannGeg ? pname(p.bannGeg) : 'denselben Gegner'} bis zum nächsten Sieg`,
       zeit:p => p.bannLabel || ''
     }},
 

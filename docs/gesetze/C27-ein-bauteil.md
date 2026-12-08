@@ -437,7 +437,17 @@ abzählen kann, beantwortet sie) und **Wie es dazu kam**
 (`rekordVerlauf`: die drei des Podests an den letzten sechs Monatsenden
 und heute, in dessen Reihenfolge und Metallen Gold, Silber, Bronze, mit
 „vorn seit"; vorher zeichnete er nur Halter und Zweiten, und wer auf dem
-Podest darüber Dritter stand, fehlte im Verlauf). Der Fuß des Rekord-Blatts führt ins Profil des
+Podest darüber Dritter stand, fehlte im Verlauf. Gezeichnet als Treppe,
+weil ein Rekordwert springt, mit dem höchsten und dem niedrigsten Wert
+links, dem Stand von heute in der Legende, wie der Beleg ihn schreibt, und
+jedem Monat an der Achse; vorher stand keine Zahl daran, und schräge
+Linien zeigten ein Wachsen zwischen zwei Monatsenden, das es nie gab).
+Über dem Beleg steht im Rekord-Blatt der ganze Beleg jedes Halters mit
+Gesicht und Zeitpunkt (`.rek-halt`), und ein Rekord über einen Gegner
+nennt ihn: die Kachel „Bestwert" zeigte nur „17", und gegen wen „Der
+Stammkunde" so oft verlor, stand nirgends. Eine Schattenseite trägt keine
+Kacheln: „0 P" stand zweimal neben der Zeile, die sagt, dass sie nichts
+zählt. Der Fuß des Rekord-Blatts führt ins Profil des
 Halters und nennt ihn auf dem Knopf; „Direkter Vergleich" öffnete die
 Bilanz von Halter und Zweitem gegeneinander, die mit dem Rekord nichts zu
 tun hat. Gerechnet wird nichts Neues: die Zahlen kommen aus

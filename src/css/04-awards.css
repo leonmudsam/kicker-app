@@ -399,6 +399,16 @@
   .rek.fuegung .rek-w{color:var(--silber);text-shadow:none}
   .rek.schatten .rek-w{color:var(--red);text-shadow:none}
   .rek.offen .rek-ev{font-style:italic;margin-top:3px}
+  /* Der Beleg des Halters im Blatt eines Rekords: Gesicht, Name, Zeitpunkt
+     und der ganze Beleg, in der Farbe der Kammer wie die Karte im Reiter. */
+  .rek-halt{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:12px 14px;
+    border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
+  .rek-halt-z{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:center;cursor:pointer}
+  .rek-halt-n{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink)}
+  .rek-halt-n span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .rek-halt .rek-ev{font-size:12.5px;color:var(--ink2)}
+  .rek-halt.fuegung .rek-w{color:var(--silber);text-shadow:none}
+  .rek-halt.schatten .rek-w{color:var(--red);text-shadow:none}
   /* Der Feldstreifen: jeder im Rennen ein Punkt, der Halter groß am
      rechten Ende, daneben der Erste, der ihn nicht hält. */
   .rek-feld{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;

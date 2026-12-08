@@ -422,12 +422,28 @@ function showChronicle(cid){
   // die Rechnung selbst, damit die Zahl nachzuvollziehen ist.
   const q = h ? rekordQuelleVon(h.pid, cid) : null;
   const beitrag = q ? Math.round(q.p) : 0;
-  const zahlen = rcpZahlenHtml([
-    {l:'Bestwert',   v:h ? _chronKurz(h.ev) : '—'},
-    {l:'Grundwert',  v:def.basis > 0 ? def.basis + ' P' : '0 P'},
-    {l:'Beitrag',    v:def.basis > 0 ? (beitrag > 0 ? '+' + beitrag + ' P' : '—') : '0 P',
-     ton:def.neg ? 'neg' : ''}
-  ]);
+  // Der Bestwert steht im Beleg des Halters darüber, nicht als Kachel: dort
+  // stand nur „17", und gegen wen, wann und woraus, stand im Blatt nirgends.
+  // Eine Schattenseite zählt nichts; „0 P" in zwei Kacheln sagte zweimal,
+  // was die Zeile „Für die Laufbahn" darunter ohnehin sagt.
+  const zahlen = def.basis > 0 ? rcpZahlenHtml([
+    {l:'Grundwert',  v:def.basis + ' P'},
+    {l:'Beitrag',    v:beitrag > 0 ? '+' + beitrag + ' P' : '—'}
+  ]) : '';
+  // Der ganze Beleg jedes Halters: Zahl, wogegen, woraus und wann — wie auf
+  // der Karte im Reiter, mit dem Gesicht dazu. Bei geteilten Rekorden steht
+  // jeder mit seinem eigenen Beleg.
+  const halterHtml = h ? `<div class="rek-halt${def.neg ? ' schatten' : def.kind === 'fuegung' ? ' fuegung' : ''}">${
+    (h.holders && h.holders.length ? h.holders : [{pid:h.pid, ev:h.ev, zeit:h.zeit}]).slice(0, 3).map(x => {
+      const p = pmap()[x.pid], ev = String(x.ev || '');
+      const m = ev.match(/^([+\u2212-]?\d[^\s]*(?:\s?%)?)\s+(.*)$/);
+      return `<div class="rek-halt-z" data-tplayer="${esc(x.pid)}">
+        ${p ? avHtml(p, 'width:34px;height:34px;font-size:12px;border-radius:11px') : ''}
+        <div class="rek-halt-b"><div class="rek-halt-n"><b>${esc(pname(x.pid))}</b>${
+          x.zeit ? `<span class="num">${esc(String(x.zeit))}</span>` : ''}</div>
+        <div class="rek-wz">${m ? `<span class="rek-w num">${esc(m[1])}</span><span class="rek-ev">${esc(m[2])}</span>`
+          : `<span class="rek-ev">${esc(ev)}</span>`}</div></div></div>`;
+    }).join('')}</div>` : '';
   // Zeitraum und Mindestbasis gehoeren nicht in die Zahlenreihe: es sind
   // Saetze und keine Werte, und „12 Spieltage mit je 3 Partien" laeuft in
   // einer 88-px-Zelle in die Nachbarzelle.
@@ -467,6 +483,7 @@ function showChronicle(cid){
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
       <span class="c">${esc(def.cond)}</span>
     </div>
+    ${halterHtml}
     ${zahlen}
     <div class="rek-def">${fakten.map(([l, v]) =>
       `<div class="rek-df"><span class="l">${esc(l)}</span><span class="v">${esc(v)}</span></div>`

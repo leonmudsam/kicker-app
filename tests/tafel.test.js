@@ -639,8 +639,9 @@ console.log('\n═══ 7e. DIE REKORDE SIND SORTIERT, DIE VITRINE HAT KEINE L�
   ok((blatt.match(/class="pod-karte /g)||[]).length === 3,
      'das Podest hat drei Plätze',
      (blatt.match(/class="pod-karte /g)||[]).length + ' Karten');
-  // Der Halter steht in der Mitte und ist der Erste der Reihenfolge.
-  const ersterImBlatt = (blatt.match(/data-tplayer="([^"]+)"/)||[])[1];
+  // Der Halter steht in der Mitte und ist der Erste der Reihenfolge. Gelesen
+  // im Podest: darüber steht der Beleg des Halters mit seinem Gesicht.
+  const ersterImBlatt = ((blatt.split('class="podest"')[1] || '').match(/data-tplayer="([^"]+)"/)||[])[1];
   const halter = K.eval(`(chronicleHolders()['hardnight']||{}).pid`);
   const zweiter = K.eval(`chronicleRang('hardnight')[1].pid`);
   ok(ersterImBlatt === zweiter,
@@ -1584,6 +1585,15 @@ const _beleg = JSON.parse(K.eval(`JSON.stringify((function(){
       const h = H[c.id]; if(!h) return;
       let out = ''; const echt = openSheet; openSheet = x => { out = x; };
       try { showChronicle(c.id); } catch(e){ f.push(c.id + ': ' + e.message); } finally { openSheet = echt; }
+      // Das Blatt nennt den ganzen Beleg jedes Halters: die Kachel zeigte nur
+      // „17", und gegen wen, stand nirgends. Eine Schattenseite zeigt kein
+      // „0 P" in zwei Kacheln.
+      const ohne = t => String(t).replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/\\s+/g, '');
+      if(out.indexOf('class="rek-halt') < 0) f.push(c.id + ': Blatt ohne Beleg des Halters');
+      else (h.holders || []).slice(0, 3).forEach(x => {
+        if(ohne(out).indexOf(ohne(x.ev)) < 0) f.push(c.id + ': Beleg von ' + pname(x.pid) + ' fehlt im Blatt');
+        if(x.zeit && ohne(out).indexOf(ohne(x.zeit)) < 0) f.push(c.id + ': Zeitpunkt fehlt im Blatt'); });
+      if(c.neg && /class="rcp-z-v[^"]*">0 P/.test(out)) f.push(c.id + ': 0 P in einer Schattenseite');
       const a = belegAnteil(h.ev);
       const z = out.match(/<div class="bl-zellen">([\\s\\S]*?)<\\/div>/);
       if(a){
@@ -1643,8 +1653,22 @@ const _beleg = JSON.parse(K.eval(`JSON.stringify((function(){
           dreier++;
           if(!/class="p3"/.test(leg) || !/bl-v-p3/.test(html)) f.push(c.id + ': der Dritte fehlt im Verlauf');
         }
+        // Die Grafik trägt ihre Werte: die Legende den Stand von heute, wie
+        // der Beleg ihn schreibt, die Achse jeden Monat. Und sie ist eine
+        // Treppe: schräge Linien zeigten ein Wachsen zwischen zwei
+        // Monatsenden, wo ein Rekordwert springt.
+        soll.forEach(x => { const t = _chronKurz(x.ev);
+          if(leg.indexOf('<b class="num">' + esc(t) + '</b>') < 0) f.push(c.id + ': Legende ohne Stand von heute für ' + pname(x.pid) + ' (' + t + ')'); });
+        const nx = (((html.split('class="bl-vl-x num">')[1] || '').split('</div>')[0]).match(/<span/g) || []).length;
+        if(nx !== v.labels.length) f.push(c.id + ': ' + nx + ' von ' + v.labels.length + ' Monaten an der Achse');
+        (html.match(/points="[^"]*"/g) || []).forEach(pl => { const pt = pl.slice(8, -1).split(' ').map(q => q.split(','));
+          for(let i = 1; i < pt.length; i++) if(pt[i][0] !== pt[i - 1][0] && pt[i][1] !== pt[i - 1][1]){ f.push(c.id + ': schräge Linie im Verlauf'); break; } });
       });
     });
+    // Ein Rekord über einen Gegner nennt ihn, und der Gipfel seinen Tag.
+    ['stammkunde', 'angstgegner', 'serienstopp'].forEach(id => { const h = H[id];
+      if(!h) f.push(id + ': ohne Halter'); else if(/denselben Gegner|beim Gegner|einen einzelnen Gegner/.test(h.ev)) f.push(id + ': Beleg ohne Gegner: ' + h.ev); });
+    if(!H.peak || !H.peak.zeit) f.push('peak: ohne Tag');
   } finally { globalThis.setTimeout = st; }
   return {f, zellen, felder, spannen, verlaeufe, dreier};
 })())`));
@@ -1654,7 +1678,7 @@ const _beleg = JSON.parse(K.eval(`JSON.stringify((function(){
 // drei davon einen Zweiten, gegen den ein Vorsprung zaehlt.
 ok(_beleg.f.length === 0 && _beleg.zellen >= 4 && _beleg.felder > 30 && _beleg.spannen >= 3 && _beleg.verlaeufe > 30
    && _beleg.dreier > 30,
-   'der Beleg zählt seine Stichprobe, zeigt die Halter im Feld, zählt den Vorsprung, endet beim Bestwert und zeichnet das Podest',
+   'der Beleg nennt jeden Halter ganz, mit Gegner und Tag, zählt seine Stichprobe, zeigt die Halter im Feld, zählt den Vorsprung, endet beim Bestwert und zeichnet das Podest als Treppe mit Werten und jedem Monat',
    _beleg.f.slice(0, 5).join(' · ') || _beleg.zellen + ' Zellenreihen · ' + _beleg.felder + ' Felder · '
      + _beleg.spannen + ' Vorsprünge · ' + _beleg.verlaeufe + ' Verläufe · ' + _beleg.dreier + ' mit drei Linien');
 

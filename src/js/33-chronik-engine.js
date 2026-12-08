@@ -75,7 +75,8 @@ function _bannLaufDerLiga(P, ms){
           if(!g) return;
           const k = id + '|' + g;
           if(gewonnen){
-            if(imMonat && P[id] && (lauf[k] || 0) > P[id].bannLauf) P[id].bannLauf = lauf[k] || 0;
+            // Gegen wen, steht im Beleg: „gegen denselben Gegner" nannte ihn nicht.
+            if(imMonat && P[id] && (lauf[k] || 0) > P[id].bannLauf){ P[id].bannLauf = lauf[k] || 0; P[id].bannGegner = g; }
             lauf[k] = 0;
           } else {
             lauf[k] = (lauf[k] || 0) + 1;
