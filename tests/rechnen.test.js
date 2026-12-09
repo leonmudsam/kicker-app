@@ -985,6 +985,29 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
       && html.includes("'Partie':'Partien'} gegeneinander") && !html.includes('${opp.g} Begegnungen'),
       'Direktvergleich und Duo nennen, was sie zählen: Partien miteinander und gegeneinander');
   }
+  {
+    // Der Text unter dem Player of the Day. „Mehr Siege hat am 08.12.
+    // niemand geholt" stand unter dem Sieger, auch wenn drei andere ebenso
+    // viele Partien gewonnen hatten. Jetzt sagt er, wer gleich viele hat und
+    // was entschied: die Elo des Tages, oder ein geteilter Titel.
+    setNow(new Date(2026,7,27,12).getTime());
+    K(`players=${JSON.stringify(names.map((name,i)=>({id:ids[i],name,hidden:false,elo:0,atk:.5})))};
+      matches=${JSON.stringify(fixture)};seasons=[];cfg={...window.__cfgBasis};invalidateCache();
+      const fd=new Map(simulateEloWithSliders(matches).history.map(h=>[h.matchId,h.deltas]));
+      matches.forEach(m=>m.deltas=fd.get(m.id)||{});invalidateCache();_cache._stories=[];window.__roh=_buildStories();0`);
+    const r=JSON.parse(K(`JSON.stringify(__roh.filter(x=>(x.dataRef||{}).type==='potd').map(x=>{
+      const res=_newsPeriodWinner(matches.filter(m=>tagKey(m.created_at)===x.dataRef.dayKey),'tag');
+      return {desc:x.desc, n:res.winners.length, gleich:(res.gleich||[]).map(pname)};}))`));
+    const falsch=r.filter(x=>x.n>1 ? !/ gewinnen je \d+ Partien und holen gleich viel Elo\. /.test(x.desc)
+      : x.gleich.length ? !(/, so viele wie /.test(x.desc)&&x.gleich.every(g=>x.desc.indexOf(g)>=0)&&/ Den Ausschlag gibt die Elo des Tages\.$/.test(x.desc))
+      : !/ Niemand sonst gewinnt an diesem Tag so viele\.$/.test(x.desc));
+    const satz=K(`_potdSatz(['Leon'], {wins:4, losses:1}, ['Maxi', 'Julian'])`);
+    const geteilt=K(`_potdSatz(['Leon', 'Maxi'], {wins:5, losses:1}, ['Julian'])`);
+    ok(r.length>0&&!falsch.length&&r.some(x=>x.gleich.length)&&!r.some(x=>/Mehr Siege|niemand mehr|das sind/.test(x.desc))
+      &&satz==='Leon gewinnt 4 von 5 Partien, so viele wie Maxi und Julian. Den Ausschlag gibt die Elo des Tages.'
+      &&geteilt==='Leon und Maxi gewinnen je 5 Partien und holen gleich viel Elo. Julian gewinnt ebenso viele, mit weniger Elo.',
+      'Unter dem Player of the Day steht, wer ebenso viele Partien gewonnen hat und was entschied: '+(falsch[0]||r[0]||{}).desc+' / '+geteilt);
+  }
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
   process.exitCode=fails?1:0;
 })();

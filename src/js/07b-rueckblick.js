@@ -291,7 +291,7 @@ function autoShowPotwRecap(){
 }
 
 // Ermittelt den letzten ABGESCHLOSSENEN Spieltag mit einem POTD-Kandidaten
-// (min. 3 Siege). Wird vom Auto-Recap, vom Knopf "Letzten Tag ansehen" und vom
+// (ab PERIODE_MIN_SIEGE.tag Siegen). Wird vom Auto-Recap, vom Knopf "Letzten Tag ansehen" und vom
 // News-Generator gelesen — EINE Rechnung für dieselbe Frage [§C27].
 // Kein eigener Cache nötig — Aufruf ist nur 1× pro Render, der Hot-Path ist Profil/Sheet.
 function _potdLastDayData(){
@@ -319,18 +319,14 @@ function _potdLastDayData(){
   }
   const days=Object.keys(byDay).sort().reverse();
   if(!days.length) return null;
-  // Erstes Datum mit qualifiziertem Kandidat (min. 3 Siege)
-  const pm=pmap();
+  // Der erste Tag, der einen Player of the Day hat — nach derselben Regel
+  // wie Karte, Auszeichnung und Rückblick (`_periodeRangliste`). Hier stand
+  // eine eigene Schwelle von drei Siegen neben PERIODE_MIN_SIEGE.tag: wer die
+  // Schwelle der Liga ändert, ließ den Knopf „Letzter Tag" auf einem alten
+  // Tag stehen, während neuere längst einen Player of the Day hatten.
   for(const dk of days){
     const dms=byDay[dk];
-    const wins={};
-    dms.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>{
-      const onA=(id===m.a1||id===m.a2);
-      const w=(onA&&m.winner==='A')||(!onA&&m.winner==='B');
-      if(!wins[id]) wins[id]=0;
-      if(w) wins[id]++;
-    }));
-    const qualified=Object.entries(wins).some(([id,w])=>w>=3 && sichtbar(pm[id]));
+    const qualified=_periodeRangliste(dms, 'tag', true).length>0;
     if(qualified) return {dayKey:dk, dayMatches:dms};
   }
   return null;
@@ -416,7 +412,7 @@ function showPotdRecap(opts){
       });
     });
 
-    // Player of the Day: min. 3 Siege, Tiebreak via Elo-Delta des Tages.
+    // Player of the Day nach der Regel der Liga (`_periodeRangliste`).
     const pm=pmap();
     const candidates=_periodeRangliste(ordered, 'tag', true).map(r=>[r.id, ps[r.id]]);
     if(!candidates.length) return;

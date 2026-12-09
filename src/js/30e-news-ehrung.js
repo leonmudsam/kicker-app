@@ -69,7 +69,9 @@ function _ehrungKarte(roh, id, T, ref){
   // „zum ersten Mal" stand im Satz keine Zahl, und Prestige soll er nicht
   // nennen — das steht bei den Klassen.
   // „zum 1. Mal" las sich wie eine Zählung; das erste Mal ist ein Ereignis.
-  const desc = `${nm(top.pid)} holt dabei „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal${klasse}.`;
+  // Ohne „dabei": „Leon holt dabei ‚Player of the Day‘" verwies auf die
+  // Schlagzeile davor und las sich allein im Blatt wie ein halber Satz.
+  const desc = `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal${klasse}.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
     prio:STORY_PRIO.ehrung, title, desc,
@@ -139,7 +141,9 @@ function _ehrungBrkGrund(art, ms){
 // was holt und zum wievielten Mal.
 function _ehrungBrkSatz(l, art){
   if(!l || !l.length) return '';
-  const wann = art === 'woche' ? 'zum Schluss der Woche' : 'zum Schluss des Tages';
+  // „Am Ende des Tages", nicht „zum Schluss des Tages": so heißt derselbe
+  // Zeitpunkt überall, auf der Karte, im Blatt und hier.
+  const wann = art === 'woche' ? 'am Ende der Woche' : 'am Ende des Tages';
   const je = new Map();
   l.forEach(q => { if(!je.has(q.pid)) je.set(q.pid, []); je.get(q.pid).push(q); });
   const titel = qs => _namenListe(qs.map(q => `„${q.name}“`));
@@ -474,13 +478,15 @@ function _newsEhrungHtml(s, isRead, fadenHtml){
 // ohne Spieler des Tages mit dem härtesten Tag darunter wie auf der Karte
 // des Spielers des Tages [§C27].
 const EH_KOMPAKT = 5;
+// Wie die Ehrung eines Zeitraums heißt, mit ihrem Zeichen: auf der Karte,
+// im Band „Breaking" und über ihrem Blatt derselbe Name [§C27].
+const EH_ART = {monat:['crown', 'Ehrung des Monats'], woche:['weekKing', 'Ehrung der Woche'], tag:['dayKing', 'Ehrung des Tages']};
 function _newsEhrungKompaktHtml(s, d, sp, zr, isRead, fadenHtml){
   const pm = pmap(), klassen = _ehrungKlassen(sp);
   const da = sp.filter(x => x && pm[x.pid] && x.summe > 0);
   // Nie „+1": wer als Einziger übrig bliebe, steht mit Gesicht da [§C33].
   const vorn = da.length > EH_KOMPAKT ? da.slice(0, EH_KOMPAKT - 1) : da, rest = da.length - vorn.length;
-  const art = {monat:['crown', 'EHRUNG DES MONATS', 'Ehrung des Monats'], woche:['weekKing', 'EHRUNG DER WOCHE', 'Ehrung der Woche'],
-    tag:['dayKing', 'EHRUNG DES TAGES', 'Ehrung des Tages']}[d.periode] || ['medal', 'DIE EHRUNG', 'Ehrung'];
+  const e = EH_ART[d.periode], art = e ? [e[0], e[1].toUpperCase(), e[1]] : ['medal', 'DIE EHRUNG', 'Ehrung'];
   const gold = d.periode === 'tag' || d.periode === 'woche' || d.periode === 'monat';
   const kopf = x => `<span class="eh-kp-s ${_ehrungTon((x.posten[0] || {}).klasse)}">${_spChip(x.pid)}`
     + `<b class="num">+${_ehZahl(x.summe)}</b><small>${esc(_spName(x.pid))}</small></span>`;
@@ -514,16 +520,19 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead, fadenHtml){
 const _spGegenHtml = g => `<div class="nf-gegen">${_spChip(g.pid)}<span><b>${esc(_spName(g.pid))}</b> gibt am meisten ab</span>`
   + `<b class="num r">${_spVz(Number(g.delta) || 0)} Elo</b></div>`;
 
-// ── Mit dem Schluss des Tages ───────────────────────────────────────
+// ── Am Ende des Tages ───────────────────────────────────────────────
 // Was der Schluss um 23:59 an Liga-Rekorden, Chroniken und Zeichen änderte
 // (`tagesschluss`, `_tagesschlussTafel`). Die Tafel-Karte des Tages steht
 // nach seiner letzten Partie fest; vorher schrieb der Schluss sie neu, und
-// die gelesene Karte stand am Morgen wieder als ungelesen da. Dieselben
-// Zeilen wie in der Tafel-Karte, im Ton ihrer Kammer [§C27]. Ohne Marke
-// „In der Chronik": die sagt in der Tafel, welcher Eintrag eines Spielers
-// in der Chronik steht, und hier ist das nicht gerechnet [§C41]. `max`
-// begrenzt die Karte, das Blatt zeigt jede Zeile; `kopf` setzt die
+// die gelesene Karte stand am Morgen wieder als ungelesen da. Auf der Karte
+// dieselben Zeilen wie in der Tafel-Karte, im Ton ihrer Kammer, im Blatt
+// dieselben Zeilen wie im Blatt der Tafel (`blatt`, der Tag) [§C27]. Ohne
+// Marke „In der Chronik": die sagt in der Tafel, welcher Eintrag eines
+// Spielers in der Chronik steht, und hier ist das nicht gerechnet [§C41].
+// `max` begrenzt die Karte, das Blatt zeigt jede Zeile; `kopf` setzt die
 // Überschrift in die Karte, das Blatt hat seine eigene.
+// Die Überschrift hieß „Mit dem Schluss des Tages": ein Hauptwort, das man
+// zweimal lesen musste, um zu sehen, dass es eine Uhrzeit meint.
 function _ehrungSchlussHtml(l, o){
   o = o || {};
   // Die Wechsel vor dem Zeichen, ein Ausbau zuletzt. Auf der Karte steht wie
@@ -533,24 +542,81 @@ function _ehrungSchlussHtml(l, o){
   const rang = x => x.fall === 'gesteigert' ? 2 : x.art === 'insignium' ? 1 : 0;
   const z = (Array.isArray(l) ? l : []).filter(x => x && x.text).sort((a, b) => rang(a) - rang(b));
   if(!z.length) return '';
+  if(o.blatt !== undefined) return _ehrungSchlussBlattHtml(z, o.blatt);
   const wechsel = z.filter(x => x.fall !== 'gesteigert');
   const vorn = o.max ? (wechsel.length ? wechsel : z).slice(0, o.max) : z, rest = z.length - vorn.length;
   const ton = x => x.art === 'chronik' ? 'chronik' : x.art === 'insignium' ? 'insignium'
     : x.kammer === 'mark' ? 'marke' : x.kammer === 'fuegung' ? 'fuegung' : 'rekord';
   const satz = x => x.namen && String(x.text).indexOf(x.namen) === 0
     ? `<b>${esc(x.namen)}</b>${esc(String(x.text).slice(x.namen.length))}` : esc(x.text);
-  return `<div class="nf-sam eh-ts">${o.kopf ? '<div class="eh-ts-k">Mit dem Schluss des Tages</div>' : ''}`
+  return `<div class="nf-sam eh-ts">${o.kopf ? '<div class="eh-ts-k">Am Ende des Tages</div>' : ''}`
     + vorn.map(x => `<div class="nf-sam-z nf-sam-${ton(x)}"><i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`
       + `<span>${satz(x)}</span></div>`).join('')
     + (rest ? `<div class="nf-sam-m">und ${rest} weitere</div>` : '') + '</div>';
+}
+
+// Im Blatt steht jede Zeile wie im Blatt der Tafel (`.nw-tz`, wie
+// `_ndTafelZeileBild` [§C27]): das Zeichen des Eintrags, sein Name, darunter,
+// wer was tat, rechts das Gesicht und beim Insignium das Zeichen der neuen
+// Lage. Vorher standen hier die Zeilen der Karte, ein Satz mit Kante unter
+// Kacheln in Kästen, und „Leon steigt auf Reif III" sah daneben aus wie
+// eine Fußnote. Jede Zeile führt zu dem, wovon sie erzählt (`_ndTafelZiel`).
+// Eine gespeicherte Zeile ohne `nach` kennt die neue Lage nur als Satz: sie
+// wird am Ende ihres Tages nachgerechnet (`_storyStand`) und nur genommen,
+// wenn ihr Name in diesem Satz steht; sonst bleibt der Satz stehen.
+function _ehrungSchlussBlattHtml(z, tag){
+  const pm = pmap();
+  const tagMs = tag ? new Date(tag + 'T12:00:00').getTime() : 0;
+  let ende = null;
+  const lageVon = x => {
+    if(x.nach && INSIGNIEN[x.nach.stufe | 0]) return {stufe:x.nach.stufe | 0, grad:x.nach.grad | 0};
+    const pid = (x.wer || [])[0];
+    if(!tagMs || !pid) return null;
+    try {
+      if(ende === null){ const g = _storyTagGrenzen(tagMs); ende = g ? _storyStand(g.nachMs) : false; }
+      const p = ende && ende.prestige(pid);
+      if(!p || !INSIGNIEN[p.stufe | 0]) return null;
+      const l = {stufe:p.stufe | 0, grad:p.grad | 0};
+      return String(x.text).indexOf(x.fall === 'grad' ? _insLageName(l) : INSIGNIEN[l.stufe].name) >= 0 ? l : null;
+    } catch(e){ return null; }
+  };
+  // Wer was tat, ohne den Eintrag: der steht als Name darüber.
+  const VERB = {gesteigert:['baut aus', 'bauen aus'], dazu:['zieht gleich', 'ziehen gleich'],
+    allein:['hält jetzt allein', 'halten jetzt allein'], uebernommen:['übernimmt', 'übernehmen']};
+  const sid = tagMs ? (seasonOf(tagMs) || {}).id : null;
+  const zeile = x => {
+    const ids = (x.wer || []).filter(id => pm[id]);
+    if(!ids.length) return '';
+    let label = x.name, was, rechts = ids.map(id => `<span class="nd-tz-f">${_spChip(id)}</span>`).join(''), t;
+    if(x.art === 'insignium'){
+      const l = lageVon(x);
+      label = l ? (x.fall === 'grad' ? _insLageName(l) : INSIGNIEN[l.stufe].name) : '';
+      was = x.fall === 'grad' ? 'steigt auf' : x.fall === 'ab' ? 'fällt zurück auf' : x.wieder ? 'trägt wieder' : 'erreicht';
+      if(l) rechts += `<span class="nd-tz-z">${_insZeichen(ids[0], l, true)}</span>`;
+      t = {typ:'insignium_stufe', ref:{pid:ids[0]}};
+    } else {
+      was = (VERB[x.fall] || ['holt', 'holen'])[ids.length > 1 ? 1 : 0];
+      t = x.art === 'chronik' ? {typ:'chronik_geholt', ref:{titleId:x.id, sid}, pids:ids} : {typ:'rekord_' + x.fall, ref:{rekordId:x.id}, pids:ids};
+    }
+    const ziel = _ndTafelZiel(t);
+    const text = label ? `<span class="nw-label">${esc(label)}</span><small>${esc((x.namen || _namenKurz(ids.map(_spName))) + ' ' + was)}</small>`
+      : `<span class="nw-label">${esc(x.text)}</span>`;
+    return `<div class="nw-zeile nw-tz"${ziel}${ziel ? ' style="cursor:pointer"' : ''}><i class="nw-ic">${svgI(x.ic || 'award')}</i>`
+      + `<span class="nw-tz-t">${text}</span><span class="nw-tz-r"><span class="nd-tz-w">${rechts}</span></span></div>`;
+  };
+  const h = z.map(zeile).join('');
+  return h ? `<div class="nw-liste eh-ts-b">${h}</div>` : '';
 }
 
 // ── Das Blatt ───────────────────────────────────────────────────────
 // Oben dieselben Säulen groß, mit Namen. Darunter die Summe der Runde und,
 // was jede Klasse dazu beitrug, als geteilter Balken; dann je Spieler jede
 // Auszeichnung mit dem wievielten Mal und ihrem Wert. Unter jeder ein
-// Strich, wie viel vom vollen Wert sie beim wievielten Mal noch bringt: das
-// erklärte vorher nur ein Satz am Ende, gesehen hat es niemand.
+// Strich, wie viel vom vollen Wert sie beim wievielten Mal noch bringt. Der
+// Satz, der ihn erklärt, steht unter der Überschrift der Kacheln: am Ende
+// des Blatts, unter dem Ende des Tages, stand er weit weg von dem, was er
+// erklärt, und mit „wie viel ihres vollen Werts sie diesmal brachte" in
+// einem Deutsch, das man zweimal lesen musste.
 //
 // Seltene und legendäre stehen als eigene Zeile, die gewöhnlichen als
 // Kacheln in zwei Spalten. Je eine Zeile für jede machte das Blatt einer
@@ -574,17 +640,22 @@ function _ndEhrungBlatt(s){
   const g = d.gegenstueck;
   const gegen = g && pm[g.pid] ? `<div class="nd-section">Der härteste Tag</div>${_spGegenHtml(g)}` : '';
   return {kopf, mitte: anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
-    + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
-    + (d.tagesschluss ? (h => h ? `<div class="nd-section">Mit dem Schluss des Tages</div>${h}` : '')(_ehrungSchlussHtml(d.tagesschluss)) : '')
-    + gegen
-    + `<div class="nw-hinweis">Der Strich unter jeder Auszeichnung zeigt, wie viel ihres vollen Werts sie diesmal brachte. `
-    + `Ab dem dritten Mal bringt sie etwas weniger.</div>`};
+    + `<div class="nd-section">Wer was geholt hat</div>`
+    + `<div class="nw-hinweis eh-strich">Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. `
+    + `Die ersten zwei Male zählen voll, danach immer weniger.</div>${_ehrungBloeckeHtml(sp)}`
+    + (d.tagesschluss ? (h => h ? `<div class="nd-section">Am Ende des Tages</div>${h}` : '')(_ehrungSchlussHtml(d.tagesschluss, {blatt:d.tag || null})) : '')
+    + gegen};
 }
 // Je Spieler sein Kasten, im Blatt einer Ehrung und unter dem Spieler des
 // Tages derselbe [§C27].
 function _ehrungBloeckeHtml(sp){
   const pm = pmap();
-  const mal = q => q.mal === 1 ? `${q.bis}. Mal` : `${q.bis - q.mal + 1}.–${q.bis}. Mal`;
+  // Wörter statt Ziffern mit Strich: „2.–3. Mal" las sich wie eine Spanne
+  // von Werten, nicht als „diesmal zweimal, zum 2. und 3. Mal". Ohne „Zum":
+  // mit ihm brach „Zum 15. bis 18. Mal" bei 320 px um, und „Mal" stand
+  // allein in der zweiten Zeile. Das „Mal" hängt fest an seiner Zahl.
+  const mal = q => q.mal === 1 ? (q.bis === 1 ? 'Erstes Mal' : `${q.bis}.\u00a0Mal`)
+    : q.mal === 2 ? `${q.bis - 1}. und ${q.bis}.\u00a0Mal` : `${q.bis - q.mal + 1}. bis ${q.bis}.\u00a0Mal`;
   // Der volle Wert ist, was dieselbe Auszeichnung beim ersten Mal bringt,
   // so oft genommen, wie sie diesmal kam.
   const voll = q => auszeichnungsTeilwert(q.id, 1) * q.mal;

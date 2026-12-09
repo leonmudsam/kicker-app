@@ -46,8 +46,11 @@ function _insTagTexte(zuege, schluss){
       title: `${n} fällt auf den ${S.name} zurück`,
       // Der Satz nennt den Spieler: unter „Rückfall für Hannes und David"
       // stand „Nach 113 Prestige weniger …", und offen blieb, wessen.
-      desc: `${n} verliert ${Math.max(0, z.vor.punkte - z.nach.punkte)} Prestige `
-        + `${schluss === 'woche' ? 'mit dem Schluss der Woche' : 'an diesem Tag'}, bis zum `
+      // Zwei Sätze: „verliert 12 Prestige mit dem Schluss der Woche, bis zum
+      // Lorbeerreif fehlen wieder 5" hängte einen zweiten Satz mit Komma an
+      // ein Hauptwort, das eine Uhrzeit meint.
+      desc: `${n} verliert ${schluss === 'woche' ? 'am Ende der Woche' : 'an diesem Tag'} `
+        + `${Math.max(0, z.vor.punkte - z.nach.punkte)} Prestige. Bis zum `
         + `${vorS.name} fehlen wieder ${Math.max(0, vorS.min - z.nach.punkte)}.`};
   };
   if(l.length === 1) return satz(l[0]);
@@ -249,7 +252,7 @@ function _ndInsTagBlatt(s){
   // ohne Partie [§11.0e].
   const woche = d.schluss === 'woche';
   return {kopf, mitte: ab(l.length > 1 ? 'Die Bewegungen' : 'Der Weg durch die Stufe', weg)
-    + (woche ? ab('Mit dem Schluss der Woche vergeben', _newsAbschlussHtml(d.grund, true)) : '')
+    + (woche ? ab('Am Ende der Woche vergeben', _newsAbschlussHtml(d.grund, true)) : '')
     + ab('Woher das Prestige kommt', _ndWirkungBlock(je, null, new Date(s.when).getTime()))
     + ab(woche ? 'Die Leiter der Liga nach der Woche' : 'Die Leiter der Liga an diesem Tag', leiter)};
 }

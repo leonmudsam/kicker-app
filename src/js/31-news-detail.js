@@ -1179,8 +1179,8 @@ function _ndPotdBlatt(s){
     + ab('Der härteste Tag', gegen)
     // Die Ehrung des Tages hat ihr eigenes Blatt [§11.6f]. Hier steht nur,
     // was der Schluss an Tafel und Leiter änderte, wenn eine größere Ehrung
-    // den Tag trägt.
-    + ab('Mit dem Schluss des Tages', _ehrungSchlussHtml(d.tagesschluss))};
+    // den Tag trägt, in denselben Zeilen wie im Blatt der Ehrung [§C27].
+    + ab('Am Ende des Tages', _ehrungSchlussHtml(d.tagesschluss, {blatt:d.dayKey}))};
 }
 
 // ── Der Endspurt der Saison [§C33] ──────────────────────────────────

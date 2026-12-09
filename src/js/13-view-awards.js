@@ -1136,7 +1136,7 @@ const AWARD_META={
   scorer:      {title:'Torjäger',              cls:'orange',why:`Die meisten Tore je Partie im Sturm. Ab ${AW_MIN.position} Sturmpartien.`},
   wall:        {title:'Eiserne Abwehr',        cls:'blue',  why:`Die wenigsten Gegentore je Partie in der Abwehr. Ab ${AW_MIN.position} Abwehrpartien.`},
   ice:         {title:'Eiskalt',               cls:'blue',  why:`Die meisten Siege ohne Gegentor in der Abwehr.`},
-  endgegner:   {title:'Endgegner',             cls:'purple',why:`Zwei Spieler, die sich am häufigsten als Gegner begegnen, gemessen am Anteil an den Partien dessen, der weniger spielt. Ab ${AW_MIN.duell} Begegnungen, beide ab ${AW_MIN.spieler} Partien.`},
+  endgegner:   {title:'Endgegner',             cls:'purple',why:`Die zwei Spieler, die am häufigsten gegeneinander spielen. Gezählt wird der Anteil an den Partien des Spielers, der weniger spielt. Ab ${AW_MIN.duell} Begegnungen, beide ab ${AW_MIN.spieler} Partien.`},
   clutch:      {title:'Clutch-Player',         cls:'acid',  why:`Die höchste Siegquote in engen Partien (höchstens 2 Tore Unterschied). Ab ${AW_MIN.enge} engen Partien.`},
   carryKing:   {title:'Carry-King',            cls:'acid',  why:`Die meisten Siege mit einem Partner, der vor der Partie der Schwächste der vier war.`},
   bestDuo:     {title:'Unzertrennlich',        cls:'blue',  why:`Das Duo mit den meisten gemeinsamen Partien im Zeitraum.`},

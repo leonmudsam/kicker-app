@@ -7097,6 +7097,58 @@ return JSON.stringify(funde,null,1);
   ok(bpPrestige && bpPrestige.zeile === bpPrestige.soll && bpPrestige.knopf && bpPrestige.laufbahn && bpPrestige.zu,
      'Die Detailansicht einer Auszeichnung nennt ihren Beitrag zum Prestige und öffnet die Laufbahn', JSON.stringify(bpPrestige));
 
+
+    // ── Das Blatt der Ehrung: Am Ende des Tages ─────────────────────
+    // Unter den Kacheln stand „Mit dem Schluss des Tages" mit Zeilen der
+    // Karte, ein Aufstieg auf der Leiter sah aus wie eine Fußnote, und der
+    // Satz zum Strich stand ganz unten, weit weg von den Kacheln, die er
+    // erklärt. Jetzt stehen dort dieselben Zeilen wie im Blatt der Tafel,
+    // ein Aufstieg mit dem Zeichen seiner Lage — auch in einer gespeicherten
+    // Zeile ohne `nach` —, und der Satz zum Strich steht direkt unter der
+    // Überschrift der Kacheln. Dazu einfache Texte: kein „dabei", kein
+    // „2.–3. Mal", über dem Blatt derselbe Name wie auf der Karte.
+    {
+      const e = JSON.parse(await K(`(() => { let st = getStoriesCache() || [];
+        if(!st.length){ _cache._stories = _buildStories() || []; st = _cache._stories; }
+        const s = st.find(x => (x.dataRef||{}).type === 'ehrung' && (x.dataRef||{}).periode === 'tag'
+          && ((x.dataRef||{}).tagesschluss||[]).some(z => z.art === 'insignium'));
+        if(!s) return JSON.stringify({});
+        const lies = html => { const d = document.createElement('div'); d.innerHTML = html;
+          const k = [...d.children], sec = t => k.findIndex(x => x.classList.contains('nd-section') && x.textContent === t);
+          const i = sec('Am Ende des Tages'), w = sec('Wer was geholt hat'), liste = i >= 0 ? k[i + 1] : null;
+          return {secs:k.filter(x => x.classList.contains('nd-section')).map(x => x.textContent),
+            zeilen:liste ? [...liste.querySelectorAll('.nw-zeile.nw-tz')].map(z => ({label:(z.querySelector('.nw-label') || {}).textContent || '',
+              wer:(z.querySelector('.nw-tz-t small') || {}).textContent || '', zeichen:!!z.querySelector('.nd-tz-z svg'),
+              ziel:z.getAttributeNames().filter(a => a.indexOf('data-') === 0).join(',')})) : [],
+            nachWer:w >= 0 && k[w + 1] ? k[w + 1].className + '|' + k[w + 1].textContent : '',
+            mal:[...d.querySelectorAll('.eh-g-t > small')].map(x => x.textContent), text:d.textContent}; };
+        const alt = JSON.parse(JSON.stringify(s)); alt.dataRef.tagesschluss.forEach(z => { delete z.nach; delete z.wieder; });
+        const p = st.find(x => (x.dataRef||{}).type === 'potd');
+        return JSON.stringify({neu:lies(String((_ndEhrungBlatt(s) || {}).mitte || '')), alt:lies(String((_ndEhrungBlatt(alt) || {}).mitte || '')),
+          karte:_newsCardHtmlM2(s, false, false, '').replace(/<[^>]+>/g, ' '), kopf:_newsRubrik('badge', s), desc:s.desc,
+          ts:s.dataRef.tagesschluss, potd:p ? p.desc : '', betont:_newsBetont('Leon holt „5er Serie“ zum 4. Mal.')}); })()`));
+      const n = e.neu || {secs:[], zeilen:[], mal:[]}, ts = e.ts || [];
+      ok(n.secs.indexOf('Am Ende des Tages') >= 0 && /Am Ende des Tages/.test(e.karte || '')
+         && !/Schluss/.test(n.text || '') && !/Schluss/.test(e.karte || ''),
+         `Karte und Blatt der Ehrung des Tages sagen „Am Ende des Tages“, nirgends „Schluss“ (${n.secs.join(' · ')})`);
+      const insZ = n.zeilen.find(z => /laufbahn/.test(z.ziel)), ins = ts.find(z => z.art === 'insignium') || {};
+      ok(n.zeilen.length === ts.length && !!insZ && insZ.zeichen && !!insZ.label && String(ins.text).indexOf(insZ.label) >= 0
+         && insZ.wer.indexOf(ins.namen + ' ') === 0
+         && n.zeilen.filter(z => z !== insZ).every(z => ts.some(t => t.name === z.label) && !z.zeichen && !!z.ziel),
+         `Am Ende des Tages stehen dieselben Zeilen wie im Blatt der Tafel: Eintrag, wer, rechts Gesicht und beim Insignium sein Zeichen (${n.zeilen.map(z => z.label + ' / ' + z.wer).join(' · ')})`);
+      ok(JSON.stringify(e.alt) === JSON.stringify(n) && !!insZ,
+         'eine gespeicherte Zeile ohne neue Lage zeigt dasselbe Zeichen und denselben Namen der Stufe', JSON.stringify((e.alt || {}).zeilen));
+      ok(/^nw-hinweis/.test(n.nachWer || '') && /Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt\. Die ersten zwei Male zählen voll, danach immer weniger\./.test(n.nachWer || ''),
+         `der Satz zum Strich steht direkt unter „Wer was geholt hat“, in einfachen Worten (${String(n.nachWer || '').slice(0, 90)})`);
+      const MAL = /^(Erstes Mal|\d+\. Mal|\d+\. und \d+\. Mal|\d+\. bis \d+\. Mal)$/;
+      ok(n.mal.length > 5 && n.mal.every(m => MAL.test(m)) && n.mal.some(m => / (und|bis) /.test(m)),
+         `das wievielte Mal steht in Worten, nicht als „2.–3. Mal“ (${n.mal.filter(m => !MAL.test(m)).slice(0, 3).join(', ') || n.mal.slice(0, 4).join(', ')})`);
+      ok(e.kopf === 'EHRUNG DES TAGES' && !/\bdabei\b/.test(e.desc || ''),
+         `über dem Blatt steht „${e.kopf}“ wie auf der Karte, der Satz darunter ohne „dabei“ (${e.desc})`);
+      ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || ''),
+         `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon (${e.betont})`);
+    }
+
   await page.setViewportSize({width:430, height:932});
 
   console.log('\n' + '═'.repeat(60));

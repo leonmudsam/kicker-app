@@ -358,8 +358,11 @@ function _tagesschlussTafel(tagMs){
   try {
     const schluss = new Date(g.vonMs); schluss.setHours(23, 59, 0, 0);
     const L = _insZuegeZwischen(A, B, _insBestVor(g.vonMs, _cache._stories), () => ({ms:schluss.getTime()}));
+    // Die neue Lage mit: das Blatt zeichnet ihr Zeichen und nennt sie als
+    // Eintrag (`_ehrungSchlussBlattHtml`). Ohne sie stand dort nur der Satz.
     L.zuege.forEach(z => zeilen.push({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award', kammer:'', fall:z.art,
-      wer:[z.pid], namen:nm(z.pid), text:_insTagTexte([z]).title}));
+      wer:[z.pid], namen:nm(z.pid), text:_insTagTexte([z]).title,
+      nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte}, ...(z.wieder ? {wieder:true} : {})}));
   } catch(e){}
   m.je.set(g.tag, zeilen);
   return zeilen;

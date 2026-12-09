@@ -3269,9 +3269,13 @@ ok(_festVor.ts.length === 0 && _festSoll.every(t => _festNach.ts.indexOf(t) >= 0
      && !_festNach.tafel.some(x => _festSoll.some(t => x.indexOf('|' + t + '|') >= 0)),
    'was der Schluss an der Tafel ändert, trägt die Ehrung des Tages und nicht die Tafel',
    JSON.stringify(_festNach.ts));
-ok(/class="nf-sam eh-ts"/.test(_festNach.karte) && /Mit dem Schluss des Tages/.test(_festNach.karte)
+// Im Blatt stehen sie wie im Blatt der Tafel: der Eintrag als Zeile, darunter
+// wer und was („Maxi zieht gleich").
+ok(/class="nf-sam eh-ts"/.test(_festNach.karte) && /Am Ende des Tages/.test(_festNach.karte)
      && _festSoll.every(t => _festNach.karte.indexOf(t.replace(/^\S+/, '')) >= 0)
-     && /Mit dem Schluss des Tages/.test(_festNach.blatt) && _festSoll.every(t => _festNach.blatt.indexOf(t.replace(/^\S+/, '')) >= 0),
+     && /Am Ende des Tages/.test(_festNach.blatt)
+     && [['Die Sollstrecke', 'Maxi zieht gleich'], ['Die Tagesumkehr', 'Martin holt']]
+          .every(([l, w]) => _festNach.blatt.indexOf(l) >= 0 && _festNach.blatt.indexOf(w) >= 0),
    'die Karte der Ehrung des Tages und ihr Blatt zeigen diese Zeilen',
    (_festNach.karte.match(/eh-ts[\s\S]{0,200}/) || ['keine'])[0].slice(0, 200));
 
@@ -3358,7 +3362,7 @@ ok(_wocheSchluss.zahl === _wocheSchluss.rck && _wocheSchluss.zahl > 10 && !_woch
 ok(_wocheSchluss.gleich && _wocheSchluss.darunter && _wocheSchluss.gold,
    'sie steht zur Zeit der Wochenkarte direkt darunter, in deren Gold und mit eigener Rubrik', JSON.stringify(_wocheSchluss));
 ok(_wocheSchluss.brk, 'der Award-Sammler aus dem Schluss macht sie zum Breaking, nicht die Wochenkarte', JSON.stringify(_wocheSchluss));
-ok(_wocheSchluss.balken && _wocheSchluss.grund === 'Julian holt sich zum Schluss der Woche die legendäre Auszeichnung „Award-Sammler“, zum ersten Mal.',
+ok(_wocheSchluss.balken && _wocheSchluss.grund === 'Julian holt sich am Ende der Woche die legendäre Auszeichnung „Award-Sammler“, zum ersten Mal.',
    'sie traegt den Balken mit ihrer Ehrung und erzaehlt im Kleintext, wer welche legendaere Auszeichnung des Schlusses holt', JSON.stringify([_wocheSchluss.balken, _wocheSchluss.grund]));
 
 // ── Der Schluss von Tag, Woche und Monat in fester Folge ─────────────
@@ -3448,11 +3452,11 @@ const _einmalBrk = _schlussAm(FIXED, `
     partie:roh.some(x => _isBreaking(x) && (x.dataRef||{}).matchId && tagKey(x.when) === '2026-08-26'), gestellt};`);
 ok(_einmalBrk.legendaer > 0 && _einmalBrk.traegt && !_einmalBrk.neu && !_einmalBrk.alt && _einmalBrk.partie,
    'eine legendaere Auszeichnung aus einer Partie ist an ihrer Partie Breaking, weder der Spieler des Tages noch die Ehrung des Tages, auch nicht die eines gespeicherten', JSON.stringify(_einmalBrk));
-ok(_einmalBrk.gestellt && _einmalBrk.gestellt.brk && _einmalBrk.gestellt.grund === 'Maxi holt sich zum Schluss des Tages die legendäre Auszeichnung „Award-Sammler“, zum ersten Mal.',
+ok(_einmalBrk.gestellt && _einmalBrk.gestellt.brk && _einmalBrk.gestellt.grund === 'Maxi holt sich am Ende des Tages die legendäre Auszeichnung „Award-Sammler“, zum ersten Mal.',
    'vergibt der Schluss des Tages eine legendaere, ist die Ehrung des Tages Breaking und erzaehlt im Kleintext, wer sie holt', JSON.stringify(_einmalBrk.gestellt));
-ok(JSON.stringify(_einmalBrk.saetze) === JSON.stringify(['Maxi holt sich zum Schluss des Tages die legendäre Auszeichnung „Award-Sammler“, zum 3.\u00a0Mal.',
-    'Maxi holt sich zum Schluss der Woche die legendären Auszeichnungen „Award-Sammler“ und „Unantastbar“.',
-    'Zum Schluss des Tages zweimal legendär: „Award-Sammler“ für Maxi und „Unantastbar“ für Julian.']),
+ok(JSON.stringify(_einmalBrk.saetze) === JSON.stringify(['Maxi holt sich am Ende des Tages die legendäre Auszeichnung „Award-Sammler“, zum 3.\u00a0Mal.',
+    'Maxi holt sich am Ende der Woche die legendären Auszeichnungen „Award-Sammler“ und „Unantastbar“.',
+    'Am Ende des Tages zweimal legendär: „Award-Sammler“ für Maxi und „Unantastbar“ für Julian.']),
    'der Kleintext erzaehlt die Nachricht: wer was zum wievielten Mal holt, zwei fuer einen, eine Zeile fuer mehrere', JSON.stringify(_einmalBrk.saetze));
 ok(_wocheSchluss.runden === 0, 'eine Ehrung je Runde entsteht nicht mehr: der Tag hat eine', JSON.stringify(_wocheSchluss));
 const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(), `
@@ -3464,7 +3468,7 @@ const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(),
     zug:(d.zuege || []).map(x => x.pid === '${_L}' ? x.art : '?').join(','),
     grund:(d.grund || []).map(x => x.id).join(','),
     karte:/nf-abs viol[\\s\\S]*Leon[\\s\\S]*Player of the Week/.test(karte),
-    blatt:blatt.indexOf('Mit dem Schluss der Woche vergeben') >= 0 && blatt.indexOf('nach der Woche') >= 0,
+    blatt:blatt.indexOf('Am Ende der Woche vergeben') >= 0 && blatt.indexOf('nach der Woche') >= 0,
     seite:z ? _newsSeite(z) : ''};`);
 ok(_zeichenSchluss.zeichen && _zeichenSchluss.schluss === 'woche' && _zeichenSchluss.wann && _zeichenSchluss.zug === 'grad',
    'Leons neuer Grad aus dem Schluss der Woche steht in einer Zeichen-Karte am Montag um 00:00', JSON.stringify(_zeichenSchluss));

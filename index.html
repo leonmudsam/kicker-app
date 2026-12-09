@@ -6950,7 +6950,8 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   background:var(--surface2);border:1px solid var(--line);overflow:hidden}
 .eh-g-o{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}
 .eh-g-o em{font-style:normal;font-family:'Sometype Mono',monospace;font-size:11.5px;font-weight:700;color:var(--gold)}
-.eh-g-t > b{font-size:11.5px;font-weight:700;line-height:1.2;color:var(--ink);overflow-wrap:break-word}
+.eh-g-t > b{font-size:11.5px;font-weight:700;line-height:1.2;color:var(--ink);overflow-wrap:break-word;
+  -webkit-hyphens:auto;hyphens:auto}
 .eh-g-t > small{font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
 .eh-g-t .eh-q-m{position:absolute;left:0;right:0;bottom:0;height:2px;margin:0;border-radius:0}
 .eh-zeit{margin:8px 2px 2px}
@@ -7293,7 +7294,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.c52186cc';
+const BUILD_VERSION='2026.12.09.f3866cf2';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -10845,17 +10846,9 @@ function _potdLastDayData(){
   }
   const days=Object.keys(byDay).sort().reverse();
   if(!days.length) return null;
-  const pm=pmap();
   for(const dk of days){
     const dms=byDay[dk];
-    const wins={};
-    dms.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>{
-      const onA=(id===m.a1||id===m.a2);
-      const w=(onA&&m.winner==='A')||(!onA&&m.winner==='B');
-      if(!wins[id]) wins[id]=0;
-      if(w) wins[id]++;
-    }));
-    const qualified=Object.entries(wins).some(([id,w])=>w>=3 && sichtbar(pm[id]));
+    const qualified=_periodeRangliste(dms, 'tag', true).length>0;
     if(qualified) return {dayKey:dk, dayMatches:dms};
   }
   return null;
@@ -14360,7 +14353,7 @@ const AWARD_META={
   scorer:      {title:'Torjäger',              cls:'orange',why:`Die meisten Tore je Partie im Sturm. Ab ${AW_MIN.position} Sturmpartien.`},
   wall:        {title:'Eiserne Abwehr',        cls:'blue',  why:`Die wenigsten Gegentore je Partie in der Abwehr. Ab ${AW_MIN.position} Abwehrpartien.`},
   ice:         {title:'Eiskalt',               cls:'blue',  why:`Die meisten Siege ohne Gegentor in der Abwehr.`},
-  endgegner:   {title:'Endgegner',             cls:'purple',why:`Zwei Spieler, die sich am häufigsten als Gegner begegnen, gemessen am Anteil an den Partien dessen, der weniger spielt. Ab ${AW_MIN.duell} Begegnungen, beide ab ${AW_MIN.spieler} Partien.`},
+  endgegner:   {title:'Endgegner',             cls:'purple',why:`Die zwei Spieler, die am häufigsten gegeneinander spielen. Gezählt wird der Anteil an den Partien des Spielers, der weniger spielt. Ab ${AW_MIN.duell} Begegnungen, beide ab ${AW_MIN.spieler} Partien.`},
   clutch:      {title:'Clutch-Player',         cls:'acid',  why:`Die höchste Siegquote in engen Partien (höchstens 2 Tore Unterschied). Ab ${AW_MIN.enge} engen Partien.`},
   carryKing:   {title:'Carry-King',            cls:'acid',  why:`Die meisten Siege mit einem Partner, der vor der Partie der Schwächste der vier war.`},
   bestDuo:     {title:'Unzertrennlich',        cls:'blue',  why:`Das Duo mit den meisten gemeinsamen Partien im Zeitraum.`},
@@ -20901,7 +20894,8 @@ function _tagesschlussTafel(tagMs){
     const schluss = new Date(g.vonMs); schluss.setHours(23, 59, 0, 0);
     const L = _insZuegeZwischen(A, B, _insBestVor(g.vonMs, _cache._stories), () => ({ms:schluss.getTime()}));
     L.zuege.forEach(z => zeilen.push({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award', kammer:'', fall:z.art,
-      wer:[z.pid], namen:nm(z.pid), text:_insTagTexte([z]).title}));
+      wer:[z.pid], namen:nm(z.pid), text:_insTagTexte([z]).title,
+      nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte}, ...(z.wieder ? {wieder:true} : {})}));
   } catch(e){}
   m.je.set(g.tag, zeilen);
   return zeilen;
@@ -22718,16 +22712,12 @@ function _buildStories(){
       const main = res.main;
       const names = res.winners.map(w => nameOf(w.id));
       const titleNames = _namenKurz(names);
-      const p = dayKey.split('-');
-      const dLabel = p[2] + '.' + p[1] + '.';
       stories.push({
         id: 'potd_' + dayKey,
         cat: 'highlight',
         ic: 'dayKing',
         title: names.length > 1 ? `${titleNames} sind Player of the Day` : `${titleNames} ist Player of the Day`,
-        desc: `${main.wins} von ${main.wins + main.losses} Partien gewonnen, `
-            + `das sind ${Math.round(main.wr*100)} %. Mehr Siege hat am `
-            + `${dLabel} niemand geholt.`,
+        desc: _potdSatz(names, main, (res.gleich || []).map(nameOf)),
         when: rep,
         prio: STORY_PRIO.potd,
         dataRef: {type:'potd', dayKey, playerId: main.id,
@@ -23248,7 +23238,22 @@ function _newsPeriodWinner(rangeMatches, regel){
   const tied = byWins
     ? cand.filter(c => c.wins === top.wins && Math.abs(c.eloDelta - top.eloDelta) < 0.001)
     : cand.filter(c => Math.abs(c.wr - top.wr) < 0.001);
-  return { winners: tied, main: top };
+  if(!byWins) return { winners: tied, main: top };
+  const gleich = cand.filter(c => tied.indexOf(c) < 0 && c.wins === top.wins).map(c => c.id);
+  return { winners: tied, main: top, gleich };
+}
+
+function _potdSatz(names, main, gleich){
+  const andere = _namenKurz(gleich, 3);
+  if(names.length > 1)
+    return `${_namenListe(names)} gewinnen je ${main.wins} Partien und holen gleich viel Elo.`
+      + (gleich.length ? ` ${andere} ${gleich.length === 1 ? 'gewinnt' : 'gewinnen'} ebenso viele, mit weniger Elo.`
+        : ' Niemand sonst gewinnt an diesem Tag so viele.');
+  const geholt = main.losses === 0 && main.wins > 1
+    ? `${names[0]} gewinnt ${main.wins === 2 ? 'beide' : 'alle ' + main.wins} Partien`
+    : `${names[0]} gewinnt ${main.wins} von ${main.wins + main.losses} Partien`;
+  if(!gleich.length) return `${geholt}. Niemand sonst gewinnt an diesem Tag so viele.`;
+  return `${geholt}, so viele wie ${andere}. Den Ausschlag gibt die Elo des Tages.`;
 }
 
 function _buildAmbientStories(now, pm, nameOf, tagesStories){
@@ -26542,7 +26547,7 @@ function _newsRubrik(sorte, s){
   const d = (s && s.dataRef) || {};
   if(_isBreaking(s)) return 'BREAKING';
   if(d.type === 'runde') return 'DIE RUNDE';
-  if(d.type === 'ehrung') return 'DIE EHRUNG';
+  if(d.type === 'ehrung') return EH_ART[d.periode] ? EH_ART[d.periode][1].toUpperCase() : 'DIE EHRUNG';
   switch(sorte){
     case 'spiel':  return 'AM SPIELTAG';
     case 'tafel':  return 'EWIGE TAFEL';
@@ -26582,7 +26587,9 @@ function _newsSorteIcon(sorte, s){
 }
 
 function _newsBetont(txt){
-  let t = esc(String(txt == null ? '' : txt));
+  const teile = String(txt == null ? '' : txt).split(/(„[^“]*“)/);
+  if(teile.length > 1) return teile.map((x, i) => i % 2 ? esc(x) : _newsBetont(x)).join('');
+  let t = esc(teile[0]);
   t = t.replace(/\b(\d{1,2}\s?:\s?\d{1,2})\b/g, '<b>$1</b>');
   t = t.replace(/\b(\d{1,2}\.\d{1,2}\.?)(?!\d)/g, '<b>$1</b>');
   t = t.replace(/(^|[^\d>.,])(\d+(?:[.,]\d+)?\s?%?)(?![\d<]|\.\d)/g,
@@ -30126,8 +30133,8 @@ function _insTagTexte(zuege, schluss){
         + (next ? ` Bis zum ${next.name} fehlen ${Math.max(0, next.min - z.nach.punkte)}.` : '')};
     return {
       title: `${n} fällt auf den ${S.name} zurück`,
-      desc: `${n} verliert ${Math.max(0, z.vor.punkte - z.nach.punkte)} Prestige `
-        + `${schluss === 'woche' ? 'mit dem Schluss der Woche' : 'an diesem Tag'}, bis zum `
+      desc: `${n} verliert ${schluss === 'woche' ? 'am Ende der Woche' : 'an diesem Tag'} `
+        + `${Math.max(0, z.vor.punkte - z.nach.punkte)} Prestige. Bis zum `
         + `${vorS.name} fehlen wieder ${Math.max(0, vorS.min - z.nach.punkte)}.`};
   };
   if(l.length === 1) return satz(l[0]);
@@ -30258,7 +30265,7 @@ function _ndInsTagBlatt(s){
   const leiter = Array.isArray(d.leiter) ? _newsLigaLeiter({je:d.leiter}) : '';
   const woche = d.schluss === 'woche';
   return {kopf, mitte: ab(l.length > 1 ? 'Die Bewegungen' : 'Der Weg durch die Stufe', weg)
-    + (woche ? ab('Mit dem Schluss der Woche vergeben', _newsAbschlussHtml(d.grund, true)) : '')
+    + (woche ? ab('Am Ende der Woche vergeben', _newsAbschlussHtml(d.grund, true)) : '')
     + ab('Woher das Prestige kommt', _ndWirkungBlock(je, null, new Date(s.when).getTime()))
     + ab(woche ? 'Die Leiter der Liga nach der Woche' : 'Die Leiter der Liga an diesem Tag', leiter)};
 }
@@ -30338,7 +30345,7 @@ function _ehrungKarte(roh, id, T, ref){
       top = {pid:x.pid, q};
   }));
   const klasse = {legendary:', eine legendäre Auszeichnung', rare:', eine seltene Auszeichnung'}[top.q.klasse] || '';
-  const desc = `${nm(top.pid)} holt dabei „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal${klasse}.`;
+  const desc = `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal${klasse}.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
     prio:STORY_PRIO.ehrung, title, desc,
@@ -30373,7 +30380,7 @@ function _ehrungBrkGrund(art, ms){
 }
 function _ehrungBrkSatz(l, art){
   if(!l || !l.length) return '';
-  const wann = art === 'woche' ? 'zum Schluss der Woche' : 'zum Schluss des Tages';
+  const wann = art === 'woche' ? 'am Ende der Woche' : 'am Ende des Tages';
   const je = new Map();
   l.forEach(q => { if(!je.has(q.pid)) je.set(q.pid, []); je.get(q.pid).push(q); });
   const titel = qs => _namenListe(qs.map(q => `„${q.name}“`));
@@ -30568,12 +30575,12 @@ function _newsEhrungHtml(s, isRead, fadenHtml){
 }
 
 const EH_KOMPAKT = 5;
+const EH_ART = {monat:['crown', 'Ehrung des Monats'], woche:['weekKing', 'Ehrung der Woche'], tag:['dayKing', 'Ehrung des Tages']};
 function _newsEhrungKompaktHtml(s, d, sp, zr, isRead, fadenHtml){
   const pm = pmap(), klassen = _ehrungKlassen(sp);
   const da = sp.filter(x => x && pm[x.pid] && x.summe > 0);
   const vorn = da.length > EH_KOMPAKT ? da.slice(0, EH_KOMPAKT - 1) : da, rest = da.length - vorn.length;
-  const art = {monat:['crown', 'EHRUNG DES MONATS', 'Ehrung des Monats'], woche:['weekKing', 'EHRUNG DER WOCHE', 'Ehrung der Woche'],
-    tag:['dayKing', 'EHRUNG DES TAGES', 'Ehrung des Tages']}[d.periode] || ['medal', 'DIE EHRUNG', 'Ehrung'];
+  const e = EH_ART[d.periode], art = e ? [e[0], e[1].toUpperCase(), e[1]] : ['medal', 'DIE EHRUNG', 'Ehrung'];
   const gold = d.periode === 'tag' || d.periode === 'woche' || d.periode === 'monat';
   const kopf = x => `<span class="eh-kp-s ${_ehrungTon((x.posten[0] || {}).klasse)}">${_spChip(x.pid)}`
     + `<b class="num">+${_ehZahl(x.summe)}</b><small>${esc(_spName(x.pid))}</small></span>`;
@@ -30603,16 +30610,60 @@ function _ehrungSchlussHtml(l, o){
   const rang = x => x.fall === 'gesteigert' ? 2 : x.art === 'insignium' ? 1 : 0;
   const z = (Array.isArray(l) ? l : []).filter(x => x && x.text).sort((a, b) => rang(a) - rang(b));
   if(!z.length) return '';
+  if(o.blatt !== undefined) return _ehrungSchlussBlattHtml(z, o.blatt);
   const wechsel = z.filter(x => x.fall !== 'gesteigert');
   const vorn = o.max ? (wechsel.length ? wechsel : z).slice(0, o.max) : z, rest = z.length - vorn.length;
   const ton = x => x.art === 'chronik' ? 'chronik' : x.art === 'insignium' ? 'insignium'
     : x.kammer === 'mark' ? 'marke' : x.kammer === 'fuegung' ? 'fuegung' : 'rekord';
   const satz = x => x.namen && String(x.text).indexOf(x.namen) === 0
     ? `<b>${esc(x.namen)}</b>${esc(String(x.text).slice(x.namen.length))}` : esc(x.text);
-  return `<div class="nf-sam eh-ts">${o.kopf ? '<div class="eh-ts-k">Mit dem Schluss des Tages</div>' : ''}`
+  return `<div class="nf-sam eh-ts">${o.kopf ? '<div class="eh-ts-k">Am Ende des Tages</div>' : ''}`
     + vorn.map(x => `<div class="nf-sam-z nf-sam-${ton(x)}"><i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`
       + `<span>${satz(x)}</span></div>`).join('')
     + (rest ? `<div class="nf-sam-m">und ${rest} weitere</div>` : '') + '</div>';
+}
+
+function _ehrungSchlussBlattHtml(z, tag){
+  const pm = pmap();
+  const tagMs = tag ? new Date(tag + 'T12:00:00').getTime() : 0;
+  let ende = null;
+  const lageVon = x => {
+    if(x.nach && INSIGNIEN[x.nach.stufe | 0]) return {stufe:x.nach.stufe | 0, grad:x.nach.grad | 0};
+    const pid = (x.wer || [])[0];
+    if(!tagMs || !pid) return null;
+    try {
+      if(ende === null){ const g = _storyTagGrenzen(tagMs); ende = g ? _storyStand(g.nachMs) : false; }
+      const p = ende && ende.prestige(pid);
+      if(!p || !INSIGNIEN[p.stufe | 0]) return null;
+      const l = {stufe:p.stufe | 0, grad:p.grad | 0};
+      return String(x.text).indexOf(x.fall === 'grad' ? _insLageName(l) : INSIGNIEN[l.stufe].name) >= 0 ? l : null;
+    } catch(e){ return null; }
+  };
+  const VERB = {gesteigert:['baut aus', 'bauen aus'], dazu:['zieht gleich', 'ziehen gleich'],
+    allein:['hält jetzt allein', 'halten jetzt allein'], uebernommen:['übernimmt', 'übernehmen']};
+  const sid = tagMs ? (seasonOf(tagMs) || {}).id : null;
+  const zeile = x => {
+    const ids = (x.wer || []).filter(id => pm[id]);
+    if(!ids.length) return '';
+    let label = x.name, was, rechts = ids.map(id => `<span class="nd-tz-f">${_spChip(id)}</span>`).join(''), t;
+    if(x.art === 'insignium'){
+      const l = lageVon(x);
+      label = l ? (x.fall === 'grad' ? _insLageName(l) : INSIGNIEN[l.stufe].name) : '';
+      was = x.fall === 'grad' ? 'steigt auf' : x.fall === 'ab' ? 'fällt zurück auf' : x.wieder ? 'trägt wieder' : 'erreicht';
+      if(l) rechts += `<span class="nd-tz-z">${_insZeichen(ids[0], l, true)}</span>`;
+      t = {typ:'insignium_stufe', ref:{pid:ids[0]}};
+    } else {
+      was = (VERB[x.fall] || ['holt', 'holen'])[ids.length > 1 ? 1 : 0];
+      t = x.art === 'chronik' ? {typ:'chronik_geholt', ref:{titleId:x.id, sid}, pids:ids} : {typ:'rekord_' + x.fall, ref:{rekordId:x.id}, pids:ids};
+    }
+    const ziel = _ndTafelZiel(t);
+    const text = label ? `<span class="nw-label">${esc(label)}</span><small>${esc((x.namen || _namenKurz(ids.map(_spName))) + ' ' + was)}</small>`
+      : `<span class="nw-label">${esc(x.text)}</span>`;
+    return `<div class="nw-zeile nw-tz"${ziel}${ziel ? ' style="cursor:pointer"' : ''}><i class="nw-ic">${svgI(x.ic || 'award')}</i>`
+      + `<span class="nw-tz-t">${text}</span><span class="nw-tz-r"><span class="nd-tz-w">${rechts}</span></span></div>`;
+  };
+  const h = z.map(zeile).join('');
+  return h ? `<div class="nw-liste eh-ts-b">${h}</div>` : '';
 }
 
 function _ndEhrungBlatt(s){
@@ -30631,15 +30682,16 @@ function _ndEhrungBlatt(s){
   const g = d.gegenstueck;
   const gegen = g && pm[g.pid] ? `<div class="nd-section">Der härteste Tag</div>${_spGegenHtml(g)}` : '';
   return {kopf, mitte: anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
-    + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
-    + (d.tagesschluss ? (h => h ? `<div class="nd-section">Mit dem Schluss des Tages</div>${h}` : '')(_ehrungSchlussHtml(d.tagesschluss)) : '')
-    + gegen
-    + `<div class="nw-hinweis">Der Strich unter jeder Auszeichnung zeigt, wie viel ihres vollen Werts sie diesmal brachte. `
-    + `Ab dem dritten Mal bringt sie etwas weniger.</div>`};
+    + `<div class="nd-section">Wer was geholt hat</div>`
+    + `<div class="nw-hinweis eh-strich">Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. `
+    + `Die ersten zwei Male zählen voll, danach immer weniger.</div>${_ehrungBloeckeHtml(sp)}`
+    + (d.tagesschluss ? (h => h ? `<div class="nd-section">Am Ende des Tages</div>${h}` : '')(_ehrungSchlussHtml(d.tagesschluss, {blatt:d.tag || null})) : '')
+    + gegen};
 }
 function _ehrungBloeckeHtml(sp){
   const pm = pmap();
-  const mal = q => q.mal === 1 ? `${q.bis}. Mal` : `${q.bis - q.mal + 1}.–${q.bis}. Mal`;
+  const mal = q => q.mal === 1 ? (q.bis === 1 ? 'Erstes Mal' : `${q.bis}.\u00a0Mal`)
+    : q.mal === 2 ? `${q.bis - 1}. und ${q.bis}.\u00a0Mal` : `${q.bis - q.mal + 1}. bis ${q.bis}.\u00a0Mal`;
   const voll = q => auszeichnungsTeilwert(q.id, 1) * q.mal;
   const rest = q => { const v = voll(q); return v > 0 ? Math.min(1, q.p / v) : 1; };
   const strich = q => `<span class="eh-q-m" role="img" aria-label="${Math.round(rest(q) * 100)} % des vollen Werts">`
@@ -31483,7 +31535,7 @@ function _ndPotdBlatt(s){
       + _ndTagesbahn([g.pid], _newsTagPartien(d.dayKey, [g.pid])) : '';
   return {kopf, mitte:ab('Das Feld des Tages', balken) + ab(pids.length > 1 ? 'Der Tag der Tagessieger' : 'Der Tag in Partien', bahn)
     + ab('Der härteste Tag', gegen)
-    + ab('Mit dem Schluss des Tages', _ehrungSchlussHtml(d.tagesschluss))};
+    + ab('Am Ende des Tages', _ehrungSchlussHtml(d.tagesschluss, {blatt:d.dayKey}))};
 }
 
 function _ndEndspurtBlatt(s){
@@ -33890,7 +33942,7 @@ const DISZIPLINEN = [
       zeitraum:'Ganze Ligageschichte',
       mind:'30 Partien',
       wie:'Sturm nach Abwehr oder Abwehr nach Sturm verlängert die Folge, zweimal hintereinander dieselbe Position beginnt sie neu. Gezählt werden Partien, nicht Wechsel, und gewechselt wird erst ab zwei Partien. Tag und Monat unterbrechen sie nicht. Wo jemand steht, entscheidet die Aufstellung.',
-      cond:'Längste Folge von Partien mit jedes Mal der anderen Position als in der Partie davor',
+      cond:'Längste Folge von Partien, in der jedes Mal die Position wechselt',
       unit:'Partien in Folge', min:2, raw:p => p.pdLauf,
       ev:(p,v) => `${v} Partien in Folge mit Positionswechsel`,
       zeit:p => p.pdSpan || ''
@@ -33902,7 +33954,7 @@ const DISZIPLINEN = [
       zeitraum:'Ganze Ligageschichte',
       mind:'30 Partien',
       wie:'Ein anderer Partner als in der Partie davor verlängert die Folge, derselbe Partner zweimal hintereinander beginnt sie neu. Ein früherer Partner darf wiederkommen, nur nicht direkt danach, und ein Wechsel braucht zwei Partien. Wer neben wem steht, entscheidet die Auslosung.',
-      cond:'Längste Folge von Partien mit jedes Mal einem anderen Partner als in der Partie davor',
+      cond:'Längste Folge von Partien, in der jedes Mal der Partner wechselt',
       unit:'Partien in Folge', min:2, raw:p => p.wpLauf,
       ev:(p,v) => `${v} Partien in Folge mit wechselndem Partner`,
       zeit:p => p.wpSpan || ''
@@ -34024,7 +34076,7 @@ const DISZIPLINEN = [
       beiname:'Der Ausbalancierte',
       art:'konstanz',
       klasse:'besonders', aus:0.88, streu:0.397,
-      wie:'Erzielte und kassierte Tore über den ganzen Monat, umgerechnet auf 50 Partien. Je näher beide beieinander liegen, desto besser; zwischen zwei und zwanzig Toren Abstand liegt dabei mehr als zwischen zwanzig und vierzig.',
+      wie:'Erzielte und kassierte Tore über den ganzen Monat, umgerechnet auf 50 Partien. Je näher beide beieinander liegen, desto besser. Der Schritt von zwei zu zwanzig Toren Abstand wiegt dabei mehr als der von zwanzig zu vierzig.',
       stichprobe:false,
       cond:'Am Monatsende höchstens 20 Tore Differenz, auf 50 Partien gerechnet, ab 20 Partien',
       ...(_stWertung(
@@ -34727,7 +34779,7 @@ const DISZIPLINEN = [
       beiname:'Der Anschlussfinder',
       art:'koennen',
       klasse:'besonders', aus:1.89, streu:0.164, mitte:-0.0125, n0:9, echt:0,
-      wie:'Jede Partie wird mit der direkt davor gespielten Partie desselben Spieltags verglichen: nach einem Partnerwechsel gegen mit demselben Partner wie davor. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Anpfiff, also über oder unter der Rechnung, und nicht die Siegquote. Die erste Partie eines Tages zählt in keiner Gruppe.',
+      wie:'Jede Partie wird mit der Partie direkt davor am selben Spieltag verglichen. Zwei Gruppen: nach einem Partnerwechsel und mit demselben Partner wie davor. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Anpfiff, also über oder unter der Rechnung, und nicht die Siegquote. Die erste Partie eines Tages zählt in keiner Gruppe.',
       stichprobe:p => (u => _stH(u.filter(x => x.wechsel).length, u.filter(x => !x.wechsel).length))(_stUebergaenge(p)),
       cond:'Nach einem Partnerwechsel mindestens 30 Prozentpunkte weiter über der Rechnung als mit demselben Partner, ab 5 Partien in jeder Gruppe an 3 Spieltagen',
       ...(_stWertung(
@@ -34745,7 +34797,7 @@ const DISZIPLINEN = [
       klasse:'besonders', aus:1.81, streu:0.164, mitte:0.0537, n0:7.2, echt:1,
       wie:'Gezählt werden nur Partien desselben Spieltags nach einem Partnerwechsel. Stand der neue Partner in der Partie davor auf der Gegenseite, ist es ein Bündnis, sonst ein gewöhnlicher Wechsel. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Anpfiff, nicht die Siegquote.',
       stichprobe:p => (u => _stH(u.filter(x => x.bund).length, u.filter(x => !x.bund).length))(_stUebergaenge(p).filter(x => x.wechsel)),
-      cond:'Neben dem Gegner der Partie davor mindestens 35 Prozentpunkte weiter über der Rechnung als nach anderen Partnerwechseln, ab 5 Partien in jeder Gruppe an 3 Spieltagen',
+      cond:'Mit dem Gegner aus der Partie davor als Partner mindestens 35 Prozentpunkte weiter über der Rechnung als nach anderen Partnerwechseln, ab 5 Partien in jeder Gruppe an 3 Spieltagen',
       ...(_stWertung(
         p=>{const u=_stUebergaenge(p).filter(x=>x.wechsel);return p.tagN>=3&&u.filter(x=>x.bund).length>=ST_TEIL&&u.filter(x=>!x.bund).length>=ST_TEIL;},
         p=>{const u=_stUebergaenge(p).filter(x=>x.wechsel),m=a=>a.reduce((x,y)=>x+y.r,0)/a.length;
@@ -35434,7 +35486,7 @@ const DISZIPLINEN = [
       klasse:'selten', wende:true, aus:1.7, streu:0.139, mitte:-0.0344, n0:12, echt:0.6,
       wie:'Nur die erste Partie gegen dieselben zwei Gegner an einem späteren Tag, wenn die letzte gegen sie verloren ging. Verglichen wird die Quote darin mit der Siegchance, die die Elo-Rechnung diesen Partien gab.',
       stichprobe:p => _stSpaeteRevanchen(p).length,
-      cond:'Im ersten Wiedersehen mit denselben zwei Gegnern an einem späteren Tag nach einer Niederlage gegen sie mindestens 20 Prozentpunkte über der Rechnung, ab 5 solchen Partien',
+      cond:'Nach einer Niederlage beim ersten Wiedersehen mit denselben zwei Gegnern an einem späteren Tag mindestens 20 Prozentpunkte über der Rechnung, ab 5 solchen Partien',
       ...(_stWertung(
         p => _stSpaeteRevanchen(p).length >= ST_TEIL,
         p => _stUeberSoll(_stSpaeteRevanchen(p)),

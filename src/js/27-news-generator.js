@@ -2343,8 +2343,6 @@ function _buildStories(){
       // Auch hier die Aufzaehlung der App [§C27]: „Leon & Martin holen den
       // Tag" war die letzte Schlagzeile mit „&" im Feed.
       const titleNames = _namenKurz(names);
-      const p = dayKey.split('-');
-      const dLabel = p[2] + '.' + p[1] + '.';
       stories.push({
         id: 'potd_' + dayKey,
         cat: 'highlight',
@@ -2353,13 +2351,11 @@ function _buildStories(){
         // „Spieler des Tages", dort „Player of the Day", und bei mehreren ein
         // Etikett mit Doppelpunkt („A, B: Spieler des Tages").
         title: names.length > 1 ? `${titleNames} sind Player of the Day` : `${titleNames} ist Player of the Day`,
-        // Die Siegquote steht NICHT vorn — der Titel wird ueber die absoluten
-        // Tagessiege vergeben (siehe `_newsPeriodWinner`). Die Quote bleibt als
-        // Kontext, damit die Zahl einordbar ist. „Am 16.07. hat niemand mehr
-        // geholt" — geholt WAS? Der Satz nennt, worum es geht: mehr Siege.
-        desc: `${main.wins} von ${main.wins + main.losses} Partien gewonnen, `
-            + `das sind ${Math.round(main.wr*100)} %. Mehr Siege hat am `
-            + `${dLabel} niemand geholt.`,
+        // Ein Satz, was der Spieler geholt hat, und einer, warum es reicht.
+        // „Mehr Siege hat am 08.12. niemand geholt" stand unter dem Sieger,
+        // auch wenn drei andere ebenso viele Partien gewonnen hatten: bei
+        // Gleichstand nennt der Text die anderen und was entschied.
+        desc: _potdSatz(names, main, (res.gleich || []).map(nameOf)),
         when: rep,
         prio: STORY_PRIO.potd,
         dataRef: {type:'potd', dayKey, playerId: main.id,
@@ -3365,6 +3361,29 @@ function _newsPeriodWinner(rangeMatches, regel){
   const tied = byWins
     ? cand.filter(c => c.wins === top.wins && Math.abs(c.eloDelta - top.eloDelta) < 0.001)
     : cand.filter(c => Math.abs(c.wr - top.wr) < 0.001);
-  return { winners: tied, main: top };
+  if(!byWins) return { winners: tied, main: top };
+  // Wer am Tag gleich viele Siege hat, aber weniger Elo, und darum nicht
+  // vorn steht. Die Karte sagte „Mehr Siege hat am 08.12. niemand geholt",
+  // auch wenn drei andere genauso viele hatten: der Titel stimmte, der Satz
+  // darunter nicht.
+  const gleich = cand.filter(c => tied.indexOf(c) < 0 && c.wins === top.wins).map(c => c.id);
+  return { winners: tied, main: top, gleich };
+}
+
+// Der Text der Karte „Player of the Day": was der Spieler geholt hat und
+// warum es reicht. Bei gleich vielen Siegen entscheidet die Elo des Tages;
+// wer auch darin gleich liegt, teilt den Titel (`names`). Wer ebenso viele
+// Partien gewonnen, aber weniger Elo geholt hat, steht in `gleich`.
+function _potdSatz(names, main, gleich){
+  const andere = _namenKurz(gleich, 3);
+  if(names.length > 1)
+    return `${_namenListe(names)} gewinnen je ${main.wins} Partien und holen gleich viel Elo.`
+      + (gleich.length ? ` ${andere} ${gleich.length === 1 ? 'gewinnt' : 'gewinnen'} ebenso viele, mit weniger Elo.`
+        : ' Niemand sonst gewinnt an diesem Tag so viele.');
+  const geholt = main.losses === 0 && main.wins > 1
+    ? `${names[0]} gewinnt ${main.wins === 2 ? 'beide' : 'alle ' + main.wins} Partien`
+    : `${names[0]} gewinnt ${main.wins} von ${main.wins + main.losses} Partien`;
+  if(!gleich.length) return `${geholt}. Niemand sonst gewinnt an diesem Tag so viele.`;
+  return `${geholt}, so viele wie ${andere}. Den Ausschlag gibt die Elo des Tages.`;
 }
 

@@ -9,7 +9,10 @@ function _newsRubrik(sorte, s){
   const d = (s && s.dataRef) || {};
   if(_isBreaking(s)) return 'BREAKING';
   if(d.type === 'runde') return 'DIE RUNDE';
-  if(d.type === 'ehrung') return 'DIE EHRUNG';
+  // Die Ehrung eines Zeitraums trägt über dem Blatt denselben Namen wie auf
+  // der Karte (`EH_ART`): das Blatt hieß „DIE EHRUNG", die Karte darüber
+  // „EHRUNG DES TAGES".
+  if(d.type === 'ehrung') return EH_ART[d.periode] ? EH_ART[d.periode][1].toUpperCase() : 'DIE EHRUNG';
   switch(sorte){
     case 'spiel':  return 'AM SPIELTAG';
     case 'tafel':  return 'EWIGE TAFEL';
@@ -70,7 +73,12 @@ function _newsSorteIcon(sorte, s){
 // `_isBreaking` und `_displayCat` [§C33]. Persistierte Karten gewinnen sie
 // deshalb ohne Umschreiben mit.
 function _newsBetont(txt){
-  let t = esc(String(txt == null ? '' : txt));
+  // Was in „…“ steht, ist ein Name — eine Auszeichnung, ein Rekord — und
+  // bleibt, wie er ist: in „Leon holt ‚5er Serie‘ zum 4. Mal" stand die 5
+  // des Namens fett wie die Zahl des Satzes.
+  const teile = String(txt == null ? '' : txt).split(/(„[^“]*“)/);
+  if(teile.length > 1) return teile.map((x, i) => i % 2 ? esc(x) : _newsBetont(x)).join('');
+  let t = esc(teile[0]);
   // Ergebnisse und Daten zuerst: „10:5" darf nicht als zwei einzelne Zahlen
   // zerfallen, und „24.08." verlor sonst seinen Schlusspunkt aus dem Fettdruck.
   t = t.replace(/\b(\d{1,2}\s?:\s?\d{1,2})\b/g, '<b>$1</b>');

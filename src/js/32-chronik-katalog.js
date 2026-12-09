@@ -1380,7 +1380,7 @@ const DISZIPLINEN = [
       zeitraum:'Ganze Ligageschichte',
       mind:'30 Partien',
       wie:'Sturm nach Abwehr oder Abwehr nach Sturm verlängert die Folge, zweimal hintereinander dieselbe Position beginnt sie neu. Gezählt werden Partien, nicht Wechsel, und gewechselt wird erst ab zwei Partien. Tag und Monat unterbrechen sie nicht. Wo jemand steht, entscheidet die Aufstellung.',
-      cond:'Längste Folge von Partien mit jedes Mal der anderen Position als in der Partie davor',
+      cond:'Längste Folge von Partien, in der jedes Mal die Position wechselt',
       unit:'Partien in Folge', min:2, raw:p => p.pdLauf,
       ev:(p,v) => `${v} Partien in Folge mit Positionswechsel`,
       zeit:p => p.pdSpan || ''
@@ -1395,7 +1395,7 @@ const DISZIPLINEN = [
       zeitraum:'Ganze Ligageschichte',
       mind:'30 Partien',
       wie:'Ein anderer Partner als in der Partie davor verlängert die Folge, derselbe Partner zweimal hintereinander beginnt sie neu. Ein früherer Partner darf wiederkommen, nur nicht direkt danach, und ein Wechsel braucht zwei Partien. Wer neben wem steht, entscheidet die Auslosung.',
-      cond:'Längste Folge von Partien mit jedes Mal einem anderen Partner als in der Partie davor',
+      cond:'Längste Folge von Partien, in der jedes Mal der Partner wechselt',
       unit:'Partien in Folge', min:2, raw:p => p.wpLauf,
       ev:(p,v) => `${v} Partien in Folge mit wechselndem Partner`,
       zeit:p => p.wpSpan || ''
@@ -1542,7 +1542,7 @@ const DISZIPLINEN = [
       beiname:'Der Ausbalancierte',
       art:'konstanz',
       klasse:'besonders', aus:0.88, streu:0.397,
-      wie:'Erzielte und kassierte Tore über den ganzen Monat, umgerechnet auf 50 Partien. Je näher beide beieinander liegen, desto besser; zwischen zwei und zwanzig Toren Abstand liegt dabei mehr als zwischen zwanzig und vierzig.',
+      wie:'Erzielte und kassierte Tore über den ganzen Monat, umgerechnet auf 50 Partien. Je näher beide beieinander liegen, desto besser. Der Schritt von zwei zu zwanzig Toren Abstand wiegt dabei mehr als der von zwanzig zu vierzig.',
       stichprobe:false,
       cond:'Am Monatsende höchstens 20 Tore Differenz, auf 50 Partien gerechnet, ab 20 Partien',
       // Die Untergrenze ist ein halbes Tor und nicht eins: mit eins stand ein
@@ -2394,7 +2394,7 @@ const DISZIPLINEN = [
       beiname:'Der Anschlussfinder',
       art:'koennen',
       klasse:'besonders', aus:1.89, streu:0.164, mitte:-0.0125, n0:9, echt:0,
-      wie:'Jede Partie wird mit der direkt davor gespielten Partie desselben Spieltags verglichen: nach einem Partnerwechsel gegen mit demselben Partner wie davor. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Anpfiff, also über oder unter der Rechnung, und nicht die Siegquote. Die erste Partie eines Tages zählt in keiner Gruppe.',
+      wie:'Jede Partie wird mit der Partie direkt davor am selben Spieltag verglichen. Zwei Gruppen: nach einem Partnerwechsel und mit demselben Partner wie davor. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Anpfiff, also über oder unter der Rechnung, und nicht die Siegquote. Die erste Partie eines Tages zählt in keiner Gruppe.',
       stichprobe:p => (u => _stH(u.filter(x => x.wechsel).length, u.filter(x => !x.wechsel).length))(_stUebergaenge(p)),
       cond:'Nach einem Partnerwechsel mindestens 30 Prozentpunkte weiter über der Rechnung als mit demselben Partner, ab 5 Partien in jeder Gruppe an 3 Spieltagen',
       ...(_stWertung(
@@ -2419,7 +2419,7 @@ const DISZIPLINEN = [
       klasse:'besonders', aus:1.81, streu:0.164, mitte:0.0537, n0:7.2, echt:1,
       wie:'Gezählt werden nur Partien desselben Spieltags nach einem Partnerwechsel. Stand der neue Partner in der Partie davor auf der Gegenseite, ist es ein Bündnis, sonst ein gewöhnlicher Wechsel. Gemessen wird jeweils das Ergebnis gegen die Siegchance vor dem Anpfiff, nicht die Siegquote.',
       stichprobe:p => (u => _stH(u.filter(x => x.bund).length, u.filter(x => !x.bund).length))(_stUebergaenge(p).filter(x => x.wechsel)),
-      cond:'Neben dem Gegner der Partie davor mindestens 35 Prozentpunkte weiter über der Rechnung als nach anderen Partnerwechseln, ab 5 Partien in jeder Gruppe an 3 Spieltagen',
+      cond:'Mit dem Gegner aus der Partie davor als Partner mindestens 35 Prozentpunkte weiter über der Rechnung als nach anderen Partnerwechseln, ab 5 Partien in jeder Gruppe an 3 Spieltagen',
       ...(_stWertung(
         p=>{const u=_stUebergaenge(p).filter(x=>x.wechsel);return p.tagN>=3&&u.filter(x=>x.bund).length>=ST_TEIL&&u.filter(x=>!x.bund).length>=ST_TEIL;},
         p=>{const u=_stUebergaenge(p).filter(x=>x.wechsel),m=a=>a.reduce((x,y)=>x+y.r,0)/a.length;
@@ -3206,7 +3206,7 @@ const DISZIPLINEN = [
       klasse:'selten', wende:true, aus:1.7, streu:0.139, mitte:-0.0344, n0:12, echt:0.6,
       wie:'Nur die erste Partie gegen dieselben zwei Gegner an einem späteren Tag, wenn die letzte gegen sie verloren ging. Verglichen wird die Quote darin mit der Siegchance, die die Elo-Rechnung diesen Partien gab.',
       stichprobe:p => _stSpaeteRevanchen(p).length,
-      cond:'Im ersten Wiedersehen mit denselben zwei Gegnern an einem späteren Tag nach einer Niederlage gegen sie mindestens 20 Prozentpunkte über der Rechnung, ab 5 solchen Partien',
+      cond:'Nach einer Niederlage beim ersten Wiedersehen mit denselben zwei Gegnern an einem späteren Tag mindestens 20 Prozentpunkte über der Rechnung, ab 5 solchen Partien',
       ...(_stWertung(
         p => _stSpaeteRevanchen(p).length >= ST_TEIL,
         p => _stUeberSoll(_stSpaeteRevanchen(p)),
