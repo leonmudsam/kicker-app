@@ -2956,6 +2956,45 @@ const ok = (c, msg, det) => {
   });
   ok(paare.n > 20 && !paare.zu.length, 'kein Gesicht eines Paars liegt auf dem anderen, in Kopf und Fuß',
      paare.zu.slice(0, 3).join(' | ') || paare.n + ' Paare');
+  // Der letzte Fuß einer Karte steht so weit von ihrer Unterkante wie von
+  // ihren Seiten. Vorher lag er auf ihr: die Leiste unter „Fluch gebrochen",
+  // die Medaille und die runde Zahl berührten den Rahmen, weil die Karte
+  // selbst keinen Innenabstand hat. Die Medaille einer seltenen
+  // Auszeichnung stand 64 × 74 px groß und damit größer als jedes Gesicht
+  // der Karte; eine einzelne runde Zahl stand links mit leerem Raum
+  // darüber. Das Kantenlicht liegt absolut über der Karte und zählt nicht.
+  const fuesse = await page.evaluate(() => {
+    const sheet = document.getElementById('sheet'), fehler = [], arten = {};
+    let medaille = 0, eins = 0;
+    sheet.querySelectorAll('.nf-card').forEach(k => {
+      const kinder = [...k.children].filter(e => !/^kl/.test(e.className) && e.getClientRects().length);
+      const letzt = kinder[kinder.length - 1];
+      if(!letzt || !/^sp-/.test(letzt.className)) return;
+      const art = letzt.className.split(' ').find(c => c !== 'sp-fk' && /^sp-/.test(c)) || letzt.className;
+      arten[art] = (arten[art] || 0) + 1;
+      const abstand = k.getBoundingClientRect().bottom - letzt.getBoundingClientRect().bottom;
+      if(abstand < 8) fehler.push(k.dataset.sid + ' ' + art + ': ' + abstand.toFixed(1) + ' px bis zur Unterkante');
+    });
+    sheet.querySelectorAll('.nf-card .sp-md-m').forEach(m => {
+      medaille++;
+      const r = m.getBoundingClientRect();
+      if(r.height > 60 || r.width > 52) fehler.push('Medaille ' + r.width.toFixed(0) + ' × ' + r.height.toFixed(0) + ' px');
+    });
+    sheet.querySelectorAll('.nf-card .sp-zm.eins').forEach(f => {
+      eins++;
+      const z = f.querySelector('.sp-zm-z');
+      if(!z) return;
+      const a = f.getBoundingClientRect(), kinder = [...z.children].map(e => e.getBoundingClientRect());
+      const l = Math.min(...kinder.map(r => r.left)), r = Math.max(...kinder.map(r => r.right));
+      const mitte = (l + r) / 2 - (a.left + a.right) / 2;
+      if(Math.abs(mitte) > 4) fehler.push(f.closest('.nf-card').dataset.sid + ': runde Zahl ' + mitte.toFixed(1) + ' px neben der Mitte');
+    });
+    return {fehler, arten, medaille, eins};
+  });
+  ok(Object.keys(fuesse.arten).length >= 4 && fuesse.medaille > 0 && fuesse.eins > 0 && !fuesse.fehler.length,
+     'der letzte Fuß einer Karte steht mindestens 8 px über ihrer Unterkante, die Medaille höchstens 60 px hoch, eine einzelne runde Zahl in der Mitte',
+     fuesse.fehler.slice(0, 3).join(' | ') || Object.entries(fuesse.arten).map(([a, n]) => a + ' ' + n).join(', ')
+       + ' · ' + fuesse.medaille + ' Medaillen, ' + fuesse.eins + ' einzelne Zahlen');
   // Die Grenzwerte: 45.495 Partien, eine Bilanz von 12.345:9.876, 98.765
   // Begegnungen, eine Elo von −12.345, eine Serie von 57 gegen einen
   // Bestwert von 120, eine Runde aus 23 Partien, Platz 118 bis 126 der

@@ -1526,7 +1526,7 @@ function _spMarkenBild(d){
   // Der Punkt stand nach den Klappziffern allein auf der Grundlinie und las
   // sich als „1 5 0 ." [§C33].
   const ziffern = x => _spZahl(x.wert).split('').map(c => /\d/.test(c) ? `<i>${c}</i>` : `<s>${c}</s>`).join('');
-  return `<div class="sp-fk sp-zm"><div class="sp-k">${l.length > 1 ? 'Runde Zahlen in dieser Partie' : 'Runde Zahl'}</div>`
+  return `<div class="sp-fk sp-zm${l.length > 1 ? '' : ' eins'}"><div class="sp-k">${l.length > 1 ? 'Runde Zahlen in dieser Partie' : 'Runde Zahl'}</div>`
     + l.map(x => `<div class="sp-zm-z">${_spChip(x.pid)}<b>${esc(_spName(x.pid))}</b>`
       + `<span class="sp-zm-n"><span class="sp-zm-d num">${ziffern(x)}</span><em>${esc(SP_MEHRZAHL[x.label] || x.label)}</em></span></div>`).join('') + `</div>`;
 }
