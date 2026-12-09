@@ -501,7 +501,9 @@ function showMatchDetail(mid){
         // (Elo-Gap + Spiele-Gap). Wir zeigen nur die wirksamen (positiven) Anteile,
         // weil negative Differenzen keinen Effekt mehr haben.
         const eloPart   = b.underdogEloDiff>0   ? b.underdogEloDiff+' Elo schwächer'   : null;
-        const gamesPart = b.underdogGamesDiff>0 ? b.underdogGamesDiff+' Partien weniger' : null;
+        // Gemeint ist die Erfahrung: so viele Partien weniger in der Saison als
+        // der Schnitt der Gegner. „1 Partien weniger" stand da ohne beides.
+        const gamesPart = b.underdogGamesDiff>0 ? b.underdogGamesDiff+(b.underdogGamesDiff === 1 ? ' Partie' : ' Partien')+' weniger gespielt' : null;
         const desc = [eloPart, gamesPart].filter(Boolean).join(' · ') || 'Außenseiter';
         // Effekt ohne lowElo-Anteil: rawBase*mov*boost*expProtect*(underdogMult-1)
         const undEffect = b.rawBase*b.movMult*b.winBoost*b.expProtect*(b.underdogMult-1);

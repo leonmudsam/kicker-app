@@ -2938,9 +2938,9 @@ const DISZIPLINEN = [
       beiname:'Der Querkopf',
       art:'fuegung',
       klasse:'besonders', aus:3.11, streu:0.136, mitte:-0.365, n0:7.2, echt:0,
-      wie:'Favorit heißt über 55 % Siegchance vor dem Anpfiff, Außenseiter unter 45 %. Verglichen werden die beiden Siegquoten: als Außenseiter höher als als Favorit ist die Umkehrung dessen, was die Rechnung erwartet.',
+      wie:'Favorit heißt über 55 % Siegchance vor dem Anpfiff, Außenseiter unter 45 %. Verglichen werden die beiden Siegquoten. Eine höhere Quote in der Außenseiterrolle als in der Favoritenrolle kehrt um, was die Rechnung erwartet.',
       stichprobe:p => (r => _stH(r.fav.length, r.aus.length))(_stRollen(p)),
-      cond:'Als Außenseiter mindestens 5 Prozentpunkte öfter gewonnen als als Favorit, ab 5 Partien in jeder Lage',
+      cond:'In der Außenseiterrolle mindestens 5 Prozentpunkte öfter gewonnen als in der Favoritenrolle, ab 5 Partien in jeder Lage',
       ...(_stWertung(
         p=>_stRollen(p).fav.length>=ST_TEIL && _stRollen(p).aus.length>=ST_TEIL,
         p=>{const r=_stRollen(p); return _stQuote(r.aus)-_stQuote(r.fav);},

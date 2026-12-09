@@ -5341,6 +5341,17 @@ const ok = (c, msg, det) => {
      && lesbar.null === 'wirkt nicht' && !lesbar.ueber.length,
      'Beinahe-Sätze stimmen in Geschlecht und Zahl, ein Regler auf 0 heißt „wirkt nicht", und kein Zähler einer Auszeichnung steht über seinem Ziel', JSON.stringify(lesbar).slice(0, 600));
 
+  // Die Duo-Liste las „+0 Tore" und „−1 Tore", die Elo-Rechnung einer
+  // Partie „1 Partien weniger" und „Der Quertreiber" „höher als als Favorit".
+  const zahlwort = JSON.parse(await K(`(()=>{
+    closeSheet(true); tab = 'teams'; render();
+    const t = (document.getElementById('main') || {}).innerText || '';
+    const f = [...t.matchAll(/[+−]0 Tore|[+−±]1 Tore/g)].map(m => m[0]);
+    const h = document.documentElement.outerHTML;
+    [' Partien weniger', 'als als '].forEach(x => { if(h.includes(x)) f.push(x); });
+    tab = 'ranking'; render(); return JSON.stringify(f); })()`));
+  ok(!zahlwort.length, 'Gleichstand heißt ±0, ein Tor steht in der Einzahl, und kein Satz sagt „als als"', JSON.stringify(zahlwort));
+
   // ── Kein Filter über dem Zeichen [§C30] ─────────────────────────────
   // Jedes Wappen trug `filter: drop-shadow(…)` am ganzen `svg.ins`, und
   // Safari rechnet ein SVG unter einem CSS-Filter in CSS-Pixeln und zieht
