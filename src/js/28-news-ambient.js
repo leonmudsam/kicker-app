@@ -1224,7 +1224,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const c = ziehe(kand, rng), n = nameOf(c.id), x = l[c.platz - 1];
     const title = c.art === 'spitze' ? (c.ueber ? `${n} überholt ${nameOf(c.ueber)} an der Spitze der Ewigen Tafel` : `${n} führt die Ewige Tafel an`)
       : c.art === 'podest' ? `${n} steht neu auf Platz ${c.platz} der Ewigen Tafel`
-      : c.art === 'auf' ? `${n} rückt auf der Ewigen Tafel ${c.d} Elo an ${nameOf(c.vor)} heran`
+      // „rückt 26 Elo an Leon heran" las sich wie ein Abstand von 26 Elo;
+      // die 26 sind, um wie viel er kleiner wurde, und das sagt das „um".
+      : c.art === 'auf' ? `${n} rückt ${nameOf(c.vor)} auf der Ewigen Tafel um ${c.d} Elo näher`
       : c.d === 0 ? `${nameOf(c.vor)} und ${n} stehen auf der Ewigen Tafel gleichauf`
       : `${nameOf(c.vor)} liegt auf der Ewigen Tafel ${c.d} Elo vor ${n}`;
     const desc = `Die Karriere-Elo ist der Schnitt der Elo am Ende jedes Monats, gewichtet nach den Partien darin. `

@@ -177,15 +177,15 @@ function fingerRadarSvg(pid){
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="currentColor"/>`;
   }).join('');
 
-  // Beschriftung: Name über Wert, an der Speiche statt in einer Legende.
+  // Beschriftung: nur der Name, an der Speiche statt in einer Legende. Der
+  // Wert stand darunter und noch einmal in der Zeile des Feldes, die ihn
+  // mit dem Platz trägt (`fingerFeldZeilen`) — beide stehen immer zusammen.
   const anker = ['middle','start','start','middle','end','end'];
-  const dy    = [-14, -4, 4, 6, 4, -4];
+  const dy    = [-8, 2, 10, 12, 10, 2];
   g += A.map((a, i) => {
     const [x, y] = _fingerPunkt(M, R + 14, i);
     return `<text x="${x.toFixed(1)}" y="${(y + dy[i]).toFixed(1)}" text-anchor="${anker[i]}"
-        class="fa-ax">${esc(a.name.toUpperCase())}</text>
-      <text x="${x.toFixed(1)}" y="${(y + dy[i] + 13).toFixed(1)}" text-anchor="${anker[i]}"
-        class="fa-vl">${esc(a.text)}</text>`;
+        class="fa-ax">${esc(a.name.toUpperCase())}</text>`;
   }).join('');
 
   return `<svg class="fa-radar" viewBox="0 0 300 300" aria-hidden="true">${g}</svg>`;

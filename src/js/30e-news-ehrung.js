@@ -64,14 +64,15 @@ function _ehrungKarte(roh, id, T, ref){
     if(!top || EH_ORD[q.klasse] < EH_ORD[top.q.klasse] || (q.klasse === top.q.klasse && q.p > top.q.p))
       top = {pid:x.pid, q};
   }));
-  const klasse = {legendary:', eine legendäre Auszeichnung', rare:', eine seltene Auszeichnung'}[top.q.klasse] || '';
+  // Ohne Klasse als Nachsatz: „…zum 17. Mal, eine seltene Auszeichnung."
+  // hängte an den Satz, was der Fuß der Karte je Klasse schon zeigt.
   // Das wievielte Mal als Ziffer, wie im Blatt darunter („1. Mal"): mit
   // „zum ersten Mal" stand im Satz keine Zahl, und Prestige soll er nicht
   // nennen — das steht bei den Klassen.
   // „zum 1. Mal" las sich wie eine Zählung; das erste Mal ist ein Ereignis.
   // Ohne „dabei": „Leon holt dabei ‚Player of the Day‘" verwies auf die
   // Schlagzeile davor und las sich allein im Blatt wie ein halber Satz.
-  const desc = `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal${klasse}.`;
+  const desc = `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
     prio:STORY_PRIO.ehrung, title, desc,

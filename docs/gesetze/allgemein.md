@@ -4,7 +4,7 @@
 
 - Detail folgt der Größe: unter 26 px weder Sterne noch Feuer, unter 48 px kein Wappen (`znWrap`, `insAvWrap`).
 - Ein Duo hat keinen Rang und kein Wappen: zwei überlappende Chips.
-- Nichts sagt zweimal dasselbe — keine Zahl ein zweites Mal in einer Karte über der Tabelle, keine Rechnung zweimal (wer einen Tag oder eine Woche gewinnt, sagt `_periodeRangliste`).
+- Nichts sagt zweimal dasselbe — keine Zahl ein zweites Mal in einer Karte über der Tabelle, keine Rechnung zweimal (wer einen Tag oder eine Woche gewinnt, sagt `_periodeRangliste`); kein Nachsatz, der folgt oder anderswo schon steht (die Klasse hinter „zum 17. Mal“, „noch 2 bis zur 5.“ unter „3. Mal“, die Quote neben ihren zwei Zahlen), keine Summe über ihrer Aufschlüsselung, kein Wert am Sechseck, den die Zeile darunter trägt, und keine zweite Kachel für dieselbe Leistung. Eine Bewegung nennt, um wie viel sich etwas ändert: „rückt Leon um 26 Elo näher“, nicht „rückt 26 Elo an Leon heran“.
 - Keine persönliche Ansprache, keine Possessivpronomen über einen Spieler, kein „Abend".
 - Jede `font-family` endet auf einer Familie (`sans-serif`, `monospace`).
 - Dieselbe Sache hat einen Namen (Partie, Siegquote, Partner, Torbilanz, Größte Überraschung, Direkter Vergleich, Player of the Day und Week, Karriere-Elo); kein Befehl in Du-Form, kein Kürzel, Einzahl wo eins steht. Ein englischer Name ist erlaubt und, wo er der bessere ist, erwünscht („Comeback", „On Fire", Player of the Day), aber kein Gemisch mit deutscher Beugung und kein zweiter Name für dieselbe Sache („Win-Rate" neben Siegquote).
@@ -20,7 +20,7 @@ quer durch `src/`.
 
 ## Prüfung
 
-`tests/blatt` liest Reiter und Blätter auf Namen und Sprache und zählt in Blatt, Profil, Laufbahn und Auszeichnung nach, dass nichts abgeschnitten ist, `tests/disziplinen` prüft Belege, Bedingungen und Erklärungen auf Pronomen und Rechensprache, `tests/tafel` die Schriftangaben. `tests/blatt` misst jede Erklärkarte einer Liste (14 px, ein Satz „Ein Tippen …“, Schwelle fett), das Hilfe-Blatt, `text-size-adjust` und das leere Award-Blatt.
+`tests/blatt` liest Reiter und Blätter auf Namen und Sprache und zählt in Blatt, Profil, Laufbahn und Auszeichnung nach, dass nichts abgeschnitten ist, `tests/disziplinen` prüft Belege, Bedingungen und Erklärungen auf Pronomen und Rechensprache, `tests/tafel` die Schriftangaben. `tests/blatt` misst jede Erklärkarte einer Liste (14 px, ein Satz „Ein Tippen …“, Schwelle fett), das Hilfe-Blatt, `text-size-adjust` und das leere Award-Blatt. `tests/ambient` liest Ehrung, Jubiläum, Siegmarke und Medaille ohne Nachsatz, `tests/blatt` Laufbahn und Regel-Blatt ohne zweite Zahl.
 
 ## Herleitung
 
@@ -45,6 +45,14 @@ Wortlaut zitiert, nicht mit einer Nummer.
   rechneten es je Spieler noch einmal nach, ohne den Tiebreak: gemessen sind
   12 der 51 entschiedenen Tage punktgleich, und dort trugen beide Spieler den
   Tag, obwohl beide Beschreibungen „Player of the Day geworden" sagen.
+  Dasselbe gilt für den Nachsatz: die Ehrung schrieb „holt „Dominator“ zum
+  17. Mal, eine seltene Auszeichnung.“, obwohl der Fuß der Karte die Klasse
+  zeigt; die Medaille stellte unter „3. Mal“ noch „noch 2 bis zur 5.“; die
+  Laufbahn nannte über der Aufschlüsselung die drei Summen, die die Köpfe
+  ihrer Gruppen tragen, und am Sechseck jeden Wert ein zweites Mal; das
+  Regel-Blatt sagte dreimal „1. und 2. Mal voll“ und „nie 0“ wie der Satz
+  darüber. Und eine Bewegung, die als Abstand gelesen wird, sagt das
+  Falsche: „rückt 26 Elo heran“ hieß für jeden Leser „steht 26 Elo dahinter“.
   `tests/disziplinen` rechnet beide gegen die Siegerliste zurück.
 - **Keine persönliche Ansprache** in der Oberfläche („du", „meine").
 - **Eine Schrift hat einen Rückfall.** Die Schriften kommen aus dem Netz, und

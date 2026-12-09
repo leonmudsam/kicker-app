@@ -731,9 +731,8 @@ function _spMedailleBild(d){
   // Der Name bricht um statt abzuschneiden; das Mal steht ungeteilt dahinter.
   const wer = alle.map(x => `<div class="sp-md-w">${_spChip(x.pid)}<span><b>${esc(_spName(x.pid))}</b> `
     + `<em class="sp-md-zahl num">${einmal ? 'freigeschaltet' : x.rang > 1 ? `<b>${_spZahl(x.rang)}.</b> Mal` : 'zum ersten Mal'}</em></span></div>`).join('');
-  // Die nächste Marke nur für einen: bei zweien stünden zwei Rechnungen
-  // untereinander, die niemand vergleicht.
-  const eins = alle.length === 1 && alle[0].rang > 1 && alle[0].naechste > alle[0].rang ? alle[0] : null;
+  // Keine nächste Marke: unter „3. Mal" stand „noch 2 bis zur 5.", und wer
+  // es zum dritten Mal holt, weiß, dass zwei weitere Male das fünfte sind.
   const id = 'spm' + _spVisualHash(d.name + '|' + alle.map(x => x.pid + ':' + x.rang).join());
   const punkte = Array.from({length:24}, (_, k) => { const w = k * 15 * Math.PI / 180;
     return `<circle class="sp-md-pkt" cx="${(32 + 22.3 * Math.cos(w)).toFixed(1)}" cy="${(46 + 22.3 * Math.sin(w)).toFixed(1)}" r=".9"/>`; }).join('');
@@ -750,7 +749,6 @@ function _spMedailleBild(d){
     + `<circle class="sp-md-in" cx="32" cy="46" r="19.5"/>${punkte}</svg>`
     + `<span class="sp-md-ic">${zkHtml(d.ic, '', ton)}</span><b class="sp-md-glanz"></b></span>`
     + `<div class="sp-md-r">${breit ? '' : name}${wer}`
-    + (eins ? `<small class="num">noch ${_spZahl(eins.naechste - eins.rang)} bis zur ${_spZahl(eins.naechste)}.</small>` : '')
     + `</div></div>`
     + (d.ids && d.ids.length ? `<div class="sp-md-l"><span>${d.ids.map(p => `<i class="${hier.has(p) ? 'neu' : tr.has(p) ? 'hat' : ''}"></i>`).join('')}</span>`
       + `<small class="num">${_spZahl(tr.size)} von ${_spZahl(d.ids.length)} tragen sie</small></div>` : '')

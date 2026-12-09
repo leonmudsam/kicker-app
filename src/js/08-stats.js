@@ -256,7 +256,6 @@ function teamDetail(p1,p2){
   // Fun-Facts-Aggregate
   let shutouts=0;       // Zu-Null-Siege (myGa===0 und gewonnen)
   let shutoutsAgainst=0;// Zu-Null-Niederlagen (myGf===0 und verloren)
-  let perfectWins=0;    // 10:0-Siege
   let scoreCounts={};   // "myGf:myGa" → Anzahl (häufigster Endstand)
 
   for(const m of matches){
@@ -291,7 +290,6 @@ function teamDetail(p1,p2){
     // Fun-Facts-Tracking
     if(won && myGa===0) shutouts++;
     if(!won && myGf===0) shutoutsAgainst++;
-    if(won && myGf===10 && myGa===0) perfectWins++;
     const scoreKey = myGf+':'+myGa;
     scoreCounts[scoreKey] = (scoreCounts[scoreKey]||0) + 1;
 
@@ -429,7 +427,7 @@ function teamDetail(p1,p2){
     // Streaks
     currentStreak, longestWinStreak, longestLossStreak,
     // Fun Facts
-    shutouts, shutoutsAgainst, perfectWins,
+    shutouts, shutoutsAgainst,
     topScore, topScoreCount,
     firstMatchDate, lastMatchDate,
     // Karriere

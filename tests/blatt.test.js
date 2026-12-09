@@ -3690,6 +3690,13 @@ const ok = (c, msg, det) => {
     await new Promise(r => requestAnimationFrame(r));
     const gruppen=[...document.querySelectorAll('#sheet .lb-grp')];
     const grp=gruppen.find(e => /Monatschroniken/.test(e.textContent||''));
+    // Jede Zahl einmal: die Summe einer Quelle steht im Kopf ihrer Gruppe,
+    // der Wert einer Achse in ihrer Zeile im Feld.
+    const sh=document.getElementById('sheet');
+    const kacheln=[...sh.querySelectorAll('.pp-sec-title h4')].filter(h=>/Woher es kommt/.test(h.textContent)).length
+      + sh.querySelectorAll('.lb-teil').length;
+    const radar=[...sh.querySelectorAll('.fa-radar text')].map(t=>t.textContent.trim());
+    const feld=sh.querySelectorAll('.fa-feld .fa-v').length;
     const regelKnopf=document.querySelector('#sheet [data-prestige-regeln]');
     const regelHinweis=regelKnopf ? (regelKnopf.textContent||'').replace(/\s+/g,' ').trim() : '';
     const sport=/Sportliche Leistung/.test((document.querySelector('#sheet')||{}).textContent||'');
@@ -3698,9 +3705,11 @@ const ok = (c, msg, det) => {
       .map(e=>(e.textContent||'').replace(/\s+/g,' ').trim());
     const regelHoehen=[...document.querySelectorAll('#sheet .lb-regeln span')]
       .map(e=>Math.round(e.getBoundingClientRect().height));
+    const regelIntro=((document.querySelector('#sheet .lb-regel-intro')||{}).textContent||'').replace(/\s+/g,' ').trim();
+    const regelAbgeschnitten=[...document.querySelectorAll('#sheet .lb-regeln span')].some(e=>e.scrollHeight>e.clientHeight+1);
     return Object.assign({},daten,{
       text:grp ? grp.textContent.replace(/\s+/g,' ').trim() : '',
-      regeln, regelHinweis, regelHoehen,
+      regeln, regelHinweis, regelHoehen, regelIntro, regelAbgeschnitten, kacheln, radar, feld,
       regelTitel:(document.querySelector('#sheet h3')||{}).textContent||'',
       sport
     });
@@ -3716,19 +3725,26 @@ const ok = (c, msg, det) => {
   ok(chronRechnung.rang === 1 || new RegExp(chronRechnung.rang + '\\. Chronik zählt ' + Math.round(100 / Math.sqrt(chronRechnung.staffel)) + ' %').test(chronRechnung.text),
      'eine Wiederholung zeigt knapp ihre Herunterrechnung',
      chronRechnung.text.slice(0,220));
+  // Was für alle drei Klassen gilt, steht einmal im Satz darüber: „1. und 2.
+  // Mal voll" und „nie 0" standen in jeder Karte und im Satz noch einmal.
   ok(chronRechnung.regeln.length === 3
-     && chronRechnung.regeln.every(x=>/\d+.*%/.test(x) && /nie 0/.test(x))
-     && chronRechnung.regeln.every(x=>!/min\./.test(x)),
-     'das Regel-Popup zeigt Legendary, Rare und Common nebeneinander',
-     chronRechnung.regeln.join(' · '));
+     && chronRechnung.regeln.every(x=>/\d+.*%/.test(x) && !/nie 0|voll/.test(x))
+     && chronRechnung.regeln.every(x=>!/min\./.test(x))
+     && /voll/.test(chronRechnung.regelIntro) && /nie auf null/.test(chronRechnung.regelIntro),
+     'das Regel-Popup zeigt Legendary, Rare und Common nebeneinander, nur mit dem, worin sie sich unterscheiden',
+     chronRechnung.regeln.join(' · ') + ' / ' + chronRechnung.regelIntro);
   ok(/Wie die Punkte entstehen/.test(chronRechnung.regelHinweis)
      && /Wert der Auszeichnungen/.test(chronRechnung.regelTitel),
      'die cleaner gehaltene Aufschlüsselung öffnet ihre Erklärung im Popup',
      chronRechnung.regelHinweis + ' → ' + chronRechnung.regelTitel);
   ok(chronRechnung.regelHoehen.length === 3
-     && chronRechnung.regelHoehen.every(h=>h >= 140),
-     'die drei Regelkarten haben genug vertikalen Leseraum',
+     && chronRechnung.regelHoehen.every(h=>h === chronRechnung.regelHoehen[0]) && !chronRechnung.regelAbgeschnitten,
+     'die drei Regelkarten sind gleich hoch und schneiden nichts ab',
      chronRechnung.regelHoehen.join(' / ') + ' px');
+  ok(chronRechnung.kacheln === 0 && chronRechnung.radar.length === 6 && chronRechnung.radar.every(t => !/\d/.test(t))
+     && chronRechnung.feld === 6,
+     'die Laufbahn nennt jede Zahl einmal: keine Kacheln über den Köpfen der Gruppen, am Sechseck nur die Namen der Achsen',
+     JSON.stringify({kacheln:chronRechnung.kacheln, radar:chronRechnung.radar, feld:chronRechnung.feld}));
   ok(!chronRechnung.sport,
      'das Laufbahnblatt enthält keinen separaten Block für sportliche Leistung');
 
@@ -5844,6 +5860,24 @@ return JSON.stringify(funde,null,1);
      && posKarte.imBild && posKarte.fehler.length === 0 && posKarte.oeffnet,
      'der Positionsverlauf steht unter der Rangliste als erste Karte, zeigt jede Linie des Verlaufs und öffnet ihn',
      JSON.stringify(Object.assign({}, posKarte, {fehler: (posKarte.fehler || []).slice(0, 2)})));
+  // „In Zahlen" im Duo-Blatt trug „Zu Null" und „10:0" mit derselben Zahl:
+  // eine Partie bis zehn ohne Gegentor ist ein 10:0.
+  const duoZahlen = await page.evaluate(() => {
+    const K = window.__k.eval.bind(window.__k);
+    const paar = JSON.parse(K(`JSON.stringify((()=>{ const ids = activePlayers().map(p => p.id);
+      for(const a of ids) for(const b of ids) if(a < b){ const d = teamDetail(a, b); if(d && d.games >= 2 && d.shutouts > 0) return [a, b]; }
+      return null; })())`));
+    if(!paar) return {fehlt:true};
+    K(`closeSheet(true); showTeam(${JSON.stringify(paar[0])}, ${JSON.stringify(paar[1])}); 'x'`);
+    const kopf = [...document.querySelectorAll('#sheet .blatt-abschn')].find(e => /In Zahlen/i.test(e.textContent));
+    const raster = kopf ? kopf.nextElementSibling : null;
+    const etiketten = raster ? [...raster.children].map(k => (k.children[1] || {}).textContent || '') : [];
+    K(`closeSheet(true); 'x'`);
+    return {etiketten};
+  });
+  ok(!duoZahlen.fehlt && duoZahlen.etiketten.some(e => /Zu Null/i.test(e)) && !duoZahlen.etiketten.some(e => /10:0/.test(e)),
+     'im Duo-Blatt steht „Zu Null" einmal, ohne „10:0" daneben', JSON.stringify(duoZahlen));
+
   // Die Ewige Tafel ist alle Saisons zugleich: Positionsverlauf und
   // Rückblick eines Monats standen unter ihr, als gehörten sie zu ihr. Unter
   // Gesamt bleibt nur die Tafel der Ruheständler [§C40].

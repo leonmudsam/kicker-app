@@ -628,6 +628,37 @@ FF_POOL.forEach(k => (gebaut.out[k] ? gebaut.out[k].texte : []).forEach(t => {
 ok(_ffSprache.length === 0, 'jeder Fun Fact in einfachen Sätzen: Hauptsatz als Titel, im Blatt höchstens vier Sätze, keine Rechenwörter',
    _ffSprache.slice(0, 4).join(' · ') || 'alle');
 
+// Ein Aufholen auf der Ewigen Tafel nennt, um wie viel der Abstand kleiner
+// wurde, als Abstand: „Julian rückt auf der Ewigen Tafel 26 Elo an Leon
+// heran" las sich wie ein Abstand von 26 Elo. Gesucht an jedem Tag der
+// Liga, nicht nur an den sieben oben.
+const _tafelAuf = JSON.parse(K.eval(`(function(){
+  const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?', titel = new Set();
+  for(let t = new Date(2026, 5, 1, 15, 5).getTime(); t <= new Date(2026, 7, 26, 15, 5).getTime(); t += 864e5){
+    const v = _ambientTemplatePool(new Date(t), pm, nameOf).find(x => x.key === 'tafel_karriere');
+    for(let seed = 1; seed <= 3; seed++){ let r = null; try { r = v && v.make(_ambientRng(seed)); } catch(e){}
+      if(r && (r.dataRef.bild.hl || []).length === 2) titel.add(r.title); }
+  }
+  return JSON.stringify([...titel]);
+})()`));
+ok(_tafelAuf.some(t => / rückt .+ auf der Ewigen Tafel um \d+ Elo näher$/.test(t)) && !_tafelAuf.some(t => /heran/.test(t)),
+   'wer auf der Ewigen Tafel aufholt, rückt um so viel Elo näher, statt sie heranzurücken',
+   _tafelAuf.slice(0, 4).join(' · '));
+
+// Sätze ohne Nachsatz: die Ehrung hängte die Klasse an („…zum 17. Mal, eine
+// seltene Auszeichnung."), die der Fuß der Karte je Klasse zeigt, und
+// Jubiläum und Siegmarke rechneten aus zwei Zahlen daneben die Quote vor
+// („das sind 47 %").
+const _ohneNachsatz = JSON.parse(K.eval(`JSON.stringify((function(){
+  const roh = _buildStories();
+  const n = re => roh.filter(s => re.test(s.id)).length;
+  return {eh:roh.filter(s => (s.dataRef||{}).type === 'ehrung').length, ju:n(/^jubilee_/), mw:n(/^milestone_wins_/),
+    falsch:roh.filter(s => /, eine (seltene|legendäre) Auszeichnung|das sind \\d+ %/.test(String(s.desc || ''))).map(s => s.id + ': ' + s.desc)};
+})())`));
+ok(_ohneNachsatz.eh > 0 && _ohneNachsatz.ju > 0 && _ohneNachsatz.mw > 0 && _ohneNachsatz.falsch.length === 0,
+   'Ehrung, Jubiläum und Siegmarke enden ohne Nachsatz über Klasse oder Quote',
+   _ohneNachsatz.falsch.slice(0, 2).join(' | ') || JSON.stringify(_ohneNachsatz));
+
 console.log('\n=== 8b. JEDER FUN FACT HAT SEIN BILD ===');
 // Jeder Fun Fact trug dieselbe Form: eine große Zahl links, der Satz rechts —
 // „3 Tage ohne Spiel" sah aus wie „41 Awards" und „7:2 Duelle". Jede Vorlage
@@ -8736,7 +8767,9 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
       && markeDaten.marken.join() === '1,5,10'
       && /class="sp-fk sp-md (viol|gold) sp-md-wieder"/.test(marke)
       && text(marke).includes(name + ' 5. Mal')
-      && text(marke).includes('noch 5 bis zur 10.')
+      // Keine nächste Marke daneben: „noch 5 bis zur 10." unter „5. Mal"
+      // sagte nur, was aus dem fünften Mal schon folgt.
+      && !/ bis zur /.test(text(marke))
       && !/zum ersten Mal/.test(text(marke));
   }
   // Holten zwei sie in derselben Partie, nannte die Medaille nur den, dessen
@@ -9123,7 +9156,7 @@ ok(_bogen.rolle.n >= 3 && !_bogen.rolle.falsch.length,
    'der Rollentausch ist ein Sieg auf einer Seite, die vorher unter einem Viertel der eigenen Partien lag',
    _bogen.rolle.n + ' Fundstellen, falsch: ' + _bogen.rolle.falsch.slice(0, 3));
 ok(_bogen.spitze === 'ok' && _bogen.gestellt,
-   'der Spitzenwechsel zeigt vorher und nachher, die Erstvergabe historische Träger und die Wiederholung ihre Zahl',
+   'der Spitzenwechsel zeigt vorher und nachher, die Erstvergabe historische Träger und die Wiederholung ihre Zahl, ohne die nächste Marke',
    String(_bogen.spitze).slice(0, 120) + ' · Medaille ' + String(_bogen.gestellt));
 ok(_bogen.medMehrere.n > 0 && _bogen.medMehrere.falsch.length === 0,
    'holen mehrere dieselbe Auszeichnung in einer Partie, nennt die Medaille jeden mit dem wievielten Mal',

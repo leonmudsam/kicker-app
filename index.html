@@ -4584,14 +4584,6 @@
     letter-spacing:.10em;font-family:'Sometype Mono',monospace}
   .lb-st-n{margin-left:auto;font-size:11.5px;color:var(--ak)}
 
-  .lb-teile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-  .lb-teil{border:1px solid var(--line);border-radius:var(--r-sm);
-    background:var(--surface);padding:11px 3px;text-align:center}
-  .lb-t-n{font-family:'Archivo Black',sans-serif;font-size:21px;color:var(--ink)}
-  .lb-t-l{font-size:9.5px;font-weight:700;color:var(--ink2);margin-top:3px;letter-spacing:-.01em;
-    white-space:nowrap}
-  .lb-t-s{font-size:9.5px;color:var(--muted);margin-top:1px}
-
   .lb-buch{border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
   .lb-grp + .lb-grp{border-top:1px solid var(--line)}
   .lb-grp-k{display:flex;justify-content:space-between;align-items:baseline;
@@ -4617,7 +4609,7 @@
     line-height:1.55}
   .lb-regeln{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
     padding:0;background:transparent}
-  .lb-regeln span{min-width:0;min-height:148px;padding:12px 9px;border:1px solid var(--line);
+  .lb-regeln span{min-width:0;padding:12px 9px;border:1px solid var(--line);
     border-radius:8px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
   .lb-regeln b{font-size:10.5px;line-height:1.2;white-space:nowrap}
   .lb-regeln strong{font-size:10.5px;line-height:1.35;color:var(--ink);font-weight:700}
@@ -4677,8 +4669,6 @@
   .fa-radar{display:block;width:100%;max-width:320px;margin:0 auto;height:auto}
   .fa-ax{font-family:'Sometype Mono',monospace;font-size:9px;letter-spacing:.14em;
     fill:var(--muted)}
-  .fa-vl{font-family:'Archivo Black',sans-serif;font-size:13px;letter-spacing:-.02em;
-    fill:var(--ink)}
 
   .fa-feld{margin-top:6px;border-top:1px solid var(--line)}
   .fa-row{display:grid;grid-template-columns:58px 1fr 52px 26px;align-items:center;
@@ -7356,7 +7346,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.97a51802';
+const BUILD_VERSION='2026.12.09.ec9ed2aa';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -11293,7 +11283,6 @@ function teamDetail(p1,p2){
   let p0AtkWins=0, p0DefWins=0;
   let shutouts=0;
   let shutoutsAgainst=0;
-  let perfectWins=0;
   let scoreCounts={};
 
   for(const m of matches){
@@ -11326,7 +11315,6 @@ function teamDetail(p1,p2){
 
     if(won && myGa===0) shutouts++;
     if(!won && myGf===0) shutoutsAgainst++;
-    if(won && myGf===10 && myGa===0) perfectWins++;
     const scoreKey = myGf+':'+myGa;
     scoreCounts[scoreKey] = (scoreCounts[scoreKey]||0) + 1;
 
@@ -11440,7 +11428,7 @@ function teamDetail(p1,p2){
     posStats, dominantCount, swapped, bestLineup,
     matchIdsChrono,
     currentStreak, longestWinStreak, longestLossStreak,
-    shutouts, shutoutsAgainst, perfectWins,
+    shutouts, shutoutsAgainst,
     topScore, topScoreCount,
     firstMatchDate, lastMatchDate,
     seasonTitles
@@ -17482,13 +17470,11 @@ function fingerRadarSvg(pid){
   }).join('');
 
   const anker = ['middle','start','start','middle','end','end'];
-  const dy    = [-14, -4, 4, 6, 4, -4];
+  const dy    = [-8, 2, 10, 12, 10, 2];
   g += A.map((a, i) => {
     const [x, y] = _fingerPunkt(M, R + 14, i);
     return `<text x="${x.toFixed(1)}" y="${(y + dy[i]).toFixed(1)}" text-anchor="${anker[i]}"
-        class="fa-ax">${esc(a.name.toUpperCase())}</text>
-      <text x="${x.toFixed(1)}" y="${(y + dy[i] + 13).toFixed(1)}" text-anchor="${anker[i]}"
-        class="fa-vl">${esc(a.text)}</text>`;
+        class="fa-ax">${esc(a.name.toUpperCase())}</text>`;
   }).join('');
 
   return `<svg class="fa-radar" viewBox="0 0 300 300" aria-hidden="true">${g}</svg>`;
@@ -20071,7 +20057,6 @@ function showTeam(p1Id,p2Id){
       { label:'Ø Gegentore', value:avgGa, color:'var(--red)' },
     ];
     if(d.shutouts > 0) facts.push({ label:'Zu Null', value:d.shutouts+'×', color:'var(--blue)' });
-    if(d.perfectWins > 0) facts.push({ label:'10:0', value:d.perfectWins+'×', color:'var(--gold)' });
     if(d.topScore) facts.push({ label:'Häufigster Stand', value:d.topScore, color:'var(--purple)', sub:d.topScoreCount+'×' });
     const cols = facts.length >= 4 ? 'repeat(4,1fr)' : 'repeat('+facts.length+',1fr)';
     funFactsHtml = `
@@ -21994,8 +21979,7 @@ function _buildStories(){
           const t = new Date(c.when).getTime();
           const alle = (matchesOfPlayer(c.pid, matches) || []).filter(m => mts(m) <= t);
           const siege = alle.filter(m => won(c.pid, m)).length;
-          return `${siege} ${siege === 1 ? 'Sieg' : 'Siege'} in ${c.total} Partien, `
-               + `das sind ${Math.round(100 * siege / Math.max(1, c.total))} %.`;
+          return `${siege} ${siege === 1 ? 'Sieg' : 'Siege'} in ${c.total} Partien.`;
         })(),
         when: c.when,
         prio: STORY_PRIO.jubilee + (c.total >= 1000 ? 6 : c.total >= 250 ? 3 : 0),
@@ -22418,7 +22402,7 @@ function _buildStories(){
             const t = mts(last);
             const ges = (matchesOfPlayer(p.id, matches) || []).filter(m => mts(m) <= t).length;
             return ges
-              ? `${mark} Siege aus ${ges} Partien, das sind ${Math.round(100 * mark / ges)} %.`
+              ? `${mark} Siege aus ${ges} Partien.`
               : `${mark} Siege stehen jetzt in der Bilanz.`;
           })(),
           when: new Date(last.created_at),
@@ -24246,7 +24230,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const c = ziehe(kand, rng), n = nameOf(c.id), x = l[c.platz - 1];
     const title = c.art === 'spitze' ? (c.ueber ? `${n} überholt ${nameOf(c.ueber)} an der Spitze der Ewigen Tafel` : `${n} führt die Ewige Tafel an`)
       : c.art === 'podest' ? `${n} steht neu auf Platz ${c.platz} der Ewigen Tafel`
-      : c.art === 'auf' ? `${n} rückt auf der Ewigen Tafel ${c.d} Elo an ${nameOf(c.vor)} heran`
+      : c.art === 'auf' ? `${n} rückt ${nameOf(c.vor)} auf der Ewigen Tafel um ${c.d} Elo näher`
       : c.d === 0 ? `${nameOf(c.vor)} und ${n} stehen auf der Ewigen Tafel gleichauf`
       : `${nameOf(c.vor)} liegt auf der Ewigen Tafel ${c.d} Elo vor ${n}`;
     const desc = `Die Karriere-Elo ist der Schnitt der Elo am Ende jedes Monats, gewichtet nach den Partien darin. `
@@ -28193,7 +28177,6 @@ function _spMedailleBild(d){
   const einmal = badgeEinmalig(d.id || (BADGES.find(x => x.name === d.name) || {}).id);
   const wer = alle.map(x => `<div class="sp-md-w">${_spChip(x.pid)}<span><b>${esc(_spName(x.pid))}</b> `
     + `<em class="sp-md-zahl num">${einmal ? 'freigeschaltet' : x.rang > 1 ? `<b>${_spZahl(x.rang)}.</b> Mal` : 'zum ersten Mal'}</em></span></div>`).join('');
-  const eins = alle.length === 1 && alle[0].rang > 1 && alle[0].naechste > alle[0].rang ? alle[0] : null;
   const id = 'spm' + _spVisualHash(d.name + '|' + alle.map(x => x.pid + ':' + x.rang).join());
   const punkte = Array.from({length:24}, (_, k) => { const w = k * 15 * Math.PI / 180;
     return `<circle class="sp-md-pkt" cx="${(32 + 22.3 * Math.cos(w)).toFixed(1)}" cy="${(46 + 22.3 * Math.sin(w)).toFixed(1)}" r=".9"/>`; }).join('');
@@ -28207,7 +28190,6 @@ function _spMedailleBild(d){
     + `<circle class="sp-md-in" cx="32" cy="46" r="19.5"/>${punkte}</svg>`
     + `<span class="sp-md-ic">${zkHtml(d.ic, '', ton)}</span><b class="sp-md-glanz"></b></span>`
     + `<div class="sp-md-r">${breit ? '' : name}${wer}`
-    + (eins ? `<small class="num">noch ${_spZahl(eins.naechste - eins.rang)} bis zur ${_spZahl(eins.naechste)}.</small>` : '')
     + `</div></div>`
     + (d.ids && d.ids.length ? `<div class="sp-md-l"><span>${d.ids.map(p => `<i class="${hier.has(p) ? 'neu' : tr.has(p) ? 'hat' : ''}"></i>`).join('')}</span>`
       + `<small class="num">${_spZahl(tr.size)} von ${_spZahl(d.ids.length)} tragen sie</small></div>` : '')
@@ -30623,8 +30605,7 @@ function _ehrungKarte(roh, id, T, ref){
     if(!top || EH_ORD[q.klasse] < EH_ORD[top.q.klasse] || (q.klasse === top.q.klasse && q.p > top.q.p))
       top = {pid:x.pid, q};
   }));
-  const klasse = {legendary:', eine legendäre Auszeichnung', rare:', eine seltene Auszeichnung'}[top.q.klasse] || '';
-  const desc = `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal${klasse}.`;
+  const desc = `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
     prio:STORY_PRIO.ehrung, title, desc,
@@ -40005,8 +39986,7 @@ function _prestigeRegelKarten(){
   };
   const karte = (klasse, titel, start, regel) => `<span class="${klasse}">
       <b>${titel}</b><strong>${start} P Start</strong>
-      <em>1. und 2. Mal voll.<br>
-      3. und 4. Mal ${Math.round(regel.abnahme * 100)}&nbsp;% weniger; danach paarweise flacher, nie 0.</em></span>`;
+      <em>3. und 4. Mal ${Math.round(regel.abnahme * 100)}&nbsp;% weniger</em></span>`;
   return `<div class="lb-regeln">
     ${karte('legendary', RARITY_META.legendary.label, spanne('legendary'), PRESTIGE_AUSZEICHNUNG.legendary)}
     ${karte('rare', RARITY_META.rare.label, spanne('rare'), PRESTIGE_AUSZEICHNUNG.rare)}
@@ -40037,11 +40017,11 @@ function showPrestigeRegeln(pid){
   openSheet(`<div class="pp-root lb-regelblatt">
     ${blattKopfHtml({ic:'info', titel:'Wert der Auszeichnungen',
       unter:((p && p.name) || '') + ' · dieselbe Auszeichnung wächst immer weiter'})}
-    <p class="lb-regel-intro">Jede Auszeichnung beginnt mit ihrem Startwert. Die ersten beiden Erfolge zählen voll, danach sinkt ihr Wert in Zweiergruppen. Je seltener und bedeutender die Leistung, desto langsamer fällt ihre Kurve.</p>
+    <p class="lb-regel-intro">Jede Auszeichnung beginnt mit ihrem Startwert. Die ersten beiden Male zählen voll, danach sinkt ihr Wert paarweise, aber nie auf null. Je seltener die Leistung, desto langsamer sinkt er.</p>
     ${_prestigeRegelKarten()}
     <div class="pp-sec-title"><div class="l"><h4>Eigener Startwert</h4></div><div class="m">nach Gewicht</div></div>
     <div class="lb-regel-liste">${_prestigeRegelListe()}</div>
-    <div class="tnote lb-regel-note">Beispiel: Dominator bringt beim ersten und zweiten Mal je ${bsp.basis} Punkte. Das dritte und vierte Mal zählen je ${Number.isInteger(bsp3) ? bsp3 : komma(bsp3)}, danach wird die Kurve paarweise sanfter. Die Summe wächst ohne festes Limit.</div>
+    <div class="tnote lb-regel-note">Beispiel: Dominator bringt beim ersten und zweiten Mal je ${bsp.basis} Punkte. Das dritte und vierte Mal zählen je ${Number.isInteger(bsp3) ? bsp3 : komma(bsp3)}.</div>
   </div>`);
 }
 
@@ -40142,16 +40122,11 @@ function showLaufbahn(pid){
       ? AURA_STUFEN[_auraJetzt - 1] + ', weiter zählen die Sterne'
       : AURA_STUFEN[_auraJetzt - 1] + ', mit dem nächsten Titel ' + AURA_STUFEN[_auraJetzt];
 
-  const teil = (lab, n, pt, sub) => `<div class="lb-teil">
-      <div class="lb-t-n num">${pt}</div>
-      <div class="lb-t-l">${esc(lab)}</div>
-      <div class="lb-t-s num">${n} ${esc(sub)}</div>
-    </div>`;
 
   const gruppen = [
-    {q:'auszeichnung', kopf:'Auszeichnungen', leer:'noch keine erhalten', lab:'Stück'},
-    {q:'monat',        kopf:'Monatschroniken', leer:'noch keine getragen', lab:'getragen'},
-    {q:'rekord',       kopf:'Rekorde',         leer:'noch keinen gehalten', lab:'gehalten'},
+    {q:'auszeichnung', kopf:'Auszeichnungen', leer:'noch keine erhalten'},
+    {q:'monat',        kopf:'Monatschroniken', leer:'noch keine getragen'},
+    {q:'rekord',       kopf:'Rekorde',         leer:'noch keinen gehalten'},
   ];
   const posten = gruppen.map(g => P.quellen.filter(q => q.q === g.q));
   const summen = gruppen.map(g => P.teile[g.q]);
@@ -40227,11 +40202,6 @@ function showLaufbahn(pid){
       ${fingerRadarSvg(pid)}
       ${fingerFeldZeilen(pid)}
     </div>` : ''}
-
-    <div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Woher es kommt</h4></div></div>
-    <div class="lb-teile">
-      ${gruppen.map((g, i) => teil(g.kopf, P.zahlen[g.q], summen[i], g.lab)).join('')}
-    </div>
 
     <div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Posten für Posten</h4></div>
       <div class="m num">${P.quellen.length}</div></div>

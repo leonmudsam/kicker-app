@@ -1023,8 +1023,9 @@ function _buildStories(){
           const alle = (matchesOfPlayer(c.pid, matches) || []).filter(m => mts(m) <= t);
           const siege = alle.filter(m => won(c.pid, m)).length;
           // „Aus 10 Partien sind 1 Siege geworden" stand beim ersten Jubiläum.
-          return `${siege} ${siege === 1 ? 'Sieg' : 'Siege'} in ${c.total} Partien, `
-               + `das sind ${Math.round(100 * siege / Math.max(1, c.total))} %.`;
+          // Ohne „das sind 47 %": die Quote aus zwei Zahlen, die daneben
+          // stehen, ist ein zweiter Satz über dasselbe.
+          return `${siege} ${siege === 1 ? 'Sieg' : 'Siege'} in ${c.total} Partien.`;
         })(),
         when: c.when,
         prio: STORY_PRIO.jubilee + (c.total >= 1000 ? 6 : c.total >= 250 ? 3 : 0),
@@ -1603,14 +1604,14 @@ function _buildStories(){
           title: `${nameOf(p.id)} holt den ${mark}. Sieg`,
           // Der Satz hiess „X feiert den 100. Sieg" und stand damit wortgleich
           // ueber sich selbst. Jeder Text nennt eine Zahl, die die Schlagzeile
-          // noch nicht hat [§C33]: hier die Quote, aus der die Marke kommt.
+          // noch nicht hat [§C33]: hier die Zahl, aus der die Marke kommt.
           // Die Partien bis zu der, mit der die Marke fiel — sonst wächst
           // der Nenner mit jeder späteren Partie unter derselben Karte.
           desc: (function(){
             const t = mts(last);
             const ges = (matchesOfPlayer(p.id, matches) || []).filter(m => mts(m) <= t).length;
             return ges
-              ? `${mark} Siege aus ${ges} Partien, das sind ${Math.round(100 * mark / ges)} %.`
+              ? `${mark} Siege aus ${ges} Partien.`
               : `${mark} Siege stehen jetzt in der Bilanz.`;
           })(),
           when: new Date(last.created_at),

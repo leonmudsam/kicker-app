@@ -289,8 +289,9 @@ function showTeam(p1Id,p2Id){
       { label:'Ø Tore', value:avgGf, color:'var(--acid)' },
       { label:'Ø Gegentore', value:avgGa, color:'var(--red)' },
     ];
+    // Eine Kachel „Zu Null": daneben stand „10:0" mit derselben Zahl — eine
+    // Partie bis zehn ohne Gegentor IST ein 10:0.
     if(d.shutouts > 0) facts.push({ label:'Zu Null', value:d.shutouts+'×', color:'var(--blue)' });
-    if(d.perfectWins > 0) facts.push({ label:'10:0', value:d.perfectWins+'×', color:'var(--gold)' });
     if(d.topScore) facts.push({ label:'Häufigster Stand', value:d.topScore, color:'var(--purple)', sub:d.topScoreCount+'×' });
     const cols = facts.length >= 4 ? 'repeat(4,1fr)' : 'repeat('+facts.length+',1fr)';
     funFactsHtml = `

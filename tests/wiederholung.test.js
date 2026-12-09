@@ -73,9 +73,10 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
             count:box.querySelector('.sp-md-zahl')?.textContent,
             fresh:box.textContent.includes('neu dabei'),negative:box.textContent.includes('NaN')};
         });
-        const naechste=await K(`_badgeNaechsteMarke(${n})`);
-        ok(!layout.overflow && layout.next.includes('bis zur '+naechste.toLocaleString('de-DE')+'.') && layout.count?.includes(n.toLocaleString('de-DE')) && !layout.fresh && !layout.negative,
-          `${n}. Vergabe bei ${width} px: Zahl und nächste Marke sichtbar, keine falsche Erstvergabe und kein Überlauf`);
+        // Die nächste Marke steht nicht unter der Medaille: „noch 2 bis zur
+        // 5." unter „3. Mal" war ein Nachsatz, der nur folgt [allgemein].
+        ok(!layout.overflow && !/ bis zur /.test(layout.next) && layout.count?.includes(n.toLocaleString('de-DE')) && !layout.fresh && !layout.negative,
+          `${n}. Vergabe bei ${width} px: Zahl sichtbar, keine nächste Marke, keine falsche Erstvergabe und kein Überlauf`);
       }
     }
     ok(errors.length===0,'Keine Browserfehler bei Verleihung, Snapshot und gemeinsamer Matchkarte');

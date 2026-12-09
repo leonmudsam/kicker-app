@@ -1236,10 +1236,12 @@ function _prestigeRegelKarten(){
     const min = Math.min(...w), max = Math.max(...w);
     return !w.length ? PRESTIGE_AUSZEICHNUNG[klasse].basis : min === max ? min : min + '–' + max;
   };
+  // Die Karte nennt nur, worin sich die Klassen unterscheiden: „1. und 2.
+  // Mal voll" und „danach paarweise flacher, nie 0" standen in allen drei
+  // Karten und im Satz darüber.
   const karte = (klasse, titel, start, regel) => `<span class="${klasse}">
       <b>${titel}</b><strong>${start} P Start</strong>
-      <em>1. und 2. Mal voll.<br>
-      3. und 4. Mal ${Math.round(regel.abnahme * 100)}&nbsp;% weniger; danach paarweise flacher, nie 0.</em></span>`;
+      <em>3. und 4. Mal ${Math.round(regel.abnahme * 100)}&nbsp;% weniger</em></span>`;
   return `<div class="lb-regeln">
     ${karte('legendary', RARITY_META.legendary.label, spanne('legendary'), PRESTIGE_AUSZEICHNUNG.legendary)}
     ${karte('rare', RARITY_META.rare.label, spanne('rare'), PRESTIGE_AUSZEICHNUNG.rare)}
@@ -1277,11 +1279,11 @@ function showPrestigeRegeln(pid){
   openSheet(`<div class="pp-root lb-regelblatt">
     ${blattKopfHtml({ic:'info', titel:'Wert der Auszeichnungen',
       unter:((p && p.name) || '') + ' · dieselbe Auszeichnung wächst immer weiter'})}
-    <p class="lb-regel-intro">Jede Auszeichnung beginnt mit ihrem Startwert. Die ersten beiden Erfolge zählen voll, danach sinkt ihr Wert in Zweiergruppen. Je seltener und bedeutender die Leistung, desto langsamer fällt ihre Kurve.</p>
+    <p class="lb-regel-intro">Jede Auszeichnung beginnt mit ihrem Startwert. Die ersten beiden Male zählen voll, danach sinkt ihr Wert paarweise, aber nie auf null. Je seltener die Leistung, desto langsamer sinkt er.</p>
     ${_prestigeRegelKarten()}
     <div class="pp-sec-title"><div class="l"><h4>Eigener Startwert</h4></div><div class="m">nach Gewicht</div></div>
     <div class="lb-regel-liste">${_prestigeRegelListe()}</div>
-    <div class="tnote lb-regel-note">Beispiel: Dominator bringt beim ersten und zweiten Mal je ${bsp.basis} Punkte. Das dritte und vierte Mal zählen je ${Number.isInteger(bsp3) ? bsp3 : komma(bsp3)}, danach wird die Kurve paarweise sanfter. Die Summe wächst ohne festes Limit.</div>
+    <div class="tnote lb-regel-note">Beispiel: Dominator bringt beim ersten und zweiten Mal je ${bsp.basis} Punkte. Das dritte und vierte Mal zählen je ${Number.isInteger(bsp3) ? bsp3 : komma(bsp3)}.</div>
   </div>`);
 }
 
@@ -1454,11 +1456,6 @@ function showLaufbahn(pid){
       ? AURA_STUFEN[_auraJetzt - 1] + ', weiter zählen die Sterne'
       : AURA_STUFEN[_auraJetzt - 1] + ', mit dem nächsten Titel ' + AURA_STUFEN[_auraJetzt];
 
-  const teil = (lab, n, pt, sub) => `<div class="lb-teil">
-      <div class="lb-t-n num">${pt}</div>
-      <div class="lb-t-l">${esc(lab)}</div>
-      <div class="lb-t-s num">${n} ${esc(sub)}</div>
-    </div>`;
 
   // ── Die Aufschlüsselung ────────────────────────────────────────────
   //     Vorschläge waren hier das Falsche: wer wenig hält, bekommt
@@ -1467,9 +1464,9 @@ function showLaufbahn(pid){
   //     das ist eine Absage. Was fehlt, ist nicht der Rat, sondern die
   //     Rechnung: jeder Posten mit dem Grund, warum er so viel wiegt.
   const gruppen = [
-    {q:'auszeichnung', kopf:'Auszeichnungen', leer:'noch keine erhalten', lab:'Stück'},
-    {q:'monat',        kopf:'Monatschroniken', leer:'noch keine getragen', lab:'getragen'},
-    {q:'rekord',       kopf:'Rekorde',         leer:'noch keinen gehalten', lab:'gehalten'},
+    {q:'auszeichnung', kopf:'Auszeichnungen', leer:'noch keine erhalten'},
+    {q:'monat',        kopf:'Monatschroniken', leer:'noch keine getragen'},
+    {q:'rekord',       kopf:'Rekorde',         leer:'noch keinen gehalten'},
   ];
   const posten = gruppen.map(g => P.quellen.filter(q => q.q === g.q));
   // Erst die drei Gruppensummen auf die Gesamtzahl abstimmen, dann in jeder
@@ -1525,6 +1522,9 @@ function showLaufbahn(pid){
     </div>`;
   };
 
+  // Keine Kacheln „Woher es kommt" über der Aufschlüsselung: sie zeigten
+  // die drei Summen, die die Köpfe darunter tragen, und die Zahl der Posten,
+  // die die Liste selbst zählt.
   openSheet(`
    <div class="pp-root lb-root st-${P.insignie.key}" style="--ak:${t.c};--ak-rgb:${t.rgb}">
     <h3>Die Laufbahn</h3>
@@ -1562,11 +1562,6 @@ function showLaufbahn(pid){
       ${fingerRadarSvg(pid)}
       ${fingerFeldZeilen(pid)}
     </div>` : ''}
-
-    <div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Woher es kommt</h4></div></div>
-    <div class="lb-teile">
-      ${gruppen.map((g, i) => teil(g.kopf, P.zahlen[g.q], summen[i], g.lab)).join('')}
-    </div>
 
     <div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Posten für Posten</h4></div>
       <div class="m num">${P.quellen.length}</div></div>

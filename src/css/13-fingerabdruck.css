@@ -21,8 +21,6 @@
   .fa-radar{display:block;width:100%;max-width:320px;margin:0 auto;height:auto}
   .fa-ax{font-family:'Sometype Mono',monospace;font-size:9px;letter-spacing:.14em;
     fill:var(--muted)}
-  .fa-vl{font-family:'Archivo Black',sans-serif;font-size:13px;letter-spacing:-.02em;
-    fill:var(--ink)}
 
   /* ── Das Feld darunter ────────────────────────────────────────────
      Je Achse steht die ganze Liga als Punktreihe da, der eigene Punkt
