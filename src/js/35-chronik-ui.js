@@ -35,38 +35,38 @@ function _titlePlateHtml(a, opts){
 // eine Chronik zeigen, die der Katalog nicht mehr kennt [§13.3a].
 function _chronKlasse(tid){ return tid ? chronikStufe(tid) : ''; }
 
-// Klasse, Art, Seltenheit und Prestige einer Monatschronik als Zahlenreihe —
-// dasselbe Bauteil wie in den Rückblicken [§C27]. Vorher stand von den vier
-// Angaben, die den Wert einer Chronik bestimmen, keine einzige in der App:
-// wer ein Chronik-Blatt öffnete, sah die Bedingung und sonst nichts.
+// Klasse, Art und Prestige einer Monatschronik als Zahlenreihe — dasselbe
+// Bauteil wie in den Rückblicken [§C27]. Eine vierte Kachel nannte die
+// Seltenheit der Schwelle („1 von 650"): eine Rechnung über die Verteilung,
+// die niemand nachprüfen konnte, und mit vier Kacheln lief „legendär" aus
+// seiner Zelle. Die drei stehen gleich hoch und mittig (`.chron-fakten`).
 //
-// `wert` ist die Größe des Halters. Mit ihm steht unter der Seltenheit der
-// Schwelle die Seltenheit seines Werts, und unter dem Prestige die
+// `wert` ist die Größe des Halters. Mit ihm steht unter dem Prestige die
 // Rechnung aus Grundwert und Bonus [§C39]: „+116" allein ließ offen, warum
-// dieselbe Chronik im Vormonat 103 brachte. Ohne Halter steht der Grundwert
-// da, und dass mehr möglich ist.
+// dieselbe Chronik im Vormonat 103 brachte; ohne Bonus steht nichts darunter
+// („50 + 0" sagte nichts). Ohne Halter steht der Grundwert da, und dass ein
+// Bonus dazukommen kann.
 // `schatten` ist die Schattenseite, die den Halter in diesem Monat
 // überschattet (`chronikUeberschattet`): dann steht die Null da, die er
 // bekommt, und nicht der Wert, den die Chronik sonst hätte.
-// Eine Schattenseite trägt denselben Abstand (`chronikSchattenGewicht`):
-// nach ihm entscheidet sich, ob sie eine besondere Chronik desselben Monats
-// überschattet [§C39]. Ihr Blatt zeigte nur die Schwelle, und
-// ob „Der Pechvogel" eine andere Chronik auslöscht, war nicht abzulesen.
+// Ob eine Schattenseite eine besondere Chronik desselben Monats
+// überschattet [§C39], sagt die Notiz unter den Kacheln in Worten; eine
+// Zahl für ihren Abstand steht hier nicht.
 function _chronFaktenHtml(def, wert, schatten){
   if(!def || !CHRONIK_KLASSE_NAME[def.klasse]) return '';
   const p = schatten ? 0 : chronikPunkte(def.id, wert);
-  const z = chronikUeber(def.id, wert) ?? chronikSchattenGewicht(def.id, wert);
+  const z = chronikUeber(def.id, wert);
   // Bei einer Schattenseite heißen Klasse und Art gleich: „Schattenseite"
   // stand zweimal nebeneinander und lief bei 390 px aus beiden Kacheln.
   const klasse = CHRONIK_KLASSE_NAME[def.klasse], art = CHRONIK_ART_NAME[def.kunst] || '—';
-  return rcpZahlenHtml([
+  const bonus = z == null ? null : chronikBonus(def.id, wert);
+  return `<div class="chron-fakten">${rcpZahlenHtml([
     {v:klasse, l:'Klasse'},
     art !== klasse ? {v:art, l:'Art'} : null,
-    {v:chronikSeltenheit(def.aus), l:'Seltenheit', d:z > 0 ? 'Halter ' + chronikSeltenheit(def.aus + z) : null},
     p > 0 ? {v:'+' + p, l:'Prestige', ton:'gold',
-             d:z == null ? '+ Bonus' : CHRONIK_GRUNDWERT + ' + ' + chronikBonus(def.id, wert)}
+             d:bonus == null ? 'plus Bonus' : bonus > 0 ? CHRONIK_GRUNDWERT + ' + ' + bonus + ' Bonus' : null}
           : {v:'0', l:'Prestige', d:schatten ? 'überschattet' : null},
-  ]);
+  ])}</div>`;
 }
 
 // Die Saison-Tafel als Sheet. Öffnet aus der Chronik, der Liga-Chronik und
@@ -365,8 +365,10 @@ function showDisziplin(tid, sid){
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:monatSchatten ? 'rot' : 'gold', titel:def.name,
       unter:'Monatschronik · ' + seasonLabel(sid) + (T.live ? ' · läuft noch' : '')})}
+    ${/* Das Prozentzeichen bleibt an seiner Zahl: „mindestens 75" stand am
+         Zeilenende und „%" allein am Anfang der nächsten. */''}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="c">${esc(def.cond)}</span>
+      <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
       ${/* Der Beiname stand nur im Profilkopf [§C39], und im Blatt der
             Wertung war nicht zu sehen, wie ihr Halter dort heisst: „Der
             Nervenkitzel" macht seinen Traeger zum „Dauerzitterer", und
@@ -410,26 +412,24 @@ function showChronicle(cid){
   const h = chronicleHolders()[cid] || null;
   const halterN = h ? (h.pids || [h.pid]).length : 0;
   const verfolger = rang.slice(3);
-  // Die vier Angaben, die den Wert eines Rekords bestimmen, standen nirgends:
-  // wer ein Blatt oeffnete, sah die Bedingung und sonst nichts. Die
-  // Zahlenreihe ist `rcpZahlenHtml`, das Bauteil der Rueckblicke [§C27].
-  //
-  // Der BEITRAG ist nicht der Grundwert. Ein zehnter Rekord gibt nicht 100
-  // Prestige: er wird durch die Zahl seiner Halter geteilt, landet auf einem
-  // Rang im Rekordstapel und wird dort durch die Wurzel seiner Staffel
-  // geteilt [§C34]. Gezeigt wird deshalb der Stand des ersten Halters aus
-  // derselben Rechnung, aus der auch das Laufbahnblatt liest — und darunter
-  // die Rechnung selbst, damit die Zahl nachzuvollziehen ist.
+  // Was der Rekord bringt, als Satz und nicht als Rechengröße. Hier standen
+  // zwei Kacheln „40 P Grundwert" und „+40 P Beitrag" und darunter eine
+  // Tabelle mit „Mindestbasis" und „Für die Laufbahn: Grundwert 40" — drei
+  // Wörter aus der Rechnung, die auf dem Bildschirm niemand braucht. Die
+  // Zahl ist der Stand des ersten Halters aus derselben Rechnung wie das
+  // Laufbahnblatt [§C34]: geteilt durch die Halter und, ab dem zweiten
+  // Rekord eines Spielers, kleiner gestaffelt. Steht dort weniger als der
+  // Grundwert, sagt die Zeile darunter, warum.
   const q = h ? rekordQuelleVon(h.pid, cid) : null;
-  const beitrag = q ? Math.round(q.p) : 0;
-  // Der Bestwert steht im Beleg des Halters darüber, nicht als Kachel: dort
-  // stand nur „17", und gegen wen, wann und woraus, stand im Blatt nirgends.
-  // Eine Schattenseite zählt nichts; „0 P" in zwei Kacheln sagte zweimal,
-  // was die Zeile „Für die Laufbahn" darunter ohnehin sagt.
-  const zahlen = def.basis > 0 ? rcpZahlenHtml([
-    {l:'Grundwert',  v:def.basis + ' P'},
-    {l:'Beitrag',    v:beitrag > 0 ? '+' + beitrag + ' P' : '—'}
-  ]) : '';
+  const prestige = def.basis <= 0 ? 'Keins. Eine Schattenseite zählt nichts und zieht nichts ab.'
+    : !q ? `<b class="num">${def.basis}</b> für den, der ihn aufstellt`
+    : (() => {
+        const n = esc(pname(h.pid)), warum = [];
+        if(q.halter > 1) warum.push(`${def.basis}, geteilt durch ${q.halter} Halter`);
+        if(q.staffel > 1) warum.push(`zählt als ${q.rang}. Rekord von ${n} zu ${Math.round(100 / Math.sqrt(q.staffel))}\u00A0%`);
+        return `<b class="num">+${Math.round(q.p)}</b> für ${n}`
+          + (warum.length ? `<small>${warum.join(' · ')}</small>` : '');
+      })();
   // Der ganze Beleg jedes Halters: Zahl, wogegen, woraus und wann — wie auf
   // der Karte im Reiter, mit dem Gesicht dazu. Bei geteilten Rekorden steht
   // jeder mit seinem eigenen Beleg.
@@ -444,16 +444,13 @@ function showChronicle(cid){
         <div class="rek-wz">${m ? `<span class="rek-w num">${esc(m[1])}</span><span class="rek-ev">${esc(m[2])}</span>`
           : `<span class="rek-ev">${esc(ev)}</span>`}</div></div></div>`;
     }).join('')}</div>` : '';
-  // Zeitraum und Mindestbasis gehoeren nicht in die Zahlenreihe: es sind
-  // Saetze und keine Werte, und „12 Spieltage mit je 3 Partien" laeuft in
-  // einer 88-px-Zelle in die Nachbarzelle.
+  // Zeitraum und Mindestzahl sind Sätze und keine Werte; „12 Spieltage mit
+  // je 3 Partien" lief in einer Kachel in die Nachbarzelle. Die Zeilen sind
+  // Text, Prestige vorn, weil es das ist, wonach man fragt.
   const fakten = [
-    def.zeitraum ? ['Zeitraum', def.zeitraum] : null,
-    def.mind     ? ['Mindestbasis', def.mind] : null,
-    def.basis > 0
-      ? ['Für die Laufbahn', q ? _prestigeQuellSatz(q, true)
-          : 'Grundwert ' + def.basis + ' P, geteilt durch die Zahl der Halter']
-      : ['Für die Laufbahn', 'Eine Schattenseite zählt nichts und zieht nichts ab']
+    ['Prestige', prestige],
+    def.zeitraum ? ['Zeitraum', esc(def.zeitraum)] : null,
+    def.mind     ? ['Gewertet ab', esc(def.mind)] : null
   ].filter(Boolean);
   // Der Beleg [§C27]: woraus der Bestwert besteht, wo er im Feld liegt, wie
   // knapp der Abstand ist und wie es dazu kam — aus chronicleRang und dem
@@ -481,12 +478,11 @@ function showChronicle(cid){
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:rekTon, titel:def.name, unter:'Liga-Rekord · ' + CHRON_KINDS[def.kind].label})}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="c">${esc(def.cond)}</span>
+      <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
     </div>
     ${halterHtml}
-    ${zahlen}
     <div class="rek-def">${fakten.map(([l, v]) =>
-      `<div class="rek-df"><span class="l">${esc(l)}</span><span class="v">${esc(v)}</span></div>`
+      `<div class="rek-df"><span class="l">${esc(l)}</span><span class="v">${v}</span></div>`
     ).join('')}</div>
     ${halterN > 1 ? `<div class="tnote">${halterN} Spieler halten diesen Rekord gemeinsam und teilen sich sein Prestige,
       bis einer ihn überbietet.</div>` : ''}
@@ -494,7 +490,7 @@ function showChronicle(cid){
     ${beleg}
     ${rang.length
       ? `<div class="pp-sec-title" style="margin-top:14px"><div class="l"><h4>Die Tafel</h4></div>
-           <div class="m num">${rang.length} von ${allChronicles().rated} erfüllen die Mindestbasis</div></div>
+           <div class="m num">${rang.length} von ${allChronicles().rated} in der Wertung</div></div>
          ${_chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))}`
       : emptyState('scroll', (() => {
         // Vor dem Tor der Liga hieß es auch nach vierzehn Siegen in Folge nur

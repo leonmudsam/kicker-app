@@ -667,11 +667,13 @@ console.log('\n═══ 7e. DIE REKORDE SIND SORTIERT, DIE VITRINE HAT KEINE L�
   const wie = K.eval(`CHRONICLE_BY_ID['hardnight'].wie`);
   ok(wie.length > 40 && blatt.includes(wie.slice(0, 60)),
      'das Blatt erklärt, was der Wert ist');
-  // Und es nennt Mindestbasis, Zeitraum und Grundwert — die Angaben, die
-  // vorher nur im Bedingungssatz steckten.
-  ok(blatt.includes('Mindestbasis') && blatt.includes('Zeitraum')
-     && blatt.includes('Grundwert'),
-     'das Blatt nennt Mindestbasis, Zeitraum und Grundwert');
+  // Und es nennt, was der Rekord bringt, den Zeitraum und ab wann jemand
+  // gewertet wird — als Zeilen in Worten. Dort standen Kacheln „Grundwert"
+  // und „Beitrag" und das Wort „Mindestbasis", Wörter der Rechnung.
+  const zeilen = [...blatt.matchAll(/<span class="l">([^<]*)<\/span>/g)].map(m => m[1]);
+  ok(zeilen[0] === 'Prestige' && zeilen.includes('Zeitraum') && zeilen.includes('Gewertet ab')
+     && !/Mindestbasis|Grundwert|Beitrag/.test(blatt),
+     'das Blatt nennt Prestige, Zeitraum und „Gewertet ab", keine Wörter der Rechnung', zeilen.join(' · '));
 }
 // Die Vitrine ist zweispaltig. Bei ungerader Kachelzahl blieb unten rechts
 // ein Loch, und ein leeres Feld liest sich als Fehler, nicht als Ende.

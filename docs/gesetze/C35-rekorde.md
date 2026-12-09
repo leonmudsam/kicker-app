@@ -4,6 +4,7 @@
 
 - Zweiundsechzig Liga-Rekorde in fünf Kammern (8 Bestmarken, 16 Können, 6 Aktuelle Form, 17 Fügungen, 15 Schattenseiten), in dieser Reihenfolge in Leiste und Liste (`CHRON_KINDS.ord`). Die Kammer steht am Eintrag (`allzeit.kammer`), nicht aus `art` erraten.
 - Die Siegquote zählt einmal. Nach dem Niveau fragen nur der beste Monat, der höchste Gipfel, die längste Siegesserie, die Form von jetzt und die beiden Positionen (`NIVEAU` in `tests/disziplinen`); jeder andere Rekord mit dem Grundwert des Könnens (100) fragt nach dem Abstand zum Eigenen [§C38], nach einer Teilmenge oder nach einer Folge und folgt der Siegquote gemessen mit r unter 0,75.
+- Das Blatt nennt in Zeilen, was der Rekord bringt („Prestige": der Stand des Halters aus `rekordQuelleVon`, darunter die Rechnung, wenn er geteilt oder gestaffelt zählt; ohne Halter der Grundwert „für den, der ihn aufstellt"), den Zeitraum und ab wann jemand gewertet wird („Gewertet ab"). Kacheln „Grundwert" und „Beitrag" und das Wort „Mindestbasis" gibt es dort nicht: es sind Wörter der Rechnung.
 - Die Karte nennt Zeitraum, Grundwert und Mindestbasis (`zeitraum`, `basis`, `mind`) und zeigt, wie weit der Halter vorn liegt (`_rekFeldHtml`, aus `chronicleRang`); der Kopf jeder Kammer sagt in einem Satz, was sie misst (`CHRON_KINDS.satz`). Kein Text beschreibt die App oder eine frühere Rechnung.
 - Ein Rekord hat keine Wertlatte, nur eine Stichprobe (Partien, Spieltage, Wochen, Niederlagen). Was ein Wert von sich aus braucht (erstes Glied, zwei Partien, eine Richtung, die sein Name verspricht: Sprung, Vorsprung, Aufschwung), bleibt; eine Teilmenge, die beschreibt, welche Partien zählen, ist keine Latte. Ein Abstand, der auf null rundet, ist keine Richtung.
 - Vergeben wird ab `CHRON_MIN_GAMES` (40) Partien der **Liga** bis zum gefragten Stand (`_chronicleCtx`: `partien`, `offen`; `rekordTor`), nicht ab einer Zahl je Spieler. Davor steht niemand im Rennen, und Erklärkarte, Leiste („Wer die Tafel hält“, eine Zelle je Partie) und Blatt sagen, wie weit die Liga ist. Wie viel ein Einzelner gespielt haben muss, sagt die Mindestbasis jedes Rekords (`mind`, in `val` geprüft).
@@ -25,7 +26,7 @@
 
 ## Prüfung
 
-`tests/rechnen` (der laufende Tag zählt erst um 23:59, das Tor der Liga und die Verteilung danach), `tests/disziplinen` (Katalog, Kammern und ihre Zahlen, die Siegquote, die nur das Niveau trägt, Schwellen im Text, offene Rennen, Paare, Fenster, Halterdeckel, Schandtafel, sichtbarer Text), `tests/ambient` (jede Rekord-Karte gegen den ganzen Katalog), `tests/blatt` (Kammerfelder und Besitzleiste: nur Halter, Leistung und Fügung getrennt, nach Leistung geordnet).
+`tests/tafel` liest im Rekord-Blatt zuerst das Prestige, dann Zeitraum und „Gewertet ab“, und kein „Grundwert“, „Beitrag“ oder „Mindestbasis“; `tests/rechnen` (der laufende Tag zählt erst um 23:59, das Tor der Liga und die Verteilung danach), `tests/disziplinen` (Katalog, Kammern und ihre Zahlen, die Siegquote, die nur das Niveau trägt, Schwellen im Text, offene Rennen, Paare, Fenster, Halterdeckel, Schandtafel, sichtbarer Text), `tests/ambient` (jede Rekord-Karte gegen den ganzen Katalog), `tests/blatt` (Kammerfelder und Besitzleiste: nur Halter, Leistung und Fügung getrennt, nach Leistung geordnet).
 
 ## Herleitung
 
@@ -52,7 +53,7 @@ was für immer.
 heraussuchen, und über welche Strecke gerechnet wird, stand nirgends. Der
 Grundwert steht dabei ausdrücklich als „40 P Basis": er ist NICHT, was
 jemand bekommt — er wird durch die Zahl der Halter geteilt und danach in
-der Wurzelstaffel gedämpft [§C34]. Den tatsächlichen Beitrag zeigt das
+der Wurzelstaffel gedämpft [§C34]. Was der Halter bekommt, zeigt das
 Blatt. Die Zeile steht leise und ohne Rahmen: zwei gerahmte Pillen
 brachen fast immer um und waren lauter als der Wert.
 **Die Karte zeigt, wie weit der Halter vorn liegt** (`_rekFeldHtml`). Sie

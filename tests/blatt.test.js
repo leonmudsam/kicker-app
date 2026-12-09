@@ -3398,8 +3398,7 @@ const ok = (c, msg, det) => {
     const K = window.__k.eval.bind(window.__k);
     // Jede Chronik des Katalogs, nicht nur die, die heute jemand haelt —
     // ohne Halter und mit einem, der die Schwelle weit ueberbietet: dann
-    // stehen unter Seltenheit und Prestige die beiden laengsten Zeilen
-    // („Halter 1 von über 1.000", „50 + 59").
+    // steht unter dem Prestige die laengste Zeile („50 + 59 Bonus").
     const ids = K('SEASON_TITLES.map(t => t.id)');
     box.innerHTML = ids.map(id => {
       const d = 'SEASON_TITLE_BY_ID[' + JSON.stringify(id) + ']', m = '_chronikMonat(' + JSON.stringify(id) + ')';
@@ -3430,10 +3429,13 @@ const ok = (c, msg, det) => {
       K('showDisziplin(' + JSON.stringify(a.id) + ',' + JSON.stringify(a.sid) + ')');
       const zellen = [...document.querySelectorAll('#sheet .rcp-z-s')];
       const pr = zellen.find(z => /Prestige/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
-      const aus = zellen.find(z => /Seltenheit/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
+      // Gleich hoch und mittig: der Inhalt jeder Kachel steht um ihre Mitte.
+      const mitte = zellen.map(z => { const o = z.firstElementChild.getBoundingClientRect(), u = z.lastElementChild.getBoundingClientRect(),
+        k = z.getBoundingClientRect(); return Math.round(((o.top + u.bottom) / 2 - (k.top + k.bottom) / 2) * 10) / 10; });
       blatt = {soll:a, v:pr && pr.querySelector('.rcp-z-v').textContent.trim(),
                d:pr && pr.querySelector('.rcp-z-d') ? pr.querySelector('.rcp-z-d').textContent.trim() : '',
-               ueber:aus && aus.querySelector('.rcp-z-d') ? aus.querySelector('.rcp-z-d').textContent.trim() : ''};
+               n:zellen.length, mitte,
+               selten:zellen.some(z => /Seltenheit/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''))};
       K('closeSheet()');
     }
     return {zu, n, nd, blatt};
@@ -3446,16 +3448,19 @@ const ok = (c, msg, det) => {
   ok(zahlen.n > 0 && zahlen.nd > 0, 'die Zahlenreihe der Chronik wird gebaut', zahlen.n + ' Zellen, ' + zahlen.nd + ' Zeilen darunter');
   ok(zahlen.zu.length === 0, 'kein Wert und keine Zeile darunter laeuft ueber ihre Zelle',
      zahlen.zu.slice(0, 3).join(', ') || 'keiner');
+  // Eine vierte Kachel nannte die Seltenheit („1 von 650"): eine Rechnung
+  // über die Verteilung, die niemand nachprüfen konnte, und mit vier
+  // Kacheln lief „legendär" aus seiner Zelle.
   ok(zahlen.blatt && zahlen.blatt.v === '+' + zahlen.blatt.soll.p
-       && zahlen.blatt.d === '50 + ' + zahlen.blatt.soll.b && /^Halter 1 von (über )?[\d.]+$/.test(zahlen.blatt.ueber),
-     'das Blatt einer gehaltenen Chronik zeigt Grundwert, Bonus und wie selten der Wert des Halters ist',
+       && zahlen.blatt.d === '50 + ' + zahlen.blatt.soll.b + ' Bonus' && !zahlen.blatt.selten
+       && zahlen.blatt.n <= 3 && zahlen.blatt.mitte.every(m => Math.abs(m) <= 1.5),
+     'das Blatt einer gehaltenen Chronik zeigt Grundwert und Bonus in höchstens drei Kacheln, mittig und ohne Seltenheit',
      JSON.stringify(zahlen.blatt));
 
-  // ── Die Schattenseite zeigt ihren Abstand zur Schwelle ─────────────
-  //    Nach ihm entscheidet sich, ob sie eine besondere Chronik desselben
-  //    Monats überschattet [§C39]. „Der Pechvogel" zeigte nur die
-  //    Seltenheit der Schwelle, und nicht, wie weit Leon darüber lag.
-  //    Überschattet sie etwas, nennt ihr Blatt es.
+  // ── Die Schattenseite sagt, was sie überschattet ──────────────────
+  //    Ob sie eine besondere Chronik desselben Monats überschattet [§C39],
+  //    steht im Blatt in Worten; eine Zahl für den Abstand (zuletzt als
+  //    Seltenheit „Halter 1 von N") steht dort nicht.
   const schattenBlatt = await page.evaluate(() => {
     const K = window.__k.eval.bind(window.__k);
     const fall = JSON.parse(K(`JSON.stringify((function(){
@@ -3465,7 +3470,7 @@ const ok = (c, msg, det) => {
         for(const a of T.awarded){
           const g = chronikSchattenGewicht(a.titleId, a.wert);
           const allein = T.awarded.filter(x => x.titleId === a.titleId).length === 1;
-          if(!ab && g > 0 && allein) ab = {sid, id:a.titleId, soll:'Halter ' + chronikSeltenheit(SEASON_TITLE_BY_ID[a.titleId].aus + g)};
+          if(!ab && g > 0 && allein) ab = {sid, id:a.titleId};
           const s = chronikUeberschattet(T, a);
           if(!ue && s && T.awarded.filter(x => x.titleId === s.titleId).length === 1) ue = {sid, id:s.titleId, name:a.name};
         }
@@ -3477,17 +3482,16 @@ const ok = (c, msg, det) => {
       if(!f) return null;
       K('showDisziplin(' + JSON.stringify(f.id) + ',' + JSON.stringify(f.sid) + ')');
       const zellen = [...document.querySelectorAll('#sheet .rcp-z-s')];
-      const aus = zellen.find(z => /Seltenheit/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
-      const r = {ueber:aus && aus.querySelector('.rcp-z-d') ? aus.querySelector('.rcp-z-d').textContent.trim() : '',
+      const r = {selten:zellen.some(z => /Seltenheit|1 von/.test(z.textContent || '')), n:zellen.length,
                  noten:[...document.querySelectorAll('#sheet .tnote')].map(n => n.textContent.trim())};
       K('closeSheet()');
       return r;
     };
     return {fall, ab:lies(fall.ab), ue:lies(fall.ue)};
   });
-  ok(schattenBlatt.fall.ab && schattenBlatt.ab && schattenBlatt.ab.ueber === schattenBlatt.fall.ab.soll,
-     'das Blatt einer Schattenseite zeigt, wie weit ihr Halter über der Schwelle liegt',
-     JSON.stringify({fall:schattenBlatt.fall.ab, blatt:schattenBlatt.ab && schattenBlatt.ab.ueber}));
+  ok(schattenBlatt.fall.ab && schattenBlatt.ab && !schattenBlatt.ab.selten && schattenBlatt.ab.n > 0,
+     'das Blatt einer Schattenseite zeigt keine Seltenheit',
+     JSON.stringify({fall:schattenBlatt.fall.ab, blatt:schattenBlatt.ab}));
   ok(!schattenBlatt.fall.ue || (schattenBlatt.ue && schattenBlatt.ue.noten.some(t => t.includes('„' + schattenBlatt.fall.ue.name + '“') && /kein Prestige/.test(t))),
      'das Blatt einer Schattenseite nennt die Chronik, die sie im selben Monat überschattet',
      JSON.stringify({fall:schattenBlatt.fall.ue, noten:schattenBlatt.ue && schattenBlatt.ue.noten}));
@@ -3660,10 +3664,13 @@ const ok = (c, msg, det) => {
       sport
     });
   });
-  // Grundwert und Bonus mit seinem Grund: „+16" allein sagt nicht, wofuer.
+  // Grundwert und Bonus: „+16" allein sagt nicht, wofuer. Ein Grund dahinter
+  // („weil weiter als verlangt") las sich wie eine Begründung statt wie ein
+  // Posten.
   ok(!chronRechnung.fehlt && chronRechnung.bonus > 0
-     && new RegExp('Grundwert 50 \\+ ' + chronRechnung.bonus + ' Bonus, weil weiter als verlangt').test(chronRechnung.text),
-     'das Laufbahnblatt nennt Grundwert und Bonus einer Chronik',
+     && new RegExp('Grundwert 50 \\+ ' + chronRechnung.bonus + ' Bonus').test(chronRechnung.text)
+     && !/weil|verlangt/.test(chronRechnung.text),
+     'das Laufbahnblatt nennt Grundwert und Bonus einer Chronik, ohne Begründung',
      chronRechnung.text.slice(0,220));
   ok(chronRechnung.rang === 1 || new RegExp(chronRechnung.rang + '\\. Chronik zählt ' + Math.round(100 / Math.sqrt(chronRechnung.staffel)) + ' %').test(chronRechnung.text),
      'eine Wiederholung zeigt knapp ihre Herunterrechnung',

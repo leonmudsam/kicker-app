@@ -862,7 +862,9 @@
     gap:10px;padding:9px 11px}
   .rek-df .l{font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
     letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:2px}
-  .rek-df .v{font-size:11.5px;color:var(--ink2);line-height:1.45}
+  .rek-df .v{font-size:12px;color:var(--ink2);line-height:1.45}
+  .rek-df .v b{color:var(--gold);font-weight:800;font-size:13px}
+  .rek-df .v small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
 
   .rek-verfolger{margin-top:12px;display:flex;flex-direction:column;gap:1px;
     background:var(--line);border:1px solid var(--line);
@@ -4409,6 +4411,9 @@
   .pp-ring-chip b{font-size:11.5px;font-weight:700;color:var(--tt)}
   .pp-ring-chip .s{font-size:10px;color:var(--ink2)}
 
+  .chron-fakten .rcp-z-s{display:flex;flex-direction:column;align-items:center;
+    justify-content:center;min-height:64px;padding:10px 8px}
+
   .ins{display:block}
 
   .rav{--rav:52px;position:relative;flex-shrink:0;
@@ -7299,7 +7304,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.6315dd8c';
+const BUILD_VERSION='2026.12.09.08ff3a69';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -37471,16 +37476,16 @@ function _chronKlasse(tid){ return tid ? chronikStufe(tid) : ''; }
 function _chronFaktenHtml(def, wert, schatten){
   if(!def || !CHRONIK_KLASSE_NAME[def.klasse]) return '';
   const p = schatten ? 0 : chronikPunkte(def.id, wert);
-  const z = chronikUeber(def.id, wert) ?? chronikSchattenGewicht(def.id, wert);
+  const z = chronikUeber(def.id, wert);
   const klasse = CHRONIK_KLASSE_NAME[def.klasse], art = CHRONIK_ART_NAME[def.kunst] || '—';
-  return rcpZahlenHtml([
+  const bonus = z == null ? null : chronikBonus(def.id, wert);
+  return `<div class="chron-fakten">${rcpZahlenHtml([
     {v:klasse, l:'Klasse'},
     art !== klasse ? {v:art, l:'Art'} : null,
-    {v:chronikSeltenheit(def.aus), l:'Seltenheit', d:z > 0 ? 'Halter ' + chronikSeltenheit(def.aus + z) : null},
     p > 0 ? {v:'+' + p, l:'Prestige', ton:'gold',
-             d:z == null ? '+ Bonus' : CHRONIK_GRUNDWERT + ' + ' + chronikBonus(def.id, wert)}
+             d:bonus == null ? 'plus Bonus' : bonus > 0 ? CHRONIK_GRUNDWERT + ' + ' + bonus + ' Bonus' : null}
           : {v:'0', l:'Prestige', d:schatten ? 'überschattet' : null},
-  ]);
+  ])}</div>`;
 }
 
 function showSeasonTable(sid){
@@ -37695,8 +37700,10 @@ function showDisziplin(tid, sid){
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:monatSchatten ? 'rot' : 'gold', titel:def.name,
       unter:'Monatschronik · ' + seasonLabel(sid) + (T.live ? ' · läuft noch' : '')})}
+    ${
+''}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="c">${esc(def.cond)}</span>
+      <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
       ${
 
         def.beiname ? `<span class="chron-kose"><i>Beiname im Profil</i>`
@@ -37731,11 +37738,15 @@ function showChronicle(cid){
   const halterN = h ? (h.pids || [h.pid]).length : 0;
   const verfolger = rang.slice(3);
   const q = h ? rekordQuelleVon(h.pid, cid) : null;
-  const beitrag = q ? Math.round(q.p) : 0;
-  const zahlen = def.basis > 0 ? rcpZahlenHtml([
-    {l:'Grundwert',  v:def.basis + ' P'},
-    {l:'Beitrag',    v:beitrag > 0 ? '+' + beitrag + ' P' : '—'}
-  ]) : '';
+  const prestige = def.basis <= 0 ? 'Keins. Eine Schattenseite zählt nichts und zieht nichts ab.'
+    : !q ? `<b class="num">${def.basis}</b> für den, der ihn aufstellt`
+    : (() => {
+        const n = esc(pname(h.pid)), warum = [];
+        if(q.halter > 1) warum.push(`${def.basis}, geteilt durch ${q.halter} Halter`);
+        if(q.staffel > 1) warum.push(`zählt als ${q.rang}. Rekord von ${n} zu ${Math.round(100 / Math.sqrt(q.staffel))}\u00A0%`);
+        return `<b class="num">+${Math.round(q.p)}</b> für ${n}`
+          + (warum.length ? `<small>${warum.join(' · ')}</small>` : '');
+      })();
   const halterHtml = h ? `<div class="rek-halt${def.neg ? ' schatten' : def.kind === 'fuegung' ? ' fuegung' : ''}">${
     (h.holders && h.holders.length ? h.holders : [{pid:h.pid, ev:h.ev, zeit:h.zeit}]).slice(0, 3).map(x => {
       const p = pmap()[x.pid], ev = String(x.ev || '');
@@ -37748,12 +37759,9 @@ function showChronicle(cid){
           : `<span class="rek-ev">${esc(ev)}</span>`}</div></div></div>`;
     }).join('')}</div>` : '';
   const fakten = [
-    def.zeitraum ? ['Zeitraum', def.zeitraum] : null,
-    def.mind     ? ['Mindestbasis', def.mind] : null,
-    def.basis > 0
-      ? ['Für die Laufbahn', q ? _prestigeQuellSatz(q, true)
-          : 'Grundwert ' + def.basis + ' P, geteilt durch die Zahl der Halter']
-      : ['Für die Laufbahn', 'Eine Schattenseite zählt nichts und zieht nichts ab']
+    ['Prestige', prestige],
+    def.zeitraum ? ['Zeitraum', esc(def.zeitraum)] : null,
+    def.mind     ? ['Gewertet ab', esc(def.mind)] : null
   ].filter(Boolean);
   const halterSet = new Set(h ? (h.pids || [h.pid]) : []);
   const zweit = rang.find(r => !halterSet.has(r.pid)) || null;
@@ -37771,12 +37779,11 @@ function showChronicle(cid){
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:rekTon, titel:def.name, unter:'Liga-Rekord · ' + CHRON_KINDS[def.kind].label})}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="c">${esc(def.cond)}</span>
+      <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
     </div>
     ${halterHtml}
-    ${zahlen}
     <div class="rek-def">${fakten.map(([l, v]) =>
-      `<div class="rek-df"><span class="l">${esc(l)}</span><span class="v">${esc(v)}</span></div>`
+      `<div class="rek-df"><span class="l">${esc(l)}</span><span class="v">${v}</span></div>`
     ).join('')}</div>
     ${halterN > 1 ? `<div class="tnote">${halterN} Spieler halten diesen Rekord gemeinsam und teilen sich sein Prestige,
       bis einer ihn überbietet.</div>` : ''}
@@ -37784,7 +37791,7 @@ function showChronicle(cid){
     ${beleg}
     ${rang.length
       ? `<div class="pp-sec-title" style="margin-top:14px"><div class="l"><h4>Die Tafel</h4></div>
-           <div class="m num">${rang.length} von ${allChronicles().rated} erfüllen die Mindestbasis</div></div>
+           <div class="m num">${rang.length} von ${allChronicles().rated} in der Wertung</div></div>
          ${_chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))}`
       : emptyState('scroll', (() => {
         const tor = rekordTor();
@@ -39238,15 +39245,6 @@ function chronikUeberschattet(T, a){
   });
   return best;
 }
-function chronikSeltenheit(z){
-  const x = Math.max(0, Number(z) || 0), t = 1 / (1 + 0.2316419 * x);
-  const q = 0.3989423 * Math.exp(-x * x / 2)
-    * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
-  const n = 1 / Math.max(q, 1e-9);
-  if(n > 1000) return '1 von über 1.000';
-  const stufe = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1));
-  return '1 von ' + Math.max(2, Math.round(n / stufe) * stufe).toLocaleString('de-DE');
-}
 function chronikPunkte(titleId, wert){
   const m = _chronikMonat(titleId);
   if(!m || m.art === 'schatten') return 0;
@@ -39812,8 +39810,8 @@ function _prestigeQuellSatz(q, ohneKopf){
     if(CHRONIK_ART_NAME[q.kunst]) teile.push(CHRONIK_ART_NAME[q.kunst]);
     const basis = q.grundwert == null ? q.voll : q.grundwert;
     let rechnung = `Grundwert ${zahl(basis)}`;
-    if(q.bonus > 0) rechnung += ` + ${zahl(q.bonus)} Bonus, weil weiter als verlangt`
-      + (q.bonus >= CHRONIK_BONUS_MAX ? ', der höchste Bonus' : '');
+    if(q.bonus > 0) rechnung += ` + ${zahl(q.bonus)} Bonus`
+      + (q.bonus >= CHRONIK_BONUS_MAX ? ', der höchste' : '');
     if(q.staffel > 1) rechnung += ` · ${q.rang}. Chronik zählt ${Math.round(100 / Math.sqrt(q.staffel))} %`;
     teile.push(rechnung);
   }

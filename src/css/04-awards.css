@@ -444,9 +444,11 @@
      wäre schlimmer — die Pille ist die einzige Stelle, die den Zeitraum nennt. */
   .rek-p.zeit{color:var(--ink2)}
 
-  /* Die Faktenzeilen im Rekord-Blatt: Zeitraum, Mindestbasis und die
-     Rechnung fuer die Laufbahn. Saetze und keine Werte — in der Zahlenreihe
-     darueber liefen sie in die Nachbarzelle. */
+  /* Die Faktenzeilen im Rekord-Blatt: Prestige, Zeitraum, ab wann jemand
+     gewertet wird. Sätze und keine Werte — in einer Zahlenreihe liefen sie
+     in die Nachbarzelle. Die Zahl des Prestiges steht in Gold und fett, die
+     Rechnung dahinter klein darunter: vorher stand dort „Grundwert 40" in
+     derselben Schrift wie alles andere. */
   .rek-def{margin-top:12px;display:flex;flex-direction:column;gap:1px;
     background:var(--line);border:1px solid var(--line);
     border-radius:var(--r-sm);overflow:hidden}
@@ -454,7 +456,9 @@
     gap:10px;padding:9px 11px}
   .rek-df .l{font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
     letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:2px}
-  .rek-df .v{font-size:11.5px;color:var(--ink2);line-height:1.45}
+  .rek-df .v{font-size:12px;color:var(--ink2);line-height:1.45}
+  .rek-df .v b{color:var(--gold);font-weight:800;font-size:13px}
+  .rek-df .v small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
 
   /* Verfolger unter dem Podest im Rekord-Blatt. */
   .rek-verfolger{margin-top:12px;display:flex;flex-direction:column;gap:1px;

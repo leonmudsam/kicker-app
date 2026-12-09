@@ -520,3 +520,9 @@
     stroke-linecap:round;stroke-linejoin:round}
   .pp-ring-chip b{font-size:11.5px;font-weight:700;color:var(--tt)}
   .pp-ring-chip .s{font-size:10px;color:var(--ink2)}
+
+  /* Klasse, Art und Prestige im Blatt einer Monatschronik: gleich hoch und
+     mittig. Die Kacheln standen oben bündig, und weil nur das Prestige eine
+     Zeile darunter trägt, saßen „legendär" und „Können" höher als „+50". */
+  .chron-fakten .rcp-z-s{display:flex;flex-direction:column;align-items:center;
+    justify-content:center;min-height:64px;padding:10px 8px}
