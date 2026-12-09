@@ -116,8 +116,7 @@ function showSeasonTable(sid){
           <span class="e num">${ch.elo} Elo · ${ch.wins} Siege aus ${ch.games} Partien</span></span>
       </div><div style="height:14px"></div>` : ''}
     <div class="tplates">${offen.map(a => _titlePlateHtml(a, {sid, schatten:chronikUeberschattet(T, a)})).join('')}</div>
-    ${weitere.length ? `<div class="tplates chron-rest">${weitere.map(a => _titlePlateHtml(a, {sid, schatten:chronikUeberschattet(T, a)})).join('')}</div>
-    ${_chronMehrKnopf(weitere.length)}` : ''}
+    ${_chronRestHtml('tplates', weitere.map(a => _titlePlateHtml(a, {sid, schatten:chronikUeberschattet(T, a)})).join(''), weitere.length)}
     ${emptyNames.length ? `<div class="pp-sec-title" style="margin-top:16px"><div class="l"><h4>Ohne Eintrag</h4></div></div>
       <div class="tempty">${esc(emptyNames.join(', '))}<span>Keine Bedingung erfüllt, die Saison zählt trotzdem.</span></div>` : ''}
     ${zuWenigNames.length ? `<div class="pp-sec-title" style="margin-top:16px"><div class="l"><h4>Nicht gewertet</h4></div></div>
@@ -200,9 +199,8 @@ function _chronStripHtml(pid, teil){
       ${(nurNeg ? alle.length : zaehlt) > 1
         ? `<div class="m num">${nurNeg ? alle.length : zaehlt}</div>` : ''}
     </div>
-    <div class="chron-alle">${liste.slice(0, 2).map(card).join('')}</div>${rest.length ? `
-    <div class="chron-alle chron-rest">${rest.map(card).join('')}</div>
-    ${_chronMehrKnopf(rest.length)}` : ''}`;
+    <div class="chron-alle">${liste.slice(0, 2).map(card).join('')}</div>
+    ${_chronRestHtml('chron-alle', rest.map(card).join(''), rest.length)}`;
   } else {
     // Kein Rekord? Dann zeigt die Karte, welcher am nächsten liegt und was
     // dafür noch fehlt. Eine leere Zeile motiviert niemanden, eine Zahl schon.
@@ -571,14 +569,16 @@ function _titlePillHtml(pid){
 
 // ── Die Säulen der Halter [§C27] ────────────────────────────────────
 // Eine Säule je Halter, unten Gold für die Leistung, darüber Silber für die
-// Fügung [§C35]; bis zwölf Säulen, die übrigen als Zeile darunter. Der
+// Fügung [§C35]; bis zwölf Säulen (dreizehn, wenn sonst einer allein übrig
+// bliebe), die übrigen als Zeile darunter. Der
 // Reiter zeichnet sie aus dem Stand von heute, die Karte der Eröffnung aus
 // dem Stand ihres Tages — beide mit diesem Bauteil, sonst stünden zwei
 // Leisten derselben Frage verschieden da. `tippen` macht jede Säule zum
 // Weg ins Profil; in einer Karte des Feeds öffnet ein Tippen die Karte.
 function rekordSaeulenHtml(zaehlAlle, tippen){
   const alle = zaehlAlle || [];
-  const zaehl = alle.slice(0, 12), zRest = alle.slice(12);
+  // Ein dreizehnter Halter steht als Säule da, nicht als „1 weitere".
+  const zaehl = mitEinzelRest(alle.slice(0, 12), alle), zRest = alle.slice(zaehl.length);
   if(!zaehl.length) return '';
   const maxN = Math.max(1, ...zaehl.map(z => z.n));
   const restLo = Math.min(...zRest.map(z => z.n)), restHi = Math.max(...zRest.map(z => z.n));
@@ -997,10 +997,16 @@ function _chronMehrBinden(root){
     };
   });
 }
-// Der Knopf dazu. `n` ist die Zahl dessen, was er aufklappt.
-function _chronMehrKnopf(n){
-  const zu = n === 1 ? '1 weiteren anzeigen' : n + ' weitere anzeigen';
-  return `<button class="chron-more" type="button" data-chron-more="${esc(zu)}" aria-expanded="false">
+// Der Rest mit seinem Knopf: `cls` ist die Hülle der Einträge (`tplates`,
+// `chron-alle`, …), `inner` sind sie, `n` ist ihre Zahl. Ein einzelner Rest
+// steht offen da, ohne Knopf: „1 weiteren anzeigen" war eine Zeile, so hoch
+// wie der Eintrag dahinter, die ihn nur versteckte. Ab zwei zählt der Knopf.
+function _chronRestHtml(cls, inner, n){
+  if(!n) return '';
+  if(n === 1) return `<div class="${cls} chron-rest open">${inner}</div>`;
+  const zu = n + ' weitere anzeigen';
+  return `<div class="${cls} chron-rest">${inner}</div>
+    <button class="chron-more" type="button" data-chron-more="${esc(zu)}" aria-expanded="false">
       <span class="tx">${esc(zu)}</span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
         stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>

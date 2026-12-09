@@ -34,6 +34,12 @@ neue Partie oder ein anderer Zeitraum klappt nichts zu, was man gerade
 liest —, der Tabwechsel und der Klick aufs Logo leeren ihn: ein neuer Reiter
 beginnt mit der Rangliste oben und nicht mit einer Grafik darüber.
 
+`laufbahnOffen` nennt die aufgeklappten Abschnitte der Laufbahn (`stufen`,
+`aura`). `showLaufbahn` leert es bei jedem neuen Öffnen, außer wenn ein Blatt
+darüber geschlossen wird (`_sheetPopping`): die Vitrine zeigt die Leiter
+schon, frisch geöffnet stehen beide zu, und wer aus dem Regel-Blatt
+zurückkommt, findet sie, wie er sie verließ.
+
 Der Schnellstart [§C42] hält drei Werte in `06c-stand.js`: `_standOffen`
 (nur der erste `loadAll`-Durchlauf darf den gespeicherten Stand zeigen),
 `_standGezeigt` (sein Fingerabdruck, bis der Live-Abruf ihn bestätigt oder

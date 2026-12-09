@@ -127,12 +127,14 @@ function _newsBilanzBalken(aPid, bPid, aW, bW){
 
 // ── Der Serienlauf ───────────────────────────────────────────────────
 // Die Partien einer Serie als Punkte. „7 Siege" ist eine Zahl, die Reihe
-// zeigt, wie lang sieben sind. Ab zwölf Punkten steht der Rest als Ziffer:
-// eine Reihe, die über die Karte hinausläuft, sagt nichts mehr.
+// zeigt, wie lang sieben sind. Ab vierzehn stehen zwölf Punkte und der Rest
+// als Ziffer: eine Reihe, die über die Karte hinausläuft, sagt nichts mehr.
 function _newsSerienBand(laenge, verloren, mitZiel){
   const n = Math.max(0, Number(laenge) || 0);
   if(!n) return '';
-  const zeige = Math.min(n, 12);
+  // Dreizehn stehen als Punkte da: „+1" war so breit wie der Punkt, den es
+  // zählte.
+  const zeige = n === 13 ? 13 : Math.min(n, 12);
   // Die Karte einer Siegesserie zeigt die nächste Marke als leere Felder:
   // man sieht, wie weit es noch ist. Eine Pleitenserie hat kein Ziel —
   // eine Marke, auf die man zuläuft, wäre dort ein Wunsch [§C25].
@@ -190,7 +192,8 @@ function _newsSammelBand(teile, kopfTitel, vollstaendig, fz){
   // Gibt es NUR Ausbauten, bleibt die staerkste stehen: eine Karte mit einem
   // leeren Band ist schlimmer als eine, die einen Ausbau nennt.
   const wechsel = rest.filter(t => String((t && (t.typ || t.type)) || '') !== 'rekord_gesteigert');
-  const zeige = (wechsel.length ? wechsel : rest).slice(0, grenze);
+  // Bliebe genau ein Anlass übrig, steht er mit da, auch ein Ausbau.
+  const zeige = mitEinzelRest((wechsel.length ? wechsel : rest).slice(0, grenze), rest);
   const uebrig = rest.length - zeige.length;
   // In einer gemischten Tafel-Karte bekommt jede Spur den Ton ihrer Kammer.
   // Der Kartenkopf bleibt eine gemeinsame Geschichte, die Zeilen verraten
@@ -364,8 +367,12 @@ function _newsSpielSatz(desc, zeigt){
 }
 
 // ── Der Faden [§C33] ────────────────────────────────────────────────
-// Eine Tafel-Karte, die eine frühere fortsetzt, sagt es: derselbe Rekord
-// oder dieselbe Monatschronik, wieder geholt oder weiter ausgebaut. Der
+// Das Blatt einer Tafel-Karte, die eine frühere fortsetzt, sagt es: derselbe
+// Rekord oder dieselbe Monatschronik, wieder geholt oder weiter ausgebaut.
+// Auf der Karte im Feed steht er nicht: „Setzt fort · 23.11. …" war eine
+// Zeile unter jeder zweiten Tafel-Karte, die von der Nachricht darüber
+// ablenkte und nur sagte, dass es früher schon eine gab. Im Blatt hat er
+// Platz, und dort liest man die Geschichte. Der
 // Faden ist eine ABLEITUNG wie `_isBreaking`: nichts davon wird
 // gespeichert, und er zeigt nur auf eine Karte, die im Feed steht und älter
 // ist.
@@ -1211,9 +1218,6 @@ function _renderNewsFeed(){
   if(!cards.length){
     listHtml = '<div class="nf-empty">Keine Stories in dieser Auswahl.</div>';
   } else {
-    // Über alle Karten des Feeds, nicht nur die des Filters: der Faden
-    // gehört der Geschichte und nicht der Auswahl.
-    const faeden = _newsFaeden(stories);
     const jeTag = new Map();
     stories.forEach(st => {
       const k = tagKey(st.when);
@@ -1251,8 +1255,7 @@ function _renderNewsFeed(){
       for(let i = 0; i < g.items.length; i += 4){
         const stapel = g.items.slice(i, i + 4), erster = i === 0;
         nachreichen.push({tag:g.k, erster, kopf:erster ? kopf : '', anzahl:stapel.length,
-          html:() => stapel.map(st => _newsCardHtmlM2(st, gelesen(st),
-            st.id === tagesKarte, _newsFadenHtml(faeden.get(st.id), stories))).join('')});
+          html:() => stapel.map(st => _newsCardHtmlM2(st, gelesen(st), st.id === tagesKarte)).join('')});
       }
     });
     // ── Zuerst, was man sieht ─────────────────────────────────────────
@@ -1331,9 +1334,6 @@ function _renderNewsFeed(){
   // Ein Lauscher an der Liste statt einer an jeder Karte: die Karten, die
   // erst nach dem ersten Bild dazukommen, sind beim Binden noch nicht da.
   if(liste) liste.onclick = ev => {
-    // Der Faden öffnet die frühere Karte, nicht die, in der er steht.
-    const f = ev.target.closest && ev.target.closest('.nf-faden[data-ziel]');
-    if(f){ ev.stopPropagation(); openNewsDetail(f.dataset.ziel); return; }
     // Karten + Hero klickbar → Detail. Auch ein Gesicht in der Karte öffnet
     // die Story und nicht das Profil: die Gesichter stehen überall in der
     // Karte, und wer die Story lesen wollte, landete aus Versehen im Profil.

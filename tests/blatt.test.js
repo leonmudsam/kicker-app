@@ -318,6 +318,33 @@ const ok = (c, msg, det) => {
      'die Vitrine hält vor der ersten und hinter der letzten Karte die halbe Breite frei, ohne Prozente im padding',
      JSON.stringify(band));
 
+  // ── Alle Stufen und die Aura klappen auf ─────────────────────────────
+  //    Beide standen offen unter der Vitrine, einundzwanzig Felder und zehn
+  //    Auren, und die Vitrine darüber zeigt die Leiter schon. Frisch geöffnet
+  //    stehen sie zu, als eine Zeile mit ihrer Zahl, ihr Inhalt entsteht erst
+  //    beim Aufklappen; wer aus einem Blatt darüber zurückkommt, findet sie,
+  //    wie er sie verließ.
+  const teile = await page.evaluate(async () => {
+    const K = window.__k.eval.bind(window.__k);
+    const warte = ms => new Promise(r => setTimeout(r, ms));
+    const zeile = k => document.querySelector('#sheet [data-lbteil="' + k + '"]');
+    const stand = () => ['stufen', 'aura'].map(k => { const z = zeile(k);
+      return z ? (z.classList.contains('auf') ? 'auf' : 'zu') + ':' + z.querySelector('.einblick-i').children.length : 'fehlt'; }).join(' ');
+    const out = {frisch: stand(), em: ['stufen', 'aura'].map(k => { const z = zeile(k), e = z && z.querySelector('.einblick-k em'); return e ? e.textContent : ''; })};
+    const _kaura = zeile('aura'); if(_kaura) _kaura.querySelector('.einblick-k').click();
+    out.aura = stand();
+    const r = document.querySelector('#sheet [data-prestige-regeln]');
+    if(r){ r.click(); await warte(500); out.oben = !document.querySelector('#sheet [data-lbteil]');
+      K('closeSheet()'); await warte(900); out.zurueck = stand(); }
+    const _kstufen = zeile('stufen'); if(_kstufen) _kstufen.querySelector('.einblick-k').click();
+    out.beide = stand();
+    return out;
+  });
+  ok(teile.frisch === 'zu:0 zu:0' && /^\d+ von 21 erreicht$/.test(teile.em[0]) && /^\d+ Titel$/.test(teile.em[1])
+     && teile.aura === 'zu:0 auf:2' && teile.oben && teile.zurueck === 'zu:0 auf:2' && teile.beide === 'auf:1 auf:2',
+     'Alle Stufen und die Aura stehen zu mit ihrer Zahl, klappen auf und bleiben beim Zurück, wie sie waren',
+     JSON.stringify(teile));
+
   // ── Alle Stufen [§C30] ──────────────────────────────────────────────
   //    Jedes Feld der Leiter steht im Blatt, das eigene ist markiert, und ein
   //    Feld anzutippen legt genau dieses Bild in die Vitrine: seine Stufe in
@@ -3123,8 +3150,10 @@ const ok = (c, msg, det) => {
      'und mit Grenzwerten und langen Namen auch nicht, mit grossem Spielfeld-Score auf schmalen und gewöhnlichen Telefonen',
      grenz[288].fehler.concat(grenz[360].fehler).slice(0, 3).join(' | ')
        || grenz[288].n + ' Teile, kleinste Schrift ' + Math.min(grenz[288].kleinste, grenz[360].kleinste) + ' px');
-  // Den Faden tragen nur noch Tafel-Karten: zwei gestellte Karten zum
-  // selben Rekord, die zweite holt ihn zurück [§C33].
+  // Den Faden trägt nur das Blatt einer Tafel-Karte: zwei gestellte Karten
+  // zum selben Rekord, die zweite holt ihn zurück [§C33]. Im Feed stand er
+  // als Zeile „Setzt fort · 23.11. …" unter der Karte, nahm Platz und lenkte
+  // von der Nachricht ab.
   const fadenAuf = await page.evaluate(() => {
     const K = window.__k.eval.bind(window.__k);
     K(`(function(){ const [A, B] = players.map(p => p.id), jetzt = Date.now();
@@ -3134,21 +3163,23 @@ const ok = (c, msg, det) => {
         .concat(_cache._stories || []).sort((a, b) => new Date(b.when) - new Date(a.when));
       _cache._consolFrom = null; _cache._frischVon = null; openNewsFeed(); _newsFeedRest(); })()`);
     const sheet = document.getElementById('sheet');
-    const f = sheet.querySelector('.nf-faden');
-    if(!f) return {ok:false};
-    const ziel = sheet.querySelector('.nf-card[data-sid="' + CSS.escape(f.dataset.ziel) + '"] .nf-h');
-    const vorher = document.getElementById('nd').innerHTML;
-    f.click();
+    const imFeed = sheet.querySelectorAll('.nf-faden').length;
+    const neu = sheet.querySelector('.nf-card[data-sid="tf_neu"]');
+    if(!neu) return {ok:false, imFeed};
+    K("openNewsDetail('tf_neu')");
     const nd = document.getElementById('nd');
+    const f = nd.querySelector('.nd-faeden .nf-faden');
+    if(!f) return {ok:false, imFeed};
+    const soll = (sheet.querySelector('.nf-card[data-sid="' + CSS.escape(f.dataset.ziel) + '"] .nf-h') || {}).textContent || '(nicht im Feed)';
+    f.click();
     const titel = (nd.querySelector('.nd-title') || {}).textContent || '';
     const weiter = [...nd.querySelectorAll('.nd-faeden .nf-faden')].map(x => x.textContent);
     try { window.__k.eval('closeNewsDetail()'); } catch(e){}
-    return {ok: true, soll: ziel ? ziel.textContent : '(nicht im Feed)', titel,
-            weiter: weiter.some(x => /Geht weiter/.test(x)), neu: nd.innerHTML !== vorher};
+    return {ok: true, imFeed, soll, titel, weiter: weiter.some(x => /Geht weiter/.test(x))};
   });
-  ok(fadenAuf.ok && fadenAuf.titel === fadenAuf.soll && fadenAuf.weiter,
-     'der Faden oeffnet die fruehere Karte, und deren Blatt zeigt, wo es weitergeht',
-     fadenAuf.titel + ' / ' + fadenAuf.soll);
+  ok(fadenAuf.ok && fadenAuf.imFeed === 0 && fadenAuf.titel === fadenAuf.soll && fadenAuf.weiter,
+     'im Feed steht kein Faden; das Blatt der Tafel-Karte öffnet die frühere, und deren Blatt zeigt, wo es weitergeht',
+     JSON.stringify(fadenAuf));
 
   console.log('\n═══ BREAKING BRICHT DIE SPALTE ═══');
   const brk = await page.evaluate(() => {
@@ -5565,6 +5596,8 @@ return JSON.stringify(funde,null,1);
     const fk = document.querySelector('#lbLeiter .lb-k.fokus');
     const lb = fk ? bildIn(fk) : -1;
     const lbRand = bildIn(document.getElementById('lbLeiter'));
+    const _st = document.querySelector('#sheet [data-lbteil="stufen"] > .einblick-k');
+    if(_st) _st.click();
     const lbFelder = bildIn(document.getElementById('lbAlle'));
     K('closeSheet(true)');
     return {zeile, profil, vektor, lb, lbRand, lbFelder};
@@ -6599,7 +6632,8 @@ return JSON.stringify(funde,null,1);
         ? rest.nextElementSibling : null;
       const zu = !rest || getComputedStyle(rest).display === 'none';
       if(knopf) knopf.click();
-      return {offen, zu, auf: !!rest && getComputedStyle(rest).display !== 'none', knopf: !!knopf, alle: alle()};
+      return {offen, zu, auf: !!rest && getComputedStyle(rest).display !== 'none', knopf: !!knopf, alle: alle(),
+        rest: rest ? rest.children.length : 0};
     };
     K("closeSheet(true); showSeasonTable('2026-08')");
     const tafel = Object.assign(zahl('2026-08'), pruefe(sh.querySelectorAll('.tplates:not(.chron-rest) .tplate').length,
@@ -6633,7 +6667,7 @@ return JSON.stringify(funde,null,1);
     return {tafel, rueck, fall, schattenZeile};
   });
   const _offenRecht = x => x && x.offen === x.spieler && x.alle === x.gesamt && (x.rot == null || x.rot === x.schatten)
-    && (x.gesamt === x.spieler + (x.schatten || 0) || (x.knopf && x.zu && x.auf));
+    && (x.gesamt === x.spieler + (x.schatten || 0) || (x.rest === 1 ? !x.knopf && !x.zu && x.auf : x.knopf && x.zu && x.auf));
   ok(_offenRecht(zaehltOffen.tafel) && _offenRecht(zaehltOffen.rueck)
      && (zaehltOffen.tafel.gesamt > zaehltOffen.tafel.spieler || zaehltOffen.rueck.gesamt > zaehltOffen.rueck.spieler),
      'Chronik der Saison: offen steht je Spieler der eine Eintrag, der zählt, die übrigen klappen darunter auf',
@@ -6712,9 +6746,9 @@ return JSON.stringify(funde,null,1);
   // und klappt in seiner Gruppe auf, der Knopf nennt die Zahl.
   ok(alles.minis === alles.badges && alles.badges > 8
      && alles.lbZeilen === alles.posten && alles.posten > 4
-     && alles.lbGruppen.every(g => g.offen <= 5 && (g.rest ? g.offen === 5 && g.knopf === 1 : g.knopf === 0))
-     && alles.lbGruppen.some(g => g.rest > 0)
-     && alles.mehr === alles.lbGruppen.filter(g => g.rest > 0).length,
+     && alles.lbGruppen.every(g => g.offen <= 5 && (g.rest ? g.offen === 5 && g.knopf === (g.rest > 1 ? 1 : 0) : g.knopf === 0))
+     && alles.lbGruppen.some(g => g.rest > 1)
+     && alles.mehr === alles.lbGruppen.filter(g => g.rest > 1).length,
      'Profil zeigt jede Auszeichnung, die Laufbahn je Gruppe fünf Posten offen und jeden weiteren aufklappbar in ihrer Gruppe',
      JSON.stringify({minis:alles.minis, badges:alles.badges, mehr:alles.mehr, zeilen:alles.lbZeilen, posten:alles.posten, gruppen:alles.lbGruppen}));
   ok(alles.bp.n > 8 && alles.bp.zeilen === alles.bp.n,
@@ -6787,10 +6821,13 @@ return JSON.stringify(funde,null,1);
     });
   }
   const p3 = profil[360];
-  ok(p3.nRek > 2 && p3.alle === p3.nRek && p3.vorher === 2 && p3.nachher === p3.nRek
-     && p3.textVor === (p3.nRek - 2 === 1 ? '1 weiteren anzeigen' : (p3.nRek - 2) + ' weitere anzeigen')
-     && p3.textNach === 'Weniger anzeigen',
-     'im Profil stehen zwei Liga-Rekorde offen, der Rest klappt mit seiner Zahl auf',
+  // Bei drei Rekorden steht der dritte offen da: „1 weiteren anzeigen" war
+  // so hoch wie die Karte, die es versteckte.
+  ok(p3.nRek > 2 && p3.alle === p3.nRek
+     && (p3.nRek === 3 ? p3.vorher === 3 && !p3.textVor
+       : p3.vorher === 2 && p3.nachher === p3.nRek && p3.textVor === (p3.nRek - 2) + ' weitere anzeigen'
+         && p3.textNach === 'Weniger anzeigen'),
+     'im Profil stehen zwei Liga-Rekorde offen, ein einzelner Rest mit, ab zwei klappt er mit seiner Zahl auf',
      JSON.stringify({n:p3.nRek, vorher:p3.vorher, nachher:p3.nachher, knopf:p3.textVor}));
   ok(p3.rek > Math.max(p3.titel, p3.ausz) && p3.rek < p3.bez && p3.chronik >= 0 && p3.chronik < p3.ausz,
      'die Liga-Rekorde stehen nach Auszeichnungen und Titeln vor den Beziehungen, die Chronik bleibt oben',
@@ -7198,7 +7235,7 @@ return JSON.stringify(funde,null,1);
       const r={zeile:z?z.textContent.trim():null,soll,knopf:!!lb};
       if(lb){lb.click();await new Promise(f=>setTimeout(f,400));
         const bg=document.getElementById('sheetBg'),bpBg=document.getElementById('bpBg');
-        r.laufbahn=!!(bg&&bg.classList.contains('show')&&document.querySelector('#sheet .lb-feld'));
+        r.laufbahn=!!(bg&&bg.classList.contains('show')&&document.querySelector('#sheet #lbLeiter'));
         r.zu=!(bpBg&&bpBg.classList.contains('show'));}
       closeSheet(true);return JSON.stringify(r);
     }

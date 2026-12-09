@@ -1619,15 +1619,22 @@ function _spWocheDaten(a){
     const x = B.chrono[j], W = _spSieger(x);
     [x.a1, x.a2, x.b1, x.b2].forEach(id => { if(!id) return; const z = je[id] || (je[id] = {s:0, n:0}); z.n++; if(W.includes(id)) z.s++; });
   }
-  const liste = Object.keys(je).filter(id => je[id].s >= 5 && _spNoch(id, a.m))
+  // Gezeichnet wird erst, wenn mindestens zwei die Schwelle erreichen, und
+  // höchstens die besten drei. Mit einem einzigen stand eine Tabelle aus
+  // einer Zeile da, die nichts verglich: „Julian, 83 %, 5/6" sagt die
+  // Schlagzeile schon. Die Schwelle ist die des Player of the Week
+  // (`PERIODE_MIN_SIEGE`), wie in der Meldung selbst.
+  const liste = Object.keys(je).filter(id => je[id].s >= PERIODE_MIN_SIEGE.woche && _spNoch(id, a.m))
     .map(id => ({id, s:je[id].s, n:je[id].n, q:Math.round(100 * je[id].s / je[id].n)}))
-    .sort((p, q) => q.s / q.n - p.s / p.n || q.s - p.s).slice(0, 5);
-  return liste.length ? {pid:a.x.pid, liste} : null;
+    .sort((p, q) => q.s / q.n - p.s / p.n || q.s - p.s).slice(0, 3);
+  return liste.length >= 2 ? {pid:a.x.pid, liste} : null;
 }
+// Auch eine gespeicherte Zeichnung aus der Zeit davor zeigt höchstens drei
+// und keine mit nur einem.
 function _spWocheBild(d){
-  if(!d || !d.liste) return '';
-  return `<div class="sp-fk sp-ln"><div class="sp-k">Siegquote der Woche, ab fünf Siegen</div>`
-    + _spRangliste(d.liste.map(q => ({id:q.id, wert:q.q, zahl:_spZahl(q.q) + ' %', neben:`${_spZahl(q.s)}/${_spZahl(q.n)}`})),
+  if(!d || !d.liste || d.liste.length < 2) return '';
+  return `<div class="sp-fk sp-ln"><div class="sp-k">Siegquote der Woche, ab ${PERIODE_MIN_SIEGE.woche} Siegen</div>`
+    + _spRangliste(d.liste.slice(0, 3).map(q => ({id:q.id, wert:q.q, zahl:_spZahl(q.q) + ' %', neben:`${_spZahl(q.s)}/${_spZahl(q.n)}`})),
       {hervor:d.pid, max:100, kopf:['Quote', 'Siege']}) + `</div>`;
 }
 function _spTagEloDaten(a, ref){
@@ -2610,7 +2617,7 @@ function _spRundeStreifen(ids){
     return `<span class="sp-rs-z" style="--i:${i}"><i class="num">${datumFmt(mts(m), 'uhr')}</i><b class="num">${_spZahl(hoch)}:${_spZahl(tief)}</b></span>`;
   }).join('')}</div>`;
 }
-function _newsRundeHtml(s, isRead, fadenHtml){
+function _newsRundeHtml(s, isRead){
   const d = s.dataRef || {};
   const ps = d.matchIds || [];
   return `<div class="nf-card nf-s-spiel nf-runde nfc-${esc(s.cat || 'fun')}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
@@ -2619,7 +2626,7 @@ function _newsRundeHtml(s, isRead, fadenHtml){
       <span class="nf-when">${svgI('clock')}${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div><div class="nf-d">${_newsBetont(s.desc || '')}</div></div>
       <span class="nf-chev">${svgI('chevron')}</span></div>
-    ${_spRundeKurz(d.spieler || [])}${_spRundeStreifen(ps)}${fadenHtml || ''}</div>`;
+    ${_spRundeKurz(d.spieler || [])}${_spRundeStreifen(ps)}</div>`;
 }
 // Das Blatt der Runde: die Tabelle, wer mit wem an welcher Stange stand, und
 // jede Partie mit ihrer Uhrzeit. Die Aufstellung ist eine Matrix — eine

@@ -210,7 +210,12 @@
      steht voll da, das eigene gerahmt, was noch kommt leise, aber in Farbe:
      entfärbt sähe man nicht, wie es aussehen wird, und genau das ist die
      Frage dieser Liste. */
+  /* Alle Stufen und die Aura als Zeilen, die aufklappen [§C27]: zu eine
+     Zeile mit ihrer Zahl, offen ihr Inhalt im Rahmen der Zeile. */
+  .lb-teile{margin-top:16px}
+  .lb-teile .einblick{margin-bottom:8px}
   .lb-alle{display:grid;gap:4px;margin-top:8px}
+  .lb-teile .lb-alle,.lb-teile .lb-auren{margin-top:4px}
   .lb-alle-z{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);
     align-items:center;gap:6px}
   .lb-alle-n b{display:block;font-size:12px;font-weight:600;color:var(--ink2);

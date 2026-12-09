@@ -12,7 +12,8 @@
 - Ein leeres Feld liest sich als Fehler: nicht vergebene Auszeichnungen gestrichelt, eine ungerade Kachel nimmt die ganze Reihe. Ein leeres Blatt sagt, was noch fehlt, dasselbe wie seine Kachel (`AW_LEER`, `_awLeerHtml`), nie „Keine Daten“; ein leerer Zustand steht ohne Schlusspunkt, eine Schwelle darin als Ziffer aus ihrer Konstante (`DUOS_AB`, `DUOS_SAISON_AB`).
 - Was zusammengehört, sieht gleich aus: Geschwister — die Erklärkarten der Reiter, die Kopfzeilen der Ansichten, die Hilfe-Blätter, die Überschriften der Abschnitte, die leeren Zustände — tragen dieselbe Größe, denselben Satzbau, dieselbe Art Beschriftung und für dieselbe Sache denselben Namen; weicht eines ab, wird es an das klarere angepasst. Die Schriftgröße bestimmt das CSS, nie der Browser (`html{text-size-adjust:100%}`). Der Satz einer Erklärkarte und eines Hilfe-Blatts steht in 14 px; die Karte sagt (1) was der Reiter zeigt, (2) ab wann es zählt, die Schwelle fett, (3) in einem eigenen Satz „Ein Tippen zeigt …“ oder „Ein Tippen öffnet …“, (4) höchstens einen Satz mehr. Die Kopfzeile darunter nennt nur Zeitraum und Zahl. Überschriften der Abschnitte eines Reiters stehen in 10 px Mono, fett, Laufweite .18em; ein langer Absatz steht nicht unter 13 px.
 - Eine einmalige Auszeichnung ist freigeschaltet: wer eine Schwelle der Laufbahn erreicht (die erste Partie, 300 Siege …), holt sie kein zweites Mal. Feed, Ehrung, Rückblick, Laufbahn und Prestige schreiben „freigeschaltet“ oder „schaltet … frei“, nie „zum ersten Mal“ oder „1×“, und das Prestige nennt für sie „einmalig“ statt einer Abstufung; welche das sind, sagt eine Liste (`badgeEinmalig`), wie in der Sammlung.
-- Ein Blatt zeigt alles: kein „+1", kein „und 3 weitere", kein „Mehr anzeigen". Jeder Name, jedes Wappen, jeder Grund, jeder Posten steht da; was nicht in eine Reihe passt, bricht um. Ausnahmen, alle mit genauer Zahl und an Ort und Stelle aufklappbar (`_chronMehrKnopf`): die Liga-Rekorde im Profil zeigen zwei („8 weitere anzeigen"), die Laufbahn je Gruppe ihre fünf wertvollsten Posten, die Chronik der Saison je Spieler den Eintrag, der zählt; dazu stehen die Mitspieler unter den Beziehungen in einer Zeile mit „+N weitere" (N mindestens drei), und ihre ganze Liste ist ein Tippen weiter.
+- Ein Blatt zeigt alles: kein „+1", kein „und 3 weitere", kein „Mehr anzeigen". Jeder Name, jedes Wappen, jeder Grund, jeder Posten steht da; was nicht in eine Reihe passt, bricht um. Ausnahmen, alle mit genauer Zahl und an Ort und Stelle aufklappbar (`_chronRestHtml`): die Liga-Rekorde im Profil zeigen zwei („8 weitere anzeigen"), die Laufbahn je Gruppe ihre fünf wertvollsten Posten und Alle Stufen und die Aura als Zeile mit ihrer Zahl (die Vitrine darüber zeigt die Leiter schon), die Chronik der Saison je Spieler den Eintrag, der zählt; dazu stehen die Mitspieler unter den Beziehungen in einer Zeile mit „+N weitere" (N mindestens drei), und ihre ganze Liste ist ein Tippen weiter.
+- Nie ein Rest von eins: wo eine Karte, ein Blatt oder eine Grafik kürzt, steht ein einzelner Rest mit da, statt „und 1 weitere", „+1" oder „1 weiteren anzeigen" (`mitEinzelRest`, `_chronRestHtml`); erst ab zwei zählt eine Zeile oder ein Knopf. Das gilt für das Sammelband, „Am Ende des Tages", die Säulen der Halter, den Serienlauf, die Gesichter und die Ehrung im Feed und jedes Aufklappen. Keine gekürzte Liste sind das „+1" für gleichauf an einer Kachel der Awards, die Zahl hinter dem Kürzel einer Zelle der Chronik-Matrix und das „+1" im Ring-Chip des Profilkopfs: sie stehen in der Zeile ihres Eintrags und kosten keine eigene, und ein zweiter Chip schob die Elo unter den Rand des ersten Bilds.
 
 ## Stellen
 
@@ -20,7 +21,7 @@ quer durch `src/`.
 
 ## Prüfung
 
-`tests/blatt` liest Reiter und Blätter auf Namen und Sprache und zählt in Blatt, Profil, Laufbahn und Auszeichnung nach, dass nichts abgeschnitten ist, `tests/disziplinen` prüft Belege, Bedingungen und Erklärungen auf Pronomen und Rechensprache, `tests/tafel` die Schriftangaben. `tests/blatt` misst jede Erklärkarte einer Liste (14 px, ein Satz „Ein Tippen …“, Schwelle fett), das Hilfe-Blatt, `text-size-adjust` und das leere Award-Blatt. `tests/ambient` liest Ehrung, Jubiläum, Siegmarke und Medaille ohne Nachsatz, `tests/blatt` Laufbahn und Regel-Blatt ohne zweite Zahl.
+`tests/blatt` liest Reiter und Blätter auf Namen und Sprache und zählt in Blatt, Profil, Laufbahn und Auszeichnung nach, dass nichts abgeschnitten ist, `tests/disziplinen` prüft Belege, Bedingungen und Erklärungen auf Pronomen und Rechensprache, `tests/tafel` die Schriftangaben. `tests/blatt` misst jede Erklärkarte einer Liste (14 px, ein Satz „Ein Tippen …“, Schwelle fett), das Hilfe-Blatt, `text-size-adjust` und das leere Award-Blatt. `tests/ambient` liest Ehrung, Jubiläum, Siegmarke und Medaille ohne Nachsatz, `tests/blatt` Laufbahn und Regel-Blatt ohne zweite Zahl. `tests/ambient` kürzt Sammelband, „Am Ende des Tages", Säulen, Serienlauf und Aufklappen um genau eins und um zwei, `tests/blatt` und `tests/disziplinen` zählen Profil, Laufbahn und Chronik der Saison mit einem Rest von eins.
 
 ## Herleitung
 
@@ -138,6 +139,16 @@ Wortlaut zitiert, nicht mit einer Nummer.
   die Übersicht und nicht die Stelle, an der man nachsieht. Die Rekorde
   zeigen deshalb zwei und klappen den Rest mit seiner Zahl auf, die
   Mitspieler stehen in einer Zeile, und ihr Blatt zeigt alle.
+- **Nie ein Rest von eins.** Unter der Tafel-Karte „Stefan übernimmt ‚Der
+  Dauerstürmer‘" stand „und 1 weitere": eine Zeile, so hoch wie der Anlass,
+  den sie zählte, und ohne ihn zu nennen. Dasselbe taten „Am Ende des
+  Tages" auf der Ehrung, die dreizehnte Säule der Halter als „1 weitere mit
+  2 Rekorden", der dreizehnte Punkt eines Serienlaufs als „+1", der Titel
+  der Insignium-Karte mit „und eine weitere Bewegung" und jeder Knopf
+  „1 weiteren anzeigen" in Profil, Laufbahn und Chronik. Wo der Platz für
+  einen Rest reicht, reicht er auch für den einen Eintrag. Die Gesichter
+  einer Karte und die knappe Ehrung kürzten schon so; jetzt tut es jede
+  Stelle mit demselben Bauteil.
 
 **Was zusammengehört, sieht gleich aus.** Auf dem iPhone stand die
 Erklärkarte unter „Rekorde“ der Kicker-Liga sichtbar größer als die unter

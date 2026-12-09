@@ -1456,6 +1456,18 @@ function showLaufbahn(pid){
       ? AURA_STUFEN[_auraJetzt - 1] + ', weiter zählen die Sterne'
       : AURA_STUFEN[_auraJetzt - 1] + ', mit dem nächsten Titel ' + AURA_STUFEN[_auraJetzt];
 
+  // ── Alle Stufen und die Aura klappen auf ─────────────────────────
+  //     Beide standen offen unter der Vitrine: einundzwanzig Felder und zehn
+  //     Auren, bevor Fingerabdruck und Posten kamen, und die Vitrine darüber
+  //     zeigt die Leiter schon Stufe für Stufe. Zu stehen sie als eine Zeile
+  //     mit ihrer Zahl; ihr Inhalt entsteht erst beim Aufklappen [§C27].
+  if(!_sheetPopping) laufbahnOffen = '';
+  const _lbAuf = k => laufbahnOffen.split(' ').includes(k);
+  const _lbTeile = {
+    stufen:`<div class="lb-alle" id="lbAlle">${_alle}</div>`,
+    aura:`<div class="lb-auren">${auren}</div><div class="lb-au-fuss">${esc(auFuss)}</div>`
+  };
+
 
   // ── Die Aufschlüsselung ────────────────────────────────────────────
   //     Vorschläge waren hier das Falsche: wer wenig hält, bekommt
@@ -1517,8 +1529,7 @@ function showLaufbahn(pid){
       ${g.q === 'auszeichnung' ? regeln : ''}
       ${qs.length ? qs.slice(0, OFFEN).map((q, i) => zeile(q, w[i])).join('')
                   : `<div class="lb-q leer">${g.leer}</div>`}
-      ${rest.length ? `<div class="lb-rest chron-rest">${rest.map((q, i) => zeile(q, w[OFFEN + i])).join('')}</div>
-      ${_chronMehrKnopf(rest.length)}` : ''}
+      ${_chronRestHtml('lb-rest', rest.map((q, i) => zeile(q, w[OFFEN + i])).join(''), rest.length)}
     </div>`;
   };
 
@@ -1544,16 +1555,12 @@ function showLaufbahn(pid){
     </div>
     <div class="lb-spur"><i style="width:${Math.round(anteil * 100)}%"></i></div>
 
-    <div class="pp-sec-title" style="margin-top:16px">
-      <div class="l"><h4>Alle Stufen</h4></div>
-      <div class="m num">${_alleDa} von ${_alleN} erreicht</div></div>
-    <div class="lb-alle" id="lbAlle">${_alle}</div>
-
-    <div class="pp-sec-title" style="margin-top:16px">
-      <div class="l"><h4>Die Aura</h4></div>
-      <div class="m num">${_titel} Titel</div></div>
-    <div class="lb-auren">${auren}</div>
-    <div class="lb-au-fuss">${esc(auFuss)}</div>
+    <div class="lb-teile">
+      ${einblickRahmen('data-lbteil="stufen"', 'leiterAuf', 'Alle Stufen', _alleDa + ' von ' + _alleN + ' erreicht',
+        _lbAuf('stufen'), _lbAuf('stufen') ? _lbTeile.stufen : '')}
+      ${einblickRahmen('data-lbteil="aura"', 'crown', 'Die Aura', _titel === 1 ? '1 Titel' : _titel + ' Titel',
+        _lbAuf('aura'), _lbAuf('aura') ? _lbTeile.aura : '')}
+    </div>
 
     ${_fa ? `<div class="pp-sec-title" style="margin-top:18px">
       <div class="l"><h4>Der Fingerabdruck</h4></div>
@@ -1583,6 +1590,22 @@ function showLaufbahn(pid){
   //     Ablauf die Marke — und zwar bei jedem Schieben, sonst bliebe die
   //     getragene Stufe groß, während man längst eine andere ansieht.
   const _ld = document.getElementById('lbLeiter');
+  // Die Felder von „Alle Stufen" legen ihre Stufe in die Vitrine; sie
+  // entstehen erst beim Aufklappen und werden dann gebunden.
+  let _feldBinden = () => {};
+  document.querySelectorAll('#sheet [data-lbteil] > .einblick-k').forEach(k => {
+    k.onclick = () => {
+      const box = k.parentElement, key = box.dataset.lbteil, auf = !_lbAuf(key);
+      laufbahnOffen = laufbahnOffen.split(' ').filter(x => x && x !== key).concat(auf ? [key] : []).join(' ');
+      const i = box.querySelector('.einblick-i');
+      if(auf && !i.innerHTML.trim()){
+        i.innerHTML = _lbTeile[key] || '';
+        if(key === 'stufen') _feldBinden();
+      }
+      box.classList.toggle('auf', auf);
+      k.setAttribute('aria-expanded', String(auf));
+    };
+  });
   if(_ld){
     const _lk = Array.prototype.slice.call(_ld.querySelectorAll('.lb-k'));
     const _fokus = () => {
@@ -1632,13 +1655,14 @@ function showLaufbahn(pid){
     _lk.forEach((k, i) => k.querySelectorAll('[data-lbgrad]').forEach(b => {
       b.onclick = ev => { ev.stopPropagation(); _grad(i, +b.getAttribute('data-lbgrad')); _zu(i, true); };
     }));
-    document.querySelectorAll('#lbAlle [data-lbfeld]').forEach(b => {
+    _feldBinden = () => document.querySelectorAll('#lbAlle [data-lbfeld]').forEach(b => {
       b.onclick = () => {
         const [i, g] = b.getAttribute('data-lbfeld').split(',').map(Number);
         _grad(i, g); _zu(i, true);
         if(_ld.scrollIntoView) _ld.scrollIntoView({block:'center', behavior:'smooth'});
       };
     });
+    _feldBinden();
     // Angefangen wird bei der eigenen Stufe, nicht links bei „Reif": wer weit
     // gekommen ist, sähe sonst ausgerechnet sein eigenes Zeichen nicht.
     _zu(P.stufe, false);

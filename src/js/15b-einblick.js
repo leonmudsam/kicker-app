@@ -40,10 +40,16 @@ function einblickHtml(key, rechts){
   // `data-ruhestand` ist die eine Erlaubnis, in einer Ansicht der aktiven
   // Liga einen Ruheständler zu zeigen [§C40]; `tests/ruheliga` sucht ihn
   // überall sonst.
-  return `<div class="einblick${auf ? ' auf' : ''}" data-einblick="${key}"${e.ruhestand ? ' data-ruhestand' : ''}>
-    <button class="einblick-k" type="button" aria-expanded="${auf}">${svgI(e.ic)}<span>${esc(e.titel)}</span>`
+  return einblickRahmen(`data-einblick="${key}"${e.ruhestand ? ' data-ruhestand' : ''}`, e.ic, e.titel, rechts, auf, inhalt);
+}
+// Die Zeile mit ihrem Inhalt, ohne Katalog: auch ein Blatt, dessen
+// Abschnitte von einem Spieler abhängen, klappt so auf wie ein Reiter
+// [§C27]. `attr` sagt, wer die Zeile bindet.
+function einblickRahmen(attr, ic, titel, rechts, auf, inhalt){
+  return `<div class="einblick${auf ? ' auf' : ''}" ${attr}>
+    <button class="einblick-k" type="button" aria-expanded="${auf}">${svgI(ic)}<span>${esc(titel)}</span>`
     + `${rechts ? `<em>${esc(rechts)}</em>` : ''}<i class="einblick-pf">${svgI('chevron')}</i></button>
-    <div class="einblick-i">${inhalt}</div></div>`;
+    <div class="einblick-i">${inhalt || ''}</div></div>`;
 }
 // Aufklappen ohne die ganze Ansicht neu zu zeichnen: die Liste darunter
 // bleibt stehen, nur der Inhalt des Einblicks entsteht.

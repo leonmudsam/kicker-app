@@ -78,6 +78,16 @@ function standFuer(m, gewonnen = true){
   const s = m.winner === 'B' ? [m.score_b, m.score_a] : [m.score_a, m.score_b];
   return gewonnen ? s[0] + ':' + s[1] : s[1] + ':' + s[0];
 }
+// ── Nie ein Rest von eins ───────────────────────────────────────────
+// Eine Zeile „und 1 weitere" ist so hoch wie der Eintrag, den sie zählt, und
+// sagt weniger: unter einer Tafel-Karte stand sie da, wo der Anlass selbst
+// hätte stehen können. Bleibt nach `zeige` genau ein Eintrag aus `alle`
+// übrig, kommt er dazu; erst ab zwei zählt eine Zeile den Rest.
+function mitEinzelRest(zeige, alle){
+  if(alle.length - zeige.length !== 1) return zeige;
+  const da = new Set(zeige);
+  return zeige.concat(alle.filter(x => !da.has(x)));
+}
 // Der Satz eines leeren Zustands steht ohne Schlusspunkt und mit der Zahl
 // als Ziffer, wie die Zeile einer Liste: vier von siebzehn endeten auf
 // einen Punkt, und „mit zwei gemeinsamen Partien" stand neben „mit 4".

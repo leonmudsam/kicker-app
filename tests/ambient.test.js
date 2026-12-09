@@ -3098,6 +3098,75 @@ ok(_zeigtSich.band.indexOf('nf-sam-k') >= 0
    && _zeigtSich.band.indexOf('in der Chronik') >= 0,
    'das Sammelband zeigt die Marke',
    _zeigtSich.band.slice(0, 90));
+// ── Nie ein Rest von eins ────────────────────────────────────────
+// „und 1 weitere" unter einer Tafel-Karte war so hoch wie der Anlass, den
+// es zählte. Wo eine Liste kürzt, steht ein einzelner Rest mit da; erst ab
+// zwei zählt eine Zeile oder ein Knopf.
+const _einzelRest = JSON.parse(K.eval(`JSON.stringify((function(){
+  const z = n => Array.from({length:n}, (_, i) => ({ic:'award', titel:'Anlass ' + (i + 1), id:'z' + i}));
+  const zeilen = h => (h.match(/class="nf-sam-z/g) || []).length;
+  const rest = h => (h.match(/und (\\d+) weitere/) || [])[1] || '';
+  const ts = n => Array.from({length:n}, (_, i) => ({text:'Leon holt ' + (i + 1), art:'chronik', ic:'award'}));
+  const pids = players.map(p => p.id);
+  const saeulen = n => rekordSaeulenHtml(Array.from({length:n}, (_, i) => ({pid:pids[i % pids.length], n:n - i, fueg:0})));
+  const knopf = n => _chronRestHtml('tplates', '<i></i>', n);
+  return {
+    hilfe: [mitEinzelRest([1], [1, 2]).length, mitEinzelRest([1], [1, 2, 3]).length, mitEinzelRest([1, 2], [1, 2]).length],
+    band4: {z:zeilen(_newsSammelBand(z(4), [])), r:rest(_newsSammelBand(z(4), []))},
+    band5: {z:zeilen(_newsSammelBand(z(5), [])), r:rest(_newsSammelBand(z(5), []))},
+    schluss4: {z:zeilen(_ehrungSchlussHtml(ts(4), {max:3})), r:rest(_ehrungSchlussHtml(ts(4), {max:3}))},
+    schluss5: {z:zeilen(_ehrungSchlussHtml(ts(5), {max:3})), r:rest(_ehrungSchlussHtml(ts(5), {max:3}))},
+    saeulen13: {s:(saeulen(13).match(/class="rek-sl"/g) || []).length, w:/weitere/.test(saeulen(13))},
+    saeulen14: {s:(saeulen(14).match(/class="rek-sl"/g) || []).length, w:(saeulen(14).match(/(\\d+) weitere/) || [])[1] || ''},
+    knopf1: {k:/data-chron-more/.test(knopf(1)), offen:/chron-rest open/.test(knopf(1))},
+    knopf2: {k:/data-chron-more="2 weitere anzeigen"/.test(knopf(2)), offen:/chron-rest open/.test(knopf(2))},
+    serie13: {p:(_newsSerienBand(13).match(/<i><\\/i>/g) || []).length, em:/<em>/.test(_newsSerienBand(13))},
+    serie14: {p:(_newsSerienBand(14).match(/<i><\\/i>/g) || []).length, em:(_newsSerienBand(14).match(/<em>\\+(\\d+)/) || [])[1] || ''}
+  };
+})())`));
+ok(_einzelRest.hilfe.join() === '2,1,2'
+   && _einzelRest.band4.z === 4 && !_einzelRest.band4.r && _einzelRest.band5.z === 3 && _einzelRest.band5.r === '2'
+   && _einzelRest.schluss4.z === 4 && !_einzelRest.schluss4.r && _einzelRest.schluss5.z === 3 && _einzelRest.schluss5.r === '2'
+   && _einzelRest.saeulen13.s === 13 && !_einzelRest.saeulen13.w && _einzelRest.saeulen14.s === 12 && _einzelRest.saeulen14.w === '2'
+   && !_einzelRest.knopf1.k && _einzelRest.knopf1.offen && _einzelRest.knopf2.k && !_einzelRest.knopf2.offen
+   && _einzelRest.serie13.p === 13 && !_einzelRest.serie13.em && _einzelRest.serie14.p === 12 && _einzelRest.serie14.em === '2',
+   'nie ein Rest von eins: Sammelband, Ende des Tages, Säulen der Halter, Aufklappen und Serienlauf zeigen den einen mit, ab zwei zählt die Zeile',
+   JSON.stringify(_einzelRest));
+// ── Eine einmalige Auszeichnung wird freigeschaltet ──────────────
+// Die Ehrung schrieb für „Allwetter" „holt ‚Allwetter‘ zum ersten Mal",
+// als gäbe es ein zweites [allgemein].
+const _freiEh = JSON.parse(K.eval(`JSON.stringify((function(){
+  const pid = players[0].id, nm = pname(pid);
+  const mk = (id, name, bis) => (_ehrungKarte([{pid, summe:5, posten:[{id, name, ic:'medal', klasse:'legendary', mal:1, bis, p:5}]}],
+    'probe_' + id, Date.now(), {}) || {}).desc;
+  return {nm, frei:mk('allwetter', 'Allwetter', 1), erst:mk('potd', 'Player of the Day', 1), dritt:mk('potd', 'Player of the Day', 3)};
+})())`));
+ok(_freiEh.frei === _freiEh.nm + ' schaltet „Allwetter“ frei.' && _freiEh.erst === _freiEh.nm + ' holt „Player of the Day“ zum ersten Mal.'
+   && _freiEh.dritt === _freiEh.nm + ' holt „Player of the Day“ zum 3. Mal.',
+   'die Ehrung schaltet eine einmalige Auszeichnung frei und zählt nur, was sich wiederholt', JSON.stringify(_freiEh));
+
+// ── Die Tabelle der Woche vergleicht ─────────────────────────────
+// Unter „Julian übernimmt die Woche, 5 von 6 gewonnen" stand eine Tabelle
+// mit Julian allein: nichts zu vergleichen, und die Zahl stand schon in der
+// Schlagzeile. Gezeichnet wird ab zwei über der Schwelle, höchstens drei.
+const _woche = JSON.parse(K.eval(`JSON.stringify((function(){
+  const pids = players.map(p => p.id), zeilen = h => (h.match(/<tr class=/g) || []).length;
+  const bild = n => _spWocheBild({pid:pids[0], liste:pids.slice(0, n).map((id, i) => ({id, s:9 - i, n:12, q:75 - i}))});
+  const out = {eins:bild(1), fuenf:zeilen(bild(5)), zwei:zeilen(bild(2)), kopf:/ab 5 Siegen/.test(bild(2)), daten:{null:0, ok:0, falsch:[]}};
+  const je = {};
+  matches.slice(-1500).forEach(m => {
+    const d = _spWocheDaten({m, x:{pid:m.a1}});
+    if(!d){ out.daten.null++; return; }
+    if(d.liste.length < 2 || d.liste.length > 3 || d.liste.some(q => q.s < PERIODE_MIN_SIEGE.woche)) out.daten.falsch.push(m.id);
+    else out.daten.ok++;
+  });
+  out.eins = out.eins === '';
+  return out;
+})())`));
+ok(_woche.eins && _woche.fuenf === 3 && _woche.zwei === 2 && _woche.kopf
+   && _woche.daten.ok > 0 && _woche.daten.null > 0 && !_woche.daten.falsch.length,
+   'die Tabelle der Woche steht erst ab zwei über der Schwelle und zeigt höchstens die besten drei',
+   JSON.stringify(_woche));
 ok(_plan.chrAlt.length === 0, 'die Chronik des Monats hat keine eigene Karte neben seinem Abschluss',
    _plan.chrAlt.join(', '));
 
@@ -5850,6 +5919,14 @@ const _partieRechnung = `(function(){
     const a = (_spFussFakten(m, refs)[0] || {}).a;
     if(!a || !refs.some(r => FUSS[r.type] === a.key)) return;
     const o = (s.dataRef.visual || {}).occasion;
+    // Die Woche zeichnet nur, wenn mindestens zwei ihre Schwelle erreichen;
+    // allein wäre die Tabelle eine Zeile ohne Vergleich, und der Fuß nimmt
+    // den nächsten Anlass [§C33].
+    if(a.key === 'woche' && !_spWocheDaten(a)){
+      if(o && o.key === 'woche') fremd.push(s.title + ': Woche mit einem allein');
+      else folgt++;
+      return;
+    }
     // Zeichnete die Partie davor dieselbe Zeichnung, weicht der Fuß aus [§C33].
     const vorher = _spFussVorher(m), fam = k => SP_FUSS_FAMILIE[k] || k;
     if(o && o.key === a.key) folgt++;
@@ -5916,6 +5993,7 @@ const _katalog = JSON.parse(K.eval(`JSON.stringify((function(){
   const dabei = (id, x) => [x.a1, x.a2, x.b1, x.b2].includes(id);
   const delta = (id, x) => Number(((H.get(x.id) || {}).deltas || {})[id]) || 0;
   const falsch = [], je = {};
+  let wocheVoll = 0, wocheAllein = 0;
   roh.filter(s => T.includes((s.dataRef || {}).type)).forEach(s => {
     const d = s.dataRef, m = matches.find(x => x.id === d.matchId), bis = reihe.indexOf(m);
     je[d.type] = (je[d.type] || 0) + 1;
@@ -5933,6 +6011,12 @@ const _katalog = JSON.parse(K.eval(`JSON.stringify((function(){
         const q = z[id] || (z[id] = {s:0, n:0}); q.n++; if(gew(id, x)) q.s++; }));
         return Object.keys(z).filter(id => z[id].s >= 5).sort((a, b) => z[b].s / z[b].n - z[a].s / z[a].n || z[b].s - z[a].s); };
       if(tab(vor)[0] !== d.pid || tab(vor.slice(0, -1))[0] === d.pid) fehler('Woche');
+      // Die Tabelle steht erst ab zwei über der Schwelle; mit einem allein
+      // hat der Fakt keine Zeichnung [§C33].
+      const zwei = tab(vor).length >= 2;
+      if(zwei) wocheVoll++; else wocheAllein++;
+      if(!zwei && _spFaktBild(d)) fehler('Tabelle mit einem allein');
+      if(!zwei) return;
     }
     if(d.type === 'tag_plus' || d.type === 'tag_hoehe'){
       let e = 0; const l = vor.filter(x => dabei(d.pid, x) && tagKey(x.created_at) === tagKey(m.created_at)).map(x => (e += delta(d.pid, x)));
@@ -5961,11 +6045,12 @@ const _katalog = JSON.parse(K.eval(`JSON.stringify((function(){
     // Und sein Fuß zeichnet sich, im Blatt wie an der Karte.
     if(!_spFaktBild(d)) fehler('ohne Zeichnung');
   });
-  return {je, falsch};
+  return {je, falsch, wocheVoll, wocheAllein};
 })())`));
-ok(Object.keys(_katalog.je).length === 7 && _katalog.falsch.length === 0,
-   'jeder der sieben Fakten stimmt mit den rohen Partien und hat seine Zeichnung',
-   JSON.stringify(_katalog.je) + (_katalog.falsch.length ? ' · ' + _katalog.falsch.slice(0, 3).join(' | ') : ''));
+ok(Object.keys(_katalog.je).length === 7 && _katalog.falsch.length === 0 && _katalog.wocheVoll > 0,
+   'jeder der sieben Fakten stimmt mit den rohen Partien und hat seine Zeichnung, die Woche erst ab zwei über der Schwelle',
+   JSON.stringify(_katalog.je) + ' · Woche ' + _katalog.wocheVoll + ' mit Tabelle, ' + _katalog.wocheAllein + ' allein'
+   + (_katalog.falsch.length ? ' · ' + _katalog.falsch.slice(0, 3).join(' | ') : ''));
 
 // ── Der härteste Tag gehört zum Spieler des Tages ──────────────────────
 // „Harter Tag für Leo" stand als eigene rote Karte eine Minute unter dem

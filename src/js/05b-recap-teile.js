@@ -976,8 +976,7 @@ function rcpBeinamenHtml(T){
   const html = (zaehlt.length ? `<div class="rcp-bns">${zaehlt.map(band).join('')}</div>` : '')
     + (neg.length ? `<div class="rcp-bn-neg">${neg.map(a => `<span data-tplayer="${esc(a.pid)}">`
         + `${zkHtml(a.ic, 'k', 'rot')}<span><b>${esc(a.name)}</b><small>${esc(pname(a.pid))}</small></span></span>`).join('')}</div>` : '')
-    + (weitere.length ? `<div class="rcp-liste chron-rest">${weitere.map(zeile).join('')}</div>`
-        + _chronMehrKnopf(weitere.length) : '');
+    + _chronRestHtml('rcp-liste', weitere.map(zeile).join(''), weitere.length);
   return {html, zahl:zaehlt.length};
 }
 

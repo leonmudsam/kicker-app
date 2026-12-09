@@ -500,10 +500,11 @@ ok(h1.includes('chron-one'), 'Profil zeigt seine Rekord-Karten');
 // Jede Karte steht im Profil, zwei offen, der Rest klappt mit seiner Zahl
 // auf. Nach der ersten steckte er hinter „Mehr anzeigen", und das Profil
 // verschwieg die meisten; alle offen schoben zehn Karten vor alles andere.
+// Ein einzelner Rest steht offen mit da.
 const _n8 = K.eval(`chroniclesOfPlayer(${JSON.stringify(IDS[8])}).length`);
 ok((h1.match(/chron-one/g)||[]).length === Math.max(1, _n8)
-   && (_n8 > 2) === (h1.indexOf('chron-rest') >= 0 && h1.indexOf('data-chron-more') >= 0),
-   'jede Rekord-Karte im Profil, ab drei zwei offen und der Rest zum Aufklappen');
+   && (_n8 > 3) === (h1.indexOf('data-chron-more') >= 0) && (_n8 > 2) === (h1.indexOf('chron-rest') >= 0),
+   'jede Rekord-Karte im Profil, ab vier zwei offen und der Rest zum Aufklappen');
 ok(h1.includes('chron-strip'), 'Profil zeigt weiter den Saison-Streifen');
 ok(!/undefined|NaN/.test(h1), 'Profil-Chronik ohne undefined');
 let sheetOk = true;
@@ -2221,7 +2222,7 @@ ok(K.eval(`(function(){
   return bad.join(',');
 })()`) === '', 'der erste Rekord der Liste ist der im Profil gezeigte');
 
-// Aufklappen gibt es im Profil erst ab drei Rekorden, mit der genauen Zahl,
+// Aufklappen gibt es im Profil erst ab vier Rekorden, mit der genauen Zahl,
 // und der Fortschritt steht nur ohne Rekord.
 ok(K.eval(`(function(){
   const bad=[];
@@ -2230,13 +2231,13 @@ ok(K.eval(`(function(){
     const h=_chronStripHtml(pid);
     const more=h.indexOf('data-chron-more')>=0;
     const next=h.indexOf('chron-one next')>=0;
-    if(more !== n > 2) bad.push((pmap()[pid]||{}).name+':more');
-    if(more && h.indexOf((n - 2 === 1 ? '1 weiteren' : (n - 2) + ' weitere') + ' anzeigen') < 0)
+    if(more !== n > 3) bad.push((pmap()[pid]||{}).name+':more');
+    if(more && h.indexOf((n - 2) + ' weitere anzeigen') < 0)
       bad.push((pmap()[pid]||{}).name+':zahl');
     if(n>0 && next) bad.push((pmap()[pid]||{}).name+':nextTrotzRekord');
   });
   return bad.join(',');
-})()`) === '', 'Aufklappen im Profil erst ab drei Rekorden und mit Zahl, Fortschritt nur ohne Rekord');
+})()`) === '', 'Aufklappen im Profil erst ab vier Rekorden und mit Zahl, Fortschritt nur ohne Rekord');
 ok(K.eval(`(function(){
   // Wer mehrere haelt, hat alle Karten offen im HTML.
   const pid=Object.keys(pmap()).find(id=>chroniclesOfPlayer(id).length>2);

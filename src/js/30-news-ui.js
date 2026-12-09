@@ -570,9 +570,9 @@ function _newsGlanzVersatz(id){
   for(let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
   return -(h % 110) / 10;
 }
-function _newsCardHtmlM2(s, isRead, istTagesKarte, fadenHtml){
-  if(((s && s.dataRef) || {}).type === 'runde') return _newsRundeHtml(s, isRead, fadenHtml);
-  if(((s && s.dataRef) || {}).type === 'ehrung') return _newsEhrungHtml(s, isRead, fadenHtml);
+function _newsCardHtmlM2(s, isRead, istTagesKarte){
+  if(((s && s.dataRef) || {}).type === 'runde') return _newsRundeHtml(s, isRead);
+  if(((s && s.dataRef) || {}).type === 'ehrung') return _newsEhrungHtml(s, isRead);
   const dcat = _displayCat(s);
   const meta = NEWS_CATEGORIES[dcat] || NEWS_CATEGORIES.fun;
   const d = s.dataRef || {};
@@ -872,7 +872,6 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte, fadenHtml){
     ${sorte === 'tafel' ? _newsPrestigeBand(s) : ''}
     ${fuss}
     ${brkSub ? `<div class="nf-brk-sub">${esc(brkSub)}</div>` : ''}
-    ${fadenHtml || ''}
   </div>` + (brk ? '</div>' : '');
 }
 

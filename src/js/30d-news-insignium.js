@@ -62,9 +62,11 @@ function _insTagTexte(zuege, schluss){
   l.forEach(z => { const e = etikett(z), da = reihe.find(x => x.e === e);
     if(da) da.n.push(nm(z.pid)); else reihe.push({e, n:[nm(z.pid)]}); });
   const teile = reihe.map(x => `${x.e} für ${_namenListe(x.n)}`);
-  const weitere = n => n === 1 ? 'eine weitere Bewegung' : `${_zahlwortDe(n)} weitere`;
+  // Der Rest wird erst ab zwei gezählt: „und eine weitere Bewegung" war so
+  // lang wie die Bewegung selbst und nannte sie nicht.
+  const weitere = n => `${_zahlwortDe(n)} weitere`;
   let title = teile.length <= 3 ? _namenListe(teile) : `${teile.slice(0, 2).join(', ')} und ${weitere(teile.length - 2)}`;
-  if(title.length > 96) title = `${teile[0]} und ${weitere(teile.length - 1)}`;
+  if(title.length > 96 && teile.length > 2) title = `${teile[0]} und ${weitere(teile.length - 1)}`;
   return {title:title.charAt(0).toUpperCase() + title.slice(1), desc:satz(l[0]).desc};
 }
 

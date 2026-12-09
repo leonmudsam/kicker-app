@@ -66,13 +66,15 @@ function _ehrungKarte(roh, id, T, ref){
   }));
   // Ohne Klasse als Nachsatz: „…zum 17. Mal, eine seltene Auszeichnung."
   // hängte an den Satz, was der Fuß der Karte je Klasse schon zeigt.
-  // Das wievielte Mal als Ziffer, wie im Blatt darunter („1. Mal"): mit
-  // „zum ersten Mal" stand im Satz keine Zahl, und Prestige soll er nicht
-  // nennen — das steht bei den Klassen.
-  // „zum 1. Mal" las sich wie eine Zählung; das erste Mal ist ein Ereignis.
+  // Das wievielte Mal ab dem zweiten als Ziffer, wie im Blatt darunter;
+  // „zum 1. Mal" las sich wie eine Zählung, das erste Mal ist ein Ereignis.
+  // Prestige nennt der Satz nicht, das steht bei den Klassen.
   // Ohne „dabei": „Leon holt dabei ‚Player of the Day‘" verwies auf die
   // Schlagzeile davor und las sich allein im Blatt wie ein halber Satz.
-  const desc = `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal.`;
+  // Eine einmalige Auszeichnung wird freigeschaltet, nicht zum ersten Mal
+  // geholt: ein zweites Mal gibt es nicht [allgemein].
+  const desc = badgeEinmalig(top.q.id) ? `${nm(top.pid)} schaltet „${top.q.name}“ frei.`
+    : `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
     prio:STORY_PRIO.ehrung, title, desc,
@@ -451,11 +453,11 @@ function _ehrungZeitraum(d){
 // Auszeichnung trägt die Karte den Schimmer des Seltenen, wie eine einzelne
 // seltene Auszeichnung im Feed [§C25]; eine seltene allein reicht nicht,
 // sie steht in fast jeder Ehrung.
-function _newsEhrungHtml(s, isRead, fadenHtml){
+function _newsEhrungHtml(s, isRead){
   const d = s.dataRef || {};
   const sp = Array.isArray(d.spieler) ? d.spieler : [];
   const zr = _ehrungZeitraum(d);
-  if(d.periode) return _newsEhrungKompaktHtml(s, d, sp, zr, isRead, fadenHtml);
+  if(d.periode) return _newsEhrungKompaktHtml(s, d, sp, zr, isRead);
   const glanz = sp.some(x => (x.posten || []).some(q => q.klasse === 'legendary'));
   return `<div class="nf-card nf-s-badge nf-ehrung nfc-badge${glanz ? ' nf-glanz' : ''}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}"`
     + `${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
@@ -464,7 +466,7 @@ function _newsEhrungHtml(s, isRead, fadenHtml){
       <span class="nf-when">${svgI('clock')}${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     ${_ehrungSaeulen(sp, false)}
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${zr ? `<div class="eh-zr"><span class="eh-zr-k">${esc(zr.vor)}</span> <span class="eh-zr-t">${esc(zr.wann)}</span></div>` : ''}</div>
-      <span class="nf-chev">${svgI('chevron')}</span></div>${fadenHtml || ''}</div>`;
+      <span class="nf-chev">${svgI('chevron')}</span></div></div>`;
 }
 
 // ── Die Karte eines Tages, einer Woche, eines Monats: knapp ─────────────
@@ -482,7 +484,7 @@ const EH_KOMPAKT = 5;
 // Wie die Ehrung eines Zeitraums heißt, mit ihrem Zeichen: auf der Karte,
 // im Band „Breaking" und über ihrem Blatt derselbe Name [§C27].
 const EH_ART = {monat:['crown', 'Ehrung des Monats'], woche:['weekKing', 'Ehrung der Woche'], tag:['dayKing', 'Ehrung des Tages']};
-function _newsEhrungKompaktHtml(s, d, sp, zr, isRead, fadenHtml){
+function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
   const pm = pmap(), klassen = _ehrungKlassen(sp);
   const da = sp.filter(x => x && pm[x.pid] && x.summe > 0);
   // Nie „+1": wer als Einziger übrig bliebe, steht mit Gesicht da [§C33].
@@ -512,7 +514,7 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead, fadenHtml){
       + `<div class="eh-kp-b">${klassen.map(z => `<i class="${z.id}" style="flex-grow:${z.p}"></i>`).join('')}</div></div>` : ''}
     ${_ehrungSchlussHtml(d.tagesschluss, {max:3, kopf:true})}
     ${g && pm[g.pid] ? _spGegenHtml(g) : ''}
-    ${grund ? `<div class="nf-brk-sub">${esc(grund)}</div>` : ''}${fadenHtml || ''}</div>` + (brk ? '</div>' : '');
+    ${grund ? `<div class="nf-brk-sub">${esc(grund)}</div>` : ''}</div>` + (brk ? '</div>' : '');
 }
 
 // Wer an einem Tag am meisten Elo abgab, als Zeile auf der Karte, die den
@@ -545,7 +547,7 @@ function _ehrungSchlussHtml(l, o){
   if(!z.length) return '';
   if(o.blatt !== undefined) return _ehrungSchlussBlattHtml(z, o.blatt);
   const wechsel = z.filter(x => x.fall !== 'gesteigert');
-  const vorn = o.max ? (wechsel.length ? wechsel : z).slice(0, o.max) : z, rest = z.length - vorn.length;
+  const vorn = o.max ? mitEinzelRest((wechsel.length ? wechsel : z).slice(0, o.max), z) : z, rest = z.length - vorn.length;
   const ton = x => x.art === 'chronik' ? 'chronik' : x.art === 'insignium' ? 'insignium'
     : x.kammer === 'mark' ? 'marke' : x.kammer === 'fuegung' ? 'fuegung' : 'rekord';
   const satz = x => x.namen && String(x.text).indexOf(x.namen) === 0
