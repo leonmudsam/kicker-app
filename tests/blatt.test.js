@@ -4287,8 +4287,10 @@ const ok = (c, msg, det) => {
      'der Verlauf baut sich nicht auf und trägt kein Licht, auch nicht beim Wählen eines Spielers', JSON.stringify(verlaufRuhig));
   // Rechnet ein Reiter lange, antwortet die Leiste trotzdem sofort: der
   // Schlitten fährt, bevor gerechnet ist; nach 90 ms dunkelt der Schleier
-  // den alten Reiter ab, nach 120 ms läuft die Ladelinie. Steht der neue,
-  // ist von beidem nichts mehr zu sehen [§C43].
+  // den alten Reiter ab. Steht der neue, ist er fort [§C43]. Eine Linie
+  // unter der Kopfleiste lief bei jedem Öffnen und Wechsel und sagte nichts,
+  // was der Punkt oben links nicht sagt: gemessen wird jedes flache, breite
+  // Teil in der Kopfleiste, gleich wie es heißt, auch während Daten kommen.
   const bruecke = await page.evaluate(async () => {
     const K = window.__k.eval.bind(window.__k);
     const bild = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -4298,20 +4300,23 @@ const ok = (c, msg, det) => {
     const sl = document.querySelector('.botnav .nav-schlitten') || document.createElement('i'), vor = sl.style.transform;
     document.querySelector('[data-nav="teams"]').click();
     const verzug = sel => { const e = document.querySelector(sel); return e ? e.getAnimations().map(a => a.effect.getTiming().delay) : []; };
+    const leiste = document.querySelector('.appbar');
+    const linien = () => [...leiste.querySelectorAll('*')].filter(e => e.offsetWidth > leiste.offsetWidth / 2 && e.offsetHeight > 0 && e.offsetHeight <= 4).length;
     const sofort = {schlitten:sl.style.transform !== vor && sl.getAnimations().length > 0,
-      schleier:verzug('.reiter-schleier'), linie:verzug('.lade-linie'), alt:document.getElementById('main')._renderTab};
+      schleier:verzug('.reiter-schleier'), linie:linien(), alt:document.getElementById('main')._renderTab};
     await warte(800); await bild();
     const danach = {neu:document.getElementById('main')._renderTab,
       schleier:(e => e ? getComputedStyle(e).opacity : 'fehlt')(document.querySelector('.reiter-schleier')),
-      linie:(e => e ? e.getAnimations().length : -1)(document.querySelector('.lade-linie'))};
+      linie:linien()};
     K('render = window.__r0; 0');
+    K("setConn('lädt', 'load'); 0"); danach.laden = linien(); K("setConn('verbunden', 'ok'); 0");
     K("tab='ranking';render()"); await bild();
     return {sofort, danach};
   });
-  ok(bruecke.sofort.schlitten && bruecke.sofort.alt === 'ranking' && bruecke.sofort.schleier.join() === '90' && bruecke.sofort.linie.join() === '120',
-     'rechnet ein Reiter lange, fährt der Schlitten sofort, und Schleier und Ladelinie überbrücken', JSON.stringify(bruecke.sofort));
-  ok(bruecke.danach.neu === 'teams' && bruecke.danach.schleier === '0' && bruecke.danach.linie === 0,
-     'steht der neue Reiter, sind Schleier und Ladelinie fort', JSON.stringify(bruecke.danach));
+  ok(bruecke.sofort.schlitten && bruecke.sofort.alt === 'ranking' && bruecke.sofort.schleier.join() === '90' && bruecke.sofort.linie === 0,
+     'rechnet ein Reiter lange, fährt der Schlitten sofort, der Schleier überbrückt, und unter der Kopfleiste läuft keine Linie', JSON.stringify(bruecke.sofort));
+  ok(bruecke.danach.neu === 'teams' && bruecke.danach.schleier === '0' && bruecke.danach.linie === 0 && bruecke.danach.laden === 0,
+     'steht der neue Reiter, ist der Schleier fort, und auch während Daten kommen, läuft keine Linie', JSON.stringify(bruecke.danach));
   // Der Schlitten des Wählers fährt los, bevor gerechnet ist; nach dem
   // Neuzeichnen fährt der neue dort weiter, wo der alte war — nicht von
   // vorn und nicht gleich am Ziel.
@@ -5839,6 +5844,24 @@ return JSON.stringify(funde,null,1);
      && posKarte.imBild && posKarte.fehler.length === 0 && posKarte.oeffnet,
      'der Positionsverlauf steht unter der Rangliste als erste Karte, zeigt jede Linie des Verlaufs und öffnet ihn',
      JSON.stringify(Object.assign({}, posKarte, {fehler: (posKarte.fehler || []).slice(0, 2)})));
+  // Die Ewige Tafel ist alle Saisons zugleich: Positionsverlauf und
+  // Rückblick eines Monats standen unter ihr, als gehörten sie zu ihr. Unter
+  // Gesamt bleibt nur die Tafel der Ruheständler [§C40].
+  const gesamtWerkzeug = await page.evaluate(() => {
+    const K = window.__k.eval.bind(window.__k);
+    K(`closeSheet(true); tab='ranking'; period='all'; render(); 'x'`);
+    const out = {karten: document.querySelectorAll('#main .seasontools .st-card').length,
+      kopf: [...document.querySelectorAll('#main .st-sec')].map(e => e.textContent.trim()),
+      ruhe: !!document.querySelector('#main .seasontools [data-einblick="ruhe_liga"]'),
+      ruheSoll: K('ruhestandSpieler().length') > 0};
+    K(`closeSheet(true); period='season'; render(); 'x'`);
+    out.saison = document.querySelectorAll('#main .seasontools .st-card').length;
+    return out;
+  });
+  ok(gesamtWerkzeug.karten === 0 && gesamtWerkzeug.kopf.length === 0 && gesamtWerkzeug.saison > 0
+     && gesamtWerkzeug.ruhe === gesamtWerkzeug.ruheSoll,
+     'unter der Ewigen Tafel stehen kein Positionsverlauf und kein Saison-Rückblick, nur die Ruheständler',
+     JSON.stringify(gesamtWerkzeug));
 
   // ── Der Positionsverlauf liest sich als Tabelle über die Zeit ─────
   //    Er zeigte gerade Linien, die Namen mit „…" gekürzt neben dem

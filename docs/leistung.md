@@ -367,8 +367,7 @@ Licht, rund zwei Drittel der Zeit eine Runde: gemessen im eingeschwungenen
 Zustand 8 ms Hauptthread je Sekunde, solange es läuft, ohne Licht unter
 1 ms — der Grundpreis jeder laufenden Animation, gleich ob Ring, Schein
 oder beides, und gleich um welches Ziel; Stil, Layout und Malen bleiben bei
-null. Der Schlitten unten und die Ladelinie sind zwei Ebenen mehr,
-zusammen unter 1 % der Fläche. Das Kantenlicht dreht und blendet auf dem
+null. Der Schlitten unten ist eine Ebene mehr, unter 1 % der Fläche. Das Kantenlicht dreht und blendet auf dem
 Compositor: Liga mit drei Lichtern 23,7 ms Hauptthread je Sekunde, ohne
 24,6 ms.
 

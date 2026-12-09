@@ -7262,9 +7262,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   @keyframes aufbauSchlitten{from{opacity:0;transform:scaleX(.3)}}
   .reiter-schleier{position:fixed;left:0;right:0;top:0;bottom:0;z-index:30;max-width:520px;margin:0 auto;pointer-events:none;
     background:var(--bg);opacity:0;will-change:opacity}
-  .lade-linie{position:absolute;left:0;right:0;bottom:0;height:2px;pointer-events:none;transform-origin:0 50%;
-    will-change:transform,opacity;transform:scaleX(0);opacity:0;border-radius:2px;
-    background:linear-gradient(90deg,rgba(190,242,100,0),var(--acid) 40%,var(--acid));box-shadow:0 0 10px rgba(190,242,100,.5)}
   .dot{position:relative}
   .dot.ping::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--acid);opacity:0}
   @media(prefers-reduced-motion:no-preference){
@@ -7359,7 +7356,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.eebf45f3';
+const BUILD_VERSION='2026.12.09.97a51802';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -11671,7 +11668,7 @@ function renderNav(){
       <span class="lb">${lb}</span></button>`).join('');
   document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
     _reiterSetzen(b.dataset.nav);
-    if(tab==='ranking'){ _ladeStart('daten'); _ligaAktualisieren(); }});
+    if(tab==='ranking') _ligaAktualisieren();});
   nav._navKnoop=nav.firstElementChild;
   }
   document.querySelectorAll('[data-nav]').forEach(b=>{
@@ -12397,42 +12394,11 @@ function _navSchlitten(sofort){
 }
 if(typeof addEventListener === 'function') addEventListener('resize', () => _navSchlitten(true));
 
-let _ladeLinie = null, _ladeLauf = null, _ladeNot = 0;
-const _ladeGruende = new Set();
-function _ladeStart(grund){
-  if(!_bewegungDa()) return;
-  _ladeGruende.add(grund);
-  if(_ladeLauf || _bewegungRuhig()) return;
-  const leiste = document.querySelector('.appbar');
-  if(!leiste) return;
-  if(!_ladeLinie){
-    _ladeLinie = document.createElement('i');
-    _ladeLinie.className = 'lade-linie'; _ladeLinie.setAttribute('aria-hidden', 'true');
-  }
-  if(_ladeLinie.parentNode !== leiste) leiste.appendChild(_ladeLinie);
-  _ladeLauf = _ladeLinie.animate([{transform:'scaleX(0)', opacity:1}, {transform:'scaleX(.88)', opacity:1}],
-    {duration:2400, delay:120, easing:'cubic-bezier(.08,.7,.2,1)', fill:'both'});
-  clearTimeout(_ladeNot);
-  _ladeNot = setTimeout(() => { _ladeGruende.clear(); _ladeEnde(''); }, 15000);
-}
-function _ladeEnde(grund){
-  _ladeGruende.delete(grund);
-  if(!_ladeLauf || _ladeGruende.size) return;
-  clearTimeout(_ladeNot); _ladeNot = 0;
-  const lauf = _ladeLauf; _ladeLauf = null;
-  const sichtbar = (lauf.currentTime || 0) > 120;
-  lauf.cancel();
-  if(sichtbar && !_bewegungRuhig())
-    _ladeLinie.animate([{transform:'scaleX(.88)', opacity:1}, {transform:'scaleX(1)', opacity:1, offset:.5},
-      {transform:'scaleX(1)', opacity:0}], {duration:320, easing:'ease-out'});
-}
-
 let _schleier = null, _schleierLauf = null;
 function _wechselBeginnt(neuerReiter){
   if(!_bewegungDa()) return;
   _wechselZiel = tab;
   const knopf = neuerReiter ? null : _wahlSofort();
-  _ladeStart('wechsel');
   if(_schleierLauf || _bewegungRuhig()) return;
   const app = document.getElementById('app');
   if(!app) return;
@@ -12466,7 +12432,6 @@ function _wahlSofort(){
   return b;
 }
 function _wechselSteht(){
-  _ladeEnde('wechsel');
   if(!_schleierLauf) return;
   const von = .6 * (_schleierLauf.effect.getComputedTiming().progress || 0);
   _schleierLauf.cancel(); _schleierLauf = null;
@@ -12831,8 +12796,6 @@ function _lichtBeobachten(ziel){
 let _verbunden = false;
 function _connBewegung(c){
   if(!_bewegungDa()) return;
-  if(c === 'load') return _ladeStart('daten');
-  _ladeEnde('daten');
   if(c !== 'ok' || _verbunden) return;
   _verbunden = true;
   const punkt = document.getElementById('connDot');
@@ -13119,12 +13082,13 @@ function _seasonToolsHtml(){
   const cur = currentSeason();
   const sid = ligaSaisonId();
   const laeuft = sid === cur.id;
-  const hasPos = matchesInSeason(sid).length > 0;
+  const gesamt = period === 'all';
+  const hasPos = !gesamt && matchesInSeason(sid).length > 0;
   const past = seasons.filter(s => s.id !== cur.id)
     .sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
   const recapS = laeuft ? past[0] : seasons.find(s => s.id === sid);
-  const hasRecap = !!recapS;
-  const ruhe = period === 'all' ? ruhestandSpieler() : [];
+  const hasRecap = !gesamt && !!recapS;
+  const ruhe = gesamt ? ruhestandSpieler() : [];
   const ruheHtml = ruhe.length ? einblickHtml('ruhe_liga', ruhe.length === 1 ? 'ein Spieler' : ruhe.length + ' Spieler') : '';
   if(!hasPos && !hasRecap && !ruheHtml) return '';
   const recapIc = `<svg viewBox="0 0 24 24"><path d="M7 4v6a5 5 0 0010 0V4H7zM7 4H4v2a3 3 0 003 3M17 4h3v2a3 3 0 01-3 3M12 15v3M9 21h6"/></svg>`;
@@ -13145,7 +13109,7 @@ function _seasonToolsHtml(){
       <span class="st-k"><span class="st-ic">${recapIc}</span><span class="st-kt"><span class="st-tt">Saison-Rückblick</span>
       <span class="st-su">${esc(seasonLabel(recapS.id))} ansehen</span></span><i class="st-pf">${svgI('chevron')}</i></span></button>`;
   }
-  return `<div class="seasontools"><div class="st-sec">Mehr zur Saison</div>${cards ? `<div class="st-grid one">${cards}</div>` : ''}${ruheHtml}</div>`;
+  return `<div class="seasontools">${cards ? `<div class="st-sec">Mehr zur Saison</div><div class="st-grid one">${cards}</div>` : ''}${ruheHtml}</div>`;
 }
 
 function ruhestandTafelHtml(){

@@ -161,7 +161,7 @@ function renderNav(){
   // Reiter sähe eingeschaltet aus.
   document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
     _reiterSetzen(b.dataset.nav);
-    if(tab==='ranking'){ _ladeStart('daten'); _ligaAktualisieren(); }});
+    if(tab==='ranking') _ligaAktualisieren();});
   nav._navKnoop=nav.firstElementChild;
   }
   document.querySelectorAll('[data-nav]').forEach(b=>{
@@ -401,7 +401,7 @@ function _renderNachEingabe(){
   }
   root.setAttribute('aria-busy','true');
   // Ein Reiter oder eine Ansicht darin, gewählt durch ein Tippen, baut sich
-  // auf; rechnet sie länger, überbrücken Schleier und Ladelinie [§C43].
+  // auf; rechnet sie länger, überbrückt der Schleier [§C43].
   if(root._renderTab) _wechselBeginnt(root._renderTab!==tab);
   // Nur beim Wechsel des Reiters: die alte Ergebnisliste darf kein Profil
   // oder Match mehr öffnen. Filter derselben Ansicht bleiben bedienbar,

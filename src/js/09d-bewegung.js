@@ -347,42 +347,6 @@ function _navSchlitten(sofort){
 // seine neue Stelle, ohne zu fahren.
 if(typeof addEventListener === 'function') addEventListener('resize', () => _navSchlitten(true));
 
-// Die Ladelinie unter der Kopfleiste: solange Daten kommen oder ein Reiter
-// rechnet, erst nach 120 ms — was schneller ist, braucht keine Linie —, auf
-// dem Compositor. Sie endet, wenn kein Grund mehr gilt; das Ende der Daten
-// meldet `setConn`. Gilt ein Grund nach 15 s noch, endet sie trotzdem: eine
-// Linie, die nie ankommt, sagt nur, dass etwas hängt.
-let _ladeLinie = null, _ladeLauf = null, _ladeNot = 0;
-const _ladeGruende = new Set();
-function _ladeStart(grund){
-  if(!_bewegungDa()) return;
-  _ladeGruende.add(grund);
-  if(_ladeLauf || _bewegungRuhig()) return;
-  const leiste = document.querySelector('.appbar');
-  if(!leiste) return;
-  if(!_ladeLinie){
-    _ladeLinie = document.createElement('i');
-    _ladeLinie.className = 'lade-linie'; _ladeLinie.setAttribute('aria-hidden', 'true');
-  }
-  if(_ladeLinie.parentNode !== leiste) leiste.appendChild(_ladeLinie);
-  _ladeLauf = _ladeLinie.animate([{transform:'scaleX(0)', opacity:1}, {transform:'scaleX(.88)', opacity:1}],
-    {duration:2400, delay:120, easing:'cubic-bezier(.08,.7,.2,1)', fill:'both'});
-  clearTimeout(_ladeNot);
-  _ladeNot = setTimeout(() => { _ladeGruende.clear(); _ladeEnde(''); }, 15000);
-}
-function _ladeEnde(grund){
-  _ladeGruende.delete(grund);
-  if(!_ladeLauf || _ladeGruende.size) return;
-  clearTimeout(_ladeNot); _ladeNot = 0;
-  const lauf = _ladeLauf; _ladeLauf = null;
-  const sichtbar = (lauf.currentTime || 0) > 120;
-  lauf.cancel();
-  // Nur wenn sie zu sehen war, läuft sie zu Ende und verlischt.
-  if(sichtbar && !_bewegungRuhig())
-    _ladeLinie.animate([{transform:'scaleX(.88)', opacity:1}, {transform:'scaleX(1)', opacity:1, offset:.5},
-      {transform:'scaleX(1)', opacity:0}], {duration:320, easing:'ease-out'});
-}
-
 // Der Schleier: eine feste, einfarbige Fläche über dem Inhalt, die immer
 // da ist und unsichtbar wartet. Rechnet eine Ansicht länger als 90 ms,
 // dunkelt er die alte ab; die neue baut sich darunter auf, und er hebt
@@ -396,7 +360,6 @@ function _wechselBeginnt(neuerReiter){
   if(!_bewegungDa()) return;
   _wechselZiel = tab;
   const knopf = neuerReiter ? null : _wahlSofort();
-  _ladeStart('wechsel');
   if(_schleierLauf || _bewegungRuhig()) return;
   const app = document.getElementById('app');
   if(!app) return;
@@ -450,7 +413,6 @@ function _wahlSofort(){
 // schon ist, sagt die Animation selbst — getComputedStyle erzwänge hier,
 // direkt nach dem Zeichnen, eine Stilberechnung.
 function _wechselSteht(){
-  _ladeEnde('wechsel');
   if(!_schleierLauf) return;
   const von = .6 * (_schleierLauf.effect.getComputedTiming().progress || 0);
   _schleierLauf.cancel(); _schleierLauf = null;
@@ -980,8 +942,6 @@ function _lichtBeobachten(ziel){
 let _verbunden = false;
 function _connBewegung(c){
   if(!_bewegungDa()) return;
-  if(c === 'load') return _ladeStart('daten');
-  _ladeEnde('daten');
   if(c !== 'ok' || _verbunden) return;
   _verbunden = true;
   const punkt = document.getElementById('connDot');

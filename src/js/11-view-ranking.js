@@ -20,9 +20,13 @@ function _seasonToolsHtml(){
   const cur = currentSeason();
   const sid = ligaSaisonId();
   const laeuft = sid === cur.id;
+  // Die Ewige Tafel ist alle Saisons zugleich: Verlauf und Rückblick eines
+  // Monats standen unter ihr, als gehörten sie zu ihr. Unter Gesamt bleibt
+  // nur die Tafel der Ruheständler, die zur Laufbahn gehört.
+  const gesamt = period === 'all';
   // Der Verlauf braucht Partien — in einer Saison ohne eine einzige gäbe es
   // nichts zu zeichnen.
-  const hasPos = matchesInSeason(sid).length > 0;
+  const hasPos = !gesamt && matchesInSeason(sid).length > 0;
   // Die jüngste abgeschlossene zuerst, egal in welcher Reihenfolge die
   // Saisons geladen wurden: aufsteigend sortiert stand hier der Mai.
   const past = seasons.filter(s => s.id !== cur.id)
@@ -30,11 +34,11 @@ function _seasonToolsHtml(){
   // Zurückblicken lässt sich nur auf eine abgeschlossene Saison. Steht die
   // laufende oben, bleibt es beim letzten abgeschlossenen Monat.
   const recapS = laeuft ? past[0] : seasons.find(s => s.id === sid);
-  const hasRecap = !!recapS;
+  const hasRecap = !gesamt && !!recapS;
   // Die Ruheständler stehen unter Gesamt, zu und am Ende [§C40]: die Ewige
   // Tafel darüber vergleicht nur, wer noch spielt, und ihre Laufbahn ist
   // trotzdem nicht weg.
-  const ruhe = period === 'all' ? ruhestandSpieler() : [];
+  const ruhe = gesamt ? ruhestandSpieler() : [];
   const ruheHtml = ruhe.length ? einblickHtml('ruhe_liga', ruhe.length === 1 ? 'ein Spieler' : ruhe.length + ' Spieler') : '';
   if(!hasPos && !hasRecap && !ruheHtml) return '';
   const recapIc = `<svg viewBox="0 0 24 24"><path d="M7 4v6a5 5 0 0010 0V4H7zM7 4H4v2a3 3 0 003 3M17 4h3v2a3 3 0 01-3 3M12 15v3M9 21h6"/></svg>`;
@@ -64,7 +68,7 @@ function _seasonToolsHtml(){
       <span class="st-k"><span class="st-ic">${recapIc}</span><span class="st-kt"><span class="st-tt">Saison-Rückblick</span>
       <span class="st-su">${esc(seasonLabel(recapS.id))} ansehen</span></span><i class="st-pf">${svgI('chevron')}</i></span></button>`;
   }
-  return `<div class="seasontools"><div class="st-sec">Mehr zur Saison</div>${cards ? `<div class="st-grid one">${cards}</div>` : ''}${ruheHtml}</div>`;
+  return `<div class="seasontools">${cards ? `<div class="st-sec">Mehr zur Saison</div><div class="st-grid one">${cards}</div>` : ''}${ruheHtml}</div>`;
 }
 
 // ── Die Tafel der Ruheständler [§C40] ───────────────────────────────

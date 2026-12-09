@@ -75,10 +75,9 @@ Reiters verbraucht ihn und nimmt dann kein Licht mit), `_wahlKnopf` (der
 Knopf eines Wählers, den der laufende Klick getroffen hat; er gilt nur für
 diesen Klick, `_wahlSofort` verbraucht ihn) und `_aufbauTeile` (die
 Teile, die gerade aufbauen; ihr Ende, eine Berührung oder der nächste
-Aufbau räumt sie). Beim Wechsel: `_ladeGruende` (warum die Ladelinie läuft:
-`wechsel`, `daten`; sie endet, wenn keiner mehr gilt), `_ladeLauf` und
-`_schleierLauf` (die laufenden Animationen) und `_verbunden` (ob der Punkt
-schon einmal „verbunden" gezeigt hat; er wird nicht zurückgesetzt).
+Aufbau räumt sie). Beim Wechsel: `_schleierLauf` (die laufende Animation)
+und `_verbunden` (ob der Punkt schon einmal „verbunden" gezeigt hat; er
+wird nicht zurückgesetzt).
 Am Blatt hängt `_vs`, die Vorstellung eines Rückblicks (`_vorstellung`):
 ihr Zeitplan, ihre Zeitgeber, ihr IntersectionObserver und die Teile, die
 noch warten (`wartet`); ein neues Blatt und das Schließen räumen sie
@@ -635,9 +634,8 @@ seiner Zeit ab (`_aufbauAuftrag`), die Klasse `.aufbau` am Wurzelknoten nach
 seiner Bahn; `tests/start` sieht nach, dass danach nichts davon im Dokument
 steht. Ein Licht oder Band mit Verzögerung steht bis zu seinem Einsatz ohne
 Kasten in seiner Karte, und ein Zeitgeber je Licht gibt es dann frei
-(`_lichtWartet`, `.kl-wartet`); beim Neuzeichnen wandert es mit. Die Ladelinie endet spätestens 15 s nach ihrem Beginn (`_ladeNot`),
-auch wenn ein Grund noch gilt. Der Hinweis „x neue Stories" blendet nach 7 s
-aus, wenn er der erste nach dem Öffnen ist (`_newsToastSchonDa`), sonst nach
+(`_lichtWartet`, `.kl-wartet`); beim Neuzeichnen wandert es mit. Der Hinweis
+„x neue Stories" blendet nach 7 s aus, wenn er der erste nach dem Öffnen ist (`_newsToastSchonDa`), sonst nach
 4 s (`_newsToastHideTimer`); der Ring an der Pille räumt seine Klasse nach
 2,4 s (`_rufAuftrag`); die Pille „News" trägt `.kommt` 1,1 s lang. Das Licht im Feed beobachtet 280 ms nach dem Öffnen, wenn
 das Blatt eingefahren ist, welche Karten im Bild stehen, das an Story und Auszeichnung kommt nach 120 ms; was ein Blatt
