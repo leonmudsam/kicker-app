@@ -7239,6 +7239,22 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     .aufbau .nav-schlitten::before{animation:aufbauSchlitten .4s cubic-bezier(.3,1.3,.5,1) .42s both}
     .dot.ping::after{animation:aufbauPing .9s ease-out 2}
   }
+
+  #zieh{position:fixed;left:50%;top:calc(var(--safe-top) + 60px);z-index:39;width:34px;height:34px;margin:-34px 0 0 -17px;
+    display:grid;place-items:center;border-radius:50%;pointer-events:none;opacity:0;
+    background:var(--surface);box-shadow:0 0 0 1px var(--line2),0 8px 20px -6px rgba(0,0,0,.7)}
+  #zieh.an{opacity:1}
+  #zieh:not(.an){transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s .05s}
+  #zieh.laedt{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  #zieh svg{width:22px;height:22px;transform:rotate(-90deg)}
+  #zieh circle{fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;
+    stroke-dasharray:50.27;stroke-dashoffset:calc(50.27 * (1 - var(--q,0)))}
+  #zieh.voll circle,#zieh.laedt circle{stroke:var(--acid)}
+  #zieh.laedt circle{stroke-dashoffset:34}
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes ziehDreh{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+    #zieh.laedt svg{animation:ziehDreh .8s linear infinite}
+  }
 </style>
 </head>
 <body>
@@ -7311,7 +7327,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.ab0a04fe';
+const BUILD_VERSION='2026.12.09.a42c90d4';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -11667,16 +11683,88 @@ try {
 
 let _ligaRefreshAuftrag=null;
 function _ligaAktualisieren(){
-  if(_ligaRefreshAuftrag) return;
+  if(_ligaRefreshAuftrag) return _ligaRefreshAuftrag.fertig;
   const a={frame:0,timer:0};_ligaRefreshAuftrag=a;
-  a.frame=requestAnimationFrame(()=>{
-    a.timer=setTimeout(()=>{
-      Promise.resolve().then(()=>loadAll({leise:true})).catch(e=>{
-        console.warn('Liga aktualisieren:',e);
-      }).finally(()=>{if(_ligaRefreshAuftrag===a) _ligaRefreshAuftrag=null;});
-    },0);
+  a.fertig=new Promise(los=>{
+    a.frame=requestAnimationFrame(()=>{
+      a.timer=setTimeout(()=>{
+        Promise.resolve().then(()=>loadAll({leise:true})).catch(e=>{
+          console.warn('Liga aktualisieren:',e);
+        }).finally(()=>{if(_ligaRefreshAuftrag===a) _ligaRefreshAuftrag=null;los();});
+      },0);
+    });
   });
+  return a.fertig;
 }
+
+const ZIEH_WEG = 140, ZIEH_RUHE = 400;
+let _ziehScroll = -1e9;
+window.addEventListener('scroll', () => { _ziehScroll = performance.now(); }, {passive:true});
+(function(){
+  let start = null, an = false, weg = 0, laeuft = false;
+  const oben = () => (document.scrollingElement || document.documentElement).scrollTop <= 0;
+  const ring = () => {
+    let z = document.getElementById('zieh');
+    if(!z){
+      z = document.createElement('div'); z.id = 'zieh'; z.setAttribute('aria-hidden', 'true');
+      z.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>';
+      document.body.appendChild(z);
+    }
+    return z;
+  };
+  const zeigen = w => {
+    const z = ring(), q = Math.min(1, w / ZIEH_WEG);
+    z.classList.add('an'); z.classList.toggle('voll', q >= 1);
+    z.style.setProperty('--q', q.toFixed(3));
+    z.style.transform = `translateY(${Math.round(Math.min(64, w * .46))}px)`;
+  };
+  const einholen = () => {
+    const z = document.getElementById('zieh');
+    if(!z) return;
+    z.classList.remove('an', 'voll', 'laedt'); z.style.transform = ''; z.style.removeProperty('--q');
+  };
+  const holen = () => {
+    laeuft = true;
+    const z = ring(), t0 = performance.now();
+    z.classList.add('laedt'); z.style.transform = 'translateY(48px)';
+    Promise.resolve(_ligaAktualisieren()).catch(() => {}).then(() => {
+      setTimeout(() => { laeuft = false; einholen(); }, Math.max(0, 500 - (performance.now() - t0)));
+    });
+  };
+  document.addEventListener('touchstart', e => {
+    start = null; an = false; weg = 0;
+    if(laeuft || e.touches.length !== 1 || _etwasOffen() || !oben()) return;
+    if(performance.now() - _ziehScroll < ZIEH_RUHE) return;
+    const t = e.target;
+    if(!t || !t.closest || t.closest('input,textarea,select,[contenteditable]')) return;
+    for(let p = t; p && p !== document.body; p = p.parentElement){
+      if(p.scrollWidth > p.clientWidth + 1){
+        const ox = getComputedStyle(p).overflowX;
+        if(ox === 'auto' || ox === 'scroll') return;
+      }
+    }
+    start = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+  }, {passive:true});
+  document.addEventListener('touchmove', e => {
+    if(!start) return;
+    if(e.touches.length !== 1){ start = null; einholen(); return; }
+    const dx = e.touches[0].clientX - start.x, dy = e.touches[0].clientY - start.y;
+    if(!an){
+      if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if(dy <= 0 || Math.abs(dx) * 2 > dy || !oben()){ start = null; return; }
+      an = true;
+    }
+    weg = Math.max(0, dy - 10);
+    zeigen(weg);
+  }, {passive:true});
+  document.addEventListener('touchend', () => {
+    if(!start) return;
+    const voll = an && weg >= ZIEH_WEG && !_etwasOffen();
+    start = null; an = false;
+    if(voll) holen(); else einholen();
+  }, {passive:true});
+  document.addEventListener('touchcancel', () => { if(start){ start = null; an = false; einholen(); } }, {passive:true});
+})();
 
 function _eingabeOffen(){
   const root=document.getElementById('main');
@@ -15684,10 +15772,12 @@ let _sheetStack = [];
 let _sheetReopen = null;
 let _sheetPopping = false;
 function _sheetSetReopen(fn){ _sheetReopen = (typeof fn === 'function') ? fn : null; }
-function _pushCurrentSheet(){
+function _pushCurrentSheet(ueber){
   if(!_sheetReopen) return;
   const sheet = document.getElementById('sheet');
-  _sheetStack.push({ fn: _sheetReopen, scroll: sheet ? sheet.scrollTop : 0 });
+  const fn = _sheetReopen;
+  _sheetStack.push({ fn: typeof ueber === 'function' ? () => { fn(); try { ueber(); } catch(e){} } : fn,
+    scroll: sheet ? sheet.scrollTop : 0 });
 }
 let _sheetAnimating = false;
 function _afterTransition(el, prop, ms, fn){
@@ -15744,11 +15834,11 @@ function _animateSheetSwap(swapFn){
     });
   });
 }
-function sheetNav(openChild){
+function sheetNav(openChild, ueber){
   const sheet = document.getElementById('sheet');
   const stacking = sheet && sheet.classList.contains('show') && _sheetReopen && !_sheetPopping;
   if(stacking){
-    _pushCurrentSheet();
+    _pushCurrentSheet(ueber);
     _animateSheetSwap(() => { try { openChild(); } catch(e){ _sheetStack.pop(); } });
   } else {
     try { openChild(); } catch(e){ _sheetStack.pop(); }
@@ -18512,10 +18602,11 @@ function _badgeSchlussZeile(z){
   </div>`;
 }
 function _bpWeiter(fn){
+  const bp = document.getElementById('bp'), bid = bp && bp._bid, bpid = bp && bp._pid;
   closeBadgePopover();
-  const ndBg = document.getElementById('ndBg');
-  if(ndBg && ndBg.classList.contains('show')) closeNewsDetail();
-  sheetNav(() => { try { fn(); } catch(e){} });
+  const story = _ndZurueckFn();
+  if(story) closeNewsDetail();
+  sheetNav(() => { try { fn(); } catch(e){} }, () => { if(story) story(); if(bid) showBadgePopover(bid, bpid); });
 }
 function _bpBinden(root){
   if(!root) return;
@@ -18861,6 +18952,7 @@ function showBadgePopover(badgeId, playerId){
   const laufbahnKnopf = playerId && (pmap() || {})[playerId] ? `<button class="bp-close" id="bpLaufbahnBtn">Laufbahn</button>` : '';
   const bp = document.getElementById('bp');
   const bpBg = document.getElementById('bpBg');
+  bp._bid = badgeId; bp._pid = playerId;
   bp.innerHTML = `
     <div class="bp-head">
       <div class="bp-ic ${unlocked?r:'locked'}">${unlocked ? badgeIc(b, '24px') : svgI('lock')}</div>
@@ -20170,7 +20262,7 @@ function showMatchDetail(mid){
     document.getElementById('showBreakdownBtn').style.display='none';
   };
 
-  document.getElementById('editThisMatch').onclick=()=>showEditMatch(mid);
+  document.getElementById('editThisMatch').onclick=()=>sheetNav(()=>showEditMatch(mid));
   document.getElementById('delThisMatch').onclick=async()=>{
     const ja = await bestaetigen({ic:'trash', gefahr:true, ja:'Löschen', nein:'Behalten',
       titel:'Partie löschen?',
@@ -20252,7 +20344,7 @@ function showEditMatch(mid){
   document.querySelectorAll('[data-ep],[data-epos]').forEach(s=>s.onchange=()=>{readE();checkE();});
   document.querySelectorAll('[data-estep]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.estep.split(',');
     E[k]=Math.max(0,Math.min(10,E[k]+(+d)));document.getElementById(k==='sa'?'esvA':'esvB').textContent=E[k];checkE();});
-  document.getElementById('cancelEdit').onclick=()=>showMatchDetail(mid);
+  document.getElementById('cancelEdit').onclick=()=>closeSheet();
   let speichert=false;
   document.getElementById('saveEdit').onclick=async()=>{
     if(speichert) return;
@@ -30889,6 +30981,7 @@ function openNewsDetail(sid){
   const negativ = _newsIstNegativ(s);
   nd.className = 'nd ' + _newsTonKlassen(s, 'nd') + (negativ ? ' nd-neg' : '') + (brk ? ' nd-brk' : '');
   nd.scrollTop = 0;
+  nd._sid = sid;
   nd.innerHTML = `
     ${_newsMotiv(sorte, s)}
     ${brk ? '<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING</div>' : ''}
@@ -30919,52 +31012,45 @@ function openNewsDetail(sid){
   nd.querySelectorAll('[data-rueckblick]').forEach(el => {
     el.onclick = () => {
       const [art, k] = String(el.dataset.rueckblick).split('|');
-      closeNewsDetail();
-      sheetNav(() => { try { art === 'abschied' ? zeigeAbschied(k) : art === 'tag' ? showPotdRecap({force:true, tag:k}) : showPotwRecap({woche:k}); } catch(e){} });
+      _ndWeiter(() => art === 'abschied' ? zeigeAbschied(k) : art === 'tag' ? showPotdRecap({force:true, tag:k}) : showPotwRecap({woche:k}));
     };
   });
   nd.querySelectorAll('[data-mid]').forEach(el => {
     el.onclick = () => {
       const mid = el.dataset.mid;
-      closeNewsDetail();
-      sheetNav(() => { try { showMatchDetail(mid); } catch(e){} });
+      _ndWeiter(() => showMatchDetail(mid));
     };
   });
   nd.querySelectorAll('[data-pid]').forEach(el => {
     el.onclick = () => {
       const pid = el.dataset.pid;
-      closeNewsDetail();
-      sheetNav(() => { try { showPlayer(pid); } catch(e){} });
+      _ndWeiter(() => showPlayer(pid));
     };
   });
   _bpBinden(nd);
   nd.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = () => {
       const pid = el.dataset.tplayer;
-      closeNewsDetail();
-      sheetNav(() => { try { showPlayer(pid); } catch(e){} });
+      _ndWeiter(() => showPlayer(pid));
     };
   });
   nd.querySelectorAll('[data-season-table]').forEach(el => {
     el.onclick = () => {
       const sid = el.dataset.seasonTable;
-      closeNewsDetail();
-      sheetNav(() => { try { showSeasonTable(sid); } catch(e){} });
+      _ndWeiter(() => showSeasonTable(sid));
     };
   });
   nd.querySelectorAll('[data-disz]').forEach(el => {
     el.onclick = () => {
       const [tid, sid] = String(el.dataset.disz).split('|');
-      closeNewsDetail();
-      sheetNav(() => { try { showDisziplin(tid, sid); } catch(e){} });
+      _ndWeiter(() => showDisziplin(tid, sid));
     };
   });
   nd.querySelectorAll('[data-laufbahn]').forEach(el => {
     _insRangWaermen(el.dataset.laufbahn);
     el.onclick = () => {
       const pid = el.dataset.laufbahn;
-      closeNewsDetail();
-      sheetNav(() => { try { showLaufbahn(pid); } catch(e){} });
+      _ndWeiter(() => showLaufbahn(pid));
     };
   });
   const FF_SICHT = {
@@ -30975,10 +31061,11 @@ function openNewsDetail(sid){
   nd.querySelectorAll('[data-ffziel]').forEach(el => {
     el.onclick = () => {
       const roh = String(el.dataset.ffziel), [ziel, mehr] = roh.split(':');
+      if(ziel === 'team'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showTeam(a, b)); return; }
+      if(ziel === 'h2h'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showH2H(a, b)); return; }
+      const se = ziel === 'saison' ? (seasons || []).find(x => x.id === mehr) : null;
+      if(ziel === 'saison'){ if(se) _ndWeiter(() => showSeasonRecap(se)); else closeNewsDetail(); return; }
       closeNewsDetail();
-      if(ziel === 'team'){ const [a, b] = String(mehr || '').split('|'); sheetNav(() => { try { showTeam(a, b); } catch(e){} }); return; }
-      if(ziel === 'h2h'){ const [a, b] = String(mehr || '').split('|'); sheetNav(() => { try { showH2H(a, b); } catch(e){} }); return; }
-      if(ziel === 'saison'){ const se = (seasons || []).find(x => x.id === mehr); if(se) sheetNav(() => { try { showSeasonRecap(se); } catch(e){} }); return; }
       try { closeSheet(true); } catch(e){}
       _reiterSetzen(ziel === 'chronik' ? 'awards' : ziel);
       if(ziel === 'chronik') awView = 'chronik';
@@ -30989,8 +31076,7 @@ function openNewsDetail(sid){
   nd.querySelectorAll('[data-chron]').forEach(el => {
     el.onclick = () => {
       const cid = el.dataset.chron;
-      closeNewsDetail();
-      sheetNav(() => { try { showChronicle(cid); } catch(e){} });
+      _ndWeiter(() => showChronicle(cid));
     };
   });
 }
@@ -31003,6 +31089,17 @@ function _newsRueckblickKnopf(s){
   if(!ziel) return '';
   return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc(ziel)}">${svgI(ziel.indexOf('tag|') === 0 ? 'dayKing' : 'weekKing')}`
     + `${ziel.indexOf('tag|') === 0 ? 'Rückblick auf den Tag' : 'Rückblick auf die Woche'}</button>`;
+}
+function _ndZurueckFn(){
+  const nd = document.getElementById('nd'), bg = document.getElementById('ndBg');
+  if(!nd || !bg || !bg.classList.contains('show') || !nd._sid) return null;
+  const sid = nd._sid, y = nd.scrollTop;
+  return () => { openNewsDetail(sid); const n = document.getElementById('nd'); if(n && n._sid === sid) n.scrollTop = y; };
+}
+function _ndWeiter(ziel){
+  const zurueck = _ndZurueckFn();
+  closeNewsDetail();
+  sheetNav(() => { try { ziel(); } catch(e){} }, zurueck);
 }
 function closeNewsDetail(){
   const bg = document.getElementById('ndBg');

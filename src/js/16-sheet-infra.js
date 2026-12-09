@@ -13,11 +13,17 @@ let _sheetReopen = null;   // wie das AKTUELL sichtbare Sheet neu gebaut wird
 let _sheetPopping = false; // true, während closeSheet ein Eltern-Sheet wiederherstellt
 // Jeder stapelbare Sheet-Builder meldet zu Beginn, wie er sich neu öffnen lässt.
 function _sheetSetReopen(fn){ _sheetReopen = (typeof fn === 'function') ? fn : null; }
-// Aktuelles Sheet (samt Scroll-Position) auf den Stack legen.
-function _pushCurrentSheet(){
+// Aktuelles Sheet (samt Scroll-Position) auf den Stack legen. `ueber`
+// öffnet, was beim Weitergehen über dem Blatt lag und dafür zuging: die
+// Story, die Auszeichnung. Ohne das kam man aus einem Profil, das man aus
+// einer Story geöffnet hatte, in den Feed zurück und suchte die Story unter
+// zweihundert Karten neu.
+function _pushCurrentSheet(ueber){
   if(!_sheetReopen) return;
   const sheet = document.getElementById('sheet');
-  _sheetStack.push({ fn: _sheetReopen, scroll: sheet ? sheet.scrollTop : 0 });
+  const fn = _sheetReopen;
+  _sheetStack.push({ fn: typeof ueber === 'function' ? () => { fn(); try { ueber(); } catch(e){} } : fn,
+    scroll: sheet ? sheet.scrollTop : 0 });
 }
 // Sauberer Übergang beim Stapeln/Zurückgehen: aktuelles Sheet nach unten
 // „schließen", Inhalt tauschen, neues Sheet hochschieben — genau wie beim
@@ -103,11 +109,11 @@ function _animateSheetSwap(swapFn){
 }
 // Vorwärts-Navigation: aktuelles Sheet stapeln, dann Kind sauber „öffnen".
 // Ersetzt das frühere Schließen-und-neu-öffnen-Muster bei Navigationen.
-function sheetNav(openChild){
+function sheetNav(openChild, ueber){
   const sheet = document.getElementById('sheet');
   const stacking = sheet && sheet.classList.contains('show') && _sheetReopen && !_sheetPopping;
   if(stacking){
-    _pushCurrentSheet();
+    _pushCurrentSheet(ueber);
     _animateSheetSwap(() => { try { openChild(); } catch(e){ _sheetStack.pop(); } });
   } else {
     try { openChild(); } catch(e){ _sheetStack.pop(); }

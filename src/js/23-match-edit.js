@@ -56,7 +56,7 @@ function showEditMatch(mid){
   document.querySelectorAll('[data-ep],[data-epos]').forEach(s=>s.onchange=()=>{readE();checkE();});
   document.querySelectorAll('[data-estep]').forEach(b=>b.onclick=()=>{const[k,d]=b.dataset.estep.split(',');
     E[k]=Math.max(0,Math.min(10,E[k]+(+d)));document.getElementById(k==='sa'?'esvA':'esvB').textContent=E[k];checkE();});
-  document.getElementById('cancelEdit').onclick=()=>showMatchDetail(mid);
+  document.getElementById('cancelEdit').onclick=()=>closeSheet();
   let speichert=false;
   document.getElementById('saveEdit').onclick=async()=>{
     if(speichert) return;

@@ -90,11 +90,15 @@ function _badgeSchlussZeile(z){
 }
 // Aus der Detailansicht weiter: sie schließt, und eine offene Story auch —
 // das Ziel ist ein Blatt, und das liegt unter der Story (`sheetNav`).
+// Zurück aus dem Ziel steht die Auszeichnung wieder offen, und darunter die
+// Story, aus der sie kam [§6.1]: vorher stand nur das Blatt darunter da,
+// und der Weg zur Auszeichnung war ein zweites Mal zu gehen.
 function _bpWeiter(fn){
+  const bp = document.getElementById('bp'), bid = bp && bp._bid, bpid = bp && bp._pid;
   closeBadgePopover();
-  const ndBg = document.getElementById('ndBg');
-  if(ndBg && ndBg.classList.contains('show')) closeNewsDetail();
-  sheetNav(() => { try { fn(); } catch(e){} });
+  const story = _ndZurueckFn();
+  if(story) closeNewsDetail();
+  sheetNav(() => { try { fn(); } catch(e){} }, () => { if(story) story(); if(bid) showBadgePopover(bid, bpid); });
 }
 // Jede Auszeichnung in einem Blatt öffnet ihre Detailansicht: `data-bp` ist
 // die Auszeichnung, `data-bp-pid` der Spieler, für den sie gilt. Sie steht
@@ -531,6 +535,7 @@ function showBadgePopover(badgeId, playerId){
   const laufbahnKnopf = playerId && (pmap() || {})[playerId] ? `<button class="bp-close" id="bpLaufbahnBtn">Laufbahn</button>` : '';
   const bp = document.getElementById('bp');
   const bpBg = document.getElementById('bpBg');
+  bp._bid = badgeId; bp._pid = playerId;
   bp.innerHTML = `
     <div class="bp-head">
       <div class="bp-ic ${unlocked?r:'locked'}">${unlocked ? badgeIc(b, '24px') : svgI('lock')}</div>

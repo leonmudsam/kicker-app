@@ -151,6 +151,87 @@ const ok=(c,s)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+s);}
     ok(reiterEintrag && liga==='ranking' && dlg && !(await eintrag()),
       'Aus einem anderen Reiter führt die Zurück-Taste zur Liga, ein Dialog antwortet „nein": '
       +JSON.stringify({reiterEintrag,liga,dlg}));
+    // Wer aus einer Story in ein Profil geht, kommt beim Zurückgehen in
+    // dieselbe Story an derselben Stelle zurück [§6.1]; vorher stand der
+    // Feed da, und die Story war unter allen Karten neu zu suchen. Ebenso
+    // steht nach einer Partie aus einer Auszeichnung die Auszeichnung wieder
+    // offen, und „Abbrechen" beim Bearbeiten führt in die Partie zurück.
+    await K(`closeSheet(true);tab='ranking';render();_cache._stories=_buildStories();openNewsFeed();0`);await warte(500);
+    const ausStory=await K(`(()=>{const nd=document.getElementById('nd');
+      for(const s of getStoriesCache()){ openNewsDetail(s.id);
+        const el=nd.querySelector('[data-pid]');
+        if(el && nd.scrollHeight>nd.clientHeight+200){ nd.scrollTop=150; const y=nd.scrollTop; el.click(); return {sid:s.id,y}; } }
+      return null;})()`);
+    await warte(900);
+    const imProfil=await K(`!!document.querySelector('#sheet.show .pp-name') && !document.getElementById('ndBg').classList.contains('show')`);
+    await K('closeSheet()');await warte(900);
+    const story=await K(`(()=>{const nd=document.getElementById('nd');
+      return {offen:document.getElementById('ndBg').classList.contains('show'),sid:nd._sid,y:nd.scrollTop,
+        feed:!!document.querySelector('#sheet.show .nf-card')};})()`);
+    ok(!!ausStory && imProfil && story.offen && story.sid===ausStory.sid && Math.abs(story.y-ausStory.y)<2 && story.feed,
+      'Aus einem Profil, das aus einer Story kam, führt Zurück in dieselbe Story an dieselbe Stelle, darunter der Feed: '
+      +JSON.stringify({ausStory,imProfil,story}));
+    await K('closeNewsDetail();0');await warte(300);
+    const ausBp=await K(`(()=>{for(const p of players){ for(const b of getCachedBadges(p.id)){
+        showBadgePopover(b.id,p.id); const m=document.querySelector('#bp .bp-match[data-mid]');
+        if(m){ m.click(); return {bid:b.id,pid:p.id}; } closeBadgePopover(); } } return null;})()`);
+    await warte(900);
+    const inPartie=await K(`!!document.getElementById('editThisMatch') && !document.getElementById('bpBg').classList.contains('show')`);
+    await K('closeSheet()');await warte(900);
+    const bp=await K(`({offen:document.getElementById('bpBg').classList.contains('show'),bid:document.getElementById('bp')._bid,
+      feed:!!document.querySelector('#sheet.show .nf-card')})`);
+    ok(!!ausBp && inPartie && bp.offen && bp.bid===ausBp.bid && bp.feed,
+      'Aus einer Partie, die aus einer Auszeichnung kam, führt Zurück zur Auszeichnung über dem Blatt: '+JSON.stringify({ausBp,inPartie,bp}));
+    await K(`closeSheet(true);showMatchDetail(matches[matches.length-1].id);0`);await warte(400);
+    await K(`document.getElementById('editThisMatch').click();0`);await warte(900);
+    const formular=await K(`!!document.getElementById('cancelEdit')`);
+    await K(`document.getElementById('cancelEdit').click();0`);await warte(900);
+    const abbrechen=await K(`!!document.getElementById('editThisMatch')`);
+    await K(`document.getElementById('editThisMatch').click();0`);await warte(900);
+    await K('closeSheet()');await warte(900);
+    const wischen=await K(`!!document.getElementById('editThisMatch') && document.getElementById('sheetBg').classList.contains('show')`);
+    await K('closeSheet()');await warte(700);
+    const ganz=await K(`!document.getElementById('sheetBg').classList.contains('show')`);
+    ok(formular && abbrechen && wischen && ganz,
+      'Abbrechen und Wischen beim Bearbeiten führen in die Partie zurück, von dort hinaus: '+JSON.stringify({formular,abbrechen,wischen,ganz}));
+
+    // Herunterziehen holt die Liga neu, aber nur, wer es meint [§C43]: oben
+    // auf der Seite, ruhig, senkrecht, ohne Blatt, über 140 px. Ein kurzer
+    // Zug, ein Zug nach dem Scrollen, ein schräger Wisch, ein Zug in einem
+    // Blatt und einer mitten auf der Seite holen nichts.
+    const zieh=await K(`(async()=>{
+      closeSheet(true);closeNewsDetail();closeBadgePopover();tab='ranking';render();window.scrollTo(0,0);
+      await new Promise(r=>setTimeout(r,600));
+      const vorher=loadAll;let zahl=0;loadAll=async()=>{zahl++;};
+      const ziel=()=>document.querySelector('#main .rrow')||document.getElementById('main');
+      const t=(typ,x,y,z)=>{const to=new Touch({identifier:1,target:z,clientX:x,clientY:y});const ende=typ==='touchend'||typ==='touchcancel';
+        z.dispatchEvent(new TouchEvent(typ,{touches:ende?[]:[to],changedTouches:[to],targetTouches:ende?[]:[to],bubbles:true,cancelable:true}));};
+      const zug=async(dx,dy,z)=>{z=z||ziel();t('touchstart',150,120,z);
+        for(let i=1;i<=10;i++) t('touchmove',150+dx*i/10,120+dy*i/10,z);
+        const ring=document.getElementById('zieh'),sicht=!!(ring&&ring.classList.contains('an')),voll=!!(ring&&ring.classList.contains('voll'));
+        t('touchend',150+dx,120+dy,z);await new Promise(r=>setTimeout(r,250));
+        const laedt=!!(ring&&ring.classList.contains('laedt'));return {sicht,voll,laedt,zahl};};
+      const r={};
+      r.kurz=await zug(0,120);
+      r.lang=await zug(0,200);
+      await new Promise(r=>setTimeout(r,700));
+      r.danach=!(document.getElementById('zieh')||{classList:{contains:()=>false}}).classList.contains('an');
+      r.schraeg=await zug(90,160);
+      window.scrollTo(0,400);await new Promise(r=>setTimeout(r,60));window.scrollTo(0,0);
+      r.nachScroll=await zug(0,220);
+      await new Promise(r=>setTimeout(r,600));
+      window.scrollTo(0,300);await new Promise(r=>setTimeout(r,600));
+      r.mitten=await zug(0,220);r.mitten.y=Math.round(window.scrollY);
+      window.scrollTo(0,0);showPlayer(players[0].id);await new Promise(r=>setTimeout(r,600));
+      r.blatt=await zug(0,220,document.getElementById('main'));
+      closeSheet(true);loadAll=vorher;
+      return r;})()`);
+    ok(zieh.kurz.sicht && !zieh.kurz.voll && zieh.kurz.zahl===0
+      && zieh.lang.voll && zieh.lang.laedt && zieh.lang.zahl===1 && zieh.danach
+      && !zieh.schraeg.sicht && !zieh.nachScroll.sicht && !zieh.mitten.sicht && zieh.mitten.y>0 && !zieh.blatt.sicht && zieh.blatt.zahl===1,
+      'Herunterziehen holt die Liga erst ab 140 px oben auf der ruhigen Seite, nicht schräg, nicht nach dem Scrollen, nicht mitten auf der Seite und nicht unter einem Blatt: '
+      +JSON.stringify(zieh));
+
     // Was sich von selbst öffnet, deckt nichts Offenes zu [§C31]. Der
     // Saison-Rückblick ging 600 ms nach einem Datenabruf auf, ohne zu
     // fragen, und nahm das Bearbeiten einer Partie mit, das in der

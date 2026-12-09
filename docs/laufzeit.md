@@ -115,6 +115,18 @@ Takt). Der Eintrag liegt genau dann im Verlauf, wenn es etwas gibt, wohin
 anderer Reiter als die Liga. Ein Neuladen auf dem alten Eintrag ersetzt ihn
 (`replaceState`); sonst wird nichts zurückgesetzt.
 
+Der Stapel der Blätter (`16-sheet-infra.js`, [§6.1]): `_sheetStack` hält je
+Ebene darunter, wie sie sich neu öffnet, und wie weit sie gescrollt war. Ein
+Eintrag öffnet auch, was beim Weitergehen über dem Blatt lag und dafür
+zuging (`sheetNav` mit `ueber`): die Story an ihrer Stelle (`nd._sid`,
+`_ndZurueckFn`) und die Auszeichnung (`bp._bid`, `bp._pid`). Geleert wird er
+beim Öffnen ohne offenes Blatt und beim harten Schließen.
+
+Das Herunterziehen (`09-ui-infra.js`) hält `_ziehScroll` (das letzte
+Scrollen der Seite als `performance.now()`, weil Ruhe eine Dauer ist), im Zug
+selbst Anfang, Richtung und Weg, und ob gerade geholt wird; nichts davon
+überdauert einen Zug.
+
 Das Update [§C42] hält in `01-update.js`: `_updNeu` (die Fassung, die der
 Check gefunden hat und die noch nicht läuft), `_updSperre` (welche Fassung
 ein Neuladen erwartet hatte und bis wann kein zweites versucht wird, wenn
@@ -528,7 +540,7 @@ länger als dreißig Sekunden dauert, durch jeden Tick erneut verworfen.
 Jedes Tippen auf den unteren Liga-Knopf, auch wenn er schon aktiv ist,
 ruft `_ligaAktualisieren`: nach einem Rückmeldungsbild lädt der vorhandene
 Datenweg mit `leise:true`, ohne Dokumentreload oder Ladeansicht. Ein einzelner
-`_ligaRefreshAuftrag` bündelt weitere Liga-Taps bis zum Abrufende. Eine schon
+`_ligaRefreshAuftrag` bündelt weitere Liga-Taps bis zum Abrufende. Sein Versprechen (`fertig`) sagt dem Herunterziehen, wann der Abruf fertig ist; der Ring steht danach noch bis eine halbe Sekunde nach dem Loslassen, dann geht er unter die Kopfleiste zurück. Eine schon
 vor dem Tap gestartete Abfrage wird einmal frisch nachgeholt, nicht durch
 jeden weiteren Tap erneut verworfen. Unveränderte Daten behalten DOM/Caches;
 Abruffehler behalten die letzte Ansicht. Ein sich anschließender expliziter

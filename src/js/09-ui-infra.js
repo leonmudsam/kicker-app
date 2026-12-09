@@ -260,16 +260,108 @@ function _ligaAktualisieren(){
   // Ein Tap-Burst teilt genau EINEN Auftrag bis zum Ende seines Abrufs.
   // War vorher schon ein anderer Abruf offen, fordert loadAll einmal frisch
   // nach; weitere Liga-Taps können diesen Folgelauf nicht endlos erneuern.
-  if(_ligaRefreshAuftrag) return;
+  // Das Versprechen sagt dem Herunterziehen, wann der Abruf fertig ist.
+  if(_ligaRefreshAuftrag) return _ligaRefreshAuftrag.fertig;
   const a={frame:0,timer:0};_ligaRefreshAuftrag=a;
-  a.frame=requestAnimationFrame(()=>{
-    a.timer=setTimeout(()=>{
-      Promise.resolve().then(()=>loadAll({leise:true})).catch(e=>{
-        console.warn('Liga aktualisieren:',e);
-      }).finally(()=>{if(_ligaRefreshAuftrag===a) _ligaRefreshAuftrag=null;});
-    },0);
+  a.fertig=new Promise(los=>{
+    a.frame=requestAnimationFrame(()=>{
+      a.timer=setTimeout(()=>{
+        Promise.resolve().then(()=>loadAll({leise:true})).catch(e=>{
+          console.warn('Liga aktualisieren:',e);
+        }).finally(()=>{if(_ligaRefreshAuftrag===a) _ligaRefreshAuftrag=null;los();});
+      },0);
+    });
   });
+  return a.fertig;
 }
+
+// ── Herunterziehen holt die Liga neu ────────────────────────────────
+// Die App holt neue Partien von selbst; die Geste ist da, weil man sie auf
+// jedem Telefon erwartet. Auslösen darf sie nur, wer sie meint. Wer eine
+// Tabelle mit Schwung nach oben schiebt, kommt oben an und zieht oft weiter,
+// und wer quer durch einen Wähler wischt, driftet nach unten. Deshalb gilt
+// sie nur, wenn die Seite schon vor der Berührung oben stand und seit
+// `ZIEH_RUHE` ms nicht mehr scrollte, nur senkrecht, nicht in einem Bereich,
+// der quer scrollt, nur ohne Blatt und ohne Eingabe (`_etwasOffen`), und
+// erst nach `ZIEH_WEG` px. Wer vorher loslässt oder zurückschiebt, hat
+// nichts ausgelöst. Sie holt dasselbe wie ein Tipp auf die Liga, nie die
+// ganze Seite: das Herunterziehen des Browsers ist dafür aus
+// (`overscroll-behavior` in 00-tokens.css), es lud die Seite neu.
+const ZIEH_WEG = 140, ZIEH_RUHE = 400;
+let _ziehScroll = -1e9;
+window.addEventListener('scroll', () => { _ziehScroll = performance.now(); }, {passive:true});
+(function(){
+  let start = null, an = false, weg = 0, laeuft = false;
+  const oben = () => (document.scrollingElement || document.documentElement).scrollTop <= 0;
+  const ring = () => {
+    let z = document.getElementById('zieh');
+    if(!z){
+      z = document.createElement('div'); z.id = 'zieh'; z.setAttribute('aria-hidden', 'true');
+      z.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>';
+      document.body.appendChild(z);
+    }
+    return z;
+  };
+  // Der Ring kommt unter der Leiste hervor und füllt sich mit dem Weg; voll
+  // heißt: loslassen holt neu. Er folgt dem Finger gedämpft, nie weiter als
+  // 64 px, damit er über der ersten Zeile bleibt und nichts verdeckt.
+  const zeigen = w => {
+    const z = ring(), q = Math.min(1, w / ZIEH_WEG);
+    z.classList.add('an'); z.classList.toggle('voll', q >= 1);
+    z.style.setProperty('--q', q.toFixed(3));
+    z.style.transform = `translateY(${Math.round(Math.min(64, w * .46))}px)`;
+  };
+  const einholen = () => {
+    const z = document.getElementById('zieh');
+    if(!z) return;
+    z.classList.remove('an', 'voll', 'laedt'); z.style.transform = ''; z.style.removeProperty('--q');
+  };
+  const holen = () => {
+    laeuft = true;
+    const z = ring(), t0 = performance.now();
+    z.classList.add('laedt'); z.style.transform = 'translateY(48px)';
+    // Mindestens eine halbe Sekunde sichtbar: kam die Antwort sofort,
+    // blitzte der Ring nur auf, und man wusste nicht, ob etwas geschah.
+    Promise.resolve(_ligaAktualisieren()).catch(() => {}).then(() => {
+      setTimeout(() => { laeuft = false; einholen(); }, Math.max(0, 500 - (performance.now() - t0)));
+    });
+  };
+  document.addEventListener('touchstart', e => {
+    start = null; an = false; weg = 0;
+    if(laeuft || e.touches.length !== 1 || _etwasOffen() || !oben()) return;
+    if(performance.now() - _ziehScroll < ZIEH_RUHE) return;
+    const t = e.target;
+    if(!t || !t.closest || t.closest('input,textarea,select,[contenteditable]')) return;
+    for(let p = t; p && p !== document.body; p = p.parentElement){
+      if(p.scrollWidth > p.clientWidth + 1){
+        const ox = getComputedStyle(p).overflowX;
+        if(ox === 'auto' || ox === 'scroll') return;
+      }
+    }
+    start = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+  }, {passive:true});
+  document.addEventListener('touchmove', e => {
+    if(!start) return;
+    if(e.touches.length !== 1){ start = null; einholen(); return; }
+    const dx = e.touches[0].clientX - start.x, dy = e.touches[0].clientY - start.y;
+    if(!an){
+      if(Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      // Entschieden wird einmal, bei der ersten wirklichen Bewegung: nach
+      // unten, deutlich steiler als quer, und die Seite steht noch oben.
+      if(dy <= 0 || Math.abs(dx) * 2 > dy || !oben()){ start = null; return; }
+      an = true;
+    }
+    weg = Math.max(0, dy - 10);
+    zeigen(weg);
+  }, {passive:true});
+  document.addEventListener('touchend', () => {
+    if(!start) return;
+    const voll = an && weg >= ZIEH_WEG && !_etwasOffen();
+    start = null; an = false;
+    if(voll) holen(); else einholen();
+  }, {passive:true});
+  document.addEventListener('touchcancel', () => { if(start){ start = null; an = false; einholen(); } }, {passive:true});
+})();
 
 function _eingabeOffen(){
   const root=document.getElementById('main');

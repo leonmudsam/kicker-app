@@ -555,7 +555,7 @@ function showMatchDetail(mid){
     document.getElementById('showBreakdownBtn').style.display='none';
   };
 
-  document.getElementById('editThisMatch').onclick=()=>showEditMatch(mid);
+  document.getElementById('editThisMatch').onclick=()=>sheetNav(()=>showEditMatch(mid));
   document.getElementById('delThisMatch').onclick=async()=>{
     // Die Frage nennt, was verloren geht: diese Partie und alles, was aus
     // ihr gerechnet wurde.

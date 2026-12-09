@@ -112,6 +112,7 @@ function openNewsDetail(sid){
   // aus dem offenen Blatt. Vor dem Markup zurücksetzen: kein Zwischenlayout
   // des neuen Inhalts und kein späterer Frame, der das Lesen zurückzieht.
   nd.scrollTop = 0;
+  nd._sid = sid;
   nd.innerHTML = `
     ${_newsMotiv(sorte, s)}
     ${brk ? '<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING</div>' : ''}
@@ -142,24 +143,21 @@ function openNewsDetail(sid){
   nd.querySelectorAll('[data-rueckblick]').forEach(el => {
     el.onclick = () => {
       const [art, k] = String(el.dataset.rueckblick).split('|');
-      closeNewsDetail();
-      sheetNav(() => { try { art === 'abschied' ? zeigeAbschied(k) : art === 'tag' ? showPotdRecap({force:true, tag:k}) : showPotwRecap({woche:k}); } catch(e){} });
+      _ndWeiter(() => art === 'abschied' ? zeigeAbschied(k) : art === 'tag' ? showPotdRecap({force:true, tag:k}) : showPotwRecap({woche:k}));
     };
   });
   // Match-Refs: bei Klick zum Match-Detail springen
   nd.querySelectorAll('[data-mid]').forEach(el => {
     el.onclick = () => {
       const mid = el.dataset.mid;
-      closeNewsDetail();
-      sheetNav(() => { try { showMatchDetail(mid); } catch(e){} }); // über den News-Feed stapeln
+      _ndWeiter(() => showMatchDetail(mid));
     };
   });
   // Player-Refs: zum Spielerprofil
   nd.querySelectorAll('[data-pid]').forEach(el => {
     el.onclick = () => {
       const pid = el.dataset.pid;
-      closeNewsDetail();
-      sheetNav(() => { try { showPlayer(pid); } catch(e){} }); // über den News-Feed stapeln
+      _ndWeiter(() => showPlayer(pid));
     };
   });
   // Eine Auszeichnung öffnet ihre Detailansicht über dem Blatt, auch wo sie
@@ -169,15 +167,13 @@ function openNewsDetail(sid){
   nd.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = () => {
       const pid = el.dataset.tplayer;
-      closeNewsDetail();
-      sheetNav(() => { try { showPlayer(pid); } catch(e){} });
+      _ndWeiter(() => showPlayer(pid));
     };
   });
   nd.querySelectorAll('[data-season-table]').forEach(el => {
     el.onclick = () => {
       const sid = el.dataset.seasonTable;
-      closeNewsDetail();
-      sheetNav(() => { try { showSeasonTable(sid); } catch(e){} });
+      _ndWeiter(() => showSeasonTable(sid));
     };
   });
   // Eine Monatschronik öffnet ihre Wertung im Monat der Karte, ein
@@ -185,16 +181,14 @@ function openNewsDetail(sid){
   nd.querySelectorAll('[data-disz]').forEach(el => {
     el.onclick = () => {
       const [tid, sid] = String(el.dataset.disz).split('|');
-      closeNewsDetail();
-      sheetNav(() => { try { showDisziplin(tid, sid); } catch(e){} });
+      _ndWeiter(() => showDisziplin(tid, sid));
     };
   });
   nd.querySelectorAll('[data-laufbahn]').forEach(el => {
     _insRangWaermen(el.dataset.laufbahn);
     el.onclick = () => {
       const pid = el.dataset.laufbahn;
-      closeNewsDetail();
-      sheetNav(() => { try { showLaufbahn(pid); } catch(e){} });
+      _ndWeiter(() => showLaufbahn(pid));
     };
   });
   // Der Fuß eines Fun Facts [§C33] führt in den Teil der App, der dieselbe
@@ -215,10 +209,11 @@ function openNewsDetail(sid){
   nd.querySelectorAll('[data-ffziel]').forEach(el => {
     el.onclick = () => {
       const roh = String(el.dataset.ffziel), [ziel, mehr] = roh.split(':');
+      if(ziel === 'team'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showTeam(a, b)); return; }
+      if(ziel === 'h2h'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showH2H(a, b)); return; }
+      const se = ziel === 'saison' ? (seasons || []).find(x => x.id === mehr) : null;
+      if(ziel === 'saison'){ if(se) _ndWeiter(() => showSeasonRecap(se)); else closeNewsDetail(); return; }
       closeNewsDetail();
-      if(ziel === 'team'){ const [a, b] = String(mehr || '').split('|'); sheetNav(() => { try { showTeam(a, b); } catch(e){} }); return; }
-      if(ziel === 'h2h'){ const [a, b] = String(mehr || '').split('|'); sheetNav(() => { try { showH2H(a, b); } catch(e){} }); return; }
-      if(ziel === 'saison'){ const se = (seasons || []).find(x => x.id === mehr); if(se) sheetNav(() => { try { showSeasonRecap(se); } catch(e){} }); return; }
       try { closeSheet(true); } catch(e){}
       _reiterSetzen(ziel === 'chronik' ? 'awards' : ziel);
       if(ziel === 'chronik') awView = 'chronik';
@@ -229,8 +224,7 @@ function openNewsDetail(sid){
   nd.querySelectorAll('[data-chron]').forEach(el => {
     el.onclick = () => {
       const cid = el.dataset.chron;
-      closeNewsDetail();
-      sheetNav(() => { try { showChronicle(cid); } catch(e){} });
+      _ndWeiter(() => showChronicle(cid));
     };
   });
 }
@@ -249,6 +243,22 @@ function _newsRueckblickKnopf(s){
   if(!ziel) return '';
   return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc(ziel)}">${svgI(ziel.indexOf('tag|') === 0 ? 'dayKing' : 'weekKing')}`
     + `${ziel.indexOf('tag|') === 0 ? 'Rückblick auf den Tag' : 'Rückblick auf die Woche'}</button>`;
+}
+// Wer aus einer Story weitergeht — in ein Profil, eine Partie, eine
+// Chronik —, kommt beim Zurückgehen in dieselbe Story an derselben Stelle
+// zurück und nicht in den Feed darunter [§6.1]. Die Story geht dafür zu und
+// wird mit dem Blatt darunter wieder geöffnet; liegt kein Blatt darunter,
+// gibt es nichts zu stapeln, und das Ziel öffnet allein.
+function _ndZurueckFn(){
+  const nd = document.getElementById('nd'), bg = document.getElementById('ndBg');
+  if(!nd || !bg || !bg.classList.contains('show') || !nd._sid) return null;
+  const sid = nd._sid, y = nd.scrollTop;
+  return () => { openNewsDetail(sid); const n = document.getElementById('nd'); if(n && n._sid === sid) n.scrollTop = y; };
+}
+function _ndWeiter(ziel){
+  const zurueck = _ndZurueckFn();
+  closeNewsDetail();
+  sheetNav(() => { try { ziel(); } catch(e){} }, zurueck);
 }
 function closeNewsDetail(){
   const bg = document.getElementById('ndBg');

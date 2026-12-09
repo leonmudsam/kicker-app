@@ -342,3 +342,26 @@
     .aufbau .nav-schlitten::before{animation:aufbauSchlitten .4s cubic-bezier(.3,1.3,.5,1) .42s both}
     .dot.ping::after{animation:aufbauPing .9s ease-out 2}
   }
+
+  /* ── Herunterziehen ────────────────────────────────────────────────
+     Ein Ring kommt unter der Kopfleiste hervor und füllt sich mit dem Weg
+     des Fingers (`--q`); voll leuchtet er in Acid, und solange die Liga
+     geholt wird, läuft ein Bogen um ihn (`_ligaAktualisieren`). Danach geht
+     er unter die Leiste zurück. Er nimmt keine Berührung an und verdeckt
+     nichts: höchstens 64 px unter der Leiste, über der ersten Zeile. Bei
+     Bewegungsruhe steht der Bogen still. */
+  #zieh{position:fixed;left:50%;top:calc(var(--safe-top) + 60px);z-index:39;width:34px;height:34px;margin:-34px 0 0 -17px;
+    display:grid;place-items:center;border-radius:50%;pointer-events:none;opacity:0;
+    background:var(--surface);box-shadow:0 0 0 1px var(--line2),0 8px 20px -6px rgba(0,0,0,.7)}
+  #zieh.an{opacity:1}
+  #zieh:not(.an){transition:transform .25s cubic-bezier(.4,0,1,1),opacity .2s .05s}
+  #zieh.laedt{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+  #zieh svg{width:22px;height:22px;transform:rotate(-90deg)}
+  #zieh circle{fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;
+    stroke-dasharray:50.27;stroke-dashoffset:calc(50.27 * (1 - var(--q,0)))}
+  #zieh.voll circle,#zieh.laedt circle{stroke:var(--acid)}
+  #zieh.laedt circle{stroke-dashoffset:34}
+  @media(prefers-reduced-motion:no-preference){
+    @keyframes ziehDreh{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+    #zieh.laedt svg{animation:ziehDreh .8s linear infinite}
+  }
