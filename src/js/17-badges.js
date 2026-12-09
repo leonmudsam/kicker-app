@@ -887,6 +887,13 @@ function countAwardCollector(id, matchSubset, bisMs){
 // 6 Saisons in Folge in Top-3 → counter = 2). Implementation analog zu
 // countStreakOccurrences (separate Serien).
 function countUntouchable(id, bisMs){
+  return _untouchableLauf(id, bisMs).count;
+}
+// Die Zählung und der Lauf, der gerade offen ist: das Popover zeigt ihn als
+// Balken [§8.5]. Beide lesen dieselbe Schleife; dort stand vorher
+// „Erreichbar in einer der nächsten Partien", bei einer Auszeichnung, die
+// drei abgeschlossene Saisons verlangt.
+function _untouchableLauf(id, bisMs){
   const rk = getSeasonRankingsCache();
   const curId = currentSeason().id;
   const stand = Number.isFinite(bisMs) ? bisMs : Infinity;
@@ -900,7 +907,7 @@ function countUntouchable(id, bisMs){
       cur = 0;
     }
   }
-  return count;
+  return {count, lauf:cur};
 }
 
 // Mr. Perfect: 3× 10:0-Sieg in EINER Saison.
@@ -961,6 +968,11 @@ function _allwetterTage(id, matchSubset, bisMs){
 // denen die Liga ohne ihn spielte, BRECHEN die Serie NICHT — sie werden
 // übersprungen. Karriere-aggregiert (separate Drei-Strecken zählen einzeln).
 function countGodlyStreak(id, matchSubset, bisMs){
+  return _goetterLauf(id, matchSubset, bisMs).count;
+}
+// Wie beim Untouchable: dieselbe Schleife für die Zählung und den offenen
+// Lauf im Popover.
+function _goetterLauf(id, matchSubset, bisMs){
   const quelle = Array.isArray(matchSubset) ? matchSubset : matches;
   // Dieselbe eine Quelle wie beim Allwetter [§C27]: wer den Tag gewonnen hat,
   // sagt `_periodWinnerMap`. Gebraucht wird hier zusätzlich, an welchen Tagen
@@ -981,7 +993,7 @@ function countGodlyStreak(id, matchSubset, bisMs){
       cur = 0;
     }
   }
-  return count;
+  return {count, lauf:cur};
 }
 
 // Die Länge allein; die Rechnung steht einmal, in longestPlayerStreakInfo.

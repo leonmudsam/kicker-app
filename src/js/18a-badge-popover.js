@@ -7,11 +7,11 @@
 //   • Erreicht  → zeigt die Matches, in denen das Badge ausgelöst wurde
 //                 (aus getBadgeEarnedCache). Jeder Match-Eintrag ist klickbar:
 //                 schließt Popover UND Sheet, öffnet das Match-Detail.
-//   • Locked    → zeigt Fortschritt für die wichtigsten quantifizierbaren
-//                 Badges (Spiele, Streaks, Elo-Schwellen, Positions-Spiele).
-//                 Für saison-/karriere-aggregierte Badges (POTD, POTW,
-//                 award_collector, untouchable etc.) gibt's einen knappen
-//                 "Noch nicht erreicht"-Hinweis statt Balken.
+//   • Locked    → zeigt Fortschritt für die quantifizierbaren Badges
+//                 (Partien, Serien, Elo-Schwellen, Positionen, Saisons in
+//                 Folge) und rechts oben, was das erste Mal an Prestige
+//                 bringt. Ohne Zähler sagt ein Satz, wann sie vergeben wird
+//                 (`_badgeWann`).
 //
 // Schließen: Backdrop-Click, ✕ Button, ESC. KEIN closeSheet — das darunter
 // liegende Auszeichnungen-Sheet bleibt scrollbar und sucht-fähig.
@@ -177,6 +177,13 @@ function _badgeProgress(badgeId, playerId){
       const cur = Math.min(atkW, defW, 20);
       return {cur, tgt: 20, label: 'Siege auf der schwächeren Position'};
     }
+    case 'mr_perfect': {
+      // Dieselbe Zählung wie mr_disaster, für die Siege 10:0: vorher fehlte
+      // der Balken, und dort stand der allgemeine Satz.
+      const n = matchesInSeason(currentSeason().id).filter(m => matchOf(playerId,m) && won(playerId,m)
+        && goalsFor(playerId,m)===10 && goalsAgainst(playerId,m)===0).length;
+      return {cur: Math.min(n, 3), tgt: 3, label: 'Siege 10:0 in dieser Saison'};
+    }
     case 'mr_disaster': {
       // Aktuelle Saison: wie viele 0:10-Niederlagen hat der Spieler bereits?
       // Spiegel zu mr_perfect-Fortschritt (würde gleich aussehen).
@@ -223,13 +230,31 @@ function _badgeStreakState(badgeId, playerId){
         {cur:res.potd, tgt:5, label:'Tagessiege'},
         {cur:res.potw, tgt:2, label:'Wochensiege'}
       ],
-      hint:'Zählt nur die laufende Saison, beide Ziele nötig, zum Saisonbeginn beginnt die Zählung neu.'
+      // In Worten, ohne „Reset": der Satz stand in Schreibmaschinenschrift und
+      // brach mitten in der Aufzählung um.
+      hint:'Beide Ziele in derselben Saison. Mit der nächsten beginnt die Zählung von vorn.'
     };
   }
   if(badgeId === 'allwetter'){
     // Dieselben Wochentage, die die Auszeichnung zählt — als Menge für die Chips.
     const weekdays = _allwetterTage(playerId);
     return {weekdays, tgt:5, label:'Wochentage als Tagessieger', kind:'weekday'};
+  }
+
+  if(badgeId === 'untouchable'){
+    // Der offene Lauf aus derselben Schleife wie die Zählung (§7.3); die
+    // laufende Saison zählt erst, wenn sie zu ist, ihr Platz steht im Satz.
+    // Beide Läufe beginnen nach dreien neu und stehen nie über dem Ziel: der
+    // Hinweis ist deshalb ein ganzer Satz, nicht das Stück, an das „dann
+    // beginnt der nächste" angehängt wird.
+    const platz = _bpSaisonPlatz(playerId);
+    return {cur:_untouchableLauf(playerId).lauf, tgt:3, label:'Saisons in Folge in den Top 3',
+      hint:'Gezählt wird jede abgeschlossene Saison, eine außerhalb der Top 3 setzt zurück'
+        + (platz ? `. In der laufenden steht ${pname(playerId)} gerade auf Platz ${platz}.` : '.')};
+  }
+  if(badgeId === 'godly_streak'){
+    return {cur:_goetterLauf(playerId).lauf, tgt:3, label:'Spieltage in Folge als Player of the Day',
+      hint:'Ein Spieltag ohne den Titel setzt zurück, ein Spieltag ohne Einsatz nicht.'};
   }
 
   // Alle übrigen Fälle laufen chronologisch durch die Matches des Spielers.
@@ -266,6 +291,11 @@ function _badgeStreakState(badgeId, playerId){
         if(score===lastScore) cur++; else {cur=1;lastScore=score;}
       });
       return {cur, tgt:3, label:'Siege mit gleichem Endstand in Folge', hint:'Setzt bei Niederlage oder anderem Ergebnis zurück'};
+    }
+    case 'krimi_loser': {
+      let cur = 0;
+      ordered.forEach(m => { cur = !won(playerId, m) && Math.abs(m.score_a - m.score_b) <= 2 ? cur + 1 : 0; });
+      return {cur, tgt:3, label:'knappe Niederlagen in Folge', hint:'Setzt bei einem Sieg oder mehr als 2 Toren Unterschied zurück'};
     }
     case 'losing5': {
       let cur=0;
@@ -354,6 +384,33 @@ function _badgeStreakSectionHtml(badgeId, playerId, rarity){
     <div class="bp-run-hint">${esc(erreicht ? 'Dieser Lauf ist schon gezählt. ' + st.hint + ', dann beginnt der nächste.' : st.hint)}</div>`;
 }
 
+// Der Platz in der laufenden Saison, wie ihn die Tabelle zeigt (`saisonRang`).
+function _bpSaisonPlatz(playerId){
+  try { return saisonRang(currentSeason().id).findIndex(e => e.id === playerId) + 1; }
+  catch(e){ return 0; }
+}
+
+// Wann eine fehlende Auszeichnung kommen kann, wo kein Zähler sie misst.
+// Vorher stand bei jeder derselbe Satz, „Erreichbar in einer der nächsten
+// Partien oder über die Saison": beim Meister, den erst das Ende der Saison
+// vergibt, beim Player of the Week, der an einer Woche hängt, und beim
+// Untouchable, der drei Saisons verlangt. Der Zeitpunkt steht in
+// `EHRUNG_SCHLUSS` und im Schluss des Tages der Auszeichnungen (§7.4).
+function _badgeWann(badgeId, playerId){
+  if(imRuhestand(playerId)) return 'Mit dem Karriereende nicht mehr erreichbar.';
+  if(EHRUNG_SCHLUSS.monat.includes(badgeId)){
+    const platz = badgeId === 'champion' || badgeId === 'vice_champion' ? _bpSaisonPlatz(playerId) : 0;
+    return 'Vergeben am Ende einer Saison.'
+      + (platz ? ` In der laufenden steht ${pname(playerId)} gerade auf Platz ${platz}.` : '');
+  }
+  if(EHRUNG_SCHLUSS.woche.includes(badgeId)) return 'Vergeben am Ende einer Kalenderwoche.';
+  // Schwarzer Tag und Zusammenbruch fallen wie der Comeback-Tag erst, wenn
+  // der Spieltag zu ist; in der Ehrung stehen sie nicht, weil sie nichts ehren.
+  if(EHRUNG_SCHLUSS.tag.includes(badgeId) || badgeId === 'black_day' || badgeId === 'crash_day')
+    return 'Vergeben am Ende eines Spieltags.';
+  return 'Möglich schon in der nächsten Partie.';
+}
+
 function showBadgePopover(badgeId, playerId){
   const b = BADGES.find(x => x.id === badgeId); if(!b) return;
   const r = rarityOf(b.id);
@@ -418,16 +475,19 @@ function showBadgePopover(badgeId, playerId){
             <span>${pct}\u00A0%</span>
           </div>
         </div>`;
-    } else {
-      // Kein Fortschritt definierbar — knapper Hinweis. Ohne Befehl in
-      // Du-Form und ohne „Spiel": hier stand „Erfüll die Voraussetzung im
-      // nächsten Spiel".
+    } else if(!_badgeStreakState(badgeId, playerId)){
+      // Ohne Zähler: wann sie vergeben wird. Wo ein laufender Zähler steht
+      // (darunter), sagt er es selbst. Ohne Befehl in Du-Form: hier stand
+      // einmal „Erfüll die Voraussetzung im nächsten Spiel". Eine Schande ist
+      // nicht „erreicht".
       bodyHtml = `
         <div class="bp-section">Status</div>
         <div class="bp-locked-hint">
-          Noch <span class="bp-locked-em">nicht erreicht</span>.<br>
-          Erreichbar in einer der nächsten Partien oder über die Saison.
+          Noch <span class="bp-locked-em">${r === 'negative' ? 'nicht passiert' : 'nicht erreicht'}</span>.<br>
+          ${esc(_badgeWann(badgeId, playerId))}
         </div>`;
+    } else {
+      bodyHtml = '';
     }
   }
 
@@ -449,12 +509,22 @@ function showBadgePopover(badgeId, playerId){
       prestigeTxt = `<div class="bp-status-p num">+${(Number.isInteger(v) ? String(v) : v.toFixed(1)).replace('.', ',')} Prestige</div>`;
     }
   }
+  // Solange sie fehlt, steht an derselben Stelle, was das erste Mal bringt —
+  // derselbe Posten, den die Laufbahn danach zeigt (`auszeichnungsTeilwert`).
+  // Vorher stand dort nichts, und wofür sich eine Auszeichnung lohnt, sah man
+  // erst, wenn man sie hatte. Nach dem Karriereende bringt keine mehr etwas.
+  let offenHtml = '';
+  if(!unlocked && playerId && !imRuhestand(playerId)){
+    let p1 = 0;
+    try { p1 = auszeichnungsTeilwert(badgeId, 1); } catch(e){ p1 = 0; }
+    if(p1 > 0) offenHtml = `<div class="bp-status offen"><div class="bp-status-count num">+${String(Math.round(p1 * 10) / 10).replace('.', ',')}</div><div class="bp-status-label">Prestige</div><div class="bp-status-p">beim ersten Mal</div></div>`;
+  }
   // Status-Pill rechts oben in der Card (×N oder "Freigeschaltet")
   const statusHtml = unlocked
     ? (isRepeatable
         ? `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">×${cnt}</div><div class="bp-status-label">erreicht</div>${prestigeTxt}</div>`
         : `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">✓</div><div class="bp-status-label">freigeschaltet</div>${prestigeTxt}</div>`)
-    : '';
+    : offenHtml;
 
   // Neben Schließen der Weg in die Laufbahn des Spielers: dort steht der
   // Posten mit seiner Staffel und neben allen anderen Quellen.

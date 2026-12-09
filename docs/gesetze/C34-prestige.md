@@ -12,14 +12,15 @@
 - Das Blatt einer Rekord- oder Tafel-Karte zeigt die Wirkung aus den beiden gespeicherten Ständen (`laufbahn`, `_ndWirkungBlock`), keinen Rechentext; die Rechnung steht im Laufbahnblatt (`_prestigeQuellSatz`). Alle drei Rekordfälle teilen dieses Blatt. Die Zahl ist die Bewegung des ganzen Spieltags; darunter steht sie nach Quellen aufgeteilt (Rekorde, Monatschroniken, Auszeichnungen, `_ndWirkungQuellen`), die zusammen die Zahl ergeben, und bis zu zwei Posten in ihrer Richtung, die die Karte sonst nicht nennt. Neue Karten speichern die Quellen (`rek`, `mon`), ältere werden an den Ständen des Tages nachgerechnet und nur gezeigt, wenn sie die gespeicherte Zahl treffen.
 - Die Blätter der Ewigen Tafel tragen eine Bühne (`_ndWechselBuehne`, `_ndChronikBlatt`, `_ndMonatBlatt`, `_ndInsigniumBlatt`, `_ndInsTagBlatt`, `_ndTafelMomentBlatt`, `_ndHeldBuehne`, `_ndFaktBlatt`); eine Zeile führt zu ihrem Eintrag (`_ndTafelZiel`); keine Überschrift ohne Inhalt (`_ndOhneLeere`).
 - Die Seltenheitsklasse (`BADGE_RARITY`) sagt, wie schwer eine Auszeichnung zu holen ist; Gold gehört nicht der Anwesenheit. Wer eine Klasse verschiebt, zieht `RARITY_META.total` mit.
+- Die Detailansicht einer Auszeichnung (`showBadgePopover`) zeigt rechts oben den Posten aus der Laufbahn; solange sie fehlt, an derselben Stelle, was das erste Mal bringt (`auszeichnungsTeilwert(id, 1)`), nach dem Karriereende nichts.
 
 ## Stellen
 
-`35b-prestige.js` (`prestigeTabelle`, `prestigeOf`, `PRESTIGE_*`), `17-badges.js` (`BADGE_RARITY`), `31a-news-detail-mitte.js` (Blätter der Ewigen Tafel).
+`35b-prestige.js` (`prestigeTabelle`, `prestigeOf`, `PRESTIGE_*`), `17-badges.js` (`BADGE_RARITY`), `18a-badge-popover.js` (die Detailansicht einer Auszeichnung), `31a-news-detail-mitte.js` (Blätter der Ewigen Tafel).
 
 ## Prüfung
 
-`tests/disziplinen` (Quellen, Folgen, Dämpfung, Erreichbarkeit), `tests/archiv` (eingefrorene Monate), `tests/rechnen` (dieselbe Restverteilung in Laufbahn und Story), `tests/ambient` (Zahlen jeder Bühne).
+`tests/disziplinen` (Quellen, Folgen, Dämpfung, Erreichbarkeit), `tests/archiv` (eingefrorene Monate), `tests/rechnen` (dieselbe Restverteilung in Laufbahn und Story), `tests/ambient` (Zahlen jeder Bühne), `tests/blatt` (Prestige beim ersten Mal in der Detailansicht).
 
 ## Herleitung
 
@@ -244,3 +245,9 @@ im Minus; wer zwei Rekorde verliert und am selben Tag eine Monatschronik
 holt, im Plus. Ohne Aufschlüsselung las sich das als Rechenfehler. Darunter
 steht deshalb je Quelle ihr Anteil, und was die Karte nicht nennt, mit
 seinem Namen.
+
+**Was eine fehlende Auszeichnung bringt.** Die Detailansicht nannte den
+Beitrag zum Prestige erst, wenn die Auszeichnung erreicht war. Wofür es sich
+lohnt, sah man vorher nirgends, und rechts oben stand nichts. Jetzt steht
+dort, was das erste Mal bringt, aus derselben Rechnung wie die Laufbahn
+danach. Ein Ruheständler holt keine mehr; bei ihm bleibt die Stelle leer.

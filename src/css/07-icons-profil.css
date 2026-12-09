@@ -391,8 +391,9 @@
     color:var(--ink2);line-height:1.5}
   .bp-locked-hint .bp-locked-em{color:var(--ink);font-weight:700}
   /* Aktueller-Lauf-Zähler (Kontext-/Serien-Badges) */
-  .bp-run-hint{font-size:10px;color:var(--muted);margin-top:7px;line-height:1.45;
-    font-family:'Sometype Mono',monospace}
+  /* In der Schrift des Fließtexts: ein ganzer Satz in Schreibmaschinenschrift
+     brach beim Award-Sammler mitten in der Aufzählung um. */
+  .bp-run-hint{font-size:11px;color:var(--muted);margin-top:7px;line-height:1.45}
   .bp-run-label{margin-top:9px;font-family:'Sometype Mono',monospace;
     font-size:10.5px;color:var(--ink2);font-weight:600}
   /* Wochentags-Chips (z. B. Allwetter) */
@@ -416,6 +417,10 @@
   .bp-close:active{transform:scale(.985);background:var(--surface2)}
   /* Der Beitrag zum Prestige unter dem Zähler, so leise wie dessen Wort. */
   .bp-status-p{margin-top:5px;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--ink2);white-space:nowrap}
+  /* Was das erste Mal bringt, solange sie fehlt: dieselbe Stelle wie der
+     Zähler einer erreichten, aber leiser — es ist ein Ausblick, kein Besitz. */
+  .bp-status.offen .bp-status-count{font-family:'Sometype Mono',monospace;font-size:15px;font-weight:700;color:var(--ink2)}
+  .bp-status.offen .bp-status-p{margin-top:2px;color:var(--muted);font-family:inherit}
   /* Laufbahn und Schließen nebeneinander, gleich breit. */
   .bp-fuss{margin-top:16px}
   .bp-fuss.zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px}

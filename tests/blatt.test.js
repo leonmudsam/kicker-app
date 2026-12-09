@@ -7105,6 +7105,38 @@ return JSON.stringify(funde,null,1);
   ok(bpPrestige && bpPrestige.zeile === bpPrestige.soll && bpPrestige.knopf && bpPrestige.laufbahn && bpPrestige.zu,
      'Die Detailansicht einer Auszeichnung nennt ihren Beitrag zum Prestige und öffnet die Laufbahn', JSON.stringify(bpPrestige));
 
+  // Eine fehlende Auszeichnung sagt, was das erste Mal an Prestige bringt
+  // und wann sie kommen kann. Vorher stand rechts oben nichts, und bei jeder
+  // ohne Balken „Erreichbar in einer der nächsten Partien oder über die
+  // Saison" — auch beim Untouchable, der drei abgeschlossene Saisons
+  // verlangt. Mr. Perfect hatte keinen Balken, Mr. Disaster schon. Die Notiz
+  // des Award-Sammlers stand in Schreibmaschinenschrift und sagte „Reset".
+  const offen = JSON.parse(await K(`(()=>{ const f=[], z={};
+    for(const p of activePlayers()) for(const b of BADGES){
+      if(((getCachedBadges(p.id).find(e=>e.id===b.id)||{}).count||0) > 0) continue;
+      closeSheet(true); showBadgePopover(b.id, p.id);
+      const bp=document.getElementById('bp'), t=bp.innerText.replace(/\\s+/g,' ');
+      const p1=auszeichnungsTeilwert(b.id,1), st=bp.querySelector('.bp-status.offen .bp-status-count');
+      const soll=p1>0 ? '+'+String(Math.round(p1*10)/10).replace('.',',') : null, ist=st ? st.textContent.trim() : null;
+      if(ist!==soll) f.push(p.name+' '+b.id+': '+ist+' statt '+soll);
+      if(/über die Saison|Reset/.test(t)) f.push(p.name+' '+b.id+': allgemeiner Satz');
+      if(!bp.querySelector('.bp-prog, .bp-weekdays, .bp-locked-hint')) f.push(p.name+' '+b.id+': ohne Stand');
+      if(!z[b.id]) z[b.id]=t;
+    }
+    closeSheet(true); showBadgePopover('award_collector', activePlayers()[0].id);
+    const h=document.querySelector('#bp .bp-run-hint');
+    const sammler={schrift:h ? getComputedStyle(h).fontFamily : '', text:h ? h.textContent : ''};
+    closeSheet(true); showBadgePopover('mr_perfect', activePlayers()[0].id);
+    const perfekt=!!document.querySelector('#bp .bp-prog');
+    closeSheet(true);
+    return JSON.stringify({f, sammler, perfekt, unt:z.untouchable||'', god:z.godly_streak||'', mei:z.champion||z.vice_champion||'', potw:z.potw||''}); })()`));
+  ok(!offen.f.length && offen.perfekt && (!offen.unt || /Saisons in Folge in den Top 3/.test(offen.unt))
+     && (!offen.god || /Spieltage in Folge als Player of the Day/.test(offen.god))
+     && (!offen.mei || /Vergeben am Ende einer Saison/.test(offen.mei)) && (!offen.potw || /Ende einer Kalenderwoche/.test(offen.potw))
+     && offen.sammler.text && !/Mono/.test(offen.sammler.schrift) && !/Reset/.test(offen.sammler.text),
+     'Eine fehlende Auszeichnung nennt ihr erstes Prestige und wann sie kommt, Mr. Perfect hat einen Balken',
+     JSON.stringify({f:offen.f.slice(0, 4), unt:offen.unt.slice(0, 90), mei:offen.mei.slice(0, 90), sammler:offen.sammler, perfekt:offen.perfekt}));
+
 
     // ── Das Blatt der Ehrung: Am Ende des Tages ─────────────────────
     // Unter den Kacheln stand „Mit dem Schluss des Tages" mit Zeilen der
