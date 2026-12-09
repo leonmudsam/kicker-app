@@ -308,8 +308,11 @@
   .bl-lz-zellen i{width:14px;height:14px;border-radius:3px;background:linear-gradient(160deg,var(--gold),#b8871f);
     box-shadow:0 0 8px rgba(247,207,74,.35)}
   .bl-lz-zellen b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--gold);margin-left:4px}
-  .bl-lz-z{display:grid;grid-template-columns:minmax(0,72px) minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:11.5px}
-  .bl-lz-z .n{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Ein Duo trägt zwei Namen: in 72 px stand der zweite nur halb. Die Spalte
+     ist für alle Zeilen gleich breit, damit die Balken bündig beginnen, und
+     ein längerer Name bricht um, statt zu enden. */
+  .bl-lz-z{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:11.5px}
+  .bl-lz-z .n{color:var(--ink2);line-height:1.25;overflow-wrap:break-word}
   .bl-lz-z .b{height:8px;border-radius:4px;background:var(--surface3);overflow:hidden}
   .bl-lz-z .b i{display:block;height:100%;border-radius:4px;background:var(--muted)}
   .bl-lz-z.a .b i{background:linear-gradient(90deg,#b8871f,var(--gold));box-shadow:0 0 10px rgba(247,207,74,.45)}

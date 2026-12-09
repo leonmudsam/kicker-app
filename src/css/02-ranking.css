@@ -110,6 +110,12 @@
     display:flex;gap:8px;align-items:center}
   .rmeta .wbar{flex:0 0 44px;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden}
   .rmeta .wbar i{display:block;height:100%;background:var(--acid)}
+  /* Bei 320 px blieben der Mitte einer Zeile der Ewigen Tafel 71 Pixel,
+     Bilanz, Balken und Quote brauchten 120, und die Quote lag unter
+     „EINSTEIGER“. Der Balken zeigt dieselbe Zahl wie die Quote daneben; bei
+     so schmalem Bildschirm fällt er weg, in jeder Zeile, damit die Liste
+     einheitlich bleibt. */
+  @media (max-width:359px){ .rmeta .wbar{display:none} }
   .rval{text-align:right;flex-shrink:0}
   /* Die Elo war in jeder Zeile grün — dieselbe Farbe, die daneben „Sieg"
      heißt. Gold gehört Platz 1, alles andere ist Tinte; die Richtung sagt
@@ -199,10 +205,13 @@
     background:radial-gradient(circle,rgba(247,207,74,.13),transparent 70%)}
   .nw-hero[data-toplist],.nw-hero[data-detail]{cursor:pointer;transition:.16s}
   .nw-hero[data-toplist]:active,.nw-hero[data-detail]:active{transform:scale(.99)}
-  .nw-h{display:flex;align-items:baseline;justify-content:space-between;
-    gap:10px;position:relative}
+  /* Reicht die Breite nicht für Titel und Regel, rückt die Regel in eine
+     zweite Zeile: bei 320 px endete „ab 3 Siegen · die meisten Siege“ als
+     „die meisten …“. */
+  .nw-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+    gap:2px 10px;position:relative}
   .nw-h .l{font-family:'Sometype Mono',monospace;font-size:9px;letter-spacing:.14em;
-    text-transform:uppercase;font-weight:700;color:var(--muted)}
+    text-transform:uppercase;font-weight:700;color:var(--muted);white-space:nowrap}
   .nw-hero.gold .nw-h .l{color:var(--gold)}
   .nw-h .m{font-family:'Sometype Mono',monospace;font-size:9px;color:var(--faint);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -255,7 +264,9 @@
      Bilanz, Balken und Quote brach „Ø 8,8 T…" bei 360 px mitten im Wort ab. */
   /* Eine Bilanz ist eine Zahl und bricht nicht um („81–" über „40"). */
   .rmeta > span:first-child{white-space:nowrap}
-  .rmeta.rmeta-tore{color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  /* Sie bricht um, statt zu kürzen: eine gekürzte Zeile endete bei 320 px
+     mitten im Wort, und das letzte Wort trägt, was die Zahl misst. */
+  .rmeta.rmeta-tore{color:var(--faint);display:block;line-height:1.35}
 
   /* ── Das Podest [§C6] ─────────────────────────────────────────────
      EIN Podest für die ganze App: Ewige Tafel und Award-Sammler. Drei

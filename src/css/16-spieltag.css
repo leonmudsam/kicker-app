@@ -304,14 +304,20 @@
 .sp-rd-sp > em{font:700 10px 'Sometype Mono',monospace;font-style:normal;text-align:right;min-width:30px}
 .sp-rd-sp > em.g{color:var(--acid)}.sp-rd-sp > em.r{color:var(--red)}
 .sp-rd-ps{border-top:1px solid var(--line);display:flex;flex-direction:column}
-.sp-rd-p{display:grid;grid-template-columns:34px auto 44px auto minmax(0,1fr);align-items:center;gap:7px;padding:6px 13px;
+/* Eine Zeile, die umbricht, statt eines Rasters: im Raster bekam der Anlass
+   den Rest der Zeile, und im Blatt einer Story bei 320 px blieben ihm zehn
+   Pixel — „Rolle“ stand rechtsbündig über den Gesichtern des zweiten Paars.
+   Uhrzeit und Stand behalten ihre feste Breite, damit die Spalten über die
+   Zeilen hinweg stehen; der Anlass rückt nach rechts und, wenn er nicht mehr
+   passt, ganz in die nächste Zeile. */
+.sp-rd-p{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;padding:6px 13px;
   border-top:1px solid rgba(255,255,255,.035)}
 .sp-rd-p:first-child{border-top:0}
-.sp-rd-u{font-size:9.5px;color:var(--faint)}
+.sp-rd-u{flex:0 0 34px;font-size:9.5px;color:var(--faint)}
 .sp-rd-t{display:flex;opacity:.5}.sp-rd-t.w{opacity:1}
-.sp-rd-p > b{text-align:center;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:13px;color:var(--faint)}
+.sp-rd-p > b{flex:0 0 44px;text-align:center;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:13px;color:var(--faint)}
 .sp-rd-p > b em{font-style:normal}.sp-rd-p > b em.w{color:var(--ink)}
-.sp-rd-a{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:0;color:var(--ink2);text-align:right}
+.sp-rd-a{display:flex;flex:0 0 auto;margin-left:auto;align-items:center;gap:4px;color:var(--ink2);text-align:right}
 .sp-rd-a > span{font:600 9px 'Sometype Mono',monospace;letter-spacing:.04em;line-height:1.3}
 .sp-rd-a svg{width:12px;height:12px;flex:0 0 auto;opacity:.8}
 
@@ -344,6 +350,15 @@
 .sp-band{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:start;padding:11px 13px 10px;
   background:linear-gradient(96deg,rgba(190,242,100,.07),transparent 72%)}
 .sp-band-s{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+/* Ist das Band schmaler als zwei Wappen und der Stand nebeneinander
+   (258 px), steht der Stand oben und die Seiten darunter: bei 320 px lagen
+   die Wappen auf dem Stand. */
+.sp-band{container-type:inline-size}
+@container (max-width:250px){
+  .sp-band-m{grid-column:1 / -1;grid-row:1}
+  .sp-band-s{grid-row:2;grid-column:1}
+  .sp-band-s.re{grid-column:3}
+}
 .sp-band-s.re{align-items:flex-end;text-align:right}
 .sp-band-avs{display:flex;min-height:48px}
 .sp-band-avs .rav+.rav{margin-left:-11px}
@@ -460,17 +475,32 @@
 .sp-kl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px;border-radius:9px;overflow:hidden}
 .sp-kl span{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;background:rgba(255,255,255,.035)}
 .sp-kl b{font:400 14px/1.1 'Archivo Black',sans-serif;color:var(--ink);white-space:nowrap}
-.sp-kl small{font:600 8px 'Sometype Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+/* Die Aufschrift bricht am Wortende: in einer Zeile lief „Chance vorher" bei
+   schmaler Karte in „Elo der Sieger" hinein. */
+.sp-kl small{font:600 8px/1.15 'Sometype Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center}
 
 /* Anzeigetafel: Klappziffern, daneben je Paar das Elo jedes Spielers. */
 .sp-ag{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
 .sp-ag .av{--av:26px;width:26px;height:26px;font-size:9.5px}
 .sp-ag-s{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
-.sp-ag-s span.num{font:600 10.5px 'Sometype Mono',monospace;color:var(--red);white-space:nowrap}
+/* Dasselbe für die Anzeigetafel: unter 220 px blieben neben den Klappziffern
+   26 px je Seite, und die Gesichter standen übereinander. */
+.sp-ag{container-type:inline-size}
+@container (max-width:220px){
+  .sp-ag-m{grid-column:1 / -1;grid-row:1}
+  .sp-ag-s{grid-row:2;grid-column:1}
+  .sp-ag-s:last-of-type{grid-column:3}
+}
+/* Ist die Spalte schmaler als zwei Gesichter, steht das zweite unter dem
+   ersten: bei 320 px schnitt der Kartenrand die äußeren Gesichter an. */
+.sp-ag .sp-kp{flex-wrap:wrap;justify-content:center;max-width:100%}
+/* Die Elo der beiden darf untereinander stehen wie die Gesichter darüber:
+   in einer Zeile lief „+11 +22" bei 320 px in „Chance vorher" hinein. */
+.sp-ag-s span.num{font:600 10.5px 'Sometype Mono',monospace;color:var(--red);text-align:center;word-spacing:2px}
 .sp-ag-s.w span.num{color:var(--acid)}
 .sp-ag-s:not(.w) .sp-kp{opacity:.78}
 .sp-ag-m{display:flex;flex-direction:column;align-items:center;gap:6px}
-.sp-ag-c{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.sp-ag-c{font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.06em;color:var(--muted);text-align:center;text-wrap:balance}
 .sp-ag-z{display:flex;align-items:center;gap:4px;perspective:300px}
 .sp-ag-z > i{width:4px;height:14px;background:radial-gradient(circle,var(--muted) 1.6px,transparent 2.1px) 0 0/4px 7px}
 .sp-ag-k{position:relative;display:inline-grid;place-items:center;min-width:46px;height:52px;padding:0 6px;border-radius:8px;
@@ -1566,14 +1596,19 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-ft .nd-bk-z.hell .nd-bk-b u{background:var(--gold)}
 .nd-ft .nd-bk-z.hell .nd-bk-n{color:var(--gold)}
 /* ── Endspurt ──────────────────────────────────────────────────────── */
-.nd-es{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+/* Ring und Liste stehen nebeneinander, solange der Liste 170 px bleiben,
+   sonst die Liste unter dem Ring. Im Raster nebeneinander blieben ihr bei
+   320 px 110 Pixel: Rang, Wappen und Elo nahmen alles, und der Name brach
+   Buchstabe für Buchstabe senkrecht um. */
+.nd-es{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;align-items:center}
+.nd-es-ring{flex:0 0 auto}
 .nd-es-ring{position:relative;width:86px;height:86px;display:grid;place-items:center}
 .nd-es-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .nd-es-ring circle{fill:none;stroke-width:7}
 .nd-es-ring .g{stroke:var(--surface2)}.nd-es-ring .f{stroke:var(--story,var(--ink2));stroke-linecap:round}
 .nd-es-ring b{position:relative;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:28px;line-height:1;color:var(--ink)}
 .nd-es-ring span{position:absolute;bottom:20px;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.nd-es-r2{display:flex;flex-direction:column;gap:6px;min-width:0}
+.nd-es-r2{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 170px}
 .nd-es-z{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px;align-items:center;cursor:pointer}
 .nd-es-r{font-size:11px;color:var(--muted)}
 .nd-es-z b{font-size:13px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}

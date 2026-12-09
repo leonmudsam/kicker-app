@@ -1271,10 +1271,44 @@ const ok = (c, msg, det) => {
           .filter(e => e.getBoundingClientRect().width > 0 && e.scrollWidth > e.clientWidth + 1)
           .map(e => e.textContent.trim().slice(0, 30)), sel));
       };
-      await messen(`showPlayer(players[0].id)`, '.pp-k .l, .pp-r-rich .l');
+      // Unter der Spitze im Profil stand „diese Sai…“, in der Tagesrangliste
+      // „ab 3 Siegen · die meisten Siege“ gekürzt, in der Liga-Chronik der
+      // Beiname neben sieben Haltern, im Blatt des Zirkus der zweite Name
+      // eines Duos halb, im Rekorde-Reiter der Beiname und der Halter.
+      await messen(`showPlayer(players[0].id)`, '.pp-k .l, .pp-r-rich .l, .pp-et-col .sub');
       await messen(`showPotdRecap({force:true})`, '.rcp-aw-label');
-      ok(schmal.length === 0, 'Bei 320 px passt jede Aufschrift in Profil und Tagesrückblick in ihren Kasten',
+      await messen(`tab='positions';render()`, '.rmeta');
+      await messen(`tab='ranking';period='day';render()`, '.wk-hl-label, .wk-hl-detail, .nw-h .l, .nw-h .m');
+      await messen(`tab='awards';awView='chronik';render()`, '.lc-cell .n');
+      await messen(`tab='awards';awView='rekorde';render()`, '.rek-nt, .rek-hn');
+      await messen(`showLigaChronik()`, '.chline .n');
+      await messen(`tab='awards';awView='awards';render();showAward('zirkus')`, '.bl-lz-z .n');
+      await messen(`tab='ranking';period='all';render()`, '.ui-tabs button');
+      // In den Blättern der Storys liegt nichts auf etwas anderem: gemessen
+      // lagen „Chance vorher“ und „Elo der Sieger“ ineinander, die Wappen
+      // des Bands auf dem Stand, „+11 +22“ auf „Chance vorher“, ein Gesicht
+      // der Anzeige halb hinter dem Kartenrand, und im Saison-Endspurt brach
+      // jeder Name Buchstabe für Buchstabe senkrecht um.
+      const imBlatt = JSON.parse(await h.K(`(()=>{ closeSheet(true); tab='ranking'; render();
+        let st=getStoriesCache()||[]; if(!st.length){ _cache._stories=_buildStories()||[]; st=_cache._stories; }
+        const R=e=>e.getBoundingClientRect(), ueber=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
+        const paare=(xs,ys,was,id)=>{ for(const x of xs) for(const y of ys) if(x!==y&&ueber(R(x),R(y))) f.push(id+' '+was+' '+x.textContent.trim().slice(0,14)+' / '+y.textContent.trim().slice(0,14)); };
+        const zeilen=e=>{ const r=document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size; };
+        const f=[], n={leisten:0,baender:0,anzeigen:0,gesichter:0,endspurt:0}, nd=document.getElementById('nd');
+        for(const s of st){ openNewsDetail(s.id);
+          for(const k of nd.querySelectorAll('.sp-kl')){ n.leisten++; const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
+          for(const b of nd.querySelectorAll('.sp-band')){ n.baender++; paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id); }
+          for(const a of nd.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-ag-s .num, .sp-ag-s .av')],[...a.querySelectorAll('.sp-ag-c, .sp-ag-k')],'Anzeige',s.id);
+            for(const e of a.querySelectorAll('.sp-kp .av')){ n.gesichter++; const r=R(e.closest('.sp-ag-s')), q=R(e);
+              if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' Gesicht '+e.textContent.trim()); } }
+          for(const e of nd.querySelectorAll('.nd-es-z > b')){ n.endspurt++; if(!/\\s/.test(e.textContent.trim())&&zeilen(e)>1) f.push(s.id+' Name '+e.textContent.trim()); }
+          closeNewsDetail(); }
+        return JSON.stringify({f:[...new Set(f)],n}); })()`));
+      ok(schmal.length === 0, 'Bei 320 px passt jede Aufschrift in Profil, Tagesrückblick, Positionen, Tagesrangliste, Chronik, Rekorden, Liga-Chronik, Award-Blatt und Ewiger Tafel in ihren Kasten',
         schmal.join(' | '));
+      ok(!imBlatt.f.length && Object.values(imBlatt.n).every(x => x > 0),
+        'Bei 320 px liegt in den Storys keine Aufschrift der Leiste auf einer anderen, kein Wappen auf dem Stand, keine Elo auf der Chance, kein Gesicht außerhalb der Anzeige, und kein Name im Saison-Endspurt bricht im Wort',
+        JSON.stringify(imBlatt.n) + (imBlatt.f.length ? ' — ' + imBlatt.f.slice(0, 5).join(' | ') : ''));
     } finally { await h.browser.close(); }
   }
 

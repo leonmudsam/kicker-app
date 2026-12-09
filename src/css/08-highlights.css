@@ -18,6 +18,8 @@
   .wk-hl-label{font-size:7.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-weight:700;
     min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  /* Bei 320 px fehlten „Überraschung" vier Pixel. */
+  @media (max-width:340px){ .wk-hl-label{letter-spacing:.02em} }
   /* Zwei Zeilen, feste Höhe: ein Duo heißt „Julian & Martin" und passt auf
      einem Drittel nie in eine Zeile. Die feste Höhe hält die drei Kacheln
      gleich hoch, auch wenn nur eine davon zwei Zeilen braucht. */

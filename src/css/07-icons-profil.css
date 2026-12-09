@@ -159,8 +159,10 @@
   .pp-et-col .val{font-family:'Archivo Black',sans-serif;font-size:24px;
     letter-spacing:-.02em;line-height:1;color:var(--ink)}
   .pp-et-col.now .val{color:var(--acid)}
+  /* Die Unterzeile bricht um, statt zu enden: bei 320 px stand unter der
+     Spitze „diese Sai…“, und „saison-übergreifend“ passt in keine Spalte. */
   .pp-et-col .sub{margin-top:5px;font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--muted);
-    line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    line-height:1.2;text-wrap:balance}
   /* Allzeit-Spalte trägt die Tier-Farbe (Gold bei Legende) — fällt zurück auf Acid */
   .pp-et-col.alltime .label{color:var(--pp-tier-1,var(--acid))}
   .pp-et-col.alltime .label svg{color:var(--pp-tier-1,var(--acid))}

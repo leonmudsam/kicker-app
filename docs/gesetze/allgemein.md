@@ -13,6 +13,7 @@
 - Was zusammengehört, sieht gleich aus: Geschwister — die Erklärkarten der Reiter, die Kopfzeilen der Ansichten, die Hilfe-Blätter, die Überschriften der Abschnitte, die leeren Zustände — tragen dieselbe Größe, denselben Satzbau, dieselbe Art Beschriftung und für dieselbe Sache denselben Namen; weicht eines ab, wird es an das klarere angepasst. Die Schriftgröße bestimmt das CSS, nie der Browser (`html{text-size-adjust:100%}`). Der Satz einer Erklärkarte und eines Hilfe-Blatts steht in 14 px; die Karte sagt (1) was der Reiter zeigt, (2) ab wann es zählt, die Schwelle fett, (3) in einem eigenen Satz „Ein Tippen zeigt …“ oder „Ein Tippen öffnet …“, (4) höchstens einen Satz mehr. Die Kopfzeile darunter nennt nur Zeitraum und Zahl. Überschriften der Abschnitte eines Reiters stehen in 10 px Mono, fett, Laufweite .18em; ein langer Absatz steht nicht unter 13 px.
 - Eine einmalige Auszeichnung ist freigeschaltet: wer eine Schwelle der Laufbahn erreicht (die erste Partie, 300 Siege …), holt sie kein zweites Mal. Feed, Ehrung, Rückblick, Laufbahn und Prestige schreiben „freigeschaltet“ oder „schaltet … frei“, nie „zum ersten Mal“ oder „1×“, und das Prestige nennt für sie „einmalig“ statt einer Abstufung; welche das sind, sagt eine Liste (`badgeEinmalig`), wie in der Sammlung.
 - Ein Blatt zeigt alles: kein „+1", kein „und 3 weitere", kein „Mehr anzeigen". Jeder Name, jedes Wappen, jeder Grund, jeder Posten steht da; was nicht in eine Reihe passt, bricht um. Ausnahmen, alle mit genauer Zahl und an Ort und Stelle aufklappbar (`_chronRestHtml`): die Liga-Rekorde im Profil zeigen zwei („8 weitere anzeigen"), die Laufbahn je Gruppe ihre fünf wertvollsten Posten und Alle Stufen und die Aura als Zeile mit ihrer Zahl (die Vitrine darüber zeigt die Leiter schon), die Chronik der Saison je Spieler den Eintrag, der zählt; dazu stehen die Mitspieler unter den Beziehungen in einer Zeile mit „+N weitere" (N mindestens drei), und ihre ganze Liste ist ein Tippen weiter.
+- Bis 320 px Breite passt jede Aufschrift in ihren Kasten oder bricht um, und nichts liegt auf etwas anderem. Ein Wort, das auch in der kleineren Schrift nicht in seine Spalte passt, bekommt dort ein kürzeres (`METRIC_REITER`); was nur eine Zahl daneben wiederholt, darf wegfallen (der Balken der Quote in der Ranglistenzeile). Wird ein Band oder eine Anzeige zu schmal für beide Seiten und die Mitte, steht die Mitte oben (`@container` an `.sp-band`, `.sp-ag`).
 - Nie ein Rest von eins: wo eine Karte, ein Blatt oder eine Grafik kürzt, steht ein einzelner Rest mit da, statt „und 1 weitere", „+1" oder „1 weiteren anzeigen" (`mitEinzelRest`, `_chronRestHtml`); erst ab zwei zählt eine Zeile oder ein Knopf. Das gilt für das Sammelband, „Am Ende des Tages", die Säulen der Halter, den Serienlauf, die Gesichter und die Ehrung im Feed und jedes Aufklappen. Keine gekürzte Liste sind das „+1" für gleichauf an einer Kachel der Awards, die Zahl hinter dem Kürzel einer Zelle der Chronik-Matrix und das „+1" im Ring-Chip des Profilkopfs: sie stehen in der Zeile ihres Eintrags und kosten keine eigene, und ein zweiter Chip schob die Elo unter den Rand des ersten Bilds.
 
 ## Stellen
@@ -21,7 +22,7 @@ quer durch `src/`.
 
 ## Prüfung
 
-`tests/blatt` liest Reiter und Blätter auf Namen und Sprache und zählt in Blatt, Profil, Laufbahn und Auszeichnung nach, dass nichts abgeschnitten ist, `tests/disziplinen` prüft Belege, Bedingungen und Erklärungen auf Pronomen und Rechensprache, `tests/tafel` die Schriftangaben. `tests/blatt` misst jede Erklärkarte einer Liste (14 px, ein Satz „Ein Tippen …“, Schwelle fett), das Hilfe-Blatt, `text-size-adjust` und das leere Award-Blatt. `tests/ambient` liest Ehrung, Jubiläum, Siegmarke und Medaille ohne Nachsatz, `tests/blatt` Laufbahn und Regel-Blatt ohne zweite Zahl. `tests/ambient` kürzt Sammelband, „Am Ende des Tages", Säulen, Serienlauf und Aufklappen um genau eins und um zwei, `tests/blatt` und `tests/disziplinen` zählen Profil, Laufbahn und Chronik der Saison mit einem Rest von eins.
+`tests/blatt` liest Reiter und Blätter auf Namen und Sprache und zählt in Blatt, Profil, Laufbahn und Auszeichnung nach, dass nichts abgeschnitten ist, `tests/disziplinen` prüft Belege, Bedingungen und Erklärungen auf Pronomen und Rechensprache, `tests/tafel` die Schriftangaben. `tests/blatt` misst jede Erklärkarte einer Liste (14 px, ein Satz „Ein Tippen …“, Schwelle fett), das Hilfe-Blatt, `text-size-adjust` und das leere Award-Blatt. `tests/ambient` liest Ehrung, Jubiläum, Siegmarke und Medaille ohne Nachsatz, `tests/blatt` Laufbahn und Regel-Blatt ohne zweite Zahl. `tests/ambient` kürzt Sammelband, „Am Ende des Tages", Säulen, Serienlauf und Aufklappen um genau eins und um zwei, `tests/blatt` und `tests/disziplinen` zählen Profil, Laufbahn und Chronik der Saison mit einem Rest von eins. `tests/zeichen` misst bei 320 px Profil, Tagesrückblick, Positionen, Tagesrangliste, Chronik-Raster, Rekorde, Liga-Chronik, Award-Blatt und die Reiter der Ewigen Tafel auf gekürzte Aufschriften und jede Story auf Leiste, Band, Anzeige und Saison-Endspurt, in denen nichts aufeinander liegt und kein Name im Wort bricht.
 
 ## Herleitung
 
@@ -164,3 +165,16 @@ und nimmt dem Browser nur das eigene Vergrößern. Damit standen lange
 Absätze in Einstellungen und Blättern wirklich bei 11 bis 12 px und wurden
 gehoben. Ein leeres Award-Blatt sagte „Keine Daten“, seine Kachel sagte,
 was noch fehlt.
+
+Ein Prüflauf über jede Ansicht, jedes Blatt und jede Story bei 320, 360
+und 390 px fand gekürzte und überdeckte Aufschriften, die einzeln niemand
+gesehen hatte: in der Tagesrangliste „ab 3 Siegen · die meisten Siege“
+gekürzt, im Rekorde-Reiter Beiname und Halter, im Profil „diese Sai…“, in
+der Liga-Chronik der Beiname neben sieben Haltern, im Blatt des Zirkus der
+zweite Name eines Duos halb. In den Storys lagen „Chance vorher“ und „Elo
+der Sieger“ ineinander, die Wappen des Bands auf dem Stand, „+11 +22“ auf
+„Chance vorher“, und im Saison-Endspurt brach jeder Name Buchstabe für
+Buchstabe senkrecht um, weil der Ring daneben die Zeile nicht freigab.
+Gekürzt wird seitdem nicht mehr nach Gefühl, sondern gemessen: was bei
+320 px nicht passt, bricht um, wird kürzer benannt oder fällt weg, wenn es
+nur wiederholt.

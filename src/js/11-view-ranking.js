@@ -353,10 +353,13 @@ function _vRankingCore(){
       const renderHl=(cls,labelTxt,iconKey,nameTxt,detailTxt,clickAttr='')=>{
         const kopf=`<div class="wk-hl-kopf"><span class="wk-hl-ic">${svgI(iconKey)}</span>`
           + `<span class="wk-hl-label">${labelTxt}</span></div>`;
+        // Leer sagt die Kachel dasselbe wie der Player of the Day darüber:
+        // „noch keine Daten" las sich wie ein Fehler [§C27], und der Strich
+        // war ein anderer als in der leeren Award-Kachel.
         if(!nameTxt) return `<div class="wk-hl empty">
           ${kopf}
-          <div class="wk-hl-val">–</div>
-          <div class="wk-hl-detail">noch keine Daten</div>
+          <div class="wk-hl-val">—</div>
+          <div class="wk-hl-detail">noch offen</div>
         </div>`;
         return `<div class="wk-hl ${cls}" ${clickAttr} style="cursor:pointer">
           ${kopf}

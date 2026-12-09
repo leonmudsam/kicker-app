@@ -430,8 +430,9 @@
   .chline .ic{width:20px;height:20px;flex:0 0 auto;color:var(--tt);display:grid;place-items:center}
   .chline .ic svg{width:15px;height:15px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
-  .chline .n{flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--ink);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Der Name bricht um wie die Halter daneben: bei 320 px stand neben
+     sieben Haltern „Der Wiedergä…“. */
+  .chline .n{flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--ink);text-wrap:balance}
   /* Die Halter brechen um, statt zu enden: im Blatt stand „Maxi, Julian…",
      und welche zwei weiteren den Rekord teilen, sagte nichts — ein Blatt
      zeigt alles. */
