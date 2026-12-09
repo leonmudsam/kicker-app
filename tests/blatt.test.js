@@ -7286,10 +7286,22 @@ return JSON.stringify(funde,null,1);
     // Überschrift der Kacheln. Dazu einfache Texte: kein „dabei", kein
     // „2.–3. Mal", über dem Blatt derselbe Name wie auf der Karte.
     {
+      // Ob in den letzten Tagen der Testliga jemand eine Stufe hinaufsteigt,
+      // hängt an jeder Gewichtung des Prestiges: mit dem Formgipfel aus zehn
+      // Partien rückten zwei Aufstiege aus dem Fenster der Storys, und alle
+      // sieben Prüfungen hier fanden kein Blatt mehr. Fehlt ein Tag mit
+      // Aufstieg im Fenster, trägt die jüngste Ehrung des Tages deshalb die
+      // Zeilen des jüngsten Tages mit Aufstieg (`_tagesschlussTafel`, so wie
+      // der Generator sie speichert) — geprüft wird das Blatt, nicht der Tag.
       const e = JSON.parse(await K(`(() => { let st = getStoriesCache() || [];
         if(!st.length){ _cache._stories = _buildStories() || []; st = _cache._stories; }
-        const s = st.find(x => (x.dataRef||{}).type === 'ehrung' && (x.dataRef||{}).periode === 'tag'
-          && ((x.dataRef||{}).tagesschluss||[]).some(z => z.art === 'insignium'));
+        const ehr = st.filter(x => (x.dataRef||{}).type === 'ehrung' && (x.dataRef||{}).periode === 'tag');
+        let s = ehr.find(x => ((x.dataRef||{}).tagesschluss||[]).some(z => z.art === 'insignium'));
+        if(!s && ehr.length){
+          const tage = [...new Set(matches.map(m => { const d = new Date(mts(m)); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12).getTime(); }))].sort((a, b) => b - a);
+          for(const t of tage){ const ts = _tagesschlussTafel(t);
+            if(ts.some(z => z.art === 'insignium')){ s = JSON.parse(JSON.stringify(ehr[0])); s.dataRef.tagesschluss = ts; break; } }
+        }
         if(!s) return JSON.stringify({});
         const lies = html => { const d = document.createElement('div'); d.innerHTML = html;
           const k = [...d.children], sec = t => k.findIndex(x => x.classList.contains('nd-section') && x.textContent === t);

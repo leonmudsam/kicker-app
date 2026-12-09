@@ -761,7 +761,7 @@ const DISZIPLINEN = [
 
   {id:'ausgleich', name:'Der Ausgleicher', short:'Ausgleich', ic:'jederPartner', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Verlässliche',
+      beiname:'Der Teamplayer',
       art:'koennen',
       klasse:'selten', aus:2.09, streu:0.185, mitte:0.213, n0:6, echt:1,
       wie:'Nicht der beste Partner zählt, sondern der schlechteste. Es geht darum, mit wem auch immer zu bestehen.',
@@ -1101,7 +1101,7 @@ const DISZIPLINEN = [
   // misst, wer seine Rechnung schlaegt [§C38].
   {id:'uebersoll', name:'Das Übersoll', short:'Übersoll', ic:'sollPlus', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Überbieter',
+      beiname:'Der Zahlenschreck',
       art:'koennen',
       // An den echten Partien gemessen: die Schwelle von 15 Punkten liegt
       // 1,57 σ ueber dem Schnitt aller je gewerteten Werte (36 Werte, Mittel
@@ -1120,7 +1120,7 @@ const DISZIPLINEN = [
 
   {id:'steigerung', name:'Die Steigerung', short:'Steigerung', ic:'steigerung', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Steigende',
+      beiname:'Der Nachbrenner',
       art:'koennen',
       klasse:'selten', wende:true, aus:2.26, streu:0.15, mitte:0.00755, n0:11, echt:0,
       wie:'Die Spieltage des Monats werden in der Mitte geteilt und die beiden Quoten desselben Spielers verglichen.',
@@ -1134,7 +1134,7 @@ const DISZIPLINEN = [
 
   {id:'hochform', name:'Der Höhenflug', short:'Höhenflug', ic:'hochSpitze', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Aufgeblühte',
+      beiname:'Der Heißläufer',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.73, streu:0.187, mitte:0.0295, n0:8, echt:0.55,
       wie:'Die letzten zehn Partien des Monats gegen alle davor in diesem Monat.',
@@ -1160,7 +1160,7 @@ const DISZIPLINEN = [
     }},
   {id:'kaltstart', name:'Der Kaltstart', short:'Kaltstart', ic:'sunrise', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Frühstarter',
+      beiname:'Der Blitzstarter',
       art:'konstanz',
       klasse:'besonders', aus:2.1, streu:0.177, mitte:-0.0241, n0:6.4, echt:0.1,
       wie:'Die erste Partie jedes eigenen Spieltags gegen alle anderen dieses Tages. Ein Tag zählt ab drei Partien.',
@@ -1539,7 +1539,7 @@ const DISZIPLINEN = [
   {id:'evenkeel', name:'Die Punktlandung', short:'Landung', ic:'scaleBalance', tone:'gold',
     art:'ereignis', zufall:'fund',
     monat:{
-      beiname:'Der Ausbalancierte',
+      beiname:'Der Seiltänzer',
       art:'konstanz',
       klasse:'besonders', aus:0.88, streu:0.397,
       wie:'Erzielte und kassierte Tore über den ganzen Monat, umgerechnet auf 50 Partien. Je näher beide beieinander liegen, desto besser. Der Schritt von zwei zu zwanzig Toren Abstand wiegt dabei mehr als der von zwanzig zu vierzig.',
@@ -1605,7 +1605,7 @@ const DISZIPLINEN = [
     // Monat zählt der Bruch, und der ist eine Wende [§C39]; über die
     // Laufbahn bleibt die Serie, und die ist eine Kehrseite [§C35].
     monat:{
-      beiname:'Der Befreite',
+      beiname:'Der Kettensprenger',
       art:'fuegung',
       klasse:'selten', wende:true, aus:2.14, streu:3.88,
       wie:'Gegen manche läuft es über Monate nicht. Gezählt wird die längste Pleitenserie gegen einen Gegner, die in diesem Monat gebrochen wurde.',
@@ -2182,7 +2182,7 @@ const DISZIPLINEN = [
   // lagen 40 bis 65 vorn.
   {id:'souveraen', name:'Der Souverän', short:'Souverän', ic:'souveraen', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Souveräne',
+      beiname:'Der Alleinherrscher',
       art:'koennen',
       klasse:'legendaer', aus:1.82, streu:199,
       wie:'Die Monatstabelle ordnet nach der Elo dieses Monats. Gewertet wird der Abstand zum Zweiten: einen Vorsprung hat nur, wer vorne steht.',
@@ -2235,7 +2235,7 @@ const DISZIPLINEN = [
 
   {id:'traumquote', name:'Der Traummonat', short:'Traumlauf', ic:'star', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Überlegene',
+      beiname:'Das Phänomen',
       art:'koennen',
       klasse:'legendaer', aus:1.75, streu:0.15, mitte:0.488, n0:42, echt:0.95,
       wie:'Die Siegquote des Monats, ohne Gewichtung und ohne Vergleich.',
@@ -2287,7 +2287,7 @@ const DISZIPLINEN = [
   // Monat kein Prestige aus ihr.
   {id:'zunull', name:'Die weiße Weste', short:'Weste', ic:'weisseWeste', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Saubermann',
+      beiname:'Der Türsteher',
       art:'koennen',
       klasse:'selten', aus:2.14, streu:0.0331, mitte:0.0292, n0:22, echt:1,
       wie:'Ein Sieg zu null oder zu eins ist die seltenste Art zu gewinnen.',
@@ -2498,17 +2498,24 @@ const DISZIPLINEN = [
 
   {id:'formgipfel', name:'Der Formgipfel', short:'Formgipfel', ic:'formGipfel', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Entfesselte',
+      beiname:'Der Wirbelwind',
       art:'koennen',
-      klasse:'besonders', aus:0.69, streu:0.101, mitte:0.28, n0:42, echt:1,
-      wie:'Jeder Block aus sieben Partien am Stück wird gegen die eigene Monatsquote gestellt. Gesucht ist der beste.',
+      // Zehn Partien am Stück, nicht sieben. Sieben Siege in Folge schafft
+      // auch, wer sonst gut die Hälfte gewinnt, sobald er einmal läuft: der
+      // Block aus sieben ging an jeden sechsten Spielermonat (9 von 53 bis
+      // Dezember), und die Schwelle lag 0,7 σ über der Mitte, kaum mehr als
+      // eine gute Woche. Mit zehn braucht es neun von zehn gegen den eigenen
+      // Schnitt, jeder dreizehnte Spielermonat (4 von 53), 1,46 σ. Geeicht an
+      // den Monaten bis Oktober wie jede Chronik [§C39].
+      klasse:'besonders', aus:1.46, streu:0.091, mitte:0.22, n0:42, echt:1,
+      wie:'Jeder Block aus zehn Partien am Stück wird gegen die eigene Monatsquote gestellt. Gesucht ist der beste.',
       stichprobe:p => p.games,
-      cond:'Ein Block aus 7 Partien mindestens 35 Prozentpunkte über dem eigenen Monatsschnitt',
+      cond:'Ein Block aus 10 Partien mindestens 35 Prozentpunkte über dem eigenen Monatsschnitt',
       ...(_stWertung(
-        p=>p.games>=14,
-        p=>{let b=-9;for(let i=0;i+7<=p.games;i++){const q=_stSiege(p.partien.slice(i,i+7))/7;if(q-p.q>b)b=q-p.q;}return b;},
+        p=>p.games>=10,
+        p=>{let b=-9;for(let i=0;i+10<=p.games;i++){const q=_stSiege(p.partien.slice(i,i+10))/10;if(q-p.q>b)b=q-p.q;}return b;},
         0.35,
-        (p,v)=>`${Math.round((p.q+v)*7)} von 7 am Stück · sonst ${pct(p.q)} %`))}},
+        (p,v)=>`${Math.round((p.q+v)*10)} von 10 am Stück · sonst ${pct(p.q)} %`))}},
 
   {id:'unmoeglich', name:'Der Unmögliche Monat', short:'Unmöglich', ic:'diamond', tone:'gold', art:'leistung',
     monat:{
@@ -2565,7 +2572,7 @@ const DISZIPLINEN = [
 
   {id:'punktgenau2', name:'Der Erwartungstreue', short:'Erwartung', ic:'stopwatch', tone:'blue', art:'leistung',
     monat:{
-      beiname:'Der Berechenbare',
+      beiname:'Das Uhrwerk',
       art:'konstanz',
       klasse:'besonders', aus:1.33, streu:0.372,
       wie:'Der Abstand zwischen der eigenen Siegquote und der, die die Elo-Rechnung vorher erwartet hat, umgerechnet auf 40 Partien. Je näher an null, desto besser.',
@@ -2778,7 +2785,7 @@ const DISZIPLINEN = [
 
   {id:'aufstieg', name:'Der Aufstieg', short:'Aufstieg', ic:'stepsUp', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Aufsteiger',
+      beiname:'Der Himmelsstürmer',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.61, streu:4.35,
       wie:'Verglichen wird der Tabellenplatz am ersten eigenen Spieltag mit dem am letzten Spieltag des Monats. Die Tabelle ist die des Monats, sie startet für alle gleich.',
@@ -3184,7 +3191,7 @@ const DISZIPLINEN = [
 
   {id:'revanche', name:'Die Revanche', short:'Revanche', ic:'revanche', tone:'gold', art:'leistung',
     monat:{
-      beiname:'Der Revanchist',
+      beiname:'Der Vergelter',
       art:'koennen',
       klasse:'selten', wende:true, aus:1.81, streu:0.219, mitte:0.059, n0:5, echt:0,
       wie:'Eine Revanche ist die nächste eigene Partie am selben Tag gegen dieselben zwei Gegner, direkt nach einer Niederlage gegen sie. Verglichen wird die Quote darin mit der Siegchance, die die Elo-Rechnung diesen Partien gab.',

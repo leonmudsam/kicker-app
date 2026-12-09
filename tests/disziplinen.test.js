@@ -1414,8 +1414,11 @@ const _monN = _monate.m, _drittel = Math.ceil(_monN / 3);
 // sind eine Ansage wie der Tagesregent und die Wochenkrone und werden nicht
 // gegen Seltenheit und Ausschlag geeicht [§C39]. Die Liste kann nur
 // kuerzer werden — jede neue Chronik hat sich an beide Regeln zu halten.
+// Der Formgipfel stand hier, solange er sieben Partien am Stueck verlangte:
+// 0,7 σ, und jeder sechste Spielermonat hielt ihn. Mit zehn haelt er beide
+// Regeln wie jede andere Chronik.
 const _LIGA_SETZT = ['wochenkrone','zunull','wochwunder','traumquote','auferstehung','wochenschluss',
-  'destroyer','umschwung','formgipfel','deutlich','unmoeglich','punktgenau2','beidseitig','evenkeel',
+  'destroyer','umschwung','deutlich','unmoeglich','punktgenau2','beidseitig','evenkeel',
   'zitterkoenig','nervenkitzel','ausbruch','spezialisiert','randlage','abyss','hardluck','drought',
   'einbruch','klatsche','kraefteverfall','favflop'];
 ok(_LIGA_SETZT.every(id => _klasseVon[id]), 'jede von der Liga gesetzte Schwelle gehoert zu einer Chronik',
@@ -1558,6 +1561,15 @@ ok(_bei.mehr.length === 0, 'kein Beiname kommt zweimal vor', _bei.mehr.join(', '
 // „Der Zerstoerer", „Der Spielverderber" —, und wer eine davon hielt,
 // trug im Profilkopf den Namen einer Wertung statt eines Spielertyps.
 ok(_bei.gleich.length === 0, 'kein Beiname ist der Name seiner Chronik', _bei.gleich.join(', '));
+// Und keiner heisst wie eine Auszeichnung: „Der Revanchist" (Die Revanche)
+// und „Der Aufsteiger" (Der Aufstieg) standen im Profilkopf, waehrend
+// „Revanchist" und „Aufsteiger" Auszeichnungen mit eigener Bedingung sind —
+// ein Name fuer zwei Dinge.
+const _beiAusz = JSON.parse(K.eval(`JSON.stringify((function(){
+  const a = new Set(BADGES.map(b => b.name.toLowerCase()));
+  return SEASON_TITLES.filter(t => a.has(String(t.beiname || '').replace(/^(Der|Die|Das) /, '').toLowerCase()))
+    .map(t => t.id + ': ' + t.beiname); })())`));
+ok(_beiAusz.length === 0, 'kein Beiname einer Chronik heisst wie eine Auszeichnung', _beiAusz.join(', '));
 ok(K.eval(`(function(){
   const b = players.filter(p => !p.hidden).map(p => playerTitleBadge(p.id)).filter(Boolean);
   return b.length > 0 && b.every(x => x.name && x.titel);
