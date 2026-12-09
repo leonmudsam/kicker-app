@@ -389,7 +389,9 @@ function showPlayer(id){
       }).join('')}
     </div>` : '';
 
-  // Karriere-Rang als Hero-Card: prominenter Tier-Name + Ø Saison-Elo + Journey-Bar.
+  // Karriere-Rang als Hero-Card: prominenter Tier-Name + Karriere-Elo + Journey-Bar.
+  // Die Zahl heißt wie in der Ewigen Tafel, aus der sie kommt (`careerElo`):
+  // hier stand „Ø Saison-Elo“, dort „Karriere-Elo“ — zwei Namen für eine Zahl.
   // Die Tier-Farbvariablen (--pp-tier-1/2/glow) werden vom Parent-Element (pp-sec.{tier})
   // vererbt — daher färben sich Icon, Label, Glow, Strahl automatisch nach Tier.
   const _activeIdxRaw = rInfo ? RANKS.findIndex(rank => rank.label === rInfo.label) : -1;
@@ -415,7 +417,7 @@ const rankProgHtml = rInfo ? `
       </div>
       <div class="pp-rank-elo-block">
         <div class="pp-rank-elo">${rInfo.avg}</div>
-        <div class="pp-rank-elo-lbl">Ø Saison-Elo</div>
+        <div class="pp-rank-elo-lbl">Karriere-Elo</div>
       </div>
     </div>
     <div class="pp-ranks-journey">
@@ -1108,16 +1110,14 @@ function computeSeasonHistory(playerId){
     });
     const gSim = getGlobalSim();
     const snapshot = gSim.seasonEndElos[sid] || {};
-    const seasonPlayedMap = gSim.seasonPlayed[sid] || {};
     const startElo = cfg.start_elo;
     const endElo = snapshot[playerId] ?? startElo;
     const eloDelta = Math.round(endElo - startElo);
-    // Ein Monat ist ein Zeitraum [§C40]: wer darin spielte, hat seinen Platz.
-    const playersInSeason = players.filter(pp=>sichtbar(pp));
-    const seasonRanking = playersInSeason.map(pp=>({
-      id:pp.id, e: (snapshot[pp.id] ?? startElo), g: (seasonPlayedMap[pp.id]||0)
-    })).filter(x=>x.g>0).sort((a,b)=>b.e-a.e);
-    const place = seasonRanking.findIndex(x=>x.id===playerId)+1;
+    // Der Platz kommt aus derselben Rangliste wie Tabelle und Rückblick
+    // [§C27]. Hier stand eine eigene, nach der ungerundeten Elo: bei
+    // Gleichstand auf der Anzeige trug das Profil einen anderen Platz als
+    // die Tabelle.
+    const place = saisonRang(sid).findIndex(x=>x.id===playerId)+1;
     return {
       id:sid, label:seasonLabel(sid),
       wins:w, losses:l, eloDelta,
@@ -1164,7 +1164,7 @@ function showRangSystem(){
       </div>`:''}    </div>`;
   }).join('');
   openSheet(`
-    ${blattKopfHtml({ic:'crown', titel:'Rang-System', unter:'Nach Ø Saison-Elo'})}
+    ${blattKopfHtml({ic:'crown', titel:'Rang-System', unter:'Nach Karriere-Elo'})}
     <div style="height:12px"></div>
     ${rows}
   `);

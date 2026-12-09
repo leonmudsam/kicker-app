@@ -457,7 +457,7 @@ async function autoArchiveSeasons(){
     });
     const top=Object.keys(seasonPlayedMap).filter(id=>seasonPlayedMap[id]>0)
       .map(id=>({id,elo:Math.round(snap[id] ?? cfg.start_elo),wins:sw[id]||0,losses:sl[id]||0}))
-      .sort((a,b)=>b.elo-a.elo);
+      .sort(rangFolge);
     if(!top.length)continue;
     // Bestes Team: höchster gemeinsamer Elo-Zuwachs, mind. 2 gemeinsame Spiele
     // Spielanzahl pro Duo zählen

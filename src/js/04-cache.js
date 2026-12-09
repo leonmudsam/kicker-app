@@ -670,17 +670,11 @@ function getSeasonRankingsCache(){
   const out={};
   const pm=pmap();
   Object.keys(gSim.seasonEndElos||{}).forEach(sid=>{
-    const endElos=gSim.seasonEndElos[sid]||{};
-    const playedMap=gSim.seasonPlayed[sid]||{};
-    const list=Object.keys(endElos)
-      .filter(pid=>{
-        const p=pm[pid];
-        // Ein Monat ist ein Zeitraum [§C40]: wer darin spielte, steht darin.
-        if(!p||!sichtbar(p)) return false;
-        return (playedMap[pid]||0)>0;
-      })
-      .map(pid=>({pid,elo:endElos[pid]}))
-      .sort((a,b)=>b.elo-a.elo);
+    // Die ersten und letzten drei aus der Rangliste des Monats, nach der
+    // Tabelle und dem Rückblick [§C27]: nach der ungerundeten Elo bekam bei
+    // einem Gleichstand auf Platz drei der die Königsklasse, den die
+    // Tabelle auf vier zeigte.
+    const list=saisonRang(sid).filter(e=>pm[e.id]).map(e=>({pid:e.id,elo:e.elo}));
     const top3=new Set(list.slice(0,3).map(x=>x.pid));
     const bottom3 = list.length>=6
       ? new Set(list.slice(-3).map(x=>x.pid))

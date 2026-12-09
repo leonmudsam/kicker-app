@@ -178,13 +178,8 @@ function _buildStories(){
     const _espFrei = _storyRangFrei(_espSid);
     if(daysLeft > 0 && daysLeft <= 7 && _espFrei.frei){
       const sid = _espSid;
-      const sim = getGlobalSim();
-      const endElos = sim.elo || {};
-      const playedMap = (sim.seasonPlayed && sim.seasonPlayed[sid]) || {};
-      const rankList = Object.keys(endElos)
-        .filter(pid => sichtbar(pm[pid]) && (playedMap[pid]||0) > 0)
-        .map(pid => ({pid, elo: Math.round(endElos[pid])}))
-        .sort((a,b)=>b.elo-a.elo);
+      // Die Reihenfolge der Tabelle [§C27], auch bei Gleichstand.
+      const rankList = saisonRang(sid).filter(e => pm[e.id]).map(e => ({pid:e.id, elo:e.elo}));
       const gap = rankList.length >= 2 ? rankList[0].elo - rankList[1].elo : Infinity;
       if(rankList.length >= 2 && gap <= SAISON_ENDSPURT_ELO){
         stories.push({
@@ -299,12 +294,8 @@ function _buildStories(){
     const saison = matchesInSeason(sid).slice().sort((a, b) => mts(a) - mts(b));
     const tg = saison.length ? _storyTagGrenzen(mts(saison[saison.length - 1])) : null;
     if(frei.frei && tg){
-      const sim = getGlobalSim();
-      const played = (sim.seasonPlayed && sim.seasonPlayed[sid]) || {};
-      const rang = Object.keys(sim.elo || {})
-        .filter(pid => sichtbar(pm[pid]) && (played[pid] || 0) > 0)
-        .map(pid => ({pid, elo: Math.round(sim.elo[pid])}))
-        .sort((a, b) => b.elo - a.elo);
+      // Die Reihenfolge der Tabelle [§C27], auch bei Gleichstand.
+      const rang = saisonRang(sid).filter(e => pm[e.id]).map(e => ({pid:e.id, elo:e.elo}));
       const desTages = saison.filter(m => mts(m) >= tg.vonMs && mts(m) <= tg.letzte);
       // Wer vor einer Partie Erster war, steht fertig in `preTop1`. Nach ihr
       // ist es der vor der naechsten — und nach der letzten der Stand von

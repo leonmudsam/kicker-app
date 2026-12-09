@@ -587,7 +587,12 @@ function _newsGesamtrang(pid){
     const career = (getGlobalSim() || {}).careerElo || {};
     // Ein Ruheständler hat keinen Platz in der Liga von heute [§C40].
     const ids = Object.keys(career).filter(id => ligaAktiv(pmap()[id]));
-    ids.sort((a, b) => (career[b] ?? 0) - (career[a] ?? 0));
+    // Dieselbe Reihenfolge wie die Gesamt-Tabelle [§C27]: die Elo, wie sie
+    // dasteht, dann mehr Siege. Mit der ungerundeten Elo trug ein Spieler im
+    // Feed „Rang 3", den die Tabelle bei Gleichstand auf vier zeigte.
+    const st = allPlayerStats();
+    const z = id => ({id, elo:Math.round(career[id] ?? 0), wins:(st[id] || {}).wins || 0, losses:(st[id] || {}).losses || 0});
+    ids.sort((a, b) => rangFolge(z(a), z(b)));
     return ids.indexOf(pid) + 1;
   } catch(e){ return 0; }
 }

@@ -7293,7 +7293,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.13fd2a82';
+const BUILD_VERSION='2026.12.09.c52186cc';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -8385,16 +8385,7 @@ function getSeasonRankingsCache(){
   const out={};
   const pm=pmap();
   Object.keys(gSim.seasonEndElos||{}).forEach(sid=>{
-    const endElos=gSim.seasonEndElos[sid]||{};
-    const playedMap=gSim.seasonPlayed[sid]||{};
-    const list=Object.keys(endElos)
-      .filter(pid=>{
-        const p=pm[pid];
-        if(!p||!sichtbar(p)) return false;
-        return (playedMap[pid]||0)>0;
-      })
-      .map(pid=>({pid,elo:endElos[pid]}))
-      .sort((a,b)=>b.elo-a.elo);
+    const list=saisonRang(sid).filter(e=>pm[e.id]).map(e=>({pid:e.id,elo:e.elo}));
     const top3=new Set(list.slice(0,3).map(x=>x.pid));
     const bottom3 = list.length>=6
       ? new Set(list.slice(-3).map(x=>x.pid))
@@ -9030,6 +9021,10 @@ function belegVerlaufLaden(root){
 }
 
 
+function rangFolge(a, b){
+  return b.elo - a.elo || (b.wins || 0) - (a.wins || 0) || (a.losses || 0) - (b.losses || 0)
+    || String(a.id).localeCompare(String(b.id));
+}
 function saisonRang(sid){
   const ms = matchesInSeason(sid);
   const gSim = getGlobalSim();
@@ -9048,7 +9043,7 @@ function saisonRang(sid){
   return Object.keys(gespielt).filter(id => gespielt[id] > 0 && sichtbar(id))
     .map(id => ({id, elo:Math.round(stand[id] ?? cfg.start_elo),
                  wins:sw[id] || 0, losses:sl[id] || 0, diff:(gf[id] || 0) - (ga[id] || 0)}))
-    .sort((a, b) => b.elo - a.elo);
+    .sort(rangFolge);
 }
 
 function saisonPodestHtml(sid, rang, o){
@@ -9728,7 +9723,7 @@ async function autoArchiveSeasons(){
     });
     const top=Object.keys(seasonPlayedMap).filter(id=>seasonPlayedMap[id]>0)
       .map(id=>({id,elo:Math.round(snap[id] ?? cfg.start_elo),wins:sw[id]||0,losses:sl[id]||0}))
-      .sort((a,b)=>b.elo-a.elo);
+      .sort(rangFolge);
     if(!top.length)continue;
     if(!top.length)continue;
     const teamGames={};
@@ -13051,7 +13046,7 @@ function _vRankingCore(){
     const metrik=metrikFuer(period);
     const sortierer={
       elo: period==='season'
-        ? (a,b)=>b.elo-a.elo||b.wins-a.wins
+        ? rangFolge
         : (a,b)=>b.eloNet-a.eloNet||b.wins-a.wins||mQuote(b)-mQuote(a)||b.gd-a.gd,
       wins:     (a,b)=>b.wins-a.wins||mQuote(b)-mQuote(a)||b.gd-a.gd||b.eloNet-a.eloNet,
       winrate:  (a,b)=>mQuote(b)-mQuote(a)||b.wins-a.wins||b.gd-a.gd,
@@ -13338,8 +13333,9 @@ function _vRankingCore(){
 
   const torJe = s => s.games ? s.gd / s.games : 0;
   const saldoZaehlt = s => s.games >= AW_MIN.spielerSaldo;
+  const _rz = x => ({id:x.p.id, elo:x.globalElo, wins:x.s.wins, losses:x.s.losses});
   const sortFn = {
-    elo:      (a,b) => b.globalElo - a.globalElo,
+    elo:      (a,b) => rangFolge(_rz(a), _rz(b)),
     winrate:  (a,b) => b.s.wr - a.s.wr || b.s.games - a.s.games,
     goaldiff: (a,b) => saldoZaehlt(b.s) - saldoZaehlt(a.s) || torJe(b.s) - torJe(a.s) || b.s.games - a.s.games,
     prestige: (a,b) => prestigeOf(b.p.id).punkte - prestigeOf(a.p.id).punkte,
@@ -13350,7 +13346,7 @@ function _vRankingCore(){
   const top = list.length ? list[0].globalElo : 0;
   const rows = list.map((x,i) => rrow(x.p, x.s, i, metrik, x.globalElo, _letzte[x.p.id])).join('');
 
-  const hofList=activePlayers().map(p=>({p, e:getGlobalElo(p.id), s:_allStats[p.id]||playerStats(p.id)})).sort((a,b)=>b.e-a.e);
+  const hofList=activePlayers().map(p=>({p, globalElo:getGlobalElo(p.id), e:getGlobalElo(p.id), s:_allStats[p.id]||playerStats(p.id)})).sort((a,b)=>rangFolge(_rz(a), _rz(b)));
   const hofTop = hofList.filter(x => x && x.s && x.s.games > 0).slice(0, 3);
   let hofHtml='', hofPodsHtml='';
   if(hofTop.length){
@@ -15205,7 +15201,7 @@ function vSettings(){
 
     <div class="cfg-section-title">Grundwerte</div>
     <div class="card">
-      ${sl('cfgK','Tempo (K-Faktor)',c.k,8,64,'')}
+      ${sl('cfgK','Tempo',c.k,8,64,'')}
       ${sl('cfgStartElo','Start-Elo jeder Saison',c.startElo,0,1000,'')}
     </div>
 
@@ -17667,7 +17663,7 @@ const rankProgHtml = rInfo ? `
       </div>
       <div class="pp-rank-elo-block">
         <div class="pp-rank-elo">${rInfo.avg}</div>
-        <div class="pp-rank-elo-lbl">Ø Saison-Elo</div>
+        <div class="pp-rank-elo-lbl">Karriere-Elo</div>
       </div>
     </div>
     <div class="pp-ranks-journey">
@@ -18243,15 +18239,10 @@ function computeSeasonHistory(playerId){
     });
     const gSim = getGlobalSim();
     const snapshot = gSim.seasonEndElos[sid] || {};
-    const seasonPlayedMap = gSim.seasonPlayed[sid] || {};
     const startElo = cfg.start_elo;
     const endElo = snapshot[playerId] ?? startElo;
     const eloDelta = Math.round(endElo - startElo);
-    const playersInSeason = players.filter(pp=>sichtbar(pp));
-    const seasonRanking = playersInSeason.map(pp=>({
-      id:pp.id, e: (snapshot[pp.id] ?? startElo), g: (seasonPlayedMap[pp.id]||0)
-    })).filter(x=>x.g>0).sort((a,b)=>b.e-a.e);
-    const place = seasonRanking.findIndex(x=>x.id===playerId)+1;
+    const place = saisonRang(sid).findIndex(x=>x.id===playerId)+1;
     return {
       id:sid, label:seasonLabel(sid),
       wins:w, losses:l, eloDelta,
@@ -18297,7 +18288,7 @@ function showRangSystem(){
       </div>`:''}    </div>`;
   }).join('');
   openSheet(`
-    ${blattKopfHtml({ic:'crown', titel:'Rang-System', unter:'Nach Ø Saison-Elo'})}
+    ${blattKopfHtml({ic:'crown', titel:'Rang-System', unter:'Nach Karriere-Elo'})}
     <div style="height:12px"></div>
     ${rows}
   `);
@@ -20014,10 +20005,10 @@ function showMatchDetail(mid){
     });
     const rows=ids.map(id=>{
       const b=bd[id]; if(!b)return '';
-      const sign=v=>v>=0 ? '+'+komma(v,2) : komma(v,2);
+      const sign=v=>v>=0 ? '+'+komma(v,2) : '\u2212'+komma(-v,2);
       const hasDb=dbDeltas[id]!==undefined;
       const headerDelta=b.finalDelta;
-      const fmtElo=v=>Number.isInteger(v)?String(v):komma(v,1);
+      const fmtElo=v=>(v<0?'\u2212':'')+(Number.isInteger(v)?String(Math.abs(v)):komma(Math.abs(v),1));
       const seasonBefore=fmtElo(hasDb?dbBefore[id]:b.startElo);
       const seasonAfter=fmtElo(hasDb?dbAfter[id]:b.endElo);
       const simDelta=b.finalDelta;
@@ -20058,7 +20049,7 @@ function showMatchDetail(mid){
         <div style="font-size:10px;color:var(--muted);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)">
           <div style="display:flex;justify-content:space-between">
             <span>${seasonBefore} → ${seasonAfter}</span>
-            <span>K=${komma(b.kFactor,1)} · Erw. ${komma((b.expected*100),1)}\u00A0%</span>
+            <span>Siegchance ${komma((b.expected*100),1)}\u00A0%</span>
           </div>
         </div>
         ${factorRows}
@@ -21241,13 +21232,7 @@ function _buildStories(){
     const _espFrei = _storyRangFrei(_espSid);
     if(daysLeft > 0 && daysLeft <= 7 && _espFrei.frei){
       const sid = _espSid;
-      const sim = getGlobalSim();
-      const endElos = sim.elo || {};
-      const playedMap = (sim.seasonPlayed && sim.seasonPlayed[sid]) || {};
-      const rankList = Object.keys(endElos)
-        .filter(pid => sichtbar(pm[pid]) && (playedMap[pid]||0) > 0)
-        .map(pid => ({pid, elo: Math.round(endElos[pid])}))
-        .sort((a,b)=>b.elo-a.elo);
+      const rankList = saisonRang(sid).filter(e => pm[e.id]).map(e => ({pid:e.id, elo:e.elo}));
       const gap = rankList.length >= 2 ? rankList[0].elo - rankList[1].elo : Infinity;
       if(rankList.length >= 2 && gap <= SAISON_ENDSPURT_ELO){
         stories.push({
@@ -21315,12 +21300,7 @@ function _buildStories(){
     const saison = matchesInSeason(sid).slice().sort((a, b) => mts(a) - mts(b));
     const tg = saison.length ? _storyTagGrenzen(mts(saison[saison.length - 1])) : null;
     if(frei.frei && tg){
-      const sim = getGlobalSim();
-      const played = (sim.seasonPlayed && sim.seasonPlayed[sid]) || {};
-      const rang = Object.keys(sim.elo || {})
-        .filter(pid => sichtbar(pm[pid]) && (played[pid] || 0) > 0)
-        .map(pid => ({pid, elo: Math.round(sim.elo[pid])}))
-        .sort((a, b) => b.elo - a.elo);
+      const rang = saisonRang(sid).filter(e => pm[e.id]).map(e => ({pid:e.id, elo:e.elo}));
       const desTages = saison.filter(m => mts(m) >= tg.vonMs && mts(m) <= tg.letzte);
       const top1 = m => { const sn = snaps[m.id]; return sn ? (sn.preTop1 || null) : null; };
       const wechsel = [];
@@ -26902,7 +26882,9 @@ function _newsGesamtrang(pid){
   try {
     const career = (getGlobalSim() || {}).careerElo || {};
     const ids = Object.keys(career).filter(id => ligaAktiv(pmap()[id]));
-    ids.sort((a, b) => (career[b] ?? 0) - (career[a] ?? 0));
+    const st = allPlayerStats();
+    const z = id => ({id, elo:Math.round(career[id] ?? 0), wins:(st[id] || {}).wins || 0, losses:(st[id] || {}).losses || 0});
+    ids.sort((a, b) => rangFolge(z(a), z(b)));
     return ids.indexOf(pid) + 1;
   } catch(e){ return 0; }
 }

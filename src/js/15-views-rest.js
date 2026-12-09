@@ -309,6 +309,8 @@ function vMatch(){
 function vSettings(){
   // `zeig` ist die Beschriftung, wenn der Regler in anderen Schritten zählt
   // als der Wert: der Zuschlag je Partie stand als „15" da und meint 1,5 Elo.
+  // Ein Regler heißt nach dem, was er tut: „Tempo (K-Faktor)“ nannte dazu
+  // den Namen der Rechengröße; was Tempo heißt, steht in „So wirken die Regler“.
   const sl=(id,name,val,min,max,suf,zeig)=>`<div class="slider-wrap">
     <div class="sh"><span class="sn">${name}</span><span class="sv"><span id="${id}v">${zeig==null?val:zeig}</span>${suf||''}</span></div>
     <input type="range" id="${id}" min="${min}" max="${max}" value="${val}"></div>`;
@@ -336,7 +338,7 @@ function vSettings(){
 
     <div class="cfg-section-title">Grundwerte</div>
     <div class="card">
-      ${sl('cfgK','Tempo (K-Faktor)',c.k,8,64,'')}
+      ${sl('cfgK','Tempo',c.k,8,64,'')}
       ${sl('cfgStartElo','Start-Elo jeder Saison',c.startElo,0,1000,'')}
     </div>
 

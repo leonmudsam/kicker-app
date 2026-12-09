@@ -470,7 +470,9 @@ function showMatchDetail(mid){
     const rows=ids.map(id=>{
       const b=bd[id]; if(!b)return '';
       // Elo-Analyse zeigt exakte Werte mit 2 Nachkommastellen — keine Rundung wie überall sonst.
-      const sign=v=>v>=0 ? '+'+komma(v,2) : komma(v,2);
+      // Ein negativer Posten trägt das Minuszeichen wie jede Elo-Änderung der
+      // App; hier stand der Bindestrich, „-23,64“ neben „−24“ in der Tabelle.
+      const sign=v=>v>=0 ? '+'+komma(v,2) : '\u2212'+komma(-v,2);
       // Die große Zahl ist die genaue Rechnung, die Summe der Zeilen darunter.
       // Verbucht wird in ganzen Elo; das zeigt die Zeile „40 → 55" darunter,
       // und die Analyse ist dazu da, zu zeigen, was vor dem Runden steht. Eine
@@ -480,7 +482,7 @@ function showMatchDetail(mid){
       const headerDelta=b.finalDelta;
       // Saison-Elo: bei DB-Werten sind das gespeicherte Integer (deshalb keine zusätzliche
       // Präzision möglich). Bei Sim-Fallback geben wir 1 Nachkommastelle aus.
-      const fmtElo=v=>Number.isInteger(v)?String(v):komma(v,1);
+      const fmtElo=v=>(v<0?'\u2212':'')+(Number.isInteger(v)?String(Math.abs(v)):komma(Math.abs(v),1));
       const seasonBefore=fmtElo(hasDb?dbBefore[id]:b.startElo);
       const seasonAfter=fmtElo(hasDb?dbAfter[id]:b.endElo);
       const simDelta=b.finalDelta;
@@ -529,6 +531,8 @@ function showMatchDetail(mid){
       // den Einstellungen von heute. Stehen sie mehr als eine Elo auseinander,
       // sagt die Zeile, was damals verbucht wurde.
       const divergeNote=rowDiverged?`<div class="ea-heute" style="font-size:10px;color:var(--gold);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line);font-family:'Sometype Mono',monospace">Verbucht wurden ${dbDeltas[id]>=0?'+':'−'}${Math.abs(dbDeltas[id])} mit den Einstellungen vom Tag der Partie</div>`:'';
+      // Unter dem Stand die Siegchance, wie sie überall heißt. Hier stand
+      // „K=1,0 · Erw. 47,5 %“: der Name einer Rechengröße und eine Abkürzung.
       return `<div class="ea-spieler" style="background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;margin-top:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
           <span style="font-weight:700;font-size:13px">${esc(pname(id))}</span>
@@ -537,7 +541,7 @@ function showMatchDetail(mid){
         <div style="font-size:10px;color:var(--muted);margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)">
           <div style="display:flex;justify-content:space-between">
             <span>${seasonBefore} → ${seasonAfter}</span>
-            <span>K=${komma(b.kFactor,1)} · Erw. ${komma((b.expected*100),1)}\u00A0%</span>
+            <span>Siegchance ${komma((b.expected*100),1)}\u00A0%</span>
           </div>
         </div>
         ${factorRows}

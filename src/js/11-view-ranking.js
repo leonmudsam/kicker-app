@@ -151,7 +151,7 @@ function _vRankingCore(){
     const metrik=metrikFuer(period);
     const sortierer={
       elo: period==='season'
-        ? (a,b)=>b.elo-a.elo||b.wins-a.wins
+        ? rangFolge
         : (a,b)=>b.eloNet-a.eloNet||b.wins-a.wins||mQuote(b)-mQuote(a)||b.gd-a.gd,
       wins:     (a,b)=>b.wins-a.wins||mQuote(b)-mQuote(a)||b.gd-a.gd||b.eloNet-a.eloNet,
       winrate:  (a,b)=>mQuote(b)-mQuote(a)||b.wins-a.wins||b.gd-a.gd,
@@ -569,8 +569,12 @@ function _vRankingCore(){
   // steht dahinter.
   const torJe = s => s.games ? s.gd / s.games : 0;
   const saldoZaehlt = s => s.games >= AW_MIN.spielerSaldo;
+  const _rz = x => ({id:x.p.id, elo:x.globalElo, wins:x.s.wins, losses:x.s.losses});
   const sortFn = {
-    elo:      (a,b) => b.globalElo - a.globalElo,
+    // Bei gleicher Elo auf der Anzeige wie im Monat [§C27]: mehr Siege vorn.
+    // Ohne Regel entschied die Reihenfolge der Spielerliste, und der Rang im
+    // Feed nahm die ungerundete Elo.
+    elo:      (a,b) => rangFolge(_rz(a), _rz(b)),
     winrate:  (a,b) => b.s.wr - a.s.wr || b.s.games - a.s.games,
     goaldiff: (a,b) => saldoZaehlt(b.s) - saldoZaehlt(a.s) || torJe(b.s) - torJe(a.s) || b.s.games - a.s.games,
     prestige: (a,b) => prestigeOf(b.p.id).punkte - prestigeOf(a.p.id).punkte,
@@ -593,7 +597,7 @@ function _vRankingCore(){
   // zusammenreimen. Jetzt stehen die drei nebeneinander in der Reihenfolge,
   // in der ein Podest steht: 2, 1, 3. Die Mitte ist höher und trägt Gold,
   // links Silber, rechts Bronze [§C26].
-  const hofList=activePlayers().map(p=>({p, e:getGlobalElo(p.id), s:_allStats[p.id]||playerStats(p.id)})).sort((a,b)=>b.e-a.e);
+  const hofList=activePlayers().map(p=>({p, globalElo:getGlobalElo(p.id), e:getGlobalElo(p.id), s:_allStats[p.id]||playerStats(p.id)})).sort((a,b)=>rangFolge(_rz(a), _rz(b)));
   const hofTop = hofList.filter(x => x && x.s && x.s.games > 0).slice(0, 3);
   let hofHtml='', hofPodsHtml='';
   if(hofTop.length){

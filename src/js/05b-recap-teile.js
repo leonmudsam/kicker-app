@@ -420,6 +420,19 @@ function belegVerlaufLaden(root){
 // Simulator: zwei Reihenfolgen, die bei Gleichstand auseinanderliefen.
 // Die dritte Zahl ist die Tordifferenz: der Elo-Zuwachs des Monats ist die
 // Saison-Elo selbst, der Simulator setzt zu jedem Monatsbeginn zurück.
+// Die Reihenfolge einer Rangliste, für jede Stelle, die einen Platz nennt,
+// im Monat wie in der Gesamtwertung:
+// die Elo, wie sie dasteht (gerundet), dann mehr Siege, dann weniger
+// Niederlagen; zuletzt die ID, damit ein voller Gleichstand überall gleich
+// fällt. Vorher sortierte die Tabelle nach gerundeter Elo und Siegen, der
+// Saisonverlauf im Profil nach der ungerundeten Elo und Podest und
+// Monatsabschluss nach der Reihenfolge, in der die Spieler zuerst gespielt
+// hatten: bei 46 gegen 46 Elo stand derselbe Spieler in der Tabelle auf
+// drei und in seinem Profil auf vier.
+function rangFolge(a, b){
+  return b.elo - a.elo || (b.wins || 0) - (a.wins || 0) || (a.losses || 0) - (b.losses || 0)
+    || String(a.id).localeCompare(String(b.id));
+}
 function saisonRang(sid){
   const ms = matchesInSeason(sid);
   const gSim = getGlobalSim();
@@ -439,7 +452,7 @@ function saisonRang(sid){
   return Object.keys(gespielt).filter(id => gespielt[id] > 0 && sichtbar(id))
     .map(id => ({id, elo:Math.round(stand[id] ?? cfg.start_elo),
                  wins:sw[id] || 0, losses:sl[id] || 0, diff:(gf[id] || 0) - (ga[id] || 0)}))
-    .sort((a, b) => b.elo - a.elo);
+    .sort(rangFolge);
 }
 
 // Das Podest einer Saison, dasselbe Bauteil wie in der Ewigen Tafel [§C27]:

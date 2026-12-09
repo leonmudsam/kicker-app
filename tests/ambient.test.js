@@ -826,7 +826,8 @@ const _sprint = JSON.parse(K.eval(`JSON.stringify((function(){
     const elo = {}, gespielt = {};
     ids.forEach((id, i) => { elo[id] = 1000 - (i === 0 ? 0 : abstand + i * 5);
       gespielt[id] = 20; });
-    return {elo, seasonPlayed:{[sid]: gespielt}};
+    // Der Monatsstand ist die Quelle der Rangliste (saisonRang).
+    return {elo, seasonPlayed:{[sid]: gespielt}, seasonEndElos:{[sid]: elo}};
   };
   const hol = () => {
     _cache._buildStoriesKey = null; _cache._buildStoriesResult = null;
