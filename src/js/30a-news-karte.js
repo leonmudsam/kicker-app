@@ -841,13 +841,21 @@ function _newsZahlband(werte){
     `<div><b class="${x.f || ''}">${esc(String(x.v))}</b><span>${esc(x.l || '')}</span></div>`).join('')}</div>`;
 }
 
-// ── Die Meisterbühne im Feed [§C31] ─────────────────────────────────
-// Das Podest kommt aus derselben Rangliste wie im Saison-Rückblick
-// (`saisonRang`); die Karte nennt aber, was bei ihrer Entstehung galt, also
-// steht der Meister aus dem `dataRef` in der Mitte. Kleiner als im Blatt:
-// 64 und 52 px, darunter bliebe vom Wappen nichts [§6]. Hinter dem Ersten
-// liegt ein Strahlenkranz in Gold — er ist Licht und keine Form, und bei
-// Bewegungsruhe steht er still.
+// ── Das Tor der Rekorde, offen [§C35] ────────────────────────────────
+// Im Reiter steht bis zum Tor eine Zelle je Partie, gespielt in Gold, der
+// Rest gestrichelt. Die Karte der Eröffnung zeigt dieselbe Leiste voll
+// [§C27] und darüber die Zahl, um die es geht. Die Zellen leuchten einmal
+// der Reihe nach auf und stehen dann; bei Bewegungsruhe stehen sie sofort
+// [§C43]. `gross` ist die Bühne im Blatt.
+function _newsTorKopf(d, gross){
+  const n = Math.max(1, Number(d.tor) || CHRON_MIN_GAMES);
+  const zellen = Array.from({length:n}, (_, i) => `<i class="an" style="--k:${i}"></i>`).join('');
+  return `<div class="nf-tor${gross ? ' gross' : ''}"><span class="nf-tor-strahl" aria-hidden="true"></span>`
+    + `<div class="nf-tor-z"><b class="num">${Number(d.vergeben) || 0}</b><span>Rekorde vergeben</span></div>`
+    + `<div class="rek-tor-zellen" style="--n:${n}">${zellen}</div>`
+    + `<div class="rek-tor-z num"><span><b>${n}</b> Partien der Liga</span><span>${
+      d.gesamt ? `${Number(d.gesamt) - (Number(d.vergeben) || 0)} noch offen` : ''}</span></div></div>`;
+}
 // Der Kopf der Karte eines Karriereendes: dasselbe Wappen wie im Blatt,
 // kleiner — 84 px, darunter bliebe vom Band nichts [§6].
 function _newsAbschiedKopf(d){
@@ -856,6 +864,13 @@ function _newsAbschiedKopf(d){
   return `<div class="nf-abschied" data-pid="${esc(d.pid)}"><span class="nf-ab-strahl" aria-hidden="true"></span>`
     + `${rcpAvHtml(d.pid, 84, {band:true, titel:d.titel || 0})}</div>`;
 }
+// ── Die Meisterbühne im Feed [§C31] ─────────────────────────────────
+// Das Podest kommt aus derselben Rangliste wie im Saison-Rückblick
+// (`saisonRang`); die Karte nennt aber, was bei ihrer Entstehung galt, also
+// steht der Meister aus dem `dataRef` in der Mitte. Kleiner als im Blatt:
+// 64 und 52 px, darunter bliebe vom Wappen nichts [§6]. Hinter dem Ersten
+// liegt ein Strahlenkranz in Gold — er ist Licht und keine Form, und bei
+// Bewegungsruhe steht er still.
 function _newsMeisterKopf(d){
   try {
     const rang = saisonRang(d.sid);

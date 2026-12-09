@@ -1526,6 +1526,59 @@ function _buildStories(){
     });
   } catch(e){}
 
+  // ── Die Rekorde sind eröffnet [§C35] ─────────────────────────────
+  // Bis die Liga CHRON_MIN_GAMES Partien gespielt hat, hält niemand einen
+  // Rekord; mit der Partie, die das Tor öffnet, bekommen auf einmal Dutzende
+  // einen Halter. Das war kein Ereignis, sondern eine Sammelkarte mit
+  // Dutzenden Zeilen „Erstmals vergeben", und dass die Tafel erst jetzt
+  // gilt, stand nirgends. Die Karte gibt es je Liga genau einmal (feste
+  // ID) und nur, solange die Partie im Fenster des Feeds liegt: eine Liga,
+  // deren Tor vor Jahren aufging, bekommt sie nicht nachträglich. Sie
+  // erzählt den Stand am Ende des Tages, an dem das Tor aufging, und
+  // steht bei der Partie, die es öffnete. Gezählt und genannt wird, was
+  // Prestige bringt; die Schattenseiten meldet der Feed nicht [§C33].
+  try {
+    const nowTs = now.getTime();
+    const tor = _rekordTorPartie();
+    const t = tor ? mts(tor) : 0;
+    if(t && t <= nowTs && nowTs - t <= NEWS_FENSTER_TAGE * _dayMs){
+      const tag = _storyTagGrenzen(t);
+      const byId = _storyStand(tag ? tag.letzte : t).rekorde();
+      const liste = CHRONICLES.filter(d => byId[d.id] && !byId[d.id].neg && d.kind !== 'shame');
+      const spitze = rekordZaehlungAus(byId).slice(0, 12);
+      if(liste.length && spitze.length){
+        const vorn = spitze.filter(z => z.n === spitze[0].n);
+        // Wer dahinter liegt, steht mit allen, die gleich viele halten: „vor
+        // Alex mit 10" las sich wie ein zweiter Platz für ihn allein, als
+        // Henry ebenso zehn hielt. Mehr als drei nennt der Satz nicht.
+        const zweitN = (spitze.find(z => z.n < spitze[0].n) || {}).n;
+        const zweite = zweitN ? spitze.filter(z => z.n === zweitN) : [];
+        const wer = vorn.length > 1
+          ? `Die meisten halten ${_namenListe(vorn.slice(0, 3).map(z => nameOf(z.pid)))} mit je ${spitze[0].n}.`
+          : `Die meisten hält ${nameOf(vorn[0].pid)} mit ${spitze[0].n}`
+            + (zweite.length && zweite.length <= 3
+              ? `, vor ${_namenListe(zweite.map(z => nameOf(z.pid)))} mit ${zweite.length > 1 ? 'je ' : ''}${zweitN}.` : '.');
+        stories.push({
+          id: 'rekorde_eroeffnet',
+          cat: 'tafel', ic: 'trophyStar',
+          title: 'Die Rekorde sind eröffnet',
+          desc: `Mit der ${CHRON_MIN_GAMES}. Partie der Liga werden die Rekorde vergeben, und ${liste.length} haben einen Halter. ${wer}`,
+          when: new Date(t),
+          prio: STORY_PRIO.rekorde_eroeffnet,
+          dataRef: {type:'rekorde_eroeffnet', matchId:tor.id, tor:CHRON_MIN_GAMES,
+                    vergeben:liste.length, gesamt:CHRONICLES.filter(d => d.kind !== 'shame').length,
+                    playerIds:spitze.slice(0, 3).map(z => z.pid),
+                    spitze:spitze.map(z => ({pid:z.pid, n:z.n, fueg:z.fueg})),
+                    // Das Blatt nennt jeden vergebenen Rekord mit Haltern und
+                    // Wert, wie es an diesem Tag stand — der Katalog von
+                    // morgen kennt einen gestrichenen nicht mehr.
+                    rekorde:liste.map(d => ({id:d.id, name:d.name, ic:d.ic, kind:d.kind,
+                      pids:(byId[d.id].pids || []).slice(0, 4), w:_chronKurz(byId[d.id].ev)}))}
+        });
+      }
+    }
+  } catch(e){}
+
   // ── 11. Persönliche Sieg-Milestones (Leiter ab 100, jede fünfzigste ab 50, der Schritt wächst) ──
   // Die ID enthält die Marke: stabil und einmalig.
   try {
@@ -2630,9 +2683,14 @@ function _buildStories(){
       const _jetzt = _tafelNach.rekorde();
       const _vorher = _tafelVor.rekorde();
       const _kammer = k => (CHRON_KINDS[k] && CHRON_KINDS[k].label) || 'Liga-Rekord';
+      // Am Tag, an dem das Tor der Liga aufgeht, ist jeder Rekord „erstmals
+      // vergeben": gemessen standen dann über zwanzig solche Zeilen in einer
+      // Sammelkarte, und dass die Tafel erst jetzt gilt, sagte keine davon.
+      // Das erzählt an diesem Tag die Eröffnung (`rekorde_eroeffnet`).
+      const _tafelEroeffnet = !_rekordTorOffenBis(_tafelTag.vorMs) && _rekordTorOffenBis(_tafelTag.letzte);
       CHRONICLES.forEach(def => {
         const n = _jetzt[def.id];
-        if(!n) return;
+        if(!n || _tafelEroeffnet) return;
         // Schattenseiten meldet der Feed nicht. „Neuer Bestwert im Verlieren"
         // ist keine Nachricht, sondern eine Ohrfeige — und die Liga liest
         // den Feed gemeinsam [§C33].
@@ -3251,11 +3309,12 @@ function _buildStories(){
   // und stand allein im Feed — eine Meldung zu einem Spiel, das nirgends
   // mehr zu sehen ist. Hier und nicht je Typ, damit es kein neuer Typ
   // vergessen kann. Die Ewige Tafel bündelt nach Tag, nicht nach Partie, und
-  // braucht die Partie-Karte nicht.
+  // braucht die Partie-Karte nicht; die Eröffnung der Rekorde ebenso, sie
+  // zieht ihre Grenze selbst am Fenster des Feeds.
   {
     const mitKarte = new Set();
     stories.forEach(s => { const d = s.dataRef || {}; if(d.type === 'spiel' && d.matchId) mitKarte.add(d.matchId); });
-    const tafelArt = /^(rekord_|chronik_|insignium_)/;
+    const tafelArt = /^(rekord_|rekorde_eroeffnet$|chronik_|insignium_)/;
     for(let i = stories.length; i--;){
       const d = stories[i].dataRef || {};
       if(d.matchId && d.type !== 'spiel' && !tafelArt.test(d.type || '') && !mitKarte.has(d.matchId))

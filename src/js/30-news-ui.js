@@ -363,6 +363,7 @@ function _isBreaking(s){
     case 'season_recap':     // der Meister steht fest
     case 'season_endgame':   // der Schlusssprint, und nur bei offener Lage
     case 'karriereende':     // ein Spieler beendet die Karriere [§C40]
+    case 'rekorde_eroeffnet': // die Liga hat das Tor erreicht, es gibt sie einmal
       return true;
     case 'badge_unlocked':   // nur legendäre Auszeichnungen
       return d.rarity === 'legendary';
@@ -547,7 +548,7 @@ function _newsTafelTon(s){
 // gehört dem Titel. Was ohnehin leuchtet, bekommt keinen zweiten, und eine
 // negative Richtung auch nicht. Der Versatz kommt aus der ID, damit nicht
 // alle Lichter im selben Takt laufen.
-const NEWS_GLANZ_TYP = new Set(['lead_change', 'rekord_geholt', 'insignium_stufe', 'streak_record', 'season_champion']);
+const NEWS_GLANZ_TYP = new Set(['lead_change', 'rekord_geholt', 'insignium_stufe', 'streak_record', 'season_champion', 'rekorde_eroeffnet']);
 // Die seltenen Formen der gewöhnlichen Partie (`glanz` aus `_spBild`):
 // Zählwerk, Rückkehr, Elo-Transfer und der gebrochene Fluch [§C33].
 const NEWS_GLANZ_ANLASS = new Set(['spitze', 'medaille', 'aussenseiter', 'premiere', 'riss', 'form']);
@@ -653,6 +654,12 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte, fadenHtml){
     // ihr Text [§C27]. Die Stände stehen im Sammelband, die Sieger als Chips
     // — im Feed hat jeder ein Gesicht [§C33].
     if(!kopf) gesicht = _newsGesichtHtml(s);
+  } else if(sorte === 'tafel' && d.type === 'rekorde_eroeffnet'){
+    // Die Eröffnung der Rekorde: das Tor der Liga voll, darüber die Zahl der
+    // vergebenen, im Fuß die Säulen der Halter wie im Reiter [§C27] — der
+    // Stand ihres Tages aus dem `dataRef`, nicht der von heute.
+    kopf = _newsTorKopf(d);
+    fuss = rekordSaeulenHtml((d.spitze || []).filter(z => pm[z.pid]), false);
   } else if(sorte === 'tafel'){
     const w = _newsTafelWert(s);
     // Ein Tafel-Bundle zeigt Wert UND Beteiligte. Der große Zähler erklärte

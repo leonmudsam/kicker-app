@@ -569,6 +569,34 @@ function _titlePillHtml(pid){
 // Reiter für Rekorde und Chronik hat, brauchen zwei Orte dasselbe HTML —
 // also steht es einmal hier und nicht zweimal fast gleich.
 
+// ── Die Säulen der Halter [§C27] ────────────────────────────────────
+// Eine Säule je Halter, unten Gold für die Leistung, darüber Silber für die
+// Fügung [§C35]; bis zwölf Säulen, die übrigen als Zeile darunter. Der
+// Reiter zeichnet sie aus dem Stand von heute, die Karte der Eröffnung aus
+// dem Stand ihres Tages — beide mit diesem Bauteil, sonst stünden zwei
+// Leisten derselben Frage verschieden da. `tippen` macht jede Säule zum
+// Weg ins Profil; in einer Karte des Feeds öffnet ein Tippen die Karte.
+function rekordSaeulenHtml(zaehlAlle, tippen){
+  const alle = zaehlAlle || [];
+  const zaehl = alle.slice(0, 12), zRest = alle.slice(12);
+  if(!zaehl.length) return '';
+  const maxN = Math.max(1, ...zaehl.map(z => z.n));
+  const restLo = Math.min(...zRest.map(z => z.n)), restHi = Math.max(...zRest.map(z => z.n));
+  const h = n => (n / maxN * 38).toFixed(1);
+  return `<div class="rek-saeulen">${zaehl.map(z => {
+      const p = pmap()[z.pid];
+      return `<span class="rek-sl"${tippen ? ` data-tplayer="${esc(z.pid)}"` : ''}>
+        <span class="z num">${z.n}</span>
+        <span class="b">${z.fueg ? `<i class="f" style="height:${h(z.fueg)}px"></i>` : ''}${
+          z.n > z.fueg ? `<i class="l" style="height:${h(z.n - z.fueg)}px"></i>` : ''}</span>
+        ${p ? avHtml(p, '') : ''}
+      </span>`;
+    }).join('')}</div>
+    <div class="rek-leg"><span><i class="l"></i>Leistung</span><span><i class="f"></i>Fügung</span>${
+      zRest.length ? `<span class="rest num">${zRest.length} weitere mit ${
+        restLo === restHi ? restLo : restLo + '–' + restHi} ${restHi === 1 ? 'Rekord' : 'Rekorden'}</span>` : ''}</div>`;
+}
+
 // Die Liga-Rekorde als Liste. `weit` schaltet auf die große Form für den
 // Reiter: eigene Kachel je Rekord mit Beleg und Halter statt einer Zeile.
 function ligaRekordeHtml(weit){
@@ -674,11 +702,7 @@ function ligaRekordeHtml(weit){
   // den Besten, als hielte er die Tafel durch sein Spiel. Bei mehr als
   // zwölf Säulen wird jede auf dem Telefon schmaler als ein Gesicht;
   // die übrigen Halter stehen dann als Zeile darunter.
-  const zaehlAlle = rekordZaehlung();
-  const zaehl = zaehlAlle.slice(0, 12);
-  const zRest = zaehlAlle.slice(12);
-  const maxN = Math.max(1, ...zaehl.map(z => z.n));
-  const restLo = Math.min(...zRest.map(z => z.n)), restHi = Math.max(...zRest.map(z => z.n));
+  const zaehl = rekordZaehlung();
   // ── Bis die Liga so weit ist ──────────────────────────────────────
   // Bis CHRON_MIN_GAMES Partien steht in der Leiste, wie weit die Liga ist:
   // eine Zelle je Partie wie der Kalender eines Monats [§C27], gespielt hell.
@@ -695,19 +719,7 @@ function ligaRekordeHtml(weit){
   const leiste = zaehl.length || !tor.offen ? `<div class="rek-besitz">
     <div class="rek-bk"><span class="l">Wer die Tafel hält</span>
       <span class="r num">${zaehl.length ? `${recs.length} von ${CHRONICLES.length} vergeben` : ''}</span></div>
-    ${zaehl.length ? `<div class="rek-saeulen">${zaehl.map(z => {
-      const p = pmap()[z.pid];
-      const h = n => (n / maxN * 38).toFixed(1);
-      return `<span class="rek-sl" data-tplayer="${esc(z.pid)}">
-        <span class="z num">${z.n}</span>
-        <span class="b">${z.fueg ? `<i class="f" style="height:${h(z.fueg)}px"></i>` : ''}${
-          z.n > z.fueg ? `<i class="l" style="height:${h(z.n - z.fueg)}px"></i>` : ''}</span>
-        ${p ? avHtml(p, '') : ''}
-      </span>`;
-    }).join('')}</div>
-    <div class="rek-leg"><span><i class="l"></i>Leistung</span><span><i class="f"></i>Fügung</span>${
-      zRest.length ? `<span class="rest num">${zRest.length} weitere mit ${
-        restLo === restHi ? restLo : restLo + '–' + restHi} ${restHi === 1 ? 'Rekord' : 'Rekorden'}</span>` : ''}</div>` : ''}
+    ${rekordSaeulenHtml(zaehl, true)}
     ${torHtml}
   </div>` : '';
 

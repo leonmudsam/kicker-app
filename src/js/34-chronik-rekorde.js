@@ -1139,7 +1139,16 @@ function chronicleHolders(){
 function rekordZaehlung(){
   const key = matches.length + '_' + _cache.version;
   if(_cache._rekZKey === key) return _cache._rekZ;
-  const A = allChronicles();
+  const res = rekordZaehlungAus(allChronicles().byId);
+  _cache._rekZKey = key;
+  _cache._rekZ = res;
+  return res;
+}
+// Dieselbe Zählung aus einem beliebigen Stand (`byId`): die Eröffnung der
+// Rekorde im Feed zählt den Stand ihres Tages, nicht den von heute, und
+// eine zweite Zählung daneben hätte bald anders sortiert [§C27].
+function rekordZaehlungAus(byId){
+  const A = {byId:byId || {}};
   // Die Fuegungen zaehlen mit, stehen aber fuer sich: sie wiegen weniger
   // [§C35] und sind gerade dafuer da, dass auch ein schwacher Spieler einen
   // Rekord haelt. In einer Saeule zusammen las sich ein Halter von fuenf
@@ -1161,9 +1170,21 @@ function rekordZaehlung(){
     .map(pid => ({pid, n:zahl[pid], fueg:fueg[pid] || 0}))
     .sort((a, b) => (b.n - b.fueg) - (a.n - a.fueg) || b.n - a.n
       || pname(a.pid).localeCompare(pname(b.pid)));
-  _cache._rekZKey = key;
-  _cache._rekZ = res;
   return res;
+}
+
+// Die Partie, die das Tor öffnet, und ob es zu einem Zeitpunkt offen ist.
+// Gezählt wie im Kontext der Rekorde (alle Partien bis zum Schnitt, auch die
+// von Ruheständlern): die Eröffnung im Feed muss an derselben Partie stehen,
+// an der die Tafel zu gelten beginnt.
+function _rekordTorPartie(){
+  if((matches || []).length < CHRON_MIN_GAMES) return null;
+  return matches.slice().sort((a, b) => mts(a) - mts(b))[CHRON_MIN_GAMES - 1] || null;
+}
+function _rekordTorOffenBis(ms){
+  let n = 0;
+  for(const m of (matches || [])) if(mts(m) <= ms && ++n >= CHRON_MIN_GAMES) return true;
+  return false;
 }
 
 // Wie weit die Liga bis zum Tor der Rekorde ist: ihre Partien und ob vergeben

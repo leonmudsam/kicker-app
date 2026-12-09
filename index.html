@@ -761,6 +761,31 @@
   .rek-tor-z{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted)}
   .rek-tor-z b{color:var(--gold)}
 
+  .nf-tor{position:relative;isolation:isolate;overflow:hidden;margin:2px 0 10px;padding:12px 12px 9px;
+    border:1px solid rgba(247,207,74,.32);border-radius:var(--r-sm);
+    background:linear-gradient(160deg,rgba(247,207,74,.10),var(--surface) 72%)}
+  .nf-tor-strahl{position:absolute;left:18%;top:30%;width:220px;height:220px;margin:-110px 0 0 -110px;
+    z-index:-1;pointer-events:none;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,rgba(247,207,74,.16) 0 5deg,transparent 5deg 15deg);
+    -webkit-mask:radial-gradient(circle,#000 0 14%,transparent 62%);
+            mask:radial-gradient(circle,#000 0 14%,transparent 62%);
+    animation:msDreh 48s linear infinite}
+  .nf-tor-z{display:flex;align-items:baseline;gap:9px}
+  .nf-tor-z b{font-family:'Archivo Black',sans-serif;font-size:38px;line-height:1;color:var(--gold);
+    text-shadow:0 0 18px rgba(247,207,74,.35)}
+  .nf-tor-z span{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+  .nf-tor .rek-tor-zellen{height:14px;margin:11px 0 6px}
+  .nf-tor .rek-tor-zellen i.an{animation:torAn .45s calc(var(--k,0) * 22ms) cubic-bezier(.2,.8,.2,1) both}
+  @keyframes torAn{from{opacity:.15;transform:scaleY(.4)}}
+  .nf-tor.gross{margin:4px 0 12px;padding:16px 14px 11px}
+  .nf-tor.gross .nf-tor-z b{font-size:48px}
+  .nf-tor.gross .rek-tor-zellen{height:18px}
+  .nd-tor-s{margin:0 0 6px}
+  @media (prefers-reduced-motion:reduce){
+    .nf-tor-strahl,.nf-tor .rek-tor-zellen i.an{animation:none}
+  }
+
   .rek-kammern{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 4px}
   .rek-kammern button{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;
     padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
@@ -7334,7 +7359,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.c2e2f080';
+const BUILD_VERSION='2026.12.09.eebf45f3';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -20832,6 +20857,7 @@ function anlassGewicht(typ, dt){
   return ANLASS_GEWICHT[typ];
 }
 const STORY_PRIO = {
+  rekorde_eroeffnet: 97,
   rekord_erstmals:   96,
   elo_record:        95,
   streak_record:     94,
@@ -22374,6 +22400,42 @@ function _buildStories(){
   } catch(e){}
 
   try {
+    const nowTs = now.getTime();
+    const tor = _rekordTorPartie();
+    const t = tor ? mts(tor) : 0;
+    if(t && t <= nowTs && nowTs - t <= NEWS_FENSTER_TAGE * _dayMs){
+      const tag = _storyTagGrenzen(t);
+      const byId = _storyStand(tag ? tag.letzte : t).rekorde();
+      const liste = CHRONICLES.filter(d => byId[d.id] && !byId[d.id].neg && d.kind !== 'shame');
+      const spitze = rekordZaehlungAus(byId).slice(0, 12);
+      if(liste.length && spitze.length){
+        const vorn = spitze.filter(z => z.n === spitze[0].n);
+        const zweitN = (spitze.find(z => z.n < spitze[0].n) || {}).n;
+        const zweite = zweitN ? spitze.filter(z => z.n === zweitN) : [];
+        const wer = vorn.length > 1
+          ? `Die meisten halten ${_namenListe(vorn.slice(0, 3).map(z => nameOf(z.pid)))} mit je ${spitze[0].n}.`
+          : `Die meisten hält ${nameOf(vorn[0].pid)} mit ${spitze[0].n}`
+            + (zweite.length && zweite.length <= 3
+              ? `, vor ${_namenListe(zweite.map(z => nameOf(z.pid)))} mit ${zweite.length > 1 ? 'je ' : ''}${zweitN}.` : '.');
+        stories.push({
+          id: 'rekorde_eroeffnet',
+          cat: 'tafel', ic: 'trophyStar',
+          title: 'Die Rekorde sind eröffnet',
+          desc: `Mit der ${CHRON_MIN_GAMES}. Partie der Liga werden die Rekorde vergeben, und ${liste.length} haben einen Halter. ${wer}`,
+          when: new Date(t),
+          prio: STORY_PRIO.rekorde_eroeffnet,
+          dataRef: {type:'rekorde_eroeffnet', matchId:tor.id, tor:CHRON_MIN_GAMES,
+                    vergeben:liste.length, gesamt:CHRONICLES.filter(d => d.kind !== 'shame').length,
+                    playerIds:spitze.slice(0, 3).map(z => z.pid),
+                    spitze:spitze.map(z => ({pid:z.pid, n:z.n, fueg:z.fueg})),
+                    rekorde:liste.map(d => ({id:d.id, name:d.name, ic:d.ic, kind:d.kind,
+                      pids:(byId[d.id].pids || []).slice(0, 4), w:_chronKurz(byId[d.id].ev)}))}
+        });
+      }
+    }
+  } catch(e){}
+
+  try {
     const seit = now.getTime() - NEWS_FENSTER_TAGE * _dayMs;
     players.filter(p => sichtbar(p)).forEach(p => {
       const arr = byPlayer[p.id] || [];
@@ -23115,9 +23177,10 @@ function _buildStories(){
       const _jetzt = _tafelNach.rekorde();
       const _vorher = _tafelVor.rekorde();
       const _kammer = k => (CHRON_KINDS[k] && CHRON_KINDS[k].label) || 'Liga-Rekord';
+      const _tafelEroeffnet = !_rekordTorOffenBis(_tafelTag.vorMs) && _rekordTorOffenBis(_tafelTag.letzte);
       CHRONICLES.forEach(def => {
         const n = _jetzt[def.id];
-        if(!n) return;
+        if(!n || _tafelEroeffnet) return;
         if(def.kind === 'shame') return;
         const a = _vorher[def.id];
         const art = _rekordArt(a, n);
@@ -23415,7 +23478,7 @@ function _buildStories(){
   {
     const mitKarte = new Set();
     stories.forEach(s => { const d = s.dataRef || {}; if(d.type === 'spiel' && d.matchId) mitKarte.add(d.matchId); });
-    const tafelArt = /^(rekord_|chronik_|insignium_)/;
+    const tafelArt = /^(rekord_|rekorde_eroeffnet$|chronik_|insignium_)/;
     for(let i = stories.length; i--;){
       const d = stories[i].dataRef || {};
       if(d.matchId && d.type !== 'spiel' && !tafelArt.test(d.type || '') && !mitKarte.has(d.matchId))
@@ -25024,7 +25087,7 @@ function _consolidateStoriesLegacy(list){
   const nameOf = pid => (pm[pid] && pm[pid].name) || '?';
   const fmtNames = arr => arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' & ' + arr[arr.length - 1];
   const TAG_PFLICHT = new Set(['potd', 'woche', 'season_recap',
-    'chronik_frei', 'karriereende']);
+    'chronik_frei', 'karriereende', 'rekorde_eroeffnet']);
 
   const BADGE_DECKT = {zu_null:['perfect_win'], upset:['upset_king'],
                        krimi:['krimi', 'nerves_of_steel', 'nail_biter'],
@@ -25079,7 +25142,7 @@ function _consolidateStoriesLegacy(list){
   const _sperreMs = 0;
   const _OHNE_SPERRE = new Set(['ambient', 'sammel', 'season_endgame', 'spiel',
                                 'potd', 'woche', 'season_recap', 'runde',
-                                'ehrung', 'karriereende']);
+                                'ehrung', 'karriereende', 'rekorde_eroeffnet']);
   const _aussage = st => {
     const d = (st && st.dataRef) || {};
     const typ = d.type || '';
@@ -25764,7 +25827,8 @@ function _consolidateStoriesLegacy(list){
   });
 
   const OHNE_DECKEL = new Set(['lead_change','elo_record','streak_record',
-                               'season_endgame','ambient','group','runde','ehrung']);
+                               'season_endgame','ambient','group','runde','ehrung',
+                               'rekorde_eroeffnet']);
   const NF_DECKEL = Number.POSITIVE_INFINITY;
   const _deckelSorte = s => {
     const d = (s && s.dataRef) || {};
@@ -26509,6 +26573,7 @@ function _isBreaking(s){
     case 'season_recap':
     case 'season_endgame':
     case 'karriereende':
+    case 'rekorde_eroeffnet':
       return true;
     case 'badge_unlocked':
       return d.rarity === 'legendary';
@@ -26599,7 +26664,7 @@ function _newsTafelTon(s){
   return arten.length === 1 ? arten[0] : (arten.length > 1 ? 'mix' : 'rekord');
 }
 
-const NEWS_GLANZ_TYP = new Set(['lead_change', 'rekord_geholt', 'insignium_stufe', 'streak_record', 'season_champion']);
+const NEWS_GLANZ_TYP = new Set(['lead_change', 'rekord_geholt', 'insignium_stufe', 'streak_record', 'season_champion', 'rekorde_eroeffnet']);
 const NEWS_GLANZ_ANLASS = new Set(['spitze', 'medaille', 'aussenseiter', 'premiere', 'riss', 'form']);
 function _newsGlanz(s, sorte, anlass){
   const d = s.dataRef || {};
@@ -26656,6 +26721,9 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte, fadenHtml){
     satz = _newsSpielSatz(s.desc, bild.zeigt);
     fuss = bild.fuss + _newsZahlband(_newsSpielZahlen(s, bild.key));
     if(!kopf) gesicht = _newsGesichtHtml(s);
+  } else if(sorte === 'tafel' && d.type === 'rekorde_eroeffnet'){
+    kopf = _newsTorKopf(d);
+    fuss = rekordSaeulenHtml((d.spitze || []).filter(z => pm[z.pid]), false);
   } else if(sorte === 'tafel'){
     const w = _newsTafelWert(s);
     gesicht = `<div class="nf-gr-l">${w ? _newsWertBlock(w.v, w.l, 'ton') : ''}${_newsGesichtHtml(s)}</div>`;
@@ -27293,6 +27361,15 @@ function _newsZahlband(werte){
     `<div><b class="${x.f || ''}">${esc(String(x.v))}</b><span>${esc(x.l || '')}</span></div>`).join('')}</div>`;
 }
 
+function _newsTorKopf(d, gross){
+  const n = Math.max(1, Number(d.tor) || CHRON_MIN_GAMES);
+  const zellen = Array.from({length:n}, (_, i) => `<i class="an" style="--k:${i}"></i>`).join('');
+  return `<div class="nf-tor${gross ? ' gross' : ''}"><span class="nf-tor-strahl" aria-hidden="true"></span>`
+    + `<div class="nf-tor-z"><b class="num">${Number(d.vergeben) || 0}</b><span>Rekorde vergeben</span></div>`
+    + `<div class="rek-tor-zellen" style="--n:${n}">${zellen}</div>`
+    + `<div class="rek-tor-z num"><span><b>${n}</b> Partien der Liga</span><span>${
+      d.gesamt ? `${Number(d.gesamt) - (Number(d.vergeben) || 0)} noch offen` : ''}</span></div></div>`;
+}
 function _newsAbschiedKopf(d){
   const p = pmap()[d.pid];
   if(!p) return '';
@@ -31084,7 +31161,8 @@ function openNewsDetail(sid){
   const FF_SICHT = {
     'ranking:saison':() => { period = 'season'; }, 'ranking:gesamt':() => { period = 'all'; },
     'ranking:duos':() => { period = 'season'; ligaSicht = 'duos'; },
-    'positions:sturm':() => { rankMetric = 'atk'; }, 'positions:abwehr':() => { rankMetric = 'def'; }
+    'positions:sturm':() => { rankMetric = 'atk'; }, 'positions:abwehr':() => { rankMetric = 'def'; },
+    'awards:rekorde':() => { awView = 'rekorde'; }
   };
   nd.querySelectorAll('[data-ffziel]').forEach(el => {
     el.onclick = () => {
@@ -31110,6 +31188,8 @@ function openNewsDetail(sid){
 }
 function _newsRueckblickKnopf(s){
   const d = (s && s.dataRef) || {};
+  if(d.type === 'rekorde_eroeffnet')
+    return blattFussHtml([{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ffziel="awards:rekorde"'}]);
   if(d.type === 'karriereende' && d.pid && pmap()[d.pid])
     return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc('abschied|' + d.pid)}">${svgI('hourglass')}Der ganze Abschied</button>`;
   const ziel = d.type === 'potd' && d.dayKey ? 'tag|' + d.dayKey
@@ -32388,7 +32468,21 @@ const _ND_BLATT = {win_streak:_ndSerieBlatt, loss_streak:_ndSerieBlatt, team_str
   jubilee:_ndMeilensteinBlatt, milestone_wins:_ndMeilensteinBlatt, milestone_goals:_ndMeilensteinBlatt,
   milestone_elo:_ndMeilensteinBlatt, top_form:_ndFormBlatt, elo_swing:_ndAusschlagBlatt,
   top_clash:_ndSpitzenspielBlatt, badge_marken:_ndMarkenBlatt, dry_spell:_ndFaktBlatt, ambient:_ndFaktBlatt,
-  karriereende:_ndAbschiedBlatt, ehrung:_ndEhrungBlatt};
+  karriereende:_ndAbschiedBlatt, ehrung:_ndEhrungBlatt, rekorde_eroeffnet:_ndEroeffnungBlatt};
+function _ndEroeffnungBlatt(s){
+  const d = s.dataRef || {}, pm = pmap();
+  const liste = (d.rekorde || []).filter(r => r && r.name);
+  if(!liste.length) return null;
+  const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
+  const mitte = Object.keys(CHRON_KINDS).filter(k => k !== 'shame')
+    .sort((a, b) => CHRON_KINDS[a].ord - CHRON_KINDS[b].ord)
+    .map(k => ab(CHRON_KINDS[k].pl, liste.filter(r => r.kind === k).map(r => rcpZeileHtml({
+      ic:r.ic || 'trophy', ton:(CHRONICLE_BY_ID[r.id] || {}).tone, name:r.name,
+      sub:_namenListe((r.pids || []).filter(id => pm[id]).map(id => pm[id].name)),
+      rechts:r.w || '', attr:CHRONICLE_BY_ID[r.id] ? `data-chron="${esc(r.id)}"` : ''})).join(''))).join('');
+  return {kopf:_newsTorKopf(d, true) + `<div class="nd-tor-s">${rekordSaeulenHtml((d.spitze || []).filter(z => pm[z.pid]), true)}</div>`,
+          mitte};
+}
 function _ndAbschiedBlatt(s){
   const d = s.dataRef || {};
   if(!pmap()[d.pid]) return null;
@@ -37509,7 +37603,13 @@ function chronicleHolders(){
 function rekordZaehlung(){
   const key = matches.length + '_' + _cache.version;
   if(_cache._rekZKey === key) return _cache._rekZ;
-  const A = allChronicles();
+  const res = rekordZaehlungAus(allChronicles().byId);
+  _cache._rekZKey = key;
+  _cache._rekZ = res;
+  return res;
+}
+function rekordZaehlungAus(byId){
+  const A = {byId:byId || {}};
   const zahl = {}, fueg = {};
   Object.keys(A.byId).forEach(cid => {
     if(A.byId[cid].neg) return;
@@ -37523,9 +37623,17 @@ function rekordZaehlung(){
     .map(pid => ({pid, n:zahl[pid], fueg:fueg[pid] || 0}))
     .sort((a, b) => (b.n - b.fueg) - (a.n - a.fueg) || b.n - a.n
       || pname(a.pid).localeCompare(pname(b.pid)));
-  _cache._rekZKey = key;
-  _cache._rekZ = res;
   return res;
+}
+
+function _rekordTorPartie(){
+  if((matches || []).length < CHRON_MIN_GAMES) return null;
+  return matches.slice().sort((a, b) => mts(a) - mts(b))[CHRON_MIN_GAMES - 1] || null;
+}
+function _rekordTorOffenBis(ms){
+  let n = 0;
+  for(const m of (matches || [])) if(mts(m) <= ms && ++n >= CHRON_MIN_GAMES) return true;
+  return false;
 }
 
 function rekordTor(){
@@ -38025,6 +38133,27 @@ function _titlePillHtml(pid){
 }
 
 
+function rekordSaeulenHtml(zaehlAlle, tippen){
+  const alle = zaehlAlle || [];
+  const zaehl = alle.slice(0, 12), zRest = alle.slice(12);
+  if(!zaehl.length) return '';
+  const maxN = Math.max(1, ...zaehl.map(z => z.n));
+  const restLo = Math.min(...zRest.map(z => z.n)), restHi = Math.max(...zRest.map(z => z.n));
+  const h = n => (n / maxN * 38).toFixed(1);
+  return `<div class="rek-saeulen">${zaehl.map(z => {
+      const p = pmap()[z.pid];
+      return `<span class="rek-sl"${tippen ? ` data-tplayer="${esc(z.pid)}"` : ''}>
+        <span class="z num">${z.n}</span>
+        <span class="b">${z.fueg ? `<i class="f" style="height:${h(z.fueg)}px"></i>` : ''}${
+          z.n > z.fueg ? `<i class="l" style="height:${h(z.n - z.fueg)}px"></i>` : ''}</span>
+        ${p ? avHtml(p, '') : ''}
+      </span>`;
+    }).join('')}</div>
+    <div class="rek-leg"><span><i class="l"></i>Leistung</span><span><i class="f"></i>Fügung</span>${
+      zRest.length ? `<span class="rest num">${zRest.length} weitere mit ${
+        restLo === restHi ? restLo : restLo + '–' + restHi} ${restHi === 1 ? 'Rekord' : 'Rekorden'}</span>` : ''}</div>`;
+}
+
 function ligaRekordeHtml(weit){
   const holders = chronicleHolders();
   const recs = CHRONICLES.filter(d => holders[d.id]);
@@ -38078,11 +38207,7 @@ function ligaRekordeHtml(weit){
     </div>`;
   };
 
-  const zaehlAlle = rekordZaehlung();
-  const zaehl = zaehlAlle.slice(0, 12);
-  const zRest = zaehlAlle.slice(12);
-  const maxN = Math.max(1, ...zaehl.map(z => z.n));
-  const restLo = Math.min(...zRest.map(z => z.n)), restHi = Math.max(...zRest.map(z => z.n));
+  const zaehl = rekordZaehlung();
   const tor = rekordTor();
   const torHtml = tor.offen ? '' : `<div class="rek-tor">
       <div class="rek-tor-s">Die Rekorde werden vergeben, sobald die Liga <b>${CHRON_MIN_GAMES} Partien</b> gespielt hat.</div>
@@ -38093,19 +38218,7 @@ function ligaRekordeHtml(weit){
   const leiste = zaehl.length || !tor.offen ? `<div class="rek-besitz">
     <div class="rek-bk"><span class="l">Wer die Tafel hält</span>
       <span class="r num">${zaehl.length ? `${recs.length} von ${CHRONICLES.length} vergeben` : ''}</span></div>
-    ${zaehl.length ? `<div class="rek-saeulen">${zaehl.map(z => {
-      const p = pmap()[z.pid];
-      const h = n => (n / maxN * 38).toFixed(1);
-      return `<span class="rek-sl" data-tplayer="${esc(z.pid)}">
-        <span class="z num">${z.n}</span>
-        <span class="b">${z.fueg ? `<i class="f" style="height:${h(z.fueg)}px"></i>` : ''}${
-          z.n > z.fueg ? `<i class="l" style="height:${h(z.n - z.fueg)}px"></i>` : ''}</span>
-        ${p ? avHtml(p, '') : ''}
-      </span>`;
-    }).join('')}</div>
-    <div class="rek-leg"><span><i class="l"></i>Leistung</span><span><i class="f"></i>Fügung</span>${
-      zRest.length ? `<span class="rest num">${zRest.length} weitere mit ${
-        restLo === restHi ? restLo : restLo + '–' + restHi} ${restHi === 1 ? 'Rekord' : 'Rekorden'}</span>` : ''}</div>` : ''}
+    ${rekordSaeulenHtml(zaehl, true)}
     ${torHtml}
   </div>` : '';
 

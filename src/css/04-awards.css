@@ -315,6 +315,36 @@
   .rek-tor-z{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted)}
   .rek-tor-z b{color:var(--gold)}
 
+  /* ── Die Eröffnung der Rekorde im Feed und im Blatt [§C35] ──
+     Dieselbe Leiste wie oben, voll, und darüber die Zahl, um die es geht.
+     Gold, weil Rekorde Gold sind [§C25]. Hinter der Zahl ein Strahlenkranz
+     wie bei der Meisterbühne: Licht, keine Form, bei Bewegungsruhe still.
+     Die Zellen leuchten einmal der Reihe nach auf und stehen dann [§C43]. */
+  .nf-tor{position:relative;isolation:isolate;overflow:hidden;margin:2px 0 10px;padding:12px 12px 9px;
+    border:1px solid rgba(247,207,74,.32);border-radius:var(--r-sm);
+    background:linear-gradient(160deg,rgba(247,207,74,.10),var(--surface) 72%)}
+  .nf-tor-strahl{position:absolute;left:18%;top:30%;width:220px;height:220px;margin:-110px 0 0 -110px;
+    z-index:-1;pointer-events:none;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,rgba(247,207,74,.16) 0 5deg,transparent 5deg 15deg);
+    -webkit-mask:radial-gradient(circle,#000 0 14%,transparent 62%);
+            mask:radial-gradient(circle,#000 0 14%,transparent 62%);
+    animation:msDreh 48s linear infinite}
+  .nf-tor-z{display:flex;align-items:baseline;gap:9px}
+  .nf-tor-z b{font-family:'Archivo Black',sans-serif;font-size:38px;line-height:1;color:var(--gold);
+    text-shadow:0 0 18px rgba(247,207,74,.35)}
+  .nf-tor-z span{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
+    letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+  .nf-tor .rek-tor-zellen{height:14px;margin:11px 0 6px}
+  .nf-tor .rek-tor-zellen i.an{animation:torAn .45s calc(var(--k,0) * 22ms) cubic-bezier(.2,.8,.2,1) both}
+  @keyframes torAn{from{opacity:.15;transform:scaleY(.4)}}
+  .nf-tor.gross{margin:4px 0 12px;padding:16px 14px 11px}
+  .nf-tor.gross .nf-tor-z b{font-size:48px}
+  .nf-tor.gross .rek-tor-zellen{height:18px}
+  .nd-tor-s{margin:0 0 6px}
+  @media (prefers-reduced-motion:reduce){
+    .nf-tor-strahl,.nf-tor .rek-tor-zellen i.an{animation:none}
+  }
+
   /* Der Kammerfilter: sechs Felder in zwei Reihen. Als waagerecht
      scrollende Reiterleiste standen sechs Wörter in 11,5 px eng aneinander,
      und die letzten beiden lagen hinter dem Rand. */

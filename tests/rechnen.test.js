@@ -542,6 +542,51 @@ const neueLiga=JSON.parse(K(`(()=>{const alt=matches,altP=players;
 ok(/ab <b>40 Partien<\/b> der Liga/.test(neueLiga.karte)&&neueLiga.tor.n===12&&neueLiga.tor.offen===false&&neueLiga.halter===0
   &&/Wer die Tafel hält/.test(neueLiga.reiter)&&/<b>12<\/b> gespielt/.test(neueLiga.reiter)&&/noch 28/.test(neueLiga.reiter),
   'Eine neue Liga liest, ab wie vielen Partien der Liga es Rekorde gibt und wie weit sie ist (12 von 40, keine vergeben)');
+// Die Rekorde sind eröffnet: am Tag, an dem das Tor aufging, stand eine
+// Sammelkarte mit Dutzenden Zeilen „Erstmals vergeben", und dass die Tafel
+// erst jetzt gilt, sagte keine davon. Jetzt genau eine Breaking-Karte mit
+// fester ID an der Partie, die das Tor öffnet; die Rekordmeldungen dieses
+// Tages treten zurück. Eine Liga, deren Tor vor dem Fenster des Feeds
+// aufging, bekommt sie nicht nachträglich.
+const _TOR=JSON.parse(K('CHRON_MIN_GAMES'));
+const _eroeffnung=(nachTagen,anzahl)=>{
+  setNow(new Date(2026,7,10+nachTagen,20,0).getTime());
+  return JSON.parse(K(`(()=>{const alt=matches,altP=players,altS=seasons;
+    players=['p0','p1','p2','p3','p4'].map((id,i)=>({id,name:['Leon','Maxi','Julian','Henry','Jane'][i],hidden:false,elo:0,atk:.5}));seasons=[];
+    matches=Array.from({length:${anzahl}},(_,i)=>({id:'q'+i,a1:i%3?'p0':'p2',a2:'p1',b1:i%3?'p2':'p0',b2:i>=CHRON_MIN_GAMES-2?'p4':'p3',
+      a1_pos:'atk',a2_pos:'def',b1_pos:'atk',b2_pos:'def',score_a:10,score_b:i%8,winner:'A',exp_a:.5,
+      created_at:new Date(2026,7,10,8,i).toISOString()}));
+    invalidateCache();const sim=simulateEloWithSliders(matches);matches.forEach((m,i)=>{m.deltas=sim.history[i].deltas;});
+    invalidateCache();_cache._stories=[];
+    const st=_buildStories(),auf=st.filter(x=>(x.dataRef||{}).type==='rekorde_eroeffnet'),a=auf[0]||{},d=a.dataRef||{};
+    const kons=_consolidateStories(st).filter(x=>(x.dataRef||{}).type==='rekorde_eroeffnet'
+      ||(x.dataRef||{}).type==='sammel'&&(x.dataRef.teile||[]).some(t=>/^rekord_/.test(String(t.type||(t.dataRef||{}).type||''))));
+    let karte='',blatt='',kopf='';
+    try{karte=_newsCardHtmlM2(a,false,false,'');}catch(e){karte='FEHLER '+e.message;}
+    try{blatt=_newsDetailMitte(a);kopf=(_ndEigenesBlatt(a)||{}).kopf||'';}catch(e){blatt='FEHLER '+e.message;}
+    const r={n:auf.length,id:a.id,brk:auf.length?_isBreaking(a):false,wann:a.when?new Date(a.when).getMinutes():-1,
+      title:a.title||'',desc:a.desc||'',vergeben:d.vergeben,liste:(d.rekorde||[]).length,
+      vorn:(d.spitze||[])[0]?pname(d.spitze[0].pid):'',
+      rekord:st.filter(x=>/^rekord_/.test(String((x.dataRef||{}).type||''))).length,kons:kons.map(x=>(x.dataRef||{}).type),
+      karte:/class="nf-tor/.test(karte)&&(karte.match(/<i class="an"/g)||[]).length===CHRON_MIN_GAMES
+        &&/class="rek-saeulen"/.test(karte)&&!/data-tplayer/.test(karte)&&/Partien der Liga/.test(karte),
+      blatt:(blatt.match(/data-chron=/g)||[]).length,kopf:/nf-tor gross/.test(kopf)&&/data-tplayer/.test(kopf)};
+    matches=alt;players=altP;seasons=altS;invalidateCache();_cache._stories=[];
+    return JSON.stringify(r);})()`));
+};
+const _auf=_eroeffnung(0,_TOR+3),_aufVorher=_eroeffnung(0,_TOR-1),_aufSpaet=_eroeffnung(26,_TOR+3);
+setNow(new Date(2027,4,10,12).getTime());
+ok(_auf.n===1&&_auf.id==='rekorde_eroeffnet'&&_auf.brk&&_auf.wann===_TOR-1&&_auf.title==='Die Rekorde sind eröffnet',
+  `Mit der ${_TOR}. Partie der Liga steht genau eine Breaking-Karte „Die Rekorde sind eröffnet", an dieser Partie (${_auf.n}, ${_auf.wann})`);
+ok(_auf.rekord===0&&_auf.kons.length===1&&_auf.kons[0]==='rekorde_eroeffnet',
+  `Die Rekordmeldungen des Eröffnungstags treten hinter die Eröffnung zurück (${_auf.rekord} Rekordkarten, ${_auf.kons.join(',')})`);
+ok(_auf.vergeben>0&&_auf.vergeben===_auf.liste&&_auf.desc.startsWith('Mit der '+_TOR+'. Partie der Liga werden die Rekorde vergeben, und '+_auf.vergeben+' haben einen Halter.')
+  &&_auf.desc.includes(_auf.vorn),
+  `Der Text nennt die Zahl der vergebenen und wer die meisten hält (${_auf.desc})`);
+ok(_auf.karte&&_auf.kopf&&_auf.blatt===_auf.liste,
+  `Karte und Blatt zeigen das volle Tor, die Säulen der Halter und jeden vergebenen Rekord (${_auf.blatt} von ${_auf.liste})`);
+ok(_aufVorher.n===0&&_aufSpaet.n===0,
+  `Vor dem Tor und nach dem Fenster des Feeds gibt es die Karte nicht (${_aufVorher.n}, ${_aufSpaet.n})`);
 // Die Bildauswahl im Profil: jede id und jedes Bild genau einmal, weil die
 // Datenbank die id speichert und zwei gleiche Bilder nicht zu unterscheiden
 // sind; mit dem Feld der Initialen volle Fünferreihen; kein Zeichen der App

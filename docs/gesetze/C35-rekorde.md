@@ -7,7 +7,7 @@
 - Das Blatt nennt in Zeilen, was der Rekord bringt („Prestige": der Stand des Halters aus `rekordQuelleVon`, darunter die Rechnung, wenn er geteilt oder gestaffelt zählt; ohne Halter der Grundwert „für den, der ihn aufstellt"), den Zeitraum und ab wann jemand gewertet wird („Gewertet ab"). Kacheln „Grundwert" und „Beitrag" und das Wort „Mindestbasis" gibt es dort nicht: es sind Wörter der Rechnung.
 - Die Karte nennt Zeitraum, Grundwert und Mindestbasis (`zeitraum`, `basis`, `mind`) und zeigt, wie weit der Halter vorn liegt (`_rekFeldHtml`, aus `chronicleRang`); der Kopf jeder Kammer sagt in einem Satz, was sie misst (`CHRON_KINDS.satz`). Kein Text beschreibt die App oder eine frühere Rechnung.
 - Ein Rekord hat keine Wertlatte, nur eine Stichprobe (Partien, Spieltage, Wochen, Niederlagen). Was ein Wert von sich aus braucht (erstes Glied, zwei Partien, eine Richtung, die sein Name verspricht: Sprung, Vorsprung, Aufschwung), bleibt; eine Teilmenge, die beschreibt, welche Partien zählen, ist keine Latte. Ein Abstand, der auf null rundet, ist keine Richtung.
-- Vergeben wird ab `CHRON_MIN_GAMES` (40) Partien der **Liga** bis zum gefragten Stand (`_chronicleCtx`: `partien`, `offen`; `rekordTor`), nicht ab einer Zahl je Spieler. Davor steht niemand im Rennen, und Erklärkarte, Leiste („Wer die Tafel hält“, eine Zelle je Partie) und Blatt sagen, wie weit die Liga ist. Wie viel ein Einzelner gespielt haben muss, sagt die Mindestbasis jedes Rekords (`mind`, in `val` geprüft).
+- Vergeben wird ab `CHRON_MIN_GAMES` (40) Partien der **Liga** bis zum gefragten Stand (`_chronicleCtx`: `partien`, `offen`; `rekordTor`), nicht ab einer Zahl je Spieler. Davor steht niemand im Rennen, und Erklärkarte, Leiste („Wer die Tafel hält“, eine Zelle je Partie) und Blatt sagen, wie weit die Liga ist. Wie viel ein Einzelner gespielt haben muss, sagt die Mindestbasis jedes Rekords (`mind`, in `val` geprüft). Die Partie, die das Tor öffnet, bringt genau eine Breaking-Karte „Die Rekorde sind eröffnet" (`rekorde_eroeffnet`, feste ID, an dieser Partie und nur, solange sie im Fenster des Feeds liegt): das volle Tor, wie viele vergeben sind, wer die meisten hält, die Säulen der Halter; im Blatt jeder vergebene Rekord mit Haltern und Wert, wie der Tag endete. Die Meldungen „Erstmals vergeben" dieses Tages treten dahinter zurück, die Schattenseiten zählt und nennt sie nicht. Die Liga hat ihr Tor lange hinter sich; die Karte gilt für eine Liga, die neu anfängt.
 - „Wer die Tafel hält“ zeigt nur, wer einen Rekord hält, höchstens zwölf Säulen, die übrigen als eine Zeile darunter. Jede Säule trägt unten in Gold, was jemand durch Leistung hält (Bestmarke, Können, Form), darüber in Silber seine Fügungen; vorn steht, wer mehr durch Leistung hält (`rekordZaehlung`: `n`, `fueg`). Rechts steht, wie viele Rekorde vergeben sind. Als eine Säule aus allem stand ein Halter von fünf Fügungen neben den Besten der Liga, und bei vielen Spielern füllten gestrichelte Nullen die halbe Leiste.
 - Was einen ganzen Spieltag beschreibt (der makellose Tag, Kaltstart und Tagesabschluss, der Glanztag, die Fügungen eines Abends), zählt nur Tage, die für den gefragten Stand zu sind (`_tagZu`); ein laufender Tag hat noch keine letzte Partie und keine Tagesquote.
 - Aktuelle Form ist ein festes Endfenster der letzten 20, 25, 40 oder 50 eigenen Partien, nie der beste Abschnitt; kein Fenster ist kürzer als zwanzig Partien. „Der Lauf" zählt die letzten 40, „Der Höhenflug" vergleicht die letzten 20 mit den 20 davor. Ein gleitendes Fenster (`fenster`) meldet kein „ausgebaut" und nennt nicht den Wert seines Vorgängers.
@@ -22,15 +22,26 @@
 
 ## Stellen
 
-`32-chronik-katalog.js` (`DISZIPLINEN`), `34-chronik-rekorde.js` (`_chronicleCtx`, `CHRONICLES`, `CHRON_KINDS`, `chronicleRang`, `rekordZaehlung`), `35-chronik-ui.js` (`ligaRekordeHtml`, `_rekFeldHtml`).
+`32-chronik-katalog.js` (`DISZIPLINEN`), `34-chronik-rekorde.js` (`_chronicleCtx`, `CHRONICLES`, `CHRON_KINDS`, `chronicleRang`, `rekordZaehlung`), `35-chronik-ui.js` (`ligaRekordeHtml`, `rekordSaeulenHtml`, `_rekFeldHtml`); die Eröffnung in `27-news-generator.js` (`rekorde_eroeffnet`, `_rekordTorPartie`, `_rekordTorOffenBis`, `rekordZaehlungAus`), `30a-news-karte.js` (`_newsTorKopf`) und `31-news-detail.js` (`_ndEroeffnungBlatt`).
 
 ## Prüfung
 
-`tests/tafel` liest im Rekord-Blatt zuerst das Prestige, dann Zeitraum und „Gewertet ab“, und kein „Grundwert“, „Beitrag“ oder „Mindestbasis“; `tests/rechnen` (der laufende Tag zählt erst um 23:59, das Tor der Liga und die Verteilung danach), `tests/disziplinen` (Katalog, Kammern und ihre Zahlen, die Siegquote, die nur das Niveau trägt, Schwellen im Text, offene Rennen, Paare, Fenster, Halterdeckel, Schandtafel, sichtbarer Text), `tests/ambient` (jede Rekord-Karte gegen den ganzen Katalog), `tests/blatt` (Kammerfelder und Besitzleiste: nur Halter, Leistung und Fügung getrennt, nach Leistung geordnet).
+`tests/tafel` liest im Rekord-Blatt zuerst das Prestige, dann Zeitraum und „Gewertet ab“, und kein „Grundwert“, „Beitrag“ oder „Mindestbasis“; `tests/rechnen` (der laufende Tag zählt erst um 23:59, das Tor der Liga und die Verteilung danach; mit der 40. Partie genau eine Breaking-Karte „Die Rekorde sind eröffnet" ohne die Rekordmeldungen des Tages, mit Tor, Säulen und jedem vergebenen Rekord im Blatt, nicht vorher und nicht nach dem Fenster des Feeds), `tests/disziplinen` (Katalog, Kammern und ihre Zahlen, die Siegquote, die nur das Niveau trägt, Schwellen im Text, offene Rennen, Paare, Fenster, Halterdeckel, Schandtafel, sichtbarer Text), `tests/ambient` (jede Rekord-Karte gegen den ganzen Katalog), `tests/blatt` (Kammerfelder und Besitzleiste: nur Halter, Leistung und Fügung getrennt, nach Leistung geordnet).
 
 ## Herleitung
 
 Wie es dazu kam und was vorher falsch war — der Grund jeder Regel oben.
+
+**Die Eröffnung ist ein Ereignis, keine Sammelkarte.** Mit der Partie, die
+das Tor öffnet, bekommen auf einmal zwanzig und mehr Rekorde einen Halter.
+Der Feed meldete das als Sammelkarte mit Dutzenden Zeilen „Erstmals
+vergeben", und dass die Tafel erst jetzt gilt, sagte keine davon. Jetzt hat
+der Tag des Tors eine einzige Breaking-Karte. Sie hat eine feste ID, damit
+es sie je Liga einmal gibt, und entsteht nur, solange die Partie im
+Fenster des Feeds liegt: eine Liga, deren Tor vor Jahren aufging, bekommt
+sie nicht nachträglich. Sie hängt nicht an der Karte ihrer Partie (wie die
+Ewige Tafel), sonst wäre die Grenze des Fensters die der Partie-Karte und
+nicht ihre eigene.
 
 Wer besser spielt,
 gewinnt jede Quote und jede Serie — am Ende liegen alle Liga-Einträge bei

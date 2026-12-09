@@ -363,6 +363,7 @@ function anlassGewicht(typ, dt){
 }
 const STORY_PRIO = {
   // ── Breaking ──
+  rekorde_eroeffnet: 97,   // die Liga hat das Tor erreicht, die Rekorde werden vergeben
   rekord_erstmals:   96,   // ein Liga-Rekord wird zum ersten Mal vergeben
   elo_record:        95,
   streak_record:     94,
