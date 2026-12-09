@@ -184,7 +184,7 @@ function _badgeProgress(badgeId, playerId){
       const seasonMs = matchesInSeason(sid);
       const disasters = seasonMs.filter(m => matchOf(playerId,m) && !won(playerId,m)
         && goalsFor(playerId,m)===0 && goalsAgainst(playerId,m)===10).length;
-      return {cur: Math.min(disasters, 3), tgt: 3, label: '0:10 in aktueller Saison'};
+      return {cur: Math.min(disasters, 3), tgt: 3, label: 'Niederlagen 0:10 in dieser Saison'};
     }
     // nemesis: siehe _badgeStreakState — dort als „Aktueller Lauf" (locked + unlocked).
   }
@@ -223,7 +223,7 @@ function _badgeStreakState(badgeId, playerId){
         {cur:res.potd, tgt:5, label:'Tagessiege'},
         {cur:res.potw, tgt:2, label:'Wochensiege'}
       ],
-      hint:'Zählt nur die laufende Saison, beide Ziele nötig, Reset zu Saisonbeginn.'
+      hint:'Zählt nur die laufende Saison, beide Ziele nötig, zum Saisonbeginn beginnt die Zählung neu.'
     };
   }
   if(badgeId === 'allwetter'){
@@ -292,7 +292,7 @@ function _badgeStreakState(badgeId, playerId){
         else  opps.forEach(o => { vs[o] = (vs[o]||0) + 1; });
       });
       const cur = Object.values(vs).reduce((a,b) => a>b?a:b, 0);
-      return {cur, tgt:5, label:'Niederlagen gg. denselben Gegner in Folge', hint:'Setzt bei einem Sieg gegen diesen Gegner zurück'};
+      return {cur, tgt:5, label:'Niederlagen gegen denselben Gegner in Folge', hint:'Setzt bei einem Sieg gegen diesen Gegner zurück'};
     }
   }
   return null;
@@ -313,7 +313,7 @@ function _badgeStreakSectionHtml(badgeId, playerId, rarity){
       <div class="bp-prog">
         <div class="bp-prog-bar"><div class="bp-prog-fill ${rarity}" style="width:${pct}%"></div></div>
         <div class="bp-prog-label">
-          <span>${mt.cur} / ${mt.tgt} <span class="bp-prog-target">${esc(mt.label)}</span></span>
+          <span>${done ? mt.cur : mt.cur + ' / ' + mt.tgt} <span class="bp-prog-target">${esc(mt.label)}</span></span>
           <span>${done?'✓':pct+'\u00A0%'}</span>
         </div>
       </div>`;
@@ -338,16 +338,20 @@ function _badgeStreakSectionHtml(badgeId, playerId, rarity){
   }
   const cur = st.cur || 0;
   const pct = Math.round(Math.min(cur / st.tgt, 1) * 100);
+  // Ein Lauf über dem Ziel hat die Auszeichnung schon gebracht und zählt
+  // nur weiter: dort stand „9 / 5 · 100 %", als liefe ein Zähler über, und
+  // nichts sagte, dass der nächste erst nach dem Zurücksetzen beginnt.
+  const erreicht = cur >= st.tgt;
   return `
     <div class="bp-section">Aktueller Lauf</div>
     <div class="bp-prog">
       <div class="bp-prog-bar"><div class="bp-prog-fill ${rarity}" style="width:${pct}%"></div></div>
       <div class="bp-prog-label">
-        <span>${cur} / ${st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span>
-        <span>${pct}\u00A0%</span>
+        <span>${erreicht ? cur : cur + ' / ' + st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span>
+        <span>${erreicht ? 'erreicht' : pct + '\u00A0%'}</span>
       </div>
     </div>
-    <div class="bp-run-hint">${esc(st.hint)}</div>`;
+    <div class="bp-run-hint">${esc(erreicht ? 'Dieser Lauf ist schon gezählt. ' + st.hint + ', dann beginnt der nächste.' : st.hint)}</div>`;
 }
 
 function showBadgePopover(badgeId, playerId){
@@ -483,7 +487,9 @@ function showBadgePopover(badgeId, playerId){
   bp.querySelectorAll('.bp-match[data-bp-zeit]').forEach(el => {
     el.onclick = () => {
       const [art, k] = String(el.dataset.bpZeit).split('|');
-      const se = art === 'monat' ? (seasons || []).find(x => x.id === k) : null;
+      // Ein Monat ohne gespeicherten Saison-Eintrag öffnet trotzdem seinen
+      // Rückblick: `showSeasonRecap(undefined)` warf, und der Tipp tat nichts.
+      const se = art === 'monat' ? (seasons || []).find(x => x.id === k) || {id:k} : null;
       _bpWeiter(() => art === 'tag' ? showPotdRecap({force:true, tag:k}) : art === 'woche' ? showPotwRecap({woche:k})
         : showSeasonRecap(se));
     };

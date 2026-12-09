@@ -292,10 +292,15 @@ function belegLuftHtml(a, zweiter){
   const q = a.k / a.n, pz = v => Math.round(v * 100);
   const [wort, ton] = m === 0 ? ['gleichauf', 'eng'] : m === 1 ? ['hauchdünn', 'eng']
     : m <= 3 ? ['knapp', 'eng'] : m <= 7 ? ['solide', 'mittel'] : ['deutlich', 'weit'];
-  const zahl = _BELEG_ZAHL[m] || String(m);
+  // „Ergebnis" ist sächlich und ein Duo ist zwei: dort stand „Eine der 3
+  // Ergebnisse anders", „Eine der 1 Ergebnisse" und „Hannes & Ida liegt
+  // gleichauf".
+  const zahl = m === 1 ? 'eines' : _BELEG_ZAHL[m] || String(m);
+  const zwei = / & /.test(zweiter.name || '');
   const satz = m === 0
-    ? `${esc(zweiter.name)} liegt mit ${pz(zweiter.q)} % gleichauf.`
-    : `${zahl.charAt(0).toUpperCase() + zahl.slice(1)} der ${a.n} Ergebnisse anders, und <b>${esc(zweiter.name)}</b> läge gleichauf.`;
+    ? `${esc(zweiter.name)} ${zwei ? 'liegen' : 'liegt'} mit ${pz(zweiter.q)} % gleichauf.`
+    : (a.n === 1 ? 'Das eine Ergebnis' : `${zahl.charAt(0).toUpperCase() + zahl.slice(1)} der ${a.n} Ergebnisse`)
+      + ` anders, und <b>${esc(zweiter.name)}</b> ${zwei ? 'lägen' : 'läge'} gleichauf.`;
   // Die Luft als Zellen: je eine für eine Gelegenheit Vorsprung, höchstens
   // zwölf — darüber ist der Vorsprung deutlich, und die Zahl sagt den Rest.
   const zellen = Array.from({length: Math.min(m, 12)}, () => '<i></i>').join('') + (m > 12 ? '<b>+' + (m - 12) + '</b>' : '');

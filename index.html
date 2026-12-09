@@ -7293,7 +7293,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.7820b922';
+const BUILD_VERSION='2026.12.09.4f1194b2';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -8942,10 +8942,12 @@ function belegLuftHtml(a, zweiter){
   const q = a.k / a.n, pz = v => Math.round(v * 100);
   const [wort, ton] = m === 0 ? ['gleichauf', 'eng'] : m === 1 ? ['hauchdünn', 'eng']
     : m <= 3 ? ['knapp', 'eng'] : m <= 7 ? ['solide', 'mittel'] : ['deutlich', 'weit'];
-  const zahl = _BELEG_ZAHL[m] || String(m);
+  const zahl = m === 1 ? 'eines' : _BELEG_ZAHL[m] || String(m);
+  const zwei = / & /.test(zweiter.name || '');
   const satz = m === 0
-    ? `${esc(zweiter.name)} liegt mit ${pz(zweiter.q)} % gleichauf.`
-    : `${zahl.charAt(0).toUpperCase() + zahl.slice(1)} der ${a.n} Ergebnisse anders, und <b>${esc(zweiter.name)}</b> läge gleichauf.`;
+    ? `${esc(zweiter.name)} ${zwei ? 'liegen' : 'liegt'} mit ${pz(zweiter.q)} % gleichauf.`
+    : (a.n === 1 ? 'Das eine Ergebnis' : `${zahl.charAt(0).toUpperCase() + zahl.slice(1)} der ${a.n} Ergebnisse`)
+      + ` anders, und <b>${esc(zweiter.name)}</b> ${zwei ? 'lägen' : 'läge'} gleichauf.`;
   const zellen = Array.from({length: Math.min(m, 12)}, () => '<i></i>').join('') + (m > 12 ? '<b>+' + (m - 12) + '</b>' : '');
   const balken = (wert, name, cls) => `<div class="bl-lz-z ${cls}"><span class="n">${esc(name)}</span>`
     + `<span class="b"><i style="width:${(wert * 100).toFixed(1)}%"></i></span><span class="v num">${pz(wert)} %</span></div>`;
@@ -9928,7 +9930,7 @@ function showSeasonRecap(season, opts){
     .map(s => s.id).sort().reverse();
 
   openSheet(
-    rcpKopfHtml({ic:'trophy', marke:'Saison beendet', titel:season.label,
+    rcpKopfHtml({ic:'trophy', marke:'Saison beendet', titel:season.label || seasonLabel(sid),
       extra:saisonWaehlerHtml('rcpSaisonwahl', sid, {liste:vergangene, attr:'rcpsaison'})})
     + (podestHtml ? `<div class="nf-meister rcp-buehne"><span class="nf-ms-strahl" aria-hidden="true"></span>${podestHtml}</div>` : '')
     + rcpTeamHtml(sid, ms)
@@ -14379,7 +14381,7 @@ const AWARD_META={
   showmaster:  {title:'Showmaster',            cls:'gold',  why:`Die meisten 10:0-Siege im Zeitraum.`},
   solo:        {title:'Leitwolf',              cls:'acid',  why:`Die höchste Siegquote in Partien, in denen man vor dem Anpfiff der Stärkste der vier war. Ab 2 solchen Partien.`},
   formtief:    {title:'Formtief',              cls:'red',   why:`Der größte Abstand zwischen dem höchsten und dem aktuellen Elo-Stand innerhalb einer Saison.`},
-  zirkus:      {title:'Zirkus',                cls:'red',   why:`Das Duo, bei dem die meisten Niederlagen hoch ausfallen (ab 5 Tore Unterschied), gemessen an allen Niederlagen. Ab ${AW_MIN.teamPleiten} Niederlagen.`},
+  zirkus:      {title:'Zirkus',                cls:'red',   why:`Das Duo, bei dem die meisten Niederlagen hoch ausfallen (ab 5 Toren Unterschied), gemessen an allen Niederlagen. Ab ${AW_MIN.teamPleiten} Niederlagen.`},
   baustelle:   {title:'Baustelle',             cls:'red',   why:`Das Duo mit der längsten gemeinsamen Niederlagenserie.`},
   weekKing:    {title:'Wochenkönig',           cls:'gold',  why:`Der größte Anteil der eigenen Wochen als Player of the Week. Die laufende Woche zählt noch nicht.`},
   dayKing:     {title:'Tageskönig',            cls:'gold',  why:`Der größte Anteil der eigenen Spieltage als Player of the Day. Der laufende Tag zählt noch nicht.`},
@@ -15239,20 +15241,21 @@ function vSettings(){
     ${
  ''}
     <div class="card">
-      <div class="mini-label">So wirken die Regler</div>
+      <div class="mini-label">So wirken die Regler</div>${
+''}
       <div class="cfg-satz" style="line-height:1.8">
         <b style="color:var(--acid)">Tempo</b> — Wie stark eine einzelne Partie die Elo verändert. Hoch heißt schnelle Ausschläge, niedrig ruhige Werte.<br>
         <b style="color:var(--acid)">Start-Elo</b> — Mit diesem Wert beginnt jeder Spieler eine Saison.<br>
-        <b style="color:var(--acid)">Last des schwächeren Partners</b> — Bei ${c.risk} % verliert weniger Elo, wer mit einem deutlich schwächeren Partner spielt.<br>
+        <b style="color:var(--acid)">Last des schwächeren Partners</b> — ${c.risk > 0 ? `Ist ein Partner 400 Elo oder mehr schwächer, bewegt sich die Elo des Stärkeren um ${c.risk} % weniger und die des Schwächeren um ${c.risk} % mehr, nach Sieg wie nach Niederlage.` : 'Steht auf 0 und wirkt nicht.'}<br>
         <b style="color:var(--acid)">Ausgleich der Position</b> — Auf der schwächeren Position bringt ein Sieg mehr und kostet eine Niederlage weniger, höchstens ${Math.round(POS_GRENZE*100)} %. Auf der stärkeren ist es umgekehrt, höchstens ${Math.round(POS_DAEMPFER*100)} %. Welche Position die schwächere ist, zeigt das Positionsprofil im Profil; der Regler bestimmt, wie schnell die Grenze erreicht ist.<br>
         <b style="color:var(--acid)">Mehr für Siege</b> — Ein Sieg bringt ${c.winBoost-100} % mehr, als eine Niederlage kostet. So steigt die Elo über die Zeit.<br>
         <b style="color:var(--acid)">Tordifferenz bei Niederlagen</b> — Sie zählt bei einer Niederlage nur zu ${c.movDamp} %. Ein 0:10 kostet so nicht dreimal so viel wie ein 5:10.<br>
-        <b style="color:var(--acid)">Zuschlag für Kantersiege</b> — Ein 10:0 zählt bis zu ${100+c.movMax} % einer gewöhnlichen Partie.<br>
-        <b style="color:var(--acid)">Schutz für Schwächere</b> — Wer unter dem Elo-Schnitt der Partie liegt, verliert bei einer Niederlage weniger, je weiter darunter, desto mehr, bis zu ${c.lowDamp} %.<br>
+        <b style="color:var(--acid)">Zuschlag für Kantersiege</b> — ${c.movMax > 0 ? `Ein 10:0 zählt bis zu ${100+c.movMax} % einer gewöhnlichen Partie.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Schutz für Schwächere</b> — ${c.lowDamp > 0 ? `Wer unter dem Elo-Schnitt der Partie liegt, verliert bei einer Niederlage weniger: je weiter darunter, desto weniger, bis zu ${c.lowDamp} %.` : 'Steht auf 0 und wirkt nicht.'}<br>
         <b style="color:var(--acid)">Zuschlag je Partie</b> — ${c.bonus} Elo für jede Partie, ob Sieg oder Niederlage.<br>
-        <b style="color:var(--acid)">Schutz für Erfahrene</b> — Ab der 5. Partie einer Saison kostet eine Niederlage weniger, ab der 30. bis zu ${c.expProt} %.<br>
-        <b style="color:var(--acid)">Außenseiter-Zuschlag</b> — Wer gegen deutlich Stärkere gewinnt, bekommt bis zu ${c.udElo} % mehr. Er kostet nie etwas.<br>
-        <b style="color:var(--acid)">Aufhol-Zuschlag</b> — Wer weniger Partien hat als die Gegner, bekommt bis zu ${c.udGames} % mehr. Er kostet nie etwas.<br>
+        <b style="color:var(--acid)">Schutz für Erfahrene</b> — ${c.expProt > 0 ? `Ab der 5. Partie einer Saison kostet eine Niederlage weniger, ab der 30. bis zu ${c.expProt} %.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Außenseiter-Zuschlag</b> — ${c.udElo > 0 ? `Wer gegen deutlich Stärkere gewinnt, bekommt bis zu ${c.udElo} % mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Aufhol-Zuschlag</b> — ${c.udGames > 0 ? `Wer weniger Partien hat als die Gegner, bekommt bis zu ${c.udGames} % mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
         <b style="color:var(--acid)">Neulinge und Anfänger</b> — In den ersten 5 Partien einer Saison wirkt das Tempo zu ${c.npMult} %, bis zur 14. Partie zu ${c.npMidMult} %.<br>
         <b style="color:var(--acid)">Spitze</b> — Wer mehr als 400 Elo über dem Start steht, bewegt sich nur mit ${c.vetDamp} % des Tempos.<br>
         <b style="color:var(--acid)">Saison</b> — Mit jedem Monat beginnt die Elo neu beim Startwert. Die Karriere-Elo ist der gewichtete Schnitt der Saisonenden.
@@ -18540,7 +18543,7 @@ function _badgeProgress(badgeId, playerId){
       const seasonMs = matchesInSeason(sid);
       const disasters = seasonMs.filter(m => matchOf(playerId,m) && !won(playerId,m)
         && goalsFor(playerId,m)===0 && goalsAgainst(playerId,m)===10).length;
-      return {cur: Math.min(disasters, 3), tgt: 3, label: '0:10 in aktueller Saison'};
+      return {cur: Math.min(disasters, 3), tgt: 3, label: 'Niederlagen 0:10 in dieser Saison'};
     }
   }
   return null;
@@ -18564,7 +18567,7 @@ function _badgeStreakState(badgeId, playerId){
         {cur:res.potd, tgt:5, label:'Tagessiege'},
         {cur:res.potw, tgt:2, label:'Wochensiege'}
       ],
-      hint:'Zählt nur die laufende Saison, beide Ziele nötig, Reset zu Saisonbeginn.'
+      hint:'Zählt nur die laufende Saison, beide Ziele nötig, zum Saisonbeginn beginnt die Zählung neu.'
     };
   }
   if(badgeId === 'allwetter'){
@@ -18623,7 +18626,7 @@ function _badgeStreakState(badgeId, playerId){
         else  opps.forEach(o => { vs[o] = (vs[o]||0) + 1; });
       });
       const cur = Object.values(vs).reduce((a,b) => a>b?a:b, 0);
-      return {cur, tgt:5, label:'Niederlagen gg. denselben Gegner in Folge', hint:'Setzt bei einem Sieg gegen diesen Gegner zurück'};
+      return {cur, tgt:5, label:'Niederlagen gegen denselben Gegner in Folge', hint:'Setzt bei einem Sieg gegen diesen Gegner zurück'};
     }
   }
   return null;
@@ -18641,7 +18644,7 @@ function _badgeStreakSectionHtml(badgeId, playerId, rarity){
       <div class="bp-prog">
         <div class="bp-prog-bar"><div class="bp-prog-fill ${rarity}" style="width:${pct}%"></div></div>
         <div class="bp-prog-label">
-          <span>${mt.cur} / ${mt.tgt} <span class="bp-prog-target">${esc(mt.label)}</span></span>
+          <span>${done ? mt.cur : mt.cur + ' / ' + mt.tgt} <span class="bp-prog-target">${esc(mt.label)}</span></span>
           <span>${done?'✓':pct+'\u00A0%'}</span>
         </div>
       </div>`;
@@ -18665,16 +18668,17 @@ function _badgeStreakSectionHtml(badgeId, playerId, rarity){
   }
   const cur = st.cur || 0;
   const pct = Math.round(Math.min(cur / st.tgt, 1) * 100);
+  const erreicht = cur >= st.tgt;
   return `
     <div class="bp-section">Aktueller Lauf</div>
     <div class="bp-prog">
       <div class="bp-prog-bar"><div class="bp-prog-fill ${rarity}" style="width:${pct}%"></div></div>
       <div class="bp-prog-label">
-        <span>${cur} / ${st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span>
-        <span>${pct}\u00A0%</span>
+        <span>${erreicht ? cur : cur + ' / ' + st.tgt} <span class="bp-prog-target">${esc(st.label)}</span></span>
+        <span>${erreicht ? 'erreicht' : pct + '\u00A0%'}</span>
       </div>
     </div>
-    <div class="bp-run-hint">${esc(st.hint)}</div>`;
+    <div class="bp-run-hint">${esc(erreicht ? 'Dieser Lauf ist schon gezählt. ' + st.hint + ', dann beginnt der nächste.' : st.hint)}</div>`;
 }
 
 function showBadgePopover(badgeId, playerId){
@@ -18787,7 +18791,7 @@ function showBadgePopover(badgeId, playerId){
   bp.querySelectorAll('.bp-match[data-bp-zeit]').forEach(el => {
     el.onclick = () => {
       const [art, k] = String(el.dataset.bpZeit).split('|');
-      const se = art === 'monat' ? (seasons || []).find(x => x.id === k) : null;
+      const se = art === 'monat' ? (seasons || []).find(x => x.id === k) || {id:k} : null;
       _bpWeiter(() => art === 'tag' ? showPotdRecap({force:true, tag:k}) : art === 'woche' ? showPotwRecap({woche:k})
         : showSeasonRecap(se));
     };
@@ -20022,7 +20026,7 @@ function showMatchDetail(mid){
       const factors=[];
       factors.push({label:'Basis (Erwartung)',val:b.rawBase,desc:b.won?'Sieg'+(b.expected<0.5?' gegen stärkeres Team':''):'Niederlage'+(b.expected>0.5?' gegen schwächeres Team':'')});
       if(zeigt(b.movEffect)) factors.push({label:'Tordifferenz',val:b.movEffect,desc:b.won?'Klarer Sieg':'Hohe Niederlage'+(b.movMult<1.2?' (gedämpft)':'')});
-      if(zeigt(b.winBoostEffect)) factors.push({label:'Mehr für Siege',val:b.winBoostEffect,desc:'+'+komma(((b.winBoost-1)*100),1)+'\u00A0% für Siege'});
+      if(zeigt(b.winBoostEffect)) factors.push({label:'Mehr für Siege',val:b.winBoostEffect,desc:'+'+komma(((b.winBoost-1)*100),1)+'\u00A0% gegen eine Niederlage'});
       if(b.expProtect<1) factors.push({label:'Schutz für Erfahrene',val:b.expProtectEffect,desc:komma(((1-b.expProtect)*100),1)+'\u00A0% Schutz'});
       if(b.lowEloDamp!==undefined && zeigt(b.lowEloEffect||0)){
         factors.push({label:'Schutz für Schwächere',val:b.lowEloEffect,desc:komma(((1-b.lowEloDamp)*100),1)+'\u00A0% weniger Verlust'});
@@ -33411,7 +33415,7 @@ const DISZIPLINEN = [
       wie:'Für jeden Partner wird die gemeinsame Siegquote mit der aus allen übrigen Partien dieses Partners verglichen. Gemittelt über alle Partner, gewichtet nach den gemeinsamen Partien.',
       cond:'Größter positiver Einfluss auf die eigenen Partner, ab 3 Partnern mit je 15 gemeinsamen Partien',
       val:p => (p.einflussN >= 3 && p.einflussD != null && p.einflussD > 0) ? p.einflussD : null,
-      ev:(p,v) => `${Math.abs(Math.round(v*100))} %-Punkte ${v < 0 ? 'verlieren' : 'gewinnen'} die ${p.einflussN} Partner an dieser Seite häufiger`
+      ev:(p,v) => `${Math.abs(Math.round(v*100))} %-Punkte ${v < 0 ? 'verlieren' : 'gewinnen'} die ${p.einflussN} Partner in gemeinsamen Partien häufiger`
     }},
 
   {id:'ausgleich', name:'Der Ausgleicher', short:'Ausgleich', ic:'jederPartner', tone:'gold', art:'leistung',
@@ -33421,7 +33425,7 @@ const DISZIPLINEN = [
       klasse:'selten', aus:2.09, streu:0.185, mitte:0.213, n0:6, echt:1,
       wie:'Nicht der beste Partner zählt, sondern der schlechteste. Es geht darum, mit wem auch immer zu bestehen.',
       stichprobe:p => Math.min(...Object.values(p.partnerGrp).filter(a => a.length >= ST_TEIL).map(a => a.length)),
-      cond:'Neben JEDEM Partner mindestens 60 %, ab 3 Partnern mit je 5 Partien',
+      cond:'Neben jedem Partner mindestens 60 %, ab 3 Partnern mit je 5 Partien',
       ...(_stWertung(
         p=>Object.values(p.partnerGrp).filter(a=>a.length>=ST_TEIL).length>=3,
         p=>Math.min(...Object.values(p.partnerGrp).filter(a=>a.length>=ST_TEIL)
@@ -33515,7 +33519,7 @@ const DISZIPLINEN = [
       klasse:'selten', aus:1.76, streu:0.274, mitte:0.517, n0:9, echt:0,
       wie:'Regelmäßig heißt mindestens drei Duelle im Monat. Gegen jeden davon zählt, ob es mindestens so viele Siege wurden, wie die Siegchancen vor den Partien zusammen erwarten ließen. Gegen einen starken Gegner reichen weniger als gegen einen schwachen.',
       stichprobe:p => Object.values(p.gegnerGrp).filter(d => d.length >= 3).length,
-      cond:'Gegen JEDEN regelmäßigen Gegner mindestens so viele Siege, wie die Elo-Rechnung erwartet hat, ab 8 solchen Gegnern',
+      cond:'Gegen jeden regelmäßigen Gegner mindestens so viele Siege, wie die Elo-Rechnung erwartet hat, ab 8 solchen Gegnern',
       ...(_stWertung(
         p=>Object.values(p.gegnerGrp).filter(d=>d.length>=3).length>=8,
         p=>{const r=Object.values(p.gegnerGrp).filter(d=>d.length>=3);
@@ -33853,7 +33857,7 @@ const DISZIPLINEN = [
       kammer:'mark', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Ganze Laufbahn',
       mind:'40 Partien',
-      wie:'Gerechnet wird mit dem Positionsprofil aus dem Profil: wo jemand spielt und auf welcher Seite Siege und Tore gegen die Erwartung besser sind. Gewertet wird der Abstand zu fünfzig zu fünfzig; bei genau fünfzig zu fünfzig stünde der Wert bei 100 Prozent.',
+      wie:'Gerechnet wird mit dem Positionsprofil aus dem Profil: wo jemand spielt und auf welcher Seite Siege und Tore gegen die Erwartung besser sind. Gewertet wird, wie nah das Profil an halb und halb liegt: genau halb und halb ergibt 100 %.',
       cond:'Ausgeglichenstes Positionsprofil zwischen Sturm und Abwehr, ab 40 Partien',
       val:p => {
         if(p.games < 40) return null;
@@ -34076,7 +34080,7 @@ const DISZIPLINEN = [
       kammer:'fuegung', basis:REKORD_GRUNDWERT.fuegung, offen:true,
       zeitraum:'Eine einzelne Partie',
       mind:'Eine gewonnene Partie',
-      wie:'Die Elo-Rechnung gibt jeder Partie vor dem Anpfiff eine Siegchance. Gewertet wird der gewonnene Auftritt mit der niedrigsten davon. Eine einzige Partie genügt, und die Rechnung stand dagegen.',
+      wie:'Die Elo-Rechnung gibt jeder Partie vor dem Anpfiff eine Siegchance. Gewertet wird die gewonnene Partie mit der niedrigsten davon. Eine einzige Partie genügt, und die Rechnung stand dagegen.',
       cond:'Gewonnene Partie mit der niedrigsten vorherigen Siegchance',
       val:p => p.flukeExp != null ? -p.flukeExp : null,
       ev:p => `${Math.round(p.flukeExp*100)} % Siegchance und trotzdem gewonnen`,
@@ -34487,7 +34491,7 @@ const DISZIPLINEN = [
       wie:'Für jeden Partner wird die gemeinsame Siegquote mit der aus allen übrigen Partien dieses Partners verglichen. Gewertet wird der Rückgang, gemittelt über alle Partner und gewichtet nach den gemeinsamen Partien.',
       cond:'Größter negativer Einfluss auf die eigenen Partner, ab 3 Partnern mit je 15 gemeinsamen Partien',
       val:p => (p.einflussN >= 3 && p.einflussD != null && p.einflussD < 0) ? -p.einflussD : null,
-      ev:(p,v) => `${Math.abs(Math.round(v*100))} %-Punkte ${v < 0 ? 'gewinnen' : 'verlieren'} die ${p.einflussN} Partner an dieser Seite häufiger`
+      ev:(p,v) => `${Math.abs(Math.round(v*100))} %-Punkte ${v < 0 ? 'gewinnen' : 'verlieren'} die ${p.einflussN} Partner in gemeinsamen Partien häufiger`
     }},
   {id:'rost', name:'Der Rost', short:'Rost', ic:'rost', tone:'red', art:'schatten',
     allzeit:{
@@ -34575,7 +34579,7 @@ const DISZIPLINEN = [
       klasse:'legendaer', aus:2.96, streu:0.158, mitte:0.282, n0:5, echt:1,
       wie:'Nicht der Lieblingsgegner zählt, sondern der unangenehmste. Gegen wen läuft es am schlechtesten, und wie schlecht ist das noch.',
       stichprobe:p => Math.min(...Object.values(p.gegnerGrp).filter(a => a.length >= 4).map(a => a.length)),
-      cond:'Gegen JEDEN regelmäßigen Gegner mindestens 75 %, ab 5 Gegnern mit je 4 Duellen',
+      cond:'Gegen jeden regelmäßigen Gegner mindestens 75 %, ab 5 Gegnern mit je 4 Duellen',
       ...(_stWertung(
         p=>Object.values(p.gegnerGrp).filter(a=>a.length>=4).length>=5,
         p=>Math.min(...Object.values(p.gegnerGrp).filter(a=>a.length>=4).map(a=>_stQuoteRoh(a))),
@@ -34632,7 +34636,7 @@ const DISZIPLINEN = [
       klasse:'besonders', aus:1.82, streu:0.267, mitte:0.111, n0:8, echt:0.5,
       wie:'Für jeden Partner wird die gemeinsame Quote mit dessen Quote ohne diesen Spieler verglichen.',
       stichprobe:p => p._sm ? p.partnerGrp[p._sm.mid].length : 0,
-      cond:'Ein Partner gewinnt an dieser Seite mindestens 60 Prozentpunkte häufiger als ohne, ab 5 gemeinsamen Partien',
+      cond:'Ein Partner gewinnt gemeinsam mindestens 60 Prozentpunkte häufiger als ohne, ab 5 gemeinsamen Partien',
       ...(_stWertung(
         p=>true,
         (p,c)=>{let b=null;
@@ -34642,7 +34646,7 @@ const DISZIPLINEN = [
       if(!b||d>b.d)b={d,mid,q:_stQuoteRoh(z)};});
       p._sm=b;return b?b.d:null;},
         0.6,
-        (p,v)=>`${pname(p._sm.mid)} gewinnt an dieser Seite ${pct(p._sm.q)} %, sonst ${pct(p._sm.q-v)} %`))}},
+        (p,v)=>`${pname(p._sm.mid)} gewinnt gemeinsam ${pct(p._sm.q)} %, sonst ${pct(p._sm.q-v)} %`))}},
 
   {id:'zunull', name:'Die weiße Weste', short:'Weste', ic:'weisseWeste', tone:'gold', art:'leistung',
     monat:{
@@ -34975,7 +34979,7 @@ const DISZIPLINEN = [
       beiname:'Der Spätzünder',
       art:'koennen',
       klasse:'selten', wende:true, aus:2.95, streu:0.128, mitte:0.0265, n0:10, echt:0,
-      wie:'Der Vergleich läuft innerhalb der eigenen Spieltage: dieselben Gegner, dieselbe Woche, nur später am Tag.',
+      wie:'Der Vergleich läuft innerhalb der eigenen Spieltage: ab der vierten Partie gegen die ersten drei desselben Tages.',
       stichprobe:p => (b => _stH(b.frueh.length, b.spaet.length))(_stTagBlock(p)),
       cond:'Ab der vierten Partie eines Spieltags mindestens 40 Prozentpunkte stärker als in den ersten drei, ab 5 Partien in jedem Block',
       ...(_stWertung(

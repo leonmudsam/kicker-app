@@ -5297,6 +5297,49 @@ const ok = (c, msg, det) => {
   })()`));
   ok(tipp.offen && tipp.rueckblick && !tipp.blatt,
      'ein Tippen auf den Monatsabschluss öffnet den Saison-Rückblick und kein Blatt', JSON.stringify(tipp));
+  // Ein Monat ohne gespeicherten Saison-Eintrag hat kein `label`: der Kopf
+  // des Rückblicks zeigte „undefined" statt „Mai 2026".
+  const ohneEintrag = JSON.parse(await K(`(()=>{
+    closeSheet(true);
+    showSeasonRecap({id:'2026-07'});
+    const k = document.querySelector('#sheet .rcp-head');
+    const out = {kopf:k ? k.innerText.replace(/\\s+/g, ' ').trim() : '', soll:seasonLabel('2026-07')};
+    closeSheet(true);
+    return JSON.stringify(out);
+  })()`));
+  ok(!/undefined/.test(ohneEintrag.kopf) && ohneEintrag.kopf.includes(ohneEintrag.soll),
+     'ein Rückblick ohne gespeicherten Saison-Eintrag trägt den Monat im Kopf', JSON.stringify(ohneEintrag));
+
+  // ── Sätze, die sich lesen lassen ────────────────────────────────────
+  // „Eine der 3 Ergebnisse anders" (Ergebnis ist sächlich), „Eine der 1
+  // Ergebnisse" und „Leo & Maxi liegt gleichauf" (ein Duo ist zwei); in den
+  // Einstellungen „bis zu 0 %" für einen Regler, der auf 0 steht.
+  const lesbar = JSON.parse(await K(`(()=>{
+    const t = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\\s+/g, ' ').trim(); };
+    const out = {
+      eins:t(belegLuftHtml({k:2, n:3}, {name:'Leo', q:0.5})),
+      einsVonEins:t(belegLuftHtml({k:1, n:1}, {name:'Leo', q:0})),
+      duo:t(belegLuftHtml({k:4, n:4}, {name:'Leo & Maxi', q:0.5})),
+      duoGleich:t(belegLuftHtml({k:2, n:4}, {name:'Leo & Maxi', q:0.5}))};
+    const vor = cfg.low_elo_loss_damp; cfg.low_elo_loss_damp = 0;
+    closeSheet(true); tab = 'settings'; render();
+    const main = document.getElementById('main').innerText;
+    out.null = /bis zu 0 %/.test(main) ? 'bis zu 0 %' : /wirkt nicht/.test(main) ? 'wirkt nicht' : '';
+    cfg.low_elo_loss_damp = vor; tab = 'ranking'; render();
+    // Ein Zähler über seinem Ziel („9 / 5") in einer Auszeichnung.
+    out.ueber = [];
+    for(const p of activePlayers()) for(const b of BADGES){
+      closeSheet(true); showBadgePopover(b.id, p.id);
+      const t = (document.getElementById('bp') || {}).innerText || '';
+      for(const m of t.matchAll(/(\\d+) \\/ (\\d+)/g)) if(+m[1] > +m[2]) out.ueber.push(p.name + ' ' + b.id + ': ' + m[0]);
+    }
+    closeSheet(true);
+    return JSON.stringify(out);
+  })()`));
+  ok(/Eines der 3 Ergebnisse/.test(lesbar.eins) && /Das eine Ergebnis anders/.test(lesbar.einsVonEins)
+     && /Leo & Maxi lägen gleichauf/.test(lesbar.duo) && /Leo & Maxi liegen mit 50 % gleichauf/.test(lesbar.duoGleich)
+     && lesbar.null === 'wirkt nicht' && !lesbar.ueber.length,
+     'Beinahe-Sätze stimmen in Geschlecht und Zahl, ein Regler auf 0 heißt „wirkt nicht", und kein Zähler einer Auszeichnung steht über seinem Ziel', JSON.stringify(lesbar).slice(0, 600));
 
   // ── Kein Filter über dem Zeichen [§C30] ─────────────────────────────
   // Jedes Wappen trug `filter: drop-shadow(…)` am ganzen `svg.ins`, und

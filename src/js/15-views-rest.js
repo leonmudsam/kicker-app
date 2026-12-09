@@ -372,20 +372,21 @@ function vSettings(){
           heißen jetzt wie ihr Regler. Was ein Regler bewirkt, nicht wie
           die Kurve dahinter verläuft. */ ''}
     <div class="card">
-      <div class="mini-label">So wirken die Regler</div>
+      <div class="mini-label">So wirken die Regler</div>${/* Ein Regler auf 0 wirkt nicht: dort stand „bis zu 0 %", als gäbe es
+           den Schutz, nur klein. */''}
       <div class="cfg-satz" style="line-height:1.8">
         <b style="color:var(--acid)">Tempo</b> — Wie stark eine einzelne Partie die Elo verändert. Hoch heißt schnelle Ausschläge, niedrig ruhige Werte.<br>
         <b style="color:var(--acid)">Start-Elo</b> — Mit diesem Wert beginnt jeder Spieler eine Saison.<br>
-        <b style="color:var(--acid)">Last des schwächeren Partners</b> — Bei ${c.risk} % verliert weniger Elo, wer mit einem deutlich schwächeren Partner spielt.<br>
+        <b style="color:var(--acid)">Last des schwächeren Partners</b> — ${c.risk > 0 ? `Ist ein Partner 400 Elo oder mehr schwächer, bewegt sich die Elo des Stärkeren um ${c.risk} % weniger und die des Schwächeren um ${c.risk} % mehr, nach Sieg wie nach Niederlage.` : 'Steht auf 0 und wirkt nicht.'}<br>
         <b style="color:var(--acid)">Ausgleich der Position</b> — Auf der schwächeren Position bringt ein Sieg mehr und kostet eine Niederlage weniger, höchstens ${Math.round(POS_GRENZE*100)} %. Auf der stärkeren ist es umgekehrt, höchstens ${Math.round(POS_DAEMPFER*100)} %. Welche Position die schwächere ist, zeigt das Positionsprofil im Profil; der Regler bestimmt, wie schnell die Grenze erreicht ist.<br>
         <b style="color:var(--acid)">Mehr für Siege</b> — Ein Sieg bringt ${c.winBoost-100} % mehr, als eine Niederlage kostet. So steigt die Elo über die Zeit.<br>
         <b style="color:var(--acid)">Tordifferenz bei Niederlagen</b> — Sie zählt bei einer Niederlage nur zu ${c.movDamp} %. Ein 0:10 kostet so nicht dreimal so viel wie ein 5:10.<br>
-        <b style="color:var(--acid)">Zuschlag für Kantersiege</b> — Ein 10:0 zählt bis zu ${100+c.movMax} % einer gewöhnlichen Partie.<br>
-        <b style="color:var(--acid)">Schutz für Schwächere</b> — Wer unter dem Elo-Schnitt der Partie liegt, verliert bei einer Niederlage weniger, je weiter darunter, desto mehr, bis zu ${c.lowDamp} %.<br>
+        <b style="color:var(--acid)">Zuschlag für Kantersiege</b> — ${c.movMax > 0 ? `Ein 10:0 zählt bis zu ${100+c.movMax} % einer gewöhnlichen Partie.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Schutz für Schwächere</b> — ${c.lowDamp > 0 ? `Wer unter dem Elo-Schnitt der Partie liegt, verliert bei einer Niederlage weniger: je weiter darunter, desto weniger, bis zu ${c.lowDamp} %.` : 'Steht auf 0 und wirkt nicht.'}<br>
         <b style="color:var(--acid)">Zuschlag je Partie</b> — ${c.bonus} Elo für jede Partie, ob Sieg oder Niederlage.<br>
-        <b style="color:var(--acid)">Schutz für Erfahrene</b> — Ab der 5. Partie einer Saison kostet eine Niederlage weniger, ab der 30. bis zu ${c.expProt} %.<br>
-        <b style="color:var(--acid)">Außenseiter-Zuschlag</b> — Wer gegen deutlich Stärkere gewinnt, bekommt bis zu ${c.udElo} % mehr. Er kostet nie etwas.<br>
-        <b style="color:var(--acid)">Aufhol-Zuschlag</b> — Wer weniger Partien hat als die Gegner, bekommt bis zu ${c.udGames} % mehr. Er kostet nie etwas.<br>
+        <b style="color:var(--acid)">Schutz für Erfahrene</b> — ${c.expProt > 0 ? `Ab der 5. Partie einer Saison kostet eine Niederlage weniger, ab der 30. bis zu ${c.expProt} %.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Außenseiter-Zuschlag</b> — ${c.udElo > 0 ? `Wer gegen deutlich Stärkere gewinnt, bekommt bis zu ${c.udElo} % mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Aufhol-Zuschlag</b> — ${c.udGames > 0 ? `Wer weniger Partien hat als die Gegner, bekommt bis zu ${c.udGames} % mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
         <b style="color:var(--acid)">Neulinge und Anfänger</b> — In den ersten 5 Partien einer Saison wirkt das Tempo zu ${c.npMult} %, bis zur 14. Partie zu ${c.npMidMult} %.<br>
         <b style="color:var(--acid)">Spitze</b> — Wer mehr als 400 Elo über dem Start steht, bewegt sich nur mit ${c.vetDamp} % des Tempos.<br>
         <b style="color:var(--acid)">Saison</b> — Mit jedem Monat beginnt die Elo neu beim Startwert. Die Karriere-Elo ist der gewichtete Schnitt der Saisonenden.
