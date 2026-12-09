@@ -228,7 +228,7 @@ function erklaerKarte(key, leer){
 // Dieselbe Schwelle steht hier wie dort fett und aus derselben Konstante.
 const HILFE = {
   liga: {titel:'Die Liga', absaetze:[
-    '<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> und <b>Tag</b> zeigen die laufende Woche und den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.',
+    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> steht da, sobald die laufende Woche ${WOCHE_MIN_SPIELTAGE} Spieltage hat, wie der Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.`,
     // Die Karriere-Elo stand nur als Name in der Hilfe; wie sie entsteht,
     // stand allein im Kommentar der Engine (_eloErgebnis), und die Tafel
     // las sich wie die Elo von heute.

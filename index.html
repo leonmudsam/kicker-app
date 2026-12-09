@@ -7349,7 +7349,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.b91cb2e8';
+const BUILD_VERSION='2026.12.09.19801eb9';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -10058,7 +10058,7 @@ function _potwMatchesInRange(start,end){
 }
 function potwHasData(){
   const {start,end}=_potwLastWeekRange();
-  return _potwMatchesInRange(start,end).length>0;
+  return _periodeRangliste(_potwMatchesInRange(start,end), 'woche', true).length>0;
 }
 
 function setConn(t,c){document.getElementById('connText').textContent=t;document.getElementById('connDot').className='dot '+c;
@@ -10734,7 +10734,11 @@ function showPotwRecap(opts){
       potwWinners = candidates.filter(c => Math.abs(c[2] - topWr) < 0.001);
     }
     
-    if (!potwWinners.length) { toast('Die Vorwoche hat keinen Player of the Week', 'info'); return; }
+    if (!potwWinners.length) {
+      toast(_wocheHatSpieltage(ms) ? 'Die Vorwoche hat keinen Player of the Week'
+        : `Einen Player of the Week gibt es erst ab ${WOCHE_MIN_SPIELTAGE} Spieltagen in der Woche`, 'info');
+      return;
+    }
 
     const mainPotwPlayerId = potwWinners[0][0];
     const mainPotwStats = potwWinners[0][1];
@@ -13132,13 +13136,17 @@ function formDotsHtml(erg, curStreak){
   return erg.map((w, i) => `<div class="dot ${w ? 'w' : 'l'}${
     glut && i >= erg.length - glut ? ' glut' : ''}"></div>`).join('');
 }
+function ligaWocheOffen(){
+  return _wocheHatSpieltage(matchesInPeriod('week'));
+}
 function _vRankingCore(){
+  if(period==='week' && !ligaWocheOffen()) period='season';
   const sid = ligaSaisonId(), laeuft = ligaSaisonLaeuft();
   const saisonArg = period==='season' ? sid : undefined;
   const periodBar=`
     <div class="ui-switch">
       <button data-period="season" class="${period==='season'?'on':''}">Saison</button>
-      <button data-period="week" class="${period==='week'?'on':''}">Woche</button>
+      ${ligaWocheOffen()?`<button data-period="week" class="${period==='week'?'on':''}">Woche</button>`:''}
       <button data-period="day" class="${period==='day'?'on':''}">Tag</button>
       <button data-period="all" class="${period==='all'?'on':''}">Gesamt</button>
     </div>`;
@@ -13165,20 +13173,8 @@ function _vRankingCore(){
     if(period==='season'){
       winner=ps.length&&ps[0].games>0?ps[0]:null;
     } else {
-      const minWins = period==='week' ? 5 : period==='day' ? 3 : 1;
-      const qual=ps.filter(x=>x.wins>=minWins);
-      if(period==='week'){
-        winner=qual.length?[...qual].sort((a,b)=>
-          (b.wins/b.games)-(a.wins/a.games)
-          ||b.wins-a.wins
-          ||b.eloNet-a.eloNet
-        )[0]:null;
-      } else {
-        winner=qual.length?[...qual].sort((a,b)=>
-          b.wins-a.wins
-          ||b.eloNet-a.eloNet
-        )[0]:null;
-      }
+      const erster=_periodeRangliste(periodMs, period==='week'?'woche':'tag', true)[0];
+      winner=erster?ps.find(x=>x.id===erster.id)||null:null;
     }
     const RAV = 52;
     const feuerAn = period!=='season' || laeuft;
@@ -13963,13 +13959,14 @@ function _awardRankingsUncached(period, sid){
   const visiblePlayers = players.filter(dabei);
   const eigene = {};
   const laufendeWoche = _wochenKey(Date.now());
+  const gewerteteWochen = _gewerteteWochen(matches);
   ms.forEach(m => {
     const d = mdayKey(m), w = _wochenKey(m.created_at), zu = _tagZu(d);
     [m.a1, m.a2, m.b1, m.b2].forEach(id => {
       if(!id) return;
       const e = eigene[id] || (eigene[id] = {tage:new Set(), wochen:new Set()});
       if(zu) e.tage.add(d);
-      if(w !== laufendeWoche) e.wochen.add(w);
+      if(w !== laufendeWoche && gewerteteWochen.has(w)) e.wochen.add(w);
     });
   });
   const koenig = (id, v, n) => ({id, v, n, q:n ? v / n : 0});
@@ -14761,7 +14758,7 @@ function openTopList(kind){
       rows:list.map(k=>({ids:[k.id], name:pname(k.id), val:Math.round(k.q*100)+' %',
         detail:`${k.v} von ${k.n} ${isWeek?'Wochen':'Spieltagen'}`})),
       why:isWeek
-        ? `Der Anteil der eigenen abgeschlossenen Wochen, die ein Spieler als Bester beendet hat (mit mindestens ${PERIODE_MIN_SIEGE.woche} Siegen).`
+        ? `Der Anteil der eigenen abgeschlossenen Wochen mit mindestens ${WOCHE_MIN_SPIELTAGE} Spieltagen, die ein Spieler als Bester beendet hat (mit mindestens ${PERIODE_MIN_SIEGE.woche} Siegen).`
         : `Der Anteil der eigenen Spieltage, die ein Spieler als Bester beendet hat (mit mindestens ${PERIODE_MIN_SIEGE.tag} Siegen).`});
   }
 }
@@ -16204,6 +16201,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 const PERIODE_MIN_SIEGE = {tag:3, woche:5, monat:10};
+const WOCHE_MIN_SPIELTAGE = 2;
+function _wocheHatSpieltage(ms){
+  return new Set(ms.map(m => tagKey(mts(m)))).size >= WOCHE_MIN_SPIELTAGE;
+}
 const badgeEinmalig = (() => {
   const s = new Set(['first_match','games25','games150','games250','wins200','allrounder','def50','atk50',
     'allwetter']);
@@ -16281,7 +16282,7 @@ const BADGES=[
     multi:true,count:(id,ms,bis)=>countTeamOfSeason(id,bis)},
   {id:'award_collector',ic:'medalTrio',name:'Award-Sammler',desc:'In einer Saison mindestens 5-mal Player of the Day und 2-mal Player of the Week',
     multi:true,count:(id,ms,bis)=>countAwardCollector(id,ms,bis)},
-  {id:'potw',ic:'weekKing',name:'Player of the Week',desc:'Höchste Siegquote einer Kalenderwoche (ab '+PERIODE_MIN_SIEGE.woche+' Siegen)',
+  {id:'potw',ic:'weekKing',name:'Player of the Week',desc:'Höchste Siegquote einer Kalenderwoche mit mindestens '+WOCHE_MIN_SPIELTAGE+' Spieltagen (ab '+PERIODE_MIN_SIEGE.woche+' Siegen)',
     multi:true,count:(id,ms,bis)=>countPeriodWins(id,ms,'week',bis)},
   {id:'potd',ic:'dayKing',name:'Player of the Day',desc:'Die meisten Siege eines Spieltags (ab '+PERIODE_MIN_SIEGE.tag+')',
     multi:true,count:(id,ms,bis)=>countDayWins(id,ms,bis)},
@@ -16583,6 +16584,7 @@ function countWins(id,ms){return matchesOfPlayer(id,ms).filter(m=>won(id,m)).len
 
 const _winnerCountsMemo = new WeakMap();
 function _periodeRangliste(ms, regel, nurSichtbar){
+  if(regel==='woche' && !_wocheHatSpieltage(ms)) return [];
   const ps={};
   ms.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(pid=>{
     const s=ps[pid]||(ps[pid]={id:pid,wins:0,losses:0,eloDelta:0,wr:0});
@@ -16639,6 +16641,29 @@ function _periodWinnerMap(allMs, kind, bisMs){
   });
   slot[slotKey]=winners;
   return winners;
+}
+function _wochenSpieltage(allMs){
+  let slot=_winnerCountsMemo.get(allMs);
+  if(!slot){ slot={}; _winnerCountsMemo.set(allMs, slot); }
+  if(slot.wochenTage) return slot.wochenTage;
+  const tage={};
+  allMs.forEach(m=>{ const k=_wochenKey(m.created_at); (tage[k]||(tage[k]=new Set())).add(tagKey(mts(m))); });
+  Object.keys(tage).forEach(k=>{ tage[k]=[...tage[k]].sort(); });
+  slot.wochenTage=tage;
+  return tage;
+}
+function _gewerteteWochen(allMs){
+  let slot=_winnerCountsMemo.get(allMs);
+  if(!slot){ slot={}; _winnerCountsMemo.set(allMs, slot); }
+  if(!slot.gewertet){
+    const tage=_wochenSpieltage(allMs);
+    slot.gewertet=new Set(Object.keys(tage).filter(k=>tage[k].length>=WOCHE_MIN_SPIELTAGE));
+  }
+  return slot.gewertet;
+}
+function _spieltagDerWoche(m){
+  const l=_wochenSpieltage(matches || [])[_wochenKey(m.created_at)] || [];
+  return l.indexOf(tagKey(mts(m))) + 1;
 }
 function _winnerCountsOf(allMs, kind, bisMs){
   const winners=_periodWinnerMap(allMs, kind, bisMs);
@@ -20595,7 +20620,7 @@ function erklaerKarte(key, leer){
 
 const HILFE = {
   liga: {titel:'Die Liga', absaetze:[
-    '<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> und <b>Tag</b> zeigen die laufende Woche und den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.',
+    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> steht da, sobald die laufende Woche ${WOCHE_MIN_SPIELTAGE} Spieltage hat, wie der Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.`,
     'Die <b>Karriere-Elo</b> ist der Schnitt der Elo, mit der jemand jede Saison beendet hat, gewichtet nach den Partien darin: ein Monat mit 30 Partien zählt dreißigmal so viel wie einer mit einer. Die laufende Saison zählt mit dem Stand von heute. Ein Monat mit wenigen Partien verschiebt sie deshalb kaum.',
     'Jede Partie verschiebt die Elo der vier Spieler. Wie viel, hängt von der Elo aller vier ab: ein Sieg gegen Stärkere bringt mehr, eine Niederlage gegen Schwächere kostet mehr.',
     'In <b>Gesamt</b> sortiert die Leiste über der Liste um: Elo, Siegquote, Torbilanz, Prestige, Partien. <b>Spieler</b> und <b>Teams</b> wechseln zwischen Einzelnen und Duos. Ein Tippen auf einen Namen öffnet das Profil.',
@@ -22124,7 +22149,8 @@ function _buildStories(){
       const wVor = wochenErster(wo);
       W.concat(L).forEach(id => { const z = wo[id] || (wo[id] = {s:0, n:0}); z.n++; if(W.includes(id)) z.s++; });
       const wNach = wochenErster(wo);
-      if(neu && wNach && W.includes(wNach.id) && (!wVor || wVor.id !== wNach.id))
+      if(neu && wNach && W.includes(wNach.id) && (!wVor || wVor.id !== wNach.id)
+         && _spieltagDerWoche(m) >= WOCHE_MIN_SPIELTAGE)
         neuSt.push({id:'wochenspitze_' + wNach.id + '_' + m.id, cat:'personal', ic:'calendar',
           title:`${nameOf(wNach.id)} übernimmt die Woche, ${wNach.s} von ${wNach.n} gewonnen`,
           desc:wVor ? `Vorher lag ${nameOf(wVor.id)} mit ${quote(wVor.s, wVor.n)} % vorn.`
@@ -23029,7 +23055,8 @@ function _buildStories(){
   } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] team der woche', e); }
 
   try {
-    if(_wocheDue && _wochenTeile.length >= 2){
+    const _wocheSpiele = matches.filter(m => { const t = mts(m); return t >= _wocheStart && t < _wocheEnde; });
+    if(_wocheDue && _wochenTeile.length >= 2 && _wocheHatSpieltage(_wocheSpiele)){
       const _wRang = ['potw', 'team', 'riser', 'blowout', 'upset', 'thriller'];
       _wochenTeile.sort((a, b) => {
         const ra = _wRang.indexOf(a.art), rb = _wRang.indexOf(b.art);
@@ -24839,6 +24866,13 @@ function _storyWiderrufen(s){
   const d = (s && s.dataRef) || {};
   if(d.type === 'partner_best' && Number(d.n) > 0)
     return Math.round(100 * Number(d.s) / Number(d.n)) <= Number(d.allg);
+  if(d.type === 'woche_spitze'){
+    const m = d.matchId ? _spMatch(d.matchId) : null;
+    return !!m && _spieltagDerWoche(m) < WOCHE_MIN_SPIELTAGE;
+  }
+  if(d.type === 'woche' && d.woche) return !_gewerteteWochen(matches || []).has(d.woche);
+  if(d.type === 'ehrung' && d.periode === 'woche' && d.woche)
+    return !_gewerteteWochen(matches || []).has(_wochenKey(new Date(d.woche + 'T12:00:00').getTime()));
   if(d.type !== 'karriereende') return false;
   const p = pmap()[d.pid];
   return !p || !p.retired_at || ruhestandMs(p) !== Date.parse(d.retiredAt);
@@ -30710,7 +30744,7 @@ function _ehrungVereint(listen){
 
 function _ehrungGroessere(tagMs){
   if(tagKey(seasonEnd(seasonOf(tagMs).id).getTime()) === tagKey(tagMs)) return 'monat';
-  return new Date(tagMs).getDay() === 0 ? 'woche' : '';
+  return new Date(tagMs).getDay() === 0 && _gewerteteWochen(matches || []).has(_wochenKey(tagMs)) ? 'woche' : '';
 }
 
 function _ehrungDesTages(tagMs){
@@ -30736,6 +30770,7 @@ function _newsZeitraumEhrungen(nowMs){
     const ende = new Date(ab); ende.setDate(ende.getDate() + 7);
     const S = ende.getTime();
     if(S > nowMs || S < seit || _ehrungGroessere(S - 1) === 'monat') return;
+    if(!_gewerteteWochen(matches || []).has(_wochenKey(ab))) return;
     const st = _ehrungKarte(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1)), 'ehrung_der_woche_' + tagKey(ab), S - 60000 + 5000,
       {periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungBrkGrund('woche', S).length > 0});
     if(st) out.push(st);
@@ -34915,7 +34950,7 @@ const DISZIPLINEN = [
       beiname:'Der Dauerregent',
       art:'koennen',
       klasse:'legendaer', aus:3.02, streu:0.172, mitte:0.145, n0:5, echt:0,
-      wie:'Player of the Week ist, wer in einer Kalenderwoche die beste Bilanz hat. Gezählt wird der Anteil an den eigenen Wochen mit mindestens fünf Partien, nicht die Zahl der Wochen.',
+      wie:`Player of the Week ist, wer in einer Kalenderwoche die beste Bilanz hat. Gewertet werden nur Wochen, in denen die Liga an mindestens ${WOCHE_MIN_SPIELTAGE} Tagen gespielt hat. Gezählt wird der Anteil an den eigenen Wochen mit mindestens fünf Partien, nicht die Zahl der Wochen.`,
       stichprobe:p => p.potwG,
       cond:'In mindestens zwei Dritteln der eigenen Spielwochen Player of the Week, ab 3 Wochen mit je 5 Partien',
       ...(_stWertung(
@@ -36314,7 +36349,7 @@ function _thronDerLiga(P, ms, offen){
   auswerten();
 }
 
-function _rohGruppen(pid, p, wochenSieger, offen){
+function _rohGruppen(pid, p, wochenSieger, offen, gewertet){
   const grp = (feld) => {
     const o = {};
     p.partien.forEach(s => { const k = feld(s); if(k) (o[k] = o[k] || []).push(s); });
@@ -36334,7 +36369,7 @@ function _rohGruppen(pid, p, wochenSieger, offen){
   p.q    = p.games ? p.wins / p.games : 0;
   p.expQ = p.games ? p.expSum / p.games : 0;
   Object.keys(p.wochGrp).forEach(k => {
-    if(p.wochGrp[k].length < 5) return;
+    if(p.wochGrp[k].length < 5 || !gewertet.has(k)) return;
     p.potwG++;
     if(wochenSieger[k] === pid) p.potw++;
   });
@@ -36553,6 +36588,7 @@ function _seasonTitleCtxRechnen(sid, bisMs){
   });
 
   const wochenSieger = _periodWinnerMap(matches || [], 'week', bisMs);
+  const gewerteteWochen = _gewerteteWochen(matches || []);
   const prevId = _prevSeasonId(sid);
   const prevElos = prevId ? (gSim.seasonEndElos[prevId] || {}) : {};
   const prevPlayed = prevId ? (gSim.seasonPlayed[prevId] || {}) : {};
@@ -36567,7 +36603,7 @@ function _seasonTitleCtxRechnen(sid, bisMs){
     }
     roh.push({id, elo:p.elo, games:p.games, wins:p.wins, losses:p.losses});
     if(p.games < TITLE_MIN_GAMES){ delete P[id]; return; }
-    _rohGruppen(id, p, wochenSieger, offen);
+    _rohGruppen(id, p, wochenSieger, offen, gewerteteWochen);
   });
   _bannLaufDerLiga(P, ms);
   _thronDerLiga(P, ms, offen);

@@ -164,6 +164,19 @@ function _storyWiderrufen(s){
   // als die Karte nur einen Partner kannte (`partner_best` im Generator).
   if(d.type === 'partner_best' && Number(d.n) > 0)
     return Math.round(100 * Number(d.s) / Number(d.n)) <= Number(d.allg);
+  // Eine Wochenspitze vom ersten Spieltag ihrer Woche [§C31]: einen Player
+  // of the Week gibt es erst ab zwei Spieltagen, und der Generator meldet
+  // das Rennen um ihn erst dann. Ob sie gilt, hängt nur an Tagen bis zu
+  // ihrer Partie und kippt durch spätere Spieltage nicht.
+  if(d.type === 'woche_spitze'){
+    const m = d.matchId ? _spMatch(d.matchId) : null;
+    return !!m && _spieltagDerWoche(m) < WOCHE_MIN_SPIELTAGE;
+  }
+  // Die Karte und die Ehrung einer Woche mit nur einem Spieltag wiederholten
+  // ihn; gespeicherte treten zurück wie neue nicht mehr entstehen [§C31].
+  if(d.type === 'woche' && d.woche) return !_gewerteteWochen(matches || []).has(d.woche);
+  if(d.type === 'ehrung' && d.periode === 'woche' && d.woche)
+    return !_gewerteteWochen(matches || []).has(_wochenKey(new Date(d.woche + 'T12:00:00').getTime()));
   if(d.type !== 'karriereende') return false;
   const p = pmap()[d.pid];
   return !p || !p.retired_at || ruhestandMs(p) !== Date.parse(d.retiredAt);

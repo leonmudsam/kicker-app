@@ -1,5 +1,5 @@
 // ╔═══ §5.1 ─── VIEW: RANKING ──────────────────────────────────────────╗
-//     Zeigt Saison/Woche/Gesamt-Rangliste, Hall of Fame, POTW/POTD.
+//     Zeigt Saison/Woche/Tag/Gesamt-Rangliste, Hall of Fame, POTW/POTD.
 // ╚═════════════════════════════════════════════════════════════════════════╝
 function vRanking(){
   // Ein abgeschlossener Monat ist Geschichte [§C40].
@@ -120,7 +120,20 @@ function formDotsHtml(erg, curStreak){
   return erg.map((w, i) => `<div class="dot ${w ? 'w' : 'l'}${
     glut && i >= erg.length - glut ? ' glut' : ''}"></div>`).join('');
 }
+// ── Die Woche als Zeitraum der Liga ─────────────────────────────────
+// Sie steht in der Leiste erst, wenn die laufende Woche so viele Spieltage
+// hat wie ein Player of the Week (`WOCHE_MIN_SPIELTAGE`), gleich wer an
+// ihnen gespielt hat. Mit einem einzigen Spieltag zeigte sie dieselbe
+// Tabelle wie der Tag noch einmal und einen Spieler der Woche, den die
+// Auszeichnung nicht kennt.
+function ligaWocheOffen(){
+  return _wocheHatSpieltage(matchesInPeriod('week'));
+}
 function _vRankingCore(){
+  // Am Montag beginnt eine Woche ohne Spieltag, und ihr Reiter fällt weg.
+  // Wer am Sonntag auf „Woche" stand, bekäme sonst eine Ansicht, deren
+  // Knopf es nicht mehr gibt, und keiner wäre markiert.
+  if(period==='week' && !ligaWocheOffen()) period='season';
   // Welche Saison gezeigt wird, steht an EINER Stelle — und nur unter
   // „Saison" gibt es dazu etwas zu wählen. Woche, Tag und Gesamt kennen
   // keine Saison.
@@ -129,10 +142,11 @@ function _vRankingCore(){
   // Der Zeitraum ist die erste Wahl dieser Seite, also der äußere Wähler
   // [§C27] — wie „Awards · Rekorde · Chronik" im Awards-Reiter. Als innere
   // Ebene stand er gleichrangig über „Spieler · Teams" und der Metrik.
+  // Die Woche nur ab ihrem zweiten Spieltag (`ligaWocheOffen`).
   const periodBar=`
     <div class="ui-switch">
       <button data-period="season" class="${period==='season'?'on':''}">Saison</button>
-      <button data-period="week" class="${period==='week'?'on':''}">Woche</button>
+      ${ligaWocheOffen()?`<button data-period="week" class="${period==='week'?'on':''}">Woche</button>`:''}
       <button data-period="day" class="${period==='day'?'on':''}">Tag</button>
       <button data-period="all" class="${period==='all'?'on':''}">Gesamt</button>
     </div>`;
@@ -164,38 +178,21 @@ function _vRankingCore(){
       games:    (a,b)=>b.games-a.games||b.wins-a.wins
     };
     ps.sort(sortierer[metrik]||sortierer.elo);
-    // Saison-Champion: höchste Saison-Elo. Woche/Tag: identisch zur POTW/POTD-Badge-Logik.
+    // Saison-Champion: höchste Saison-Elo. Woche und Tag: der Erste der
+    // Auszeichnung selbst (`_periodeRangliste`), mit ihrer Mindestzahl an
+    // Siegen, ihrer Reihenfolge und den zwei Spieltagen der Woche.
+    // Die Karte rechnete das vorher hier nach, mit blanken Schwellen, ohne
+    // die Toleranz der Quote und ohne die Spieltage der Woche. Der Sieger
+    // hängt außerdem nicht an der gewählten Metrik — sonst stand je nach
+    // Sortierung ein anderer Spieler des Tages da (zwei mit 4–1 und 80 %
+    // waren das schon einmal).
     const totalMatches=periodMs.length;
     let winner;
     if(period==='season'){
       winner=ps.length&&ps[0].games>0?ps[0]:null;
     } else {
-      const minWins = period==='week' ? 5 : period==='day' ? 3 : 1;
-      const qual=ps.filter(x=>x.wins>=minWins);
-      // ────────────────────────────────────────────────────────────────
-      // Tie-Break IDENTISCH zur POTW/POTD-Badge-Logik:
-      //   • Woche: WR desc → Siege desc → Elo-Delta desc
-      //     (siehe POTW-Recap, Zeile ~3604)
-      //   • Tag:   Siege desc → Elo-Delta desc
-      //     (siehe showPotdRecap, Zeile ~4015)
-      // Wichtig: der Sieger darf NICHT von der gewählten Metrik abhängen — sonst
-      // wechselt die Hero-Card je nach "Nach Siegen"/"Nach Elo"-Filter
-      // (das war der Bug: zwei Spieler mit 4W-1L 80% wurden je nach
-      // Sortierung verschieden als Tagessieger angezeigt).
-      // ────────────────────────────────────────────────────────────────
-      if(period==='week'){
-        winner=qual.length?[...qual].sort((a,b)=>
-          (b.wins/b.games)-(a.wins/a.games)
-          ||b.wins-a.wins
-          ||b.eloNet-a.eloNet
-        )[0]:null;
-      } else {
-        // period==='day' — exakt analog showPotdRecap
-        winner=qual.length?[...qual].sort((a,b)=>
-          b.wins-a.wins
-          ||b.eloNet-a.eloNet
-        )[0]:null;
-      }
+      const erster=_periodeRangliste(periodMs, period==='week'?'woche':'tag', true)[0];
+      winner=erster?ps.find(x=>x.id===erster.id)||null:null;
     }
     // ── Eine Zeile, ein Bauplan [§C27] ───────────────────────────────
     // Jede Zeile der Liga hat dieselbe Anatomie: Platzziffer links, Avatar

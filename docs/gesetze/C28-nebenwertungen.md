@@ -2,18 +2,19 @@
 
 ## Regel
 
-- Über der Liga-Tabelle steht in jedem Zeitraum an derselben Stelle ein Band der Nebenwertungen: eine breite Karte, dann kleine Kacheln. In der Saison führt das Team der Saison, in Woche und Tag der Spieler des Zeitraums.
+- Über der Liga-Tabelle steht in jedem Zeitraum an derselben Stelle ein Band der Nebenwertungen: eine breite Karte, dann kleine Kacheln. In der Saison führt das Team der Saison, in Woche und Tag der Spieler des Zeitraums, und zwar der Erste der Auszeichnung selbst (`_periodeRangliste`), nicht eine eigene Rechnung der Liga.
+- Die Woche steht in der Zeitraumleiste der Liga nur, wenn die laufende Woche mindestens `WOCHE_MIN_SPIELTAGE` Spieltage hat (`ligaWocheOffen`), gleich wer an ihnen gespielt hat, also genau dann, wenn es einen Player of the Week geben kann [§C31]. Sie steht zwischen Saison und Tag. Steht die Liga auf „Woche" und die Woche hat ihren Reiter nicht mehr, zeigt sie die Saison.
 - Alle Zeiträume tragen dieselbe Metrikleiste (`METRIC_LABEL`, `METRIC_REITER`); der erste Eintrag ist die Leitgröße, nach ihr wird der Erste bestimmt. Elo heißt im Zeitraum der Zuwachs, in Saison und Gesamt der Stand.
 - Die Torbilanz in Gesamt und unter den Teams ist ein Schnitt je Partie, geschrieben und gerechnet wie Plus-Minus (`AW_WERT.plusMinus`, „Ø +1,4"); in Gesamt steht dahinter, wer weniger als `AW_MIN.spielerSaldo` Partien hat, und unter seiner Zahl steht die Schwelle.
-- Tageskönig und Wochenkönig zählen den Anteil der eigenen Spieltage und Wochen als Player of the Day und Week, nicht die Zahl der Titel; gezählt wird nur, was zu ist. Eine Mindestzahl gibt es nicht: beide zeigen ab der ersten abgeschlossenen Woche, bei gleichem Anteil steht vorn, wer öfter Player of the Day oder Week war.
+- Tageskönig und Wochenkönig zählen den Anteil der eigenen Spieltage und Wochen als Player of the Day und Week, nicht die Zahl der Titel; gezählt wird nur, was zu ist, und beim Wochenkönig nur eine Woche, die jemand gewinnen konnte (`_gewerteteWochen`). Eine Mindestzahl gibt es nicht: beide zeigen ab der ersten abgeschlossenen Woche, bei gleichem Anteil steht vorn, wer öfter Player of the Day oder Week war.
 
 ## Stellen
 
-`11-view-ranking.js`, `05-rang-elo.js`, `13-view-awards.js` (Könige), `14-top5-listen.js`, `15-views-rest.js` (Teams), `src/css/02-ranking.css`.
+`11-view-ranking.js` (`ligaWocheOffen`), `05-rang-elo.js`, `13-view-awards.js` (Könige), `14-top5-listen.js`, `15-views-rest.js` (Teams), `17-badges.js` (`_periodeRangliste`, `_gewerteteWochen`), `25-helpers.js` (die Hilfe der Liga), `src/css/02-ranking.css`.
 
 ## Prüfung
 
-`tests/blatt` zeichnet jeden Reiter bei 360 px und misst die Nebenwertungen der Liga; `tests/tafel` ordnet die Torbilanz in Gesamt und unter den Teams nach und liest jede Zahl; `tests/rechnen` stellt einen Seltenspieler mit höherem Anteil vor einen Vielspieler mit mehr Titeln und zählt Wochen- und Tageskönig ab der ersten Woche.
+`tests/blatt` zeichnet jeden Reiter bei 360 px und misst die Nebenwertungen der Liga; `tests/tafel` ordnet die Torbilanz in Gesamt und unter den Teams nach und liest jede Zahl; `tests/rechnen` stellt einen Seltenspieler mit höherem Anteil vor einen Vielspieler mit mehr Titeln und zählt Wochen- und Tageskönig ab der ersten Woche; `tests/kalender` zeigt den Reiter „Woche" erst ab dem zweiten Spieltag der Woche, zwischen Saison und Tag, fällt ohne ihn auf die Saison zurück und nennt denselben Player of the Week wie die Auszeichnung.
 
 ## Herleitung
 
@@ -63,3 +64,14 @@ einzigen Spieltag hundert Prozent sind, gilt dafür; bei gleichem Anteil
 steht vorn, wer öfter gewann.
 
 Stellen: `11-view-ranking.js` (Band und Sortierung), `02-ranking.css`.
+
+**Die Woche hat einen Reiter, sobald sie zwei Spieltage hat.** Mit einem
+einzigen Spieltag zeigte „Woche" dieselbe Tabelle wie „Tag" noch einmal,
+mit einem Spieler der Woche, den die Auszeichnung seit der Regel der zwei
+Spieltage [§C31] nicht kennt. Der Reiter folgt derselben Regel wie die
+Auszeichnung: es gibt ihn, wenn es einen Player of the Week geben kann. Der
+Spieler der Woche auf der Karte rechnete die Liga vorher selbst nach, mit
+blanken Schwellen und ohne die Toleranz der Quote; er ist jetzt der Erste
+von `_periodeRangliste`, wie der des Tages. Der Wochenkönig zählte dazu
+jede eigene Woche, auch eine mit einem einzigen Spieltag, die niemand
+gewinnen kann: jede solche Woche senkte den Anteil.

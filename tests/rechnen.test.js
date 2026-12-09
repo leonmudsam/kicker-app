@@ -471,7 +471,10 @@ ok(wochenKoenig.liste.includes('a:1/1') && wochenKoenig.tag[0]==='a:2/2' && woch
 // in Woche 10 und spielt heute: sein letzter Zeitraum ist Woche 10 und der
 // 10.03., an dem niemand drei Siege holte — kein Zeichen. Die Wochen werden
 // nach der Zeit verglichen: als Text steht „2027-W10" vor „2027-W9", und a
-// trüge sonst die neunte weiter.
+// trüge sonst die neunte weiter. Woche 8 und 9 haben je einen zweiten
+// Spieltag der Liga ohne a, b und c: einen Player of the Week gibt es erst
+// ab zwei Spieltagen [§C31], und mit einem Tag je Woche hätte c nichts zu
+// tragen gehabt.
 setNow(Date.UTC(2027,2,17,12,0));
 const ringe=K(`(() => {
   const ids=['a','b','c','q1','q2','q3','q4','o1','o2'];
@@ -485,7 +488,12 @@ const ringe=K(`(() => {
         score_a:10,score_b:4,deltas:{[pid]:20,[mit]:20,o1:-20,o2:-20}});
     }
   };
+  const nebentag=(tag,monat)=>ms.push({...window.__partie,id:'r'+(n++),a1:'q3',a2:'q4',b1:'o1',b2:'o2',
+    created_at:new Date(Date.UTC(2027,monat,tag,18,0)).toISOString(),winner:'B',
+    score_a:6,score_b:10,deltas:{q3:-20,q4:-20,o1:20,o2:20}});
+  nebentag(22,1);        // Woche 8, der erste Spieltag
   siege('c',23,10,5,1);  // Woche 8, Spieltag 23.02., danach nie wieder
+  nebentag(1,2);         // Woche 9, der erste Spieltag
   siege('a',2,10,5);     // Woche 9, Spieltag 02.03.
   siege('b',9,10,5);     // Woche 10, die letzte abgeschlossene
   ms.push({...window.__partie,id:'r'+(n++),a1:'b',a2:'q1',b1:'a',b2:'o1',   // a verliert am 10.03.
