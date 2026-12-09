@@ -96,7 +96,7 @@ const ok=(c,s)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+s);}
     await K('window.__datenFehler=true;loadAll()');
     ok(await K('document.querySelector("[data-combo=A1]")===window.__feld && window.__feld.value==="Noch nicht ausgewählt"'),
       'Ein fehlgeschlagener Datenabruf ersetzt kein laufendes Matchformular');
-    await K(`window.__datenFehler=false;tab='settings';render();window.__regler=document.getElementById('cfgK');
+    await K(`window.__datenFehler=false;settingsUnlocked=true;tab='settings';render();window.__regler=document.getElementById('cfgK');
       window.__regler.value='17';window.__regler.focus();_lastLoadFingerprint=null;loadAll();`);
     await K('loadAll()');
     ok(await K('document.getElementById("cfgK")===window.__regler && window.__regler.value==="17" && document.activeElement===window.__regler'),

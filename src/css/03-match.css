@@ -58,6 +58,9 @@
 
   .score-board{display:flex;align-items:stretch;gap:10px;background:var(--surface);
     border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+  /* Der Hinweis zu den Zahlen steht unter ihnen, mittig und für sich:
+     neben „Mischen" brach er auf schmalen Telefonen ab. */
+  .sval-hinweis{font-size:10.5px;color:var(--muted);text-align:center;margin:-4px 0 12px}
   .score-col{flex:1;text-align:center}
   .score-col .cl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-weight:600}
   .score-col.A .cl{color:var(--acid)} .score-col.B .cl{color:var(--orange)}

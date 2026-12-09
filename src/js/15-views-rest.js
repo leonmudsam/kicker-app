@@ -291,10 +291,16 @@ function vMatch(){
       <div class="score-col B"><div class="cl">Team B</div>
         <div class="stepper"><button data-step="sb,-1">−</button><span class="sval num" id="svB" data-scoreedit="sb">${M.sb}</span><button data-step="sb,1">+</button></div></div>
     </div>
+    ${/* Der Hinweis steht unter den Zahlen, die er meint, und hat die Zeile
+          für sich: neben „Mischen" brach er auf schmalen Telefonen ab. Die
+          Zeile darunter trägt die beiden Knöpfe wie bei Padel; ein neuer
+          Spieler ließ sich vorher nur in der Liga anlegen, und wer beim
+          Eintragen merkte, dass einer fehlt, verlor die Aufstellung. */''}
+    <div class="sval-hinweis">Zahl antippen, um sie direkt einzugeben</div>
     <div id="chanceSlot"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 10px">
-      <span style="font-size:10.5px;color:var(--muted)">Zahl antippen, um sie direkt einzugeben</span>
-      <button class="btn ghost" id="shuffleBtn" style="width:auto;flex-shrink:0;padding:8px 14px;font-size:11px;border-radius:10px">Mischen</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 10px;gap:8px">
+      <button class="btn ghost" id="addPlayerBtn" style="width:auto;flex-shrink:0;padding:8px 14px;font-size:11px;border-radius:10px">+ Spieler anlegen</button>
+      <button class="btn ghost" id="shuffleBtn" style="width:auto;flex-shrink:0;padding:8px 14px;font-size:11px;border-radius:10px">Teams mischen</button>
     </div>
     <div id="previewSlot"></div>
     <div class="btn-row" style="margin-top:4px">
@@ -332,8 +338,70 @@ function vSettings(){
     udGames:    Math.round((cfg.underdog_games_max ?? 0.05)*100),
     lowDamp:    Math.round((cfg.low_elo_loss_damp ?? 0)*100),
   };
+  // Die Einstellungen öffnen ohne Passwort: Sicherung, Erklärkarten und der
+  // Stand der App gehören jedem Gerät. Nur die Regler der Elo-Formel, das
+  // Neuberechnen und das Einblenden schreiben in die Liga und stehen hinter
+  // dem Schloss (`settingsUnlocked`, `openSettingsLock`). Vorher führte das
+  // Zahnrad direkt zur Passwortabfrage, und wer nur eine Erklärkarte
+  // zurückholen oder eine Sicherung speichern wollte, kam nicht hinein.
+  const allgemein = `
+    <div class="card" style="margin-top:14px">
+      <div class="mini-label">Sicherung und Export</div>
+      <p class="cfg-satz" style="margin-top:10px">
+        Hier lässt sich jederzeit eine eigene Kopie der Liga speichern, falls in der Cloud etwas verloren geht.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+        <button class="btn ghost" id="expXlsxBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('scroll')} Partien als Excel (.xlsx)</button>
+        <button class="btn ghost" id="expSaveBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('sichern')} Sicherung speichern (.json)</button>
+        <button class="btn ghost sm" id="expCsvBtn" style="width:100%;font-size:11px">Stattdessen als CSV</button>
+      </div>
+      <p class="cfg-satz leise" style="margin-top:12px">
+        <b style="color:var(--acid)">Excel</b> enthält alle ${matches.length} Partien mit Namen, Positionen und Ergebnissen,
+        dazu Spieler und Saisons, zum Anschauen und Weitergeben.<br>
+        Die <b style="color:var(--acid)">Sicherung</b> ist die vollständige Kopie mit Elo und Einstellungen.
+        Mit ihr lässt sich die Liga im Ernstfall wieder aufbauen.
+      </p>
+      <div style="height:1px;background:var(--line);margin:14px 0"></div>
+      <button class="btn" id="impBackupBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('hochladen')} Datei einspielen</button>
+      <p class="cfg-satz leise" style="margin-top:10px">
+        Nimmt .xlsx, .csv und .json. Vorher zeigt eine Vorschau, was dazukommt.
+        <b style="color:var(--acid)">Es wird nie etwas gelöscht oder überschrieben</b>, nur fehlende Partien kommen dazu.
+      </p>
+    </div>
+
+    ${/* Die Erklärkarten: wer eine geschlossen hat, holt sie hier zurück.
+          Nur dieses Gerät, nichts in der Liga. */ ''}
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <div><div class="mini-label">Erklärkarten</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px" id="hinweiseZahl">${hinweiseWeg().size
+            ? (hinweiseWeg().size === 1 ? 'Eine' : hinweiseWeg().size) + ' auf diesem Gerät geschlossen'
+            : 'Alle werden gezeigt'}</div></div>
+        <button class="btn ghost sm" id="hinweiseZurueckBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0" ${hinweiseWeg().size?'':'disabled'}>Alle wieder zeigen</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="mini-label">Stand der App</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px">
+        <div style="font-size:12px;color:var(--ink2);font-family:'Sometype Mono',monospace">${BUILD_VERSION}</div>
+        <button class="btn ghost sm" id="forceReloadBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Neu laden</button>
+      </div>
+      <p class="cfg-satz leise" style="margin-top:10px">
+        Fehlt etwas Neues, hält das Telefon noch den alten Stand. Der Knopf lädt ihn neu; sonst meldet sich ein neuer Stand von selbst.
+      </p>
+    </div>
+`;
+  const tuer = `
+    <div class="card cfg-tuer" style="margin-top:14px">
+      <div class="mini-label">Feintuning</div>
+      <p class="cfg-satz leise" style="margin-top:8px">Die Regler der Elo-Formel. Sie gelten für die ganze Liga und brauchen das Passwort.</p>
+      <button class="btn ghost" id="feintuningBtn" style="margin-top:12px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('lock')} Feintuning öffnen</button>
+    </div>`;
   return `
-    <div class="view-head"><h2>Elo-Formel ${hilfeKnopf('formel')}</h2><p>Wie Siege und Niederlagen die Elo verändern</p></div>
+    <div class="view-head"><h2>Einstellungen</h2></div>
+    ${allgemein}
+    ${settingsUnlocked ? `    <div class="view-head cfg-abschnitt" id="feintuning"><h2>Feintuning ${hilfeKnopf('formel')}</h2><p>Wie Siege und Niederlagen die Elo verändern</p></div>
     ${erklaerKarte('formel')}
 
     <div class="cfg-section-title">Grundwerte</div>
@@ -409,52 +477,6 @@ function vSettings(){
       <button class="btn" id="recalcBtn" style="margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('neuRechnen')} Alle Partien neu berechnen</button>
     </div>
 
-    <div class="card" style="margin-top:14px">
-      <div class="mini-label">Sicherung und Export</div>
-      <p class="cfg-satz" style="margin-top:10px">
-        Hier lässt sich jederzeit eine eigene Kopie der Liga speichern, falls in der Cloud etwas verloren geht.
-      </p>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-        <button class="btn ghost" id="expXlsxBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('scroll')} Partien als Excel (.xlsx)</button>
-        <button class="btn ghost" id="expSaveBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('sichern')} Sicherung speichern (.json)</button>
-        <button class="btn ghost sm" id="expCsvBtn" style="width:100%;font-size:11px">Stattdessen als CSV</button>
-      </div>
-      <p class="cfg-satz leise" style="margin-top:12px">
-        <b style="color:var(--acid)">Excel</b> enthält alle ${matches.length} Partien mit Namen, Positionen und Ergebnissen,
-        dazu Spieler und Saisons, zum Anschauen und Weitergeben.<br>
-        Die <b style="color:var(--acid)">Sicherung</b> ist die vollständige Kopie mit Elo und Einstellungen.
-        Mit ihr lässt sich die Liga im Ernstfall wieder aufbauen.
-      </p>
-      <div style="height:1px;background:var(--line);margin:14px 0"></div>
-      <button class="btn" id="impBackupBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('hochladen')} Datei einspielen</button>
-      <p class="cfg-satz leise" style="margin-top:10px">
-        Nimmt .xlsx, .csv und .json. Vorher zeigt eine Vorschau, was dazukommt.
-        <b style="color:var(--acid)">Es wird nie etwas gelöscht oder überschrieben</b>, nur fehlende Partien kommen dazu.
-      </p>
-    </div>
-
-    ${/* Die Erklärkarten: wer eine geschlossen hat, holt sie hier zurück.
-          Nur dieses Gerät, nichts in der Liga. */ ''}
-    <div class="card" style="margin-top:14px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <div><div class="mini-label">Erklärkarten</div>
-          <div style="font-size:12px;color:var(--muted);margin-top:6px" id="hinweiseZahl">${hinweiseWeg().size
-            ? (hinweiseWeg().size === 1 ? 'Eine' : hinweiseWeg().size) + ' auf diesem Gerät geschlossen'
-            : 'Alle werden gezeigt'}</div></div>
-        <button class="btn ghost sm" id="hinweiseZurueckBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0" ${hinweiseWeg().size?'':'disabled'}>Alle wieder zeigen</button>
-      </div>
-    </div>
-
-    <div class="card" style="margin-top:14px">
-      <div class="mini-label">Stand der App</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px">
-        <div style="font-size:12px;color:var(--ink2);font-family:'Sometype Mono',monospace">${BUILD_VERSION}</div>
-        <button class="btn ghost sm" id="forceReloadBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Neu laden</button>
-      </div>
-      <p class="cfg-satz leise" style="margin-top:10px">
-        Fehlt etwas Neues, hält das Telefon noch den alten Stand. Der Knopf lädt ihn neu; sonst meldet sich ein neuer Stand von selbst.
-      </p>
-    </div>
     ${players.filter(p=>p.hidden).length?`
     <div class="card" style="margin-top:14px">
       <div class="mini-label">Ausgeblendete Spieler</div>
@@ -470,6 +492,7 @@ function vSettings(){
       </div>
     </div>`:''}
 
+` : tuer}
     `;
 }
 

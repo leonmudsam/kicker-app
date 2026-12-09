@@ -1,15 +1,25 @@
-// ╔═══ §10.2 ─── LOCK-SYSTEM (Settings-Passwort) ───────────────────────╗
-//     SHA-256-Hash, Hash gespeichert in config.
+// ╔═══ §10.2 ─── LOCK-SYSTEM (Passwort für das Feintuning) ────────────╗
+//     SHA-256-Hash. Das Zahnrad öffnet die Einstellungen ohne Passwort;
+//     das Schloss sitzt nur vor dem Feintuning (Regler, Neuberechnen,
+//     Einblenden), weil nur das in die Liga schreibt.
 // ╚═════════════════════════════════════════════════════════════════════════╝
 const SETTINGS_HASH='03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
 let settingsUnlocked=false;
 
+// Nach dem Entsperren steht das Feintuning unter den übrigen Einstellungen;
+// die Seite fährt zu ihm, statt oben stehen zu bleiben.
+function _zumFeintuning(){
+  const f=document.getElementById('feintuning');
+  if(f) window.scrollTo(0, Math.max(0, f.getBoundingClientRect().top + window.scrollY - 76));
+}
 async function openSettingsLock(){
-  if(settingsUnlocked){tab='settings';_renderNachEingabe();window.scrollTo(0,0);return;}
+  if(settingsUnlocked){tab='settings';_renderNachEingabe();_zumFeintuning();return;}
   // Create overlay
   const ov=document.createElement('div');
   ov.id='settingsLockOverlay';
-  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px';
+  // Mittig im Teil über der Tastatur [§C27]: mit `inset:0` allein stand das
+  // Passwortfeld auf kleinen Telefonen unter ihr.
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px 24px calc(24px + var(--tastatur,0px))';
   ov.innerHTML=`
     <div style="background:var(--surface2);border:1px solid var(--line);border-radius:18px;padding:28px 24px;width:100%;max-width:320px;text-align:center">
       <div style="display:flex;justify-content:center;margin-bottom:16px">
@@ -41,7 +51,7 @@ async function openSettingsLock(){
     if(hash===SETTINGS_HASH){
       settingsUnlocked=true;
       ov.remove();
-      tab='settings';_renderNachEingabe();window.scrollTo(0,0);
+      tab='settings';_renderNachEingabe();_zumFeintuning();
     } else {
       err.textContent='Falsches Passwort';
       inp.value='';
@@ -53,7 +63,7 @@ async function openSettingsLock(){
   inp.onkeydown=e=>{if(e.key==='Enter')tryUnlock();};
 }
 
-document.getElementById('settingsBtn').onclick=openSettingsLock;
+document.getElementById('settingsBtn').onclick=()=>{tab='settings';_renderNachEingabe();window.scrollTo(0,0);};
 
 // Recap-Button: nur sichtbar wenn es archivierte Saisons gibt
 (function setupRecapBtn(){

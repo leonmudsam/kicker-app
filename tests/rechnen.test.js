@@ -1008,6 +1008,20 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
       &&geteilt==='Leon und Maxi gewinnen je 5 Partien und holen gleich viel Elo. Julian gewinnt ebenso viele, mit weniger Elo.',
       'Unter dem Player of the Day steht, wer ebenso viele Partien gewonnen hat und was entschied: '+(falsch[0]||r[0]||{}).desc+' / '+geteilt);
   }
+  {
+    // Das Zahnrad öffnet die Einstellungen ohne Passwort: Sicherung,
+    // Erklärkarten und der Stand der App gehören jedem Gerät. Nur das
+    // Feintuning (Regler, Neuberechnen, Einblenden) steht hinter dem Schloss.
+    // Vorher führte das Zahnrad direkt zur Passwortabfrage.
+    const e=JSON.parse(K(`JSON.stringify((()=>{const f=h=>({sich:/Sicherung und Export/.test(h), erkl:/Erklärkarten/.test(h), stand:/Stand der App/.test(h),
+        tuer:/id="feintuningBtn"/.test(h), regler:/id="cfgK"/.test(h), neu:/id="recalcBtn"/.test(h),
+        folge:h.indexOf('Stand der App')>=0&&h.indexOf('Stand der App')<h.indexOf('Feintuning')});
+      settingsUnlocked=false;const zu=f(vSettings());settingsUnlocked=true;const auf=f(vSettings());settingsUnlocked=false;
+      return {zu,auf,zahnrad:!/openSettingsLock/.test(String(document.getElementById('settingsBtn').onclick))};})())`));
+    ok(e.zu.sich&&e.zu.erkl&&e.zu.stand&&e.zu.tuer&&!e.zu.regler&&!e.zu.neu&&e.zu.folge
+      &&e.auf.regler&&e.auf.neu&&!e.auf.tuer&&e.auf.folge&&e.zahnrad,
+      'Das Zahnrad öffnet Sicherung, Erklärkarten und Stand der App ohne Passwort, darunter das Feintuning hinter dem Schloss: '+JSON.stringify(e));
+  }
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
   process.exitCode=fails?1:0;
 })();

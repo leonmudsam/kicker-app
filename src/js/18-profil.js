@@ -622,7 +622,11 @@ const rankProgHtml = rInfo ? `
       <div class="pp-kpi">
         <div class="pp-k">${kachelZahl(s.wins)}<div class="l">Siege</div></div>
         <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}">${kachelZahl(`${wr}\u00A0%`)}<div class="l">Siegquote</div></div>
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl((s.gd>=0?'+':'−') + Math.abs(s.gd))}<div class="l">Torbilanz</div></div>
+        ${/* Ein Schnitt je Partie, geschrieben wie in der Rangliste und bei
+              Plus-Minus [§C27]. Hier stand die Summe („−109"): sie wächst mit
+              jeder Partie und sagt über die Stärke nichts, und die Rangliste
+              daneben zeigte für dieselbe Sache „Ø −0,4". */''}
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Torbilanz je Partie</div></div>
       </div>
     </div>
 

@@ -424,6 +424,15 @@ const _aktive = K.eval(`activePlayers().length`);
      'Teams nach Torbilanz: geordnet nach dem Schnitt je Partie, nicht nach der Summe', 'erste Zeile ' + (tw[0] || '?'));
   ok(tw.length === duos.length && tw.every((w, i) => w === ziffer(tsoll[i].gd / tsoll[i].g)),
      'jede Duo-Zeile zeigt den Schnitt wie Plus-Minus', tw.slice(0, 3).join(' · '));
+  // Und im Profil dieselbe Zahl: dort stand die Summe („+412"), neben einer
+  // Rangliste, die den Schnitt zeigt.
+  const prof = JSON.parse(K.eval(`JSON.stringify(activePlayers().slice(0, 4).map(p => {
+    document.getElementById('sheet').innerHTML = ''; showPlayer(p.id);
+    const h = document.getElementById('sheet').innerHTML, s = allPlayerStats()[p.id] || playerStats(p.id);
+    const m = h.match(/<div class="pp-k (?:pos|neg)">([\\s\\S]*?)<div class="l">Torbilanz je Partie<\\/div>/);
+    return {z:m ? m[1].replace(/<[^>]+>/g, '').trim() : null, gd:s.gd, g:s.games}; }))`));
+  ok(prof.length === 4 && prof.every(x => x.z === ziffer(x.g ? x.gd / x.g : 0)),
+     'das Profil zeigt die Torbilanz als Schnitt je Partie wie die Rangliste', prof.map(x => x.z + ' (' + x.gd + '/' + x.g + ')').join(' · '));
   K.eval(`teamSort='wr'`);
 }
 K.eval(`period='season'; rankMetric='elo'`);

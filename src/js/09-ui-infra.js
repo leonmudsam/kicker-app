@@ -171,7 +171,9 @@ function renderNav(){
   });
   // FAB nur außerhalb des Match-Tabs sinnvoll: dort führt er auf die Seite,
   // auf der man schon ist, und lag über dem Knopf „Mischen".
-  document.getElementById('fab').style.display = tab==='match' ? 'none' : 'grid';
+  // In den Einstellungen ebenso nicht: dort lag er über dem Knopf „Neu
+  // laden", und eine Partie trägt dort niemand ein.
+  document.getElementById('fab').style.display = tab==='match' || tab==='settings' ? 'none' : 'grid';
   _navSchlitten();
   _zurueckAbgleichen();
 }

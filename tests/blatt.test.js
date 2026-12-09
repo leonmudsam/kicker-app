@@ -5322,10 +5322,11 @@ const ok = (c, msg, det) => {
       duo:t(belegLuftHtml({k:4, n:4}, {name:'Leo & Maxi', q:0.5})),
       duoGleich:t(belegLuftHtml({k:2, n:4}, {name:'Leo & Maxi', q:0.5}))};
     const vor = cfg.low_elo_loss_damp; cfg.low_elo_loss_damp = 0;
-    closeSheet(true); tab = 'settings'; render();
+    // Die Regler stehen hinter dem Schloss des Feintunings.
+    closeSheet(true); settingsUnlocked = true; tab = 'settings'; render();
     const main = document.getElementById('main').innerText;
     out.null = /bis zu 0 %/.test(main) ? 'bis zu 0 %' : /wirkt nicht/.test(main) ? 'wirkt nicht' : '';
-    cfg.low_elo_loss_damp = vor; tab = 'ranking'; render();
+    cfg.low_elo_loss_damp = vor; settingsUnlocked = false; tab = 'ranking'; render();
     // Ein Zähler über seinem Ziel („9 / 5") in einer Auszeichnung.
     out.ueber = [];
     for(const p of activePlayers()) for(const b of BADGES){
@@ -5424,9 +5425,9 @@ const ok = (c, msg, det) => {
       if(!t) f.push(m.id+': leer');
       (t.match(/(^|[\\s(→])-\\d|K=|Erw\\./g)||[]).forEach(x=>f.push(m.id+': '+x.trim()));
     }
-    closeSheet(true); tab='settings'; render();
+    closeSheet(true); settingsUnlocked=true; tab='settings'; render();
     if(/K-Faktor/.test(document.getElementById('main').innerText)) f.push('Einstellungen: K-Faktor');
-    tab='ranking'; render(); return JSON.stringify(f); })()`));
+    settingsUnlocked=false; tab='ranking'; render(); return JSON.stringify(f); })()`));
   ok(!analyse.length, 'Die Elo-Analyse schreibt das Minuszeichen und die Siegchance, keine Rechengröße', JSON.stringify(analyse.slice(0, 4)));
 
   // ── Kein Filter über dem Zeichen [§C30] ─────────────────────────────
@@ -6143,11 +6144,11 @@ return JSON.stringify(funde,null,1);
   // da, wo 1,5 Elo gemeint sind; auch beim Ziehen.
   const regler = await page.evaluate(() => {
     const K = window.__k.eval.bind(window.__k);
-    K("closeSheet(true); tab='settings'; render()");
+    K("closeSheet(true); settingsUnlocked=true; tab='settings'; render()");
     const v = document.getElementById('cfgBonusv'), sl = document.getElementById('cfgBonus');
     const out = {start:v && v.textContent, soll:K('komma(cfg.match_bonus ?? 1.5, 1)'), einheit:v ? v.parentElement.textContent.replace(v.textContent, '').trim() : ''};
     if(sl){ const alt = sl.value; sl.value = '20'; sl.dispatchEvent(new Event('input')); out.gezogen = v.textContent; sl.value = alt; sl.dispatchEvent(new Event('input')); }
-    K("tab='ranking'; render()");
+    K("settingsUnlocked=false; tab='ranking'; render()");
     return out;
   });
   ok(regler.start === regler.soll && regler.gezogen === '2,0' && regler.einheit === 'Elo',
@@ -7147,6 +7148,43 @@ return JSON.stringify(funde,null,1);
          `über dem Blatt steht „${e.kopf}“ wie auf der Karte, der Satz darunter ohne „dabei“ (${e.desc})`);
       ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || ''),
          `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon (${e.betont})`);
+    }
+
+    // In den Einstellungen liegt kein FAB über „Neu laden", und die Leiste oben
+    // ist deckend: vorher schien im unteren Sechstel der Inhalt durch, und beim
+    // Scrollen stand „Alle Partien neu berechnen" lesbar hinter dem Logo.
+    {
+      const r = JSON.parse(await K(`(()=>{ closeSheet(true); settingsUnlocked=false; tab='settings'; render();
+        const fab=getComputedStyle(document.getElementById('fab')).display, cs=getComputedStyle(document.querySelector('.appbar'));
+        const a=(cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/)||[,''])[1].split(',').map(Number);
+        tab='ranking'; render(); return JSON.stringify({fab, bild:cs.backgroundImage, deckend:a.length===3||a[3]===1}); })()`));
+      ok(r.fab === 'none' && r.bild === 'none' && r.deckend,
+         'In den Einstellungen kein FAB, und die Leiste oben ist deckend', JSON.stringify(r));
+    }
+
+    // Kein Textfeld unter der Tastatur [§C27]. Die Tastatur ist hier ein
+    // sichtbarer Ausschnitt, der 340 px kürzer ist als das Fenster. Ein Feld
+    // am Ende der Seite und eines tief in einem Blatt stehen danach zwischen
+    // der Leiste oben und der Tastatur, das Blatt selbst über ihr.
+    {
+      const r = JSON.parse(await K(`(()=>{ closeSheet(true); tab='ranking'; render(); window.scrollTo(0, 0);
+        const vvEcht = Object.getOwnPropertyDescriptor(window, 'visualViewport') || Object.getOwnPropertyDescriptor(Window.prototype, 'visualViewport');
+        const H = window.innerHeight, vh = H - 340;
+        Object.defineProperty(window, 'visualViewport', {configurable:true, value:{height:vh, offsetTop:0, addEventListener(){}}});
+        _sheetTastatur();
+        const main = document.getElementById('main'), platz = document.createElement('div');
+        platz.innerHTML = '<div style="height:2400px"></div><input id="__feld" type="text">'; main.appendChild(platz);
+        const f = document.getElementById('__feld'); f.scrollIntoView({block:'end'}); f.focus({preventScroll:true});
+        _feldSichtbar(true); const a = f.getBoundingClientRect(); platz.remove();
+        openSheet('<div style="height:1600px"></div><input id="__feld2" type="text">');
+        const s = document.getElementById('sheet'); s.style.transition = 'none';
+        const g = document.getElementById('__feld2'); g.focus({preventScroll:true}); s.scrollTop = 0;
+        _feldSichtbar(true); const b = g.getBoundingClientRect(), unten = getComputedStyle(s).bottom;
+        if(vvEcht) Object.defineProperty(window, 'visualViewport', vvEcht); else delete window.visualViewport;
+        _sheetTastatur(); closeSheet(true);
+        return JSON.stringify({vh, seite:[Math.round(a.top), Math.round(a.bottom)], blatt:[Math.round(b.top), Math.round(b.bottom)], unten}); })()`));
+      ok(r.seite[0] >= 84 && r.seite[1] <= r.vh - 16 && r.blatt[0] >= 0 && r.blatt[1] <= r.vh - 16 && r.unten === '340px',
+         `Kein Textfeld unter der Tastatur: auf der Seite ${r.seite.join('–')} px, im Blatt ${r.blatt.join('–')} px, sichtbar bis ${r.vh} px, das Blatt ${r.unten} über dem Rand`);
     }
 
   await page.setViewportSize({width:430, height:932});

@@ -1,12 +1,20 @@
   /* ============ [§C1] APP SHELL ============ */
+  /* Unten so viel Platz, wie die Tastatur hoch ist (--tastatur,
+     _sheetTastatur): ein Feld am Ende der Seite ließ sich sonst nicht über
+     sie schieben, weil die Seite dort zu Ende war [§C27]. */
   #app{position:relative;z-index:1;max-width:520px;margin:0 auto;
-    padding-bottom:calc(160px + var(--safe-bot));min-height:100vh}
+    padding-bottom:calc(160px + var(--safe-bot) + var(--tastatur,0px));min-height:100vh}
 
   /* top app bar */
   .appbar{
     position:sticky;top:0;z-index:40;
     padding:calc(var(--safe-top) + 14px) 18px 14px;
-    background:linear-gradient(180deg,var(--bg) 60%,rgba(10,12,11,.85) 85%,transparent);
+    /* Deckend bis zur Kante, der weiche Übergang liegt UNTER der Leiste
+       (::after). Vorher lief der Verlauf in der Leiste selbst aus: im
+       unteren Sechstel schien der Inhalt durch, und beim Scrollen standen
+       „Eine Partie eintragen", „Awards" und „Alle Partien neu berechnen"
+       lesbar hinter dem Logo. */
+    background:var(--bg);
     /* Kein `backdrop-filter`: die Leiste steht beim Scrollen still, und eine
        Unschärfe dahinter rechnet in jedem Bild alles unter ihr neu — auf
        einem Mittelklasse-Telefon der teuerste Teil des Scrollens. Sie war
@@ -68,6 +76,8 @@
   @keyframes nhBlatt{0%,100%{transform:none}30%{transform:rotate(-10deg) translateY(-1px)}65%{transform:rotate(6deg)}}
   @keyframes nhFunke{0%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.1) rotate(35deg)}
     100%{opacity:0;transform:scale(.6) rotate(80deg)}}
+  .appbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;
+    background:linear-gradient(180deg,var(--bg),rgba(10,12,11,0))}
   .appbar-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .logo{display:flex;align-items:center;gap:10px;min-width:0}
   /* Das Zeichen der Liga [§C43]: 252 px als WebP, 7 kB, in der Seite selbst,
@@ -110,6 +120,9 @@
   .view.active{display:block}
 
   .view-head{margin:8px 2px 18px}
+  /* Das Feintuning ist ein zweiter Abschnitt der Einstellungen, mit Abstand
+     zu den Karten darüber. */
+  .view-head.cfg-abschnitt{margin-top:30px}
   .view-head h2{font-family:'Archivo Black',sans-serif;font-size:27px;letter-spacing:-.03em;line-height:1}
   .view-head p{color:var(--muted);font-size:12.5px;margin-top:6px}
   /* Der kleine Knopf neben einer Überschrift, hinter dem die Erklärung steht. */

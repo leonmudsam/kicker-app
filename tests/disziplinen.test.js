@@ -2513,6 +2513,18 @@ const _mtx = JSON.parse(K.eval(`JSON.stringify((function(){
 })())`));
 ok(_mtx.ok && _mtx.werte.length > 3, 'die Matrix ordnet nach dem Prestige ihrer Zellen, nicht nach der Zahl der Einträge',
    _mtx.werte.join(' · '));
+// Im Raster steht nur, wer in einer der Spalten einen Eintrag hält. Wer
+// gewertet wurde und leer ausging, stand als Zeile aus lauter Strichen da —
+// die Leiste der Rekorde zeigt auch nur, wer etwas hält. Gebaut wird der
+// Fall an einem Halter, der seine Einträge verliert und in jedem Monat nur
+// als gewertet dasteht.
+const _mtxLeer = JSON.parse(K.eval(`JSON.stringify((function(){
+  const cols = allSeasonTitles().slice(0, 8).reverse();
+  const x = cols.find(T => T.awarded.length).awarded[0].pid;
+  const ohneX = cols.map(T => Object.assign({}, T, {awarded:T.awarded.filter(a => a.pid !== x), empty:(T.empty || []).concat(x)}));
+  return {x:pname(x), echt:_lchronZeilen(cols).includes(x), drin:_lchronZeilen(ohneX).includes(x)};
+})())`));
+ok(_mtxLeer.echt && !_mtxLeer.drin, 'im Raster der Chronik steht niemand ohne Eintrag', JSON.stringify(_mtxLeer));
 
 // Der Verlust eines Rekords zieht den Anteil wieder ab [§C34]: nur HEUTE
 // gehaltene Rekorde zaehlen. Gemessen wird an einem echten Halterwechsel der

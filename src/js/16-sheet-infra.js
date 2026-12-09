@@ -173,6 +173,47 @@ function buehneHtml(m, o){
     o.zeile ? `<div class="buehne-zeile num">${esc(o.zeile)}</div>` : ''}</div>`;
 }
 
+// ── Das Blatt über der Tastatur ──────────────────────────────────────
+// Ein Blatt steht unten fest; geht auf dem Telefon die Tastatur auf, liegt
+// sie über seinem unteren Teil, und das Namensfeld eines neuen Spielers war
+// nicht zu sehen. Die Höhe der Tastatur ist der Teil des Fensters, den der
+// sichtbare Ausschnitt (visualViewport) nicht mehr zeigt; das Blatt rückt um
+// genau sie nach oben. Unter 80 px ist es keine Tastatur, sondern die
+// Adressleiste, die ein- und ausfährt.
+function _sheetTastatur(){
+  const vv = window.visualViewport; if(!vv) return;
+  const h = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+  document.documentElement.style.setProperty('--tastatur', (h > 80 ? Math.round(h) : 0) + 'px');
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize', () => { _sheetTastatur(); _feldSichtbar(); });
+  window.visualViewport.addEventListener('scroll', _sheetTastatur);
+}
+// ── Jedes Textfeld über der Tastatur [§C27] ─────────────────────────
+// Das Blatt rückt hoch (oben), aber ein Feld auf der Seite selbst oder tief
+// in einem langen Blatt lag trotzdem unter der Tastatur oder hinter der
+// Leiste oben: der Browser schiebt nur so weit, dass der Cursor irgendwo im
+// Fenster steht, und auf dem iPhone zählt der Teil unter der Tastatur noch
+// zum Fenster. Sobald die Tastatur steht, holt `_feldSichtbar` das Feld in
+// den sichtbaren Ausschnitt (visualViewport): unter die Leiste, über die
+// Tastatur, ein Feld mit Vorschlagsliste (`.combo`) nach oben, damit die
+// Liste darunter Platz hat. Geschoben wird der Behälter, der scrollt — das
+// Blatt oder die Seite.
+const _FELD_TEXT = /^(text|search|password|email|number|tel|url)$/;
+function _feldSichtbar(sofort){
+  const el = document.activeElement, vv = window.visualViewport;
+  if(!el || !vv || !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && _FELD_TEXT.test(el.type || 'text')))) return;
+  const blatt = el.closest('#sheet');
+  if(el.closest('#settingsLockOverlay')) return;
+  const r = el.getBoundingClientRect();
+  const oben = vv.offsetTop + (blatt ? 12 : 84), unten = vv.offsetTop + vv.height - 16;
+  if(r.top >= oben && r.bottom <= unten) return;
+  const ziel = el.closest('.combo') ? oben + 8 : Math.max(oben, (oben + unten - r.height) / 2);
+  const d = Math.round(r.top - ziel), wie = sofort ? 'auto' : 'smooth';
+  if(blatt) blatt.scrollBy({top:d, behavior:wie}); else window.scrollBy({top:d, behavior:wie});
+}
+let _feldPlan = 0;
+document.addEventListener('focusin', () => { clearTimeout(_feldPlan); _feldPlan = setTimeout(() => _feldSichtbar(), 320); });
 function openSheet(html, opts){
   opts = opts || {};
   const sheet=document.getElementById('sheet');

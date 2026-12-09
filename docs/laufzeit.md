@@ -47,6 +47,14 @@ Gerät geschlossen sind: `_hinweiseWeg` (die Titel, einmal je Start aus
 selbst. Zurückgesetzt wird beides nur über „Alle wieder zeigen" in den
 Einstellungen; fehlt der Speicher, erscheinen die Karten wieder.
 
+`settingsUnlocked` (`24-lock.js`) sagt, ob das Feintuning entsperrt ist, und
+gilt bis zum Neuladen. Das Zahnrad öffnet die Einstellungen ohne Passwort
+(Sicherung und Export, Erklärkarten, Stand der App); nur das Feintuning
+darunter — die Regler, „Neu berechnen" und das Einblenden — fragt nach ihm,
+weil nur das in die Liga schreibt. Vorher führte das Zahnrad direkt zur
+Passwortabfrage, und wer eine Erklärkarte zurückholen oder eine Sicherung
+speichern wollte, kam nicht hinein.
+
 Die Rückblicke, die sich von selbst öffnen [§C31], merken sich in
 `06-db.js`, was gesehen ist: `_autoRecapSeen` für die laufende Sitzung (ein
 Neuladen alle dreißig Sekunden soll nichts zweimal öffnen) und auf dem Gerät
@@ -470,6 +478,11 @@ mit `_cb` (Update-Check, Neu laden) liegen nie darin.
 nach der laufenden Aufgabe ab (`setTimeout` 0, höchstens einer offen):
 Schließen und Öffnen folgen oft im selben Zug, und ein sofortiges
 `history.back()` nähme den Eintrag, den das neue Blatt gerade hingelegt hat.
+
+Ein Textfeld, das den Fokus bekommt, wird 320 ms später über die Tastatur
+geholt (`_feldPlan`, `_feldSichtbar`, `16-sheet-infra.js`): so lange braucht
+die Tastatur zum Aufgehen; höchstens einer ist offen, ein neuer Fokus ersetzt
+ihn. Dieselbe Prüfung läuft, wenn sich der sichtbare Ausschnitt ändert.
 
 Zwei Zeitgeber laufen dauerhaft (`37-boot.js`): `_tickDaten` alle dreißig
 Sekunden, `_tickVersion` alle fünf Minuten. Beide **ruhen, solange die Seite

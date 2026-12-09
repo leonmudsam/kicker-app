@@ -804,7 +804,7 @@ function ligaChronikMatrixHtml(){
       `<span data-kl="${st}">${esc(CHRONIK_KLASSE_NAME[st])}</span>`).join('')}<span class="live">läuft noch</span></div>`
     + (ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_chronik', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : '');
 }
-// Die Zeilen der Matrix: alle, die in einer der Spalten gewertet wurden.
+// Die Zeilen der Matrix: alle, die in einer der Spalten einen Eintrag halten.
 // Sortiert nach dem PRESTIGE der Zellen, dann nach der Zahl aller Einträge,
 // dann nach Name. Gezählt wird je Monat der Eintrag, der in der Zelle steht
 // und fürs Prestige zählt (`chronikEintragVon`) [§C32], nur in den
@@ -820,10 +820,12 @@ function _lchronZeilen(cols){
       const a = chronikEintragVon(T, pid);
       wert[pid] = (wert[pid] || 0) + chronikPunkte(a.titleId, a.wert);
     });
-    (T.empty || []).forEach(pid => { if(seen[pid] === undefined){ seen[pid] = 0; wert[pid] = 0; } });
   });
+  // Nur wer in einer der Spalten einen Eintrag hält. Wer gewertet wurde und
+  // leer ausging, stand als Zeile aus lauter Strichen da — wie in der Leiste
+  // der Rekorde zählt nur, wer etwas hält.
   return Object.keys(seen)
-    .filter(pid => pmap()[pid])
+    .filter(pid => pmap()[pid] && seen[pid] > 0)
     .sort((a,b) => (wert[b] || 0) - (wert[a] || 0)
                 || seen[b] - seen[a]
                 || pname(a).localeCompare(pname(b)));

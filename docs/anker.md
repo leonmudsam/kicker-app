@@ -99,7 +99,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 - **23-match-edit.js**
   - §9.4 MATCH BEARBEITEN
 - **24-lock.js**
-  - §10.2 LOCK-SYSTEM (Settings-Passwort)
+  - §10.2 LOCK-SYSTEM (Passwort für das Feintuning)
 - **25-helpers.js**
   - §10.3 HELPERS (Achievement-Toasts, Utils)
 - **26-news-konstanten.js**

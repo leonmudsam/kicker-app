@@ -244,6 +244,8 @@ function bind(){
     toast('Neuberechnung abgeschlossen','ok');
     await loadAll();
   };
+  const feintuningBtn=document.getElementById('feintuningBtn');
+  if(feintuningBtn) feintuningBtn.onclick=openSettingsLock;
   const forceReloadBtn=document.getElementById('forceReloadBtn');
   if(forceReloadBtn) forceReloadBtn.onclick=forceReload;
     // lockBtn2 entfernt
