@@ -7293,7 +7293,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.08.a550e3fc';
+const BUILD_VERSION='2026.12.08.7820b922';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -37385,7 +37385,7 @@ function _chronFaktenHtml(def, wert, schatten){
   return rcpZahlenHtml([
     {v:klasse, l:'Klasse'},
     art !== klasse ? {v:art, l:'Art'} : null,
-    {v:chronikSigma(def.aus), l:'Ausschlag', d:z > 0 ? '+' + chronikSigma(z) : null},
+    {v:chronikSeltenheit(def.aus), l:'Seltenheit', d:z > 0 ? 'Halter ' + chronikSeltenheit(def.aus + z) : null},
     p > 0 ? {v:'+' + p, l:'Prestige', ton:'gold',
              d:z == null ? '+ Bonus' : CHRONIK_GRUNDWERT + ' + ' + chronikBonus(def.id, wert)}
           : {v:'0', l:'Prestige', d:schatten ? 'überschattet' : null},
@@ -39148,8 +39148,14 @@ function chronikUeberschattet(T, a){
   });
   return best;
 }
-function chronikSigma(z){
-  return String(Math.round((Number(z) || 0) * 100) / 100).replace('.', ',') + ' \u03c3';
+function chronikSeltenheit(z){
+  const x = Math.max(0, Number(z) || 0), t = 1 / (1 + 0.2316419 * x);
+  const q = 0.3989423 * Math.exp(-x * x / 2)
+    * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  const n = 1 / Math.max(q, 1e-9);
+  if(n > 1000) return '1 von über 1.000';
+  const stufe = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1));
+  return '1 von ' + Math.max(2, Math.round(n / stufe) * stufe).toLocaleString('de-DE');
 }
 function chronikPunkte(titleId, wert){
   const m = _chronikMonat(titleId);
@@ -39699,8 +39705,8 @@ function _prestigeQuellSatz(q, ohneKopf){
     if(!ohneKopf) teile.push((CHRON_KINDS[q.kind] || {}).label
       || CHRONIK_ART_NAME[q.art] || 'Bestmarke');
     let rechnung = `Grundwert ${zahl(q.basis)}`;
-    if(q.halter > 1) rechnung += ` ÷ ${q.halter} Halter`;
-    if(q.staffel > 1) rechnung += ` · ${q.rang}. Rekord ÷ √${q.staffel}`;
+    if(q.halter > 1) rechnung += `, geteilt durch ${q.halter} Halter`;
+    if(q.staffel > 1) rechnung += ` · ${q.rang}. Rekord zählt ${Math.round(100 / Math.sqrt(q.staffel))} %`;
     teile.push(rechnung);
   }
   else if(q.q === 'auszeichnung'){
@@ -39716,9 +39722,9 @@ function _prestigeQuellSatz(q, ohneKopf){
     if(CHRONIK_ART_NAME[q.kunst]) teile.push(CHRONIK_ART_NAME[q.kunst]);
     const basis = q.grundwert == null ? q.voll : q.grundwert;
     let rechnung = `Grundwert ${zahl(basis)}`;
-    if(q.bonus > 0) rechnung += ` + ${zahl(q.bonus)} für ${chronikSigma(q.ueber)} weiter als verlangt`
+    if(q.bonus > 0) rechnung += ` + ${zahl(q.bonus)} Bonus, weil weiter als verlangt`
       + (q.bonus >= CHRONIK_BONUS_MAX ? ', der höchste Bonus' : '');
-    if(q.staffel > 1) rechnung += ` · ${q.rang}. Chronik ÷ √${q.staffel}`;
+    if(q.staffel > 1) rechnung += ` · ${q.rang}. Chronik zählt ${Math.round(100 / Math.sqrt(q.staffel))} %`;
     teile.push(rechnung);
   }
   return teile.join(' · ');

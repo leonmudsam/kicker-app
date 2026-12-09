@@ -3397,9 +3397,9 @@ const ok = (c, msg, det) => {
     document.body.appendChild(box);
     const K = window.__k.eval.bind(window.__k);
     // Jede Chronik des Katalogs, nicht nur die, die heute jemand haelt —
-    // ohne Halter und mit einem, der die Schwelle um 2,37 σ ueberbietet:
-    // dann stehen unter Ausschlag und Prestige die beiden laengsten Zeilen
-    // („+2,37 σ", „100 + 59").
+    // ohne Halter und mit einem, der die Schwelle weit ueberbietet: dann
+    // stehen unter Seltenheit und Prestige die beiden laengsten Zeilen
+    // („Halter 1 von über 1.000", „50 + 59").
     const ids = K('SEASON_TITLES.map(t => t.id)');
     box.innerHTML = ids.map(id => {
       const d = 'SEASON_TITLE_BY_ID[' + JSON.stringify(id) + ']', m = '_chronikMonat(' + JSON.stringify(id) + ')';
@@ -3430,7 +3430,7 @@ const ok = (c, msg, det) => {
       K('showDisziplin(' + JSON.stringify(a.id) + ',' + JSON.stringify(a.sid) + ')');
       const zellen = [...document.querySelectorAll('#sheet .rcp-z-s')];
       const pr = zellen.find(z => /Prestige/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
-      const aus = zellen.find(z => /Ausschlag/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
+      const aus = zellen.find(z => /Seltenheit/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
       blatt = {soll:a, v:pr && pr.querySelector('.rcp-z-v').textContent.trim(),
                d:pr && pr.querySelector('.rcp-z-d') ? pr.querySelector('.rcp-z-d').textContent.trim() : '',
                ueber:aus && aus.querySelector('.rcp-z-d') ? aus.querySelector('.rcp-z-d').textContent.trim() : ''};
@@ -3447,14 +3447,14 @@ const ok = (c, msg, det) => {
   ok(zahlen.zu.length === 0, 'kein Wert und keine Zeile darunter laeuft ueber ihre Zelle',
      zahlen.zu.slice(0, 3).join(', ') || 'keiner');
   ok(zahlen.blatt && zahlen.blatt.v === '+' + zahlen.blatt.soll.p
-       && zahlen.blatt.d === '50 + ' + zahlen.blatt.soll.b && /^\+\d+,?\d* σ$/.test(zahlen.blatt.ueber),
-     'das Blatt einer gehaltenen Chronik zeigt Grundwert, Bonus und den Abstand zur Schwelle',
+       && zahlen.blatt.d === '50 + ' + zahlen.blatt.soll.b && /^Halter 1 von (über )?[\d.]+$/.test(zahlen.blatt.ueber),
+     'das Blatt einer gehaltenen Chronik zeigt Grundwert, Bonus und wie selten der Wert des Halters ist',
      JSON.stringify(zahlen.blatt));
 
   // ── Die Schattenseite zeigt ihren Abstand zur Schwelle ─────────────
   //    Nach ihm entscheidet sich, ob sie eine besondere Chronik desselben
-  //    Monats überschattet [§C39]. „Der Pechvogel" zeigte nur „1,54 σ",
-  //    den Ausschlag der Schwelle, und nicht, wie weit Leon darüber lag.
+  //    Monats überschattet [§C39]. „Der Pechvogel" zeigte nur die
+  //    Seltenheit der Schwelle, und nicht, wie weit Leon darüber lag.
   //    Überschattet sie etwas, nennt ihr Blatt es.
   const schattenBlatt = await page.evaluate(() => {
     const K = window.__k.eval.bind(window.__k);
@@ -3465,7 +3465,7 @@ const ok = (c, msg, det) => {
         for(const a of T.awarded){
           const g = chronikSchattenGewicht(a.titleId, a.wert);
           const allein = T.awarded.filter(x => x.titleId === a.titleId).length === 1;
-          if(!ab && g > 0 && allein) ab = {sid, id:a.titleId, soll:'+' + chronikSigma(g)};
+          if(!ab && g > 0 && allein) ab = {sid, id:a.titleId, soll:'Halter ' + chronikSeltenheit(SEASON_TITLE_BY_ID[a.titleId].aus + g)};
           const s = chronikUeberschattet(T, a);
           if(!ue && s && T.awarded.filter(x => x.titleId === s.titleId).length === 1) ue = {sid, id:s.titleId, name:a.name};
         }
@@ -3477,7 +3477,7 @@ const ok = (c, msg, det) => {
       if(!f) return null;
       K('showDisziplin(' + JSON.stringify(f.id) + ',' + JSON.stringify(f.sid) + ')');
       const zellen = [...document.querySelectorAll('#sheet .rcp-z-s')];
-      const aus = zellen.find(z => /Ausschlag/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
+      const aus = zellen.find(z => /Seltenheit/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
       const r = {ueber:aus && aus.querySelector('.rcp-z-d') ? aus.querySelector('.rcp-z-d').textContent.trim() : '',
                  noten:[...document.querySelectorAll('#sheet .tnote')].map(n => n.textContent.trim())};
       K('closeSheet()');
@@ -3662,10 +3662,10 @@ const ok = (c, msg, det) => {
   });
   // Grundwert und Bonus mit seinem Grund: „+16" allein sagt nicht, wofuer.
   ok(!chronRechnung.fehlt && chronRechnung.bonus > 0
-     && new RegExp('Grundwert 50 \\+ ' + chronRechnung.bonus + ' für [\\d,]+ σ weiter als verlangt').test(chronRechnung.text),
+     && new RegExp('Grundwert 50 \\+ ' + chronRechnung.bonus + ' Bonus, weil weiter als verlangt').test(chronRechnung.text),
      'das Laufbahnblatt nennt Grundwert und Bonus einer Chronik',
      chronRechnung.text.slice(0,220));
-  ok(chronRechnung.rang === 1 || new RegExp(chronRechnung.rang + '\\. Chronik.*√' + chronRechnung.staffel).test(chronRechnung.text),
+  ok(chronRechnung.rang === 1 || new RegExp(chronRechnung.rang + '\\. Chronik zählt ' + Math.round(100 / Math.sqrt(chronRechnung.staffel)) + ' %').test(chronRechnung.text),
      'eine Wiederholung zeigt knapp ihre Herunterrechnung',
      chronRechnung.text.slice(0,220));
   ok(chronRechnung.regeln.length === 3

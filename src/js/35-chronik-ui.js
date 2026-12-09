@@ -35,13 +35,13 @@ function _titlePlateHtml(a, opts){
 // eine Chronik zeigen, die der Katalog nicht mehr kennt [§13.3a].
 function _chronKlasse(tid){ return tid ? chronikStufe(tid) : ''; }
 
-// Klasse, Art, Ausschlag und Prestige einer Monatschronik als Zahlenreihe —
+// Klasse, Art, Seltenheit und Prestige einer Monatschronik als Zahlenreihe —
 // dasselbe Bauteil wie in den Rückblicken [§C27]. Vorher stand von den vier
 // Angaben, die den Wert einer Chronik bestimmen, keine einzige in der App:
 // wer ein Chronik-Blatt öffnete, sah die Bedingung und sonst nichts.
 //
-// `wert` ist die Größe des Halters. Mit ihm steht unter dem Ausschlag der
-// Schwelle, wie weit der Halter darüber liegt, und unter dem Prestige die
+// `wert` ist die Größe des Halters. Mit ihm steht unter der Seltenheit der
+// Schwelle die Seltenheit seines Werts, und unter dem Prestige die
 // Rechnung aus Grundwert und Bonus [§C39]: „+116" allein ließ offen, warum
 // dieselbe Chronik im Vormonat 103 brachte. Ohne Halter steht der Grundwert
 // da, und dass mehr möglich ist.
@@ -50,7 +50,7 @@ function _chronKlasse(tid){ return tid ? chronikStufe(tid) : ''; }
 // bekommt, und nicht der Wert, den die Chronik sonst hätte.
 // Eine Schattenseite trägt denselben Abstand (`chronikSchattenGewicht`):
 // nach ihm entscheidet sich, ob sie eine besondere Chronik desselben Monats
-// überschattet [§C39]. Ihr Blatt zeigte nur den Ausschlag der Schwelle, und
+// überschattet [§C39]. Ihr Blatt zeigte nur die Schwelle, und
 // ob „Der Pechvogel" eine andere Chronik auslöscht, war nicht abzulesen.
 function _chronFaktenHtml(def, wert, schatten){
   if(!def || !CHRONIK_KLASSE_NAME[def.klasse]) return '';
@@ -62,7 +62,7 @@ function _chronFaktenHtml(def, wert, schatten){
   return rcpZahlenHtml([
     {v:klasse, l:'Klasse'},
     art !== klasse ? {v:art, l:'Art'} : null,
-    {v:chronikSigma(def.aus), l:'Ausschlag', d:z > 0 ? '+' + chronikSigma(z) : null},
+    {v:chronikSeltenheit(def.aus), l:'Seltenheit', d:z > 0 ? 'Halter ' + chronikSeltenheit(def.aus + z) : null},
     p > 0 ? {v:'+' + p, l:'Prestige', ton:'gold',
              d:z == null ? '+ Bonus' : CHRONIK_GRUNDWERT + ' + ' + chronikBonus(def.id, wert)}
           : {v:'0', l:'Prestige', d:schatten ? 'überschattet' : null},
