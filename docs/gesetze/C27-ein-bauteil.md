@@ -26,7 +26,7 @@ quer durch `src/js` und `src/css`; die Bauteile selbst in `05b-recap-teile.js`, 
 
 ## Prüfung
 
-`tests/blatt` (Geometrie, Bauteile, Text und Bewegung jedes Reiters und Blatts bei 360 px; ein Textfeld am Ende der Seite und tief in einem Blatt steht bei offener Tastatur zwischen Leiste und Tastatur; die Zeilen „Am Ende des Tages“ wie im Blatt der Tafel; bei gleicher Elo auf der Anzeige derselbe Platz eines Monats in Tabelle, Profil, Rückblick und den ersten drei), `tests/bewegung` (Wischgeste, Abschlüsse), `tests/start` (eine geschlossene Erklärkarte bleibt zu, nach Reiterwechsel und Neuladen), `tests/rechnen` (Tausenderpunkt ab fünf Stellen, Jahr eines Tages im Satz, Dauer in Monaten und Jahren), `tests/zeichen` (alles in der Mitte: Katalog, Kachel, Wappen, Initialen), `tests/blatt` (was im Feed endlos läuft, bewegt nur transform und opacity; Platz 1 bis 3 mit Rahmen, Schein und glänzender Ziffer, ohne Strich, nichts in der Rangliste bewegt sich ohne Anlass, die offene Liga rechnet weder Stil noch Layout; das Profil lebt, wo etwas gewonnen ist oder läuft, endlos nur mit transform und opacity, bei Bewegungsruhe still), `tests/tafel` (Strich, Award-Tabelle, Kalendertag, Formatierer), `tests/zeichen`.
+`tests/blatt` (Geometrie, Bauteile, Text und Bewegung jedes Reiters und Blatts bei 360 px; ein Textfeld am Ende der Seite und tief in einem Blatt steht bei offener Tastatur zwischen Leiste und Tastatur; die Zeilen „Am Ende des Tages“ wie im Blatt der Tafel; bei gleicher Elo auf der Anzeige derselbe Platz eines Monats in Tabelle, Profil, Rückblick und den ersten drei), `tests/bewegung` (Wischgeste, Abschlüsse), `tests/bedienung` (die Karte der Saison im Positionsverlauf öffnet den Saisonwähler, eine andere Saison zeichnet das Blatt neu), `tests/start` (eine geschlossene Erklärkarte bleibt zu, nach Reiterwechsel und Neuladen), `tests/rechnen` (Tausenderpunkt ab fünf Stellen, Jahr eines Tages im Satz, Dauer in Monaten und Jahren), `tests/zeichen` (alles in der Mitte: Katalog, Kachel, Wappen, Initialen), `tests/blatt` (was im Feed endlos läuft, bewegt nur transform und opacity; Platz 1 bis 3 mit Rahmen, Schein und glänzender Ziffer, ohne Strich, nichts in der Rangliste bewegt sich ohne Anlass, die offene Liga rechnet weder Stil noch Layout; das Profil lebt, wo etwas gewonnen ist oder läuft, endlos nur mit transform und opacity, bei Bewegungsruhe still), `tests/tafel` (Strich, Award-Tabelle, Kalendertag, Formatierer), `tests/zeichen`.
 
 ## Herleitung
 
@@ -677,6 +677,12 @@ Saison ins Bild (`saisonWaehlerZeigen`): bei dreißig Saisons stand sie
 sonst hinter dem rechten Rand. Mittig steht er nur über die Ränder des
 ersten und letzten Knopfs, nie über `justify-content` — eine mittige Leiste,
 die überläuft, ragt links hinaus, wohin kein Wischen reicht.
+Im Positionsverlauf ist die Karte der Saison ein Knopf, der ihn aufklappt
+(`.posv-info-pill.wahl`); eine andere Saison zeichnet das Blatt an
+derselben Stelle neu, mit offenem Wähler, und auch eine Saison ohne
+Verlauf trägt ihn. Vorher zeigte das Blatt nur die laufende Saison, und
+eine vergangene war nur über ihren Rückblick zu erreichen, der den
+Verlauf nicht zeigt.
 **Eine Grafik über einer Rangliste ist eine Zeile, die aufklappt**
 (`einblickHtml`, `15b-einblick.js`): die Rollen-Landkarte über den
 Positionen, das Netz der Duos über den Teams. Als volle Karte nahm jede

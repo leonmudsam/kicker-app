@@ -7145,13 +7145,8 @@ const _worte = JSON.parse(K.eval(`JSON.stringify((function(){
   // abgekuerzte Angabe am Satzende hat dieses Problem.
   const punkte = roh.filter(s => /\\.\\./.test(String(s.desc || '').replace(/\\.\\.\\./g, '')))
     .map(s => String(s.desc).slice(-44));
-  // Und kein englischer Kartentitel.
-  // Gesucht sind durchgehend englische Aufschriften. „Player of the Week"
-  // und „Player of the Day" sind die Namen, unter denen die Liga ihre
-  // Wochen- und Tageswertung seit jeher fuehrt, und „Upset" gehoert zum
-  // eigenen Wortschatz — beides bleibt.
-  const englisch = roh.filter(s => /\\b(Giant Slayer|Losing Streak|Win Streak|Loser|Winner|New Record)\\b/
-    .test(String(s.title || ''))).map(s => s.title);
+  // Eine Prüfung auf englische Kartentitel gibt es nicht mehr: Englisch
+  // ist erlaubt, wo es der bessere Name ist (docs/gesetze/allgemein.md).
   // Ein Satzfragment ohne Verb, allein hinter einem Punkt: „3 am Stueck."
   // Ein Satzfragment: der letzte Satz beginnt mit einer Zahl und traegt
   // hoechstens drei Woerter. „3 am Stueck." ist kein Satz.
@@ -7226,7 +7221,7 @@ const _worte = JSON.parse(K.eval(`JSON.stringify((function(){
     return (typ.indexOf('rekord_') === 0 || typ === 'chronik_geholt')
       && String(s.desc || '').indexOf('Vorher') >= 0;
   }).length;
-  return {n: roh.length, ergebnisFalsch, echo, etikett, englisch, fragment,
+  return {n: roh.length, ergebnisFalsch, echo, etikett, fragment,
           punkte: punkte.slice(0, 4),
           mitMatch: mitMatch.length, fremdeNamen, serienDoppelt,
           mitVorgaenger, selbstVorgaenger:selbstVorgaenger.slice(0, 4),
@@ -7703,8 +7698,6 @@ ok((_worte.punkte || []).length === 0, 'kein Satz endet auf zwei Punkten',
    (_worte.punkte || []).join(' | ') || 'keiner');
 ok(_worte.etikett.length === 0, 'kein Etikett mit Doppelpunkt am Satzanfang',
    _worte.etikett.slice(0, 2).join(' | ') || 'keins');
-ok(_worte.englisch.length === 0, 'keine englische Schlagzeile',
-   _worte.englisch.slice(0, 2).join(' | ') || 'keine');
 ok(_worte.fragment.length === 0, 'kein Satzfragment als letzter Satz',
    _worte.fragment.slice(0, 2).join(' | ') || 'keins');
 
@@ -8457,9 +8450,10 @@ const _bisPartie = JSON.parse(K.eval(`JSON.stringify((function(){
   const h2 = String(_newsDetailMitte(ms)).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
   const z2 = h2.match(/(\\d+) : (\\d+)/);
   return {summe: z ? +z[1] + +z[2] : null, summe2: z2 ? +z2[1] + +z2[2] : null,
-    englisch: /Win-Rate|\\d+W · \\d+L/.test(h + h2)};
+    // „Win-Rate" ist ein zweiter Name für die Siegquote, „221W · 134L" ein Kürzel.
+    zweitName: /Win-Rate|\\d+W · \\d+L/.test(h + h2)};
 })())`));
-ok(_bisPartie.summe === 100 && _bisPartie.summe2 === 100 && !_bisPartie.englisch,
+ok(_bisPartie.summe === 100 && _bisPartie.summe2 === 100 && !_bisPartie.zweitName,
    'das Blatt eines Jubiläums und eines Meilensteins rechnet bis zu seiner Partie',
    'Jubiläum ' + _bisPartie.summe + ', Meilenstein ' + _bisPartie.summe2);
 

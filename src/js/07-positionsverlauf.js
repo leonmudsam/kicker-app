@@ -309,19 +309,46 @@ function _attachPosvHighlight(rootEl, data){
 }
 
 // Hauptfunktion: öffnet das Sheet. Saison-Argument optional (default: aktuelle).
-function showPositionHistory(seasonId){
+// Die Karte der Saison ist ein Knopf: sie klappt den Wähler der Saisons auf
+// [§C27], und eine andere Saison zeichnet das Blatt an derselben Stelle neu,
+// mit offenem Wähler (`wahlOffen`). Vorher zeigte das Blatt nur die
+// laufende Saison, und eine vergangene war nur über ihren Rückblick zu
+// erreichen, der den Verlauf gar nicht zeigt.
+function showPositionHistory(seasonId, wahlOffen){
   if(!seasonId) seasonId = currentSeason().id;
   _sheetSetReopen(()=>showPositionHistory(seasonId));
   const data = getSeasonPositionHistory(seasonId);
   const sLabel = seasonLabel(seasonId);
+  const wahl = saisonWaehlerHtml('posvSaisonwahl', seasonId, {attr:'posvsaison'});
+  const wahlBinden = () => {
+    const sheet = document.getElementById('sheet');
+    const karte = sheet.querySelector('.posv-info-pill.wahl'), feld = sheet.querySelector('.posv-wahl');
+    // Über das Attribut, nicht über die Eigenschaft gleichen Namens: die
+    // liest sich wie die Frage nach einem Ruheständler, und die gibt es nur
+    // über `sichtbar` und `ligaAktiv` [§C40].
+    if(karte && feld) karte.onclick = () => {
+      const auf = feld.hasAttribute('hidden');
+      feld.toggleAttribute('hidden', !auf);
+      karte.setAttribute('aria-expanded', String(auf));
+      if(auf) saisonWaehlerZeigen(feld);
+    };
+    if(feld && !feld.hasAttribute('hidden')) saisonWaehlerZeigen(feld);
+    sheet.querySelectorAll('[data-posvsaison]').forEach(b => b.onclick = () => {
+      if(b.dataset.posvsaison !== seasonId) showPositionHistory(b.dataset.posvsaison, true);
+    });
+  };
 
+  // Auch eine Saison ohne Verlauf trägt den Wähler: am Monatsanfang stand
+  // sonst nur „Noch kein Verlauf", und der Vormonat war nicht zu erreichen.
   if(data.empty || data.activeIds.length === 0 || data.lastDay === 0){
     openSheet(`
+      ${wahl ? `<div class="posv-wahl">${wahl}</div>` : ''}
       <div class="posv-empty">
         <div class="posv-empty-title">Noch kein Verlauf</div>
         <div>Sobald in dieser Saison die ersten Partien gespielt sind,<br>steht hier die Entwicklung der Tabellenplätze.</div>
       </div>
     `);
+    wahlBinden();
     return;
   }
 
@@ -341,7 +368,7 @@ function showPositionHistory(seasonId){
       ${blattKopfHtml({ic:'trendUp', titel:'Positionsverlauf', unter:'Tabellenplätze während der Saison'})}
       <div style="height:12px"></div>
 
-      <div class="posv-info-pill">
+      <${wahl ? `button type="button" class="posv-info-pill wahl" aria-expanded="${!!wahlOffen}" aria-controls="posvSaisonwahl"` : 'div class="posv-info-pill"'}>
         <div class="posv-info-ic">
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         </div>
@@ -350,7 +377,9 @@ function showPositionHistory(seasonId){
           <div class="posv-info-sub">${esc(subInfo)}</div>
         </div>
         <div class="posv-info-n"><b class="num">${n}</b><small>${n === 1 ? 'Spieltag' : 'Spieltage'}</small></div>
-      </div>
+        ${wahl ? `<span class="posv-info-chev">${svgI('chevron')}</span>` : ''}
+      </${wahl ? 'button' : 'div'}>
+      ${wahl ? `<div class="posv-wahl"${wahlOffen ? '' : ' hidden'}>${wahl}</div>` : ''}
 
       <div class="posv-chart-host" id="posvChartHost">
         <div class="posv-chart-axislabel">Position</div>
@@ -374,6 +403,7 @@ function showPositionHistory(seasonId){
 
   const sheet = document.getElementById('sheet');
   _attachPosvHighlight(sheet, data);
+  wahlBinden();
 
   // Refresh: kurze Spin-Animation + Sheet neu rendern (Cache wird nicht hart
   // invalidiert — neuer Build via aktualisiertem Zeitstempel reicht, alle Daten

@@ -7,7 +7,7 @@
 - Nichts sagt zweimal dasselbe — keine Zahl ein zweites Mal in einer Karte über der Tabelle, keine Rechnung zweimal (wer einen Tag oder eine Woche gewinnt, sagt `_periodeRangliste`).
 - Keine persönliche Ansprache, keine Possessivpronomen über einen Spieler, kein „Abend".
 - Jede `font-family` endet auf einer Familie (`sans-serif`, `monospace`).
-- Dieselbe Sache hat einen Namen (Partie, Siegquote, Partner, Torbilanz, Größte Überraschung, Direkter Vergleich, Player of the Day und Week, Karriere-Elo); kein Befehl in Du-Form, kein englisches Wort außer den Namen der Wertungen, kein Kürzel, Einzahl wo eins steht.
+- Dieselbe Sache hat einen Namen (Partie, Siegquote, Partner, Torbilanz, Größte Überraschung, Direkter Vergleich, Player of the Day und Week, Karriere-Elo); kein Befehl in Du-Form, kein Kürzel, Einzahl wo eins steht. Ein englischer Name ist erlaubt und, wo er der bessere ist, erwünscht („Comeback", „On Fire", Player of the Day), aber kein Gemisch mit deutscher Beugung und kein zweiter Name für dieselbe Sache („Win-Rate" neben Siegquote).
 - Eine Erklärung sagt, was zählt, und steht für sich: kein „Der Nenner sind …", kein „Dieselbe Rechnung wie beim …", kein „Das Gegenstück zu …", keine Begründung der Rechnung („damit …", „logarithmisch, weil …"). Die Richtung steht im Wort, nicht im Vorzeichen („12 %-Punkte unter der Rechnung", nicht „−12 %-Punkte über"), und eine Zahl über 100 % ist keine Wahrscheinlichkeit.
 - Ein leeres Feld liest sich als Fehler: nicht vergebene Auszeichnungen gestrichelt, eine ungerade Kachel nimmt die ganze Reihe. Ein leeres Blatt sagt, was noch fehlt, dasselbe wie seine Kachel (`AW_LEER`, `_awLeerHtml`), nie „Keine Daten“; ein leerer Zustand steht ohne Schlusspunkt, eine Schwelle darin als Ziffer aus ihrer Konstante (`DUOS_AB`, `DUOS_SAISON_AB`).
 - Was zusammengehört, sieht gleich aus: Geschwister — die Erklärkarten der Reiter, die Kopfzeilen der Ansichten, die Hilfe-Blätter, die Überschriften der Abschnitte, die leeren Zustände — tragen dieselbe Größe, denselben Satzbau, dieselbe Art Beschriftung und für dieselbe Sache denselben Namen; weicht eines ab, wird es an das klarere angepasst. Die Schriftgröße bestimmt das CSS, nie der Browser (`html{text-size-adjust:100%}`). Der Satz einer Erklärkarte und eines Hilfe-Blatts steht in 14 px; die Karte sagt (1) was der Reiter zeigt, (2) ab wann es zählt, die Schwelle fett, (3) in einem eigenen Satz „Ein Tippen zeigt …“ oder „Ein Tippen öffnet …“, (4) höchstens einen Satz mehr. Die Kopfzeile darunter nennt nur Zeitraum und Zahl. Überschriften der Abschnitte eines Reiters stehen in 10 px Mono, fett, Laufweite .18em; ein langer Absatz steht nicht unter 13 px.
@@ -81,13 +81,21 @@ Wortlaut zitiert, nicht mit einer Nummer.
   Elo-Analyse heißen wie ihr Regler. Ein Regler zeigt den Wert, mit dem
   gerechnet wird, nicht seine Schritte: beim „Zuschlag je Partie" stand
   „15 Elo", gemeint sind 1,5. Ebenso wenig steht dort
-  ein Befehl in Du-Form („Tippe auf eine Linie"), ein englisches Wort
-  („Tap für Details", „Letztes Update", „Rollen-Performance", „Peak",
-  „Savepoint", „Backup") oder ein Kürzel („min. 5 Siege", „Min. Spiele",
+  ein Befehl in Du-Form („Tippe auf eine Linie", „Tap für Details"), ein
+  Wort der Entwickler („Savepoint", „Letztes Update"), ein zweiter Name für
+  eine Sache, die schon einen hat („Backup" neben Sicherung, „Mate" neben
+  Partner, „Winrate" neben Siegquote) oder ein Kürzel („min. 5 Siege", „Min. Spiele",
   „Ø 7,5 Tore/Sp.", „257 Sp.", „10 Rek.", „39-30T · 116-72G" mit einer
   Legende darüber), und eins steht in der Einzahl („1 Niederlagen" stand
   als aktuelle Serie im Profil). `tests/blatt` liest den Text der Reiter und von
   dreiundzwanzig Blättern danach ab.
+- **Englisch ist kein Fehler.** Eine Zeit lang galt jedes englische Wort
+  als Fehler, und „Rollen-Performance", „Peak" oder „Giant Slayer" wichen
+  deutschen Wörtern, auch wo der englische Name der bessere war. Falsch an
+  ihnen war nie die Sprache, sondern ein zweiter Name neben dem, den die
+  Liga schon führte, oder Entwicklersprache auf dem Bildschirm. Die
+  Prüfungen suchen deshalb nur noch nach diesen beiden, nicht nach
+  Englisch.
 - **Keine Possessivpronomen über einen Spieler.** „42 % seiner Niederlagen"
   heißt „42 % aller Niederlagen". Belege, Bedingungen und Nachrichtentexte
   stehen unter dem Wappen jedes Spielers, und ein Pronomen behauptet dort ein

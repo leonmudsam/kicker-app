@@ -219,6 +219,10 @@ function erklaerKarte(key, leer){
 const HILFE = {
   liga: {titel:'Die Liga', absaetze:[
     '<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> und <b>Tag</b> zeigen die laufende Woche und den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.',
+    // Die Karriere-Elo stand nur als Name in der Hilfe; wie sie entsteht,
+    // stand allein im Kommentar der Engine (_eloErgebnis), und die Tafel
+    // las sich wie die Elo von heute.
+    'Die <b>Karriere-Elo</b> ist der Schnitt der Elo, mit der jemand jede Saison beendet hat, gewichtet nach den Partien darin: ein Monat mit 30 Partien zählt dreißigmal so viel wie einer mit einer. Die laufende Saison zählt mit dem Stand von heute. Ein Monat mit wenigen Partien verschiebt sie deshalb kaum.',
     'Jede Partie verschiebt die Elo der vier Spieler. Wie viel, hängt von der Elo aller vier ab: ein Sieg gegen Stärkere bringt mehr, eine Niederlage gegen Schwächere kostet mehr.',
     // Die Leiste steht nur in Gesamt (metrikLeisteHtml); der Satz klang,
     // als sortiere sie auch Saison, Woche und Tag.

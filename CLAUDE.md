@@ -301,14 +301,24 @@ Kürzel wie `§5.2` Abschnitte im Code; beide stehen in
   oder sonstigen Artefakten im Repository.
 - **Die Oberfläche beschreibt nicht sich selbst.** Kein „Neu", kein
   „Überarbeitet", keine Begründung gegen eine frühere Rechnung, keine
-  Entwicklersprache („Rohsicht", „Cache", „Projektion", „Savepoint", ein
-  Paragraphenzeichen) und keine englische Aufschrift („Frischen Load",
-  „Features", „checkt"). Warum eine Zeile so aussieht, gehört in einen
-  Kommentar; auf dem Bildschirm steht, was die Zahl bedeutet. Der
+  Entwicklersprache („Rohsicht", „Cache", „Projektion", „Savepoint",
+  „Features", ein Paragraphenzeichen). Warum eine Zeile so aussieht,
+  gehört in einen Kommentar; auf dem Bildschirm steht, was die Zahl
+  bedeutet. Der
   Rekorde-Reiter war nur die Stelle, an der es auffiel: dort trug jede der
   fünfundsechzig Karten eine Marke über die Fassung der App, und in den
   Erklärungen stand „sonst wäre eine Seite leichter zu halten als die
   andere". `tests/disziplinen` prüft jeden sichtbaren Text des Katalogs.
+- **Englisch ist erlaubt, wo es der bessere Name ist.** Auszeichnungen,
+  Zeichen, Chroniken und Rekorde dürfen englisch heißen, und eine
+  Beschreibung darf ein Wort wie „Comeback" oder „On Fire" tragen; ein
+  guter englischer Name geht einer umständlichen Übersetzung vor. Nicht
+  erlaubt sind ein Gemisch mit deutscher Beugung („checkt", „Frischen
+  Load") und ein zweiter Name für dieselbe Sache („Win-Rate" neben
+  „Siegquote", „Head-to-Head" neben „Direkter Vergleich") — das regelt
+  „Dieselbe Sache hat einen Namen" in den allgemeinen Regeln, nicht die
+  Sprache. Vorher galt jedes englische Wort als Fehler, und gute Namen
+  wichen umständlichen Übersetzungen.
 - Kein `node_modules/` und kein `package-lock.json` einchecken.
 
 ---
