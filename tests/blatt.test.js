@@ -3267,6 +3267,47 @@ const ok = (c, msg, det) => {
   ok(brk.rahmen === 'solid', 'Breaking traegt immer den vollen Rahmen', brk.rahmen);
   ok(brk.schein === 'nfBrkGlut', 'der Schein von Breaking glimmt auf der Hülle hinter der Karte', brk.schein);
 
+  // Breaking einer Insignium-Karte trägt Lila, die Farbe ihrer Sorte, nicht
+  // Rot [§C25]: Rot heißt auf dieser Karte Rückfall, und die erste volle
+  // Stufe las sich auf den ersten Blick wie ein Abstieg. Gemessen an Band,
+  // Rahmen, Punkt und Schein der Hülle.
+  const brkFarbe = await page.evaluate(() => {
+    const feed = document.querySelector('#sheet .nf-feed');
+    if(!feed) return {ok:false};
+    const basis = window.__k.eval('_buildStories()')[0];
+    const mk = (typ, extra) => Object.assign({}, basis, {id: 'brkfarbe-' + typ,
+      dataRef: Object.assign({}, basis.dataRef || {}, {type: typ}, extra || {})});
+    const zug = {art: 'auf', wieder: false, pid: basis.dataRef && basis.dataRef.pid,
+      vor: {stufe: 3, ebene: 3}, nach: {stufe: 4, ebene: 1}};
+    const messen = s => {
+      const h = document.createElement('div');
+      h.innerHTML = window.__k.eval('_newsCardHtmlM2')(s, false, false);
+      const aussen = h.firstElementChild;
+      feed.appendChild(aussen);
+      const karte = aussen.matches('.nf-card') ? aussen : aussen.querySelector('.nf-card');
+      const cs = (el, pe) => el ? getComputedStyle(el, pe) : {};
+      const r = {brk: karte.classList.contains('nf-brk'), ins: karte.classList.contains('nf-s-ins'),
+        band: cs(karte.querySelector('.nf-brk-band')).backgroundImage || '',
+        rahmen: cs(karte).borderTopColor || '',
+        punkt: cs(karte.querySelector('.nf-brk-punkt')).backgroundColor || '',
+        schein: aussen.classList.contains('nf-brk-hof') ? cs(aussen, '::before').boxShadow : ''};
+      aussen.remove();
+      return r;
+    };
+    const ins = messen(mk('insignium_tag', {zuege: [zug]}));
+    const rot = messen(mk('streak_record'));
+    return {ok: true, ins, rot};
+  });
+  const _lila = v => /167, 139, 250/.test(v) && !/240, 86, 106/.test(v);
+  const _rot = v => /240, 86, 106/.test(v) && !/167, 139, 250/.test(v);
+  ok(brkFarbe.ok && brkFarbe.ins.brk && brkFarbe.ins.ins
+     && _lila(brkFarbe.ins.band) && _lila(brkFarbe.ins.rahmen) && _lila(brkFarbe.ins.punkt) && _lila(brkFarbe.ins.schein),
+     'Breaking einer Insignium-Karte trägt Lila in Band, Rahmen, Punkt und Schein, kein Rot',
+     JSON.stringify(brkFarbe.ins));
+  ok(brkFarbe.ok && brkFarbe.rot.brk && _rot(brkFarbe.rot.band) && _rot(brkFarbe.rot.rahmen)
+     && _rot(brkFarbe.rot.punkt) && _rot(brkFarbe.rot.schein),
+     'jedes andere Breaking bleibt rot', JSON.stringify(brkFarbe.rot));
+
   // Was im Feed endlos läuft, rechnet die Grafikkarte: nur `transform` und
   // `opacity`. Ein wechselnder `box-shadow` oder eine wandernde
   // `background-position` verlangten jedes Bild einen Takt des

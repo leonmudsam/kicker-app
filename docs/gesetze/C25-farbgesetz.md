@@ -3,7 +3,7 @@
 ## Regel
 
 - Status- und Wertfarben haben vier Rollen: Rangfarbe heißt „ich", Gold heißt Titel oder heute gehaltener Rekord, Grün und Rot zeigen ausschließlich eine Richtung, alles Übrige ist Metall.
-- Der Feed trägt daneben eine leise Navigationsschicht und keine Wertung: Gold für Spieler des Tages und der Woche, kühles Metall für Ewige Tafel und Bestmarken, Violett für Insignien und Auszeichnungen, Grün für positive Spieltagsdynamik, Bronze für das Duell, Rot für Breaking und negative Richtung. Fun Facts tragen davon nur einen schwachen Farbschnitt.
+- Der Feed trägt daneben eine leise Navigationsschicht und keine Wertung: Gold für Spieler des Tages und der Woche, kühles Metall für Ewige Tafel und Bestmarken, Violett für Insignien und Auszeichnungen, Grün für positive Spieltagsdynamik, Bronze für das Duell, Rot für Breaking und negative Richtung. Breaking einer Insignium-Karte trägt Violett statt Rot, weil Rot auf dieser Karte den Rückfall meint; Form, Puls und Schein bleiben dieselben. Fun Facts tragen davon nur einen schwachen Farbschnitt.
 - Diese Farben sitzen nur an Kante, Rubrik, Zeichen und einem schwachen Schimmer; Kartenflächen bleiben dunkel.
 - Im Rekorde-Reiter tragen Können, Aktuelle Form und Bestmarke Gold, die Fügung Metall, die Schattenseite Rot: fünf Kammern, drei Töne.
 - Was negativ ist (`neg`, aus `art:'schatten'` oder `negativ:true`), trägt Rot, steht hinten und zählt nirgends als Rekord (`rekordZaehlung`); `nextRecordFor` schlägt es nicht vor. Das Banner des Beinamens im Profilkopf trägt deshalb nie eine Schattenseite: es ist ein Titel und immer Gold [§C39].
@@ -14,11 +14,11 @@
 
 ## Stellen
 
-`src/css/14-farbgesetz.css`, `_newsSorte` und `--story` im Feed, `rekordZaehlung` und `nextRecordFor` (`34-chronik-rekorde.js`).
+`src/css/14-farbgesetz.css`, `_newsSorte` und `--story` im Feed, `--brk` und `--brk-rgb` für Breaking (`07-icons-profil.css`), `rekordZaehlung` und `nextRecordFor` (`34-chronik-rekorde.js`).
 
 ## Prüfung
 
-`tests/blatt` hält Besitzleiste und Podest je Spieler aneinander, misst Farbfamilien und Kanten im Feed, im Profil die Klassenfarben der Auszeichnungen und die Kante unter jeder Überschrift auf jeder Stufe, in der Chronik-Matrix die Farbe jeder Zelle nach ihrer Stufe und den Glanz nur auf Gold; `tests/zeichen` die Farbe des Pfeils der Prestige-Bilanz gegen die Beträge daneben.
+`tests/blatt` hält Besitzleiste und Podest je Spieler aneinander, misst Farbfamilien und Kanten im Feed, im Profil die Klassenfarben der Auszeichnungen und die Kante unter jeder Überschrift auf jeder Stufe, in der Chronik-Matrix die Farbe jeder Zelle nach ihrer Stufe und den Glanz nur auf Gold; `tests/zeichen` die Farbe des Pfeils der Prestige-Bilanz gegen die Beträge daneben; `tests/blatt` die Farbe von Breaking: Violett auf der Insignium-Karte, Rot auf jeder anderen.
 
 ## Herleitung
 
@@ -34,7 +34,10 @@ Wertung: Rubrikgold bleibt Spieler des Tages und Woche vorbehalten; die
 Karte des Tages trägt Gold nur als übergeordneten Auswahlschimmer. Kühles
 Metall führt durch Ewige Tafel und Bestmarken, Violett durch Insignien und Auszeichnungen,
 Grün durch positive Spieltagsdynamik, Bronze durch das direkte Duell und
-Rot durch Breaking oder eine negative Richtung. Fun Facts bleiben die
+Rot durch Breaking oder eine negative Richtung. Die erste volle
+Insignium-Stufe kam als Breaking zuerst in Rot herein und las sich auf
+den ersten Blick wie ein Rückfall; seither trägt Breaking die Farbe der
+Insignium-Karte. Fun Facts bleiben die
 leiseste Kartenform, tragen innerhalb davon aber einen kleinen Farbschnitt:
 Blau für Liga/Chronik, Violett für Spieler/Laufbahn/Auszeichnungen, Grün
 für Form und Bronze für Duelle.
