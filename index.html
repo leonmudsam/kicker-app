@@ -991,6 +991,13 @@
   .sheet-leiste.titel-an::before,.sheet-leiste.titel-an::after{opacity:1}
   .sheet-leiste.titel-an .sheet-titel{opacity:1}
   .sheet-leiste.titel-an .sheet-grab{opacity:0}
+  .sheet-tag{position:absolute;top:6px;left:0;max-width:calc(50% - 30px);height:34px;line-height:34px;
+    font-family:'Sometype Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s}
+  .sheet-tag b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:12px;color:var(--ink);
+    letter-spacing:.02em;text-transform:uppercase;margin-right:4px}
+  .sheet-leiste.tag-an::before,.sheet-leiste.tag-an::after{opacity:1}
+  .sheet-leiste.tag-an .sheet-tag{opacity:1}
   .sheet-leiste:has(.sheet-aktion) .sheet-titel{max-width:calc(100% - 184px)}
   @keyframes sheetNudge { 0%,100%{transform:translateY(0)} 25%{transform:translateY(-4px)} 75%{transform:translateY(2px)} }
   .sheet.sheet-nudge{animation:sheetNudge .28s ease-out}
@@ -7434,7 +7441,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.12e36e96';
+const BUILD_VERSION='2026.12.10.bcbc521a';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -15902,6 +15909,34 @@ function _titelBeobachten(sheet){
   }, {root:sheet, rootMargin:'-46px 0px 0px 0px'});
   io.observe(h);
   sheet._titelBeob = io;
+}
+function _feedTagOben(liste){
+  const sheet = liste && liste.closest('.sheet');
+  const leiste = sheet && sheet.querySelector('.sheet-leiste');
+  if(!leiste || typeof IntersectionObserver === 'undefined') return;
+  let tag = leiste.querySelector('.sheet-tag');
+  if(!tag){
+    tag = document.createElement('div');
+    tag.className = 'sheet-tag'; tag.setAttribute('aria-hidden', 'true');
+    leiste.insertBefore(tag, leiste.firstChild);
+  }
+  if(!liste._tagBeob){
+    const weg = liste._tagWeg = new Set();
+    liste._tagBeob = new IntersectionObserver(e => {
+      e.forEach(x => { if(x.isIntersecting) weg.add(x.target); else weg.delete(x.target); });
+      let letzter = null;
+      liste.querySelectorAll('.nf-tag').forEach(k => { if(weg.has(k)) letzter = k; });
+      if(letzter){
+        const t = s => { const el = letzter.querySelector(s); return el ? el.textContent.trim() : ''; };
+        tag.innerHTML = `<b>${esc(t('.nf-tag-wt'))}</b> ${esc(t('.nf-tag-dt'))}`;
+      }
+      leiste.classList.toggle('tag-an', !!letzter);
+    }, {root:sheet, rootMargin:`100000px 0px ${46 - Math.round(sheet.clientHeight)}px 0px`});
+  }
+  liste.querySelectorAll('.nf-tag').forEach(k => {
+    if(k._tagBeobachtet) return;
+    k._tagBeobachtet = true; liste._tagBeob.observe(k);
+  });
 }
 let _sheetAnimating = false;
 function _afterTransition(el, prop, ms, fn){
@@ -27759,6 +27794,7 @@ function _renderNewsFeed(){
   if(!schonOffen) _feedLicht(sheetEl);
   const liste = sheetEl.querySelector('.nf-liste');
   _feedKartenSicht(liste);
+  if(liste) _feedTagOben(liste);
   _newsFeedOffen = nachreichen.length && liste
     ? {liste, jobs:nachreichen, index:0, version:_cache.version} : null;
   if(_newsFeedOffen) _newsFeedPlan(_newsFeedOffen);
@@ -27806,6 +27842,7 @@ function _newsFeedRest(alles = true){
       ? job.kopf + `<div class="nf-feed" data-feed-tag="${esc(job.tag)}">${html}</div>` : html);
   } while(alles && o.index < o.jobs.length);
   _feedKartenSicht(o.liste);
+  _feedTagOben(o.liste);
   if(o.index >= o.jobs.length) _newsFeedOffen = null;
 }
 function _newsFeedPlan(o){

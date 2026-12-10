@@ -3314,6 +3314,43 @@ const ok = (c, msg, det) => {
      && _rot(brkFarbe.rot.punkt) && _rot(brkFarbe.rot.schein),
      'jedes andere Breaking bleibt rot', JSON.stringify(brkFarbe.rot));
 
+  // Der Tag des Feeds läuft klein oben links in der Leiste mit: erst wenn
+  // ein Tageskopf unter ihr verschwindet, dann immer der letzte davon, auch
+  // nach einem Sprung über zwei Köpfe hinweg (zurück aus einer Story an die
+  // alte Stelle) — dort meldete ein Beobachter des Fensters nichts, und oben
+  // stand der Tag davor. Links, ohne Griff und Kreuz zu berühren.
+  const feedTag = await page.evaluate(async () => {
+    const E = window.__k ? (c => window.__k.eval(c)) : window.__perfEval;
+    // Der Bestand wird danach zurückgelegt: spätere Prüfungen lesen ihn.
+    E("window.__feedTagAlt = {s:_cache._stories, c:_cache._consolFrom}; closeSheet(true); _cache._stories = _buildStories(); _cache._consolFrom = null; openNewsFeed(); _newsFeedRest(true); 0");
+    const warte = ms => new Promise(r => setTimeout(r, ms));
+    const sh = document.getElementById('sheet');
+    await warte(400);
+    const koepfe = [...sh.querySelectorAll('.nf-tag')];
+    if(koepfe.length < 3) return {zuWenig:koepfe.length};
+    const y = k => k.getBoundingClientRect().top - sh.getBoundingClientRect().top + sh.scrollTop;
+    const lies = () => { const l = sh.querySelector('.sheet-leiste'), t = l && l.querySelector('.sheet-tag');
+      return (l && l.classList.contains('tag-an') ? '' : 'aus:') + (t ? t.textContent.replace(/\s+/g, ' ').trim() : ''); };
+    const kopf = k => (k.querySelector('.nf-tag-wt').textContent + ' ' + k.querySelector('.nf-tag-dt').textContent).replace(/\s+/g, ' ').trim();
+    // Mitten in einen Tag, nicht eine feste Strecke unter seinen Kopf: ein
+    // Tag mit einer kurzen Karte ist nach 200 px schon vorbei.
+    const mitte = i => (y(koepfe[i]) + (koepfe[i + 1] ? y(koepfe[i + 1]) : y(koepfe[i]) + 400)) / 2;
+    const o = {soll:koepfe.slice(0, 3).map(kopf)};
+    sh.scrollTop = 0; await warte(300); o.oben = lies();
+    sh.scrollTop = mitte(0); await warte(300); o.eins = lies();
+    sh.scrollTop = mitte(2); await warte(300); o.sprung = lies();
+    const t = sh.querySelector('.sheet-tag').getBoundingClientRect(), g = sh.querySelector('.sheet-grab').getBoundingClientRect(),
+      zu = sh.querySelector('.sheet-zu').getBoundingClientRect(), s = sh.getBoundingClientRect();
+    o.lage = {links:Math.round(t.left - s.left), frei:t.right <= g.left + 1 && t.right < zu.left, oben:Math.round(t.top - s.top)};
+    sh.scrollTop = mitte(0); await warte(300); o.zurueck = lies();
+    E('closeSheet(true); _cache._stories = window.__feedTagAlt.s; _cache._consolFrom = window.__feedTagAlt.c; 0');
+    return o;
+  });
+  ok(!feedTag.zuWenig && /^aus:/.test(feedTag.oben) && feedTag.eins === feedTag.soll[0] && feedTag.sprung === feedTag.soll[2]
+     && feedTag.zurueck === feedTag.soll[0] && feedTag.lage.links < 30 && feedTag.lage.frei && feedTag.lage.oben < 40,
+     'im Feed läuft der Tag klein oben links in der Leiste mit, auch nach einem Sprung über zwei Tage, und berührt weder Griff noch Kreuz',
+     JSON.stringify(feedTag));
+
   // Was am Ende eines Zeitraums hervorsticht, trägt die Zeile selbst: ein
   // Licht läuft über sie, die Kante in Gold (legendär) oder Violett (erste
   // volle Stufe) [§C25]; die übrigen Zeilen stehen still und die Ehrung

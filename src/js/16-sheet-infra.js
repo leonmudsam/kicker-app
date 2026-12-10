@@ -55,6 +55,45 @@ function _titelBeobachten(sheet){
   io.observe(h);
   sheet._titelBeob = io;
 }
+// Der Tag des Feeds in der Leiste, klein oben links: im Feed stand nach dem
+// ersten Wischen unter zwanzig Karten nirgends mehr, von welchem Tag die
+// Karte vor einem ist, und der Kopf „Gestern 09.12.26" lag drei Bildschirme
+// weiter oben. Es gilt der letzte Tageskopf, der unter der Leiste
+// verschwunden ist; kommt er zurück, gilt wieder der davor. Wie der Titel
+// des Profils über einen Beobachter, nicht in jedem Bild. Die Köpfe kommen
+// mit den Karten nach und nach dazu, jeder Aufruf beobachtet die neuen.
+// Beobachtet wird alles von weit oben bis unter die Leiste, nicht das
+// Fenster: ein Sprung über einen Kopf hinweg (zurück aus einer Story an die
+// alte Stelle) ließ ihn vorher und nachher außerhalb des Fensters, der
+// Beobachter meldete nichts, und oben stand noch der Tag davor.
+function _feedTagOben(liste){
+  const sheet = liste && liste.closest('.sheet');
+  const leiste = sheet && sheet.querySelector('.sheet-leiste');
+  if(!leiste || typeof IntersectionObserver === 'undefined') return;
+  let tag = leiste.querySelector('.sheet-tag');
+  if(!tag){
+    tag = document.createElement('div');
+    tag.className = 'sheet-tag'; tag.setAttribute('aria-hidden', 'true');
+    leiste.insertBefore(tag, leiste.firstChild);
+  }
+  if(!liste._tagBeob){
+    const weg = liste._tagWeg = new Set();
+    liste._tagBeob = new IntersectionObserver(e => {
+      e.forEach(x => { if(x.isIntersecting) weg.add(x.target); else weg.delete(x.target); });
+      let letzter = null;
+      liste.querySelectorAll('.nf-tag').forEach(k => { if(weg.has(k)) letzter = k; });
+      if(letzter){
+        const t = s => { const el = letzter.querySelector(s); return el ? el.textContent.trim() : ''; };
+        tag.innerHTML = `<b>${esc(t('.nf-tag-wt'))}</b> ${esc(t('.nf-tag-dt'))}`;
+      }
+      leiste.classList.toggle('tag-an', !!letzter);
+    }, {root:sheet, rootMargin:`100000px 0px ${46 - Math.round(sheet.clientHeight)}px 0px`});
+  }
+  liste.querySelectorAll('.nf-tag').forEach(k => {
+    if(k._tagBeobachtet) return;
+    k._tagBeobachtet = true; liste._tagBeob.observe(k);
+  });
+}
 // Sauberer Übergang beim Stapeln/Zurückgehen: aktuelles Sheet nach unten
 // „schließen", Inhalt tauschen, neues Sheet hochschieben — genau wie beim
 // normalen Öffnen/Schließen (kein hartes Aufpoppen). swapFn ersetzt den Inhalt

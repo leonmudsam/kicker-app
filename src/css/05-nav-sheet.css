@@ -173,6 +173,16 @@
   .sheet-leiste.titel-an::before,.sheet-leiste.titel-an::after{opacity:1}
   .sheet-leiste.titel-an .sheet-titel{opacity:1}
   .sheet-leiste.titel-an .sheet-grab{opacity:0}
+  /* Der Tag des Feeds klein oben links (`_feedTagOben`), auf derselben
+     deckenden Fläche wie der Titel; der Griff bleibt in der Mitte. In der
+     Schrift des Tageskopfs, kleiner: man erkennt ihn als denselben Tag. */
+  .sheet-tag{position:absolute;top:6px;left:0;max-width:calc(50% - 30px);height:34px;line-height:34px;
+    font-family:'Sometype Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s}
+  .sheet-tag b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:12px;color:var(--ink);
+    letter-spacing:.02em;text-transform:uppercase;margin-right:4px}
+  .sheet-leiste.tag-an::before,.sheet-leiste.tag-an::after{opacity:1}
+  .sheet-leiste.tag-an .sheet-tag{opacity:1}
   /* Neben Aktion und Kreuz rechts bleibt der Titel in der Mitte und weicht beiden. */
   .sheet-leiste:has(.sheet-aktion) .sheet-titel{max-width:calc(100% - 184px)}
   /* Nudge-Animation: wenn Backdrop-Click während Schutz-Phase blockiert wird,
