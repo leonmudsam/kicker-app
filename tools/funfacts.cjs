@@ -112,7 +112,8 @@ async function lauf(browser, NOW, von, nur){
   for(let i = 0; i < funde.n; i++){
     const s = await K(`(function(){ const s = window.__bsp[${i}]; let h = document.getElementById('gal'); if(!h){ h = document.createElement('div'); h.id = 'gal'; document.body.appendChild(h); }
       h.style.cssText = 'position:fixed;inset:0;z-index:99999;background:var(--bg);padding:16px;overflow:auto';
-      h.innerHTML = '<div class="nf-liste" style="max-width:358px">' + _newsCardHtmlM2(s, false) + '</div>'; return {k:s.dataRef.sub, title:s.title, desc:s.desc, tag:s._tag}; })()`);
+      h.innerHTML = '<div class="nf-liste" style="max-width:358px">' + _newsCardHtmlM2(s, false) + '</div>'; let weiter = []; try { weiter = (_newsWeiterKnoepfe(s) || []).filter(Boolean).map(x => x.label); } catch(e){ weiter = ['Fehler: ' + e.message]; }
+      return {k:s.dataRef.sub, title:s.title, desc:s.desc, tag:s._tag, weiter}; })()`);
     await page.waitForTimeout(200);
     const el = await page.$('#gal .nf-card');
     if(el) s.bild = 'data:image/jpeg;base64,' + (await el.screenshot({type:'jpeg', quality:82})).toString('base64');
@@ -133,7 +134,7 @@ function seite(keys, karten, fr){
   const inhalt = gruppen.map((g, gi) => `<section class="gr" id="g${gi}"><h2>${esc(g.n)}</h2><div class="raster">${g.e.map(e => `
 <article class="ff"><figure>${e.bild ? `<img src="${e.bild}" alt="${esc(e.title)}" loading="lazy">` : '<div class="leer">In diesen Partien noch nicht gezogen</div>'}</figure>
 <div class="txt"><p class="frage">${esc(e.name.charAt(0).toUpperCase() + e.name.slice(1))}${e.zusatz ? `<span> · ${esc(e.zusatz)}</span>` : ''}</p>
-${e.desc ? `<p class="satz">${esc(e.desc)}</p>` : ''}${e.tag ? `<p class="bsp">Beispiel vom ${tagFmt(e.tag)}</p>` : ''}</div></article>`).join('')}</div></section>`).join('');
+${e.desc ? `<p class="satz">${esc(e.desc)}</p>` : ''}${e.bild ? `<p class="weg${e.weiter && e.weiter.length ? '' : ' fehlt'}">${e.weiter && e.weiter.length ? esc(e.weiter.join(' · ')) + ' · ' : 'Kein Weg weiter · '}Schließen</p>` : ''}${e.tag ? `<p class="bsp">Beispiel vom ${tagFmt(e.tag)}</p>` : ''}</div></article>`).join('')}</div></section>`).join('');
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fun Facts · ${APP}</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Sometype+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
@@ -158,6 +159,7 @@ h2{font:400 22px/1.1 'Archivo Black',sans-serif;margin:0 0 16px;color:var(--acid
 .txt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .frage{margin:0;font-weight:600}.frage span{font-weight:400;color:var(--mut)}
 .satz{margin:0;color:var(--ink2);font-size:15px}
+.weg{margin:4px 0 0;font-size:14px;color:var(--acid)}.weg.fehlt{color:#f87171}
 .bsp{margin:auto 0 0;font:13px 'Sometype Mono',monospace;color:var(--mut)}
 </style></head><body>
 <header><h1>Fun Facts der ${APP}</h1><p class="lead">Jede Frage, die der Feed an stillen Tagen stellt, mit ihrer jüngsten Karte und dem Satz, der im Blatt darunter steht.</p></header>
@@ -183,5 +185,9 @@ h2{font:400 22px/1.1 'Archivo Black',sans-serif;margin:0 0 16px;color:var(--acid
   const fehler = [...haupt.fehler, ...halb.fehler, ...jahr.fehler];
   console.log(`${haupt.keys.length - fehlt.length} von ${haupt.keys.length} Fragen mit Karte → ${path.relative(process.cwd(), AUS)}`);
   if(fehlt.length) console.log('ohne Beispiel: ' + fehlt.join(', '));
+  // Jedes Blatt führt dorthin, wovon es erzählt [§C33]; ein Fun Fact nur
+  // mit „Schließen“ endet in einer Sackgasse.
+  const ohneWeg = karten.filter(c => !(c.weiter || []).length).map(c => c.k);
+  if(ohneWeg.length) console.log('ohne Weg weiter: ' + ohneWeg.join(', '));
   if(fehler.length){ console.log('Fehler der Seite:\n' + fehler.slice(0, 5).join('\n')); process.exitCode = 1; }
 })();

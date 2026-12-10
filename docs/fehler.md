@@ -42,5 +42,8 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   blieb der Pool leer (die Marke der Partien begann bei 50). Jede Frage über
   eine junge, eine kleine und eine große Liga laufen lassen (`tests/ambient`,
   Abschnitt 8a).
+- Eine neue Frage ohne `fuss` in `_ndFaktBlatt` — ihr Blatt endete bei
+  „Schließen“. Der Rückfall führt nur ins Profil oder in die Rangliste,
+  nicht dorthin, wovon sie erzählt; `tests/ambient` fängt das leere Ende.
 - Eine gespeicherte Story durch Code „repariert“ erwartet — Storys sind
   Snapshots; siehe `docs/auftrag.md`, Datenbank.

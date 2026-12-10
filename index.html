@@ -7468,7 +7468,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.1cf5a143';
+const BUILD_VERSION='2026.12.10.4067ea92';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -32676,6 +32676,10 @@ function _ndFaktBlatt(s){
   let wege = null;
   const fuss = k => { wege = (k || []).filter(Boolean); return ''; };
   const prim = k => k ? Object.assign({}, k, {prim:true}) : null;
+  const laufbahn = id => pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`} : null;
+  const ersatz = () => { const wer = pid || (d.ambientPids || [])[0];
+    return pm[wer] ? (d.prestige ? [prim(laufbahn(wer)), profil(wer)] : [prim(profil(wer))])
+      : [{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking"', prim:true}]; };
   const lauf = id => pm[id] ? `<div class="nd-section">Die letzten zehn Partien von ${esc(pm[id].name)}</div>${_ndFaktLauf(id, s)}` : '';
   const duoLauf = (a, b2) => {
     const t = new Date(s.when).getTime();
@@ -32810,8 +32814,14 @@ function _ndFaktBlatt(s){
     stange:(b, ab) => FF_FRAGEN.position(b, ab),
     duoringe:(b, ab) => FF_FRAGEN.duopodest(b, ab),
     kette:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', `${b.w | 0} von ${b.g | 0}`)) : '') + FF_FRAGEN.duo(b, ab),
-    teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab)
+    teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab),
+    quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + ohneFrage(ab),
+    tempolauf:(b, ab) => fuss([prim(profil(b.hl))]) + ohneFrage(ab),
+    weg:(b, ab) => fuss([prim(laufbahn(b.p)), profil(b.p)]) + ohneFrage(ab)
   };
+  const ohneFrage = ab => !pid || !pm[pid] ? ''
+    : d.prestige ? ab('Der Stand am Zeichen', _newsInsigniumBlock(pid))
+    : ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s));
   if(bild){
     const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
     const b = d.bild || {};
@@ -32821,22 +32831,23 @@ function _ndFaktBlatt(s){
     else if(b.f === 'halbzeit') mitte = ab('Die Spitze des Monats', (b.tab || []).some(x => pm[x[0]])
         ? `<div class="ff ff-rennen gross">${_ffRennen({r:(b.tab || []).filter(x => pm[x[0]]).map(x => ({p:x[0],
           w:Math.max(0, x[1]) / Math.max(1, ...(b.tab || []).map(y => y[1])), t:x[1] + ' Elo'}))})}</div>` : '')
-      + ab('Die Monatschroniken', b.tafel ? `<div class="ff ff-tafel gross">${_ffTafel(b.tafel)}</div>` : '');
+      + ab('Die Monatschroniken', b.tafel ? `<div class="ff ff-tafel gross">${_ffTafel(b.tafel)}</div>` : '')
+      + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"', prim:true}]);
     else if(FF_FRAGEN[b.f]) mitte = FF_FRAGEN[b.f](b, ab) || '';
-    else if(d.prestige && pid && pm[pid]) mitte = ab('Der Stand am Zeichen', _newsInsigniumBlock(pid));
-    else if(pid && pm[pid]) mitte = ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s));
+    else mitte = ohneFrage(ab);
     const erkl = String(s.desc || '').trim();
     return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + (erkl ? `<div class="nd-desc nd-ff-erkl">${_newsBetont(erkl)}</div>` : ''),
-      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : '', fuss:wege};
+      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : '', fuss:wege && wege.length ? wege : ersatz()};
   }
   if(d.leiter || !pid || !pm[pid] || d.vv == null || d.vv === '') return null;
   const kopf = _ndHeldBuehne(pid, d.vv, d.vl || '', false, '');
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   const rahmen = h => h ? `<div class="nd-ff-mitte">${h}</div>` : '';
-  if(d.prestige) return {kopf, mitte:rahmen(ab('Der Stand am Zeichen', _newsInsigniumBlock(pid)))};
+  if(d.prestige) return {kopf, mitte:rahmen(ab('Der Stand am Zeichen', _newsInsigniumBlock(pid))), fuss:ersatz()};
   if(d.chronicle) return {kopf, mitte:rahmen(_newsVerfolger(d.chronicle, [pid], null)
-    || ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s)))};
-  return {kopf, mitte:rahmen(ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s)))};
+    || ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s))),
+    fuss:[{label:'Zum Rekord', ic:'trophy', attr:`data-chron="${esc(d.chronicle)}"`, prim:true}, profil(pid)].filter(Boolean)};
+  return {kopf, mitte:rahmen(ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s))), fuss:ersatz()};
 }
 function _ndFaktLauf(pid, s){
   const t = new Date(s.when).getTime();

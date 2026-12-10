@@ -1860,6 +1860,14 @@ function _ndFaktBlatt(s){
   let wege = null;
   const fuss = k => { wege = (k || []).filter(Boolean); return ''; };
   const prim = k => k ? Object.assign({}, k, {prim:true}) : null;
+  const laufbahn = id => pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`} : null;
+  // Ein Fun Fact ohne eigenen Weg (die Halbzeit, der Jahresrückblick,
+  // gespeicherte Karten älterer Formen) führt zu dem, von dem er spricht:
+  // bei Prestige in die Laufbahn, sonst ins Profil, ohne Spieler in die
+  // Rangliste. Vorher endeten fünf Blätter bei „Schließen“.
+  const ersatz = () => { const wer = pid || (d.ambientPids || [])[0];
+    return pm[wer] ? (d.prestige ? [prim(laufbahn(wer)), profil(wer)] : [prim(profil(wer))])
+      : [{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking"', prim:true}]; };
   const lauf = id => pm[id] ? `<div class="nd-section">Die letzten zehn Partien von ${esc(pm[id].name)}</div>${_ndFaktLauf(id, s)}` : '';
   // Die letzten zehn gemeinsamen Partien eines Duos bis zur Karte, wie
   // `_ndFaktLauf` für einen Spieler.
@@ -2035,8 +2043,23 @@ function _ndFaktBlatt(s){
     stange:(b, ab) => FF_FRAGEN.position(b, ab),
     duoringe:(b, ab) => FF_FRAGEN.duopodest(b, ab),
     kette:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', `${b.w | 0} von ${b.g | 0}`)) : '') + FF_FRAGEN.duo(b, ab),
-    teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab)
+    teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab),
+    // Die Fragen der Laufbahn: woher das Prestige kam und der Weg durch
+    // die Leiter führen in die Laufbahn, das Tempo ins Profil. Ihre Mitte
+    // bleibt die jeder Frage ohne eigene Zahlen (`ohneFrage`): ein Eintrag
+    // hier, der nur den Fuß setzte, nahm dem Blatt den Stand am Zeichen
+    // und die letzten zehn Partien.
+    quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + ohneFrage(ab),
+    tempolauf:(b, ab) => fuss([prim(profil(b.hl))]) + ohneFrage(ab),
+    weg:(b, ab) => fuss([prim(laufbahn(b.p)), profil(b.p)]) + ohneFrage(ab)
   };
+  // Die Mitte einer Frage ohne eigene Zahlen: bei Prestige der Stand am
+  // Zeichen, sonst die letzten zehn Partien dessen, von dem sie spricht.
+  // Wessen Partien es sind, steht dabei: „Die letzten zehn Partien" unter
+  // einer Karte über die ganze Liga las sich als die der Liga.
+  const ohneFrage = ab => !pid || !pm[pid] ? ''
+    : d.prestige ? ab('Der Stand am Zeichen', _newsInsigniumBlock(pid))
+    : ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s));
   if(bild){
     const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
     const b = d.bild || {};
@@ -2048,7 +2071,8 @@ function _ndFaktBlatt(s){
     else if(b.f === 'halbzeit') mitte = ab('Die Spitze des Monats', (b.tab || []).some(x => pm[x[0]])
         ? `<div class="ff ff-rennen gross">${_ffRennen({r:(b.tab || []).filter(x => pm[x[0]]).map(x => ({p:x[0],
           w:Math.max(0, x[1]) / Math.max(1, ...(b.tab || []).map(y => y[1])), t:x[1] + ' Elo'}))})}</div>` : '')
-      + ab('Die Monatschroniken', b.tafel ? `<div class="ff ff-tafel gross">${_ffTafel(b.tafel)}</div>` : '');
+      + ab('Die Monatschroniken', b.tafel ? `<div class="ff ff-tafel gross">${_ffTafel(b.tafel)}</div>` : '')
+      + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"', prim:true}]);
     // Die acht Fragen [§C33]: unter der Bühne die Zahlen, aus denen das
     // Bild entsteht, so wie sie am Tag der Karte standen, und im Fuß der
     // Weg zu dem Teil der App, der dieselbe Frage stellt. Vorher endete
@@ -2056,10 +2080,7 @@ function _ndFaktBlatt(s){
     // Landkarte oder das Duo sehen wollte, aus dem die Zahl kam, musste
     // es selbst suchen.
     else if(FF_FRAGEN[b.f]) mitte = FF_FRAGEN[b.f](b, ab) || '';
-    else if(d.prestige && pid && pm[pid]) mitte = ab('Der Stand am Zeichen', _newsInsigniumBlock(pid));
-    // Wessen Partien es sind, steht dabei: „Die letzten zehn Partien" unter
-    // einer Karte über die ganze Liga las sich als die der Liga.
-    else if(pid && pm[pid]) mitte = ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s));
+    else mitte = ohneFrage(ab);
     // Unter der Bühne die Erklärung: was gemessen ist und ab wann es zählt.
     // Auf der Karte steht sie nicht [§C33]; gespeicherte Karten zeigen hier
     // ihren alten Satz.
@@ -2069,16 +2090,17 @@ function _ndFaktBlatt(s){
     // unter die Bezeichnung, wenn beide nicht in eine Zeile passen. Vorher
     // stand „Im Sturm, 104 Partienschlechter als im Schnitt".
     return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + (erkl ? `<div class="nd-desc nd-ff-erkl">${_newsBetont(erkl)}</div>` : ''),
-      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : '', fuss:wege};
+      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : '', fuss:wege && wege.length ? wege : ersatz()};
   }
   if(d.leiter || !pid || !pm[pid] || d.vv == null || d.vv === '') return null;
   const kopf = _ndHeldBuehne(pid, d.vv, d.vl || '', false, '');
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   const rahmen = h => h ? `<div class="nd-ff-mitte">${h}</div>` : '';
-  if(d.prestige) return {kopf, mitte:rahmen(ab('Der Stand am Zeichen', _newsInsigniumBlock(pid)))};
+  if(d.prestige) return {kopf, mitte:rahmen(ab('Der Stand am Zeichen', _newsInsigniumBlock(pid))), fuss:ersatz()};
   if(d.chronicle) return {kopf, mitte:rahmen(_newsVerfolger(d.chronicle, [pid], null)
-    || ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s)))};
-  return {kopf, mitte:rahmen(ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s)))};
+    || ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s))),
+    fuss:[{label:'Zum Rekord', ic:'trophy', attr:`data-chron="${esc(d.chronicle)}"`, prim:true}, profil(pid)].filter(Boolean)};
+  return {kopf, mitte:rahmen(ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s))), fuss:ersatz()};
 }
 // Die zehn Partien vor der Karte als Lauf und als Bilanz.
 function _ndFaktLauf(pid, s){

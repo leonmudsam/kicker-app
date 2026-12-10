@@ -875,7 +875,7 @@ ok(_ffFalsch.length === 0,
 // anderer Wert der Grafik zufällig gleich groß ist, kommt vor und bleibt
 // unter 5 %.
 const _ffKarte = JSON.parse(K.eval(`(function(){
-  const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?', satz = [], blatt = [], doppelt = [];
+  const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?', satz = [], blatt = [], doppelt = [], ohneWeg = [];
   let n = 0;
   const zahlen = t => { t = String(t).replace(/(\\d)\\.(\\d{3})/g, '$1$2').replace(/\\d+:\\d+|\\d{1,2}\\.\\d{1,2}\\.(\\d{2,4})?/g, ' ');
     return t.match(/\\d+(,\\d+)?/g) || []; };
@@ -894,15 +894,21 @@ const _ffKarte = JSON.parse(K.eval(`(function(){
       if(zahlen(bild).some(z => zt.has(z))) doppelt.push(t.key + ': ' + r.title);
       const bl = _ndFaktBlatt(s) || {}, k = String(bl.kopf || '');
       if(r.desc && !(k.indexOf('nd-buehne') >= 0 && k.indexOf('nd-ff-erkl') > k.indexOf('nd-buehne'))) blatt.push(t.key);
+      if(!(_newsWeiterKnoepfe(s) || []).filter(Boolean).length) ohneWeg.push(t.key);
     });
   });
-  return JSON.stringify({n, satz:[...new Set(satz)], blatt:[...new Set(blatt)], doppelt});
+  return JSON.stringify({n, satz:[...new Set(satz)], blatt:[...new Set(blatt)], doppelt, ohneWeg:[...new Set(ohneWeg)]});
 })()`));
 ok(_ffKarte.n > 100 && !_ffKarte.satz.length, 'die Karte eines Fun Facts trägt Titel und Grafik ohne Satz darunter',
    _ffKarte.satz.join(' ') || _ffKarte.n + ' Karten');
 ok(_ffKarte.doppelt.length <= _ffKarte.n * .05, 'die Zahl des Titels steht in der Grafik nicht noch einmal',
    _ffKarte.doppelt.length + ' von ' + _ffKarte.n + (_ffKarte.doppelt.length ? ': ' + _ffKarte.doppelt.slice(0, 3).join(' · ') : ''));
 ok(!_ffKarte.blatt.length, 'das Blatt trägt den erklärenden Satz unter der Grafik', _ffKarte.blatt.join(' ') || 'alle');
+// Neben „Schließen“ steht in jedem Blatt ein Weg zu dem, wovon der Fun Fact
+// erzählt: Profil, Laufbahn, Tafel, Duo, Rekord oder Rangliste. Fünf Fragen
+// (Prestige-Quellen, Tempo, Weg durch die Leiter, Halbzeit, Jahresrückblick)
+// endeten vorher in einer Sackgasse.
+ok(!_ffKarte.ohneWeg.length, 'jedes Blatt eines Fun Facts führt neben „Schließen“ weiter', _ffKarte.ohneWeg.join(' ') || 'alle');
 const _ffCm = JSON.parse(K.eval(`(function(){
   const ids = Object.keys(pmap()).slice(0, 4), pm = pmap();
   const h = _faktBild({dataRef:{type:'ambient', sub:'duo_chemie', bild:{f:'chemie', a:ids[0], b:ids[1], g:79, w:51, e:43.7,
