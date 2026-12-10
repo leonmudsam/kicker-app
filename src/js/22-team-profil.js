@@ -268,7 +268,7 @@ function showTeam(p1Id,p2Id){
   // ─── LIGA-TITEL (Team of the Season) ───
   const titlesHtml = d.seasonTitles.length ? `
     <div style="margin-bottom:18px">
-      ${blattAbschnittHtml('crown', 'Liga-Titel', d.seasonTitles.length + ' Titel')}
+      ${blattAbschnittHtml('crown', 'Liga-Titel')}
       <div class="pp-trophies" style="margin:0 -16px;padding:4px 16px">
         ${d.seasonTitles.map(t => `<div class="pp-tr team">
           <span class="ic svg-ic">${svgI('handshake')}</span>

@@ -465,8 +465,8 @@ Rekord-Blatt, ein Kasten mit Zeichen im Chronik-Blatt, ein 48-px-Gesicht
 neben „Awards" im Profil, der Stand als Überschrift im Blatt der Partie.
 Blätter über einen Menschen (Profil, Duo, Direkter Vergleich, Rückblicke,
 Stories) behalten ihren Heldenkopf: dort ist das Gesicht die Überschrift.
-Der Kopf eines Abschnitts ist `blattAbschnittHtml` — Zeichen, Name, rechts
-worauf er sich bezieht —, der Fuß `blattFussHtml`: höchstens zwei Wege, der wichtigere gefüllt, und
+Der Kopf eines Abschnitts ist `blattAbschnittHtml` — Zeichen und Name, ohne
+Zahl daneben [§C45] —, der Fuß `blattFussHtml`: höchstens zwei Wege, der wichtigere gefüllt, und
 als letzter Knopf „Schließen“ (`zu`), neben zwei Wegen nur als Kreuz. Der
 Fuß schwebt: er bleibt beim Scrollen am unteren Rand stehen, über einem
 Verlauf in die Farbe des Blatts, die leeren Knöpfe leicht durchscheinend —

@@ -5,7 +5,7 @@
 - Ein Blatt beantwortet zuerst seine Frage: was gemessen wird, als ein Satz unter dem Kopf (`.chron-hero`, ein Strich statt eines Kastens), darunter wer vorn liegt, als Podest oder Held. Was erklärt, steht darunter, nicht davor.
 - Eine Aussage, eine Darstellung. Eine Rangliste steht einmal, als Podest mit der Liste der übrigen; kein Punktstreifen „Wo im Feld“ und kein Satz „Dahinter: …“ daneben. Der Halter steht als Zeile unter dem Podest, mit dem Prestige, das ihm der Eintrag bringt (`.rek-halt`), nie als eigene Karte darüber. Ein Satz steht einmal: trägt ihn das Podest, nennt die Zeile des Halters nur Namen und Prestige, und unter den Zellen des Belegs steht „k von n“ (`kurz`). Eine Grafik, deren Linien sich nicht bewegen, fällt weg.
 - Die Regel steht auf Abruf: Erklärung, Zeitraum, Mindestzahl, Klasse, Art, die Rechnung des Prestiges und der Satz zum Strich einer Ehrung stehen unter „So wird gezählt“ am Ende des Blatts, zugeklappt (`regelFaltHtml`), nie als Tabelle oder Absatz zwischen den Zahlen.
-- Eine Überschrift trennt, sie zählt nicht: neben ihr steht keine Zahl, die das Blatt darunter schon zeigt („11 von 11 in der Wertung“, „49 insgesamt“, „Monatsenden“, „5 erfüllen die Bedingung“).
+- Eine Überschrift trennt, sie zählt nicht: neben ihr steht keine Zahl, die das Blatt darunter schon zeigt („11 von 11 in der Wertung“, „49 insgesamt“, „Monatsenden“, „5 erfüllen die Bedingung“, „Liga-Titel · 2 Titel“, „Nicht vergeben · 19“). Der Kopf eines Abschnitts (`blattAbschnittHtml`) nimmt keine Zahl an.
 - Wer in einem Blatt mehrfach vorkäme, steht einmal: das Insignium-Blatt zeigt je Spieler einen Block aus Weg durch die Stufe und einer Zeile, was der Tag an Prestige brachte und woher; die Ehrung zeigt je Spieler vier Kacheln, der Rest klappt auf („N weitere“, nie „1 weitere“). Dasselbe gilt für eine Zahl: der Kopf des Profils legt gleiche Elo-Werte (Aktuell, Spitze der Saison, Allzeit) in eine Kachel, deren Unterzeile sagt, was die Zahl zugleich ist; ohne Partie in der Saison steht ein Strich mit „noch keine Partie in der Saison“, nicht zwei Striche nebeneinander.
 - Was die Bühne eines Partie-Blatts trägt, steht darunter nicht noch einmal: trägt ihr Kopf die Elo jedes Spielers, nennt der Abschnitt darunter nur, wer in der Tabelle den Platz gewechselt hat („In der Tabelle“); trägt er die Siegchance als Zahl, fällt die Skala weg. Erkannt wird beides am Inhalt des Kopfs, nicht an einer Liste seiner Klassen. Die Leiste des Tages zeigt die Stände ohne Uhrzeit; die Zeit der Partie steht im Kopf des Blatts.
 
@@ -15,7 +15,7 @@
 
 ## Prüfung
 
-`tests/tafel` öffnet jedes Rekord-Blatt, jede Monatschronik der letzten drei Saisons und jedes Award-Blatt und zählt nach: kein „Wo im Feld“, keine Zahl neben einer Überschrift, keine Faktentabelle, kein Absatz und kein Punktstreifen, genau ein „So wird gezählt“ in Rekord und Chronik, zugeklappt und als letzter Abschnitt, und der Halter steht unter dem Podest. `tests/blatt` prüft, dass der Satz zum Strich einer Ehrung zugeklappt am Ende steht und nicht unter „Wer was geholt hat“. `tests/tafel` öffnet jedes Profil eines aktiven Spielers und verlangt, dass im Elo-Kopf keine Zahl zweimal steht und die Zahl der Spalten zur Zahl der Kacheln passt. `tests/blatt` öffnet jedes Blatt einer Partie und ihres Bündels und verlangt: trägt der Kopf die Elo jedes Spielers, steht darunter keine Elo-Zeile ohne Platzwechsel, trägt er die Siegchance, keine Skala, und die Tagesleiste trägt keine Uhrzeit.
+`tests/tafel` öffnet jedes Rekord-Blatt, jede Monatschronik der letzten drei Saisons und jedes Award-Blatt und zählt nach: kein „Wo im Feld“, keine Zahl neben einer Überschrift (auch in jedem Duo-Blatt, einem Duo mit Liga-Titel und der Chronik der laufenden Saison), keine Faktentabelle, kein Absatz und kein Punktstreifen, genau ein „So wird gezählt“ in Rekord und Chronik, zugeklappt und als letzter Abschnitt, und der Halter steht unter dem Podest. `tests/blatt` prüft, dass der Satz zum Strich einer Ehrung zugeklappt am Ende steht und nicht unter „Wer was geholt hat“. `tests/tafel` öffnet jedes Profil eines aktiven Spielers und verlangt, dass im Elo-Kopf keine Zahl zweimal steht und die Zahl der Spalten zur Zahl der Kacheln passt. `tests/blatt` öffnet jedes Blatt einer Partie und ihres Bündels und verlangt: trägt der Kopf die Elo jedes Spielers, steht darunter keine Elo-Zeile ohne Platzwechsel, trägt er die Siegchance, keine Skala, und die Tagesleiste trägt keine Uhrzeit.
 
 ## Herleitung
 
@@ -74,3 +74,10 @@ Jetzt entscheidet der Inhalt: stehen die vier Beträge im Kopf, bleibt
 darunter nur, wer den Platz gewechselt hat. Die Leiste des Tages trug unter
 jedem Stand die Uhrzeit, zwanzig Zahlen für zehn Partien, deren Reihenfolge
 die Leiste schon zeigt.
+
+Zwei Überschriften zählten noch, was darunter stand: „Liga-Titel · 2 Titel“
+über zwei Pokalen im Duo-Blatt und „Nicht vergeben · 19“ über neunzehn
+Zeilen in der Chronik der Saison. Der Kopf eines Abschnitts nimmt deshalb
+gar keine Zahl mehr an; wer eine braucht, schreibt sie in den Abschnitt.
+Die Chronik der Saison trug dazu als einziges Blatt noch die Überschrift des
+Profils (`.pp-sec-title h4`) in anderer Schrift und Größe [§C27].

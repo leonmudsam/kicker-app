@@ -151,14 +151,15 @@ function sheetNav(openChild, ueber){
 }
 window.sheetNav = sheetNav;
 
-// Der Kopf eines Abschnitts im Blatt [§C27]: ein leises Zeichen, der Name
-// in Großbuchstaben, rechts worauf er sich bezieht. Jedes Blatt baute ihn
-// selbst — als Inline-Style im Duo-Blatt, als `.pp-sec-title` im
-// Rekord-Blatt, als `.aw-list-label` im Award-Blatt — und kein zweites sah
-// aus wie das erste.
-function blattAbschnittHtml(ic, titel, rechts){
-  return `<div class="blatt-abschn">${ic ? svgI(ic) : ''}<span>${esc(titel)}</span>${
-    rechts ? `<em class="num">${esc(String(rechts))}</em>` : ''}</div>`;
+// Der Kopf eines Abschnitts im Blatt [§C27]: ein leises Zeichen und der
+// Name in Großbuchstaben. Jedes Blatt baute ihn selbst — als Inline-Style im
+// Duo-Blatt, als `.pp-sec-title` im Rekord-Blatt, als `.aw-list-label` im
+// Award-Blatt — und kein zweites sah aus wie das erste.
+// Eine Zahl daneben nimmt er nicht an [§C45]: „Liga-Titel · 2 Titel“ über
+// zwei Pokalen und „Nicht vergeben · 19“ über neunzehn Zeilen zählten, was
+// darunter schon stand, und wer eine Zahl rechts sah, las sie als Wert.
+function blattAbschnittHtml(ic, titel){
+  return `<div class="blatt-abschn">${ic ? svgI(ic) : ''}<span>${esc(titel)}</span></div>`;
 }
 
 // Die Regel auf Abruf [§C45]: was gezählt wird, über welchen Zeitraum, ab

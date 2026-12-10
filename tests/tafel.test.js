@@ -1715,10 +1715,17 @@ ok(_beleg.f.length === 0 && _beleg.zellen >= 4 && _beleg.felder === 0 && _beleg.
 // Wertung", bevor die Rangliste kam, und den Halter dreimal. Jedes Rekord-,
 // Chronik- und Award-Blatt wird geöffnet und nachgezählt.
 const _ruhe = JSON.parse(K.eval(`(function(){
-  const f = []; let rek = 0, mon = 0, aw = 0;
+  const f = []; let rek = 0, mon = 0, aw = 0, team = 0, tafel = 0;
   const st = globalThis.setTimeout; globalThis.setTimeout = fn => fn();
   const fang = fn => { let out = ''; const echt = openSheet; openSheet = x => { out = x; };
     try { fn(); } catch(e){ out = 'FEHLER ' + e.message; } finally { openSheet = echt; } return out; };
+  // „Liga-Titel · 2 Titel“ über zwei Pokalen im Duo-Blatt und „Nicht
+  // vergeben · 19“ über neunzehn Zeilen in der Chronik der Saison zählten,
+  // was darunter schon stand.
+  const kopfZahl = (art, id, out) => { const w = art + ' ' + id + ': ';
+    if(/^FEHLER/.test(out)) { f.push(w + out); return; }
+    if(/<div class="blatt-abschn">(?:(?!<\\/div>)[\\s\\S])*<em class="num">/.test(out)
+      || /<div class="pp-sec-title"[^>]*><div class="l"><h4>[^<]*<\\/h4><\\/div><div class="m">\\s*\\d/.test(out)) f.push(w + 'Zahl neben einer Überschrift'); };
   const pruef = (art, id, out, regelPflicht) => {
     const w = art + ' ' + id + ': ';
     if(/^FEHLER/.test(out)) { f.push(w + out); return; }
@@ -1740,12 +1747,23 @@ const _ruhe = JSON.parse(K.eval(`(function(){
     sids.forEach(sid => { let T; try { T = seasonTitles(sid); } catch(e){ return; }
       [...new Set(((T && T.awarded) || []).map(a => a.titleId))].forEach(tid => { mon++; pruef('Chronik', tid + '@' + sid, fang(() => showDisziplin(tid, sid)), true); }); });
     Object.keys(AWARD_META).forEach(k => { aw++; pruef('Award', k, fang(() => showAward(k)), false); });
+    const paare = new Set(); matches.forEach(m => [[m.a1, m.a2], [m.b1, m.b2]].forEach(p => { if(p[0] && p[1]) paare.add(p.slice().sort().join('|')); }));
+    paare.forEach(k => { const [x, y] = k.split('|'); team++; kopfZahl('Duo', k, fang(() => showTeam(x, y))); });
+    // Ein Duo mit Liga-Titel: die Testliga speichert keinen Sieger des
+    // Teams der Saison, also bekommt ein Duo für die Dauer der Prüfung einen.
+    { const s0 = seasons[0], alt = [s0.team_p1, s0.team_p2], [x, y] = [...paare][0].split('|');
+      s0.team_p1 = x; s0.team_p2 = y; invalidateCache();
+      try { const o = fang(() => showTeam(x, y)); team++;
+        if(!/Liga-Titel/.test(o)) f.push('Duo mit Titel: ohne Abschnitt Liga-Titel'); kopfZahl('Duo mit Titel', x + '|' + y, o); }
+      finally { s0.team_p1 = alt[0]; s0.team_p2 = alt[1]; invalidateCache(); } }
+    // Die laufende Saison zuerst: nur dort steht „Nicht vergeben“.
+    [...new Set([currentSeason().id].concat(sids))].forEach(sid => { tafel++; kopfZahl('Chronik der Saison', sid, fang(() => showSeasonTable(sid))); });
   } finally { globalThis.setTimeout = st; }
-  return JSON.stringify({rek, mon, aw, f:f.slice(0, 8), n:f.length});
+  return JSON.stringify({rek, mon, aw, team, tafel, f:f.slice(0, 8), n:f.length});
 })()`));
-ok(_ruhe.rek > 30 && _ruhe.mon > 20 && _ruhe.aw > 20 && _ruhe.n === 0,
-   'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift, keine Tabelle, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest',
-   _ruhe.f.slice(0, 4).join(' · ') || _ruhe.rek + ' Rekorde, ' + _ruhe.mon + ' Chroniken, ' + _ruhe.aw + ' Awards');
+ok(_ruhe.rek > 30 && _ruhe.mon > 20 && _ruhe.aw > 20 && _ruhe.team > 10 && _ruhe.tafel >= 3 && _ruhe.n === 0,
+   'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift (auch nicht im Duo-Blatt und in der Chronik der Saison), keine Tabelle, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest',
+   _ruhe.f.slice(0, 4).join(' · ') || _ruhe.rek + ' Rekorde, ' + _ruhe.mon + ' Chroniken, ' + _ruhe.aw + ' Awards, ' + _ruhe.team + ' Duos, ' + _ruhe.tafel + ' Saisons');
 
 // ── Die Meisterbühne [§C31] ─────────────────────────────────────────
 // Der Meister stand im Feed als Karte ohne ein einziges Bild, und sein Blatt

@@ -277,7 +277,7 @@
   .rek-bk .l{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
     letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
   /* Die Zahl neben einer Überschrift steht überall in 10,5 px Mono und
-     gedämpft (.pp-sec-title .m, .rek-g-z, .blatt-abschn em); hier stand
+     gedämpft (.pp-sec-title .m, .rek-g-z); hier stand
      sie in 9,5, bei den Gruppen in 11, im Blatt in 10 und blasser. */
   .rek-bk .r{font-size:10.5px;color:var(--muted)}
   /* Zahl, Säule und Gesicht brauchen zusammen 84 px; bei 62 lief das

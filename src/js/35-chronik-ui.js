@@ -117,11 +117,13 @@ function showSeasonTable(sid){
       </div><div style="height:14px"></div>` : ''}
     <div class="tplates">${offen.map(a => _titlePlateHtml(a, {sid, schatten:chronikUeberschattet(T, a)})).join('')}</div>
     ${_chronRestHtml('tplates', weitere.map(a => _titlePlateHtml(a, {sid, schatten:chronikUeberschattet(T, a)})).join(''), weitere.length)}
-    ${emptyNames.length ? `<div class="pp-sec-title" style="margin-top:16px"><div class="l"><h4>Ohne Eintrag</h4></div></div>
+    ${/* Die Abschnitte eines Blatts sind `blattAbschnittHtml` [§C27]; hier
+         stand die Überschrift des Profils (`.pp-sec-title h4`) in einer
+         anderen Schrift, Größe und Laufweite als die Abschnitte daneben. */''}${emptyNames.length ? `${blattAbschnittHtml('', 'Ohne Eintrag')}
       <div class="tempty">${esc(emptyNames.join(', '))}<span>Keine Bedingung erfüllt, die Saison zählt trotzdem.</span></div>` : ''}
-    ${zuWenigNames.length ? `<div class="pp-sec-title" style="margin-top:16px"><div class="l"><h4>Nicht gewertet</h4></div></div>
+    ${zuWenigNames.length ? `${blattAbschnittHtml('', 'Nicht gewertet')}
       <div class="tempty">${esc(zuWenigNames.join(', '))}<span>Eine Monatschronik gibt es ab ${CHRONIK_MIN_SPIELE} eigenen Partien im Monat.</span></div>` : ''}
-    ${unawarded.length ? `<div class="pp-sec-title" style="margin-top:16px"><div class="l"><h4>Nicht vergeben</h4></div><div class="m">${unawarded.length}</div></div>
+    ${unawarded.length ? `${blattAbschnittHtml('', 'Nicht vergeben')}
       <div class="tunawarded">${unawarded.map(t => {
         // Wer der Bedingung am naechsten kommt. Vorher stand hier nur die
         // Bedingung, und acht der siebenundzwanzig Eintraege ueberhaupt: der
