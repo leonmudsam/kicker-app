@@ -2094,22 +2094,21 @@ const ok = (c, msg, det) => {
   // ── Das Blatt einer Partie zeigt, was in ihr zu sehen war ────────
   //    Es hatte gar keinen Fall: wer eine Partie-Karte oeffnete, sah den
   //    Satz, den er auf der Karte schon gelesen hatte. Jetzt stehen die
-  //    Siegchance auf ihrer Skala und die Elo-Wirkung je Spieler darin — und
-  //    beides ist gezeichnet, also wird es gemessen und nicht behauptet.
+  //    Siegchance auf ihrer Skala und die Elo-Wirkung je Spieler darin, wo
+  //    der Kopf sie nicht schon trägt [§C45] — gemessen an einem echten
+  //    Blatt mit einem solchen Kopf. Beides ist gezeichnet, also wird es
+  //    gemessen und nicht behauptet.
   const spielBlatt = await page.evaluate(() => {
     const K = window.__k.eval.bind(window.__k);
     const markup = K(`(function(){
-      const tage=[...new Set(matches.map(m=>tagKey(mts(m))))].sort();
-      const m=_newsTagMs(tage[tage.length-1])[0];
-      const w=m.winner==='A'?[m.a1,m.a2]:[m.b1,m.b2];
-      const v=m.winner==='A'?[m.b1,m.b2]:[m.a1,m.a2];
-      const s={id:'spiel_'+m.id,cat:'highlight',ic:'thriller',
-        when:new Date(mts(m)),prio:41,
-        title:'Zwei entscheiden ein enges Spiel',
-        desc:'Vor dem Anstoss lag die Siegchance bei 57 %.',
-        dataRef:{type:'spiel',resultKind:'eng',matchId:m.id,winners:w,losers:v,
-                 playerIds:w,margin:2,quote:57}};
-      return _newsDetailBody(s);
+      const st=getStoriesCache().length?getStoriesCache():_buildStories();
+      const steht=(k,t)=>new RegExp('(^|[^\\\\d])'+t.replace(/\\+/g,'\\\\+')+'(?!\\\\d)').test(k);
+      const s=st.find(s=>{ const d=s.dataRef||{}; if(d.type!=='spiel'||!d.matchId) return false;
+        const m=matches.find(x=>x.id===d.matchId); if(!m) return false;
+        const k=_spBild(s).kopf;
+        return !/class="([^"]* )?(sp-feld|sp-ta|sp-sd|sp-wp)[ "]/.test(k) && !/Chance vorher|Siegchance|% Chance/.test(k)
+          && ![m.a1,m.a2,m.b1,m.b2].every(id=>steht(k,_spVz(_newsEloDelta(id,m.id)||0))); });
+      return s?_newsDetailBody(s):'';
     })()`);
     const host = document.createElement('div');
     host.style.width = '360px';
@@ -2170,10 +2169,20 @@ const ok = (c, msg, det) => {
             && String(t.titel || '').trim() === String(s.title || '').trim() && String(t.text || '').trim()
             && String(t.text || '').trim() === String(s.desc || '').trim()).length;
           if(s.dataRef.teile.filter(t => (t.typ || t.type) !== 'spiel').length - oben !== host.querySelectorAll('.nw-zeile').length) falsch.push(s.id + ' Bündelzeilen'); }
-        const chanceOben = /class="(sp-fk )?(sp-feld|sp-ta|sp-sd|sp-wp)/.test(kopf);
+        // Was die Bühne zeigt, wird an ihrem Inhalt erkannt, nicht an einer
+        // Liste ihrer Klassen: die Liste spiegelte die des Codes, und
+        // Tauziehen, Anzeige, Strom und Münzwurf standen in keiner [§C45].
+        // Die Siegchance steht oben als Zahl mit ihrem Wort, die Elo jedes
+        // Spielers als Betrag mit Vorzeichen; darunter bleibt dann nur, wer
+        // in der Tabelle den Platz gewechselt hat.
+        const chanceOben = /class="([^"]* )?(sp-feld|sp-ta|sp-sd|sp-wp)[ "]/.test(kopf) || /Chance vorher|Siegchance|% Chance/.test(kopf);
         if(chanceOben && host.querySelector('.nd-chance')) falsch.push(s.id + ' Siegchance doppelt');
-        if(/class="(sp-fk )?sp-et/.test(kopf) && host.querySelector('.nd-elo')) falsch.push(s.id + ' Elo doppelt');
-        if(/class="sp-feld/.test(kopf) && [...host.querySelectorAll('.nd-elo')].some(z => !z.querySelector('em'))) falsch.push(s.id + ' Elo neben dem Spielfeld');
+        const steht = t => new RegExp('(^|[^\\\\d])' + t.replace(/\\+/g, '\\\\+') + '(?!\\\\d)').test(kopf);
+        const eloOben = [m.a1, m.a2, m.b1, m.b2].every(id => steht(_spVz(_newsEloDelta(id, m.id) || 0)));
+        if(eloOben && [...host.querySelectorAll('.nd-elo')].some(z => !z.querySelector('em'))) falsch.push(s.id + ' Elo doppelt');
+        // Unter jedem Stand des Tages stand die Uhrzeit: zwanzig Zahlen für
+        // eine Reihenfolge, die die Leiste schon zeigt.
+        if(host.querySelector('.nd-tl-z small')) falsch.push(s.id + ' Uhrzeit je Partie');
         const fd = host.querySelector('.nd-feld');
         if(fd && (fd.querySelector('em.g, em.r') || getComputedStyle(fd.querySelector('.sp-f-sc')).display !== 'none')) falsch.push(s.id + ' Feld mit Stand oder Elo');
         const reihe = [...matches].sort((a, c) => mts(a) - mts(c)), vor = reihe.slice(0, reihe.indexOf(m) + 1);
@@ -2191,7 +2200,7 @@ const ok = (c, msg, det) => {
     })())`));
   });
   ok(partieBlatt.n > 20 && partieBlatt.buendel > 5 && partieBlatt.duelle > 40 && partieBlatt.falsch.length === 0,
-     'das Blatt einer Partie und ihres Bündels trägt die Zeichnung der Karte als Bühne, darunter was daran hängt und nichts, was die Bühne schon zeigt, die Duelle aus den rohen Partien',
+     'das Blatt einer Partie und ihres Bündels trägt die Zeichnung der Karte als Bühne, darunter was daran hängt und nichts, was die Bühne schon zeigt (keine zweite Siegchance, keine zweite Elo je Spieler, erkannt am Inhalt der Bühne), die Tagesleiste ohne Uhrzeiten, die Duelle aus den rohen Partien',
      partieBlatt.falsch.slice(0, 3).join(' | ') || partieBlatt.n + ' Blätter, davon ' + partieBlatt.buendel + ' Bündel, ' + partieBlatt.duelle + ' Duelle');
   ok(spielBlatt.skala, 'das Blatt einer Partie zeigt die Siegchance als Skala');
   ok(spielBlatt.fuellDrin,

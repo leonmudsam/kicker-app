@@ -5818,7 +5818,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-tl{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
 .nd-tl-z{display:flex;flex-direction:column;align-items:center;padding:4px 5px;border-radius:7px;background:var(--surface2);min-width:40px}
 .nd-tl-z b{font-size:11px;color:var(--ink2)}
-.nd-tl-z small{font-size:8.5px;color:var(--muted)}
 .nd-tl-z.dies{box-shadow:inset 0 0 0 1.5px var(--story,var(--acid))}
 .nd-tl-z.dies b{color:var(--ink)}
 .nd-vt{display:flex;align-items:flex-end;gap:4px;height:84px}
@@ -7403,7 +7402,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.247b57a9';
+const BUILD_VERSION='2026.12.10.7e754451';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -31383,8 +31382,7 @@ function _ndTagLeiste(m){
   const tag = _spFormBasis().tage.get(tagKey(m.created_at)) || [];
   if(tag.length < 2) return '';
   return `<div class="nd-tl">${tag.map((y, k) => `<span class="nd-tl-z${y === m ? ' dies' : ''}" style="--k:${k}">`
-    + `<b class="num">${Math.max(y.score_a, y.score_b)}:${Math.min(y.score_a, y.score_b)}</b>`
-    + `<small class="num">${esc(datumFmt(y.created_at, 'uhr'))}</small></span>`).join('')}</div>`;
+    + `<b class="num">${Math.max(y.score_a, y.score_b)}:${Math.min(y.score_a, y.score_b)}</b></span>`).join('')}</div>`;
 }
 function _ndVerteilung(m){
   const F = _spFakten(m), v = F.vert.slice(1), sum = v.reduce((a, b) => a + b, 0) || 1, max = Math.max(1, ...v);
@@ -32640,13 +32638,16 @@ function _ndPartieAbschnitte(s){
   if(!m) return '';
   let bild = '';
   try { bild = _spBild(s).kopf || ''; } catch(e){ bild = ''; }
-  const zeigt = kl => bild.indexOf('class="' + kl) >= 0 || bild.indexOf('class="sp-fk ' + kl) >= 0;
+  const zeigt = kl => new RegExp('class="([^"]* )?' + kl + '[ "]').test(bild);
   const beteiligt = _spSieger(m).concat(_spVerlierer(m));
   const buehneFeld = zeigt('sp-feld');
+  const steht = t => new RegExp('(^|[^\\d])' + t.replace(/\+/g, '\\+') + '(?!\\d)').test(bild);
+  const eloOben = buehneFeld || beteiligt.every(pid => steht(_spVz(_newsEloDelta(pid, m.id) || 0)));
+  const chanceOben = buehneFeld || zeigt('sp-ta') || zeigt('sp-sd') || zeigt('sp-wp') || /Chance vorher|Siegchance|% Chance/.test(bild);
   const c = d.chance != null ? d.chance : (d.quote != null ? d.quote / 100 : _spChance(m));
-  const skala = buehneFeld || zeigt('sp-ta') || zeigt('sp-sd') || zeigt('sp-wp') ? '' : _ndChanceSkala(c);
-  const mitRang = buehneFeld ? beteiligt.filter(pid => { const r = _newsRankChange(pid, m.id); return r && r.pre !== r.post; }) : beteiligt;
-  const elo = !zeigt('sp-et') && mitRang.length ? _ndEloWirkung(m.id, mitRang) : '';
+  const skala = chanceOben ? '' : _ndChanceSkala(c);
+  const mitRang = eloOben ? beteiligt.filter(pid => { const r = _newsRankChange(pid, m.id); return r && r.pre !== r.post; }) : beteiligt;
+  const elo = mitRang.length ? _ndEloWirkung(m.id, mitRang) : '';
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   let feld = '', duelle = '', tag = '', vert = '';
   try { feld = buehneFeld ? '' : `<div class="nd-feld">${_spFeldBild(Object.assign(_spFeldDaten({m, c:null}), {ohneElo:true}))}</div>`; } catch(e){}
@@ -32654,7 +32655,7 @@ function _ndPartieAbschnitte(s){
   try { tag = _ndTagLeiste(m); } catch(e){}
   try { vert = zeigt('sp-mo') || zeigt('sp-vt') ? '' : _ndVerteilung(m); } catch(e){}
   return ab('Wer wo stand', feld) + ab('Wie erwartbar war das', skala)
-    + ab(buehneFeld ? 'In der Tabelle' : 'Was die Partie bewegt hat', elo)
+    + ab(eloOben ? 'In der Tabelle' : 'Was die Partie bewegt hat', elo)
     + ab('Die direkten Duelle', duelle) + ab('Der Tag', tag) + ab('Wie oft es so ausgeht', vert);
 }
 
