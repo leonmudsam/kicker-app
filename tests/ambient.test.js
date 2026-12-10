@@ -381,7 +381,7 @@ console.log('  Vierzig Tage Rotation: ' + _thesen.karten + ' Karten, '
 // haben keinen Slot, also sind es weniger als vierzig Karten.
 // Ein Fun Fact entsteht nur, wenn er etwas Neues sagt [§C33]. Jede Frage
 // steht höchstens einmal in 30 Tagen: vierzig Tage mit einem Slot an jedem
-// Tag fassen bei 25 Fragen kaum mehr als zwei Drittel; an allen echten
+// Tag fassen bei 28 Fragen kaum mehr als zwei Drittel; an allen echten
 // Partien (Mai bis Oktober) bleibt die Füllung bei 61 Karten.
 ok(_thesen.karten >= 22, 'der Nachlauf fuellt die meisten Slots',
    _thesen.karten + ' Karten');
@@ -571,14 +571,14 @@ console.log('\n=== 8. DIE ACHT FRAGEN DER FUN FACTS ===');
 // zuletzt Gold", „29 von 118 Chronik-Einträgen vergeben", eine Zufallszahl
 // —, und jede hatte dieselbe Zahlkachel. Jetzt beantwortet jede Vorlage
 // genau eine Frage, dazu die Halbzeit und der Jahresrückblick. Mit acht
-// Fragen blieb jeder zweite Slot leer; jetzt sind es 25, in Rubriken, die
+// Fragen blieb jeder zweite Slot leer; jetzt sind es 28, in Rubriken, die
 // sich nicht überschneiden.
 const FF_FRAGEN = ['form_aufwind','form_erwartung','form_gegen_laufbahn','laufbahn_marke',
                    'chronik_reihe','duo_chemie','rolle_seite','liga_marke',
                    'saison_spitze','tafel_karriere','laufbahn_rennen','titel_sterne','prestige_leiter',
                    'auszeichnung_monat','form_serie','form_gipfel','saison_vergleich','rekord_reichweite',
                    'saison_rueckblick','positionen_spitze','partner_netz','duo_rangliste','duo_lauf',
-                   'duo_saison','rivalitaet'];
+                   'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
 const FF_POOL = FF_FRAGEN.concat(['rueckblick_halbzeit','rueckblick_jahr']);
 const gebaut = JSON.parse(K.eval(`(function(){
   const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
@@ -586,7 +586,10 @@ const gebaut = JSON.parse(K.eval(`(function(){
     new Date(2026, 7, 10, 15, 5), new Date(2026, 6, 6, 15, 5), new Date(2026, 5, 30, 15, 5),
     // Der Vergleich mit dem Vormonat steht erst ab dem 8., der Rückblick auf
     // ihn bis zum 12.: ein Tag in diesem Fenster gehört dazu.
-    new Date(2026, 6, 8, 15, 5)];
+    new Date(2026, 6, 8, 15, 5),
+    // Der Weg durch die Leiter steht an runden Tagen der Laufbahn, der
+    // erste ist der hundertste nach der ersten Partie (22.05.).
+    new Date(2026, 8, 1, 15, 5)];
   const pool = _ambientTemplatePool(tage[0], pm, nameOf).map(t => t.key);
   const out = {};
   tage.forEach(now => {
@@ -658,6 +661,112 @@ const _ohneNachsatz = JSON.parse(K.eval(`JSON.stringify((function(){
 ok(_ohneNachsatz.eh > 0 && _ohneNachsatz.ju > 0 && _ohneNachsatz.mw > 0 && _ohneNachsatz.falsch.length === 0,
    'Ehrung, Jubiläum und Siegmarke enden ohne Nachsatz über Klasse oder Quote',
    _ohneNachsatz.falsch.slice(0, 2).join(' | ') || JSON.stringify(_ohneNachsatz));
+
+console.log('\n=== 8a. LAUFBAHN UND PRESTIGE, JUNGE UND GROSSE LIGA ===');
+// Drei Fragen erzählen die Laufbahn selbst [§C33]: woher das Prestige der
+// vierzehn Tage kam (`prestige_quellen`), wer in den ersten Partien am
+// schnellsten Siege sammelte (`laufbahn_tempo`) und wie weit jemand in
+// hundert Tagen, einem halben oder einem ganzen Jahr stieg (`laufbahn_weg`).
+// Ihre Bilder werden gegen die Quelle nachgerechnet: die Teile gegen die
+// Summe, die Siege nach N gegen die Partien selbst, das Ende der Kurve
+// gegen das Prestige von heute.
+const _lb = JSON.parse(K.eval(`(function(){
+  const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?', f = [], n = {};
+  const seq = id => matches.filter(m => [m.a1, m.a2, m.b1, m.b2].includes(id)).sort((a, b) => mts(a) - mts(b));
+  for(let t = new Date(2026, 5, 1, 15, 5).getTime(); t <= new Date(2026, 8, 3, 15, 5).getTime(); t += 864e5){
+    const now = new Date(t);
+    _ambientTemplatePool(now, pm, nameOf).filter(x => /^(prestige_quellen|laufbahn_tempo|laufbahn_weg)$/.test(x.key)).forEach(x => {
+      let r = null; try { r = x.make(_ambientRng(1)); } catch(e){ f.push(x.key + ': ' + e.message); return; }
+      if(!r) return; n[x.key] = (n[x.key] || 0) + 1;
+      const b = r.dataRef.bild, tag = x.key + ' ' + now.toISOString().slice(0, 10);
+      const s = {id:'t_' + x.key, title:r.title, desc:r.desc, when:now, cat:r.cat, ic:r.ic,
+        dataRef:Object.assign({type:'ambient', sub:x.key}, r.dataRef)};
+      let html = ''; try { html = _faktBild(s); } catch(e){ f.push(tag + ' Bild: ' + e.message); }
+      if(x.key === 'prestige_quellen'){
+        const D = {}; rcpLaufbahnDaten(now.getTime() - 14 * 864e5, now.getTime()).forEach(d => { D[d.pid] = d; });
+        if(b.f !== 'quellen' || !b.z.some(z => z[0] === b.hl)) f.push(tag + ': der Genannte fehlt im Bild');
+        b.z.forEach(z => { const d = D[z[0]];
+          if(z[1] !== z[2] + z[3] + z[4]) f.push(tag + ': Teile ergeben nicht die Summe');
+          if(!d || Math.abs(Math.round(d.delta) - z[1]) > 2) f.push(tag + ': ' + nameOf(z[0]) + ' ' + z[1] + ' statt ' + (d && Math.round(d.delta))); });
+        if(b.z.find(z => z[0] === b.hl)[1] < 150) f.push(tag + ': unter der Schwelle');
+        if(!/rcp-lb/.test(html)) f.push(tag + ': keine Bahn');
+      }
+      if(x.key === 'laufbahn_tempo'){
+        if(b.f !== 'tempolauf' || !/ff-tp/.test(html)) f.push(tag + ': kein Tempo-Bild');
+        b.z.forEach(z => { const k = z[2], w = seq(z[0]).slice(0, b.n).filter(m => (m.winner === 'A') === [m.a1, m.a2].includes(z[0])).length;
+          if(w !== z[1]) f.push(tag + ': ' + nameOf(z[0]) + ' ' + z[1] + ' Siege statt ' + w);
+          if(k[0] !== 0 || k[k.length - 1] !== z[1] || k.some((v, i) => i && v < k[i - 1])) f.push(tag + ': Kurve passt nicht ' + nameOf(z[0]));
+          if(!html.includes('data-pid="' + z[0] + '"')) f.push(tag + ': ' + nameOf(z[0]) + ' fehlt im Bild'); });
+        const w0 = b.z.find(z => z[0] === b.hl)[1];
+        if(b.z.filter(z => z[1] > w0).length > 1) f.push(tag + ': der Genannte ist nicht unter den ersten zwei');
+      }
+      if(x.key === 'laufbahn_weg'){
+        const P = prestigeOf(b.p, now.getTime());
+        if(b.v.length !== 13 || b.v[0] !== 0 || b.v[12] !== Math.round(P.punkte)) f.push(tag + ': Kurve endet nicht beim Prestige von heute');
+        if(!r.title.includes(P.insignie.name) || !b.st.some(z => z[0] === P.insignie.key)) f.push(tag + ': Stufe im Titel fehlt im Bild');
+        if(!/ff-wg/.test(html) || !html.includes('data-pid="' + b.p + '"')) f.push(tag + ': kein Weg-Bild');
+      }
+    });
+  }
+  return JSON.stringify({f, n});
+})()`));
+ok(_lb.f.length === 0 && _lb.n.prestige_quellen > 0 && _lb.n.laufbahn_tempo > 0 && _lb.n.laufbahn_weg > 0,
+   'Laufbahn und Prestige: Teile, Siege nach N und Weg durch die Leiter passen zu ihrer Quelle',
+   _lb.f.slice(0, 3).join(' · ') || JSON.stringify(_lb.n));
+
+// Die Liga in ihren ersten Tagen, nur mit vier Spielern und groß mit
+// sechsunddreißig: jede Frage läuft ohne Fehler, kein Satz nennt einen Tag
+// vor dem ersten Spieltag, und keine Rangliste vergleicht mit einem Stand,
+// den es noch nicht gab. In der ersten Woche stand „Am 03.05. standen die
+// beiden noch nicht in der Liste" über einer Liga, die am 22.05. begann.
+// In den ersten Tagen trägt die zehnte Partie eine Marke wie am Spieltag
+// (10, 25, 50 …); mit der Fünfzig als erster Marke blieben die stillen Tage
+// der jungen Liga leer.
+const _ligen = JSON.parse(K.eval(`(function(){
+  const alt = matches, altP = players, f = [], n = {}, TAG = 864e5;
+  const lauf = (art, ms, ps, tage) => {
+    matches = ms; players = ps; invalidateCache();
+    const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
+    const start = Math.min(...ms.map(mts)), z = n[art] = {karten:0, marke10:0};
+    tage.forEach(d => {
+      const now = new Date(start + d * TAG); now.setHours(15, 5, 0, 0);
+      _ambientTemplatePool(now, pm, nameOf).forEach(x => {
+        let r = null; try { r = x.make(_ambientRng(1)); } catch(e){ f.push(art + ' ' + x.key + ': ' + e.message); return; }
+        if(!r) return; z.karten++;
+        if(x.key === 'laufbahn_marke' && (r.dataRef.bild || {}).ziel === 10) z.marke10++;
+        const txt = r.title + ' ' + r.desc;
+        if(/undefined|NaN|\\[object/.test(txt)) f.push(art + ' ' + x.key + ': ' + txt);
+        (txt.match(/\\b(\\d{2})\\.(\\d{2})\\.(?!\\d)/g) || []).forEach(dm => {
+          const [t, m] = dm.split('.').map(Number), d0 = new Date(start);
+          const tagMs = new Date(now.getFullYear(), m - 1, t).getTime();
+          if(tagMs < new Date(d0.getFullYear(), d0.getMonth(), d0.getDate()).getTime() && tagMs > now.getTime() - 200 * TAG)
+            f.push(art + ' ' + x.key + ' nennt ' + dm + ' vor dem ersten Spieltag');
+        });
+      });
+    });
+  };
+  try {
+    const tage = [...new Set(alt.map(m => tagKey(m.created_at)))];
+    lauf('jung', alt.filter(m => tage.slice(0, 4).includes(tagKey(m.created_at))), altP, [1, 3, 6, 9, 12]);
+    const vier = altP.slice(0, 4).map(p => p.id), AUF = [[0, 1, 2, 3], [0, 2, 1, 3], [0, 3, 1, 2]];
+    lauf('vier', alt.slice(0, 150).map((m, i) => { const o = AUF[i % 3];
+      return Object.assign({}, m, {id:'v' + i, a1:vier[o[0]], a2:vier[o[1]], b1:vier[o[2]], b2:vier[o[3]]}); }),
+      altP.slice(0, 4), [2, 10, 20, 35]);
+    const gp = [], gm = [];
+    const gid = (id, k) => k ? String(k) + id.slice(1) : id;
+    [0, 1, 2].forEach(k => altP.forEach(p => gp.push(Object.assign({}, p, {id:gid(p.id, k), name:k ? p.name + ' ' + 'ABC'[k] : p.name}))));
+    alt.forEach((m, i) => [0, 1, 2].forEach(k => { const mix = i % 3 ? k : (k + 1) % 3;
+      gm.push(Object.assign({}, m, {id:m.id + 'g' + k, a1:gid(m.a1, k), a2:gid(m.a2, mix), b1:gid(m.b1, k), b2:gid(m.b2, mix),
+        created_at:new Date(mts(m) + k * 7 * 60000).toISOString()})); }));
+    lauf('gross', gm, gp, [40, 80]);
+  } finally { matches = alt; players = altP; invalidateCache(); }
+  return JSON.stringify({f, n});
+})()`));
+ok(_ligen.f.length === 0 && _ligen.n.jung.karten > 0 && _ligen.n.vier.karten > 0 && _ligen.n.gross.karten > 0,
+   'junge Liga, vier Spieler, große Liga: jede Frage läuft, kein Tag vor dem ersten Spieltag',
+   _ligen.f.slice(0, 3).join(' · ') || JSON.stringify(_ligen.n));
+ok(_ligen.n.jung.marke10 > 0, 'in den ersten Tagen trägt die zehnte Partie eine Marke wie am Spieltag',
+   JSON.stringify(_ligen.n.jung));
 
 console.log('\n=== 8b. JEDER FUN FACT HAT SEIN BILD ===');
 // Jeder Fun Fact trug dieselbe Form: eine große Zahl links, der Satz rechts —
@@ -761,8 +870,10 @@ ok(_ffFalsch.length === 0,
 // einmal als Ziffer, und der Satz steht im Blatt unter der Grafik. Titel,
 // Satz und Grafik nannten dieselben drei Zahlen: „gewinnen sieben Partien
 // mehr als erwartet" über „+7", „51 von 79 · erwartet 44" und „51 Siege aus
-// 79 Partien". Ein Stand („10:8") ist ein Zeichen; dass ein anderer Wert der
-// Grafik zufällig gleich groß ist, kommt vor und bleibt unter 5 %.
+// 79 Partien". Ein Stand („10:8") ist ein Zeichen, ebenso ein Platz („neu
+// auf Platz 3"): das Podest zeigt ihn als Stelle, nicht als Wert. Dass ein
+// anderer Wert der Grafik zufällig gleich groß ist, kommt vor und bleibt
+// unter 5 %.
 const _ffKarte = JSON.parse(K.eval(`(function(){
   const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?', satz = [], blatt = [], doppelt = [];
   let n = 0;
@@ -779,7 +890,7 @@ const _ffKarte = JSON.parse(K.eval(`(function(){
       n++;
       if(/class="nf-d"/.test(_newsCardHtmlM2(s, false, false, '') || '')) satz.push(t.key);
       const bild = (_faktBild(s) || '').replace(/<svg[\\s\\S]*?<\\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\\u00a0/g, ' ');
-      const zt = new Set(zahlen(r.title));
+      const zt = new Set(zahlen(r.title.replace(/Platz \\d+/g, ' ')));
       if(zahlen(bild).some(z => zt.has(z))) doppelt.push(t.key + ': ' + r.title);
       const bl = _ndFaktBlatt(s) || {}, k = String(bl.kopf || '');
       if(r.desc && !(k.indexOf('nd-buehne') >= 0 && k.indexOf('nd-ff-erkl') > k.indexOf('nd-buehne'))) blatt.push(t.key);

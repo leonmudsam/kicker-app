@@ -892,7 +892,10 @@ function rcpZeichenZuege(daten){
   }).filter(Boolean).sort(_insZugVor);
 }
 const RCP_QUELLEN = [['auszeichnung', 'Auszeichnungen'], ['monat', 'Monatschroniken'], ['rekord', 'Rekorde']];
-function rcpLaufbahnHtml(daten){
+// `o.summe === false` lässt die Summen aus der Legende: unter drei Zeilen
+// eines Fun Facts [28-news-ambient] war „Auszeichnungen +480“ die Summe
+// genau dieser drei und las sich wie die der Liga.
+function rcpLaufbahnHtml(daten, o){
   const l = (daten || []).filter(x => x.delta || Object.values(x.teile).some(Boolean))
     .sort((a, b) => b.delta - a.delta || pname(a.pid).localeCompare(pname(b.pid), 'de'));
   if(!l.length) return '';
@@ -921,7 +924,7 @@ function rcpLaufbahnHtml(daten){
   };
   return `<div class="rcp-lb">${l.map(zeile).join('')}</div>
     <div class="rcp-lb-leg">${RCP_QUELLEN.map(([k, name]) => `<span class="${k}"><u></u>${name}`
-      + ` <b class="num">${vz(summe[k])}</b></span>`).join('')}</div>`;
+      + (o && o.summe === false ? '' : ` <b class="num">${vz(summe[k])}</b>`) + `</span>`).join('')}</div>`;
 }
 
 // ── Die Rekorde eines Zeitraums nach ihren Haltern ───────────────────

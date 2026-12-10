@@ -1058,6 +1058,73 @@ const _FF_FORM = (() => {
       + `<div class="ff-leg"><span>Elo zusammen im Monat</span></div>`;
   };
 
+  // ── Woher das Prestige kam: die Bahn der Laufbahn ──────────────────
+  // Dieselbe Bahn wie in der Laufbahn eines Rückblicks [§C27]: je Spieler
+  // die Stücke aus Auszeichnungen, Monatschroniken und Rekorden in ihren
+  // Farben, rechts der Null, was dazukam, links, was verloren ging, und
+  // daneben der Zuwachs. Die Legende ohne Summen: sie wären die Summe der
+  // drei Zeilen, nicht die der Liga.
+  const quellen = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]]);
+    if(!z.length) return '';
+    return rcpLaufbahnHtml(z.map(x => ({pid:x[0], delta:x[1] | 0,
+      teile:{auszeichnung:x[2] | 0, monat:x[3] | 0, rekord:x[4] | 0}})), {summe:false});
+  };
+
+  // ── Das Tempo der Laufbahn: Siege über die ersten N Partien ────────
+  // Die Form der Steigung [§C27]: links die Zeichnung, rechts die Namen in
+  // der Folge der Siege nach N, jeder mit einer feinen Linie zum Ende seiner
+  // Kurve. Die Kurven beginnen bei null und enden bei N; wer steiler läuft,
+  // sammelt schneller. Die Zahl rechts sind die Siege nach N, auch die des
+  // Genannten, denn der Titel nennt nur den Rang.
+  // Die Achse trägt keine Beschriftung: „200 Partien" unter den Kurven
+  // wiederholte die Zahl des Titels [§C33].
+  const tempolauf = b => {
+    const r = (b.z || []).filter(x => pm()[x[0]] && (x[2] || []).length > 1);
+    if(r.length < 2) return '';
+    const hi = Math.max(1, ...r.map(x => x[1]));
+    const XL = 8, XR = 40, Y = w => 10 + (1 - w / hi) * 80;
+    const pfad = v => v.map((w, k) => `${k ? 'L' : 'M'}${(XL + k / (v.length - 1) * (XR - XL)).toFixed(2)} ${Y(w).toFixed(1)}`).join('');
+    const folge = r.slice().sort((a, c) => c[1] - a[1] || (a[0] === b.hl ? -1 : 1));
+    const slot = i => 14 + i * 72 / Math.max(1, folge.length - 1);
+    const hl = x => x[0] === b.hl ? ' hl' : '';
+    // Der Genannte zuletzt: seine Kurve liegt über den anderen.
+    const linien = r.slice().sort((a, c) => (a[0] === b.hl) - (c[0] === b.hl))
+      .map(x => `<path class="ff-sg-l ff-tp-l${hl(x)}" d="${pfad(x[2])}"/>`).join('')
+      + folge.map((x, i) => `<line class="ff-sg-v${hl(x)}" x1="${XR}" y1="${Y(x[1]).toFixed(1)}" x2="45" y2="${slot(i).toFixed(1)}"/>`).join('');
+    const punkte = r.map(x => `<i class="ff-sg-p j${hl(x)}" style="left:${XR}%;top:${pc(Y(x[1]))}"></i>`).join('');
+    return `<div class="ff-sg ff-tp"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + `<line class="ff-sg-a" x1="${XL}" x2="${XL}" y1="6" y2="94"/><line class="ff-sg-a" x1="${XR}" x2="${XR}" y1="6" y2="94"/>`
+      + `<line class="ff-sg-h" x1="${XL}" x2="${XR}" y1="90" y2="90"/>${linien}</svg>${punkte}`
+      + folge.map((x, i) => `<span class="ff-sg-n${hl(x)}" style="top:${pc(slot(i))}">${chip(x[0])}${_ffNm(x[0])}<b class="num">${zahl(x[1])}</b></span>`).join('')
+      + `</div>`;
+  };
+
+  // ── Der Weg durch die Leiter: das Prestige seit der ersten Partie ──
+  // Die Fläche ist das Prestige von der ersten Partie bis heute, die
+  // waagrechten Linien sind die Stufen der Leiter mit ihrem Zeichen [§C30],
+  // die oberste gestrichelt, wenn sie noch vor dem Spieler liegt. Das
+  // Gesicht sitzt am Ende der Kurve; links unten der erste Tag, rechts
+  // heute.
+  const weg = b => {
+    const v = (b.v || []).map(Number), st = (b.st || []).slice().sort((x, y) => x[1] - y[1]);
+    if(!pm()[b.p] || v.length < 3 || !st.length) return '';
+    const n = v.length - 1, ende = v[n];
+    const top = Math.max(1, ...v, st[st.length - 1][1]) * 1.06;
+    const X = i => 2 + i / n * 90, Y = p => 94 - p / top * 86;
+    const d = v.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p).toFixed(1)}`).join('');
+    const rang = (getPlayerRank(b.p) || {}).label;
+    const zeichen = s => { try { return insigniumStufeSvg(s[0], rang, 0, {bild:true}) || ''; } catch(e){ return ''; } };
+    const stufen = st.filter(s => s[1] > 0);
+    const ziel = s => s[1] > ende;
+    return `<div class="ff-wg"><div class="ff-wg-f"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + stufen.map(s => `<line class="ff-wg-s${ziel(s) ? ' ziel' : ''}" x1="0" x2="100" y1="${Y(s[1]).toFixed(1)}" y2="${Y(s[1]).toFixed(1)}"/>`).join('')
+      + `<path class="ff-wg-fl" d="${d}L${X(n).toFixed(1)} 94L${X(0).toFixed(1)} 94Z"/><path class="ff-wg-l" d="${d}"/></svg>`
+      + stufen.map(s => `<span class="ff-wg-t${ziel(s) ? ' ziel' : ''}" style="top:${pc(Y(s[1]))}">${zeichen(s)}<small>${esc(s[2])}</small></span>`).join('')
+      + `<span class="ff-wg-p" style="left:${pc(X(n))};top:${pc(Y(ende))}">${chip(b.p)}</span></div>`
+      + `<div class="ff-wg-x"><span>${esc(b.ab || '')}</span>${_ffNm(b.p)}<span>heute</span></div></div>`;
+  };
+
   return {
     steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
@@ -1065,7 +1132,7 @@ const _FF_FORM = (() => {
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
     aufwind, erwartung, hantel, marke, chronik, chemie, landkarte, liga,
     tabelle, karriere, aufholjagd, meister, leiter, ausbeute, serie, duoserie:serie, gipfel, saisons, vormonat, position,
-    partnernetz, duopodest, duorennen, rivale
+    partnernetz, duopodest, duorennen, rivale, quellen, tempolauf, weg
   };
 })();
 
@@ -1084,5 +1151,5 @@ const FF_FAMILIE = {
   liga:'zeitleiste', zaehler:'zeitleiste', saeulen:'saeulen', verteilung:'saeulen',
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', meister:'sterne', sterne:'sterne',
-  saisons:'plaetze', platz:'plaetze', steigung:'steigung', strecke:'strecke', insleiter:'leiter', stufe:'leiter',
+  saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
   stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette'};

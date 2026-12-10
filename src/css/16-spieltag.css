@@ -2354,6 +2354,39 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-bg-x small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
   .ff-bg-x small.jetzt{color:var(--ink)}
 
+  /* Das Tempo der Laufbahn: die Form der Steigung, Kurven statt Strichen. */
+  .ff-tp-l{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .ff-tp .ff-sg-h{stroke-dasharray:none}
+
+  /* Woher das Prestige kam: die Bahn der Laufbahn [§C27], in der Karte ohne
+     den Abstand unter der Legende, den der Rückblick vor dem nächsten
+     Abschnitt braucht. */
+  .ff .rcp-lb{margin-bottom:0}
+  .ff .rcp-lb-leg{margin:10px 0 0}
+
+  /* Der Weg durch die Leiter: die Fläche des Prestiges, die Stufen als
+     Linien mit ihrem Zeichen links, die nächste gestrichelt. */
+  .ff-wg{margin-top:2px}
+  .ff-wg-f{position:relative;height:96px}
+  .ff.gross .ff-wg-f{height:124px}
+  .ff-wg-f > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-wg-f > svg *{vector-effect:non-scaling-stroke}
+  .ff-wg-s{stroke:var(--line2);stroke-width:1}
+  .ff-wg-s.ziel{stroke:var(--ink2);stroke-dasharray:3 3}
+  .ff-wg-fl{fill:rgb(var(--story-rgb));opacity:.16}
+  .ff-wg-l{fill:none;stroke:rgb(var(--story-rgb));stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;
+    filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.4))}
+  .ff-wg-t{position:absolute;left:0;transform:translateY(calc(-100% - 1px));display:flex;align-items:center;gap:4px;
+    pointer-events:none}
+  .ff-wg-t svg{width:16px;height:16px;display:block}
+  .ff-wg-t small{font-size:9px;color:var(--muted);white-space:nowrap;letter-spacing:.02em}
+  .ff-wg-t.ziel svg{opacity:.45}
+  .ff-wg-p{position:absolute;transform:translate(-50%,-50%);display:flex}
+  .ff-wg-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-wg-x{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px;
+    font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.04em}
+  .ff-wg-x .ff-nm{font-family:inherit;font-size:11.5px;color:var(--ink);text-align:center}
+
   /* Ein Rekord in Reichweite: der Zeiger vor der goldenen Marke. */
   .ff-tc{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);gap:6px;align-items:center}
   .ff-tc-s .ff-nm{font-size:11px;white-space:nowrap}

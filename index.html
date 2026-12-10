@@ -6910,6 +6910,33 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-bg-x small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
   .ff-bg-x small.jetzt{color:var(--ink)}
 
+  .ff-tp-l{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+  .ff-tp .ff-sg-h{stroke-dasharray:none}
+
+  .ff .rcp-lb{margin-bottom:0}
+  .ff .rcp-lb-leg{margin:10px 0 0}
+
+  .ff-wg{margin-top:2px}
+  .ff-wg-f{position:relative;height:96px}
+  .ff.gross .ff-wg-f{height:124px}
+  .ff-wg-f > svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-wg-f > svg *{vector-effect:non-scaling-stroke}
+  .ff-wg-s{stroke:var(--line2);stroke-width:1}
+  .ff-wg-s.ziel{stroke:var(--ink2);stroke-dasharray:3 3}
+  .ff-wg-fl{fill:rgb(var(--story-rgb));opacity:.16}
+  .ff-wg-l{fill:none;stroke:rgb(var(--story-rgb));stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;
+    filter:drop-shadow(0 0 4px rgba(var(--story-rgb),.4))}
+  .ff-wg-t{position:absolute;left:0;transform:translateY(calc(-100% - 1px));display:flex;align-items:center;gap:4px;
+    pointer-events:none}
+  .ff-wg-t svg{width:16px;height:16px;display:block}
+  .ff-wg-t small{font-size:9px;color:var(--muted);white-space:nowrap;letter-spacing:.02em}
+  .ff-wg-t.ziel svg{opacity:.45}
+  .ff-wg-p{position:absolute;transform:translate(-50%,-50%);display:flex}
+  .ff-wg-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
+  .ff-wg-x{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-top:6px;
+    font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.04em}
+  .ff-wg-x .ff-nm{font-family:inherit;font-size:11.5px;color:var(--ink);text-align:center}
+
   .ff-tc{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);gap:6px;align-items:center}
   .ff-tc-s .ff-nm{font-size:11px;white-space:nowrap}
   .ff-tc-s{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
@@ -7441,7 +7468,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.bcbc521a';
+const BUILD_VERSION='2026.12.10.1cf5a143';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9501,7 +9528,7 @@ function rcpZeichenZuege(daten){
   }).filter(Boolean).sort(_insZugVor);
 }
 const RCP_QUELLEN = [['auszeichnung', 'Auszeichnungen'], ['monat', 'Monatschroniken'], ['rekord', 'Rekorde']];
-function rcpLaufbahnHtml(daten){
+function rcpLaufbahnHtml(daten, o){
   const l = (daten || []).filter(x => x.delta || Object.values(x.teile).some(Boolean))
     .sort((a, b) => b.delta - a.delta || pname(a.pid).localeCompare(pname(b.pid), 'de'));
   if(!l.length) return '';
@@ -9528,7 +9555,7 @@ function rcpLaufbahnHtml(daten){
   };
   return `<div class="rcp-lb">${l.map(zeile).join('')}</div>
     <div class="rcp-lb-leg">${RCP_QUELLEN.map(([k, name]) => `<span class="${k}"><u></u>${name}`
-      + ` <b class="num">${vz(summe[k])}</b></span>`).join('')}</div>`;
+      + (o && o.summe === false ? '' : ` <b class="num">${vz(summe[k])}</b>`) + `</span>`).join('')}</div>`;
 }
 
 const RCP_REKORD_ART = {neu:'erstmals', geholt:'übernommen', gesteigert:'verbessert'};
@@ -23759,11 +23786,11 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   const pidsOf = dr => !dr ? [] : (Array.isArray(dr.ambientPids) ? dr.ambientPids : (dr.ambientPid ? [dr.ambientPid] : []));
   const RUBRIK = {
     form_aufwind:'form', form_erwartung:'form', form_gegen_laufbahn:'form', form_serie:'form', form_gipfel:'form',
-    laufbahn_marke:'laufbahn', tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn',
+    laufbahn_marke:'laufbahn', tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', rekord_reichweite:'chronik', saison_rueckblick:'chronik',
     duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo',
     rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich',
-    prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung',
+    prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
     liga_marke:'liga', saison_spitze:'liga'
   };
@@ -24000,9 +24027,12 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   const pct = q => Math.round(q * 100);
   const ziehe = (l, rng) => l[Math.min(l.length - 1, Math.floor((rng ? rng() : 0) * Math.min(3, l.length)))];
   const wort = n => ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][n] || String(n);
-  const seit14 = datumFmt(new Date(ab14), 'tm');
+  const ligaAb = (matches || []).reduce((t, m) => { const x = mts(m); return x <= jetzt && x < t ? x : t; }, Infinity);
+  const seit14 = datumFmt(new Date(Math.max(ab14, Number.isFinite(ligaAb) ? ligaAb : ab14)), 'tm');
   const vergleichAb = key => { const z = (zuletztJe || {})[key];
-    return z != null ? Math.max(jetzt - 60 * TAG, Math.min(jetzt - 14 * TAG, z)) : jetzt - 30 * TAG; };
+    const roh = z != null ? Math.max(jetzt - 60 * TAG, Math.min(jetzt - 14 * TAG, z)) : jetzt - 30 * TAG;
+    const frueh = ligaAb + 7 * TAG;
+    return roh >= frueh ? roh : jetzt - frueh >= 7 * TAG ? frueh : null; };
 
 
   const AUFWIND_MIN_PARTIEN = 8, AUFWIND_MIN_ELO = 100, AUFWIND_MIN_DAVOR = 20;
@@ -24068,6 +24098,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
 
   const MARKE_MIN_PARTIEN = 4, MARKE_PRESTIGE_REST = .06;
   const toreRund = v => _rundeMarke(v, 500, 500);
+  const partienRund = v => _rundeMarke(v, 10);
   T.push({ key:'laufbahn_marke', make: rng => {
     const kand = [];
     const naechste = (ist, rund) => { let v = ist + 1; while(!rund(v)) v++; return v; };
@@ -24077,7 +24108,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const jeTag = x.g14 / x.tage14.size;
       const neben = [
         {art:'siege', ist:x.w, rate:x.w14 / x.g14, rund:v => _rundeMarke(v, 50)},
-        {art:'partien', ist:x.g, rate:1, rund:v => _rundeMarke(v, 50)},
+        {art:'partien', ist:x.g, rate:1, rund:partienRund},
         {art:'tore', ist:x.gf, rate:x.gf14 / x.g14, rund:toreRund}];
       neben.forEach(o => {
         if(!(o.rate > 0)) return;
@@ -24108,7 +24139,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         + `In Sicht ist eine runde Marke, wenn sie beim Tempo seit dem ${seit14} schon am nächsten Spieltag fallen kann.`;
     let vorher = c.art === 'prestige' ? c.vonMin : 0;
     if(c.art !== 'prestige'){
-      const rund = c.art === 'tore' ? toreRund : (v => _rundeMarke(v, 50));
+      const rund = c.art === 'tore' ? toreRund : c.art === 'partien' ? partienRund : (v => _rundeMarke(v, 50));
       for(let v = c.ist; v > 0; v--) if(rund(v)){ vorher = v; break; }
     }
     return { cat:'personal', ic:c.art === 'prestige' ? 'peak' : 'marke', prio:5, anlass:zuletzt(c.id),
@@ -24405,7 +24436,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
 
   const TAFEL_MIN_PARTIEN = 40, TAFEL_ENG = 10, TAFEL_AUF = 20;
   T.push({ key:'tafel_karriere', make: rng => {
-    const abT = vergleichAb('tafel_karriere'), l = karriere(jetzt), v = karriere(abT);
+    const abT = vergleichAb('tafel_karriere');
+    if(abT == null) return null;
+    const l = karriere(jetzt), v = karriere(abT);
     if(l.length < 4 || v.length < 4) return null;
     const kand = podestLage(l, v, x => x.elo, () => TAFEL_ENG)
       .filter(c => l[c.platz - 1].g >= TAFEL_MIN_PARTIEN && (c.art !== 'eng' || l[c.platz - 2].g >= TAFEL_MIN_PARTIEN));
@@ -24497,6 +24530,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   T.push({ key:'prestige_leiter', make: rng => {
     let A = null, B = null;
     const abP = vergleichAb('prestige_leiter');
+    if(abP == null) return null;
     try { A = prestigeTabelle(jetzt); B = prestigeTabelle(abP); } catch(e){ return null; }
     const liste = P => (P.rang || []).filter(aktiv).map(id => ({id, p:Math.round(P.byPid[id].punkte)})).filter(x => x.p > 0);
     const l = liste(A), v = liste(B);
@@ -24734,7 +24768,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       ['atk', 'def'].forEach(pos => je[pos].sort((a, b) => b.wert - a.wert || b.pa - a.pa || b.w / b.g - a.w / a.g));
       return je;
     };
-    const abS = vergleichAb('positionen_spitze'), A = liste(jetzt), B = liste(abS);
+    const abS = vergleichAb('positionen_spitze');
+    if(abS == null) return null;
+    const A = liste(jetzt), B = liste(abS);
     const kand = [];
     ['atk', 'def'].forEach(pos => { if(A[pos].length < 4) return;
       podestLage(A[pos], B[pos], x => x.wert, () => POSITION_ENG)
@@ -24795,7 +24831,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const gd = l.reduce((s, e) => s + e[2] - e[3], 0); return {id:k, g, w, gd}; })
       .filter(x => x.g >= DUOS_AB && x.id.split('|').every(aktiv))
       .sort((a, b) => b.w / b.g - a.w / a.g || b.gd - a.gd || b.g - a.g);
-    const abD = vergleichAb('duo_rangliste'), seitD = datumFmt(new Date(abD), 'tm'), l = liste(jetzt), v = liste(abD);
+    const abD = vergleichAb('duo_rangliste');
+    if(abD == null) return null;
+    const seitD = datumFmt(new Date(abD), 'tm'), l = liste(jetzt), v = liste(abD);
     if(l.length < 5) return null;
     const kand = podestLage(l, v, x => x.w / x.g, () => -1).filter(c => (l[c.platz - 1] || {}).g >= DUOLISTE_MIN);
     if(!kand.length) return null;
@@ -24884,6 +24922,101 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     return { cat:'rivalry', ic:'crossedSwords', prio:5, title, desc, anlass:c.l[c.l.length - 1][0], vv:String(c.n), vl:c.art === 'knapp' ? 'Duelle' : 'Siege',
       dataRef:{ ambientPids:[c.a, c.b], pairKind:'duell', bild:{f:'rivale', a:c.a, b:c.b, wa:c.wa, wb:c.wb, art:c.art, h:s === c.b ? 'b' : 'a',
         z:c.l.slice(-12).map(e => e[1] === c.a ? 'a' : 'b').join('')} } };
+  }});
+
+  const QUELLEN_MIN = 150;
+  const QUELLE_WORT = {auszeichnung:'Auszeichnungen', monat:'Monatschroniken', rekord:'Rekorde'};
+  T.push({ key:'prestige_quellen', make: rng => {
+    let D = [];
+    try { D = rcpLaufbahnDaten(ab14, jetzt); } catch(e){ return null; }
+    const r = D.filter(x => aktiv(x.pid)).map(x => { const t = ['auszeichnung', 'monat', 'rekord'].map(k => Math.round(x.teile[k] || 0));
+      return {id:x.pid, t, d:t[0] + t[1] + t[2]}; })
+      .filter(x => x.d > 0).sort((a, b) => b.d - a.d || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    if(r.length < 3) return null;
+    const kand = r.slice(0, 3).filter(x => x.d >= QUELLEN_MIN);
+    if(!kand.length) return null;
+    const c = ziehe(kand, rng), n = nameOf(c.id);
+    const mehr = r.filter(x => x.d > c.d).length, gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
+    const title = !mehr && gleich.length ? `${n} holt in vierzehn Tagen so viel Prestige wie ${_namenListe(gleich)}`
+      : !mehr ? `${n} holt in vierzehn Tagen das meiste Prestige`
+      : `${n} holt in vierzehn Tagen das ${mehr === 1 ? 'zweit' : 'dritt'}meiste Prestige`;
+    const plus = c.t.map(v => Math.max(0, v)), summe = plus.reduce((a, v) => a + v, 0), k = plus.indexOf(Math.max(...plus));
+    const haupt = summe > 0 && plus[k] / summe >= .6 ? ['auszeichnung', 'monat', 'rekord'][k] : null;
+    const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden. Gezählt ist, was seit dem ${seit14} dazukam; `
+      + `ein verlorener Rekord zieht ab. Genannt wird ab ${QUELLEN_MIN} Prestige.`
+      + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
+    const zeilen = r.slice(0, 3);
+    return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(c.d)), vl:'Prestige',
+      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
+  }});
+
+  const TEMPO_SCHRITT = 50, TEMPO_MIN = 100, TEMPO_VERGLEICH = 3, TEMPO_PUNKTE = 20;
+  T.push({ key:'laufbahn_tempo', make: rng => {
+    const seq = {};
+    lage().bis.slice().sort((a, b) => mts(a) - mts(b)).forEach(m => { const aW = m.winner === 'A', t = mts(m);
+      [[m.a1, aW], [m.a2, aW], [m.b1, !aW], [m.b2, !aW]].forEach(([id, w]) => {
+        if(id && aktiv(id)) (seq[id] || (seq[id] = [])).push([t, w ? 1 : 0]); }); });
+    const siegeBis = (s, n) => { let w = 0; for(let i = 0; i < n; i++) w += s[i][1]; return w; };
+    const kand = [];
+    Object.keys(seq).forEach(id => {
+      const s = seq[id], N = Math.floor(s.length / TEMPO_SCHRITT) * TEMPO_SCHRITT;
+      if(N < TEMPO_MIN || s[N - 1][0] < ab14) return;
+      const feld = Object.keys(seq).filter(q => seq[q].length >= N).map(q => ({id:q, w:siegeBis(seq[q], N)}));
+      if(feld.length < TEMPO_VERGLEICH + 1) return;
+      const mein = feld.find(x => x.id === id), mehr = feld.filter(x => x.w > mein.w).length;
+      if(mehr <= 1) kand.push({id, N, mehr, w:mein.w, feld, t:s[N - 1][0]});
+    });
+    if(!kand.length) return null;
+    kand.sort((a, b) => a.mehr - b.mehr || b.N - a.N || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    const c = ziehe(kand, rng), n = nameOf(c.id), N = tausender(String(c.N));
+    const gleich = c.feld.filter(x => x.id !== c.id && x.w === c.w).map(x => nameOf(x.id));
+    const title = c.mehr ? `${n} holte in den ersten ${N} Partien die zweitmeisten Siege der Liga`
+      : gleich.length ? `${n} holte in den ersten ${N} Partien so viele Siege wie ${_namenListe(gleich)}`
+      : `${n} holte in den ersten ${N} Partien mehr Siege als jeder andere`;
+    const meiste = Object.keys(seq).sort((a, b) => siegeBis(seq[b], seq[b].length) - siegeBis(seq[a], seq[a].length)
+      || nameOf(a).localeCompare(nameOf(b), 'de'))[0];
+    const desc = `Verglichen ist jeder, der so viele Partien gespielt hat, nach genau dieser Zahl. Gezählt wird ab ${TEMPO_MIN} Partien `
+      + `in Schritten von ${TEMPO_SCHRITT}.` + (meiste && meiste !== c.id ? ` Die meisten Siege der Laufbahn hat ${nameOf(meiste)}.` : '');
+    const andere = c.feld.filter(x => x.id !== c.id).sort((a, b) => b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de')).slice(0, 2);
+    const kurve = id => { const s = seq[id], o = [0]; let w = 0, k = 1;
+      for(let i = 0; i < c.N; i++){ w += s[i][1]; while(k <= TEMPO_PUNKTE && Math.round(k * c.N / TEMPO_PUNKTE) === i + 1){ o.push(w); k++; } }
+      return o; };
+    const z = [{id:c.id, w:c.w}].concat(andere).sort((a, b) => b.w - a.w || (a.id === c.id ? -1 : 1)).map(x => [x.id, x.w, kurve(x.id)]);
+    return { cat:'personal', ic:'trendUp', prio:5, title, desc, anlass:c.t, vv:String(c.w), vl:'Siege',
+      dataRef:{ ambientPid:c.id, bild:{f:'tempolauf', n:c.N, art:'partien', hl:c.id, z} } };
+  }});
+
+  const WEG_FRISCH_TAGE = 7, WEG_PUNKTE = 12;
+  T.push({ key:'laufbahn_weg', make: rng => {
+    const erste = {};
+    lage().bis.forEach(m => [m.a1, m.a2, m.b1, m.b2].forEach(id => {
+      if(id && aktiv(id)) erste[id] = Math.min(erste[id] || Infinity, mts(m)); }));
+    const tagNach = (t0, monate, tage) => { const d = new Date(t0); d.setMonth(d.getMonth() + monate); return d.getTime() + tage * TAG; };
+    const kand = [];
+    Object.keys(erste).forEach(id => {
+      const t0 = erste[id];
+      const marken = [[tagNach(t0, 0, 100), 'hundert Tagen'], [tagNach(t0, 6, 0), 'einem halben Jahr']];
+      for(let j = 1; j <= 12; j++) marken.push([tagNach(t0, 12 * j, 0), j === 1 ? 'einem Jahr' : `${wort(j)} Jahren`]);
+      const mk = marken.find(x => x[0] <= jetzt && jetzt - x[0] < WEG_FRISCH_TAGE * TAG);
+      if(!mk) return;
+      let P = null; try { P = prestigeOf(id, jetzt); } catch(e){ P = null; }
+      if(P && P.stufe >= 1) kand.push({id, t0, mk, P});
+    });
+    if(!kand.length) return null;
+    kand.sort((a, b) => b.P.punkte - a.P.punkte || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    const c = ziehe(kand, rng), n = nameOf(c.id), P = c.P;
+    const v = [0];
+    for(let k = 1; k <= WEG_PUNKTE; k++){
+      const t = k === WEG_PUNKTE ? jetzt : Math.round(c.t0 + (jetzt - c.t0) * k / WEG_PUNKTE);
+      let q = 0; try { q = Math.round(prestigeOf(c.id, t).punkte); } catch(e){ q = 0; }
+      v.push(q);
+    }
+    const title = `${n} steigt in ${c.mk[1]} bis zum ${P.insignie.name} auf`;
+    const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden, und die Leiter des Insigniums teilt es in Stufen. `
+      + `Die Kurve beginnt am ${datumFmt(new Date(c.t0), 'tmx')} mit der ersten Partie.`;
+    const st = INSIGNIEN.slice(0, Math.min(INSIGNIEN.length, P.stufe + 2)).map(s => [s.key, s.min, s.name]);
+    return { cat:'personal', ic:'leiterAuf', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(v[v.length - 1])), vl:'Prestige',
+      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'weg', p:c.id, v, st, ab:datumFmt(new Date(c.t0), 'tmx')} } };
   }});
 
   const _tafelTraeger = (aw) => {
@@ -30532,6 +30665,52 @@ const _FF_FORM = (() => {
       + `<div class="ff-leg"><span>Elo zusammen im Monat</span></div>`;
   };
 
+  const quellen = b => {
+    const z = (b.z || []).filter(x => pm()[x[0]]);
+    if(!z.length) return '';
+    return rcpLaufbahnHtml(z.map(x => ({pid:x[0], delta:x[1] | 0,
+      teile:{auszeichnung:x[2] | 0, monat:x[3] | 0, rekord:x[4] | 0}})), {summe:false});
+  };
+
+  const tempolauf = b => {
+    const r = (b.z || []).filter(x => pm()[x[0]] && (x[2] || []).length > 1);
+    if(r.length < 2) return '';
+    const hi = Math.max(1, ...r.map(x => x[1]));
+    const XL = 8, XR = 40, Y = w => 10 + (1 - w / hi) * 80;
+    const pfad = v => v.map((w, k) => `${k ? 'L' : 'M'}${(XL + k / (v.length - 1) * (XR - XL)).toFixed(2)} ${Y(w).toFixed(1)}`).join('');
+    const folge = r.slice().sort((a, c) => c[1] - a[1] || (a[0] === b.hl ? -1 : 1));
+    const slot = i => 14 + i * 72 / Math.max(1, folge.length - 1);
+    const hl = x => x[0] === b.hl ? ' hl' : '';
+    const linien = r.slice().sort((a, c) => (a[0] === b.hl) - (c[0] === b.hl))
+      .map(x => `<path class="ff-sg-l ff-tp-l${hl(x)}" d="${pfad(x[2])}"/>`).join('')
+      + folge.map((x, i) => `<line class="ff-sg-v${hl(x)}" x1="${XR}" y1="${Y(x[1]).toFixed(1)}" x2="45" y2="${slot(i).toFixed(1)}"/>`).join('');
+    const punkte = r.map(x => `<i class="ff-sg-p j${hl(x)}" style="left:${XR}%;top:${pc(Y(x[1]))}"></i>`).join('');
+    return `<div class="ff-sg ff-tp"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + `<line class="ff-sg-a" x1="${XL}" x2="${XL}" y1="6" y2="94"/><line class="ff-sg-a" x1="${XR}" x2="${XR}" y1="6" y2="94"/>`
+      + `<line class="ff-sg-h" x1="${XL}" x2="${XR}" y1="90" y2="90"/>${linien}</svg>${punkte}`
+      + folge.map((x, i) => `<span class="ff-sg-n${hl(x)}" style="top:${pc(slot(i))}">${chip(x[0])}${_ffNm(x[0])}<b class="num">${zahl(x[1])}</b></span>`).join('')
+      + `</div>`;
+  };
+
+  const weg = b => {
+    const v = (b.v || []).map(Number), st = (b.st || []).slice().sort((x, y) => x[1] - y[1]);
+    if(!pm()[b.p] || v.length < 3 || !st.length) return '';
+    const n = v.length - 1, ende = v[n];
+    const top = Math.max(1, ...v, st[st.length - 1][1]) * 1.06;
+    const X = i => 2 + i / n * 90, Y = p => 94 - p / top * 86;
+    const d = v.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p).toFixed(1)}`).join('');
+    const rang = (getPlayerRank(b.p) || {}).label;
+    const zeichen = s => { try { return insigniumStufeSvg(s[0], rang, 0, {bild:true}) || ''; } catch(e){ return ''; } };
+    const stufen = st.filter(s => s[1] > 0);
+    const ziel = s => s[1] > ende;
+    return `<div class="ff-wg"><div class="ff-wg-f"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + stufen.map(s => `<line class="ff-wg-s${ziel(s) ? ' ziel' : ''}" x1="0" x2="100" y1="${Y(s[1]).toFixed(1)}" y2="${Y(s[1]).toFixed(1)}"/>`).join('')
+      + `<path class="ff-wg-fl" d="${d}L${X(n).toFixed(1)} 94L${X(0).toFixed(1)} 94Z"/><path class="ff-wg-l" d="${d}"/></svg>`
+      + stufen.map(s => `<span class="ff-wg-t${ziel(s) ? ' ziel' : ''}" style="top:${pc(Y(s[1]))}">${zeichen(s)}<small>${esc(s[2])}</small></span>`).join('')
+      + `<span class="ff-wg-p" style="left:${pc(X(n))};top:${pc(Y(ende))}">${chip(b.p)}</span></div>`
+      + `<div class="ff-wg-x"><span>${esc(b.ab || '')}</span>${_ffNm(b.p)}<span>heute</span></div></div>`;
+  };
+
   return {
     steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
@@ -30539,7 +30718,7 @@ const _FF_FORM = (() => {
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
     aufwind, erwartung, hantel, marke, chronik, chemie, landkarte, liga,
     tabelle, karriere, aufholjagd, meister, leiter, ausbeute, serie, duoserie:serie, gipfel, saisons, vormonat, position,
-    partnernetz, duopodest, duorennen, rivale
+    partnernetz, duopodest, duorennen, rivale, quellen, tempolauf, weg
   };
 })();
 
@@ -30553,7 +30732,7 @@ const FF_FAMILIE = {
   liga:'zeitleiste', zaehler:'zeitleiste', saeulen:'saeulen', verteilung:'saeulen',
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', meister:'sterne', sterne:'sterne',
-  saisons:'plaetze', platz:'plaetze', steigung:'steigung', strecke:'strecke', insleiter:'leiter', stufe:'leiter',
+  saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
   stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette'};
 
 const INS_ORDNUNG = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte'];
@@ -31600,7 +31779,7 @@ function _newsInsigniumBlock(pid, stufeIdx){
         <div class="nd-ins-n">${esc(ins.name)}</div>
         <div class="nd-ins-p"><b>${P.punkte}</b> Prestige${P.platz ? ` · Platz ${P.platz} von ${P.von}` : ''}</div>
         ${n ? `<div class="nd-ins-b"><i style="width:${anteil}%"></i></div>
-          <div class="nd-ins-r">Noch <b>${P.fehlt}</b> bis zum ${esc(n.name)} · ${anteil} %</div>`
+          <div class="nd-ins-r">Noch <b>${P.fehlt}</b> bis zum ${esc(n.name)} · ${anteil}\u00a0%</div>`
             : `<div class="nd-ins-r">${gradZiel ? `Noch <b>${gradZiel - P.punkte}</b> bis ${esc(ins.name + ' ' + INSIGNIUM_GRAD_NAME[P.grad + 1])}`
                 : 'Die höchste Stufe der Leiter'}</div>`}
       </div>
