@@ -1715,7 +1715,7 @@ ok(_beleg.f.length === 0 && _beleg.zellen >= 4 && _beleg.felder === 0 && _beleg.
 // Wertung", bevor die Rangliste kam, und den Halter dreimal. Jedes Rekord-,
 // Chronik- und Award-Blatt wird geöffnet und nachgezählt.
 const _ruhe = JSON.parse(K.eval(`(function(){
-  const f = []; let rek = 0, mon = 0, aw = 0, team = 0, tafel = 0;
+  const f = []; let rek = 0, mon = 0, aw = 0, team = 0, tafel = 0, plaketten = 0;
   const st = globalThis.setTimeout; globalThis.setTimeout = fn => fn();
   const fang = fn => { let out = ''; const echt = openSheet; openSheet = x => { out = x; };
     try { fn(); } catch(e){ out = 'FEHLER ' + e.message; } finally { openSheet = echt; } return out; };
@@ -1757,13 +1757,21 @@ const _ruhe = JSON.parse(K.eval(`(function(){
         if(!/Liga-Titel/.test(o)) f.push('Duo mit Titel: ohne Abschnitt Liga-Titel'); kopfZahl('Duo mit Titel', x + '|' + y, o); }
       finally { s0.team_p1 = alt[0]; s0.team_p2 = alt[1]; invalidateCache(); } }
     // Die laufende Saison zuerst: nur dort steht „Nicht vergeben“.
-    [...new Set([currentSeason().id].concat(sids))].forEach(sid => { tafel++; kopfZahl('Chronik der Saison', sid, fang(() => showSeasonTable(sid))); });
+    [...new Set([currentSeason().id].concat(sids))].forEach(sid => { tafel++;
+      const o = fang(() => showSeasonTable(sid)); kopfZahl('Chronik der Saison', sid, o);
+      // Wo viele Einträge untereinander stehen, steht der Kern des Belegs;
+      // den ganzen Satz mit „gewertet …“ nennt das Blatt dahinter [§C45].
+      const evs = [...o.matchAll(/<div class="tplate-e num">([^<]*)<\\/div>/g)].map(x => x[1]); plaketten += evs.length;
+      evs.filter(x => / · |gewertet/.test(x)).forEach(x => f.push('Plakette ' + sid + ': ' + x.slice(0, 70)));
+      if(/Am nächsten dran: <b>[^<]*<\\/b> · [^<]* · /.test(o)) f.push('Am nächsten dran ' + sid + ': ganzer Beleg');
+      const bn = rcpBeinamenHtml(seasonTitles(sid)).html;
+      if(/<small><b>[^<]*<\\/b> · [^<]* · /.test(bn) || /gewertet/.test(bn)) f.push('Beinamen im Rückblick ' + sid + ': ganzer Beleg'); });
   } finally { globalThis.setTimeout = st; }
-  return JSON.stringify({rek, mon, aw, team, tafel, f:f.slice(0, 8), n:f.length});
+  return JSON.stringify({rek, mon, aw, team, tafel, plaketten, f:f.slice(0, 8), n:f.length});
 })()`));
-ok(_ruhe.rek > 30 && _ruhe.mon > 20 && _ruhe.aw > 20 && _ruhe.team > 10 && _ruhe.tafel >= 3 && _ruhe.n === 0,
-   'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift (auch nicht im Duo-Blatt und in der Chronik der Saison), keine Tabelle, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest',
-   _ruhe.f.slice(0, 4).join(' · ') || _ruhe.rek + ' Rekorde, ' + _ruhe.mon + ' Chroniken, ' + _ruhe.aw + ' Awards, ' + _ruhe.team + ' Duos, ' + _ruhe.tafel + ' Saisons');
+ok(_ruhe.rek > 30 && _ruhe.mon > 20 && _ruhe.aw > 20 && _ruhe.team > 10 && _ruhe.tafel >= 3 && _ruhe.plaketten > 20 && _ruhe.n === 0,
+   'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift (auch nicht im Duo-Blatt und in der Chronik der Saison), keine Tabelle, in der Chronik der Saison und im Rückblick nur der Kern des Belegs, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest',
+   _ruhe.f.slice(0, 4).join(' · ') || _ruhe.rek + ' Rekorde, ' + _ruhe.mon + ' Chroniken, ' + _ruhe.aw + ' Awards, ' + _ruhe.team + ' Duos, ' + _ruhe.tafel + ' Saisons, ' + _ruhe.plaketten + ' Plaketten');
 
 // ── Die Meisterbühne [§C31] ─────────────────────────────────────────
 // Der Meister stand im Feed als Karte ohne ein einziges Bild, und sein Blatt

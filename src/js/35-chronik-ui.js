@@ -23,7 +23,9 @@ function _titlePlateHtml(a, opts){
       <div class="tplate-t">${esc(a.name)}${
         kl ? `<span class="tplate-kl">${esc(CHRONIK_KLASSE_NAME[kl])}</span>` : ''}</div>
       <div class="tplate-w">${av}<span>${esc(p ? p.name : '?')}</span></div>
-      ${a.ev ? `<div class="tplate-e num">${esc(a.ev)}</div>` : ''}
+      ${/* Mit einem Blatt dahinter der Kern des Belegs, das Blatt nennt
+            ihn ganz; ohne (im Profil) der ganze [§C45]. */
+        a.ev ? `<div class="tplate-e num">${esc(zeig ? belegKern(a.ev) : a.ev)}</div>` : ''}
       ${/* Eine überschattete Chronik steht weiter in der Tafel [§C39], und
             ohne diese Zeile sähe sie aus wie eine, die zählt. */
         o.schatten ? `<div class="tplate-e">überschattet von „${esc(o.schatten.name)}“</div>` : ''}
@@ -134,7 +136,7 @@ function showSeasonTable(sid){
           + `<span class="n">${esc(t.name)}</span>`
           + `<span class="c">${esc(t.cond)}</span>`
           + (n ? `<span class="w" data-tplayer="${esc(n.pid)}">Am nächsten dran: `
-                 + `<b>${esc(pname(n.pid))}</b> · ${esc(n.ev)}</span>` : '')
+                 + `<b>${esc(pname(n.pid))}</b> · ${esc(belegKern(n.ev))}</span>` : '')
           + `</div>`;
       }).join('')}</div>` : ''}
   `);

@@ -226,6 +226,18 @@ function rcpNotizHtml(o){
 //     es gibt (_chronicleCtx).
 // ╚═════════════════════════════════════════════════════════════════════╝
 
+// Der Kern eines Belegs: sein erster Teil vor „ · “. Wo viele Einträge
+// untereinander stehen (die Chronik der Saison, „Am nächsten dran“, die
+// Beinamen im Rückblick), trug jeder den ganzen Beleg, „28 %-Punkte besser
+// gegen die Rechnung nach einem Partnerwechsel · 52 Partien danach, 22 mit
+// demselben Partner · gewertet 37 Prozentpunkte“, bis zu vier Zahlen je
+// Eintrag, und die Übersicht las sich als Tabelle [§C45]. Den ganzen Satz
+// mit dem gewerteten Wert [§C39] nennt das Blatt der Chronik in seinem
+// Podest und das Profil an seiner Plakette.
+function belegKern(ev){
+  return String(ev || '').split(' \u00b7 ')[0].trim();
+}
+
 // „27 von 49 Spielen um den letzten Ball" aus einem Beleg. Ohne „x von y"
 // gibt es keine Stichprobe zu zeigen — dann fällt die Form weg, statt eine
 // zu erfinden.
@@ -974,10 +986,10 @@ function rcpBeinamenHtml(T){
       ${rcpAvHtml(a.pid, 48, {})}
       <span class="rcp-bn-t"><span class="pp-banner" style="--tt:${t.c};--ttr:${t.rgb}">
         <span class="pp-title-pill"><span class="i">${svgI(a.ic)}</span>${esc(a.name)}</span></span>
-        <small><b>${esc(pname(a.pid))}</b>${a.ev ? ' · ' + esc(a.ev) : ''}</small></span>
+        <small><b>${esc(pname(a.pid))}</b>${a.ev ? ' · ' + esc(belegKern(a.ev)) : ''}</small></span>
     </div>`;
   };
-  const zeile = a => rcpZeileHtml({ic:a.ic, ton:a.tone, name:a.name, sub:pname(a.pid) + (a.ev ? ' · ' + a.ev : ''),
+  const zeile = a => rcpZeileHtml({ic:a.ic, ton:a.tone, name:a.name, sub:pname(a.pid) + (a.ev ? ' · ' + belegKern(a.ev) : ''),
     attr:`data-tplayer="${esc(a.pid)}"`});
   const html = (zaehlt.length ? `<div class="rcp-bns">${zaehlt.map(band).join('')}</div>` : '')
     + (neg.length ? `<div class="rcp-bn-neg">${neg.map(a => `<span data-tplayer="${esc(a.pid)}">`

@@ -7401,7 +7401,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.7ae3319e';
+const BUILD_VERSION='2026.12.10.6a6853f8';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -8997,6 +8997,10 @@ function rcpNotizHtml(o){
 }
 
 
+function belegKern(ev){
+  return String(ev || '').split(' \u00b7 ')[0].trim();
+}
+
 function belegAnteil(text){
   const s = String(text || '');
   const m = s.match(/(\d+)\s+von\s+(\d+)/);
@@ -9530,10 +9534,10 @@ function rcpBeinamenHtml(T){
       ${rcpAvHtml(a.pid, 48, {})}
       <span class="rcp-bn-t"><span class="pp-banner" style="--tt:${t.c};--ttr:${t.rgb}">
         <span class="pp-title-pill"><span class="i">${svgI(a.ic)}</span>${esc(a.name)}</span></span>
-        <small><b>${esc(pname(a.pid))}</b>${a.ev ? ' · ' + esc(a.ev) : ''}</small></span>
+        <small><b>${esc(pname(a.pid))}</b>${a.ev ? ' · ' + esc(belegKern(a.ev)) : ''}</small></span>
     </div>`;
   };
-  const zeile = a => rcpZeileHtml({ic:a.ic, ton:a.tone, name:a.name, sub:pname(a.pid) + (a.ev ? ' · ' + a.ev : ''),
+  const zeile = a => rcpZeileHtml({ic:a.ic, ton:a.tone, name:a.name, sub:pname(a.pid) + (a.ev ? ' · ' + belegKern(a.ev) : ''),
     attr:`data-tplayer="${esc(a.pid)}"`});
   const html = (zaehlt.length ? `<div class="rcp-bns">${zaehlt.map(band).join('')}</div>` : '')
     + (neg.length ? `<div class="rcp-bn-neg">${neg.map(a => `<span data-tplayer="${esc(a.pid)}">`
@@ -37826,7 +37830,9 @@ function _titlePlateHtml(a, opts){
       <div class="tplate-t">${esc(a.name)}${
         kl ? `<span class="tplate-kl">${esc(CHRONIK_KLASSE_NAME[kl])}</span>` : ''}</div>
       <div class="tplate-w">${av}<span>${esc(p ? p.name : '?')}</span></div>
-      ${a.ev ? `<div class="tplate-e num">${esc(a.ev)}</div>` : ''}
+      ${
+
+        a.ev ? `<div class="tplate-e num">${esc(zeig ? belegKern(a.ev) : a.ev)}</div>` : ''}
       ${
 
         o.schatten ? `<div class="tplate-e">überschattet von „${esc(o.schatten.name)}“</div>` : ''}
@@ -37892,7 +37898,7 @@ function showSeasonTable(sid){
           + `<span class="n">${esc(t.name)}</span>`
           + `<span class="c">${esc(t.cond)}</span>`
           + (n ? `<span class="w" data-tplayer="${esc(n.pid)}">Am nächsten dran: `
-                 + `<b>${esc(pname(n.pid))}</b> · ${esc(n.ev)}</span>` : '')
+                 + `<b>${esc(pname(n.pid))}</b> · ${esc(belegKern(n.ev))}</span>` : '')
           + `</div>`;
       }).join('')}</div>` : ''}
   `);
