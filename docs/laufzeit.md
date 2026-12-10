@@ -409,12 +409,12 @@ an `matches`: die Partien je Tag, je Partie Siegchance, Abstand und Gewinn,
 und gemerkt die Fakten, Kandidaten und die Wahl je Partie — die Kette der
 Wahl läuft einmal je Datenstand.
 
-**Warum eine Karte eines Schlusses Breaking ist** (`_ehrungGrundMemo`, eine
+**Was der Schluss eines Zeitraums an legendären Auszeichnungen vergab** (`_ehrungGrundMemo`, eine
 `WeakMap` an `matches`, je Schluss, neu, sobald `players` ein anderes Array
-ist): was der Schluss eines Tages oder einer Woche an legendären
-Auszeichnungen vergab. `_isBreaking` fragt es bei jedem Zeichnen des Feeds
-für jeden Spieler des Tages und jede Ehrung, und jede Frage zählte sonst
-sechs Auszeichnungen für alle Spieler zweimal.
+ist): für die hervorgehobenen Zeilen einer Ehrung unter ihrem Ende
+(`_ehrungSchlussLegendaer`). Jedes Zeichnen des Feeds fragt es für jede
+Ehrung, und der Generator fragt es für jeden geschlossenen Tag und jede
+Woche; jede Frage zählte sonst sechs Auszeichnungen für alle Spieler zweimal.
 
 **Was der Schluss eines Tages an der Tafel ändert** (`_tagesschlussMemo`,
 eine `WeakMap` an `matches`, je Tag, neu, sobald `players` ein anderes Array

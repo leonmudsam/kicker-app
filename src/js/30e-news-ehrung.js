@@ -101,24 +101,28 @@ const EHRUNG_SCHLUSS = {
 };
 // Was die Karte des Schlusses selbst als Schlagzeile trägt: der Spieler des
 // Tages, der Woche, das Podest des Monats. Eine legendäre Auszeichnung
-// daneben, die der Schluss vergab, macht die Karte zum Breaking [§C33] —
-// sie hat sonst keine eigene; diese nicht, sonst stünde jeder Monat zweimal
-// oben.
+// daneben, die der Schluss vergab, steht als hervorgehobene Zeile unter
+// „Am Ende …" [§C33] — sie hat sonst keine eigene; die Schlagzeile nicht,
+// sie steht schon oben.
 const EHRUNG_KOPF = new Set(['potd', 'potw', 'champion', 'vice_champion', 'team_of_season']);
 
-// ── Warum die Karte eines Schlusses Breaking ist ────────────────────
-// Was der Schluss eines Tages (`art` 'tag', `ms` 23:59) oder einer Woche
+// ── Was der Schluss Legendäres vergab ───────────────────────────────
+// Was der Schluss eines Tages (`art` 'tag', `ms` 23:59), einer Woche
 // ('woche', `ms` Montag 00:00, mit dem Schluss ihres Sonntags, den sie
-// trägt) an legendären Auszeichnungen vergab, die nicht seine Schlagzeile
-// sind: je Spieler und Auszeichnung eine Zeile. Nur das macht die Karte zum
-// Breaking. Eine legendäre aus einer Partie hat ihre Partie-Karte, und die
-// ist schon Breaking: gemessen am 28.10. stand „Absoluter Sieger" um 16:11
-// als Breaking an der Partie und um 23:59 noch einmal, weil der gespeicherte
-// Spieler des Tages kein `ehrungBrk` trug und beim Anzeigen jede legendäre
-// des ganzen Tages gefragt wurde. Je Datenstand und Schluss gemerkt:
-// `_isBreaking` fragt bei jedem Zeichnen des Feeds.
+// trägt) oder eines Monats ('monat', `ms` seine letzte Millisekunde, mit dem
+// Schluss seines letzten Tages und, endet er an einem Sonntag, dem seiner
+// letzten Woche) an legendären Auszeichnungen vergab, die nicht seine
+// Schlagzeile sind: je Spieler und Auszeichnung ein Posten. Er steht als
+// hervorgehobene Zeile unter „Am Ende …" der Ehrung (`_ehrungSchlussZeilen`).
+// Vorher machte er die ganze Ehrung zum Breaking: ein roter Balken über
+// zwanzig Auszeichnungen, von denen eine der Grund war, und der Grund stand
+// klein darunter. Eine legendäre aus einer Partie hat ihre Partie-Karte und
+// steht hier nicht: gemessen am 28.10. stand „Absoluter Sieger" um 16:11 an
+// der Partie und um 23:59 noch einmal, weil jede legendäre des ganzen Tages
+// gefragt wurde. Je Datenstand und Schluss gemerkt: jede Ehrung im Feed
+// fragt bei jedem Zeichnen.
 const _ehrungGrundMemo = new WeakMap();
-function _ehrungBrkGrund(art, ms){
+function _ehrungSchlussLegendaer(art, ms){
   let m = _ehrungGrundMemo.get(matches);
   if(!m || m.pl !== players){ m = {pl:players, je:new Map()}; _ehrungGrundMemo.set(matches, m); }
   const k = art + '|' + ms;
@@ -126,57 +130,62 @@ function _ehrungBrkGrund(art, ms){
   let sp = [];
   try {
     if(art === 'tag') sp = _ehrungTagesSchluss(ms);
-    else { const so = new Date(ms - 1); so.setHours(23, 59, 0, 0);
+    else if(art === 'monat'){
+      const tag = new Date(ms); tag.setHours(23, 59, 0, 0);
+      sp = _ehrungSpieler(_ehrungSchlussPosten(ms, EHRUNG_SCHLUSS.monat)).concat(_ehrungTagesSchluss(tag.getTime()));
+      if(tag.getDay() === 0) sp = sp.concat(_ehrungSpieler(_ehrungSchlussPosten(ms + 1, EHRUNG_SCHLUSS.woche)));
+    } else { const so = new Date(ms - 1); so.setHours(23, 59, 0, 0);
       sp = _ehrungSpieler(_ehrungSchlussPosten(ms, EHRUNG_SCHLUSS.woche)).concat(_ehrungTagesSchluss(so.getTime())); }
   } catch(e){ sp = []; }
   const l = [];
   sp.forEach(x => (x.posten || []).forEach(q => {
-    if(q.klasse === 'legendary' && !EHRUNG_KOPF.has(q.id)) l.push({pid:x.pid, id:q.id, name:q.name, bis:q.bis}); }));
+    if(q.klasse === 'legendary' && !EHRUNG_KOPF.has(q.id)) l.push({pid:x.pid, id:q.id, name:q.name, ic:q.ic, bis:q.bis}); }));
   m.je.set(k, l);
   return l;
 }
-// Der Satz dazu, im Kleintext unter der Karte (`.nf-brk-sub`): ohne ihn
-// stand über einer Karte „BREAKING", und niemand sah, wofür. Er erzählt die
-// Nachricht, nicht die Regel: „Breaking, weil der Schluss der Woche
-// „Award-Sammler“ für Julian brachte, eine legendäre Auszeichnung." las sich
-// wie eine Begründung der App für sich selbst, und die Oberfläche beschreibt
-// sich nicht (CLAUDE.md, Sprache und Ton). Das Band darüber sagt schon „Breaking"; hier steht, wer
-// was holt und zum wievielten Mal.
-function _ehrungBrkSatz(l, art){
-  if(!l || !l.length) return '';
-  // „Am Ende des Tages", nicht „zum Schluss des Tages": so heißt derselbe
-  // Zeitpunkt überall, auf der Karte, im Blatt und hier.
-  const wann = art === 'woche' ? 'am Ende der Woche' : 'am Ende des Tages';
-  const je = new Map();
-  l.forEach(q => { if(!je.has(q.pid)) je.set(q.pid, []); je.get(q.pid).push(q); });
-  const titel = qs => _namenListe(qs.map(q => `„${q.name}“`));
-  if(je.size === 1){
-    const [pid, qs] = [...je][0];
-    if(qs.length > 1) return `${pname(pid)} holt sich ${wann} die legendären Auszeichnungen ${titel(qs)}.`;
-    const n = qs[0].bis;
-    const mal = badgeEinmalig(qs[0].id) ? '' : n === 1 ? ', zum ersten Mal' : n > 1 ? `, zum ${n}.\u00a0Mal` : '';
-    return `${pname(pid)} holt sich ${wann} die legendäre Auszeichnung ${titel(qs)}${mal}.`;
-  }
-  // Mehrere Spieler: je einer mit seinen Titeln, ab dem vierten gezählt
-  // (`_namenKurz`) — eine Zeile Kleintext, keine Liste.
-  const wer = [...je].map(([pid, qs]) => `${titel(qs)} für ${pname(pid)}`);
-  const n = l.length, oft = n <= 4 ? _zahlwortDe(n) + 'mal' : n + '-mal';
-  return `${wann[0].toUpperCase() + wann.slice(1)} ${oft} legendär: ${_namenKurz(wer)}.`;
+// Wer was holt und zum wievielten Mal, als Zeile: „Julian holt
+// „Award-Sammler“ zum ersten Mal". Eine einmalige Auszeichnung
+// (`badgeEinmalig`) ist freigeschaltet, nicht „zum ersten Mal" geholt. Die
+// Klasse sagt die Marke daneben, nicht der Satz.
+function _ehrungLegMal(q){
+  const n = q.bis;
+  return badgeEinmalig(q.id) ? '' : n === 1 ? ' zum ersten Mal' : n > 1 ? ` zum ${n}.\u00a0Mal` : '';
 }
-// Der Schluss, den eine Karte trägt: der Tag eines Spielers des Tages oder
-// einer Ehrung des Tages, der Montag nach einer Woche.
+const _ehrungLegText = q => `${pname(q.pid)} holt „${q.name}“${_ehrungLegMal(q)}`;
+// Der Schluss, den eine Ehrung trägt: der Tag einer Ehrung des Tages, der
+// Montag nach einer Woche, die letzte Millisekunde eines Monats.
 function _ehrungSchlussVon(s){
   const d = (s && s.dataRef) || {};
-  const tag = d.type === 'potd' ? d.dayKey : d.periode === 'tag' ? d.tag : null;
-  if(tag){ const t = new Date(tag + 'T00:00:00'); t.setHours(23, 59, 0, 0); return {art:'tag', ms:t.getTime()}; }
+  if(d.periode === 'tag' && d.tag){ const t = new Date(d.tag + 'T00:00:00'); t.setHours(23, 59, 0, 0); return {art:'tag', ms:t.getTime()}; }
   if(d.periode === 'woche' && d.bis) return {art:'woche', ms:Number(d.bis) + 1};
+  if(d.periode === 'monat' && d.sid) return {art:'monat', ms:seasonEnd(d.sid).getTime()};
   return null;
 }
+// Die Zeilen unter „Am Ende …" einer Ehrung: die legendären Auszeichnungen
+// ihres Schlusses, dann, was der Schluss des Tages an Tafel und Leiter
+// änderte (`tagesschluss`). Eine gespeicherte Ehrung von Tag oder Woche, die
+// beim Speichern keine legendäre ihres Schlusses fand (`breaking` false),
+// rechnet nicht nach: sonst zählte jede Ehrung im Feed bei jedem Zeichnen
+// sechs Auszeichnungen für alle Spieler zweimal.
+function _ehrungSchlussZeilen(s){
+  const d = (s && s.dataRef) || {};
+  const ts = Array.isArray(d.tagesschluss) ? d.tagesschluss : [];
+  const sch = d.type === 'ehrung' && !(d.breaking === false && d.periode !== 'monat') ? _ehrungSchlussVon(s) : null;
+  const leg = sch ? _ehrungSchlussLegendaer(sch.art, sch.ms) : [];
+  return leg.map(q => ({art:'auszeichnung', id:q.id, name:q.name, ic:q.ic, fall:'legendaer', hoch:true,
+    wer:[q.pid], namen:pname(q.pid), bis:q.bis, text:_ehrungLegText(q)})).concat(ts);
+}
+// Was in diesen Zeilen hervorsticht, mit einem kleinen Lichtlauf statt eines
+// Breaking für die ganze Karte: eine legendäre Auszeichnung des Schlusses
+// (Gold) und die erste volle Stufe des Insigniums (Violett, wie
+// `_insErstStufe`). Matti stieg so am Ende eines Tages auf den Zierkranz,
+// und die Zeile stand grau zwischen einem Ausbau und einem Gleichziehen.
+const _ehrungZeileHoch = x => !!x && (x.hoch === true || (x.art === 'insignium' && x.fall === 'auf' && !x.wieder));
 
 // Gezählt wird mit der Auszeichnung selbst (`count` mit Schnitt), eine
 // Millisekunde vor dem Schluss gegen den Schluss: was dazwischen dazukam,
 // hat er gebracht. Ein Zeitraum: wer darin stand, steht darin [§C40].
-// Gebraucht für Breaking (was vergab der Schluss selbst) und für die Woche,
+// Gebraucht für die Zeilen unter „Am Ende …" (was vergab der Schluss selbst) und für die Woche,
 // die die Titel des Monats abzieht (`rcpWocheLaufbahn`).
 function _ehrungSchlussPosten(schlussMs, ids){
   const vor = schlussMs - 1, msA = _partienBis(vor), msB = _partienBis(schlussMs);
@@ -251,10 +260,10 @@ function _ehrungDesTages(tagMs){
   if(!g) return [];
   return _ehrungSpieler(_ehrungAusLaufbahn(rcpLaufbahnDaten(g.vorMs + 1, g.nachMs)));
 }
-// Was der Schluss des Tages allein vergab: es entscheidet, ob die Karte
-// des Tages Breaking ist. Die legendären Auszeichnungen aus den Partien
-// haben ihre Zeile an der Partie und machten sonst jeden Tag mit einem
-// „Absoluten Sieger" zweimal zu Breaking.
+// Was der Schluss des Tages allein vergab: seine legendären stehen
+// hervorgehoben unter „Am Ende des Tages". Die legendären Auszeichnungen aus
+// den Partien haben ihre Zeile an der Partie und stünden sonst an jedem Tag
+// mit einem „Absoluten Sieger" zweimal da.
 function _ehrungTagesSchluss(rep){
   return _ehrungSpieler(_ehrungSchlussPosten(rep, EHRUNG_SCHLUSS.tag));
 }
@@ -273,12 +282,14 @@ function _ehrungTagesSchluss(rep){
 // oben (`_storyFolge`). Vorher stand die Ehrung des Monats um 00:01 über
 // dem Rückblick und die der Woche um 23:57 unter dem Spieler des Sonntags.
 //
-// Breaking ist sie nur, wenn der Schluss selbst eine legendäre Auszeichnung
-// vergab, die keine Schlagzeile ist (der Award-Sammler am Montag): die
-// legendären aus Partien hatten ihre eigene Karte, und der Monat ist es mit
-// seinem Rückblick schon. Die Woche trägt ihren Sonntag (`_ehrungGroessere`)
-// und fragt deshalb auch, was dessen Schluss vergab: dort hätte es die
-// Karte des Tages zum Breaking gemacht.
+// Was der Schluss selbst an legendären Auszeichnungen vergab, die keine
+// Schlagzeile sind (der Award-Sammler am Montag), steht hervorgehoben unter
+// „Am Ende der Woche" (`_ehrungSchlussZeilen`); die legendären aus Partien
+// haben ihre eigene Karte. Die Woche trägt ihren Sonntag
+// (`_ehrungGroessere`) und fragt deshalb auch, was dessen Schluss vergab.
+// `breaking` heißt im gespeicherten Schnappschuss: der Schluss vergab eine
+// solche (der Name stammt aus der Zeit, als sie die Karte zum Breaking
+// machte); der Monat fragt immer selbst.
 function _newsZeitraumEhrungen(nowMs){
   const out = [], seit = nowMs - NEWS_FENSTER_TAGE * 864e5;
   const wochen = new Set(), monate = new Set();
@@ -298,7 +309,7 @@ function _newsZeitraumEhrungen(nowMs){
     // erst ab zwei Spieltagen [§C31].
     if(!_gewerteteWochen(matches || []).has(_wochenKey(ab))) return;
     const st = _ehrungKarte(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1)), 'ehrung_der_woche_' + tagKey(ab), S - 60000 + 5000,
-      {periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungBrkGrund('woche', S).length > 0});
+      {periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungSchlussLegendaer('woche', S).length > 0});
     if(st) out.push(st);
   });
   monate.forEach(sid => {
@@ -488,30 +499,28 @@ function _newsEhrungHtml(s, isRead){
 // ohne Spieler des Tages mit dem härtesten Tag darunter wie auf der Karte
 // des Spielers des Tages [§C27].
 const EH_KOMPAKT = 5;
-// Wie die Ehrung eines Zeitraums heißt, mit ihrem Zeichen: auf der Karte,
-// im Band „Breaking" und über ihrem Blatt derselbe Name [§C27].
+// Wie die Ehrung eines Zeitraums heißt, mit ihrem Zeichen: auf der Karte
+// und über ihrem Blatt derselbe Name [§C27].
 const EH_ART = {monat:['crown', 'Ehrung des Monats'], woche:['weekKing', 'Ehrung der Woche'], tag:['dayKing', 'Ehrung des Tages']};
+// Wie das Ende ihres Zeitraums heißt, über den Zeilen ihres Schlusses, auf
+// der Karte und im Blatt: „Am Ende", nie „mit dem Schluss".
+const EH_ENDE = {tag:'Am Ende des Tages', woche:'Am Ende der Woche', monat:'Am Ende des Monats'};
 function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
   const pm = pmap(), klassen = _ehrungKlassen(sp);
   const da = sp.filter(x => x && pm[x.pid] && x.summe > 0);
   // Nie „+1": wer als Einziger übrig bliebe, steht mit Gesicht da [§C33].
   const vorn = da.length > EH_KOMPAKT ? da.slice(0, EH_KOMPAKT - 1) : da, rest = da.length - vorn.length;
-  const e = EH_ART[d.periode], art = e ? [e[0], e[1].toUpperCase(), e[1]] : ['medal', 'DIE EHRUNG', 'Ehrung'];
+  const e = EH_ART[d.periode], art = e ? [e[0], e[1].toUpperCase()] : ['medal', 'DIE EHRUNG'];
   const gold = d.periode === 'tag' || d.periode === 'woche' || d.periode === 'monat';
   const kopf = x => `<span class="eh-kp-s ${_ehrungTon((x.posten[0] || {}).klasse)}">${_spChip(x.pid)}`
     + `<b class="num">+${_ehZahl(x.summe)}</b><small>${esc(_spName(x.pid))}</small></span>`;
   const g = d.gegenstueck;
-  // Breaking wie jede andere Karte: der rote Balken, darin, welche Ehrung es
-  // ist, und unten im Kleintext, welche legendäre Auszeichnung ihres
-  // Schlusses es macht (`_ehrungBrkSatz`). Vorher zählte sie im Chip
-  // „Breaking" mit und sah im Feed aus wie jede Ehrung.
-  const brk = _isBreaking(s), grund = brk ? _breakingHeroText(s) : '';
-  return (brk ? '<div class="nf-brk-hof">' : '') + `<div class="nf-card nf-s-badge nf-ehrung nf-ehrung-kp${gold ? ' nf-ehrung-zr zr-' + d.periode : ''} nfc-badge${brk ? ' nf-brk' : ''}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
+  // Nie Breaking als ganze Karte: was ihr Schluss Seltenes brachte, steht
+  // hervorgehoben in der Zeile, die es trägt (`_ehrungSchlussZeilen`). Mit dem
+  // roten Balken über der ganzen Ehrung las sich eine erste Stufe wie ein
+  // Rückfall und ein Award-Sammler wie ein Ereignis der ganzen Liga.
+  return `<div class="nf-card nf-s-badge nf-ehrung nf-ehrung-kp${gold ? ' nf-ehrung-zr zr-' + d.periode : ''} nfc-badge${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
     ${_newsMotiv('badge', s)}
-    ${brk ? `<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING<span class="nf-brk-n">${esc(art[2])}</span>`
-      // Nur die Uhrzeit: mit Datum und dem Namen der Ehrung brach sie bei
-      // 360 px in eine zweite Zeile; der Tag steht im Kopf des Feeds.
-      + `<span class="nf-brk-zeit">${esc(_newsUhrzeit(s.when))}</span></div>` : ''}
     <div class="nf-top"><span class="nf-rub"><i>${svgI(art[0])}</i><b>${art[1]}</b></span>
       <span class="nf-when">${svgI('clock')}${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${zr ? `<div class="eh-zr"><span class="eh-zr-k">${esc(zr.vor)}</span> <span class="eh-zr-t">${esc(zr.wann)}</span></div>` : ''}</div>
@@ -519,9 +528,8 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
     <div class="eh-kp">${vorn.map(kopf).join('')}${rest ? `<span class="eh-kp-s eh-kp-rest"><i class="num">+${rest}</i><small>weitere</small></span>` : ''}</div>
     ${klassen.length ? `<div class="eh-kp-k"><div class="eh-kp-l">${klassen.map(z => `<span class="eh-k ${z.id}"><i></i><b class="num">${z.n}</b> ${esc(z.wort)}</span>`).join('')}</div>`
       + `<div class="eh-kp-b">${klassen.map(z => `<i class="${z.id}" style="flex-grow:${z.p}"></i>`).join('')}</div></div>` : ''}
-    ${_ehrungSchlussHtml(d.tagesschluss, {max:3, kopf:true})}
-    ${g && pm[g.pid] ? _spGegenHtml(g) : ''}
-    ${grund ? `<div class="nf-brk-sub">${esc(grund)}</div>` : ''}</div>` + (brk ? '</div>' : '');
+    ${_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {max:3, kopf:EH_ENDE[d.periode] || true})}
+    ${g && pm[g.pid] ? _spGegenHtml(g) : ''}</div>`;
 }
 
 // Wer an einem Tag am meisten Elo abgab, als Zeile auf der Karte, die den
@@ -549,19 +557,20 @@ function _ehrungSchlussHtml(l, o){
   // auf der Tafel-Karte kein Ausbau, solange es einen Wechsel gibt: mit vier
   // Zeilen standen dort zwei Ausbauten, und „Stefan zieht bei ‚Der
   // Wiedergänger' gleich" war eine Zahl dahinter [§C33].
-  const rang = x => x.fall === 'gesteigert' ? 2 : x.art === 'insignium' ? 1 : 0;
+  // Was hervorsticht, steht vorn: auf der Karte sind es höchstens drei.
+  const rang = x => _ehrungZeileHoch(x) ? -1 : x.fall === 'gesteigert' ? 2 : x.art === 'insignium' ? 1 : 0;
   const z = (Array.isArray(l) ? l : []).filter(x => x && x.text).sort((a, b) => rang(a) - rang(b));
   if(!z.length) return '';
   if(o.blatt !== undefined) return _ehrungSchlussBlattHtml(z, o.blatt);
   const wechsel = z.filter(x => x.fall !== 'gesteigert');
   const vorn = o.max ? mitEinzelRest((wechsel.length ? wechsel : z).slice(0, o.max), z) : z, rest = z.length - vorn.length;
-  const ton = x => x.art === 'chronik' ? 'chronik' : x.art === 'insignium' ? 'insignium'
+  const ton = x => x.art === 'auszeichnung' ? 'legendaer' : x.art === 'chronik' ? 'chronik' : x.art === 'insignium' ? 'insignium'
     : x.kammer === 'mark' ? 'marke' : x.kammer === 'fuegung' ? 'fuegung' : 'rekord';
   const satz = x => x.namen && String(x.text).indexOf(x.namen) === 0
     ? `<b>${esc(x.namen)}</b>${esc(String(x.text).slice(x.namen.length))}` : esc(x.text);
-  return `<div class="nf-sam eh-ts">${o.kopf ? '<div class="eh-ts-k">Am Ende des Tages</div>' : ''}`
-    + vorn.map(x => `<div class="nf-sam-z nf-sam-${ton(x)}"><i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`
-      + `<span>${satz(x)}</span></div>`).join('')
+  return `<div class="nf-sam eh-ts">${o.kopf ? `<div class="eh-ts-k">${esc(o.kopf === true ? EH_ENDE.tag : o.kopf)}</div>` : ''}`
+    + vorn.map(x => `<div class="nf-sam-z nf-sam-${ton(x)}${_ehrungZeileHoch(x) ? ' hoch' : ''}"><i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`
+      + `<span>${satz(x)}</span>${x.art === 'auszeichnung' ? '<b class="nf-sam-kl">Legendär</b>' : ''}</div>`).join('')
     + (rest ? `<div class="nf-sam-m">und ${rest} weitere</div>` : '') + '</div>';
 }
 
@@ -604,14 +613,19 @@ function _ehrungSchlussBlattHtml(z, tag){
       was = x.fall === 'grad' ? 'steigt auf' : x.fall === 'ab' ? 'fällt zurück auf' : x.wieder ? 'trägt wieder' : 'erreicht';
       if(l) rechts += `<span class="nd-tz-z">${_insZeichen(ids[0], l, true)}</span>`;
       t = {typ:'insignium_stufe', ref:{pid:ids[0]}};
+    } else if(x.art === 'auszeichnung'){
+      was = 'holt' + _ehrungLegMal(x);
+      rechts += `<span class="nd-tz-z">${_ehrungKachel({ic:x.ic, klasse:'legendary'})}</span>`;
+      t = null;
     } else {
       was = (VERB[x.fall] || ['holt', 'holen'])[ids.length > 1 ? 1 : 0];
       t = x.art === 'chronik' ? {typ:'chronik_geholt', ref:{titleId:x.id, sid}, pids:ids} : {typ:'rekord_' + x.fall, ref:{rekordId:x.id}, pids:ids};
     }
-    const ziel = _ndTafelZiel(t);
+    const ziel = t ? _ndTafelZiel(t) : '';
     const text = label ? `<span class="nw-label">${esc(label)}</span><small>${esc((x.namen || _namenKurz(ids.map(_spName))) + ' ' + was)}</small>`
       : `<span class="nw-label">${esc(x.text)}</span>`;
-    return `<div class="nw-zeile nw-tz"${ziel}${ziel ? ' style="cursor:pointer"' : ''}><i class="nw-ic">${svgI(x.ic || 'award')}</i>`
+    const hoch = _ehrungZeileHoch(x) ? (x.art === 'auszeichnung' ? ' hoch gold' : ' hoch') : '';
+    return `<div class="nw-zeile nw-tz${hoch}"${ziel}${ziel ? ' style="cursor:pointer"' : ''}><i class="nw-ic">${svgI(x.ic || 'award')}</i>`
       + `<span class="nw-tz-t">${text}</span><span class="nw-tz-r"><span class="nd-tz-w">${rechts}</span></span></div>`;
   };
   const h = z.map(zeile).join('');
@@ -651,7 +665,7 @@ function _ndEhrungBlatt(s){
   const gegen = g && pm[g.pid] ? `<div class="nd-section">Der härteste Tag</div>${_spGegenHtml(g)}` : '';
   return {kopf, mitte: anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
     + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
-    + (d.tagesschluss ? (h => h ? `<div class="nd-section">Am Ende des Tages</div>${h}` : '')(_ehrungSchlussHtml(d.tagesschluss, {blatt:d.tag || null})) : '')
+    + (h => h ? `<div class="nd-section">${esc(EH_ENDE[d.periode] || EH_ENDE.tag)}</div>${h}` : '')(_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {blatt:d.tag || null}))
     + gegen
     // Der Satz zum Strich steht auf Abruf am Ende [§C45]: unter „Wer was
     // geholt hat" stand er vor jeder Kachel, auch für den, der ihn schon

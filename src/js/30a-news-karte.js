@@ -721,7 +721,7 @@ function _newsSorte(s){
 // sie nur unter „Alle". Das Zeichen stand unter der Tafel, obwohl seine
 // Karte eine eigene Rubrik trägt. Die Seiten schließen sich aus (eine
 // Tafelmeldung darf den Zeitpunkt ihrer Partie tragen, ohne deshalb auch
-// unter „Spieltag" zu stehen), und „Liga" nimmt, was keiner anderen gehört,
+// unter „Spieltag" zu stehen; die eine Ausnahme ist `_newsZeichenAuch`), und „Liga" nimmt, was keiner anderen gehört,
 // damit keine Karte ohne Seite bleibt. Breaking liegt quer dazu. Das
 // Zeichen jedes Chips ist das des Rubrikbands seiner Karten [§C27].
 const NEWS_SEITEN = [
@@ -742,6 +742,19 @@ function _newsSeite(s){
   if(d.type !== 'ambient' && (d.matchId || ['potd', 'potw', 'woche', 'runde'].includes(d.type)
      || (d.type === 'sammel' && d.quelle === 'spiel'))) return 'spieltag';
   return 'liga';
+}
+
+// Eine Karte, die am Ende des Tages eine erste volle Insignium-Stufe trägt
+// (die Ehrung des Tages, ohne sie der Spieler des Tages), steht auch unter
+// „Zeichen": dort sucht man sie. Die Stufe hat keine eigene Karte, sie kommt
+// mit dem Schluss des Tages, und unter „Zeichen" fehlte Matti, der so auf
+// den Zierkranz stieg. Die Karte gehört weiter ihrer Seite; nur „Zeichen"
+// zählt sie dazu, die Zahlen der Seiten ergeben deshalb nicht mehr genau
+// „Alle".
+function _newsZeichenAuch(s){
+  const d = (s && s.dataRef) || {};
+  return (d.type === 'ehrung' || d.type === 'potd') && Array.isArray(d.tagesschluss)
+    && d.tagesschluss.some(x => x && x.art === 'insignium' && _ehrungZeileHoch(x));
 }
 
 // Das Ergebnisband: vier Wappen und der Endstand über der Schlagzeile. Wer
@@ -1019,14 +1032,6 @@ function _breakingHeroText(s){
       // mit 390 Elo, Leon liegt 11 dahinter") schon, und der Schlusssatz
       // nennt keine [§C33]. Wo es nichts Neues zu sagen gibt, gibt es keinen
       // dritten Satz: der Aufrufer unterdrueckt den Rueckfall auf `desc`.
-      // Der Spieler des Tages und eine Ehrung sind Breaking nur für eine
-      // legendäre Auszeichnung ihres Schlusses; der Nachsatz sagt welche
-      // (`_ehrungBrkSatz`).
-      case 'potd':
-      case 'ehrung': {
-        const sch = _ehrungSchlussVon(s);
-        return sch ? _ehrungBrkSatz(_ehrungBrkGrund(sch.art, sch.ms), sch.art) : '';
-      }
       case 'badge_unlocked':
         // Ohne Werbesprache und ohne Frage an den Leser [§7]: „Das gelingt
         // fast niemandem.", „Wer stoppt diesen Lauf?".
@@ -1203,7 +1208,7 @@ function _renderNewsFeed(){
   const filters = [
     {k:'all',      label:'Alle',     ic:'newspaper',  test:() => true},
     {k:'breaking', label:'Breaking', ic:'sirene',     test:_isBreaking},
-  ].concat(NEWS_SEITEN.map(x => Object.assign({test:s => _newsSeite(s) === x.k}, x)));
+  ].concat(NEWS_SEITEN.map(x => Object.assign({test:s => _newsSeite(s) === x.k || (x.k === 'zeichen' && _newsZeichenAuch(s))}, x)));
   const aktiv = filters.find(f => f.k === _newsFeedFilter) || filters[0];
   const cards = _newsFeedFilter === 'all' ? stories : stories.filter(aktiv.test);
 

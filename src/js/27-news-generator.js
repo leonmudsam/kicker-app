@@ -680,7 +680,9 @@ function _buildStories(){
       try {
         ehrung = _ehrungDesTages(rep.getTime());
         groesser = _ehrungGroessere(rep.getTime());
-        brk = !groesser && _ehrungBrkGrund('tag', rep.getTime()).length > 0;
+        // Gespeichert als `breaking`: ob der Schluss eine legendäre vergab,
+        // damit die gespeicherte Ehrung nicht bei jedem Zeichnen nachzählt.
+        brk = !groesser && _ehrungSchlussLegendaer('tag', rep.getTime()).length > 0;
       } catch(e){ ehrung = []; }
       ehrung.forEach(x => x.posten.forEach(q => _tagGetragen.add(dayKey + '|' + x.pid + '|' + q.id)));
       if(groesser) ehrung = [];

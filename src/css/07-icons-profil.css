@@ -1114,6 +1114,27 @@
   .nf-s-tafel .nf-sam-fuegung,.eh-ts .nf-sam-fuegung{--zeile-rgb:195,154,110}
   .nf-s-tafel .nf-sam-schatten{--zeile-rgb:184,129,136}
   .nf-s-tafel .nf-sam-insignium,.eh-ts .nf-sam-insignium{--zeile-rgb:164,138,196}
+  .eh-ts .nf-sam-legendaer{--zeile-rgb:247,207,74}
+  /* Was am Ende eines Zeitraums hervorsticht, eine legendäre Auszeichnung
+     (Gold) und eine erste volle Insignium-Stufe (Violett) [§C25], trägt die
+     Zeile selbst: eine volle Kante, eine deutlichere Fläche und ein Licht,
+     das über sie läuft. Vorher machte es die ganze Ehrung zum Breaking, rot,
+     und eine erste Stufe las sich wie ein Rückfall; eine Stufe vom Ende des
+     Tages stand dagegen grau zwischen den anderen Zeilen. Das Licht bewegt
+     nur `transform` [§C43] und steht im Feed still, wo die Karte nicht im
+     Bild ist. */
+  .eh-ts .nf-sam-z.hoch{position:relative;overflow:hidden;color:var(--ink);
+    border-left-color:rgb(var(--zeile-rgb));
+    background:linear-gradient(90deg,rgba(var(--zeile-rgb),.15),rgba(var(--zeile-rgb),.03) 72%)}
+  .eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.13) 50%,transparent 64%);
+    transform:translateX(-100%);animation:nfSweep 5s ease-in-out infinite}
+  .eh-ts .nf-sam-legendaer b.nf-sam-kl{background:rgba(247,207,74,.12);border-color:rgba(247,207,74,.4);color:var(--gold)}
+  .eh-ts-b .nw-tz.hoch{position:relative;overflow:hidden;--zeile-rgb:164,138,196;
+    box-shadow:inset 2px 0 0 rgb(var(--zeile-rgb));
+    background:linear-gradient(90deg,rgba(var(--zeile-rgb),.13),transparent 72%)}
+  .eh-ts-b .nw-tz.hoch.gold{--zeile-rgb:247,207,74}
+  @media(prefers-reduced-motion:reduce){.eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{animation:none;opacity:0}}
   .nf-s-tafel .nf-sam-z .nf-sam-i,.eh-ts .nf-sam-z .nf-sam-i{color:rgb(var(--zeile-rgb));
     border-color:rgba(var(--zeile-rgb),.22);background:rgba(var(--zeile-rgb),.075);
     box-shadow:0 0 12px -8px rgba(var(--zeile-rgb),.72)}
@@ -1564,7 +1585,6 @@
   .nd.nd-brk{border-color:rgba(var(--brk-rgb),.5);
     background:radial-gradient(240px 150px at 6% 0%,rgba(var(--brk-rgb),.13),transparent 70%),var(--bg2)}
   .nd-brk .nf-brk-band{margin:-18px -20px 14px;border-radius:18px 18px 0 0}
-  .nd-brk-grund{margin:-4px 0 12px;font-size:11.5px;line-height:1.45;color:var(--ink2)}
   .nd-brk .nf-motiv{color:var(--brk);opacity:.11}
   /* Story-Detail-Popover (Layer auf z-index 140, ÜBER Mini-Popup 130) */
   /* Nur die Deckkraft wechselt, also wird nur sie genannt: `transition:.2s`

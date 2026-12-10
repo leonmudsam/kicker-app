@@ -4,6 +4,7 @@
 
 - Status- und Wertfarben haben vier Rollen: Rangfarbe heißt „ich", Gold heißt Titel oder heute gehaltener Rekord, Grün und Rot zeigen ausschließlich eine Richtung, alles Übrige ist Metall.
 - Der Feed trägt daneben eine leise Navigationsschicht und keine Wertung: Gold für Spieler des Tages und der Woche, kühles Metall für Ewige Tafel und Bestmarken, Violett für Insignien und Auszeichnungen, Grün für positive Spieltagsdynamik, Bronze für das Duell, Rot für Breaking und negative Richtung. Breaking einer Insignium-Karte trägt Violett statt Rot, weil Rot auf dieser Karte den Rückfall meint; Form, Puls und Schein bleiben dieselben. Fun Facts tragen davon nur einen schwachen Farbschnitt.
+- Eine hervorgehobene Zeile unter dem Ende einer Ehrung trägt die Farbe ihrer Sache, nicht die des Breaking: Gold für eine legendäre Auszeichnung, Violett für die erste volle Insignium-Stufe (`.eh-ts .nf-sam-z.hoch`, `.eh-ts-b .nw-tz.hoch`, `--zeile-rgb`). Die Ehrung selbst bleibt in ihrer Farbe.
 - Diese Farben sitzen nur an Kante, Rubrik, Zeichen und einem schwachen Schimmer; Kartenflächen bleiben dunkel.
 - Im Rekorde-Reiter tragen Können, Aktuelle Form und Bestmarke Gold, die Fügung Metall, die Schattenseite Rot: fünf Kammern, drei Töne.
 - Was negativ ist (`neg`, aus `art:'schatten'` oder `negativ:true`), trägt Rot, steht hinten und zählt nirgends als Rekord (`rekordZaehlung`); `nextRecordFor` schlägt es nicht vor. Das Banner des Beinamens im Profilkopf trägt deshalb nie eine Schattenseite: es ist ein Titel und immer Gold [§C39].

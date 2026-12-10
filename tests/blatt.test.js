@@ -1706,7 +1706,13 @@ const ok = (c, msg, det) => {
       if(!k) return null;
       const r = k.getBoundingClientRect();
       const s = [...k.querySelectorAll('.eh-kp-s')].map(x => x.getBoundingClientRect());
-      return {h:Math.round(r.height), reihe:new Set(s.map(q => Math.round(q.top))).size, n:s.length,
+      // Was das Ende des Zeitraums Hervorstechendes brachte, steht darunter
+      // in höchstens drei Zeilen (`.eh-ts`) und zählt nicht zur Höhe der
+      // Ehrung selbst: die Untouchable des Monats schoben sie sonst über
+      // die Grenze, die für die Gesichter und Klassen gilt.
+      const ts = k.querySelector('.eh-ts');
+      return {h:Math.round(r.height - (ts ? ts.getBoundingClientRect().height : 0)), ts:ts ? ts.querySelectorAll('.nf-sam-z').length : 0,
+        reihe:new Set(s.map(q => Math.round(q.top))).size, n:s.length,
         drin:[...k.querySelectorAll('.eh-kp-s, .eh-kp-l > *, .eh-kp-b')].every(x => { const q = x.getBoundingClientRect();
           return q.left >= r.left - .5 && q.right <= r.right + .5; })};
     };
@@ -1716,10 +1722,10 @@ const ok = (c, msg, det) => {
     host.remove();
     return out;
   });
-  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.reihe === 1 && x.karte.drin && x.karte.h <= (x.b === 287 ? 190 : 225))
+  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.reihe === 1 && x.karte.drin && x.karte.h <= (x.b === 287 ? 190 : 225) && x.karte.ts <= 3)
        && knapp.filter(x => x.art === 'woche').every(x => x.ueber && x.karte.h <= x.ueber.h * (x.b === 287 ? 2 / 3 : 3 / 4))
        && knapp.some(x => x.n > 5),
-     'die Ehrung der Woche und des Monats steht knapp: Gesichter in einer Reihe, nichts über den Rand, bei 360 px höchstens 190 px und zwei Drittel der Wochenkarte, bei 320 px höchstens 225 px und drei Viertel',
+     'die Ehrung der Woche und des Monats steht knapp: Gesichter in einer Reihe, nichts über den Rand, darunter höchstens drei Zeilen ihres Endes, ohne sie bei 360 px höchstens 190 px und zwei Drittel der Wochenkarte, bei 320 px höchstens 225 px und drei Viertel',
      JSON.stringify(knapp.map(x => [x.art, x.b, x.n, x.karte && x.karte.h, x.karte && x.karte.reihe, x.ueber && x.ueber.h])));
   // ── Eine Auszeichnung im Blatt öffnet ihre Detailansicht [§8.5] ──────
   //    Wer in der Ehrung der Woche „Player of the Week" antippte, landete im
@@ -3308,6 +3314,42 @@ const ok = (c, msg, det) => {
      && _rot(brkFarbe.rot.punkt) && _rot(brkFarbe.rot.schein),
      'jedes andere Breaking bleibt rot', JSON.stringify(brkFarbe.rot));
 
+  // Was am Ende eines Zeitraums hervorsticht, trägt die Zeile selbst: ein
+  // Licht läuft über sie, die Kante in Gold (legendär) oder Violett (erste
+  // volle Stufe) [§C25]; die übrigen Zeilen stehen still und die Ehrung
+  // trägt keinen Balken. Gemessen auf der Karte und im Blatt.
+  const hochZeile = await page.evaluate(() => {
+    const E = window.__k.eval.bind(window.__k);
+    const basis = E('_buildStories()')[0];
+    const pid = (basis.dataRef && (basis.dataRef.pid || basis.dataRef.playerId)) || E('players[0].id');
+    const zeile = (art, fall, extra) => Object.assign({art, id:'x_' + art + fall, name:'N', ic:'award', kammer:'', fall,
+      wer:[pid], namen:'', text:'Zeile ' + art + ' ' + fall}, extra || {});
+    const s = {id:'tagesehrung_hoch', cat:'badge', ic:'medal', when:new Date(), title:'Ehrung', desc:'',
+      dataRef:{type:'ehrung', periode:'tag', tag:'2026-08-20', breaking:false, spieler:[{pid, summe:5, posten:[{id:'potd', name:'P', ic:'award', klasse:'common', mal:1, bis:1, p:5}]}],
+        tagesschluss:[zeile('auszeichnung', 'legendaer', {hoch:true, bis:1}), zeile('insignium', 'auf', {nach:{stufe:2, grad:0}}), zeile('insignium', 'grad', {nach:{stufe:2, grad:1}})]}};
+    const platz = document.createElement('div');
+    platz.className = 'nf-liste';
+    document.getElementById('main').appendChild(platz);
+    platz.innerHTML = E('_newsCardHtmlM2')(s, false, false);
+    const karte = platz.querySelector('.nf-card');
+    const z = [...platz.querySelectorAll('.eh-ts .nf-sam-z')].map(el => ({k:el.className,
+      licht:getComputedStyle(el, '::after').animationName, kante:getComputedStyle(el).borderLeftColor}));
+    platz.innerHTML = '<div class="nd">' + (E('_ndEhrungBlatt')(s) || {}).mitte + '</div>';
+    const b = [...platz.querySelectorAll('.eh-ts-b .nw-tz')].map(el => ({k:el.className,
+      licht:getComputedStyle(el, '::after').animationName, kante:getComputedStyle(el).boxShadow}));
+    platz.remove();
+    return {brk:!!(karte && karte.classList.contains('nf-brk')), z, b};
+  });
+  {
+    const [g, v, r] = hochZeile.z, [bg, bv, br] = hochZeile.b;
+    ok(!hochZeile.brk && hochZeile.z.length === 3 && /hoch/.test(g.k) && g.licht === 'nfSweep' && /247, 207, 74/.test(g.kante)
+       && /hoch/.test(v.k) && v.licht === 'nfSweep' && /164, 138, 196/.test(v.kante) && !/hoch/.test(r.k) && r.licht === 'none',
+       'auf der Ehrung trägt die legendäre Zeile Gold und Licht, die erste volle Stufe Violett und Licht, ein Grad nichts, und die Karte keinen Balken',
+       JSON.stringify(hochZeile.z));
+    ok(hochZeile.b.length === 3 && bg.licht === 'nfSweep' && /247, 207, 74/.test(bg.kante) && bv.licht === 'nfSweep' && /164, 138, 196/.test(bv.kante)
+       && br.licht === 'none', 'im Blatt der Ehrung dieselben Zeilen hervorgehoben', JSON.stringify(hochZeile.b));
+  }
+
   // Was im Feed endlos läuft, rechnet die Grafikkarte: nur `transform` und
   // `opacity`. Ein wechselnder `box-shadow` oder eine wandernde
   // `background-position` verlangten jedes Bild einen Takt des
@@ -4872,6 +4914,12 @@ const ok = (c, msg, det) => {
   {
     await K("closeSheet(true);tab='ranking';period='season';render()");
     await page.waitForTimeout(1200);
+    // Gemessen wird die Ruhe nach dem Öffnen, nicht das Öffnen selbst: der
+    // Ring am Kreuz der Hinweiskarte endet nach gut einer Sekunde von selbst
+    // [§C43], unter Last aber erst im Messfenster, und sein Ende zählte als
+    // Arbeit der offenen Liga. Abgewartet wird nur, was von selbst endet.
+    await page.evaluate(() => Promise.all(document.getAnimations()
+      .filter(x => isFinite(x.effect.getComputedTiming().endTime)).map(x => x.finished.catch(() => {}))));
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Performance.enable');
     const metrik = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));

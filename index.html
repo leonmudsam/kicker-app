@@ -2406,6 +2406,19 @@
   .nf-s-tafel .nf-sam-fuegung,.eh-ts .nf-sam-fuegung{--zeile-rgb:195,154,110}
   .nf-s-tafel .nf-sam-schatten{--zeile-rgb:184,129,136}
   .nf-s-tafel .nf-sam-insignium,.eh-ts .nf-sam-insignium{--zeile-rgb:164,138,196}
+  .eh-ts .nf-sam-legendaer{--zeile-rgb:247,207,74}
+  .eh-ts .nf-sam-z.hoch{position:relative;overflow:hidden;color:var(--ink);
+    border-left-color:rgb(var(--zeile-rgb));
+    background:linear-gradient(90deg,rgba(var(--zeile-rgb),.15),rgba(var(--zeile-rgb),.03) 72%)}
+  .eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.13) 50%,transparent 64%);
+    transform:translateX(-100%);animation:nfSweep 5s ease-in-out infinite}
+  .eh-ts .nf-sam-legendaer b.nf-sam-kl{background:rgba(247,207,74,.12);border-color:rgba(247,207,74,.4);color:var(--gold)}
+  .eh-ts-b .nw-tz.hoch{position:relative;overflow:hidden;--zeile-rgb:164,138,196;
+    box-shadow:inset 2px 0 0 rgb(var(--zeile-rgb));
+    background:linear-gradient(90deg,rgba(var(--zeile-rgb),.13),transparent 72%)}
+  .eh-ts-b .nw-tz.hoch.gold{--zeile-rgb:247,207,74}
+  @media(prefers-reduced-motion:reduce){.eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{animation:none;opacity:0}}
   .nf-s-tafel .nf-sam-z .nf-sam-i,.eh-ts .nf-sam-z .nf-sam-i{color:rgb(var(--zeile-rgb));
     border-color:rgba(var(--zeile-rgb),.22);background:rgba(var(--zeile-rgb),.075);
     box-shadow:0 0 12px -8px rgba(var(--zeile-rgb),.72)}
@@ -2716,7 +2729,6 @@
   .nd.nd-brk{border-color:rgba(var(--brk-rgb),.5);
     background:radial-gradient(240px 150px at 6% 0%,rgba(var(--brk-rgb),.13),transparent 70%),var(--bg2)}
   .nd-brk .nf-brk-band{margin:-18px -20px 14px;border-radius:18px 18px 0 0}
-  .nd-brk-grund{margin:-4px 0 12px;font-size:11.5px;line-height:1.45;color:var(--ink2)}
   .nd-brk .nf-motiv{color:var(--brk);opacity:.11}
   .nd-bg{position:fixed;inset:0;z-index:140;background:rgba(0,0,0,.65);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
@@ -7421,7 +7433,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.fa402cc6';
+const BUILD_VERSION='2026.12.10.3ddd307a';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -21902,7 +21914,7 @@ function _buildStories(){
       try {
         ehrung = _ehrungDesTages(rep.getTime());
         groesser = _ehrungGroessere(rep.getTime());
-        brk = !groesser && _ehrungBrkGrund('tag', rep.getTime()).length > 0;
+        brk = !groesser && _ehrungSchlussLegendaer('tag', rep.getTime()).length > 0;
       } catch(e){ ehrung = []; }
       ehrung.forEach(x => x.posten.forEach(q => _tagGetragen.add(dayKey + '|' + x.pid + '|' + q.id)));
       if(groesser) ehrung = [];
@@ -26671,11 +26683,6 @@ function _isBreaking(s){
       return true;
     case 'badge_unlocked':
       return d.rarity === 'legendary';
-    case 'ehrung': {
-      if(typeof d.breaking === 'boolean') return d.breaking;
-      const sch = _ehrungSchlussVon(s);
-      return d.periode === 'tag' && !!sch && !_ehrungGroessere(sch.ms) && _ehrungBrkGrund('tag', sch.ms).length > 0;
-    }
     case 'insignium_stufe':
       return !!d.oben && !d.wieder;
     case 'insignium_tag':
@@ -27375,6 +27382,12 @@ function _newsSeite(s){
   return 'liga';
 }
 
+function _newsZeichenAuch(s){
+  const d = (s && s.dataRef) || {};
+  return (d.type === 'ehrung' || d.type === 'potd') && Array.isArray(d.tagesschluss)
+    && d.tagesschluss.some(x => x && x.art === 'insignium' && _ehrungZeileHoch(x));
+}
+
 function _newsErgebnisBand(matchId){
   if(!matchId) return '';
   const m = (matches || []).find(x => x.id === matchId);
@@ -27560,11 +27573,6 @@ function _breakingHeroText(s){
           ? `Tabellenführer ${a} schlägt ${b} im direkten Duell und baut den Vorsprung aus.`
           : `${a} gewinnt das Spitzenspiel und zieht weiter davon.`;
       }
-      case 'potd':
-      case 'ehrung': {
-        const sch = _ehrungSchlussVon(s);
-        return sch ? _ehrungBrkSatz(_ehrungBrkGrund(sch.art, sch.ms), sch.art) : '';
-      }
       case 'badge_unlocked':
         return `${nm(d.playerId)} holt „${d.badgeName || s.title}“, eine der seltensten Auszeichnungen der Liga.`;
       case 'elo_record':
@@ -27669,7 +27677,7 @@ function _renderNewsFeed(){
   const filters = [
     {k:'all',      label:'Alle',     ic:'newspaper',  test:() => true},
     {k:'breaking', label:'Breaking', ic:'sirene',     test:_isBreaking},
-  ].concat(NEWS_SEITEN.map(x => Object.assign({test:s => _newsSeite(s) === x.k}, x)));
+  ].concat(NEWS_SEITEN.map(x => Object.assign({test:s => _newsSeite(s) === x.k || (x.k === 'zeichen' && _newsZeichenAuch(s))}, x)));
   const aktiv = filters.find(f => f.k === _newsFeedFilter) || filters[0];
   const cards = _newsFeedFilter === 'all' ? stories : stories.filter(aktiv.test);
 
@@ -30776,7 +30784,7 @@ const EHRUNG_SCHLUSS = {
 const EHRUNG_KOPF = new Set(['potd', 'potw', 'champion', 'vice_champion', 'team_of_season']);
 
 const _ehrungGrundMemo = new WeakMap();
-function _ehrungBrkGrund(art, ms){
+function _ehrungSchlussLegendaer(art, ms){
   let m = _ehrungGrundMemo.get(matches);
   if(!m || m.pl !== players){ m = {pl:players, je:new Map()}; _ehrungGrundMemo.set(matches, m); }
   const k = art + '|' + ms;
@@ -30784,39 +30792,40 @@ function _ehrungBrkGrund(art, ms){
   let sp = [];
   try {
     if(art === 'tag') sp = _ehrungTagesSchluss(ms);
-    else { const so = new Date(ms - 1); so.setHours(23, 59, 0, 0);
+    else if(art === 'monat'){
+      const tag = new Date(ms); tag.setHours(23, 59, 0, 0);
+      sp = _ehrungSpieler(_ehrungSchlussPosten(ms, EHRUNG_SCHLUSS.monat)).concat(_ehrungTagesSchluss(tag.getTime()));
+      if(tag.getDay() === 0) sp = sp.concat(_ehrungSpieler(_ehrungSchlussPosten(ms + 1, EHRUNG_SCHLUSS.woche)));
+    } else { const so = new Date(ms - 1); so.setHours(23, 59, 0, 0);
       sp = _ehrungSpieler(_ehrungSchlussPosten(ms, EHRUNG_SCHLUSS.woche)).concat(_ehrungTagesSchluss(so.getTime())); }
   } catch(e){ sp = []; }
   const l = [];
   sp.forEach(x => (x.posten || []).forEach(q => {
-    if(q.klasse === 'legendary' && !EHRUNG_KOPF.has(q.id)) l.push({pid:x.pid, id:q.id, name:q.name, bis:q.bis}); }));
+    if(q.klasse === 'legendary' && !EHRUNG_KOPF.has(q.id)) l.push({pid:x.pid, id:q.id, name:q.name, ic:q.ic, bis:q.bis}); }));
   m.je.set(k, l);
   return l;
 }
-function _ehrungBrkSatz(l, art){
-  if(!l || !l.length) return '';
-  const wann = art === 'woche' ? 'am Ende der Woche' : 'am Ende des Tages';
-  const je = new Map();
-  l.forEach(q => { if(!je.has(q.pid)) je.set(q.pid, []); je.get(q.pid).push(q); });
-  const titel = qs => _namenListe(qs.map(q => `„${q.name}“`));
-  if(je.size === 1){
-    const [pid, qs] = [...je][0];
-    if(qs.length > 1) return `${pname(pid)} holt sich ${wann} die legendären Auszeichnungen ${titel(qs)}.`;
-    const n = qs[0].bis;
-    const mal = badgeEinmalig(qs[0].id) ? '' : n === 1 ? ', zum ersten Mal' : n > 1 ? `, zum ${n}.\u00a0Mal` : '';
-    return `${pname(pid)} holt sich ${wann} die legendäre Auszeichnung ${titel(qs)}${mal}.`;
-  }
-  const wer = [...je].map(([pid, qs]) => `${titel(qs)} für ${pname(pid)}`);
-  const n = l.length, oft = n <= 4 ? _zahlwortDe(n) + 'mal' : n + '-mal';
-  return `${wann[0].toUpperCase() + wann.slice(1)} ${oft} legendär: ${_namenKurz(wer)}.`;
+function _ehrungLegMal(q){
+  const n = q.bis;
+  return badgeEinmalig(q.id) ? '' : n === 1 ? ' zum ersten Mal' : n > 1 ? ` zum ${n}.\u00a0Mal` : '';
 }
+const _ehrungLegText = q => `${pname(q.pid)} holt „${q.name}“${_ehrungLegMal(q)}`;
 function _ehrungSchlussVon(s){
   const d = (s && s.dataRef) || {};
-  const tag = d.type === 'potd' ? d.dayKey : d.periode === 'tag' ? d.tag : null;
-  if(tag){ const t = new Date(tag + 'T00:00:00'); t.setHours(23, 59, 0, 0); return {art:'tag', ms:t.getTime()}; }
+  if(d.periode === 'tag' && d.tag){ const t = new Date(d.tag + 'T00:00:00'); t.setHours(23, 59, 0, 0); return {art:'tag', ms:t.getTime()}; }
   if(d.periode === 'woche' && d.bis) return {art:'woche', ms:Number(d.bis) + 1};
+  if(d.periode === 'monat' && d.sid) return {art:'monat', ms:seasonEnd(d.sid).getTime()};
   return null;
 }
+function _ehrungSchlussZeilen(s){
+  const d = (s && s.dataRef) || {};
+  const ts = Array.isArray(d.tagesschluss) ? d.tagesschluss : [];
+  const sch = d.type === 'ehrung' && !(d.breaking === false && d.periode !== 'monat') ? _ehrungSchlussVon(s) : null;
+  const leg = sch ? _ehrungSchlussLegendaer(sch.art, sch.ms) : [];
+  return leg.map(q => ({art:'auszeichnung', id:q.id, name:q.name, ic:q.ic, fall:'legendaer', hoch:true,
+    wer:[q.pid], namen:pname(q.pid), bis:q.bis, text:_ehrungLegText(q)})).concat(ts);
+}
+const _ehrungZeileHoch = x => !!x && (x.hoch === true || (x.art === 'insignium' && x.fall === 'auf' && !x.wieder));
 
 function _ehrungSchlussPosten(schlussMs, ids){
   const vor = schlussMs - 1, msA = _partienBis(vor), msB = _partienBis(schlussMs);
@@ -30886,7 +30895,7 @@ function _newsZeitraumEhrungen(nowMs){
     if(S > nowMs || S < seit || _ehrungGroessere(S - 1) === 'monat') return;
     if(!_gewerteteWochen(matches || []).has(_wochenKey(ab))) return;
     const st = _ehrungKarte(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1)), 'ehrung_der_woche_' + tagKey(ab), S - 60000 + 5000,
-      {periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungBrkGrund('woche', S).length > 0});
+      {periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungSchlussLegendaer('woche', S).length > 0});
     if(st) out.push(st);
   });
   monate.forEach(sid => {
@@ -30992,20 +31001,18 @@ function _newsEhrungHtml(s, isRead){
 
 const EH_KOMPAKT = 5;
 const EH_ART = {monat:['crown', 'Ehrung des Monats'], woche:['weekKing', 'Ehrung der Woche'], tag:['dayKing', 'Ehrung des Tages']};
+const EH_ENDE = {tag:'Am Ende des Tages', woche:'Am Ende der Woche', monat:'Am Ende des Monats'};
 function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
   const pm = pmap(), klassen = _ehrungKlassen(sp);
   const da = sp.filter(x => x && pm[x.pid] && x.summe > 0);
   const vorn = da.length > EH_KOMPAKT ? da.slice(0, EH_KOMPAKT - 1) : da, rest = da.length - vorn.length;
-  const e = EH_ART[d.periode], art = e ? [e[0], e[1].toUpperCase(), e[1]] : ['medal', 'DIE EHRUNG', 'Ehrung'];
+  const e = EH_ART[d.periode], art = e ? [e[0], e[1].toUpperCase()] : ['medal', 'DIE EHRUNG'];
   const gold = d.periode === 'tag' || d.periode === 'woche' || d.periode === 'monat';
   const kopf = x => `<span class="eh-kp-s ${_ehrungTon((x.posten[0] || {}).klasse)}">${_spChip(x.pid)}`
     + `<b class="num">+${_ehZahl(x.summe)}</b><small>${esc(_spName(x.pid))}</small></span>`;
   const g = d.gegenstueck;
-  const brk = _isBreaking(s), grund = brk ? _breakingHeroText(s) : '';
-  return (brk ? '<div class="nf-brk-hof">' : '') + `<div class="nf-card nf-s-badge nf-ehrung nf-ehrung-kp${gold ? ' nf-ehrung-zr zr-' + d.periode : ''} nfc-badge${brk ? ' nf-brk' : ''}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
+  return `<div class="nf-card nf-s-badge nf-ehrung nf-ehrung-kp${gold ? ' nf-ehrung-zr zr-' + d.periode : ''} nfc-badge${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
     ${_newsMotiv('badge', s)}
-    ${brk ? `<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING<span class="nf-brk-n">${esc(art[2])}</span>`
-      + `<span class="nf-brk-zeit">${esc(_newsUhrzeit(s.when))}</span></div>` : ''}
     <div class="nf-top"><span class="nf-rub"><i>${svgI(art[0])}</i><b>${art[1]}</b></span>
       <span class="nf-when">${svgI('clock')}${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${zr ? `<div class="eh-zr"><span class="eh-zr-k">${esc(zr.vor)}</span> <span class="eh-zr-t">${esc(zr.wann)}</span></div>` : ''}</div>
@@ -31013,9 +31020,8 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
     <div class="eh-kp">${vorn.map(kopf).join('')}${rest ? `<span class="eh-kp-s eh-kp-rest"><i class="num">+${rest}</i><small>weitere</small></span>` : ''}</div>
     ${klassen.length ? `<div class="eh-kp-k"><div class="eh-kp-l">${klassen.map(z => `<span class="eh-k ${z.id}"><i></i><b class="num">${z.n}</b> ${esc(z.wort)}</span>`).join('')}</div>`
       + `<div class="eh-kp-b">${klassen.map(z => `<i class="${z.id}" style="flex-grow:${z.p}"></i>`).join('')}</div></div>` : ''}
-    ${_ehrungSchlussHtml(d.tagesschluss, {max:3, kopf:true})}
-    ${g && pm[g.pid] ? _spGegenHtml(g) : ''}
-    ${grund ? `<div class="nf-brk-sub">${esc(grund)}</div>` : ''}</div>` + (brk ? '</div>' : '');
+    ${_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {max:3, kopf:EH_ENDE[d.periode] || true})}
+    ${g && pm[g.pid] ? _spGegenHtml(g) : ''}</div>`;
 }
 
 const _spGegenHtml = g => `<div class="nf-gegen">${_spChip(g.pid)}<span><b>${esc(_spName(g.pid))}</b> gibt am meisten ab</span>`
@@ -31023,19 +31029,19 @@ const _spGegenHtml = g => `<div class="nf-gegen">${_spChip(g.pid)}<span><b>${esc
 
 function _ehrungSchlussHtml(l, o){
   o = o || {};
-  const rang = x => x.fall === 'gesteigert' ? 2 : x.art === 'insignium' ? 1 : 0;
+  const rang = x => _ehrungZeileHoch(x) ? -1 : x.fall === 'gesteigert' ? 2 : x.art === 'insignium' ? 1 : 0;
   const z = (Array.isArray(l) ? l : []).filter(x => x && x.text).sort((a, b) => rang(a) - rang(b));
   if(!z.length) return '';
   if(o.blatt !== undefined) return _ehrungSchlussBlattHtml(z, o.blatt);
   const wechsel = z.filter(x => x.fall !== 'gesteigert');
   const vorn = o.max ? mitEinzelRest((wechsel.length ? wechsel : z).slice(0, o.max), z) : z, rest = z.length - vorn.length;
-  const ton = x => x.art === 'chronik' ? 'chronik' : x.art === 'insignium' ? 'insignium'
+  const ton = x => x.art === 'auszeichnung' ? 'legendaer' : x.art === 'chronik' ? 'chronik' : x.art === 'insignium' ? 'insignium'
     : x.kammer === 'mark' ? 'marke' : x.kammer === 'fuegung' ? 'fuegung' : 'rekord';
   const satz = x => x.namen && String(x.text).indexOf(x.namen) === 0
     ? `<b>${esc(x.namen)}</b>${esc(String(x.text).slice(x.namen.length))}` : esc(x.text);
-  return `<div class="nf-sam eh-ts">${o.kopf ? '<div class="eh-ts-k">Am Ende des Tages</div>' : ''}`
-    + vorn.map(x => `<div class="nf-sam-z nf-sam-${ton(x)}"><i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`
-      + `<span>${satz(x)}</span></div>`).join('')
+  return `<div class="nf-sam eh-ts">${o.kopf ? `<div class="eh-ts-k">${esc(o.kopf === true ? EH_ENDE.tag : o.kopf)}</div>` : ''}`
+    + vorn.map(x => `<div class="nf-sam-z nf-sam-${ton(x)}${_ehrungZeileHoch(x) ? ' hoch' : ''}"><i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`
+      + `<span>${satz(x)}</span>${x.art === 'auszeichnung' ? '<b class="nf-sam-kl">Legendär</b>' : ''}</div>`).join('')
     + (rest ? `<div class="nf-sam-m">und ${rest} weitere</div>` : '') + '</div>';
 }
 
@@ -31068,14 +31074,19 @@ function _ehrungSchlussBlattHtml(z, tag){
       was = x.fall === 'grad' ? 'steigt auf' : x.fall === 'ab' ? 'fällt zurück auf' : x.wieder ? 'trägt wieder' : 'erreicht';
       if(l) rechts += `<span class="nd-tz-z">${_insZeichen(ids[0], l, true)}</span>`;
       t = {typ:'insignium_stufe', ref:{pid:ids[0]}};
+    } else if(x.art === 'auszeichnung'){
+      was = 'holt' + _ehrungLegMal(x);
+      rechts += `<span class="nd-tz-z">${_ehrungKachel({ic:x.ic, klasse:'legendary'})}</span>`;
+      t = null;
     } else {
       was = (VERB[x.fall] || ['holt', 'holen'])[ids.length > 1 ? 1 : 0];
       t = x.art === 'chronik' ? {typ:'chronik_geholt', ref:{titleId:x.id, sid}, pids:ids} : {typ:'rekord_' + x.fall, ref:{rekordId:x.id}, pids:ids};
     }
-    const ziel = _ndTafelZiel(t);
+    const ziel = t ? _ndTafelZiel(t) : '';
     const text = label ? `<span class="nw-label">${esc(label)}</span><small>${esc((x.namen || _namenKurz(ids.map(_spName))) + ' ' + was)}</small>`
       : `<span class="nw-label">${esc(x.text)}</span>`;
-    return `<div class="nw-zeile nw-tz"${ziel}${ziel ? ' style="cursor:pointer"' : ''}><i class="nw-ic">${svgI(x.ic || 'award')}</i>`
+    const hoch = _ehrungZeileHoch(x) ? (x.art === 'auszeichnung' ? ' hoch gold' : ' hoch') : '';
+    return `<div class="nw-zeile nw-tz${hoch}"${ziel}${ziel ? ' style="cursor:pointer"' : ''}><i class="nw-ic">${svgI(x.ic || 'award')}</i>`
       + `<span class="nw-tz-t">${text}</span><span class="nw-tz-r"><span class="nd-tz-w">${rechts}</span></span></div>`;
   };
   const h = z.map(zeile).join('');
@@ -31099,7 +31110,7 @@ function _ndEhrungBlatt(s){
   const gegen = g && pm[g.pid] ? `<div class="nd-section">Der härteste Tag</div>${_spGegenHtml(g)}` : '';
   return {kopf, mitte: anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
     + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
-    + (d.tagesschluss ? (h => h ? `<div class="nd-section">Am Ende des Tages</div>${h}` : '')(_ehrungSchlussHtml(d.tagesschluss, {blatt:d.tag || null})) : '')
+    + (h => h ? `<div class="nd-section">${esc(EH_ENDE[d.periode] || EH_ENDE.tag)}</div>${h}` : '')(_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {blatt:d.tag || null}))
     + gegen
     + regelFaltHtml({saetze:['Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. '
       + 'Die ersten zwei Male zählen voll, danach immer weniger.']})};
@@ -31188,7 +31199,6 @@ function openNewsDetail(sid){
   } catch(e){}
   const sorte = _newsSorte(s);
   const brk = _isBreaking(s);
-  const brkGrund = brk && (((s.dataRef || {}).type === 'potd') || ((s.dataRef || {}).type === 'ehrung')) ? _breakingHeroText(s) : '';
   const negativ = _newsIstNegativ(s);
   nd.className = 'nd ' + _newsTonKlassen(s, 'nd') + (negativ ? ' nd-neg' : '') + (brk ? ' nd-brk' : '');
   nd.scrollTop = 0;
@@ -31196,7 +31206,6 @@ function openNewsDetail(sid){
   nd.innerHTML = `
     ${_newsMotiv(sorte, s)}
     ${brk ? '<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING</div>' : ''}
-    ${brkGrund ? `<div class="nd-brk-grund">${esc(brkGrund)}</div>` : ''}
     <div class="nd-head">
       <div class="nd-ic nv-cat-${dcat}">${svgI(icPfad(s.ic) ? s.ic : cat.ic)}</div>
       <div class="nd-title-wrap">

@@ -369,28 +369,14 @@ function _isBreaking(s){
     // Band stand dann über einer Partie, die sonst nichts Seltenes trug.
     case 'badge_unlocked':   // nur legendäre Auszeichnungen
       return d.rarity === 'legendary';
-    // Eine legendäre Auszeichnung ist Breaking, wo sie auch steht: der
-    // Award-Sammler und Tag der Götter haben keine eigene Karte und stehen
-    // in der Ehrung des Schlusses, der sie brachte — der des Tages unter dem
-    // Spieler des Tages, der der Woche unter ihrer Karte [§11.6f]. Was die
-    // Karte des Schlusses selbst trägt (`EHRUNG_KOPF`), zählt nicht. Die
-    // Ehrung einer Runde bleibt still, ihre legendären Auszeichnungen haben
-    // ihre eigene Karte, und der Monat ist es mit seinem Rückblick schon.
-    // Gefragt wird nur, was der Schluss vergab (`breaking`,
-    // `_ehrungBrkGrund`), nicht jede legendäre der Partien: die Ehrung trägt
-    // den ganzen Tag, die ganze Woche, und eine legendäre aus einer Partie
-    // ist an ihrer Partie-Karte schon Breaking. Der Spieler des Tages ist es
-    // nie: seine Ehrung ist eine eigene Karte darunter, und ein gespeicherter
-    // gibt ihr seine Antwort (`ehrungBrk`) beim Anzeigen mit
-    // (`_consolidateStories`). Eine Ehrung des Tages ohne Antwort fragt den
-    // Schluss selbst: an jeder legendären des Tages gemessen war der 28.10.
-    // ein zweites Mal Breaking, für „Absoluter Sieger" aus der Partie um
-    // 16:11.
-    case 'ehrung': {
-      if(typeof d.breaking === 'boolean') return d.breaking;
-      const sch = _ehrungSchlussVon(s);
-      return d.periode === 'tag' && !!sch && !_ehrungGroessere(sch.ms) && _ehrungBrkGrund('tag', sch.ms).length > 0;
-    }
+    // Eine Ehrung ist nie Breaking. Was ihr Schluss an legendären
+    // Auszeichnungen vergab (der Award-Sammler, Tag der Götter, Untouchable)
+    // und eine erste volle Insignium-Stufe am Ende des Tages stehen
+    // hervorgehoben in ihrer Zeile unter „Am Ende …" (`_ehrungSchlussZeilen`,
+    // `_ehrungZeileHoch`). Vorher bekam die ganze Ehrung den roten Balken,
+    // und unter zwanzig Auszeichnungen musste man den Grund im Kleintext
+    // suchen. Eine legendäre aus einer Partie ist an ihrer Partie-Karte
+    // Breaking.
     // ── Nur der ERSTE Aufstieg in eine Stufe ─────────────────────────
     // Prestige aus Liga-Rekorden wird geteilt und fällt mit einem verlorenen
     // Bestwert wieder [§C34]: dieselbe Stufe kann mehrmals erreicht werden,

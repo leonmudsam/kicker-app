@@ -3472,11 +3472,12 @@ const _wocheSchluss = _schlussAm(new RealDate(2026, 7, 4, 8, 0, 0).getTime(), `
     titel:q.some(y => EHRUNG_SCHLUSS.monat.includes(y.id)),
     gleich:!!e && !!w && new Date(e.when).getTime() === new Date(w.when).getTime(),
     darunter:!!e && !!w && folgen.every(f => f.indexOf(e.id) === f.indexOf(w.id) + 1),
-    brk:!!e && _isBreaking(e) && !!w && !_isBreaking(w) && !w.dataRef.abschluss,
-    // Breaking wie jede Karte, mit dem Grund im Kleintext: welche Ehrung im
-    // Balken, welche legendäre Auszeichnung des Schlusses darunter.
-    balken:/class="nf-brk-band"[^]*?Ehrung der Woche/.test(e ? _newsCardHtmlM2(e, false, false, '') : ''),
-    grund:((e ? _newsCardHtmlM2(e, false, false, '') : '').match(/<div class="nf-brk-sub">([^<]*)<\\/div>/) || [])[1] || '',
+    brk:!!e && !_isBreaking(e) && !!w && !_isBreaking(w) && !w.dataRef.abschluss,
+    // Kein Breaking für die ganze Karte: die legendäre Auszeichnung des
+    // Schlusses steht hervorgehoben unter „Am Ende der Woche".
+    balken:/nf-brk/.test(e ? _newsCardHtmlM2(e, false, false, '') : ''),
+    kopf:/<div class="eh-ts-k">Am Ende der Woche<\\/div>/.test(e ? _newsCardHtmlM2(e, false, false, '') : ''),
+    grund:(((e ? _newsCardHtmlM2(e, false, false, '') : '').match(/<div class="nf-sam-z nf-sam-legendaer hoch">[^]*?<span>([^]*?)<\\/span><b class="nf-sam-kl">Legendär<\\/b>/) || [])[1] || '').replace(/<[^>]+>/g, ''),
     gold:/nf-ehrung-zr zr-woche/.test(e ? _newsCardHtmlM2(e, false, false, '') : '') && /EHRUNG DER WOCHE/.test(e ? _newsCardHtmlM2(e, false, false, '') : ''),
     runden:roh.filter(x => (x.dataRef||{}).type === 'ehrung' && !x.dataRef.periode).length};`);
 ok(_wocheSchluss.sammler && _wocheSchluss.potw && _wocheSchluss.zr === 'Geholt vom\u00a027.07. bis\u00a002.08.',
@@ -3485,9 +3486,9 @@ ok(_wocheSchluss.zahl === _wocheSchluss.rck && _wocheSchluss.zahl > 10 && !_woch
    'sie nennt alle Auszeichnungen der Woche wie ihr Rueckblick, ohne die Titel des Monats, der in ihr endet', JSON.stringify(_wocheSchluss));
 ok(_wocheSchluss.gleich && _wocheSchluss.darunter && _wocheSchluss.gold,
    'sie steht zur Zeit der Wochenkarte direkt darunter, in deren Gold und mit eigener Rubrik', JSON.stringify(_wocheSchluss));
-ok(_wocheSchluss.brk, 'der Award-Sammler aus dem Schluss macht sie zum Breaking, nicht die Wochenkarte', JSON.stringify(_wocheSchluss));
-ok(_wocheSchluss.balken && _wocheSchluss.grund === 'Julian holt sich am Ende der Woche die legendäre Auszeichnung „Award-Sammler“, zum ersten Mal.',
-   'sie traegt den Balken mit ihrer Ehrung und erzaehlt im Kleintext, wer welche legendaere Auszeichnung des Schlusses holt', JSON.stringify([_wocheSchluss.balken, _wocheSchluss.grund]));
+ok(_wocheSchluss.brk && !_wocheSchluss.balken, 'der Award-Sammler aus dem Schluss macht weder sie noch die Wochenkarte zum Breaking', JSON.stringify(_wocheSchluss));
+ok(_wocheSchluss.kopf && _wocheSchluss.grund === 'Julian holt „Award-Sammler“ zum ersten Mal',
+   'sie hebt unter „Am Ende der Woche" die Zeile hervor, wer welche legendaere Auszeichnung des Schlusses holt', JSON.stringify([_wocheSchluss.kopf, _wocheSchluss.grund]));
 
 // ── Der Schluss von Tag, Woche und Monat in fester Folge ─────────────
 // Die Wochenkarte steht am Sonntag um 23:59:05, nach dem Spieler des Tages
@@ -3567,21 +3568,62 @@ const _einmalBrk = _schlussAm(FIXED, `
       ? [{pid:'${_X}', summe:70, posten:[{id:'award_collector', name:'Award-Sammler', ic:'medalTrio', klasse:'legendary', mal:1, bis:1, p:70}]}] : echt(ms);
     _ehrungGrundMemo.delete(matches);
     const html = _newsCardHtmlM2(zus, false, false, '');
-    gestellt = {brk:_isBreaking(zus), grund:(html.match(/<div class="nf-brk-sub">([^<]*)<\\/div>/) || [])[1] || ''};
+    const blatt = (_ndEhrungBlatt(zus) || {}).mitte || '';
+    gestellt = {brk:_isBreaking(zus), band:/nf-brk/.test(html),
+      grund:((html.match(/<div class="nf-sam-z nf-sam-legendaer hoch">[^]*?<span>([^]*?)<\\/span>/) || [])[1] || '').replace(/<[^>]+>/g, ''),
+      vorn:/<div class="eh-ts-k">Am Ende des Tages<\\/div><div class="nf-sam-z nf-sam-legendaer hoch">/.test(html),
+      blatt:/<div class="nw-zeile nw-tz hoch gold">[^]*?Award-Sammler[^]*?Maxi holt zum ersten Mal/.test(blatt)};
   } finally { _ehrungTagesSchluss = echt; _ehrungGrundMemo.delete(matches); }
-  const saetze = [_ehrungBrkSatz([{pid:'${_X}', name:'Award-Sammler', bis:3}], 'tag'),
-    _ehrungBrkSatz([{pid:'${_X}', name:'Award-Sammler', bis:1}, {pid:'${_X}', name:'Unantastbar', bis:2}], 'woche'),
-    _ehrungBrkSatz([{pid:'${_X}', name:'Award-Sammler', bis:1}, {pid:'${_J}', name:'Unantastbar', bis:1}], 'tag')];
+  const saetze = [_ehrungLegText({pid:'${_X}', id:'award_collector', name:'Award-Sammler', bis:3}),
+    _ehrungLegText({pid:'${_J}', id:'unbeatable', name:'Unantastbar', bis:1})];
   return {saetze, legendaer:leg.length, neu:_isBreaking(p) || _isBreaking(e), alt:_isBreaking(zus), traegt:(zus.dataRef.spieler || []).some(x => x.posten.some(q => q.klasse === 'legendary')),
     partie:roh.some(x => _isBreaking(x) && (x.dataRef||{}).matchId && tagKey(x.when) === '2026-08-26'), gestellt};`);
 ok(_einmalBrk.legendaer > 0 && _einmalBrk.traegt && !_einmalBrk.neu && !_einmalBrk.alt && _einmalBrk.partie,
    'eine legendaere Auszeichnung aus einer Partie ist an ihrer Partie Breaking, weder der Spieler des Tages noch die Ehrung des Tages, auch nicht die eines gespeicherten', JSON.stringify(_einmalBrk));
-ok(_einmalBrk.gestellt && _einmalBrk.gestellt.brk && _einmalBrk.gestellt.grund === 'Maxi holt sich am Ende des Tages die legendäre Auszeichnung „Award-Sammler“, zum ersten Mal.',
-   'vergibt der Schluss des Tages eine legendaere, ist die Ehrung des Tages Breaking und erzaehlt im Kleintext, wer sie holt', JSON.stringify(_einmalBrk.gestellt));
-ok(JSON.stringify(_einmalBrk.saetze) === JSON.stringify(['Maxi holt sich am Ende des Tages die legendäre Auszeichnung „Award-Sammler“, zum 3.\u00a0Mal.',
-    'Maxi holt sich am Ende der Woche die legendären Auszeichnungen „Award-Sammler“ und „Unantastbar“.',
-    'Am Ende des Tages zweimal legendär: „Award-Sammler“ für Maxi und „Unantastbar“ für Julian.']),
-   'der Kleintext erzaehlt die Nachricht: wer was zum wievielten Mal holt, zwei fuer einen, eine Zeile fuer mehrere', JSON.stringify(_einmalBrk.saetze));
+ok(_einmalBrk.gestellt && !_einmalBrk.gestellt.brk && !_einmalBrk.gestellt.band && _einmalBrk.gestellt.vorn
+   && _einmalBrk.gestellt.grund === 'Maxi holt „Award-Sammler“ zum ersten Mal' && _einmalBrk.gestellt.blatt,
+   'vergibt der Schluss des Tages eine legendaere, ist die Ehrung nicht Breaking: die Zeile steht vorn unter „Am Ende des Tages", hervorgehoben, auf der Karte und im Blatt', JSON.stringify(_einmalBrk.gestellt));
+ok(JSON.stringify(_einmalBrk.saetze) === JSON.stringify(['Maxi holt „Award-Sammler“ zum 3.\u00a0Mal', 'Julian holt „Unantastbar“ zum ersten Mal']),
+   'die Zeile erzaehlt, wer was zum wievielten Mal holt', JSON.stringify(_einmalBrk.saetze));
+// ── Was am Ende eines Zeitraums hervorsticht ──────────────────────
+// Eine erste volle Insignium-Stufe am Ende des Tages hat keine eigene
+// Karte; sie stand grau zwischen den Zeilen der Ehrung, und unter
+// „Zeichen" fehlte sie. Sie steht vorn, hervorgehoben, und die Karte zählt
+// unter „Zeichen" mit; ein Grad und ein Wiedererreichen nicht. Breaking
+// ist die Ehrung dafür nicht.
+const _hoch = JSON.parse(K.eval(`JSON.stringify((function(){
+  const z = (fall, wieder) => Object.assign({art:'insignium', id:'ins_X', name:'', ic:'award', kammer:'', fall, wer:['XPID'], namen:'Maxi',
+    text:'Maxi ' + fall + (wieder ? ' wieder' : ''), nach:{stufe:4, grad:1, punkte:0}}, wieder ? {wieder:true} : {});
+  const ts = [{art:'rekord', id:'r', name:'R', ic:'award', kammer:'', fall:'gesteigert', wer:['XPID'], namen:'Maxi', text:'Maxi baut R aus'},
+    z('grad'), z('auf', true), z('auf')];
+  const e = {id:'tagesehrung_x', when:new Date(2026, 7, 20, 23, 59), title:'T', desc:'', cat:'badge',
+    dataRef:{type:'ehrung', periode:'tag', tag:'2026-08-20', breaking:false, spieler:[], tagesschluss:ts}};
+  const html = _ehrungSchlussHtml(_ehrungSchlussZeilen(e), {max:3, kopf:true});
+  const zeilen = html.split('<div class="nf-sam-z ').slice(1)
+    .map(x => x.split('"')[0] + '|' + (x.split('<span>')[1] || '').split('</span>')[0].replace(/<[^>]+>/g, ''));
+  const ohne = Object.assign({}, e, {dataRef:Object.assign({}, e.dataRef, {tagesschluss:[z('grad'), z('auf', true)]})});
+  const potd = {id:'potd_x', when:e.when, dataRef:{type:'potd', dayKey:'2026-08-20', tagesschluss:[z('auf')]}};
+  return {zeilen, brk:_isBreaking(e), zeichen:_newsZeichenAuch(e), seite:_newsSeite(e), ohne:_newsZeichenAuch(ohne), potd:_newsZeichenAuch(potd)};
+})())`.replace(/XPID/g, _X)));
+ok(_hoch.zeilen[0] === 'nf-sam-insignium hoch|Maxi auf' && _hoch.zeilen.filter(x => x.indexOf(' hoch|') >= 0).length === 1 && !_hoch.brk,
+   'am Ende des Tages steht die erste volle Stufe vorn und hervorgehoben, ein Grad und ein Wiedererreichen nicht, und die Ehrung ist nicht Breaking', JSON.stringify(_hoch));
+ok(_hoch.zeichen && _hoch.seite === 'ehrung' && !_hoch.ohne && _hoch.potd,
+   'eine Ehrung oder ein Spieler des Tages mit einer ersten vollen Stufe am Ende des Tages steht auch unter „Zeichen", ohne sie nicht', JSON.stringify(_hoch));
+// Der Monat vergibt mit seinem Schluss Meister, Vize, Team der Saison und
+// Untouchable. Was davon legendär und keine Schlagzeile ist, steht unter
+// „Am Ende des Monats" hervorgehoben; vorher stand es nirgends eigens.
+const EHRUNG_KOPF_IDS = ['potd', 'potw', 'champion', 'vice_champion', 'team_of_season'];
+const _monatLeg = JSON.parse(K.eval(`JSON.stringify((function(){
+  const ms = seasonEnd('MONAT').getTime();
+  const l = _ehrungSchlussLegendaer('monat', ms);
+  const e = {id:'ehrung_des_monats_MONAT', when:new Date(ms + 1), title:'M', desc:'',
+    dataRef:{type:'ehrung', periode:'monat', sid:'MONAT', breaking:false, spieler:[]}};
+  const html = _ehrungSchlussHtml(_ehrungSchlussZeilen(e), {max:3, kopf:EH_ENDE.monat});
+  return {ids:l.map(q => q.id), kopf:html.indexOf('Am Ende des Monats') >= 0, hoch:html.split('nf-sam-legendaer hoch').length - 1};
+})())`.replace(/MONAT/g, '2026-07')));
+ok(_monatLeg.ids.includes('untouchable') && !_monatLeg.ids.some(id => EHRUNG_KOPF_IDS.includes(id)) && _monatLeg.kopf
+   && _monatLeg.hoch === Math.min(3, _monatLeg.ids.length),
+   'die Ehrung des Monats hebt unter „Am Ende des Monats" Untouchable hervor, nicht Meister und Team der Saison, die schon Schlagzeile sind', JSON.stringify(_monatLeg));
 ok(_wocheSchluss.runden === 0, 'eine Ehrung je Runde entsteht nicht mehr: der Tag hat eine', JSON.stringify(_wocheSchluss));
 const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(), `
   const z = roh.find(x => x.id === 'instag_woche_2026-06-29');
