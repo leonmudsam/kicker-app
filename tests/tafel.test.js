@@ -433,6 +433,19 @@ const _aktive = K.eval(`activePlayers().length`);
     return {z:m ? m[1].replace(/<[^>]+>/g, '').trim() : null, gd:s.gd, g:s.games}; }))`));
   ok(prof.length === 4 && prof.every(x => x.z === ziffer(x.g ? x.gd / x.g : 0)),
      'das Profil zeigt die Torbilanz als Schnitt je Partie wie die Rangliste', prof.map(x => x.z + ' (' + x.gd + '/' + x.g + ')').join(' · '));
+  // Aktuell, Spitze der Saison, Spitze aller Zeiten: wer auf seinem
+  // Höchststand steht, las dreimal dieselbe Zahl nebeneinander [§C45].
+  // Gleiche Werte stehen in einer Kachel, und die Zahl der Spalten passt.
+  const tri = JSON.parse(K.eval(`JSON.stringify(players.filter(p => ligaAktiv(p.id)).map(p => {
+    document.getElementById('sheet').innerHTML = ''; showPlayer(p.id);
+    const h = document.getElementById('sheet').innerHTML, i = h.indexOf('pp-elo-trinity');
+    const teil = i < 0 ? '' : h.slice(i, h.indexOf('</header>', i));
+    return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0),
+      v:[...teil.matchAll(/<div class="val">([^<]*)<\\/div>/g)].map(m => m[1].trim())}; }))`));
+  const triDoppelt = tri.filter(x => !x.v.length || x.n !== x.v.length || new Set(x.v).size !== x.v.length);
+  ok(tri.length > 4 && !triDoppelt.length && tri.some(x => x.n < 3),
+     'im Profil steht keine Elo-Zahl zweimal nebeneinander, gleiche Werte in einer Kachel',
+     (triDoppelt.slice(0, 3).map(x => x.name + ' ' + x.v.join('/') + ' n' + x.n).join(' · ')) || tri.map(x => x.v.join('/')).slice(0, 6).join(' · '));
   K.eval(`teamSort='wr'`);
 }
 K.eval(`period='season'; rankMetric='elo'`);

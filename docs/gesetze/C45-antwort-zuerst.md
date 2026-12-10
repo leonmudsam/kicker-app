@@ -6,15 +6,15 @@
 - Eine Aussage, eine Darstellung. Eine Rangliste steht einmal, als Podest mit der Liste der übrigen; kein Punktstreifen „Wo im Feld“ und kein Satz „Dahinter: …“ daneben. Der Halter steht als Zeile unter dem Podest, mit dem Prestige, das ihm der Eintrag bringt (`.rek-halt`), nie als eigene Karte darüber. Ein Satz steht einmal: trägt ihn das Podest, nennt die Zeile des Halters nur Namen und Prestige, und unter den Zellen des Belegs steht „k von n“ (`kurz`). Eine Grafik, deren Linien sich nicht bewegen, fällt weg.
 - Die Regel steht auf Abruf: Erklärung, Zeitraum, Mindestzahl, Klasse, Art, die Rechnung des Prestiges und der Satz zum Strich einer Ehrung stehen unter „So wird gezählt“ am Ende des Blatts, zugeklappt (`regelFaltHtml`), nie als Tabelle oder Absatz zwischen den Zahlen.
 - Eine Überschrift trennt, sie zählt nicht: neben ihr steht keine Zahl, die das Blatt darunter schon zeigt („11 von 11 in der Wertung“, „49 insgesamt“, „Monatsenden“, „5 erfüllen die Bedingung“).
-- Wer in einem Blatt mehrfach vorkäme, steht einmal: das Insignium-Blatt zeigt je Spieler einen Block aus Weg durch die Stufe und einer Zeile, was der Tag an Prestige brachte und woher; die Ehrung zeigt je Spieler vier Kacheln, der Rest klappt auf („N weitere“, nie „1 weitere“).
+- Wer in einem Blatt mehrfach vorkäme, steht einmal: das Insignium-Blatt zeigt je Spieler einen Block aus Weg durch die Stufe und einer Zeile, was der Tag an Prestige brachte und woher; die Ehrung zeigt je Spieler vier Kacheln, der Rest klappt auf („N weitere“, nie „1 weitere“). Dasselbe gilt für eine Zahl: der Kopf des Profils legt gleiche Elo-Werte (Aktuell, Spitze der Saison, Allzeit) in eine Kachel, deren Unterzeile sagt, was die Zahl zugleich ist; ohne Partie in der Saison steht ein Strich mit „noch keine Partie in der Saison“, nicht zwei Striche nebeneinander.
 
 ## Stellen
 
-`regelFaltHtml` (16-sheet-infra.js), `belegHtml` und `belegVerlaufHtml` (05b-recap-teile.js), `showChronicle` und `showDisziplin` (35-chronik-ui.js), `showAward` (14-top5-listen.js), `_ndInsTagBlatt` (30d-news-insignium.js), `_ndEhrungBlatt` und `_ehrungBloeckeHtml` (30e-news-ehrung.js), `.bl-regel` (05-nav-sheet.css), `.rek-halt` (04-awards.css), `.chron-hero` (11-chronik.css), `.ni-bw-q` und `.eh-mehr` (16-spieltag.css).
+`regelFaltHtml` (16-sheet-infra.js), `belegHtml` und `belegVerlaufHtml` (05b-recap-teile.js), `showChronicle` und `showDisziplin` (35-chronik-ui.js), `showAward` (14-top5-listen.js), `_ndInsTagBlatt` (30d-news-insignium.js), `_ndEhrungBlatt` und `_ehrungBloeckeHtml` (30e-news-ehrung.js), `.bl-regel` (05-nav-sheet.css), `.rek-halt` (04-awards.css), `.chron-hero` (11-chronik.css), `.ni-bw-q` und `.eh-mehr` (16-spieltag.css), der Elo-Kopf in `showPlayer` (18-profil.js) mit `.pp-elo-trinity.n1` und `.n2` (07-icons-profil.css).
 
 ## Prüfung
 
-`tests/tafel` öffnet jedes Rekord-Blatt, jede Monatschronik der letzten drei Saisons und jedes Award-Blatt und zählt nach: kein „Wo im Feld“, keine Zahl neben einer Überschrift, keine Faktentabelle, kein Absatz und kein Punktstreifen, genau ein „So wird gezählt“ in Rekord und Chronik, zugeklappt und als letzter Abschnitt, und der Halter steht unter dem Podest. `tests/blatt` prüft, dass der Satz zum Strich einer Ehrung zugeklappt am Ende steht und nicht unter „Wer was geholt hat“.
+`tests/tafel` öffnet jedes Rekord-Blatt, jede Monatschronik der letzten drei Saisons und jedes Award-Blatt und zählt nach: kein „Wo im Feld“, keine Zahl neben einer Überschrift, keine Faktentabelle, kein Absatz und kein Punktstreifen, genau ein „So wird gezählt“ in Rekord und Chronik, zugeklappt und als letzter Abschnitt, und der Halter steht unter dem Podest. `tests/blatt` prüft, dass der Satz zum Strich einer Ehrung zugeklappt am Ende steht und nicht unter „Wer was geholt hat“. `tests/tafel` öffnet jedes Profil eines aktiven Spielers und verlangt, dass im Elo-Kopf keine Zahl zweimal steht und die Zahl der Spalten zur Zahl der Kacheln passt.
 
 ## Herleitung
 
@@ -51,3 +51,13 @@ Ehrung einer Woche mit 58 Auszeichnungen stand als 29 Zeilen Kacheln da,
 und vor der ersten stand ein Satz zum Strich unter jeder Kachel, auch für
 den, der ihn kannte. Jetzt zeigt sie je Spieler die vier seltensten, der
 Rest klappt auf, und der Satz steht am Ende auf Abruf.
+
+Im Profil stand über allem die Elo dreimal nebeneinander: Aktuell, Spitze
+der Saison, Spitze aller Zeiten. Wer gerade auf seinem Höchststand stand —
+und das ist oft der, dessen Profil man öffnet —, las „189 · 189 · 189“,
+drei Kacheln für eine Antwort. Gleiche Werte stehen deshalb in einer Kachel,
+die Unterzeile sagt „höchster Stand der Saison“ oder „aller Zeiten“. Die
+Spitze aller Zeiten gilt nur dann als dieselbe, wenn sie in dieser Saison
+fiel; eine gleich hohe Zahl aus einem früheren Monat ist ein anderer Stand.
+Die Karriere-Elo eines Ruheständlers ist eine andere Größe und wird mit
+keiner Spitze zusammengelegt.
