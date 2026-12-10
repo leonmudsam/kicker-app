@@ -129,8 +129,7 @@ function openNewsDetail(sid){
     ${lead ? `<div class="nd-desc">${_newsBetont(lead)}</div>` : ''}
     ${body}
     ${fadenHtml ? `<div class="nd-faeden">${fadenHtml}</div>` : ''}
-    ${_newsRueckblickKnopf(s)}
-    <button class="nd-close" id="ndCloseBtn">Schließen</button>`;
+    ${blattFussHtml(_newsWeiterKnoepfe(s).concat({label:'Schließen', zu:true, attr:'id="ndCloseBtn"'}))}`;
   bg.classList.add('show');
   _zurueckAbgleichen();
   _fensterLicht(nd, 'story');
@@ -236,18 +235,26 @@ function openNewsDetail(sid){
 // und die LETZTE Woche. Wer die Karte drei Tage später las, kam an die
 // Auswertung nicht mehr heran. Der Knopf öffnet den Rückblick IHRES Tages
 // oder IHRER Woche.
-function _newsRueckblickKnopf(s){
+// Die Wege aus einer Story, als Knöpfe für ihren Fuß [§C27]: daneben
+// steht nur noch Schließen. Vorher stand ein Fun Fact mit „Zum Profil" und
+// „Zur Rangliste" in seiner Mitte, darunter die Fäden und ganz unten
+// „Schließen" — zwei Reihen Knöpfe, von denen keine stehen blieb.
+function _newsWeiterKnoepfe(s){
   const d = (s && s.dataRef) || {};
+  // Ein Fun Fact nennt seine Wege selbst (`_ndFaktBlatt`).
+  const eigen = _ndEigenesBlatt(s);
+  if(eigen && eigen.fuss) return eigen.fuss;
   // Die Eröffnung führt in den Reiter, der die Rekorde von heute zeigt.
   if(d.type === 'rekorde_eroeffnet')
-    return blattFussHtml([{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ffziel="awards:rekorde"'}]);
+    return [{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ffziel="awards:rekorde"'}];
   if(d.type === 'karriereende' && d.pid && pmap()[d.pid])
-    return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc('abschied|' + d.pid)}">${svgI('hourglass')}Der ganze Abschied</button>`;
+    return [{label:'Der ganze Abschied', ic:'hourglass', prim:true, attr:`data-rueckblick="${esc('abschied|' + d.pid)}"`}];
   const ziel = d.type === 'potd' && d.dayKey ? 'tag|' + d.dayKey
     : (d.type === 'woche' || d.type === 'potw') && d.woche ? 'woche|' + d.woche : '';
-  if(!ziel) return '';
-  return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc(ziel)}">${svgI(ziel.indexOf('tag|') === 0 ? 'dayKing' : 'weekKing')}`
-    + `${ziel.indexOf('tag|') === 0 ? 'Rückblick auf den Tag' : 'Rückblick auf die Woche'}</button>`;
+  if(!ziel) return [];
+  const tag = ziel.indexOf('tag|') === 0;
+  return [{label:tag ? 'Rückblick auf den Tag' : 'Rückblick auf die Woche', ic:tag ? 'dayKing' : 'weekKing',
+    prim:true, attr:`data-rueckblick="${esc(ziel)}"`}];
 }
 // Wer aus einer Story weitergeht — in ein Profil, eine Partie, eine
 // Chronik —, kommt beim Zurückgehen in dieselbe Story an derselben Stelle
@@ -1772,7 +1779,10 @@ function _ndFaktBlatt(s){
     + `<div class="nd-stat-label">${esc(l)}</div><div class="nd-stat-val">${esc(w)}</div></div>`;
   const vz = n => _spVz(n);
   const profil = id => pm[id] ? {label:'Zum Profil', ic:'user', attr:`data-pid="${esc(id)}"`} : null;
-  const fuss = k => blattFussHtml(k);
+  // Die Wege weiter stehen im Fuß der Story, nicht in der Mitte
+  // (`_newsWeiterKnoepfe`): gemerkt, nicht gezeichnet.
+  let wege = null;
+  const fuss = k => { wege = (k || []).filter(Boolean); return ''; };
   const prim = k => k ? Object.assign({}, k, {prim:true}) : null;
   const lauf = id => pm[id] ? `<div class="nd-section">Die letzten zehn Partien von ${esc(pm[id].name)}</div>${_ndFaktLauf(id, s)}` : '';
   // Die letzten zehn gemeinsamen Partien eines Duos bis zur Karte, wie
@@ -1885,7 +1895,7 @@ function _ndFaktBlatt(s){
         + fuss([pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`, prim:true} : null, profil(id)]); },
     ausbeute:(b, ab) => ab('Nach Klassen', (b.z || []).filter(x => pm[x[0]]).map(x => zeile(pm[x[0]].name,
         [[x[2], 'legendär'], [x[3], 'selten'], [x[4], 'gewöhnlich']].filter(q => q[0] > 0).map(q => q[0] + ' ' + q[1]).join(', '), x[0])).join(''))
-      + fuss([prim(profil(b.hl)), {label:'Zu den Auszeichnungen', ic:'medal', attr:'data-ffziel="awards"'}]),
+      + fuss([prim(profil(b.hl)), {label:'Zu den Awards', ic:'medal', attr:'data-ffziel="awards"'}]),
     serie:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     gipfel:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     // Die Monate stehen unter `mo` (30c `saisons`); hier stand `r`, und die
@@ -1983,7 +1993,7 @@ function _ndFaktBlatt(s){
     // unter die Bezeichnung, wenn beide nicht in eine Zeile passen. Vorher
     // stand „Im Sturm, 104 Partienschlechter als im Schnitt".
     return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + (erkl ? `<div class="nd-desc nd-ff-erkl">${_newsBetont(erkl)}</div>` : ''),
-      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : ''};
+      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : '', fuss:wege};
   }
   if(d.leiter || !pid || !pm[pid] || d.vv == null || d.vv === '') return null;
   const kopf = _ndHeldBuehne(pid, d.vv, d.vl || '', false, '');

@@ -68,13 +68,6 @@
   .rcp-aw.red .rcp-aw-ic{color:var(--red)}
   .rcp-aw.gold .rcp-aw-ic{color:var(--gold)}
   .rcp-aw.metall .rcp-aw-ic{color:var(--ink2)}
-  /* Recap "Verstanden"-Button am Ende — deutlich sichtbar, klare Aktion */
-  .recap-done-btn{display:block;width:100%;margin-top:18px;padding:14px;
-    background:linear-gradient(180deg,var(--surface2),var(--surface));
-    border:1px solid var(--line2);border-radius:14px;color:var(--ink);
-    font-family:'Archivo Black',sans-serif;font-size:13px;letter-spacing:-.01em;
-    cursor:pointer;transition:.16s;text-transform:uppercase}
-  .recap-done-btn:active{transform:scale(.985);background:var(--surface3)}
   .rcp-aw-info{flex:1;min-width:0}
   .rcp-aw-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-weight:700}
@@ -625,7 +618,6 @@
     border:1px solid rgba(247,207,74,.35);background:rgba(247,207,74,.07);font-size:12px;color:var(--gold)}
   .ab-lg-c .ic{width:14px;height:14px}
   .ab-lg-c b{font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--ink2)}
-  .ab-fuss{margin-top:18px}
   /* Ein Moment ist ein Satz und kein Kürzel: bei 360 px endete
      „13 Siege in Folge" mit „…". Im Abschied brechen die Kacheln um. */
   .ab-momente .rcp-aw-name,.ab-momente .rcp-aw-val{white-space:normal;overflow:visible;text-overflow:clip}

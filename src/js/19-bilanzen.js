@@ -49,7 +49,6 @@ function showPlayerH2HList(playerId){
       Siege und Niederlagen <span style="color:var(--blue);font-weight:700">mit</span> und <span style="color:var(--purple);font-weight:700">gegen</span> jeden. Ein Tippen zeigt die Einzelheiten.
     </div>
     ${h2hList.length ? `<div class="rlist">${rows}</div>` : emptyState('crossedSwords','Noch keine Mitspieler ab 3 Begegnungen')}
-    <button class="btn ghost sm" id="backToPlayerH2H" style="margin-top:16px">← Zurück zum Profil</button>
   `);
 
   // Sheet-lokale Handler: H2H-Klicks öffnen das H2H-Detail-Sheet
@@ -62,8 +61,6 @@ function showPlayerH2HList(playerId){
       };
     });
   }
-  const back = document.getElementById('backToPlayerH2H');
-  if(back) back.onclick = () => closeSheet();
 }
 
 // Saison-Auszeichnungen eines Spielers
@@ -107,10 +104,7 @@ function showPlayerSeasons(playerId){
     ${blattKopfHtml({ic:'crown', ton:'gold', titel:'Saison-Titel',
       unter:p.name + ' · ' + (()=>{let n=0;sa.forEach(s=>{if(s.player_id===playerId)n++;if(s.team_p1===playerId||s.team_p2===playerId)n++;});return n;})() + ' Titel'})}
     <div class="rlist" style="margin-top:16px">${rows}</div>
-    ${blattFussHtml([{label:'Zurück zum Profil', ic:'user', attr:'id="backToPlayer3"'}])}
   `);
-  const back=document.getElementById('backToPlayer3');
-  if(back) back.onclick=()=>closeSheet();
 }
 
 function showAddPlayer(){

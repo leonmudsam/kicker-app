@@ -1194,7 +1194,6 @@ function showPlayerAwards(playerId, awards){
     ${blattKopfHtml({ic:'trophy', ton:'gold', titel:'Awards',
       unter:p.name + ' · ' + awards.length + (awards.length === 1 ? ' Award' : ' Awards') + ' auf Platz 1'})}
     ${body}
-    ${blattFussHtml([{label:'Zurück zum Profil', ic:'user', attr:'id="backToPlayer"'}])}
   `);
   // Das Blatt zeigt den Zeitraum, aus dem der Platz kommt: den laufenden
   // Monat. Ohne das öffnete es, was der Awards-Reiter zuletzt eingestellt
@@ -1202,8 +1201,6 @@ function showPlayerAwards(playerId, awards){
   document.querySelectorAll('[data-paward2]').forEach(el=>el.onclick=()=>{
     sheetNav(()=>{ awPeriod='season'; awSeasonId=null; showAward(el.dataset.paward2); });
   });
-  const back=document.getElementById('backToPlayer');
-  if(back) back.onclick=()=>closeSheet();
 }
 
 // Badges-Sheet: zeigt alle Badges (freigeschaltet vs. gesperrt)
@@ -1301,10 +1298,7 @@ function showPlayerBadges(playerId){
     ${counterHtml}
     <div class="bsh-grid">${positiveCards}</div>
     ${negativeBlock}
-    ${blattFussHtml([{label:'Zurück zum Profil', ic:'user', attr:'id="backToPlayer2"'}])}
   `);
-  const back = document.getElementById('backToPlayer2');
-  if(back) back.onclick = () => closeSheet();
   // Badge-Card-Click → öffnet Detail-Popover ÜBER dem Sheet (Sheet bleibt offen!)
   document.querySelectorAll('.bsh-card[data-bid]').forEach(el => {
     el.onclick = () => showBadgePopover(el.dataset.bid, playerId);

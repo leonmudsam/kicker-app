@@ -769,7 +769,7 @@ function showSeasonRecap(season, opts){
     // Quellen in der Reihenfolge und Farbe ihrer Legende.
     + zahlenHtml + tabelleHtml + rennenHtml + awardsHtml
     + rcpSpaetHtml() + chronikHtml + rekordHtml
-    + `<button class="recap-done-btn" id="closeRecapBtn">Verstanden</button>`,
+    + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closeRecapBtn"'}]),
     // Eine Vorstellung [§C43]: der Meister groß, dann auf seinem Platz,
     // dann das Team, dann der Rest.
     {protectMs: opts.auto ? 2500 : 0, vorstellung: opts.wechsel ? 'wechsel' : 'saison'});
@@ -779,7 +779,7 @@ function showSeasonRecap(season, opts){
   if(_grab) _grab.classList.add('grab-pulse');
 
   // Gesehen ist er, sobald er offen ist — wie der Wochenrückblick. Gemerkt
-  // wurde er nur über „Verstanden" oder ein Tippen darin; wer ihn wegwischte,
+  // wurde er nur über den Knopf am Ende oder ein Tippen darin; wer ihn wegwischte,
   // bekam ihn bis zum dritten Tag bei jedem Öffnen der App wieder.
   _recapMarkSeen('recap_shown_'+sid, 'season:'+sid);
   document.getElementById('closeRecapBtn').onclick = () => closeSheet();

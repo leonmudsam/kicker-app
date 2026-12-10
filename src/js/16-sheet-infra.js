@@ -23,7 +23,37 @@ function _pushCurrentSheet(ueber){
   const sheet = document.getElementById('sheet');
   const fn = _sheetReopen;
   _sheetStack.push({ fn: typeof ueber === 'function' ? () => { fn(); try { ueber(); } catch(e){} } : fn,
-    scroll: sheet ? sheet.scrollTop : 0 });
+    scroll: sheet ? sheet.scrollTop : 0, titel: _blattTitel(sheet) });
+}
+// Die Überschrift eines Blatts, wie die Leiste sie nennt: oben als Titel,
+// sobald der Kopf weggescrollt ist, und im Blatt darüber neben dem Pfeil
+// zurück. Der erste Kopf im Blatt gilt — ein Blatt hat genau einen
+// (`blattKopfHtml`, Rückblick, Profil, Duo).
+const BLATT_TITEL = '.blatt-kopf h3, .rcp-month, .pp-name, h3';
+function _blattTitel(root){
+  const h = root && root.querySelector(BLATT_TITEL);
+  return h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+}
+// Der Titel kommt in die Leiste, wenn der Kopf unter ihr verschwindet —
+// wie in den Blättern des Telefons. Vorher stand in einem langen Blatt,
+// etwa dem Wochenrückblick, nach dem ersten Wischen nirgends mehr, wessen
+// Woche oder wessen Profil man gerade liest. Ein Beobachter statt eines
+// Scroll-Lauschers: er meldet sich zweimal, nicht in jedem Bild, und
+// liest keine Geometrie, die das frische Blatt erst ausrechnen müsste.
+function _titelBeobachten(sheet){
+  if(sheet._titelBeob){ sheet._titelBeob.disconnect(); sheet._titelBeob = null; }
+  const leiste = sheet.querySelector('.sheet-leiste');
+  const t = leiste && leiste.querySelector('.sheet-titel');
+  const h = sheet.querySelector(BLATT_TITEL);
+  if(!t || !h || typeof IntersectionObserver === 'undefined') return;
+  t.textContent = _blattTitel(sheet);
+  const io = new IntersectionObserver(e => {
+    const x = e[e.length - 1];
+    // Nur nach oben weg: unter dem Rand steht er noch vor einem.
+    leiste.classList.toggle('titel-an', !x.isIntersecting && x.boundingClientRect.top < (x.rootBounds ? x.rootBounds.top : 0));
+  }, {root:sheet, rootMargin:'-46px 0px 0px 0px'});
+  io.observe(h);
+  sheet._titelBeob = io;
 }
 // Sauberer Übergang beim Stapeln/Zurückgehen: aktuelles Sheet nach unten
 // „schließen", Inhalt tauschen, neues Sheet hochschieben — genau wie beim
@@ -147,12 +177,21 @@ function blattKopfHtml(o){
 // Der Fuß: der Weg weiter, höchstens zwei Knöpfe, der wichtigere gefüllt.
 // Vorher führten Namen irgendwo im Blatt weiter, und nicht jedes Blatt
 // hatte einen Weg in die Partie oder das Profil, von dem es handelt.
-//   knoepfe  [{label, ic, attr, prim}]
+// Schließen (`zu`) steht immer zuletzt, rechts, wo der Daumen ist; neben
+// zwei Wegen nur als Zeichen, sonst wären die drei Knöpfe zu schmal für
+// „Zur Rangliste". Am Ende eines Blatts, einer Story oder eines Popovers
+// schwebt der Fuß [§C27] (`.sheet > .blatt-fuss:last-of-type`).
+//   knoepfe  [{label, ic, attr, prim, zu}]
 function blattFussHtml(knoepfe){
-  const k = (knoepfe || []).filter(Boolean).slice(0, 2);
+  const alle = (knoepfe || []).filter(Boolean);
+  const zu = alle.find(b => b.zu);
+  const k = alle.filter(b => !b.zu).slice(0, 2);
+  if(zu) k.push(zu);
   if(!k.length) return '';
-  return `<div class="blatt-fuss${k.length === 1 ? ' eins' : ''}">${k.map(b =>
-    `<button type="button" class="btn${b.prim ? '' : ' ghost'}" ${b.attr || ''}>${
+  const klein = !!zu && k.length === 3;
+  return `<div class="blatt-fuss${k.length === 1 ? ' eins' : klein ? ' drei' : ''}">${k.map(b => b.zu && klein
+    ? `<button type="button" class="btn ghost zu" aria-label="${esc(b.label)}" ${b.attr || ''}>${svgI('x')}</button>`
+    : `<button type="button" class="btn${b.prim ? '' : ' ghost'}" ${b.attr || ''}>${
       b.ic ? svgI(b.ic) : ''}${esc(b.label)}</button>`).join('')}</div>`;
 }
 // Die Partie als Bühne [§C27]: die Sieger links und hell, die Verlierer
@@ -251,9 +290,21 @@ function openSheet(html, opts){
   _sheetAnimating = false;
   sheet.style.transition=''; sheet.style.transform='';
   bg.style.transition=''; bg.style.opacity='';
-  sheet.innerHTML=`<div class="sheet-leiste"><div class="sheet-grab" id="sheetGrab"></div>`
+  // Liegt ein Blatt darunter, führt oben links ein Pfeil mit seinem Namen
+  // eine Ebene zurück; das Kreuz schließt alles. Zurück ging es vorher nur
+  // per Wisch, mit der Zurück-Taste oder über „Zurück zum Profil", das
+  // drei Blätter am Ende trugen — aus einem Profil, das man aus einer Story
+  // geöffnet hatte, führte kein sichtbarer Weg zurück, und das Kreuz schloss
+  // den ganzen Stapel.
+  const unten = _sheetStack.length ? _sheetStack[_sheetStack.length - 1] : null;
+  sheet.innerHTML=`<div class="sheet-leiste${unten ? ' gestapelt' : ''}">`
+    + (unten ? `<button type="button" class="sheet-zurueck" id="sheetZurueck" aria-label="${esc(unten.titel ? 'Zurück zu ' + unten.titel : 'Zurück')}">`
+      + `${svgI('chevron')}<span>${esc(unten.titel || 'Zurück')}</span></button>` : '')
+    + `<div class="sheet-grab" id="sheetGrab"></div><div class="sheet-titel" aria-hidden="true"></div>`
     + `<button type="button" class="sheet-zu" id="sheetZu" aria-label="Schließen">${svgI('x')}</button></div>${html}`;
   document.getElementById('sheetZu').onclick = () => closeSheet(true);
+  if(unten) document.getElementById('sheetZurueck').onclick = () => closeSheet();
+  _titelBeobachten(sheet);
   schlittenFahren(sheet);
   bg.classList.add('show');
   sheet.classList.add('show');
@@ -268,7 +319,7 @@ function openSheet(html, opts){
   // ⚠ Schutz-Phase: für auto-getriggerte Pop-Ups (Saison-/POTW-/POTD-Recap)
   // wird der Backdrop-Click für protectMs ms unterdrückt — verhindert
   // versehentliches Schließen bei direkt-nach-App-Start-Scroll-Aktionen.
-  // Swipe-down und der "Verstanden"-Button bleiben jederzeit aktiv.
+  // Swipe-down und der Knopf „Schließen" bleiben jederzeit aktiv.
   if(opts.protectMs && opts.protectMs > 0){
     sheet._protectedUntil = Date.now() + opts.protectMs;
   } else {

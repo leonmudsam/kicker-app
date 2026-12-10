@@ -176,7 +176,7 @@ function showPotwRecap(opts){
       + rcpAbschnitt('Das Feld der Woche') + rcpFeldHtml(ms, mainPotwPlayerId)
       + (hlKacheln.length ? rcpAbschnitt('Awards der Woche', hlKacheln.length) + awVitrineHtml(hlKacheln, '') : '')
       + rcpSpaetHtml()
-      + `<button id="closePotwBtn" class="recap-done-btn">Verstanden</button>`,
+      + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closePotwBtn"'}]),
       // Eine leise Vorstellung [§C43]: der Spieler der Woche mit Licht,
       // dann der Rest; kein großer Auftritt wie beim Meister.
       {protectMs: opts.auto ? 2500 : 0, vorstellung:'woche'});
@@ -506,7 +506,7 @@ function showPotdRecap(opts){
       + rcpAbschnitt('Das Feld des Tages') + rcpFeldHtml(dayMatches, potdId)
       + rcpAbschnitt('Höhepunkte des Tages')
       + `<div class="rcp-awards${tagKacheln.length%2 ? ' ungerade' : ''}">${tagKacheln.join('')}</div>`
-      + `<button id="closePotdBtn" class="recap-done-btn">Verstanden</button>`,
+      + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closePotdBtn"'}]),
       {protectMs: opts.force ? 0 : 2500});
 
     const _grab = document.getElementById('sheetGrab');

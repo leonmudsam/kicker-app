@@ -127,7 +127,10 @@ anderer Reiter als die Liga. Ein Neuladen auf dem alten Eintrag ersetzt ihn
 (`replaceState`); sonst wird nichts zurückgesetzt.
 
 Der Stapel der Blätter (`16-sheet-infra.js`, [§6.1]): `_sheetStack` hält je
-Ebene darunter, wie sie sich neu öffnet, und wie weit sie gescrollt war. Ein
+Ebene darunter, wie sie sich neu öffnet, wie weit sie gescrollt war und ihren
+Titel (`_blattTitel`) für den Knopf „‹ Name“ in der Leiste darüber. Am Blatt
+hängt `sheet._titelBeob`, der Beobachter, der den Titel in die Leiste holt,
+sobald der Kopf weggescrollt ist; jedes `openSheet` trennt den alten. Ein
 Eintrag öffnet auch, was beim Weitergehen über dem Blatt lag und dafür
 zuging (`sheetNav` mit `ueber`): die Story an ihrer Stelle (`nd._sid`,
 `_ndZurueckFn`) und die Auszeichnung (`bp._bid`, `bp._pid`). Geleert wird er

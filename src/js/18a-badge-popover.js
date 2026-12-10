@@ -532,7 +532,7 @@ function showBadgePopover(badgeId, playerId){
 
   // Neben Schließen der Weg in die Laufbahn des Spielers: dort steht der
   // Posten mit seiner Staffel und neben allen anderen Quellen.
-  const laufbahnKnopf = playerId && (pmap() || {})[playerId] ? `<button class="bp-close" id="bpLaufbahnBtn">Laufbahn</button>` : '';
+  const laufbahnKnopf = playerId && (pmap() || {})[playerId] ? {label:'Laufbahn', ic:'leiterAuf', attr:'id="bpLaufbahnBtn"'} : null;
   const bp = document.getElementById('bp');
   const bpBg = document.getElementById('bpBg');
   bp._bid = badgeId; bp._pid = playerId;
@@ -547,7 +547,7 @@ function showBadgePopover(badgeId, playerId){
       ${statusHtml}
     </div>
     ${bodyHtml}
-    <div class="bp-fuss${laufbahnKnopf ? ' zwei' : ''}">${laufbahnKnopf}<button class="bp-close" id="bpCloseBtn">Schließen</button></div>
+    ${blattFussHtml([laufbahnKnopf, {label:'Schließen', zu:true, attr:'id="bpCloseBtn"'}])}
   `;
   bpBg.classList.add('show');
   _zurueckAbgleichen();

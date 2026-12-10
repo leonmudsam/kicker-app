@@ -204,8 +204,8 @@ function zeigeAbschied(pid, opts){
     rcpKopfHtml({ic:'hourglass', marke:'Karriereende', titel:p.name, metall:true})
     + abschiedBuehneHtml(pid)
     + abschiedMitteHtml(pid)
-    + `<div class="blatt-fuss ab-fuss"><button type="button" class="btn ghost" data-detail="${esc(pid)}">Zum Profil</button>`
-    + `<button type="button" class="btn" id="abFertig">Verstanden</button></div>`,
+    + blattFussHtml([{label:'Zum Profil', ic:'user', attr:`data-detail="${esc(pid)}"`},
+        {label:'Schließen', zu:true, attr:'id="abFertig"'}]),
     {protectMs: opts.auto ? 2500 : 0});
   const merken = () => _recapMarkSeen(_abschiedSchluessel(pid), 'abschied:' + pid);
   const wurzel = document.getElementById('sheet');

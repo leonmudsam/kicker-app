@@ -78,21 +78,66 @@
      hält den Knopf lesbar, ohne eine Kante zu ziehen. */
   .sheet-leiste{position:sticky;top:-10px;z-index:6;margin-top:-10px;padding-top:10px;
     background:linear-gradient(180deg,var(--bg2) 55%,rgba(15,19,17,0))}
-  /* Die Knöpfe eines Formulars bleiben unten stehen: in der Bildauswahl
-     lagen „Abbrechen" und „Speichern" unter achtzehn Reihen, und zum
-     Speichern musste man ganz nach unten. Wie die Leiste oben gleicht der
-     negative Abstand den Innenabstand des Blatts aus, sonst stünde sie
-     über dessen Rand frei. Seitlich bleibt sie im Innenabstand wie der
-     Inhalt, sonst läuft das Blatt über seinen Rand; der Verlauf darüber lässt den Inhalt darunter
-     auslaufen statt an einer Kante abzubrechen. */
-  .sheet-fuss{position:sticky;bottom:calc(-26px - var(--safe-bot));z-index:6;
-    margin:8px 0 calc(-26px - var(--safe-bot));padding:22px 0 calc(14px + var(--safe-bot));
-    background:linear-gradient(0deg,var(--bg2) 62%,rgba(15,19,17,0))}
+  /* Der Fuß schwebt [§C27]: die Knöpfe am Ende eines Blatts bleiben unten
+     stehen, und der Inhalt läuft darunter aus. Zuerst nur in der
+     Bildauswahl, wo „Abbrechen" und „Speichern" unter achtzehn Reihen
+     lagen; „Verstanden" im Rückblick, „Zum Profil" und „Zurück zum Profil"
+     standen weiter unter dem letzten Abschnitt, und wer ein langes Blatt
+     nicht zu Ende las, fand keinen Weg hinaus. Gemeint ist nur ein Fuß am
+     Ende: einer mitten im Blatt gehört zu seinem Abschnitt. `:last-of-type`
+     statt `:last-child`, weil das Kantenlicht zwei `span` hinter ihn hängt;
+     solange es lief, schwebte der Fuß einer Story nicht.
+     Wie die Leiste oben gleicht der negative Abstand den Innenabstand des
+     Blatts aus, sonst stünde der Fuß über dessen Rand frei. Seitlich bleibt
+     er im Innenabstand wie der Inhalt. Kein `backdrop-filter`: der Fuß
+     steht beim Scrollen still, und die Unschärfe rechnete in jedem Bild
+     alles darunter neu [§C30]; den Eindruck des Schwebens geben der
+     Verlauf, die leicht durchscheinenden Knöpfe und ihr Schatten. */
+  .sheet-fuss,.sheet > .blatt-fuss:last-of-type{position:sticky;bottom:calc(-26px - var(--safe-bot));z-index:6;
+    margin:6px 0 calc(-26px - var(--safe-bot));padding:22px 0 calc(14px + var(--safe-bot));
+    background:linear-gradient(0deg,var(--bg2) 56%,rgba(15,19,17,0))}
+  /* Story und Popover sind Karten mit 16 px Innenabstand unten. */
+  .nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type{position:sticky;bottom:-16px;z-index:6;
+    margin:6px 0 -16px;padding:20px 0 14px;background:linear-gradient(0deg,var(--bg2) 56%,rgba(15,19,17,0))}
+  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn{
+    box-shadow:0 10px 22px -12px rgba(0,0,0,.95)}
+  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.ghost{
+    background:color-mix(in srgb,var(--surface) 84%,transparent);border-color:color-mix(in srgb,var(--line2) 80%,transparent)}
   .sheet-zu{position:absolute;top:8px;right:0;width:34px;height:34px;border-radius:11px;
     display:grid;place-items:center;cursor:pointer;color:var(--muted);
     background:var(--surface);border:1px solid var(--line)}
   .sheet-zu .ic{font-size:15px}
   .sheet-zu:active{transform:scale(.94)}
+  /* Zurück und Titel in der Leiste [§C27]: links der Pfeil mit dem Namen
+     des Blatts darunter, in der Mitte der Titel, sobald der Kopf
+     weggescrollt ist (`_titelBeobachten`). Dann weicht der Griff, und der
+     Pfeil behält nur sein Zeichen, damit der Titel Platz hat. Gestapelt
+     reicht die Leiste über die Höhe der Knöpfe: der Pfeil lag sonst auf
+     der Zeichenkachel des Kopfs, das Kreuz hat dafür seinen Innenabstand. */
+  .sheet-leiste.gestapelt{padding-bottom:12px}
+  .sheet-zurueck{position:absolute;top:8px;left:0;height:34px;max-width:46%;display:flex;align-items:center;gap:3px;
+    padding:0 11px 0 5px;border-radius:11px;cursor:pointer;color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;
+    background:var(--surface);border:1px solid var(--line)}
+  .sheet-zurueck .ic{font-size:15px;flex:0 0 auto}
+  .sheet-zurueck .ic svg{transform:scaleX(-1)}
+  .sheet-zurueck span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sheet-zurueck:active{transform:scale(.96)}
+  .sheet-titel{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 104px);
+    height:34px;line-height:34px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s}
+  .sheet-grab{transition:opacity .16s}
+  /* Mit Titel wird die Leiste deckend, und ein Verlauf darunter lässt den
+     Inhalt auslaufen: der Titel stand sonst auf den Ringen des Profils.
+     Über ein Pseudo-Element, damit sich die Höhe der Leiste nicht ändert
+     und der Inhalt beim Umschalten nicht springt. */
+  .sheet-leiste::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
+    background:linear-gradient(180deg,var(--bg2),rgba(15,19,17,0));opacity:0;transition:opacity .16s}
+  .sheet-leiste.titel-an{background:var(--bg2)}
+  .sheet-leiste.titel-an::after{opacity:1}
+  .sheet-leiste.titel-an .sheet-titel{opacity:1}
+  .sheet-leiste.titel-an .sheet-grab{opacity:0}
+  .sheet-leiste.titel-an .sheet-zurueck span:last-child{display:none}
+  .sheet-leiste.titel-an .sheet-zurueck{padding-right:5px}
   /* Nudge-Animation: wenn Backdrop-Click während Schutz-Phase blockiert wird,
      bewegt sich das Sheet kurz, um zu signalisieren: "ich existiere noch". */
   @keyframes sheetNudge { 0%,100%{transform:translateY(0)} 25%{transform:translateY(-4px)} 75%{transform:translateY(2px)} }
@@ -230,6 +275,19 @@
   .blatt-kopf .sheet-sub{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-top:5px}
   .blatt-fuss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
   .blatt-fuss.eins{grid-template-columns:minmax(0,1fr)}
+  .blatt-fuss .btn.zu{padding:12px 0}
+  /* Neben zwei Wegen und Schließen fehlt den Wörtern der Platz für ihr
+     Zeichen: „Zur Ewigen Tafel" brach bei 390 px in zwei Zeilen. Das Wort
+     sagt den Weg, das Zeichen wiederholte ihn nur. */
+  .blatt-fuss.drei .btn:not(.zu) > :is(.ic,svg){display:none}
+  /* Drei Knöpfe teilen nach ihren Wörtern, nicht zu gleichen Teilen:
+     „Zum Profil" braucht weniger als „Zur Ewigen Tafel", und gleich breit
+     brach der längere, obwohl die Zeile für beide reichte. Schließen
+     behält seine 46 px. */
+  .blatt-fuss.drei{display:flex}
+  .blatt-fuss.drei .btn{flex:1 1 auto;width:auto;min-width:0;padding:12px 8px;line-height:1.15;text-wrap:balance}
+  .blatt-fuss.drei .btn.zu{flex:0 0 46px;padding:12px 0}
+  .blatt-fuss .btn.zu .ic,.blatt-fuss .btn.zu svg{width:16px;height:16px}
   .blatt-fuss .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
     font-size:13px;border-radius:12px}
   .blatt-fuss .btn .ic{font-size:15px}

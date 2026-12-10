@@ -465,10 +465,20 @@ neben „Awards" im Profil, der Stand als Überschrift im Blatt der Partie.
 Blätter über einen Menschen (Profil, Duo, Direkter Vergleich, Rückblicke,
 Stories) behalten ihren Heldenkopf: dort ist das Gesicht die Überschrift.
 Der Kopf eines Abschnitts ist `blattAbschnittHtml` — Zeichen, Name, rechts
-worauf er sich bezieht —, der Fuß `blattFussHtml`: höchstens zwei Knöpfe,
-der wichtigere gefüllt. Den Knopf zum Schließen setzt `openSheet` in eine
-Leiste, die beim Scrollen oben bleibt; vorher schloss ein Blatt nur durch
-Wischen oder einen Knopf, den es selbst baute oder nicht.
+worauf er sich bezieht —, der Fuß `blattFussHtml`: höchstens zwei Wege, der wichtigere gefüllt, und
+als letzter Knopf „Schließen“ (`zu`), neben zwei Wegen nur als Kreuz. Der
+Fuß schwebt: er bleibt beim Scrollen am unteren Rand stehen, über einem
+Verlauf in die Farbe des Blatts, die leeren Knöpfe leicht durchscheinend —
+ohne `backdrop-filter`, der beim Scrollen jedes Bild neu rechnet [§C30].
+Vorher stand der Fuß unter dem letzten Abschnitt, in einem langen
+Rückblick über 3000 Pixel tief, hieß dort „Verstanden“, und Popover und
+Story bauten je einen eigenen. Den Knopf zum Schließen setzt `openSheet`
+zusätzlich in eine Leiste, die beim Scrollen oben bleibt. Liegt ein Blatt
+darunter, steht links in ihr „‹ Name“ und führt eine Ebene zurück, und
+sobald der Kopf weggescrollt ist, steht sein Titel in der Mitte der Leiste
+(`_titelBeobachten`). Vorher schloss das Kreuz den ganzen Stapel, und
+zurück ging es nur durch Wischen oder einen Knopf „Zurück zum Profil“, den
+manche Blätter bauten und andere nicht.
 **Eine Partie steht auf der Bühne** (`buehneHtml`): die Sieger links und
 hell, die Verlierer leiser, der Stand in der Mitte, darunter Zeit, Abstand
 und Siegchance — im Award-Blatt einer Partie, bei den Erzfeinden (dort die

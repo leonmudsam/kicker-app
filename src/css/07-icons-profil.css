@@ -411,22 +411,12 @@
   .bp-status-count{font-family:'Archivo Black',sans-serif;font-size:18px;color:currentColor;line-height:1}
   .bp-status-label{font-size:8.5px;text-transform:uppercase;letter-spacing:.12em;
     color:var(--muted);font-family:'Sometype Mono',monospace;margin-top:3px}
-  /* Schließen-Button */
-  .bp-close{display:block;width:100%;margin-top:16px;padding:12px;
-    background:var(--surface);border:1px solid var(--line);border-radius:12px;
-    color:var(--ink);font-size:12.5px;cursor:pointer;font-weight:700;
-    font-family:'Archivo Black',sans-serif;letter-spacing:-.005em;text-transform:uppercase}
-  .bp-close:active{transform:scale(.985);background:var(--surface2)}
   /* Der Beitrag zum Prestige unter dem Zähler, so leise wie dessen Wort. */
   .bp-status-p{margin-top:5px;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--ink2);white-space:nowrap}
   /* Was das erste Mal bringt, solange sie fehlt: dieselbe Stelle wie der
      Zähler einer erreichten, aber leiser — es ist ein Ausblick, kein Besitz. */
   .bp-status.offen .bp-status-count{font-family:'Sometype Mono',monospace;font-size:15px;font-weight:700;color:var(--ink2)}
   .bp-status.offen .bp-status-p{margin-top:2px;color:var(--muted);font-family:inherit}
-  /* Laufbahn und Schließen nebeneinander, gleich breit. */
-  .bp-fuss{margin-top:16px}
-  .bp-fuss.zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .bp-fuss .bp-close{margin-top:0}
 
   /* ════════════════════════════════════════════════════════════════════
      §C11 — NEWS / STORY SYSTEM
@@ -1004,15 +994,16 @@
      wie die Zahl im Blatt), dann wer verliert (Rot ist die Richtung [§C25]).
      Die Farbe sitzt am Betrag und am Rand des Chips; die Fläche bleibt
      dunkel, damit die Zeile die Karte nicht überstrahlt. Vor jeder Seite ein
-     Pfeil in der Farbe seiner Richtung, Grün hinauf, Rot hinab [§C25]; er
+     Pfeil in der Farbe ihrer Beträge, Gold hinauf, Rot hinab [§C25]: ein
+     grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel. Er
      steht oben an seiner Seite, auch wenn die Chips in mehrere Reihen
      umbrechen. */
   .nf-verlust{display:flex;flex-direction:column;gap:5px;padding:7px 13px 8px;min-width:0;
     border-top:1px solid var(--line)}
   .nf-pb-z{display:flex;align-items:flex-start;gap:8px;min-width:0}
   .nf-pb-r{flex:0 0 22px;width:22px;height:22px;margin-top:1px;border-radius:50%;display:flex;align-items:center;
-    justify-content:center;background:color-mix(in srgb,var(--acid) 12%,transparent);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acid) 34%,transparent);color:var(--acid)}
+    justify-content:center;background:color-mix(in srgb,var(--gold) 12%,transparent);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent);color:var(--gold)}
   .nf-pb-r.ab{background:color-mix(in srgb,var(--red) 12%,transparent);
     box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 34%,transparent);color:var(--red)}
   .nf-pb-r svg{width:13px;height:13px;display:block}
@@ -1813,14 +1804,6 @@
   /* Elo-Delta in nd-stat-val */
   .nd-stat-val.pos{color:var(--acid)}
   .nd-stat-val.neg{color:var(--red)}
-  .nd-close{display:block;width:100%;margin-top:14px;padding:14px;
-    background:var(--surface);border:1px solid var(--line);border-radius:12px;
-    color:var(--ink);font-size:13px;cursor:pointer;font-weight:700;
-    font-family:'Archivo Black',sans-serif;letter-spacing:-.005em;text-transform:uppercase}
-  .nd-close:active{transform:scale(.985);background:var(--surface2)}
-  /* Der Weg in den Rückblick der Story: der eine gefüllte Knopf des Blatts. */
-  .nd-rueck{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
-  .nd-rueck .ic,.nd-rueck svg{width:18px;height:18px}
   /* X-Button oben rechts (v8.1 — bewusstes Schließen) */
   .nd-x{background:none;border:0;color:var(--muted);font-size:26px;line-height:1;
     cursor:pointer;padding:0 6px;border-radius:8px;flex-shrink:0;transition:.15s;

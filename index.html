@@ -843,11 +843,11 @@
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rek.offen .rek-nt{color:var(--ink2);font-weight:500}
   .rek.schatten .rek-nt{color:var(--ink2)}
-  .rek-h{display:flex;align-items:center;gap:5px;flex:0 1 auto;max-width:100%;min-width:0;margin-left:auto}
+  .rek-h{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px 5px;flex:0 1 auto;max-width:100%;min-width:0;margin-left:auto}
   .rek-h .rav,.rek-h .av{flex:0 0 auto}
   .rek-h .rav+.rav,.rek-h .av+.av{margin-left:-9px}
   .rek-hn{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2);
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    min-width:0;text-align:right;text-wrap:balance}
   .rek.offen .rek-hn{font-style:italic;color:var(--faint)}
   .rek-wz{display:flex;align-items:baseline;gap:8px;margin-top:4px;min-width:0}
   .rek-ev{font-size:11.5px;color:var(--muted);line-height:1.4;min-width:0}
@@ -963,14 +963,40 @@
   .sheet-grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:6px auto 16px}
   .sheet-leiste{position:sticky;top:-10px;z-index:6;margin-top:-10px;padding-top:10px;
     background:linear-gradient(180deg,var(--bg2) 55%,rgba(15,19,17,0))}
-  .sheet-fuss{position:sticky;bottom:calc(-26px - var(--safe-bot));z-index:6;
-    margin:8px 0 calc(-26px - var(--safe-bot));padding:22px 0 calc(14px + var(--safe-bot));
-    background:linear-gradient(0deg,var(--bg2) 62%,rgba(15,19,17,0))}
+  .sheet-fuss,.sheet > .blatt-fuss:last-of-type{position:sticky;bottom:calc(-26px - var(--safe-bot));z-index:6;
+    margin:6px 0 calc(-26px - var(--safe-bot));padding:22px 0 calc(14px + var(--safe-bot));
+    background:linear-gradient(0deg,var(--bg2) 56%,rgba(15,19,17,0))}
+  .nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type{position:sticky;bottom:-16px;z-index:6;
+    margin:6px 0 -16px;padding:20px 0 14px;background:linear-gradient(0deg,var(--bg2) 56%,rgba(15,19,17,0))}
+  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn{
+    box-shadow:0 10px 22px -12px rgba(0,0,0,.95)}
+  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.ghost{
+    background:color-mix(in srgb,var(--surface) 84%,transparent);border-color:color-mix(in srgb,var(--line2) 80%,transparent)}
   .sheet-zu{position:absolute;top:8px;right:0;width:34px;height:34px;border-radius:11px;
     display:grid;place-items:center;cursor:pointer;color:var(--muted);
     background:var(--surface);border:1px solid var(--line)}
   .sheet-zu .ic{font-size:15px}
   .sheet-zu:active{transform:scale(.94)}
+  .sheet-leiste.gestapelt{padding-bottom:12px}
+  .sheet-zurueck{position:absolute;top:8px;left:0;height:34px;max-width:46%;display:flex;align-items:center;gap:3px;
+    padding:0 11px 0 5px;border-radius:11px;cursor:pointer;color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;
+    background:var(--surface);border:1px solid var(--line)}
+  .sheet-zurueck .ic{font-size:15px;flex:0 0 auto}
+  .sheet-zurueck .ic svg{transform:scaleX(-1)}
+  .sheet-zurueck span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sheet-zurueck:active{transform:scale(.96)}
+  .sheet-titel{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 104px);
+    height:34px;line-height:34px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s}
+  .sheet-grab{transition:opacity .16s}
+  .sheet-leiste::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
+    background:linear-gradient(180deg,var(--bg2),rgba(15,19,17,0));opacity:0;transition:opacity .16s}
+  .sheet-leiste.titel-an{background:var(--bg2)}
+  .sheet-leiste.titel-an::after{opacity:1}
+  .sheet-leiste.titel-an .sheet-titel{opacity:1}
+  .sheet-leiste.titel-an .sheet-grab{opacity:0}
+  .sheet-leiste.titel-an .sheet-zurueck span:last-child{display:none}
+  .sheet-leiste.titel-an .sheet-zurueck{padding-right:5px}
   @keyframes sheetNudge { 0%,100%{transform:translateY(0)} 25%{transform:translateY(-4px)} 75%{transform:translateY(2px)} }
   .sheet.sheet-nudge{animation:sheetNudge .28s ease-out}
   @keyframes grabPulse { 0%,100%{opacity:.6;transform:scaleX(1)} 50%{opacity:1;transform:scaleX(1.4)} }
@@ -1081,6 +1107,12 @@
   .blatt-kopf .sheet-sub{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-top:5px}
   .blatt-fuss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
   .blatt-fuss.eins{grid-template-columns:minmax(0,1fr)}
+  .blatt-fuss .btn.zu{padding:12px 0}
+  .blatt-fuss.drei .btn:not(.zu) > :is(.ic,svg){display:none}
+  .blatt-fuss.drei{display:flex}
+  .blatt-fuss.drei .btn{flex:1 1 auto;width:auto;min-width:0;padding:12px 8px;line-height:1.15;text-wrap:balance}
+  .blatt-fuss.drei .btn.zu{flex:0 0 46px;padding:12px 0}
+  .blatt-fuss .btn.zu .ic,.blatt-fuss .btn.zu svg{width:16px;height:16px}
   .blatt-fuss .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
     font-size:13px;border-radius:12px}
   .blatt-fuss .btn .ic{font-size:15px}
@@ -1953,17 +1985,9 @@
   .bp-status-count{font-family:'Archivo Black',sans-serif;font-size:18px;color:currentColor;line-height:1}
   .bp-status-label{font-size:8.5px;text-transform:uppercase;letter-spacing:.12em;
     color:var(--muted);font-family:'Sometype Mono',monospace;margin-top:3px}
-  .bp-close{display:block;width:100%;margin-top:16px;padding:12px;
-    background:var(--surface);border:1px solid var(--line);border-radius:12px;
-    color:var(--ink);font-size:12.5px;cursor:pointer;font-weight:700;
-    font-family:'Archivo Black',sans-serif;letter-spacing:-.005em;text-transform:uppercase}
-  .bp-close:active{transform:scale(.985);background:var(--surface2)}
   .bp-status-p{margin-top:5px;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--ink2);white-space:nowrap}
   .bp-status.offen .bp-status-count{font-family:'Sometype Mono',monospace;font-size:15px;font-weight:700;color:var(--ink2)}
   .bp-status.offen .bp-status-p{margin-top:2px;color:var(--muted);font-family:inherit}
-  .bp-fuss{margin-top:16px}
-  .bp-fuss.zwei{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .bp-fuss .bp-close{margin-top:0}
 
   .news-btn{position:relative}
   .news-btn-badge{position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;
@@ -2309,8 +2333,8 @@
     border-top:1px solid var(--line)}
   .nf-pb-z{display:flex;align-items:flex-start;gap:8px;min-width:0}
   .nf-pb-r{flex:0 0 22px;width:22px;height:22px;margin-top:1px;border-radius:50%;display:flex;align-items:center;
-    justify-content:center;background:color-mix(in srgb,var(--acid) 12%,transparent);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acid) 34%,transparent);color:var(--acid)}
+    justify-content:center;background:color-mix(in srgb,var(--gold) 12%,transparent);
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent);color:var(--gold)}
   .nf-pb-r.ab{background:color-mix(in srgb,var(--red) 12%,transparent);
     box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 34%,transparent);color:var(--red)}
   .nf-pb-r svg{width:13px;height:13px;display:block}
@@ -2875,13 +2899,6 @@
   .nd-form-dot.l{background:var(--red);opacity:.65}
   .nd-stat-val.pos{color:var(--acid)}
   .nd-stat-val.neg{color:var(--red)}
-  .nd-close{display:block;width:100%;margin-top:14px;padding:14px;
-    background:var(--surface);border:1px solid var(--line);border-radius:12px;
-    color:var(--ink);font-size:13px;cursor:pointer;font-weight:700;
-    font-family:'Archivo Black',sans-serif;letter-spacing:-.005em;text-transform:uppercase}
-  .nd-close:active{transform:scale(.985);background:var(--surface2)}
-  .nd-rueck{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px}
-  .nd-rueck .ic,.nd-rueck svg{width:18px;height:18px}
   .nd-x{background:none;border:0;color:var(--muted);font-size:26px;line-height:1;
     cursor:pointer;padding:0 6px;border-radius:8px;flex-shrink:0;transition:.15s;
     align-self:flex-start;margin-top:-2px}
@@ -3194,12 +3211,6 @@
   .rcp-aw.red .rcp-aw-ic{color:var(--red)}
   .rcp-aw.gold .rcp-aw-ic{color:var(--gold)}
   .rcp-aw.metall .rcp-aw-ic{color:var(--ink2)}
-  .recap-done-btn{display:block;width:100%;margin-top:18px;padding:14px;
-    background:linear-gradient(180deg,var(--surface2),var(--surface));
-    border:1px solid var(--line2);border-radius:14px;color:var(--ink);
-    font-family:'Archivo Black',sans-serif;font-size:13px;letter-spacing:-.01em;
-    cursor:pointer;transition:.16s;text-transform:uppercase}
-  .recap-done-btn:active{transform:scale(.985);background:var(--surface3)}
   .rcp-aw-info{flex:1;min-width:0}
   .rcp-aw-label{font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-weight:700}
@@ -3633,7 +3644,6 @@
     border:1px solid rgba(247,207,74,.35);background:rgba(247,207,74,.07);font-size:12px;color:var(--gold)}
   .ab-lg-c .ic{width:14px;height:14px}
   .ab-lg-c b{font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--ink2)}
-  .ab-fuss{margin-top:18px}
   .ab-momente .rcp-aw-name,.ab-momente .rcp-aw-val{white-space:normal;overflow:visible;text-overflow:clip}
 
   .nf-abschied{position:relative;isolation:isolate;display:flex;justify-content:center;padding:10px 0 6px;margin:2px 0 8px}
@@ -7364,7 +7374,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.09.21c10c32';
+const BUILD_VERSION='2026.12.10.b22ff038';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -10002,7 +10012,7 @@ function showSeasonRecap(season, opts){
     + rcpTeamHtml(sid, ms)
     + zahlenHtml + tabelleHtml + rennenHtml + awardsHtml
     + rcpSpaetHtml() + chronikHtml + rekordHtml
-    + `<button class="recap-done-btn" id="closeRecapBtn">Verstanden</button>`,
+    + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closeRecapBtn"'}]),
     {protectMs: opts.auto ? 2500 : 0, vorstellung: opts.wechsel ? 'wechsel' : 'saison'});
 
   const _grab = document.getElementById('sheetGrab');
@@ -10837,7 +10847,7 @@ function showPotwRecap(opts){
       + rcpAbschnitt('Das Feld der Woche') + rcpFeldHtml(ms, mainPotwPlayerId)
       + (hlKacheln.length ? rcpAbschnitt('Awards der Woche', hlKacheln.length) + awVitrineHtml(hlKacheln, '') : '')
       + rcpSpaetHtml()
-      + `<button id="closePotwBtn" class="recap-done-btn">Verstanden</button>`,
+      + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closePotwBtn"'}]),
       {protectMs: opts.auto ? 2500 : 0, vorstellung:'woche'});
 
     const _grab = document.getElementById('sheetGrab');
@@ -11080,7 +11090,7 @@ function showPotdRecap(opts){
       + rcpAbschnitt('Das Feld des Tages') + rcpFeldHtml(dayMatches, potdId)
       + rcpAbschnitt('Höhepunkte des Tages')
       + `<div class="rcp-awards${tagKacheln.length%2 ? ' ungerade' : ''}">${tagKacheln.join('')}</div>`
-      + `<button id="closePotdBtn" class="recap-done-btn">Verstanden</button>`,
+      + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closePotdBtn"'}]),
       {protectMs: opts.force ? 0 : 2500});
 
     const _grab = document.getElementById('sheetGrab');
@@ -15799,7 +15809,26 @@ function _pushCurrentSheet(ueber){
   const sheet = document.getElementById('sheet');
   const fn = _sheetReopen;
   _sheetStack.push({ fn: typeof ueber === 'function' ? () => { fn(); try { ueber(); } catch(e){} } : fn,
-    scroll: sheet ? sheet.scrollTop : 0 });
+    scroll: sheet ? sheet.scrollTop : 0, titel: _blattTitel(sheet) });
+}
+const BLATT_TITEL = '.blatt-kopf h3, .rcp-month, .pp-name, h3';
+function _blattTitel(root){
+  const h = root && root.querySelector(BLATT_TITEL);
+  return h ? h.textContent.replace(/\s+/g, ' ').trim() : '';
+}
+function _titelBeobachten(sheet){
+  if(sheet._titelBeob){ sheet._titelBeob.disconnect(); sheet._titelBeob = null; }
+  const leiste = sheet.querySelector('.sheet-leiste');
+  const t = leiste && leiste.querySelector('.sheet-titel');
+  const h = sheet.querySelector(BLATT_TITEL);
+  if(!t || !h || typeof IntersectionObserver === 'undefined') return;
+  t.textContent = _blattTitel(sheet);
+  const io = new IntersectionObserver(e => {
+    const x = e[e.length - 1];
+    leiste.classList.toggle('titel-an', !x.isIntersecting && x.boundingClientRect.top < (x.rootBounds ? x.rootBounds.top : 0));
+  }, {root:sheet, rootMargin:'-46px 0px 0px 0px'});
+  io.observe(h);
+  sheet._titelBeob = io;
 }
 let _sheetAnimating = false;
 function _afterTransition(el, prop, ms, fn){
@@ -15879,10 +15908,15 @@ function blattKopfHtml(o){
       o.unter ? `<div class="sheet-sub">${esc(o.unter)}</div>` : ''}</div></div>`;
 }
 function blattFussHtml(knoepfe){
-  const k = (knoepfe || []).filter(Boolean).slice(0, 2);
+  const alle = (knoepfe || []).filter(Boolean);
+  const zu = alle.find(b => b.zu);
+  const k = alle.filter(b => !b.zu).slice(0, 2);
+  if(zu) k.push(zu);
   if(!k.length) return '';
-  return `<div class="blatt-fuss${k.length === 1 ? ' eins' : ''}">${k.map(b =>
-    `<button type="button" class="btn${b.prim ? '' : ' ghost'}" ${b.attr || ''}>${
+  const klein = !!zu && k.length === 3;
+  return `<div class="blatt-fuss${k.length === 1 ? ' eins' : klein ? ' drei' : ''}">${k.map(b => b.zu && klein
+    ? `<button type="button" class="btn ghost zu" aria-label="${esc(b.label)}" ${b.attr || ''}>${svgI('x')}</button>`
+    : `<button type="button" class="btn${b.prim ? '' : ' ghost'}" ${b.attr || ''}>${
       b.ic ? svgI(b.ic) : ''}${esc(b.label)}</button>`).join('')}</div>`;
 }
 function buehneHtml(m, o){
@@ -15936,9 +15970,15 @@ function openSheet(html, opts){
   _sheetAnimating = false;
   sheet.style.transition=''; sheet.style.transform='';
   bg.style.transition=''; bg.style.opacity='';
-  sheet.innerHTML=`<div class="sheet-leiste"><div class="sheet-grab" id="sheetGrab"></div>`
+  const unten = _sheetStack.length ? _sheetStack[_sheetStack.length - 1] : null;
+  sheet.innerHTML=`<div class="sheet-leiste${unten ? ' gestapelt' : ''}">`
+    + (unten ? `<button type="button" class="sheet-zurueck" id="sheetZurueck" aria-label="${esc(unten.titel ? 'Zurück zu ' + unten.titel : 'Zurück')}">`
+      + `${svgI('chevron')}<span>${esc(unten.titel || 'Zurück')}</span></button>` : '')
+    + `<div class="sheet-grab" id="sheetGrab"></div><div class="sheet-titel" aria-hidden="true"></div>`
     + `<button type="button" class="sheet-zu" id="sheetZu" aria-label="Schließen">${svgI('x')}</button></div>${html}`;
   document.getElementById('sheetZu').onclick = () => closeSheet(true);
+  if(unten) document.getElementById('sheetZurueck').onclick = () => closeSheet();
+  _titelBeobachten(sheet);
   schlittenFahren(sheet);
   bg.classList.add('show');
   sheet.classList.add('show');
@@ -18502,13 +18542,10 @@ function showPlayerAwards(playerId, awards){
     ${blattKopfHtml({ic:'trophy', ton:'gold', titel:'Awards',
       unter:p.name + ' · ' + awards.length + (awards.length === 1 ? ' Award' : ' Awards') + ' auf Platz 1'})}
     ${body}
-    ${blattFussHtml([{label:'Zurück zum Profil', ic:'user', attr:'id="backToPlayer"'}])}
   `);
   document.querySelectorAll('[data-paward2]').forEach(el=>el.onclick=()=>{
     sheetNav(()=>{ awPeriod='season'; awSeasonId=null; showAward(el.dataset.paward2); });
   });
-  const back=document.getElementById('backToPlayer');
-  if(back) back.onclick=()=>closeSheet();
 }
 
 function showPlayerBadges(playerId){
@@ -18586,10 +18623,7 @@ function showPlayerBadges(playerId){
     ${counterHtml}
     <div class="bsh-grid">${positiveCards}</div>
     ${negativeBlock}
-    ${blattFussHtml([{label:'Zurück zum Profil', ic:'user', attr:'id="backToPlayer2"'}])}
   `);
-  const back = document.getElementById('backToPlayer2');
-  if(back) back.onclick = () => closeSheet();
   document.querySelectorAll('.bsh-card[data-bid]').forEach(el => {
     el.onclick = () => showBadgePopover(el.dataset.bid, playerId);
   });
@@ -18997,7 +19031,7 @@ function showBadgePopover(badgeId, playerId){
         : `<div class="bp-status"><div class="bp-status-count" style="color:${{legendary:'var(--gold)',rare:'var(--purple)',common:'var(--acid)',negative:'var(--red)'}[r]||'var(--ink)'}">✓</div><div class="bp-status-label">freigeschaltet</div>${prestigeTxt}</div>`)
     : offenHtml;
 
-  const laufbahnKnopf = playerId && (pmap() || {})[playerId] ? `<button class="bp-close" id="bpLaufbahnBtn">Laufbahn</button>` : '';
+  const laufbahnKnopf = playerId && (pmap() || {})[playerId] ? {label:'Laufbahn', ic:'leiterAuf', attr:'id="bpLaufbahnBtn"'} : null;
   const bp = document.getElementById('bp');
   const bpBg = document.getElementById('bpBg');
   bp._bid = badgeId; bp._pid = playerId;
@@ -19012,7 +19046,7 @@ function showBadgePopover(badgeId, playerId){
       ${statusHtml}
     </div>
     ${bodyHtml}
-    <div class="bp-fuss${laufbahnKnopf ? ' zwei' : ''}">${laufbahnKnopf}<button class="bp-close" id="bpCloseBtn">Schließen</button></div>
+    ${blattFussHtml([laufbahnKnopf, {label:'Schließen', zu:true, attr:'id="bpCloseBtn"'}])}
   `;
   bpBg.classList.add('show');
   _zurueckAbgleichen();
@@ -19209,8 +19243,8 @@ function zeigeAbschied(pid, opts){
     rcpKopfHtml({ic:'hourglass', marke:'Karriereende', titel:p.name, metall:true})
     + abschiedBuehneHtml(pid)
     + abschiedMitteHtml(pid)
-    + `<div class="blatt-fuss ab-fuss"><button type="button" class="btn ghost" data-detail="${esc(pid)}">Zum Profil</button>`
-    + `<button type="button" class="btn" id="abFertig">Verstanden</button></div>`,
+    + blattFussHtml([{label:'Zum Profil', ic:'user', attr:`data-detail="${esc(pid)}"`},
+        {label:'Schließen', zu:true, attr:'id="abFertig"'}]),
     {protectMs: opts.auto ? 2500 : 0});
   const merken = () => _recapMarkSeen(_abschiedSchluessel(pid), 'abschied:' + pid);
   const wurzel = document.getElementById('sheet');
@@ -19280,7 +19314,6 @@ function showPlayerH2HList(playerId){
       Siege und Niederlagen <span style="color:var(--blue);font-weight:700">mit</span> und <span style="color:var(--purple);font-weight:700">gegen</span> jeden. Ein Tippen zeigt die Einzelheiten.
     </div>
     ${h2hList.length ? `<div class="rlist">${rows}</div>` : emptyState('crossedSwords','Noch keine Mitspieler ab 3 Begegnungen')}
-    <button class="btn ghost sm" id="backToPlayerH2H" style="margin-top:16px">← Zurück zum Profil</button>
   `);
 
   const sheetEl = document.getElementById('sheet');
@@ -19292,8 +19325,6 @@ function showPlayerH2HList(playerId){
       };
     });
   }
-  const back = document.getElementById('backToPlayerH2H');
-  if(back) back.onclick = () => closeSheet();
 }
 
 function playerSeasonAwards(id){
@@ -19333,10 +19364,7 @@ function showPlayerSeasons(playerId){
     ${blattKopfHtml({ic:'crown', ton:'gold', titel:'Saison-Titel',
       unter:p.name + ' · ' + (()=>{let n=0;sa.forEach(s=>{if(s.player_id===playerId)n++;if(s.team_p1===playerId||s.team_p2===playerId)n++;});return n;})() + ' Titel'})}
     <div class="rlist" style="margin-top:16px">${rows}</div>
-    ${blattFussHtml([{label:'Zurück zum Profil', ic:'user', attr:'id="backToPlayer3"'}])}
   `);
-  const back=document.getElementById('backToPlayer3');
-  if(back) back.onclick=()=>closeSheet();
 }
 
 function showAddPlayer(){
@@ -31105,8 +31133,7 @@ function openNewsDetail(sid){
     ${lead ? `<div class="nd-desc">${_newsBetont(lead)}</div>` : ''}
     ${body}
     ${fadenHtml ? `<div class="nd-faeden">${fadenHtml}</div>` : ''}
-    ${_newsRueckblickKnopf(s)}
-    <button class="nd-close" id="ndCloseBtn">Schließen</button>`;
+    ${blattFussHtml(_newsWeiterKnoepfe(s).concat({label:'Schließen', zu:true, attr:'id="ndCloseBtn"'}))}`;
   bg.classList.add('show');
   _zurueckAbgleichen();
   _fensterLicht(nd, 'story');
@@ -31188,17 +31215,20 @@ function openNewsDetail(sid){
     };
   });
 }
-function _newsRueckblickKnopf(s){
+function _newsWeiterKnoepfe(s){
   const d = (s && s.dataRef) || {};
+  const eigen = _ndEigenesBlatt(s);
+  if(eigen && eigen.fuss) return eigen.fuss;
   if(d.type === 'rekorde_eroeffnet')
-    return blattFussHtml([{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ffziel="awards:rekorde"'}]);
+    return [{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ffziel="awards:rekorde"'}];
   if(d.type === 'karriereende' && d.pid && pmap()[d.pid])
-    return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc('abschied|' + d.pid)}">${svgI('hourglass')}Der ganze Abschied</button>`;
+    return [{label:'Der ganze Abschied', ic:'hourglass', prim:true, attr:`data-rueckblick="${esc('abschied|' + d.pid)}"`}];
   const ziel = d.type === 'potd' && d.dayKey ? 'tag|' + d.dayKey
     : (d.type === 'woche' || d.type === 'potw') && d.woche ? 'woche|' + d.woche : '';
-  if(!ziel) return '';
-  return `<button class="btn nd-rueck" type="button" data-rueckblick="${esc(ziel)}">${svgI(ziel.indexOf('tag|') === 0 ? 'dayKing' : 'weekKing')}`
-    + `${ziel.indexOf('tag|') === 0 ? 'Rückblick auf den Tag' : 'Rückblick auf die Woche'}</button>`;
+  if(!ziel) return [];
+  const tag = ziel.indexOf('tag|') === 0;
+  return [{label:tag ? 'Rückblick auf den Tag' : 'Rückblick auf die Woche', ic:tag ? 'dayKing' : 'weekKing',
+    prim:true, attr:`data-rueckblick="${esc(ziel)}"`}];
 }
 function _ndZurueckFn(){
   const nd = document.getElementById('nd'), bg = document.getElementById('ndBg');
@@ -32287,7 +32317,8 @@ function _ndFaktBlatt(s){
     + `<div class="nd-stat-label">${esc(l)}</div><div class="nd-stat-val">${esc(w)}</div></div>`;
   const vz = n => _spVz(n);
   const profil = id => pm[id] ? {label:'Zum Profil', ic:'user', attr:`data-pid="${esc(id)}"`} : null;
-  const fuss = k => blattFussHtml(k);
+  let wege = null;
+  const fuss = k => { wege = (k || []).filter(Boolean); return ''; };
   const prim = k => k ? Object.assign({}, k, {prim:true}) : null;
   const lauf = id => pm[id] ? `<div class="nd-section">Die letzten zehn Partien von ${esc(pm[id].name)}</div>${_ndFaktLauf(id, s)}` : '';
   const duoLauf = (a, b2) => {
@@ -32372,7 +32403,7 @@ function _ndFaktBlatt(s){
         + fuss([pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`, prim:true} : null, profil(id)]); },
     ausbeute:(b, ab) => ab('Nach Klassen', (b.z || []).filter(x => pm[x[0]]).map(x => zeile(pm[x[0]].name,
         [[x[2], 'legendär'], [x[3], 'selten'], [x[4], 'gewöhnlich']].filter(q => q[0] > 0).map(q => q[0] + ' ' + q[1]).join(', '), x[0])).join(''))
-      + fuss([prim(profil(b.hl)), {label:'Zu den Auszeichnungen', ic:'medal', attr:'data-ffziel="awards"'}]),
+      + fuss([prim(profil(b.hl)), {label:'Zu den Awards', ic:'medal', attr:'data-ffziel="awards"'}]),
     serie:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     gipfel:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     saisons:(b, ab) => { const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -32440,7 +32471,7 @@ function _ndFaktBlatt(s){
     else if(pid && pm[pid]) mitte = ab('Die letzten zehn Partien von ' + pm[pid].name, _ndFaktLauf(pid, s));
     const erkl = String(s.desc || '').trim();
     return {kopf:`<div class="nd-buehne nd-ff">${bild}</div>` + (erkl ? `<div class="nd-desc nd-ff-erkl">${_newsBetont(erkl)}</div>` : ''),
-      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : ''};
+      mitte:mitte ? `<div class="nd-ff-mitte">${mitte}</div>` : '', fuss:wege};
   }
   if(d.leiter || !pid || !pm[pid] || d.vv == null || d.vv === '') return null;
   const kopf = _ndHeldBuehne(pid, d.vv, d.vl || '', false, '');
