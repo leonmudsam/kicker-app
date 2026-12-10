@@ -6152,16 +6152,65 @@ return JSON.stringify(funde,null,1);
     const ms = K(`matches.filter(m => [m.a1,m.a2,m.b1,m.b2].includes(${JSON.stringify(a)}) && [m.a1,m.a2,m.b1,m.b2].includes(${JSON.stringify(b)})
       && ((m.a1===${JSON.stringify(a)}||m.a2===${JSON.stringify(a)}) !== (m.a1===${JSON.stringify(b)}||m.a2===${JSON.stringify(b)})))
       .sort((x,y)=>mts(x)-mts(y)).slice(-40).map(m => (m.a1===${JSON.stringify(a)}||m.a2===${JSON.stringify(a)}) ? m.winner==='A' : m.winner==='B')`);
-    const box = document.querySelector('#sheet .h2h-bg');
-    const res = {n: box ? box.querySelectorAll('rect').length : 0, soll: ms.length,
-      aw: box ? +box.querySelectorAll('.h2h-bg-n b')[0].textContent : null, aSoll: ms.filter(Boolean).length,
+    const box = document.querySelector('#sheet .h2h-bg'), zahl = box && box.querySelector('.h2h-bg-n b');
+    const alle = K(`h2hDetail(${JSON.stringify(a)}, ${JSON.stringify(b)}).asOppForA.g`);
+    const res = {n: box ? box.querySelectorAll('rect').length : 0, soll: ms.length, alle,
+      aw: zahl ? +zahl.textContent : null, aSoll: ms.filter(Boolean).length,
       gruen: box ? box.querySelectorAll('rect.w').length : 0};
     K('closeSheet(true)');
     return res;
   });
-  ok(vergleich.n === vergleich.soll && vergleich.n > 10 && vergleich.aw === vergleich.aSoll && vergleich.gruen === vergleich.aSoll,
+  // Die Zahlen an den Enden stehen nur über die letzten vierzig: zeigt die
+  // Zeichnung jede Partie, wären es die Zahlen der Leiste „Als Gegner“.
+  ok(vergleich.n === vergleich.soll && vergleich.n > 10 && vergleich.gruen === vergleich.aSoll
+     && (vergleich.alle > vergleich.n ? vergleich.aw === vergleich.aSoll : vergleich.aw === null),
      'der Direkte Vergleich zeigt jede der letzten Begegnungen als Balken und zählt die Siege wie die Partien',
      JSON.stringify(vergleich));
+
+  // ── Der Direkte Vergleich sagt jedes einmal ───────────────────────
+  //    Die Karte „Als Gegner“ nannte unter dem Kopf noch einmal „Leon vs
+  //    Maxi“, neben „Als Team“ und „Als Gegner“ stand die Zahl der Partien,
+  //    die Siege und Niederlagen darunter schon ergeben, und die Zeichnung
+  //    trug an ihren Enden dieselben zwei Zahlen wie die Leiste, auch wenn
+  //    sie jede Partie zeigte. Jede Zeile einer Liste — im Vergleich, im Duo,
+  //    in einem Award-Blatt — trug Tag und Uhrzeit [§C45].
+  const duell = await page.evaluate(() => {
+    const E = window.__k.eval.bind(window.__k);
+    const ids = E('activePlayers().map(p => p.id)'), paare = [];
+    for(let i = 0; i < ids.length; i++) for(let j = i + 1; j < ids.length; j++) paare.push([ids[i], ids[j]]);
+    const f = [], uhr = /\d\d\.\d\d\.,? \d\d:\d\d/;
+    let n = 0, mitZahl = 0, ohneZahl = 0;
+    const blatt = () => document.getElementById('sheet');
+    for(const [a, b] of paare){
+      E(`closeSheet(true); showH2H('${a}','${b}')`);
+      const s = blatt();
+      if(!s || !s.querySelector('.rrow')) continue;
+      n++;
+      const t = s.innerText, h = s.innerHTML, wer = E(`pname('${a}') + '/' + pname('${b}')`);
+      if((t.match(/\bvs\b/g) || []).length !== 1) f.push(wer + ': die Namen zweimal');
+      if(/>Als (Team|Gegner)<\/span>\s*<span[^>]*>[^<]*\d/.test(h)) f.push(wer + ': Zahl neben dem Kopf');
+      if(uhr.test(t)) f.push(wer + ': Uhrzeit in der Liste');
+      const g = E(`h2hDetail('${a}','${b}').asOppForA.g`), bg = s.querySelector('.h2h-bg');
+      if(bg){
+        const z = bg.querySelectorAll('.h2h-bg-n b').length;
+        if(g > 40){ mitZahl++; if(z !== 2) f.push(wer + ': die letzten vierzig ohne Zahlen'); }
+        else { ohneZahl++; if(z) f.push(wer + ': die Zeichnung wiederholt die Leiste'); }
+      }
+      E(`closeSheet(true); showTeam('${a}','${b}')`);
+      const d = blatt();
+      if(d && uhr.test(d.innerText)) f.push('Duo ' + wer + ': Uhrzeit in der Liste');
+    }
+    for(const k of E('Object.keys(AWARD_META)')){
+      E(`closeSheet(true); showAward('${k}')`);
+      const s = blatt();
+      if(s && uhr.test(s.innerText)) f.push('Award ' + k + ': Uhrzeit');
+    }
+    E('closeSheet(true)');
+    return {f: f.slice(0, 6), n, mitZahl, ohneZahl};
+  });
+  ok(!duell.f.length && duell.n > 10 && duell.mitZahl > 0 && duell.ohneZahl > 0,
+     'der Direkte Vergleich nennt die Namen einmal und keine Zahl neben „Als Team“ und „Als Gegner“, die Zeichnung Zahlen nur über die letzten vierzig; Vergleich, Duo und Award-Blätter nennen je Zeile den Tag ohne Uhrzeit',
+     duell.f.length ? duell.f.join(' | ') : JSON.stringify(duell));
 
   // ── Die Rückblicke zeigen, wie es dazu kam ───────────────────────
   //    Woche: sieben Tage des Helden und das Feld; Tag: Bahn, Elo und

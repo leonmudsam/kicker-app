@@ -4,6 +4,11 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 // baute den Formatter bei JEDEM Aufruf neu (läuft pro History-Zeile/Story).
 const _dateStrFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const _dateStrMemo=new Map();
+// Tag und Uhrzeit gehören dorthin, wo eine Partie allein steht: der Kopf
+// ihres Blatts und die Frage vor dem Löschen. Eine Liste vieler Partien nennt
+// den Tag (`datumFmt(…, 'tmx')`) [§C45]: die Uhrzeit je Zeile war eine Zahl
+// mehr für eine Reihenfolge, die die Liste schon zeigt, und ohne Jahr stand
+// ein August von vor drei Jahren wie der diesjährige da.
 function dateStr(ts){
   const k=typeof ts==='string'?ts:+ts;
   let v=_dateStrMemo.get(k);

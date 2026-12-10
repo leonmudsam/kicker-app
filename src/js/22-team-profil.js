@@ -69,7 +69,7 @@ function showTeam(p1Id,p2Id){
     const won=kind!=='loss';
     const meta = kind==='upset'
       ? `Erwartung ${Math.round(entry.expected*100)}\u00A0%`
-      : dateStr(m.created_at);
+      : datumFmt(m.created_at, 'tmx');
     const labelMap={
       win:    {l:'Höchster Sieg',     ic:'explosion', col:'var(--acid)'},
       upset:  {l:'Größte Überraschung',     ic:'tornado',   col:'var(--purple)'},
@@ -327,7 +327,7 @@ function showTeam(p1Id,p2Id){
       </div>
       <div style="flex:1;min-width:0">
         <div style="font-size:12px;line-height:1.2">vs <span style="color:var(--ink2)">${esc((o1?o1.name:'?')+' & '+(o2?o2.name:'?'))}</span></div>
-        <div class="num" style="font-size:10px;color:var(--muted);margin-top:2px">${dateStr(m.created_at)}</div>
+        <div class="num" style="font-size:10px;color:var(--muted);margin-top:2px">${datumFmt(m.created_at, 'tmx')}</div>
       </div>
       <div class="num" style="font-size:13px;font-weight:600;color:var(--ink);flex-shrink:0">${standFuer(m, won).replace(':', ' : ')}</div>
     </div>`;

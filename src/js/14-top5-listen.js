@@ -117,7 +117,7 @@ function openTopList(kind){
       rows:_upsetRanking(matchesInPeriod(period)).map(u=>{
         const w=u.m.winner==='A'?[u.m.a1,u.m.a2]:[u.m.b1,u.m.b2];
         return {ids:w, matchId:u.m.id, name:w.map(pname).join(' & '),
-          val:u.winPct+'\u00A0%', detail:standFuer(u.m)+' · '+dateStr(u.m.created_at)};
+          val:u.winPct+'\u00A0%', detail:standFuer(u.m)+' · '+datumFmt(u.m.created_at, 'tmx')};
       }),
       why:'Der Sieg mit der niedrigsten Siegchance vor dem Anpfiff.'});
   }
@@ -163,8 +163,8 @@ function showAward(key){
       const winnerSide = m.winner;
       // Die Partie als Bühne [§C27] — dieselbe wie im Blatt der Partie.
       const zeile = key === 'biggest'
-        ? dateStr(m.created_at) + ' · ' + top.diff + ' Tore Unterschied'
-        : dateStr(m.created_at) + ' · Siegchance ' + Math.round((1 - top.sp) * 100) + ' %';
+        ? datumFmt(m.created_at, 'tmx') + ' · ' + top.diff + ' Tore Unterschied'
+        : datumFmt(m.created_at, 'tmx') + ' · Siegchance ' + Math.round((1 - top.sp) * 100) + ' %';
       bodyHtml = buehneHtml(m, {zeile});
       fuss = blattFussHtml([
         {label:'Zur Partie', ic:'clock', prim:true, attr:`data-li-match="${esc(m.id)}"`},
@@ -180,7 +180,7 @@ function showAward(key){
     if(arr && arr.length){
       const top = arr[0];
       const m = top.m;
-      bodyHtml = buehneHtml(m, {zeile: dateStr(m.created_at) + ' · ' + top.v + ' Elo überwunden'});
+      bodyHtml = buehneHtml(m, {zeile: datumFmt(m.created_at, 'tmx') + ' · ' + top.v + ' Elo überwunden'});
       fuss = blattFussHtml([
         {label:'Zur Partie', ic:'clock', prim:true, attr:`data-li-match="${esc(m.id)}"`},
         {label:'Zum Duo', ic:'users', attr:`data-li-team="${esc(top.ids.slice().sort().join('|'))}"`}]);

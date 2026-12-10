@@ -56,7 +56,6 @@ function showH2H(idA, idB){
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <span class="svg-ic" style="color:var(--blue);width:16px;height:16px">${svgI('handshake')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--blue);font-weight:700;font-family:'Sometype Mono',monospace">Als Team</span>
-        <span style="margin-left:auto;font-size:11px;color:var(--muted);font-family:'Sometype Mono',monospace">${d.asTeam.g} ${d.asTeam.g === 1 ? 'Partie' : 'Partien'}</span>
       </div>
       <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
         <div style="width:${teamWr}%;background:var(--acid)"></div>
@@ -84,24 +83,26 @@ function showH2H(idA, idB){
     </div>` : '';
 
   // ─── ALS-GEGNER BLOCK (aus Sicht idA) ───
+  // Die Karte nannte beide Namen ein zweites Mal („Leon vs Maxi“ unter dem
+  // Kopf des Blatts, der genau das trägt), daneben die Zahl der Partien, die
+  // die Leiste darunter als Summe schon zeigt, und unter der Leiste
+  // „116× gewonnen · 62 % · 72× verloren“: drei Zahlen, von denen man erst
+  // wissen musste, für wen sie gelten. Jetzt steht an jedem Ende der Leiste
+  // der Name mit seinen Siegen, und die Leiste ist der Anteil [§C45].
+  const vnA = pA.name.split(' ')[0], vnB = pB.name.split(' ')[0];
   const oppBlock = d.asOppForA.g ? `
     <div style="background:var(--surface);border:1px solid rgba(167,139,250,.22);border-radius:14px;padding:14px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <span class="svg-ic" style="color:var(--purple);width:16px;height:16px">${svgI('crossedSwords')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--purple);font-weight:700;font-family:'Sometype Mono',monospace">Als Gegner</span>
-        <span style="margin-left:auto;font-size:11px;color:var(--muted);font-family:'Sometype Mono',monospace">${d.asOppForA.g} ${d.asOppForA.g === 1 ? 'Partie' : 'Partien'}</span>
-      </div>
-      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-family:'Sometype Mono',monospace">
-        <span style="color:var(--ink)">${esc(pA.name)}</span> vs <span style="color:var(--ink)">${esc(pB.name)}</span>
       </div>
       <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
         <div style="width:${oppWr}%;background:var(--acid)"></div>
         <div style="width:${100-oppWr}%;background:var(--red);opacity:.85"></div>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:11px;font-family:'Sometype Mono',monospace;margin-bottom:11px">
-        <span style="color:var(--acid);font-weight:700">${d.asOppForA.w}× gewonnen</span>
-        <span style="font-weight:700">${oppWr}\u00A0%</span>
-        <span style="color:var(--red);font-weight:700">${d.asOppForA.g-d.asOppForA.w}× verloren</span>
+        <span style="color:var(--acid);font-weight:700">${esc(vnA)} ${d.asOppForA.w}</span>
+        <span style="color:var(--red);font-weight:700">${d.asOppForA.g-d.asOppForA.w} ${esc(vnB)}</span>
       </div>
       <div style="display:flex;gap:7px">
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
@@ -110,7 +111,7 @@ function showH2H(idA, idB){
         </div>
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1;color:${oppEloCol}">${oppEloStr}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Elo (für ${esc(pA.name.split(' ')[0])})</div>
+          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Elo für ${esc(vnA)}</div>
         </div>
       </div>
     </div>` : '';
@@ -132,15 +133,18 @@ function showH2H(idA, idB){
       </div>
       <div style="flex:1;min-width:0;display:flex;align-items:center;gap:7px">
         ${typeChip}
-        <span class="num" style="font-size:10px;color:var(--muted)">${dateStr(m.created_at)}</span>
+        <span class="num" style="font-size:10px;color:var(--muted)">${datumFmt(m.created_at, 'tmx')}</span>
       </div>
       <div class="num" style="font-size:13px;font-weight:600;color:var(--ink);flex-shrink:0">${score}</div>
     </div>`;
   }).join('');
 
+  // Der Abschnitt ist der jedes Blatts (`blattAbschnittHtml`) statt einer
+  // eigenen Form im Inline-Style [§C27], und er nennt die Spiele wie der
+  // Kopf: Partien, nicht „Begegnungen“.
   const lastBlock = d.lastEncounters.length ? `
     <div style="margin-bottom:14px">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);font-weight:700;margin-bottom:8px;font-family:'Sometype Mono',monospace">Letzte Begegnungen</div>
+      ${blattAbschnittHtml('clock', 'Letzte Partien')}
       <div class="rlist">${lastRows}</div>
     </div>` : '';
 
@@ -200,9 +204,16 @@ function h2hBegegnungenHtml(a, b){
     return `<rect class="${w ? 'w' : 'l'}" style="--i:${i}" x="${x.toFixed(1)}" y="${(w ? mitte - h : mitte).toFixed(1)}" width="${Math.max(1, bw).toFixed(1)}" height="${h.toFixed(1)}" rx="2"/>`;
   }).join('');
   const aw = ms.filter(sieg).length;
-  return `<div class="h2h-bg">${rcpAbschnitt(alle.length > n ? 'Die letzten ' + n + ' Begegnungen' : 'Jede Begegnung',
-      alle.length > n ? alle.length + ' insgesamt' : '')}
-    <div class="h2h-bg-n"><span>${esc(pname(a))}</span><b class="num">${aw}</b></div>
+  // Zeigt die Zeichnung jede Partie, stünden an ihren Enden dieselben zwei
+  // Zahlen wie an der Leiste „Als Gegner“ darüber. Nur über die letzten
+  // vierzig sagen sie etwas Eigenes: wie es zuletzt stand [§C45].
+  const zahl = k => alle.length > n ? `<b class="num">${k}</b>` : '';
+  // Der Abschnitt ist der jedes Blatts [§C27] und steht vor dem Kasten:
+  // darin träfe ihn die Regel für die Zeichnung (`.h2h-bg svg`). Er hieß
+  // „Die letzten 40 Begegnungen · 188 insgesamt“, über einer Karte, die
+  // dieselben Spiele „Partien“ nannte und ihre Zahl schon trug.
+  return `${blattAbschnittHtml('chartBar', alle.length > n ? 'Die letzten ' + n + ' Partien gegeneinander' : 'Jede Partie gegeneinander')}<div class="h2h-bg">
+    <div class="h2h-bg-n"><span>${esc(pname(a))}</span>${zahl(aw)}</div>
     <svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="h2h-bg-0" x1="0" x2="${W}" y1="${mitte}" y2="${mitte}"/>${balken}</svg>
-    <div class="h2h-bg-n re"><span>${esc(pname(b))}</span><b class="num">${n - aw}</b></div></div>`;
+    <div class="h2h-bg-n re"><span>${esc(pname(b))}</span>${zahl(n - aw)}</div></div>`;
 }

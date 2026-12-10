@@ -746,7 +746,8 @@ derselben Rechnung, mit der die Partie danach gewertet wird
 zweites Mal und ist dort weg.
 **Der Direkte Vergleich zeigt jede Begegnung** (`h2hBegegnungenHtml`): die
 letzten vierzig als Balken je Partie, Höhe nach Tordifferenz, Farbe nach
-Sieger. Die Bilanz allein sagte nicht, ob sie aus einer Serie oder aus
+Sieger, unter dem Kopf eines Abschnitts wie in jedem Blatt
+(`blattAbschnittHtml`). Die Bilanz allein sagte nicht, ob sie aus einer Serie oder aus
 einem Hin und Her stammt.
 **Die Kammern des Rekorde-Reiters sind Felder, keine Leiste**
 (`.rek-kammern`): drei Spalten, 13 px und gut 35 px hoch. Als Leiste standen
