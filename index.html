@@ -949,8 +949,8 @@
   @media(prefers-reduced-motion:no-preference){
     .sheet.show > :not(.sheet-leiste){animation:blattEin .26s ease-out backwards}}
 
-  .sheet-grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:6px auto 16px}
-  .sheet-leiste{position:sticky;top:-10px;z-index:6;margin-top:-10px;padding-top:10px;
+  .sheet-grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:6px auto 22px}
+  .sheet-leiste{display:flow-root;position:sticky;top:-10px;z-index:6;margin-top:-10px;padding-top:10px;
     background:linear-gradient(180deg,var(--bg2) 55%,rgba(15,19,17,0))}
   .sheet-fuss,.sheet > .blatt-fuss:last-of-type{position:sticky;bottom:calc(-26px - var(--safe-bot));z-index:6;
     margin:6px 0 calc(-26px - var(--safe-bot));padding:22px 0 calc(14px + var(--safe-bot));
@@ -965,19 +965,22 @@
     background:color-mix(in srgb,var(--surface) 46%,transparent);
     border-color:rgba(255,255,255,.12);color:var(--ink);
     -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+  :is(.sheet,.nd,.bp).faehrt :is(.sheet-fuss,.blatt-fuss) :is(.btn.ghost,.btn.gefahr){
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) :is(.btn.ghost,.btn.gefahr){
+    transition:transform .15s,background-color .15s,color .15s}
   :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.gefahr{
     background:rgba(240,86,106,.18);color:var(--red)}
-  .sheet-zu{position:absolute;top:8px;right:0}
+  .sheet-zu{position:absolute;top:6px;right:0}
+  .sheet-aktion{position:absolute;top:6px;right:44px;width:34px;height:34px;padding:0;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--ink2);
+    display:grid;place-items:center;cursor:pointer;transition:background .15s ease,transform .15s ease}
+  .sheet-aktion svg{width:15px;height:15px}
+  .sheet-aktion:is(:hover,:focus-visible){background:rgba(255,255,255,.1);color:var(--ink)}
+  .sheet-aktion:active{transform:scale(.92)}
+  .sheet:has(> .blatt-fuss:last-of-type [data-zu]) .sheet-aktion{right:0}
   .sheet:has(> .blatt-fuss:last-of-type [data-zu]) .sheet-zu{display:none}
-  .sheet-leiste.gestapelt{padding-bottom:12px}
-  .sheet-zurueck{position:absolute;top:8px;left:0;height:34px;max-width:46%;display:flex;align-items:center;gap:3px;
-    padding:0 11px 0 5px;border-radius:11px;cursor:pointer;color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;
-    background:var(--surface);border:1px solid var(--line)}
-  .sheet-zurueck .ic{font-size:15px;flex:0 0 auto}
-  .sheet-zurueck .ic svg{transform:scaleX(-1)}
-  .sheet-zurueck span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sheet-zurueck:active{transform:scale(.96)}
-  .sheet-titel{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 104px);
+  .sheet-titel{position:absolute;top:6px;left:50%;transform:translateX(-50%);max-width:calc(100% - 104px);
     height:34px;line-height:34px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s}
   .sheet-grab{transition:opacity .16s}
@@ -988,8 +991,7 @@
   .sheet-leiste.titel-an::before,.sheet-leiste.titel-an::after{opacity:1}
   .sheet-leiste.titel-an .sheet-titel{opacity:1}
   .sheet-leiste.titel-an .sheet-grab{opacity:0}
-  .sheet-leiste.titel-an .sheet-zurueck span:last-child{display:none}
-  .sheet-leiste.titel-an .sheet-zurueck{padding-right:5px}
+  .sheet-leiste:has(.sheet-aktion) .sheet-titel{max-width:calc(100% - 184px)}
   @keyframes sheetNudge { 0%,100%{transform:translateY(0)} 25%{transform:translateY(-4px)} 75%{transform:translateY(2px)} }
   .sheet.sheet-nudge{animation:sheetNudge .28s ease-out}
   @keyframes grabPulse { 0%,100%{opacity:.6;transform:scaleX(1)} 50%{opacity:1;transform:scaleX(1.4)} }
@@ -1099,14 +1101,6 @@
   .blatt-kopf .sheet-sub{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-top:5px}
   .blatt-fuss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
   .blatt-fuss.eins{grid-template-columns:minmax(0,1fr)}
-  .blatt-fuss .btn.zu{padding:12px 0}
-  .blatt-fuss.drei .btn:not(.zu) > :is(.ic,svg){display:none}
-  .blatt-fuss.drei{display:flex}
-  .blatt-fuss.drei .btn{flex:1 1 auto;width:auto;min-width:0;padding:12px 8px;line-height:1.15;text-wrap:balance}
-  .blatt-fuss.drei .btn.zu{flex:0 0 42px;width:42px;height:42px;padding:0;align-self:center;position:relative}
-  :is(.blatt-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.ghost.zu{
-    border-radius:50%;border:1.5px solid rgba(190,242,100,.55);background:rgba(190,242,100,.12);color:var(--acid)}
-  .blatt-fuss .btn.zu .ic,.blatt-fuss .btn.zu svg{width:16px;height:16px}
   .blatt-fuss .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
     font-size:13px;border-radius:12px}
   .blatt-fuss .btn .ic{font-size:15px}
@@ -1255,12 +1249,6 @@
     --pp-tier-glow:rgba(255,120,73,.3);--pp-tier-bg:rgba(255,120,73,.12);
     --pp-tier-bg2:rgba(255,120,73,.06);}
 
-  .pp-edit-btn{position:absolute;top:14px;right:14px;width:34px;height:34px;
-    border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
-    color:var(--ink2);display:grid;place-items:center;cursor:pointer;
-    transition:transform .15s, background .2s;z-index:2}
-  .pp-edit-btn:active{transform:scale(.92);background:rgba(255,255,255,.08)}
-  .pp-edit-btn svg{width:15px;height:15px}
 
   .pp-av-wrap{position:relative;display:inline-block;margin-bottom:14px;
     animation:ppFadeScale .55s cubic-bezier(.2,.8,.2,1) .05s both}
@@ -7145,13 +7133,13 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     .geruest::after{animation:geruestLicht 1.5s cubic-bezier(.4,0,.2,1) infinite}
   }
 
-  :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu)::after{content:"";position:absolute;inset:0;border-radius:50%;
+  :is(.ek-zu,.sheet-zu,.nd-x)::after{content:"";position:absolute;inset:0;border-radius:50%;
     border:1.5px solid var(--acid);opacity:0;pointer-events:none}
   @keyframes zuDa{from{transform:rotate(-90deg) scale(.5);opacity:0}}
   @keyframes zuRing{from{transform:scale(.35);opacity:.9}to{transform:scale(1);opacity:0}}
   @media(prefers-reduced-motion:no-preference){
-    :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu) svg{animation:zuDa .4s cubic-bezier(.2,.9,.3,1.25) .12s backwards}
-    :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu)::after{animation:zuRing .7s ease-out .4s}
+    :is(.ek-zu,.sheet-zu,.nd-x) svg{animation:zuDa .4s cubic-bezier(.2,.9,.3,1.25) .12s backwards}
+    :is(.ek-zu,.sheet-zu,.nd-x)::after{animation:zuRing .7s ease-out .4s}
   }
 
   .kl{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:3;padding:2px;overflow:hidden;
@@ -7428,7 +7416,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.c814abd1';
+const BUILD_VERSION='2026.12.10.d0ad1c62';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -12791,6 +12779,19 @@ function _verdecken(wer, an){
     _verdeckt[wer] = [...ziele];
   }, 300);
 }
+function _fensterFaehrt(el){
+  if(!el) return;
+  el.classList.add('faehrt');
+  clearTimeout(el._faehrt);
+  const fertig = () => { clearTimeout(el._faehrt); el.removeEventListener('transitionend', ende); el.classList.remove('faehrt'); };
+  const ende = e => { if(e.target === el && e.propertyName === 'transform') fertig(); };
+  el.addEventListener('transitionend', ende);
+  setTimeout(() => {
+    if(el.classList.contains('faehrt') && el.getAnimations
+       && !el.getAnimations().some(a => a.transitionProperty === 'transform')) fertig();
+  }, 60);
+  el._faehrt = setTimeout(fertig, 1000);
+}
 function _fensterZu(bg, el, wer){
   _verdecken(wer, false);
   if(!bg || !el) return;
@@ -15972,13 +15973,11 @@ function blattKopfHtml(o){
 function blattFussHtml(knoepfe){
   const alle = (knoepfe || []).filter(Boolean);
   const zu = alle.find(b => b.zu);
-  const k = alle.filter(b => !b.zu).slice(0, 2);
-  if(zu) k.push(zu);
+  const wege = alle.filter(b => !b.zu);
+  const k = zu ? [wege.find(b => b.prim) || wege[0], zu].filter(Boolean) : wege.slice(0, 2);
   if(!k.length) return '';
-  const klein = !!zu && k.length === 3;
-  return `<div class="blatt-fuss${k.length === 1 ? ' eins' : klein ? ' drei' : ''}">${k.map(b => b.zu && klein
-    ? `<button type="button" class="btn ghost zu" data-zu aria-label="${esc(b.label)}" ${b.attr || ''}>${svgI('x')}</button>`
-    : `<button type="button" class="btn${b.prim ? '' : ' ghost'}"${b.zu ? ' data-zu' : ''} ${b.attr || ''}>${
+  return `<div class="blatt-fuss${k.length === 1 ? ' eins' : ''}">${k.map(b =>
+    `<button type="button" class="btn${b.prim ? '' : ' ghost'}"${b.zu ? ' data-zu' : ''} ${b.attr || ''}>${
       b.ic ? svgI(b.ic) : ''}${esc(b.label)}</button>`).join('')}</div>`;
 }
 function buehneHtml(m, o){
@@ -16023,6 +16022,7 @@ function openSheet(html, opts){
   const sheet=document.getElementById('sheet');
   const bg=document.getElementById('sheetBg');
   if(!bg.classList.contains('show') && !_sheetPopping){ _sheetStack.length = 0; }
+  const _faehrtHerein = !bg.classList.contains('show');
   if(sheet._swipeCleanup){ sheet._swipeCleanup(); sheet._swipeCleanup=null; }
   if(sheet._transitionAb) Object.values(sheet._transitionAb).forEach(ab => ab());
   sheet.classList.remove('sheet-nudge');
@@ -16032,14 +16032,11 @@ function openSheet(html, opts){
   _sheetAnimating = false;
   sheet.style.transition=''; sheet.style.transform='';
   bg.style.transition=''; bg.style.opacity='';
-  const unten = _sheetStack.length ? _sheetStack[_sheetStack.length - 1] : null;
-  sheet.innerHTML=`<div class="sheet-leiste${unten ? ' gestapelt' : ''}">`
-    + (unten ? `<button type="button" class="sheet-zurueck" id="sheetZurueck" aria-label="${esc(unten.titel ? 'Zurück zu ' + unten.titel : 'Zurück')}">`
-      + `${svgI('chevron')}<span>${esc(unten.titel || 'Zurück')}</span></button>` : '')
+  sheet.innerHTML=`<div class="sheet-leiste">`
     + `<div class="sheet-grab" id="sheetGrab"></div><div class="sheet-titel" aria-hidden="true"></div>`
+    + (opts.aktion || '')
     + `<button type="button" class="sheet-zu" id="sheetZu" aria-label="Schließen">${svgI('x')}</button></div>${html}`;
-  document.getElementById('sheetZu').onclick = () => closeSheet(true);
-  if(unten) document.getElementById('sheetZurueck').onclick = () => closeSheet();
+  document.getElementById('sheetZu').onclick = () => closeSheet();
   _titelBeobachten(sheet);
   schlittenFahren(sheet);
   bg.classList.add('show');
@@ -16048,6 +16045,7 @@ function openSheet(html, opts){
   if(opts.vorstellung && !_sheetPopping) _vorstellung(sheet, opts.vorstellung);
   else _blattStaffeln(sheet);
   _verdecken('blatt', true);
+  if(_faehrtHerein) _fensterFaehrt(sheet);
   if(opts.protectMs && opts.protectMs > 0){
     sheet._protectedUntil = Date.now() + opts.protectMs;
   } else {
@@ -17985,11 +17983,6 @@ const rankProgHtml = rInfo ? `
   openSheet(`
    <div class="pp-root pp-player ${_stufe}" style="--ak:${_ton.c};--ak-rgb:${_ton.rgb}">
     <header class="pp-header ${tierClass}">
-      <button class="pp-edit-btn" id="ppEditBtn" title="Profil bearbeiten">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4L16.5 3.5z"/>
-        </svg>
-      </button>
       ${(()=>{
         const _wz = fingerWasserzeichenSvg(id);
         return _wz ? `<div class="pp-fa-wz">${_wz}</div>` : '';
@@ -18110,7 +18103,7 @@ const rankProgHtml = rInfo ? `
         <div class="pp-k f" style="--q:${(wr / 100).toFixed(2)}">${kachelZahl(`${wr}\u00A0%`)}<div class="l">Siegquote</div></div>
         ${
 ''}
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Torbilanz je Partie</div></div>
+        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Torbilanz</div></div>
       </div>
     </div>
 
@@ -18333,7 +18326,7 @@ const rankProgHtml = rInfo ? `
       </button>
     </div>
    </div>
-  `);
+  `, { aktion: `<button type="button" class="sheet-aktion" id="ppEditBtn" aria-label="Profil bearbeiten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 113 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>` });
 
   const pab=document.getElementById('ppAbschied');
   if(pab) pab.onclick=()=>{ sheetNav(()=>zeigeAbschied(id)); };
@@ -19111,6 +19104,7 @@ function showBadgePopover(badgeId, playerId){
   bp.scrollTop = 0;
   _fensterLicht(bp, 'weiss');
   _verdecken('bp', true);
+  _fensterFaehrt(bp);
   bp.querySelectorAll('.bp-match[data-mid]').forEach(el => {
     el.onclick = () => { const mid = el.dataset.mid; _bpWeiter(() => showMatchDetail(mid)); };
   });
@@ -21186,6 +21180,16 @@ function _insZuegeZwischen(vor, nach, best, wann){
         rek:w.rekordDelta, mon:w.monatDelta}; return o; }, {}),
     leiter:INSIGNIEN.map((_, i) => aktiv.filter(q => { const x = nach.prestige(q.id);
       return x && x.stufe === i; }).length)};
+}
+
+function _insErstStufe(z){
+  return !!z && z.art === 'auf' && !z.wieder;
+}
+function _insKartenTeile(L){
+  const lb = zuege => zuege.reduce((o, z) => { if(L.laufbahn && L.laufbahn[z.pid]) o[z.pid] = L.laufbahn[z.pid]; return o; }, {});
+  const erst = L.zuege.filter(_insErstStufe), sonst = L.zuege.filter(z => !_insErstStufe(z));
+  return [{erst:true, zuege:erst}, {erst:false, zuege:sonst}].filter(x => x.zuege.length)
+    .map(x => Object.assign(x, {laufbahn:lb(x.zuege)}));
 }
 
 const _tagesschlussMemo = new WeakMap();
@@ -23508,18 +23512,17 @@ function _buildStories(){
         return {ms:t, matchId:m ? m.id : null};
       };
       const L = _insZuegeZwischen(_tafelVor, _tafelNach, _insBestVor(_tafelTag.vonMs, _cache._stories), wann);
-      if(L.zuege.length){
-        const t = _insTagTexte(L.zuege);
-        const oben = L.zuege.some(z => z.art === 'auf' && !z.wieder && z.nach.stufe >= INSIGNIUM_OBEN);
+      _insKartenTeile(L).forEach(kt => {
+        const t = _insTagTexte(kt.zuege);
         stories.push({
-          id:'instag_' + _tafelTag.tag, cat:'tafel', ic:'award',
+          id:(kt.erst ? 'instag_erst_' : 'instag_') + _tafelTag.tag, cat:'tafel', ic:'award',
           title:t.title, desc:t.desc,
-          when:new Date(Math.max(...L.zuege.map(z => z.ms))),
-          prio:STORY_PRIO.insignium_tag + (oben ? 34 : 0),
-          dataRef:{type:'insignium_tag', tag:_tafelTag.tag, zuege:L.zuege, playerIds:L.zuege.map(z => z.pid),
-            laufbahn:L.laufbahn, leiter:L.leiter, best:L.best}
+          when:new Date(Math.max(...kt.zuege.map(z => z.ms))),
+          prio:STORY_PRIO.insignium_tag + (kt.erst ? 34 : 0),
+          dataRef:Object.assign({type:'insignium_tag', tag:_tafelTag.tag, zuege:kt.zuege, playerIds:kt.zuege.map(z => z.pid),
+            laufbahn:kt.laufbahn, leiter:L.leiter, best:L.best}, kt.erst ? {erst:true} : {})
         });
-      }
+      });
     }
   } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] insignium', e); }
 
@@ -23529,24 +23532,23 @@ function _buildStories(){
     const monat = stories.concat(bestand).some(x => { const d = (x && x.dataRef) || {};
       return d.type === 'season_recap' && d.sid && Array.isArray(d.zeichen)
         && seasonEnd(d.sid).getTime() + 1 === _wocheEnde; });
-    if(now.getTime() >= _wocheEnde && !monat && !bestand.some(x => x && x.id === id)){
+    if(now.getTime() >= _wocheEnde && !monat && !bestand.some(x => x && (x.id === id || x.id === id.replace('instag_woche_', 'instag_woche_erst_')))){
       const L = _insZuegeZwischen(_storyStand(_wocheEnde - 1), _storyStand(_wocheEnde),
         _insBestVor(_wocheEnde, bestand), () => ({ms:_wocheEnde}));
-      if(L.zuege.length){
-        const t = _insTagTexte(L.zuege, 'woche');
-        const oben = L.zuege.some(z => z.art === 'auf' && !z.wieder && z.nach.stufe >= INSIGNIUM_OBEN);
+      _insKartenTeile(L).forEach(kt => {
+        const t = _insTagTexte(kt.zuege, 'woche');
         stories.push({
-          id, cat:'tafel', ic:'award', title:t.title, desc:t.desc,
+          id:kt.erst ? id.replace('instag_woche_', 'instag_woche_erst_') : id, cat:'tafel', ic:'award', title:t.title, desc:t.desc,
           when:new Date(_wocheEnde),
-          prio:STORY_PRIO.insignium_tag + (oben ? 34 : 0),
-          dataRef:{type:'insignium_tag', schluss:'woche', tag:tagKey(_wocheEnde), woche:_lastWeekKey,
-            zuege:L.zuege, playerIds:L.zuege.map(z => z.pid),
+          prio:STORY_PRIO.insignium_tag + (kt.erst ? 34 : 0),
+          dataRef:Object.assign({type:'insignium_tag', schluss:'woche', tag:tagKey(_wocheEnde), woche:_lastWeekKey,
+            zuege:kt.zuege, playerIds:kt.zuege.map(z => z.pid),
             grund:_abschlussAuszeichnungen(_wocheEnde, ['award_collector', 'potw'])
-              .map(a => Object.assign({}, a, {spieler:a.spieler.filter(x => L.zuege.some(z => z.pid === x.pid))}))
+              .map(a => Object.assign({}, a, {spieler:a.spieler.filter(x => kt.zuege.some(z => z.pid === x.pid))}))
               .filter(a => a.spieler.length),
-            laufbahn:L.laufbahn, leiter:L.leiter, best:L.best}
+            laufbahn:kt.laufbahn, leiter:L.leiter, best:L.best}, kt.erst ? {erst:true} : {})
         });
-      }
+      });
     }
   } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] insignium woche', e); }
 
@@ -26656,7 +26658,6 @@ function _isBreaking(s){
   const d = (s && s.dataRef) || {};
   if(d.type === 'sammel') return d.breaking === true;
   switch(d.type){
-    case 'lead_change':
     case 'streak_record':
     case 'season_recap':
     case 'season_endgame':
@@ -26673,8 +26674,7 @@ function _isBreaking(s){
     case 'insignium_stufe':
       return !!d.oben && !d.wieder;
     case 'insignium_tag':
-      return (d.zuege || []).some(z => z && z.art === 'auf' && !z.wieder
-        && ((z.nach || {}).stufe | 0) >= INSIGNIUM_OBEN);
+      return (d.zuege || []).some(_insErstStufe);
     default:
       return false;
   }
@@ -30697,7 +30697,7 @@ function _insAltZuTag(list){
   const neu = new Map(), alt = new Map(), rest = [];
   list.forEach(s => {
     const d = (s && s.dataRef) || {};
-    if(d.type === 'insignium_tag' && !d.schluss) neu.set(d.tag || tagKey(s.when), s);
+    if(d.type === 'insignium_tag' && !d.schluss && !d.erst) neu.set(d.tag || tagKey(s.when), s);
     if(d.type === 'insignium_stufe'){ const k = tagKey(s.when); (alt.get(k) || alt.set(k, []).get(k)).push(s); }
     else rest.push(s);
   });
@@ -31209,6 +31209,7 @@ function openNewsDetail(sid){
   _zurueckAbgleichen();
   _fensterLicht(nd, 'story');
   _verdecken('nd', true);
+  _fensterFaehrt(nd);
   document.getElementById('ndCloseBtn').onclick = closeNewsDetail;
   document.getElementById('ndXBtn').onclick = closeNewsDetail;
   nd.querySelectorAll('.nf-faden[data-ziel]').forEach(el => {
@@ -39580,7 +39581,6 @@ const INSIGNIEN = [
   {key:'krone',   name:'Kronenreif',    min:4000},
   {key:'stern',   name:'Ordensstern',   min:5500},
 ];
-const INSIGNIUM_OBEN = INSIGNIEN.length - 2;
 const INSIGNIUM_GRADE = 3;
 const INSIGNIUM_GRAD_NAME = ['I', 'II', 'III'];
 function insigniumStufeVon(punkte){

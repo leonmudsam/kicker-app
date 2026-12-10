@@ -288,6 +288,25 @@ function _insZuegeZwischen(vor, nach, best, wann){
       return x && x.stufe === i; }).length)};
 }
 
+// ─── Eine Stufe zum ersten Mal [§C30, §C33] ──────────────────────────
+// Ein Aufstieg in eine Stufe, die der Spieler nie zuvor trug — kein Grad,
+// kein belegtes „wieder". Er ist Breaking und hat eine eigene Karte, die
+// übrigen Bewegungen des Tages bleiben auf der Insignium-Karte des Tages.
+// Vorher war nur der erste Aufstieg in die oberen zwei Stufen Breaking, und
+// der erste Zierkranz stand still auf derselben Karte wie ein Volutenkranz,
+// der zum dritten Mal wiederkam.
+function _insErstStufe(z){
+  return !!z && z.art === 'auf' && !z.wieder;
+}
+// Die Karten eines Schnitts der Leiter: die erstmals erreichten Stufen für
+// sich, der Rest zusammen. Je Karte nur die Wirkung ihrer Spieler.
+function _insKartenTeile(L){
+  const lb = zuege => zuege.reduce((o, z) => { if(L.laufbahn && L.laufbahn[z.pid]) o[z.pid] = L.laufbahn[z.pid]; return o; }, {});
+  const erst = L.zuege.filter(_insErstStufe), sonst = L.zuege.filter(z => !_insErstStufe(z));
+  return [{erst:true, zuege:erst}, {erst:false, zuege:sonst}].filter(x => x.zuege.length)
+    .map(x => Object.assign(x, {laufbahn:lb(x.zuege)}));
+}
+
 // ─── Was der Schluss des Tages an der Tafel ändert ───────────────────
 // Die Tafel eines Tages steht nach seiner letzten Partie fest (`letzte`,
 // `_storyTagGrenzen`). Um 23:59 schließt der Tag, und was ihn als Ganzes

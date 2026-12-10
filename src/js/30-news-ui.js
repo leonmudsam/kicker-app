@@ -358,13 +358,15 @@ function _isBreaking(s){
   // Fenster von 33 Stories vor) und `giant_slayer` (dafür gibt es die
   // Highlight-Karte).
   switch(d.type){
-    case 'lead_change':      // der Tabellenführer eines belastbaren Spieltags
     case 'streak_record':    // längste Siegesserie aller Zeiten
     case 'season_recap':     // der Meister steht fest
     case 'season_endgame':   // der Schlusssprint, und nur bei offener Lage
     case 'karriereende':     // ein Spieler beendet die Karriere [§C40]
     case 'rekorde_eroeffnet': // die Liga hat das Tor erreicht, es gibt sie einmal
       return true;
+    // Ein neuer Tabellenführer ist eine Karte des Spieltags, kein Breaking:
+    // die Spitze wechselte gemessen an manchem Spieltag zweimal, und das
+    // Band stand dann über einer Partie, die sonst nichts Seltenes trug.
     case 'badge_unlocked':   // nur legendäre Auszeichnungen
       return d.rarity === 'legendary';
     // Eine legendäre Auszeichnung ist Breaking, wo sie auch steht: der
@@ -389,17 +391,20 @@ function _isBreaking(s){
       const sch = _ehrungSchlussVon(s);
       return d.periode === 'tag' && !!sch && !_ehrungGroessere(sch.ms) && _ehrungBrkGrund('tag', sch.ms).length > 0;
     }
-    // ── Nur der ERSTE Aufstieg in die oberen zwei Stufen ────────────
+    // ── Nur der ERSTE Aufstieg in eine Stufe ─────────────────────────
     // Prestige aus Liga-Rekorden wird geteilt und fällt mit einem verlorenen
     // Bestwert wieder [§C34]: dieselbe Stufe kann mehrmals erreicht werden,
     // und beim zweiten Mal ist sie keine Nachricht mehr, die die Spalte
     // bricht. Ob es das erste Mal ist, sagt `wieder` [§C33].
     case 'insignium_stufe':  // nur Kronenreif und Ordensstern [§C30]
       return !!d.oben && !d.wieder;
-    // Die Karte des Tages trägt dieselbe Regel für jede ihrer Bewegungen.
+    // Jede Stufe zählt, nicht nur die oberen zwei: der erste Zierkranz ist
+    // in dieser Liga so selten wie der erste Kronenreif in einer größeren.
+    // Eine erstmals erreichte Stufe hat ihre eigene Karte (`_insKartenTeile`);
+    // eine gespeicherte Karte des Tages von früher, die eine trägt, ist es
+    // auch.
     case 'insignium_tag':
-      return (d.zuege || []).some(z => z && z.art === 'auf' && !z.wieder
-        && ((z.nach || {}).stufe | 0) >= INSIGNIUM_OBEN);
+      return (d.zuege || []).some(_insErstStufe);
     // ── Ein erstmals vergebener Liga-Rekord ist kein Breaking ───────
     // Er stand auf der Liste, und in der Füllphase der Ewigen Tafel wird
     // JEDER Rekord zum ersten Mal vergeben: gemessen über die 18 Spieltage

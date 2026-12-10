@@ -183,13 +183,6 @@
     --pp-tier-glow:rgba(255,120,73,.3);--pp-tier-bg:rgba(255,120,73,.12);
     --pp-tier-bg2:rgba(255,120,73,.06);}
 
-  /* Edit-Button im Header oben rechts */
-  .pp-edit-btn{position:absolute;top:14px;right:14px;width:34px;height:34px;
-    border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
-    color:var(--ink2);display:grid;place-items:center;cursor:pointer;
-    transition:transform .15s, background .2s;z-index:2}
-  .pp-edit-btn:active{transform:scale(.92);background:rgba(255,255,255,.08)}
-  .pp-edit-btn svg{width:15px;height:15px}
 
   .pp-av-wrap{position:relative;display:inline-block;margin-bottom:14px;
     animation:ppFadeScale .55s cubic-bezier(.2,.8,.2,1) .05s both}

@@ -138,6 +138,7 @@ function openNewsDetail(sid){
   _zurueckAbgleichen();
   _fensterLicht(nd, 'story');
   _verdecken('nd', true);
+  _fensterFaehrt(nd);
   document.getElementById('ndCloseBtn').onclick = closeNewsDetail;
   document.getElementById('ndXBtn').onclick = closeNewsDetail;
   nd.querySelectorAll('.nf-faden[data-ziel]').forEach(el => {

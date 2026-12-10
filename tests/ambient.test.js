@@ -823,8 +823,11 @@ console.log('\n=== 9. BREAKING: NUR DAS SELTENSTE ===');
 // Countdown gehoert nicht dazu — `season_endgame` („Noch 5 Tage") war zeitweise
 // die EINZIGE Breaking-Karte im Feed und meldete dabei nichts, was passiert war.
 const br = t => K.eval(`_isBreaking({dataRef:${JSON.stringify(t)}})`);
-[['lead_change'],['streak_record'],['season_recap'],['season_endgame']]
+[['streak_record'],['season_recap'],['season_endgame']]
   .forEach(([t]) => ok(br({type:t}) === true, 'Breaking: ' + t));
+// Ein neuer Tabellenführer ist eine Karte des Spieltags: er wechselt in einer
+// engen Saison mehrmals im Monat, und jedes Mal brach er die Spalte.
+ok(br({type:'lead_change'}) === false, 'ein neuer Tabellenführer ist kein Breaking');
 ok(br({type:'badge_unlocked', rarity:'legendary'}) === true, 'Breaking: legendaeres Badge');
 ok(br({type:'insignium_stufe', oben:true}) === true, 'Breaking: Lorbeerreif und Ordensstern');
 ok(br({type:'insignium_stufe', oben:false}) === false, 'die unteren Stufen sind kein Breaking');
@@ -948,7 +951,7 @@ ok(_titelrennen.tops > 1, 'am 11.08. wechselt die Tabellenspitze wirklich',
 ok(_titelrennen.karten === 1 && _titelrennen.tag === '2026-08-11',
    'und der Tag traegt genau eine Titelrennen-Karte',
    _titelrennen.karten + ' Karten: ' + _titelrennen.titel);
-ok(_titelrennen.breaking, 'sie ist Breaking');
+ok(!_titelrennen.breaking, 'sie ist eine Karte des Spieltags, kein Breaking');
 ok(_titelrennen.ereignisse === _titelrennen.wechsel && _titelrennen.ereignisse > 0,
    'und traegt jeden Wechsel des Tages als Ereignis',
    _titelrennen.ereignisse + ' von ' + _titelrennen.wechsel);
@@ -1062,9 +1065,10 @@ ok(br({type:'potd'}) === false, 'Alltag bleibt Alltag');
 // wird also NACH dem Buendeln entschieden, sonst verloere ein erstmals
 // vergebener Liga-Rekord seinen Rang, sobald er mit seinem Moment reist.
 const _brkZu = JSON.parse(K.eval(`JSON.stringify((function(){
-  const erlaubt = new Set(['lead_change','streak_record','season_recap',
+  const erlaubt = new Set(['streak_record','season_recap',
     'season_endgame']);
   const anlass = d => erlaubt.has(d.type)
+    || (d.type === 'insignium_tag' && (d.zuege || []).some(z => z.art === 'auf' && !z.wieder))
     || (d.type === 'badge_unlocked' && d.rarity === 'legendary')
     || (d.type === 'insignium_stufe' && !!d.oben && !d.wieder);
   const alle = matches.slice();
@@ -1263,7 +1267,8 @@ const _tafel = JSON.parse(K.eval(`JSON.stringify((function(){
   // unten, steht als Bewegung auf der Insignium-Karte dieses Tages.
   const insErwartet = players.filter(p => ligaAktiv(p))
     .filter(p => prestigeOf(p.id).stufe !== prestigeOf(p.id, vor).stufe).length;
-  const insKarte = typ('insignium_tag').filter(s => !s.dataRef.schluss)[0] || null;
+  // Eine Stufe zum ersten Mal hat ihre eigene Karte; gezählt wird über beide.
+  const insKarten = typ('insignium_tag').filter(s => !s.dataRef.schluss);
   return {
     rekorde: rek.length,
     ausbau: typ('rekord_gesteigert').length,
@@ -1275,10 +1280,11 @@ const _tafel = JSON.parse(K.eval(`JSON.stringify((function(){
     kammer: rek.every(s => (s.dataRef||{}).kammer !== 'shame'),
     kat: rek.every(s => s.cat === 'tafel'),
     gesichter: rek.every(s => _newsPids(s).length > 0),
-    insignium: insKarte ? insKarte.dataRef.zuege.filter(z => z.art !== 'grad').length : 0, insErwartet,
+    insignium: insKarten.reduce((n, s) => n + s.dataRef.zuege.filter(z => z.art !== 'grad').length, 0), insErwartet,
     insGesicht: typ('insignium_tag').every(s => _newsPids(s).length > 0),
     // Die Karte eines Wochenschlusses (schluss) gehoert keinem Spieltag.
-    insEine: typ('insignium_tag').filter(s => !s.dataRef.schluss).length <= 1 && typ('insignium_stufe').length === 0,
+    insEine: insKarten.filter(s => !s.dataRef.erst).length <= 1 && insKarten.filter(s => s.dataRef.erst).length <= 1
+      && typ('insignium_stufe').length === 0,
     // Jede neue Karte nennt eine Zahl und bleibt ohne Platzhalter.
     sauber: roh.filter(s => s.cat === 'tafel').every(s => {
       const txt = (s.title || '') + ' ' + (s.desc || '');
@@ -1368,7 +1374,9 @@ const _tafelGrund = JSON.parse(K.eval(`JSON.stringify((function(){
     const jeAchse = {};
     karten.forEach(s => {
       const d = s.dataRef || {};
-      const q = (d.quelle || d.type) + (d.schluss ? ':' + d.schluss : '');
+      // Der erste Aufstieg in eine Stufe steht auf einer eigenen Karte neben
+      // der Karte des Tages: zwei Karten, zwei Achsen.
+      const q = (d.quelle || d.type) + (d.schluss ? ':' + d.schluss : '') + (d.erst ? ':erst' : '');
       jeAchse[q] = (jeAchse[q] || 0) + 1;
     });
     const doppelt = Object.keys(jeAchse).filter(q => jeAchse[q] > 1);
@@ -1465,7 +1473,7 @@ ok(_tafel.insignium === _tafel.insErwartet,
    'genau jeder echte Insignium-Uebergang wird gemeldet',
    _tafel.insignium + ' von ' + _tafel.insErwartet);
 ok(_tafel.insGesicht, 'die Insignium-Karte zeigt den Traeger');
-ok(_tafel.insEine, 'die Leiter hat eine Karte je Spieltag und keine Einzelzeilen mehr');
+ok(_tafel.insEine, 'die Leiter hat eine Karte je Spieltag und eine für erstmals erreichte Stufen, keine Einzelzeilen mehr');
 ok(_tafel.sauber, 'jede Tafel-Karte nennt eine Zahl und traegt keinen Platzhalter');
 
 // Ein grosser Sprung darf keine Stufe ueberspringen. Der fachliche Zeitpunkt
@@ -1535,11 +1543,13 @@ const _insLeiter = JSON.parse(K.eval(`JSON.stringify((function(){
     prestigeOf = f; _cache._stories = bst;
     _cache._buildStoriesKey = null; _cache._buildStoriesResult = null;
     const k = _buildStories().find(s => (s.dataRef||{}).type === 'insignium_tag');
+    karte = k ? {id:k.id, brk:_isBreaking(k), n:_buildStories().filter(s => (s.dataRef||{}).type === 'insignium_tag').length} : null;
     return (k && (k.dataRef.zuege || []).find(z => z.pid === pid)) || null;
   };
+  let karte = null;
   try {
-    const erst = lauf(reihe([0, 0], [2, 0]), []);
-    const wieder = lauf(reihe([0, 0], [2, 0]), alt(2 * INSIGNIUM_GRADE + 1));
+    const erst = lauf(reihe([0, 0], [2, 0]), []), erstK = karte;
+    const wieder = lauf(reihe([0, 0], [2, 0]), alt(2 * INSIGNIUM_GRADE + 1)), wiederK = karte;
     // Derselbe Grad, schon einmal erreicht: keine Bewegung. Ein neuer: eine.
     const gradAlt = lauf(reihe([1, 0], [1, 2]), alt(1 * INSIGNIUM_GRADE + 2));
     const gradNeu = lauf(reihe([1, 0], [1, 2]), alt(1 * INSIGNIUM_GRADE + 1));
@@ -1547,7 +1557,7 @@ const _insLeiter = JSON.parse(K.eval(`JSON.stringify((function(){
     // nach unten ist ein Rückfall und steht da.
     const gradAb = lauf(reihe([1, 2], [1, 0]), alt(1 * INSIGNIUM_GRADE + 2));
     const ab = lauf(reihe([2, 0], [1, 2]), alt(2 * INSIGNIUM_GRADE));
-    return {
+    return {erstK, wiederK,
       erst: !!erst && erst.art === 'auf' && !erst.wieder,
       erstTitel: erst ? _insTagTexte([erst]).title : '',
       wieder: !!wieder && wieder.wieder,
@@ -1578,6 +1588,14 @@ ok(_insLeiter.gradAb === null && _insLeiter.ab === 'ab'
    JSON.stringify({gradAb:_insLeiter.gradAb, ab:_insLeiter.ab, titel:_insLeiter.abTitel}));
 ok(_insLeiter.abNeg && !_insLeiter.mischNeg,
    'eine Karte nur aus Rückfällen hat die Richtung nach unten, eine gemischte nicht');
+// Eine Stufe zum ersten Mal ist Breaking und steht auf einer eigenen Karte,
+// in jeder Stufe — hier der Volutenkranz, die dritte. Dieselbe Stufe wieder
+// bleibt auf der Karte des Tages und still. Vorher war nur der erste
+// Aufstieg in die oberen zwei Stufen Breaking.
+ok(_insLeiter.erstK && /^instag_erst_/.test(_insLeiter.erstK.id) && _insLeiter.erstK.brk && _insLeiter.erstK.n === 1
+   && _insLeiter.wiederK && /^instag_(?!erst_)/.test(_insLeiter.wiederK.id) && !_insLeiter.wiederK.brk,
+   'eine Stufe zum ersten Mal ist Breaking auf eigener Karte, dieselbe Stufe wieder bleibt still auf der Karte des Tages',
+   JSON.stringify({erst:_insLeiter.erstK, wieder:_insLeiter.wiederK}));
 
 // ── Ein Ruheständler steht nicht auf der Leiter des Tages [§C40] ────────
 // Die Leiter ist ein Laufbahn-Vergleich (`ligaAktiv`). Und auch nicht im
@@ -5505,7 +5523,7 @@ const _tk = JSON.parse(K.eval(`JSON.stringify((function(){
     vorDritter: beiMs(dritte - 1, voll), abDritter: beiMs(dritte, voll),
     wechsel: beiMs(dritte + 3600e3, voll, spaeter),
     leer: um('2020-01-01', 23),
-    breaking: _newsTagKarteWuerdig({dataRef:{type:'lead_change'}}),
+    breaking: _newsTagKarteWuerdig({dataRef:{type:'streak_record'}}),
     potd: _newsTagKarteWuerdig({dataRef:{type:'potd'}}),
     rueckblick: _newsTagKarteWuerdig({dataRef:{type:'woche'}}),
     negativ: _newsTagKarteWuerdig({cat:'badges', dataRef:{type:'badge_unlocked', rarity:'negative'}}),
@@ -6657,7 +6675,7 @@ ok(_wem.titel === _wem.n[2] + ' und ' + _wem.n[3] + ' brechen die 8er-Serie von 
    'die Schlagzeile ist der schwerste Anlass, und jeder andere steht darunter mit denen, denen er gehört, die Auszeichnung mit Namen',
    _wem.titel + ' · ' + _wem.karte.slice(0, 160));
 ok(_brk.gleich.sammel === 1 && _brk.gleich.karten === 1,
-   'zwei Breaking-Meldungen einer Partie werden EINE Karte',
+   'zwei Meldungen einer Partie, eine davon Breaking, werden EINE Karte',
    _brk.gleich.karten + ' Karten');
 ok(_brk.gleich.breaking === true,
    'und sie bleibt Breaking, statt die seltenste Meldung zu entschaerfen',
@@ -6665,8 +6683,10 @@ ok(_brk.gleich.breaking === true,
 ok(_brk.gleich.band === _brk.mid && _brk.gleich.sorte === 'spiel',
    'sie zeigt das Ergebnis der Partie, aus der beides kommt',
    _brk.gleich.sorte + ' / ' + String(_brk.gleich.band));
-ok(/Spitzenreiter/.test(_brk.gleich.titel) && /Absoluter Sieger/.test(_brk.gleich.karte),
-   'ihre Schlagzeile ist der stärkere Anlass, und der andere steht auf derselben Karte',
+// Der neue Spitzenreiter ist kein Breaking mehr: die Schlagzeile gehört der
+// legendären Auszeichnung, die die Karte zu Breaking macht.
+ok(/Absoluter Sieger/.test(_brk.gleich.titel) && /Spitzenreiter/.test(_brk.gleich.karte),
+   'ihre Schlagzeile ist der Anlass des Breaking, und der andere steht auf derselben Karte',
    _brk.gleich.titel);
 ok(/\d/.test(_brk.gleich.text) || /[Zz]wei|[Dd]rei|[Vv]ier/.test(_brk.gleich.text),
    'und ihr Text sagt, wie viele Meldungen zusammenkommen',
@@ -6782,13 +6802,13 @@ const _brkMit = JSON.parse(K.eval(`JSON.stringify((function(){
           })()};
 })())`));
 ok(_brkMit.karten === 1 && _brkMit.sammel === 1 && _brkMit.zeilen === 2,
-   'eine Breaking-Karte nimmt die uebrigen Meldungen ihrer Partie mit',
+   'die Karte des Spitzenwechsels nimmt die uebrigen Meldungen ihrer Partie mit',
    _brkMit.karten + ' Karten, ' + _brkMit.zeilen + ' Zeilen');
-ok(_brkMit.brk === true && _brkMit.band === _brkMit.mid,
-   'sie bleibt Breaking und zeigt das Band ihrer Partie',
+ok(_brkMit.brk === false && _brkMit.band === _brkMit.mid,
+   'sie zeigt das Band ihrer Partie und ist eine Karte des Spieltags, kein Breaking',
    String(_brkMit.brk) + ' / ' + String(_brkMit.band === _brkMit.mid));
 ok(/Tabellenspitze/.test(_brkMit.titel) && !/Favoritensturz/.test(_brkMit.titel),
-   'ihre Schlagzeile ist der Anlass des Breaking, den Ausgang zeigt der Kopf',
+   'ihre Schlagzeile ist der Spitzenwechsel, den Ausgang zeigt der Kopf',
    _brkMit.titel);
 ok(_brkMit.mitSelten === 1 && _brkMit.seltenEinzeln === 0,
    'eine seltene Auszeichnung derselben Partie steht in derselben Karte',
@@ -7692,7 +7712,7 @@ const _brkTitel = JSON.parse(K.eval(`JSON.stringify((function(){
   return {brk:zwei.length, normal:ohne.length,
           istBrk:zwei.length ? !!_isBreaking(zwei[0]) : false};
 })())`));
-ok(_brkTitel.istBrk, 'der Spitzenwechsel ist Breaking', String(_brkTitel.istBrk));
+ok(!_brkTitel.istBrk, 'der Spitzenwechsel ist eine Karte des Spieltags, kein Breaking', String(_brkTitel.istBrk));
 ok(_brkTitel.brk === 2, 'zwei Wechsel mit derselben Schlagzeile bleiben zwei Karten',
    String(_brkTitel.brk));
 ok(_brkTitel.normal === 2, 'auch ohne Breaking bleiben verschiedene Ereignisse mit gleicher Schlagzeile stehen',
@@ -8449,17 +8469,20 @@ ok(_anlass.zahlImBalken,
 ok(!_anlass.subImHtml && _anlass.desc === 'Eine legendäre Auszeichnung.',
    'auf der Karte einer Partie erklärt der Satz den Anlass des Breaking, ohne Nachsatz darunter',
    _anlass.desc + (_anlass.subImHtml ? ' · mit Nachsatz' : ''));
-// Ein Aufstieg in die beiden obersten Stufen ist Breaking, jetzt auf der
-// Insignium-Karte des Tages; ein belegtes „wieder" nicht, eine tiefere Stufe nie.
+// Der erste Aufstieg in eine Stufe ist Breaking, in jeder Stufe; ein
+// belegtes „wieder" nicht, ein Grad nie. Ein neuer Tabellenführer ist eine
+// Karte des Spieltags und kein Breaking mehr.
 const _insBrk = JSON.parse(K.eval(`JSON.stringify((function(){
   const k = z => _isBreaking({dataRef:{type:'insignium_tag', zuege:[z]}});
-  return {erst:k({art:'auf', wieder:false, nach:{stufe:INSIGNIUM_OBEN}}),
-    wieder:k({art:'auf', wieder:true, nach:{stufe:INSIGNIUM_OBEN}}),
-    tief:k({art:'auf', wieder:false, nach:{stufe:INSIGNIUM_OBEN - 1}}),
-    grad:k({art:'grad', nach:{stufe:INSIGNIUM_OBEN + 1}})};
+  const oben = INSIGNIEN.length - 1;
+  return {erst:k({art:'auf', wieder:false, nach:{stufe:oben}}),
+    wieder:k({art:'auf', wieder:true, nach:{stufe:oben}}),
+    tief:k({art:'auf', wieder:false, nach:{stufe:1}}),
+    grad:k({art:'grad', nach:{stufe:oben}}),
+    spitze:_isBreaking({dataRef:{type:'lead_change'}})};
 })())`));
-ok(_insBrk.erst && !_insBrk.wieder && !_insBrk.tief && !_insBrk.grad,
-   'nur ein Aufstieg in die obersten Stufen, der kein belegtes wieder ist, macht die Insignium-Karte zu Breaking',
+ok(_insBrk.erst && !_insBrk.wieder && _insBrk.tief && !_insBrk.grad && !_insBrk.spitze,
+   'der erste Aufstieg in jede Stufe macht die Insignium-Karte zu Breaking, ein belegtes wieder und ein Grad nicht, ein neuer Tabellenführer nie',
    JSON.stringify(_insBrk));
 
 console.log('=== ZWEIMAL LAUFEN ERGIBT DASSELBE ===');

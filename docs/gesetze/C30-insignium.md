@@ -143,9 +143,9 @@ Ende: in der Laufbahn stand „8 9 10" neben dem „I II III" jeder anderen
 Stufe, auf der Karte „erreicht die 9. Zacke" neben „steigt auf Zierkranz
 III". Jetzt heißt jede Lage gleich, und über Grad III gibt es nichts mehr
 zu zählen.
-Die beiden obersten Stufen stehen als `INSIGNIUM_OBEN` an einer Stelle:
-ihr erster Aufstieg ist Breaking [§C33], und als Zahl im Generator wäre
-die Grenze beim Einfügen einer Stufe still eine Stufe tiefer gelandet.
+Der erste Aufstieg in eine Stufe ist Breaking [§C33], in jeder Stufe
+(`_insErstStufe`): vorher nur in die beiden obersten, und der erste
+Zierkranz stand still neben einem Volutenkranz, der wiederkam.
 **Der Rang ist ein Schimmer.** Steine, Kristalle, Beeren und Eicheln
 sind in den Tönen der Rangfarbe (`INS_RANGFARBE`, `_izStein`) gezeichnet,
 gedämpft und je Rang eine eigene Zeichnung; Lilie, Band und die großen

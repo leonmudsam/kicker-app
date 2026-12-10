@@ -554,6 +554,7 @@ function showBadgePopover(badgeId, playerId){
   bp.scrollTop = 0;
   _fensterLicht(bp, 'weiss');
   _verdecken('bp', true);
+  _fensterFaehrt(bp);
   // Eine Partie öffnet ihr Blatt, ein Tag, eine Woche, ein Monat seinen
   // Rückblick, über dem Blatt darunter gestapelt (`_bpWeiter`).
   bp.querySelectorAll('.bp-match[data-mid]').forEach(el => {

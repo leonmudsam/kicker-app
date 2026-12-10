@@ -429,7 +429,7 @@ const _aktive = K.eval(`activePlayers().length`);
   const prof = JSON.parse(K.eval(`JSON.stringify(activePlayers().slice(0, 4).map(p => {
     document.getElementById('sheet').innerHTML = ''; showPlayer(p.id);
     const h = document.getElementById('sheet').innerHTML, s = allPlayerStats()[p.id] || playerStats(p.id);
-    const m = h.match(/<div class="pp-k (?:pos|neg)">([\\s\\S]*?)<div class="l">Torbilanz je Partie<\\/div>/);
+    const m = h.match(/<div class="pp-k (?:pos|neg)">([\\s\\S]*?)<div class="l">Torbilanz<\\/div>/);
     return {z:m ? m[1].replace(/<[^>]+>/g, '').trim() : null, gd:s.gd, g:s.games}; }))`));
   ok(prof.length === 4 && prof.every(x => x.z === ziffer(x.g ? x.gd / x.g : 0)),
      'das Profil zeigt die Torbilanz als Schnitt je Partie wie die Rangliste', prof.map(x => x.z + ' (' + x.gd + '/' + x.g + ')').join(' · '));

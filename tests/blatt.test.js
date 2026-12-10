@@ -1140,8 +1140,10 @@ const ok = (c, msg, det) => {
       const ids=players.slice(0,4).map(p=>p.id), when=matches[matches.length-1].created_at;
       const teile=ids.map((pid,i)=>({id:'ui-ins-'+i,cat:'tafel',ic:'award',
         title:pname(pid)+' traegt den Schildring',desc:(640+i)+' Prestige zusammen.',
+        // Wieder erreicht: der erste Aufstieg wäre Breaking und trüge dessen
+        // Rubrik, hier geht es um die Karte des Zeichens.
         when,prio:76,dataRef:{type:'insignium_stufe',pid,stufe:1,
-          stufeName:'Schildring',punkte:640+i,oben:false}}));
+          stufeName:'Schildring',punkte:640+i,oben:false,wieder:'2026-07-01'}}));
       _cache._consolFrom=null;
       const s=_consolidateStories(teile).find(x=>(x.dataRef||{}).type==='insignium_tag');
       return s ? _newsCardHtmlM2(s,false,false) : '';
@@ -2301,11 +2303,13 @@ const ok = (c, msg, det) => {
          dataRef:{type:'badge_unlocked', badgeId:'perfect_win', rarity:'legendary',
                   badgeName:'Absoluter Sieger', matchId:p.id,
                   playerIds:[p.a1, p.a2]}},
-        {id:'bk-2', cat:'liga', ic:'crown', when:new Date(mts(p)), prio:93,
-         title:'Neuer Spitzenreiter: '+pname(p.a1),
-         desc:pname(p.a1)+' steht nach 1 Spiel an der Spitze.',
-         dataRef:{type:'lead_change', newLeader:p.a1, prevLeader:p.b1,
-                  matchId:p.id}}
+        // Ein Serien-Rekord: der neue Spitzenreiter, der hier stand, ist
+        // kein Breaking mehr, und das Bündel braucht zwei Breaking-Anlässe.
+        {id:'bk-2', cat:'liga', ic:'flame', when:new Date(mts(p)), prio:93,
+         title:pname(p.a1)+' stellt den Serien-Rekord auf',
+         desc:'Zwölf Siege in Folge.',
+         dataRef:{type:'streak_record', pid:p.a1, streak:12, matchId:p.id,
+                  playerIds:[p.a1]}}
       ];
       _cache._consolFrom = null;
       const s = _consolidateStories(l).find(x => (x.dataRef||{}).type === 'sammel');
@@ -2348,7 +2352,7 @@ const ok = (c, msg, det) => {
   });
   // Die stärkere Meldung ist die Schlagzeile, die andere ihre Zeile [§C33].
   ok(!brkKarte.fehlt && brkKarte.brk && brkKarte.band === 1 && brkKarte.zeilen === 1
-     && /Spitzenreiter/.test(brkKarte.titel) && /Absoluter Sieger/.test(brkKarte.zeilenText),
+     && /Serien-Rekord/.test(brkKarte.titel + brkKarte.zeilenText) && /Absoluter Sieger/.test(brkKarte.titel + brkKarte.zeilenText),
      'der gemeinsame Breaking-Moment zeigt Ergebnis und beide Meldungen, eine als Schlagzeile',
      JSON.stringify(brkKarte));
   ok(brkKarte.anlassKante && brkKarte.anlassKante !== 'none' && brkKarte.anlassFlaeche,
@@ -3237,7 +3241,7 @@ const ok = (c, msg, det) => {
     const roh = window.__k.eval('_buildStories()');
     const basis = roh[0];
     const fake = Object.assign({}, basis, {dataRef: Object.assign({}, basis.dataRef || {},
-      {type:'lead_change'})});
+      {type:'streak_record'})});
     const html = window.__k.eval('_newsCardHtmlM2')(fake, false, false);
     const huelle = document.createElement('div');
     huelle.innerHTML = html;

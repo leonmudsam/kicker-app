@@ -195,24 +195,24 @@ function blattKopfHtml(o){
 // Der Fuß: der Weg weiter, höchstens zwei Knöpfe, der wichtigere gefüllt.
 // Vorher führten Namen irgendwo im Blatt weiter, und nicht jedes Blatt
 // hatte einen Weg in die Partie oder das Profil, von dem es handelt.
-// Schließen (`zu`) steht immer zuletzt, rechts, wo der Daumen ist; neben
-// zwei Wegen nur als Zeichen, sonst wären die drei Knöpfe zu schmal für
-// „Zur Rangliste". Am Ende eines Blatts, einer Story oder eines Popovers
-// schwebt der Fuß [§C27] (`.sheet > .blatt-fuss:last-of-type`).
+// Schließen (`zu`) steht immer zuletzt, rechts, wo der Daumen ist, und
+// neben ihm steht EIN Weg: der gefüllte, sonst der erste. Ein Fun Fact trug
+// „Zur Ewigen Tafel", „Zum Profil" und ein rundes Kreuz — drei Knöpfe, zwei
+// Formen von Schließen in der App, und die Wörter brachen bei 390 px. Am
+// Ende eines Blatts, einer Story oder eines Popovers schwebt der Fuß [§C27]
+// (`.sheet > .blatt-fuss:last-of-type`).
 //   knoepfe  [{label, ic, attr, prim, zu}]
 function blattFussHtml(knoepfe){
   const alle = (knoepfe || []).filter(Boolean);
   const zu = alle.find(b => b.zu);
-  const k = alle.filter(b => !b.zu).slice(0, 2);
-  if(zu) k.push(zu);
+  const wege = alle.filter(b => !b.zu);
+  const k = zu ? [wege.find(b => b.prim) || wege[0], zu].filter(Boolean) : wege.slice(0, 2);
   if(!k.length) return '';
-  const klein = !!zu && k.length === 3;
   // `data-zu` markiert den Weg hinaus: trägt ihn der Fuß am Ende, weicht
   // das Kreuz oben in der Leiste (05-nav-sheet.css). Zwei Knöpfe, die
   // dasselbe tun, oben und unten, ließen fragen, ob sie Verschiedenes tun.
-  return `<div class="blatt-fuss${k.length === 1 ? ' eins' : klein ? ' drei' : ''}">${k.map(b => b.zu && klein
-    ? `<button type="button" class="btn ghost zu" data-zu aria-label="${esc(b.label)}" ${b.attr || ''}>${svgI('x')}</button>`
-    : `<button type="button" class="btn${b.prim ? '' : ' ghost'}"${b.zu ? ' data-zu' : ''} ${b.attr || ''}>${
+  return `<div class="blatt-fuss${k.length === 1 ? ' eins' : ''}">${k.map(b =>
+    `<button type="button" class="btn${b.prim ? '' : ' ghost'}"${b.zu ? ' data-zu' : ''} ${b.attr || ''}>${
       b.ic ? svgI(b.ic) : ''}${esc(b.label)}</button>`).join('')}</div>`;
 }
 // Die Partie als Bühne [§C27]: die Sieger links und hell, die Verlierer
@@ -287,6 +287,8 @@ function openSheet(html, opts){
   // Frischer Root-Open (kein Sheet war offen, kein Pop läuft) → Stack leeren.
   // Bei Navigation/Pop bleibt das Sheet sichtbar → Stack unangetastet.
   if(!bg.classList.contains('show') && !_sheetPopping){ _sheetStack.length = 0; }
+  // Nur ein Blatt, das hereinfährt, wartet mit dem Glas (`_fensterFaehrt`).
+  const _faehrtHerein = !bg.classList.contains('show');
   // Falls bereits ein Sheet offen war (openSheet direkt nach openSheet, ohne
   // closeSheet dazwischen), zuerst dessen Swipe-Listener aufräumen — sonst
   // stapeln sich window-mousemove/mouseup-Listener und lecken.
@@ -311,20 +313,22 @@ function openSheet(html, opts){
   _sheetAnimating = false;
   sheet.style.transition=''; sheet.style.transform='';
   bg.style.transition=''; bg.style.opacity='';
-  // Liegt ein Blatt darunter, führt oben links ein Pfeil mit seinem Namen
-  // eine Ebene zurück; das Kreuz schließt alles. Zurück ging es vorher nur
-  // per Wisch, mit der Zurück-Taste oder über „Zurück zum Profil", das
-  // drei Blätter am Ende trugen — aus einem Profil, das man aus einer Story
-  // geöffnet hatte, führte kein sichtbarer Weg zurück, und das Kreuz schloss
-  // den ganzen Stapel.
-  const unten = _sheetStack.length ? _sheetStack[_sheetStack.length - 1] : null;
-  sheet.innerHTML=`<div class="sheet-leiste${unten ? ' gestapelt' : ''}">`
-    + (unten ? `<button type="button" class="sheet-zurueck" id="sheetZurueck" aria-label="${esc(unten.titel ? 'Zurück zu ' + unten.titel : 'Zurück')}">`
-      + `${svgI('chevron')}<span>${esc(unten.titel || 'Zurück')}</span></button>` : '')
+  // Das Kreuz geht eine Ebene zurück: liegt ein Blatt darunter, kommt es
+  // wieder, sonst schließt es. Wischen und die Zurück-Taste tun dasselbe.
+  // Oben links stand dafür ein Pfeil mit dem Namen des Blatts darunter, und
+  // das Kreuz schloss den ganzen Stapel: zwei Knöpfe, von denen einer
+  // immer genau dorthin führte, wohin man ohnehin wollte, und einer, der
+  // mehr tat, als man erwartete.
+  // Hat das Blatt selbst eine Aktion (das Profil: Bearbeiten), steht sie
+  // links neben dem Kreuz (`opts.aktion`). Sie stand vorher als eckiger
+  // Knopf oben rechts in der Karte, eine Handbreit unter dem Kreuz: zwei
+  // Knöpfe in derselben Ecke, verschieden geformt, auf zwei Höhen, und
+  // man sah nicht, welcher zum Blatt gehörte und welcher zur Karte.
+  sheet.innerHTML=`<div class="sheet-leiste">`
     + `<div class="sheet-grab" id="sheetGrab"></div><div class="sheet-titel" aria-hidden="true"></div>`
+    + (opts.aktion || '')
     + `<button type="button" class="sheet-zu" id="sheetZu" aria-label="Schließen">${svgI('x')}</button></div>${html}`;
-  document.getElementById('sheetZu').onclick = () => closeSheet(true);
-  if(unten) document.getElementById('sheetZurueck').onclick = () => closeSheet();
+  document.getElementById('sheetZu').onclick = () => closeSheet();
   _titelBeobachten(sheet);
   schlittenFahren(sheet);
   bg.classList.add('show');
@@ -337,6 +341,7 @@ function openSheet(html, opts){
   if(opts.vorstellung && !_sheetPopping) _vorstellung(sheet, opts.vorstellung);
   else _blattStaffeln(sheet);
   _verdecken('blatt', true);
+  if(_faehrtHerein) _fensterFaehrt(sheet);
   // ⚠ Schutz-Phase: für auto-getriggerte Pop-Ups (Saison-/POTW-/POTD-Recap)
   // wird der Backdrop-Click für protectMs ms unterdrückt — verhindert
   // versehentliches Schließen bei direkt-nach-App-Start-Scroll-Aktionen.

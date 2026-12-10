@@ -61,13 +61,13 @@
      der Fuß stand ungleich hoch. Der Ring bleibt im Knopf: einer, der über
      ihn hinauswuchs, machte ihn breiter, als er ist, und als Schatten
      bewegte er etwas anderes als Lage und Deckkraft. */
-  :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu)::after{content:"";position:absolute;inset:0;border-radius:50%;
+  :is(.ek-zu,.sheet-zu,.nd-x)::after{content:"";position:absolute;inset:0;border-radius:50%;
     border:1.5px solid var(--acid);opacity:0;pointer-events:none}
   @keyframes zuDa{from{transform:rotate(-90deg) scale(.5);opacity:0}}
   @keyframes zuRing{from{transform:scale(.35);opacity:.9}to{transform:scale(1);opacity:0}}
   @media(prefers-reduced-motion:no-preference){
-    :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu) svg{animation:zuDa .4s cubic-bezier(.2,.9,.3,1.25) .12s backwards}
-    :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu)::after{animation:zuRing .7s ease-out .4s}
+    :is(.ek-zu,.sheet-zu,.nd-x) svg{animation:zuDa .4s cubic-bezier(.2,.9,.3,1.25) .12s backwards}
+    :is(.ek-zu,.sheet-zu,.nd-x)::after{animation:zuRing .7s ease-out .4s}
   }
 
   /* ── Das Kantenlicht [§C27] ─────────────────────────────────────────

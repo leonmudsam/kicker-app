@@ -2810,14 +2810,14 @@ ok(_stumm.length === 0,
    _stumm.length ? _stumm.map(f=>f.key).join(', ') + ' ändern sich nicht'
                  : _lb.formen.map(f=>f.key + ' ' + f.n).join(', '));
 
-// 5. Breaking gehört dem ERSTEN Aufstieg in die beiden obersten Stufen
-//    [§C33]. Die Grenze stand als „stufe >= 3" im Generator und wäre mit
-//    zwei neuen Stufen still beim Zierkranz gelandet — dann bräche die
-//    halbe Ligaspitze die Spalte.
-const _oben = JSON.parse(K.eval(`JSON.stringify({i:INSIGNIUM_OBEN, n:INSIGNIEN.length,
-  keys:INSIGNIEN.slice(INSIGNIUM_OBEN).map(x=>x.key)})`));
-ok(_oben.i === _oben.n - 2 && _oben.keys.join(',') === 'krone,stern',
-   'Breaking-Grenze: nur Kronenreif und Ordensstern sind die obersten Stufen',
+// 5. Breaking gehört dem ERSTEN Aufstieg in eine Stufe [§C33], in jeder
+//    Stufe der Leiter. Vorher nur in die beiden obersten, und der erste
+//    Zierkranz stand still neben einem Volutenkranz, der wiederkam.
+const _oben = JSON.parse(K.eval(`JSON.stringify(INSIGNIEN.map((x, i) => [x.key,
+  _insErstStufe({art:'auf', wieder:false, nach:{stufe:i}}), _insErstStufe({art:'auf', wieder:true, nach:{stufe:i}}),
+  _insErstStufe({art:'grad', nach:{stufe:i}})]))`));
+ok(_oben.every(x => x[1] && !x[2] && !x[3]),
+   'der erste Aufstieg in jede Stufe ist Breaking, ein Grad und ein belegtes „wieder" nicht',
    JSON.stringify(_oben));
 
 // 6. Der Schimmer wächst mit der Leiter. Hof und Glut in der Rangfarbe sind

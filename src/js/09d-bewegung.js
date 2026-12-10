@@ -817,6 +817,33 @@ function _verdecken(wer, an){
     _verdeckt[wer] = [...ziele];
   }, 300);
 }
+// Solange ein Blatt, eine Story oder ein Popover hereinfährt, trägt sein
+// Fuß kein Glas (`.faehrt`, 05-nav-sheet.css) [§C43]. Safari zeichnet
+// die Unschärfe eines Knopfs in einem Fenster, das sich gerade skaliert
+// oder schiebt, für ein paar Bilder an der falschen Stelle: die Knöpfe
+// klappten beim Öffnen kurz nach unten aus. Das Glas kommt mit dem Ende
+// des Hereinfahrens (`transitionend`), nicht nach einer festen Zeit: eine
+// Story rechnet vor ihrem ersten Bild länger, als das Fenster fährt, und
+// eine Zeit ab dem Aufruf war schon vorbei, bevor es sich bewegte. Der
+// Zeitgeber fängt nur ein Fenster, das nicht fährt.
+function _fensterFaehrt(el){
+  if(!el) return;
+  el.classList.add('faehrt');
+  clearTimeout(el._faehrt);
+  const fertig = () => { clearTimeout(el._faehrt); el.removeEventListener('transitionend', ende); el.classList.remove('faehrt'); };
+  const ende = e => { if(e.target === el && e.propertyName === 'transform') fertig(); };
+  el.addEventListener('transitionend', ende);
+  // Fährt es gar nicht (ein Blatt, das im selben Zug zu- und wieder
+  // aufging, steht schon), kommt kein `transitionend`: dann stand der
+  // Fuß eine Sekunde ohne Glas. Ein Zeitgeber, kein Bildauftrag: die
+  // Bilder des Blatts gehören seiner Geste (`tests/bewegung` zählt sie), und
+  // `getAnimations` rechnet den Stil ohnehin selbst nach.
+  setTimeout(() => {
+    if(el.classList.contains('faehrt') && el.getAnimations
+       && !el.getAnimations().some(a => a.transitionProperty === 'transform')) fertig();
+  }, 60);
+  el._faehrt = setTimeout(fertig, 1000);
+}
 // Ein geschlossenes Fenster behielt seinen Inhalt — unsichtbar, mit allem,
 // was darin endlos läuft. Nach dem Ausblenden (0,2 s) wird es geleert, wie
 // das Blatt es schon tut, außer es ist inzwischen wieder offen.

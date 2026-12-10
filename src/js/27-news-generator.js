@@ -3240,21 +3240,23 @@ function _buildStories(){
         return {ms:t, matchId:m ? m.id : null};
       };
       const L = _insZuegeZwischen(_tafelVor, _tafelNach, _insBestVor(_tafelTag.vonMs, _cache._stories), wann);
-      if(L.zuege.length){
-        const t = _insTagTexte(L.zuege);
-        const oben = L.zuege.some(z => z.art === 'auf' && !z.wieder && z.nach.stufe >= INSIGNIUM_OBEN);
+      // Eine erstmals erreichte Stufe steht auf einer eigenen Karte und ist
+      // Breaking (`_insKartenTeile`); beide Karten tragen den Stand der
+      // Leiter, aus dem die nächste liest, was „wieder" ist.
+      _insKartenTeile(L).forEach(kt => {
+        const t = _insTagTexte(kt.zuege);
         stories.push({
-          id:'instag_' + _tafelTag.tag, cat:'tafel', ic:'award',
+          id:(kt.erst ? 'instag_erst_' : 'instag_') + _tafelTag.tag, cat:'tafel', ic:'award',
           title:t.title, desc:t.desc,
           // Die Karte steht beim jüngsten Wechsel, wie die Tafel [§C33].
-          when:new Date(Math.max(...L.zuege.map(z => z.ms))),
-          prio:STORY_PRIO.insignium_tag + (oben ? 34 : 0),
+          when:new Date(Math.max(...kt.zuege.map(z => z.ms))),
+          prio:STORY_PRIO.insignium_tag + (kt.erst ? 34 : 0),
           // Ohne `matchId` oben: die Karte handelt von der Leiter, nicht von
           // einer Partie, und bekäme sonst deren Ergebnisband und Bündel.
-          dataRef:{type:'insignium_tag', tag:_tafelTag.tag, zuege:L.zuege, playerIds:L.zuege.map(z => z.pid),
-            laufbahn:L.laufbahn, leiter:L.leiter, best:L.best}
+          dataRef:Object.assign({type:'insignium_tag', tag:_tafelTag.tag, zuege:kt.zuege, playerIds:kt.zuege.map(z => z.pid),
+            laufbahn:kt.laufbahn, leiter:L.leiter, best:L.best}, kt.erst ? {erst:true} : {})
         });
-      }
+      });
     }
   } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] insignium', e); }
 
@@ -3277,27 +3279,26 @@ function _buildStories(){
         && seasonEnd(d.sid).getTime() + 1 === _wocheEnde; });
     // Eine veröffentlichte Karte bleibt, wie sie ist [§C33]; zwei Stände
     // dafür neu zu schneiden kostete jeden Lauf der Woche zwei Rechnungen.
-    if(now.getTime() >= _wocheEnde && !monat && !bestand.some(x => x && x.id === id)){
+    if(now.getTime() >= _wocheEnde && !monat && !bestand.some(x => x && (x.id === id || x.id === id.replace('instag_woche_', 'instag_woche_erst_')))){
       const L = _insZuegeZwischen(_storyStand(_wocheEnde - 1), _storyStand(_wocheEnde),
         _insBestVor(_wocheEnde, bestand), () => ({ms:_wocheEnde}));
-      if(L.zuege.length){
-        const t = _insTagTexte(L.zuege, 'woche');
-        const oben = L.zuege.some(z => z.art === 'auf' && !z.wieder && z.nach.stufe >= INSIGNIUM_OBEN);
+      _insKartenTeile(L).forEach(kt => {
+        const t = _insTagTexte(kt.zuege, 'woche');
         stories.push({
-          id, cat:'tafel', ic:'award', title:t.title, desc:t.desc,
+          id:kt.erst ? id.replace('instag_woche_', 'instag_woche_erst_') : id, cat:'tafel', ic:'award', title:t.title, desc:t.desc,
           when:new Date(_wocheEnde),
-          prio:STORY_PRIO.insignium_tag + (oben ? 34 : 0),
-          dataRef:{type:'insignium_tag', schluss:'woche', tag:tagKey(_wocheEnde), woche:_lastWeekKey,
-            zuege:L.zuege, playerIds:L.zuege.map(z => z.pid),
+          prio:STORY_PRIO.insignium_tag + (kt.erst ? 34 : 0),
+          dataRef:Object.assign({type:'insignium_tag', schluss:'woche', tag:tagKey(_wocheEnde), woche:_lastWeekKey,
+            zuege:kt.zuege, playerIds:kt.zuege.map(z => z.pid),
             // Was die Woche zum Schluss vergab, als Grund der Bewegungen —
             // nur bei denen, die sich bewegt haben: die Karte handelt vom
             // Zeichen, nicht von der Woche.
             grund:_abschlussAuszeichnungen(_wocheEnde, ['award_collector', 'potw'])
-              .map(a => Object.assign({}, a, {spieler:a.spieler.filter(x => L.zuege.some(z => z.pid === x.pid))}))
+              .map(a => Object.assign({}, a, {spieler:a.spieler.filter(x => kt.zuege.some(z => z.pid === x.pid))}))
               .filter(a => a.spieler.length),
-            laufbahn:L.laufbahn, leiter:L.leiter, best:L.best}
+            laufbahn:kt.laufbahn, leiter:L.leiter, best:L.best}, kt.erst ? {erst:true} : {})
         });
-      }
+      });
     }
   } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] insignium woche', e); }
 

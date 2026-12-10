@@ -1442,7 +1442,7 @@ const ok = (c, msg, det) => {
         ['Partie', `showMatchDetail(matches[matches.length-1].id)`, '#sheet'],
         ['Story mit zwei Wegen', `(()=>{const st=getStoriesCache();let s=st.find(x=>{try{return _newsWeiterKnoepfe(x).length===2}catch(e){return false}});if(!s){s={id:'fuss-test',title:'Rückenwind',desc:'',when:new Date().toISOString(),cat:'fun',ic:'chartBar',dataRef:{type:'ambient',bild:{f:'aufwind',p:players[0].id,v:[0,40,90,120],k:0,d:120,vor:20,g:10,w:7,x:['1.12.','14.12.'],nb:null,tg:[['Mo 1.12.',40,3],['Mi 3.12.',50,4],['Fr 5.12.',30,3]]}}};_cache._stories=[s].concat(_cache._stories||[]);}openNewsDetail(s.id)})()`, '#nd'],
         ['Popover', `showBadgePopover(BADGES[0].id, players[0].id)`, '#bp']];
-      const fussFehler = []; let fussDrei = 0;
+      const fussFehler = [];
       for(const [n, auf, sc] of FUSS){
         await lh.K(`closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};0`);
         await lh.page.waitForTimeout(800);
@@ -1457,9 +1457,7 @@ const ok = (c, msg, det) => {
               const o = document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2);
               return x.bottom > r.bottom + .5 || x.top < r.top || !o || !b.contains(o); })
               .map(b => b.textContent.trim() || b.getAttribute('aria-label'));
-            // Neben zwei Wegen und Schließen darf ein langer Weg zweizeilig
-            // stehen; dann stehen alle Knöpfe gleich hoch, und kein Wort ist
-            // abgeschnitten.
+            // Alle Knöpfe stehen gleich hoch, und kein Wort ist abgeschnitten.
             const hs = k.map(b => b.getBoundingClientRect().height);
             const hoch = Math.max(...hs) - Math.min(...hs) > 1 || Math.max(...hs) > 64 || k.some(b => b.scrollWidth > b.clientWidth + 1)
               ? k.map((b, i) => (b.textContent.trim() || 'Kreuz') + ' ' + Math.round(hs[i])) : [];
@@ -1476,7 +1474,12 @@ const ok = (c, msg, det) => {
             let unter = '';
             if(c.matches('.nd, .bp')){ const kl = document.createElement('span'); kl.className = 'kl kl-innen'; c.appendChild(kl);
               if((+getComputedStyle(kl).zIndex || 0) <= (+getComputedStyle(fu).zIndex || 0)) unter = 'Randlicht unter dem Fuß'; kl.remove(); }
-            return {drei:k.length === 3, f:[aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
+            // Neben „Schließen“ steht EIN Weg: ein Fun Fact trug zwei Wege und
+            // ein rundes Kreuz, drei Knöpfe, und die Wörter brachen.
+            const zuK = fu.querySelector('[data-zu]');
+            return {zwei:k.length === 2 && k[1] === zuK && k[1].textContent.trim() === 'Schließen', f:[
+              zuK && k.length > 2 ? 'mehr als ein Weg neben Schließen: ' + k.map(b => b.textContent.trim() || 'Kreuz').join(', ') : '',
+              aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
               band, unter, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
               // Trägt der Fuß den Weg hinaus, steht oben kein zweites Kreuz.
               fu.querySelector('[data-zu]') && [...c.querySelectorAll('.sheet-zu')].some(x => x.getClientRects().length) ? 'Kreuz oben und Schließen unten' : '',
@@ -1485,23 +1488,22 @@ const ok = (c, msg, det) => {
               !fu.querySelector('[data-zu]') && /Schließen/.test(fu.textContent + [...fu.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label')).join(' ')) ? 'Schließen ohne Marke' : '',
               /Verstanden/.test(c.textContent) ? '„Verstanden"' : ''].filter(Boolean).join('; ')};
           }, [sc, anteil]);
-          if(f.drei) fussDrei++;
+          if(n === 'Story mit zwei Wegen' && !f.zwei) fussFehler.push(n + (anteil ? ' (Mitte)' : '') + ': nicht ein Weg und Schließen');
           if(f.f) fussFehler.push(n + (anteil ? ' (Mitte)' : '') + ': ' + f.f);
         }
       }
-      ok(!fussFehler.length && fussDrei > 0, `In Rückblicken, Abschied, Award, Partie, Story und Popover schwebt der Fuß frei im sichtbaren Teil, auch mitten im Blatt, kein Knopf heißt „Verstanden", und drei Knöpfe stehen gleich hoch ohne abgeschnittenes Wort${fussFehler.length ? ' — ' + fussFehler.join(' | ') : ''}${fussDrei ? '' : ' — kein Fuß mit drei Knöpfen geprüft'}`);
+      ok(!fussFehler.length, `In Rückblicken, Abschied, Award, Partie, Story und Popover schwebt der Fuß frei im sichtbaren Teil, auch mitten im Blatt, kein Knopf heißt „Verstanden", neben „Schließen“ steht ein Weg, der wichtigere, und kein Wort ist abgeschnitten${fussFehler.length ? ' — ' + fussFehler.join(' | ') : ''}`);
       // Ein Kreuz, überall dasselbe [§C27]: oben im Blatt, im Kopf einer Story,
-      // auf der Hinweiskarte und im Fuß neben zwei Wegen rund, im Ring der
+      // auf der Hinweiskarte rund, im Ring der
       // Akzentfarbe, und es kommt einmal herein. Vorher war das obere ein grauer
       // Kasten mit runden Ecken und das einer Story ein graues Textzeichen „ד.
       {
         const kreuze = [], zu = `closeSheet(true);try{closeNewsDetail()}catch(e){};`;
         const messen = async js => { await lh.K(`(()=>{${zu}${js};return 0})()`); await lh.page.waitForTimeout(250);
-          kreuze.push(...await lh.page.evaluate(() => [...document.querySelectorAll('.sheet-zu,.nd-x,.ek-zu,.blatt-fuss .btn.zu')]
+          kreuze.push(...await lh.page.evaluate(() => [...document.querySelectorAll('.sheet-zu,.nd-x,.ek-zu')]
             .filter(b => b.getClientRects().length).map(b => { const c = getComputedStyle(b);
-              return {k:b.classList.contains('zu') ? 'Fuß' : b.className, r:c.borderRadius, f:c.color, rand:c.borderTopColor, svg:!!b.querySelector('svg')}; }))); };
+              return {k:b.className, r:c.borderRadius, f:c.color, rand:c.borderTopColor, svg:!!b.querySelector('svg')}; }))); };
         await messen(`openSheet('<div style="height:400px">'+vorschauHtml('clock','Probe','Ein Satz.')+'</div>')`);
-        await messen(`openSheet('<div style="height:900px"></div>'+blattFussHtml([{label:'Eins',prim:true},{label:'Zwei'},{label:'Schließen',zu:true}]))`);
         await messen(`openNewsDetail(getStoriesCache()[0].id)`);
         await lh.K(`(()=>{${zu}return 0})()`);
         const bewegt = await lh.page.evaluate(() => { const alle = [];
@@ -1509,12 +1511,12 @@ const ok = (c, msg, det) => {
           for(const s of document.styleSheets){ try{ lauf(s.cssRules); }catch(e){} }
           return ['.ek-zu', '.sheet-zu', '.nd-x'].filter(k => !alle.some(r => r.selectorText.includes(k) && /zuDa/.test(r.style.animationName || '') && r.selectorText.includes(' svg'))); });
         const arten = new Set(kreuze.map(x => x.k)), eins = x => new Set(kreuze.map(x)).size === 1;
-        const kf = [['sheet-zu', 'ek-zu', 'nd-x', 'Fuß'].filter(k => !arten.has(k)).map(k => 'fehlt: ' + k).join(', '),
+        const kf = [['sheet-zu', 'ek-zu', 'nd-x'].filter(k => !arten.has(k)).map(k => 'fehlt: ' + k).join(', '),
           kreuze.filter(x => x.r !== '50%' || !x.svg).map(x => x.k + ' ' + x.r + (x.svg ? '' : ' ohne Zeichnung')).join(', '),
           eins(x => x.f) ? '' : 'Farben: ' + kreuze.map(x => x.k + ' ' + x.f).join(', '),
           eins(x => x.rand) ? '' : 'Ringe: ' + kreuze.map(x => x.k + ' ' + x.rand).join(', '),
           bewegt.length ? 'kommt nicht herein: ' + bewegt.join(', ') : ''].filter(Boolean).join('; ');
-        ok(!kf, `Das Kreuz in Blatt, Story, Hinweiskarte und Fuß ist dasselbe: rund, im Ring der Akzentfarbe, und es kommt einmal herein${kf ? ' — ' + kf : ''}`);
+        ok(!kf, `Das Kreuz in Blatt, Story und Hinweiskarte ist dasselbe: rund, im Ring der Akzentfarbe, und es kommt einmal herein${kf ? ' — ' + kf : ''}`);
       }
       // Der Pfeil einer Prestige-Bilanz hat die Farbe ihrer Beträge: ein
       // grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel.
@@ -1528,33 +1530,76 @@ const ok = (c, msg, det) => {
       });
       ok(pfeil.auf !== '?' && pfeil.auf === pfeil.plus && pfeil.ab === pfeil.minus,
         'Der Pfeil der Prestige-Bilanz trägt die Farbe der Beträge daneben, Gold hinauf, Rot hinab', JSON.stringify(pfeil));
-      // ── Zurück und Titel in der Leiste ─────────────────────────────────
-      // Aus einem Profil, das über einem anderen Blatt lag, führte kein
-      // sichtbarer Weg zurück, und das Kreuz schloss den ganzen Stapel. Und
-      // nach dem ersten Wischen stand in einem langen Blatt nirgends mehr,
-      // wessen Profil man liest.
+      // ── Das Kreuz in der Leiste, der Titel, kein Pfeil zurück ───────────
+      // Nach dem ersten Wischen stand in einem langen Blatt nirgends mehr, wessen
+      // Profil man liest. Über einem anderen Blatt stand links ein Pfeil mit dessen
+      // Namen, und das Kreuz schloss den ganzen Stapel: der Pfeil tat, was Wischen
+      // ohnehin tut, und das Kreuz mehr, als man erwartete. Jetzt geht das Kreuz
+      // eine Ebene zurück, und es steht ganz in der Leiste — es ragte 6 px in die
+      // Karte des Profils.
       await lh.K(`closeSheet(true);showPlayer(players[0].id);0`); await lh.page.waitForTimeout(700);
       const name = await lh.K(`players[0].name`);
-      const leiste = () => lh.page.evaluate(() => { const l = document.querySelector('#sheet .sheet-leiste'), z = document.querySelector('#sheet .sheet-zurueck');
+      const leiste = () => lh.page.evaluate(() => { const l = document.querySelector('#sheet .sheet-leiste'), zu = document.querySelector('#sheet .sheet-zu');
         return {an:!!l && l.classList.contains('titel-an'), titel:((l && l.querySelector('.sheet-titel')) || {}).textContent || '',
-          zurueck:z ? z.textContent.trim() : null, profil:!!document.querySelector('#sheet .pp-name'),
-        // Die deckende Fläche reicht bis unter den Titel: die Leiste selbst
-        // ist nur so hoch wie der Griff, und die Linien einer Grafik liefen
-        // durch den Titel.
-        deckt:(() => { if(!l) return false; const b = getComputedStyle(l, '::before'), t = l.querySelector('.sheet-titel').getBoundingClientRect(),
-          o = l.getBoundingClientRect().top + parseFloat(b.top); return parseFloat(b.opacity) > .99 && o <= t.top && o + parseFloat(b.height) >= t.bottom + 4; })()}; });
+          pfeil:!!document.querySelector('#sheet .sheet-zurueck'), profil:!!document.querySelector('#sheet .pp-name'),
+          offen:document.getElementById('sheet').classList.contains('show'),
+          // Das Kreuz steht ganz in der Leiste, über dem Inhalt darunter.
+          frei:!!l && !!zu && zu.getBoundingClientRect().bottom <= l.getBoundingClientRect().bottom + .5,
+          // Die deckende Fläche reicht bis unter den Titel: die Leiste selbst
+          // ist nur so hoch wie der Griff, und die Linien einer Grafik liefen
+          // durch den Titel.
+          deckt:(() => { if(!l) return false; const b = getComputedStyle(l, '::before'), t = l.querySelector('.sheet-titel').getBoundingClientRect(),
+            o = l.getBoundingClientRect().top + parseFloat(b.top); return parseFloat(b.opacity) > .99 && o <= t.top && o + parseFloat(b.height) >= t.bottom + 4; })()}; });
+      const kreuz = async () => { await lh.page.evaluate(() => { const z = document.querySelector('#sheet .sheet-zu'); if(z) z.click(); }); await lh.page.waitForTimeout(1500); };
       const lOben = await leiste();
       await lh.page.evaluate(() => { document.getElementById('sheet').scrollTop = 900; }); await lh.page.waitForTimeout(400);
       const lUnten = await leiste();
       await lh.K(`sheetNav(()=>showPlayerH2HList(players[0].id));0`); await lh.page.waitForTimeout(1500);
       const lDrauf = await leiste();
-      await lh.page.evaluate(() => { const z = document.querySelector('#sheet .sheet-zurueck'); if(z) z.click(); }); await lh.page.waitForTimeout(1500);
+      await kreuz();
       const lZurueck = await leiste();
-      ok(!lOben.an && lOben.zurueck === null && lUnten.an && lUnten.deckt && lUnten.titel === name && lDrauf.zurueck === name && !lDrauf.profil
-        && lZurueck.profil && lZurueck.zurueck === null,
-        `Der Titel erscheint in der Leiste, sobald der Kopf weggescrollt ist, auf deckender Fläche bis unter den Titel, und über dem Profil führt „‹ ${name}" eine Ebene zurück`,
-        JSON.stringify({lOben, lUnten, lDrauf, lZurueck}));
+      await kreuz();
+      const lZu = await leiste();
+      ok(!lOben.an && !lOben.pfeil && lOben.frei && lUnten.an && lUnten.deckt && lUnten.titel === name
+        && !lDrauf.pfeil && !lDrauf.profil && lDrauf.frei && lZurueck.profil && lZurueck.offen && !lZu.offen,
+        `Der Titel erscheint in der Leiste, sobald der Kopf weggescrollt ist, auf deckender Fläche bis unter den Titel; das Kreuz steht ganz in der Leiste, über einem Blatt steht kein Pfeil zurück, und das Kreuz geht eine Ebene zurück, dann schließt es`,
+        JSON.stringify({lOben, lUnten, lDrauf, lZurueck, lZu}));
       await lh.K(`closeSheet(true);0`);
+      // ── Die Aktion eines Blatts steht neben dem Kreuz ─────────────────
+      // Der Stift zum Bearbeiten stand als eckiger Knopf in der Karte des
+      // Profils, eine Handbreit unter dem Kreuz: zwei Knöpfe in derselben Ecke,
+      // verschieden geformt und auf zwei Höhen.
+      await lh.K(`closeSheet(true);showPlayer(players[0].id);0`); await lh.page.waitForTimeout(700);
+      const akt = await lh.page.evaluate(() => {
+        const l = document.querySelector('#sheet .sheet-leiste'), a = document.getElementById('ppEditBtn'), z = document.querySelector('#sheet .sheet-zu');
+        if(!l || !a || !z) return {fehlt:[!!l, !!a, !!z]};
+        const ra = a.getBoundingClientRect(), rz = z.getBoundingClientRect(), ca = getComputedStyle(a);
+        return {inLeiste:l.contains(a), hoehe:Math.abs(ra.top - rz.top) < .5 && Math.abs(ra.height - rz.height) < .5,
+          links:ra.right <= rz.left - 4 && rz.left - ra.right <= 14, rund:ca.borderRadius, w:Math.round(ra.width),
+          einStift:document.querySelectorAll('#sheet #ppEditBtn').length};
+      });
+      await lh.page.evaluate(() => document.getElementById('ppEditBtn').click()); await lh.page.waitForTimeout(900);
+      const aktBearb = await lh.page.evaluate(() => !!document.getElementById('editSave'));
+      ok(akt.inLeiste && akt.hoehe && akt.links && akt.rund === '50%' && akt.w === 34 && akt.einStift === 1 && aktBearb,
+        'Der Stift des Profils steht in der Leiste links neben dem Kreuz, rund, gleich groß und auf gleicher Höhe, und öffnet das Bearbeiten',
+        JSON.stringify({akt, aktBearb}));
+      await lh.K(`closeSheet(true);0`);
+      // ── Beim Hereinfahren trägt der Fuß kein Glas ────────────────────
+      // Safari zeichnete die Unschärfe der Knöpfe im skalierenden Popover kurz
+      // versetzt: die Knöpfe klappten beim Öffnen nach unten aus [§C43].
+      const glas = async auf => { await lh.K(`(()=>{closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};return 0})()`);
+        const sofort = await lh.page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
+          return b ? getComputedStyle(b).backdropFilter : 'kein Knopf'; });
+        await lh.page.waitForTimeout(600);
+        const dann = await lh.page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
+          return b ? getComputedStyle(b).backdropFilter : 'kein Knopf'; });
+        return {sofort, dann}; };
+      const glasBp = await glas(`showBadgePopover(BADGES[0].id, players[0].id)`);
+      const glasNd = await glas(`openNewsDetail(getStoriesCache()[0].id)`);
+      ok([glasBp, glasNd].every(g => g.sofort === 'none' && /blur/.test(g.dann)),
+        'Beim Öffnen von Popover und Story trägt der Fuß noch kein Glas, sobald das Fenster steht, trägt er es',
+        JSON.stringify({glasBp, glasNd}));
+      await lh.K(`(()=>{try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};return 0})()`);
     } finally { await lh.browser.close(); }
   }
 

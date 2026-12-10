@@ -73,10 +73,16 @@
   @media(prefers-reduced-motion:no-preference){
     .sheet.show > :not(.sheet-leiste){animation:blattEin .26s ease-out backwards}}
 
-  .sheet-grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:6px auto 16px}
+  /* Der Griff gibt der Leiste ihre Höhe: 42 px, damit das Kreuz (6 bis 40 px)
+     ganz in ihr steht. Mit 36 px ragte es 6 px in alles, was oben über die
+     ganze Breite geht, und stand auf der Kante der Profilkarte. */
+  .sheet-grab{width:38px;height:4px;border-radius:2px;background:var(--line2);margin:6px auto 22px}
   /* Griff und Schließen bleiben beim Scrollen oben; der Verlauf dahinter
      hält den Knopf lesbar, ohne eine Kante zu ziehen. */
-  .sheet-leiste{position:sticky;top:-10px;z-index:6;margin-top:-10px;padding-top:10px;
+  /* flow-root hält den Abstand unter dem Griff in der Leiste: ohne ihn fiel
+     er durch ihren unteren Rand hinaus, die Leiste war 20 px hoch, und das
+     Kreuz (6 bis 40 px) hing 20 px über die Karte darunter. */
+  .sheet-leiste{display:flow-root;position:sticky;top:-10px;z-index:6;margin-top:-10px;padding-top:10px;
     background:linear-gradient(180deg,var(--bg2) 55%,rgba(15,19,17,0))}
   /* Der Fuß schwebt [§C27]: die Knöpfe am Ende eines Blatts bleiben unten
      stehen, und der Inhalt läuft darunter aus. Zuerst nur in der
@@ -114,32 +120,42 @@
     background:color-mix(in srgb,var(--surface) 46%,transparent);
     border-color:rgba(255,255,255,.12);color:var(--ink);
     -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+  /* Beim Hereinfahren ohne Glas (`_fensterFaehrt`): Safari zeichnete die
+     Unschärfe im skalierenden Fenster kurz versetzt, und die Knöpfe
+     klappten nach unten aus. */
+  :is(.sheet,.nd,.bp).faehrt :is(.sheet-fuss,.blatt-fuss) :is(.btn.ghost,.btn.gefahr){
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  /* Ohne Übergang: `.btn` gleitet in allem (`transition:.15s`), und das Glas
+     blendete dann beim Hereinfahren aus und danach wieder ein — eine
+     Bewegung der Unschärfe, genau das, was Safari versetzt zeichnet. */
+  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) :is(.btn.ghost,.btn.gefahr){
+    transition:transform .15s,background-color .15s,color .15s}
   :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.gefahr{
     background:rgba(240,86,106,.18);color:var(--red)}
   /* Das Kreuz sieht aus wie jedes Kreuz (06-misc.css), hier steht nur sein Platz. */
-  .sheet-zu{position:absolute;top:8px;right:0}
+  .sheet-zu{position:absolute;top:6px;right:0}
+  /* Eine Aktion des Blatts (im Profil: Bearbeiten) steht links neben dem
+     Kreuz, so groß und so rund wie es, aber ohne die Farbe der Liga:
+     das Kreuz ist der Weg hinaus, die Aktion ein Werkzeug [§C27]. Als
+     eckiger Knopf in der Karte darunter sah sie aus wie ein zweites,
+     verrutschtes Kreuz. Fehlt oben das Kreuz, rückt sie an seinen Platz. */
+  .sheet-aktion{position:absolute;top:6px;right:44px;width:34px;height:34px;padding:0;border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--ink2);
+    display:grid;place-items:center;cursor:pointer;transition:background .15s ease,transform .15s ease}
+  .sheet-aktion svg{width:15px;height:15px}
+  .sheet-aktion:is(:hover,:focus-visible){background:rgba(255,255,255,.1);color:var(--ink)}
+  .sheet-aktion:active{transform:scale(.92)}
+  .sheet:has(> .blatt-fuss:last-of-type [data-zu]) .sheet-aktion{right:0}
   /* Trägt der schwebende Fuß „Schließen“ (oder das Kreuz neben zwei Wegen),
      steht oben kein zweites Kreuz: zwei Knöpfe, die dasselbe tun, ließen
      fragen, ob sie Verschiedenes tun, und das obere scrollte nie mit dem
-     Blick mit [§C27]. Der Pfeil zurück in einem Stapel bleibt. Eine Story
+     Blick mit [§C27]. Eine Story
      behält ihr Kreuz: sie liegt als Fenster über dem Feed, und oben rechts
      sucht man den Weg hinaus aus jedem Fenster; ohne Kreuz fehlte er dort. */
   .sheet:has(> .blatt-fuss:last-of-type [data-zu]) .sheet-zu{display:none}
-  /* Zurück und Titel in der Leiste [§C27]: links der Pfeil mit dem Namen
-     des Blatts darunter, in der Mitte der Titel, sobald der Kopf
-     weggescrollt ist (`_titelBeobachten`). Dann weicht der Griff, und der
-     Pfeil behält nur sein Zeichen, damit der Titel Platz hat. Gestapelt
-     reicht die Leiste über die Höhe der Knöpfe: der Pfeil lag sonst auf
-     der Zeichenkachel des Kopfs, das Kreuz hat dafür seinen Innenabstand. */
-  .sheet-leiste.gestapelt{padding-bottom:12px}
-  .sheet-zurueck{position:absolute;top:8px;left:0;height:34px;max-width:46%;display:flex;align-items:center;gap:3px;
-    padding:0 11px 0 5px;border-radius:11px;cursor:pointer;color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;
-    background:var(--surface);border:1px solid var(--line)}
-  .sheet-zurueck .ic{font-size:15px;flex:0 0 auto}
-  .sheet-zurueck .ic svg{transform:scaleX(-1)}
-  .sheet-zurueck span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .sheet-zurueck:active{transform:scale(.96)}
-  .sheet-titel{position:absolute;top:8px;left:50%;transform:translateX(-50%);max-width:calc(100% - 104px);
+  /* Der Titel in der Leiste [§C27]: in der Mitte, sobald der Kopf
+     weggescrollt ist (`_titelBeobachten`); dann weicht der Griff. */
+  .sheet-titel{position:absolute;top:6px;left:50%;transform:translateX(-50%);max-width:calc(100% - 104px);
     height:34px;line-height:34px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s}
   .sheet-grab{transition:opacity .16s}
@@ -157,8 +173,8 @@
   .sheet-leiste.titel-an::before,.sheet-leiste.titel-an::after{opacity:1}
   .sheet-leiste.titel-an .sheet-titel{opacity:1}
   .sheet-leiste.titel-an .sheet-grab{opacity:0}
-  .sheet-leiste.titel-an .sheet-zurueck span:last-child{display:none}
-  .sheet-leiste.titel-an .sheet-zurueck{padding-right:5px}
+  /* Neben Aktion und Kreuz rechts bleibt der Titel in der Mitte und weicht beiden. */
+  .sheet-leiste:has(.sheet-aktion) .sheet-titel{max-width:calc(100% - 184px)}
   /* Nudge-Animation: wenn Backdrop-Click während Schutz-Phase blockiert wird,
      bewegt sich das Sheet kurz, um zu signalisieren: "ich existiere noch". */
   @keyframes sheetNudge { 0%,100%{transform:translateY(0)} 25%{transform:translateY(-4px)} 75%{transform:translateY(2px)} }
@@ -295,23 +311,6 @@
   .blatt-kopf .sheet-sub{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-top:5px}
   .blatt-fuss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
   .blatt-fuss.eins{grid-template-columns:minmax(0,1fr)}
-  .blatt-fuss .btn.zu{padding:12px 0}
-  /* Neben zwei Wegen und Schließen fehlt den Wörtern der Platz für ihr
-     Zeichen: „Zur Ewigen Tafel" brach bei 390 px in zwei Zeilen. Das Wort
-     sagt den Weg, das Zeichen wiederholte ihn nur. */
-  .blatt-fuss.drei .btn:not(.zu) > :is(.ic,svg){display:none}
-  /* Drei Knöpfe teilen nach ihren Wörtern, nicht zu gleichen Teilen:
-     „Zum Profil" braucht weniger als „Zur Ewigen Tafel", und gleich breit
-     brach der längere, obwohl die Zeile für beide reichte. Schließen
-     behält seine 46 px. */
-  .blatt-fuss.drei{display:flex}
-  .blatt-fuss.drei .btn{flex:1 1 auto;width:auto;min-width:0;padding:12px 8px;line-height:1.15;text-wrap:balance}
-  /* Das Kreuz neben zwei Wegen ist das Kreuz von oben [§C27]: rund, im Ring
-     der Akzentfarbe. Als graue Glaskapsel sah es aus wie ein dritter Weg. */
-  .blatt-fuss.drei .btn.zu{flex:0 0 42px;width:42px;height:42px;padding:0;align-self:center;position:relative}
-  :is(.blatt-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.ghost.zu{
-    border-radius:50%;border:1.5px solid rgba(190,242,100,.55);background:rgba(190,242,100,.12);color:var(--acid)}
-  .blatt-fuss .btn.zu .ic,.blatt-fuss .btn.zu svg{width:16px;height:16px}
   .blatt-fuss .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
     font-size:13px;border-radius:12px}
   .blatt-fuss .btn .ic{font-size:15px}

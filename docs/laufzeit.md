@@ -654,7 +654,10 @@ Kasten in seiner Karte, und ein Zeitgeber je Licht gibt es dann frei
 4 s (`_newsToastHideTimer`); der Ring an der Pille räumt seine Klasse nach
 2,4 s (`_rufAuftrag`); die Pille „News" trägt `.kommt` 1,1 s lang. Das Licht im Feed beobachtet 280 ms nach dem Öffnen, wenn
 das Blatt eingefahren ist, welche Karten im Bild stehen, das an Story und Auszeichnung kommt nach 120 ms; was ein Blatt
-verdeckt, hält nach 300 ms an, wenn es eingefahren ist; geschlossene Fenster
+verdeckt, hält nach 300 ms an, wenn es eingefahren ist; der Fuß eines
+Blatts, einer Story oder eines Popovers trägt sein Glas erst, wenn das Fenster
+eingefahren ist (`transitionend`, höchstens 1 s; `_fensterFaehrt`, `.faehrt`), weil Safari die Unschärfe im
+hereinfahrenden Fenster versetzt zeichnete; geschlossene Fenster
 werden nach 260 ms geleert, wenn sie nicht wieder offen sind. Vom Öffnen
 an plant `_leiseAuftrag` alle 7 bis 12 s ein leises Licht von 6,5 s; es läuft weiter,
 solange die Seite offen ist. Ist die Seite versteckt, steht ein Blatt offen,

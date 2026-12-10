@@ -305,7 +305,7 @@ function _insAltZuTag(list){
   const neu = new Map(), alt = new Map(), rest = [];
   list.forEach(s => {
     const d = (s && s.dataRef) || {};
-    if(d.type === 'insignium_tag' && !d.schluss) neu.set(d.tag || tagKey(s.when), s);
+    if(d.type === 'insignium_tag' && !d.schluss && !d.erst) neu.set(d.tag || tagKey(s.when), s);
     if(d.type === 'insignium_stufe'){ const k = tagKey(s.when); (alt.get(k) || alt.set(k, []).get(k)).push(s); }
     else rest.push(s);
   });

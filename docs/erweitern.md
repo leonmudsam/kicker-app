@@ -146,7 +146,7 @@ Partien und fällt, wenn es kippt:
 | mehr als die halbe Liga trägt mindestens den Schildring | die erste Sprosse zu hoch hängt |
 | der Beste trägt noch keinen Kronenreif | der Katalog die Spitze nach oben schiebt |
 | der Ordensstern ist von niemandem erreicht | dasselbe, eine Stufe höher |
-| nur Kronenreif und Ordensstern sind die obersten Stufen | die Breaking-Grenze beim Einfügen einer Stufe verrutscht [§C33] |
+| der erste Aufstieg in jede Stufe ist Breaking, ein Grad und ein belegtes „wieder" nicht | Breaking wieder an eine Stufe gebunden wird [§C33] |
 | Glut und Hof in der Rangfarbe werden mit der Leiter nicht schwächer, die Lichter tragen die Rangfarbe | der Schimmer nicht mehr sagt, wer weiter oben steht [§C30] |
 | keine Spanne ist kürzer als 500 | eine Stufe fast geschenkt ist |
 | der Ordensstern hat drei Grade, I ab 5500, II ab 6000, III ab 6500, der Kronenreif 4000, 4500, 5000, und Ordensstern III ist das oberste Feld | er wieder anders zählt als jede andere Stufe [§C30] |

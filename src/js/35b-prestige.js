@@ -227,10 +227,6 @@ const INSIGNIEN = [
   {key:'krone',   name:'Kronenreif',    min:4000},
   {key:'stern',   name:'Ordensstern',   min:5500},
 ];
-// Die beiden obersten Stufen. Ihr ERSTER Aufstieg ist Breaking [§C33] —
-// als Zahl im Generator („stufe >= 3") wäre die Grenze beim Einfügen einer
-// Stufe still um eins verrutscht.
-const INSIGNIUM_OBEN = INSIGNIEN.length - 2;
 // Innerhalb einer Stufe gibt es drei Grade. Ohne sie sind zwischen zwei
 // Schwellen hunderte Punkte, in denen sich am Zeichen nichts tut — und je
 // weiter oben, desto länger dauert das. Jeder Grad hat sein eigenes Bild
