@@ -91,6 +91,11 @@
      einem Fenster, das selbst scrollt, einen Pixel zu scrollen. */
   :is(.nd, .nf-card) > .kl{position:absolute;z-index:3}
   :is(.nd, .nf-card) > .kl-schein{position:absolute;z-index:2}
+  /* Story und Popover tragen einen schwebenden Fuß (z-index 6): das Licht lag
+     darunter, und wo der Fuß stand, brach die Runde ab — erst hinter seinem
+     Band, dann hinter den Knöpfen. Es läuft deshalb darüber; es nimmt keine
+     Berührung an und liegt nur auf der Kante. */
+  :is(.nd, .bp) > :is(.kl, .kl-schein){z-index:7}
   .kl-schein.kl-innen{inset:0}
   /* Im laufenden Betrieb leiser und langsamer als beim Ankommen
      (`_leisesLicht`): eine einzige Runde in 6,5 s, sanft an- und auslaufend,

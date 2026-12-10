@@ -6720,6 +6720,11 @@ return JSON.stringify(funde,null,1);
         .filter(e => e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === 'ellipsis')
         .map(e => e.textContent.trim().slice(0, 30)),
       wirkungen: nd.querySelectorAll('.nd-wk').length,
+      // Lebendig statt grau: jedes Zeichen in der Farbe seiner Art wie die
+      // Punkte der Bühne, und wer Prestige bewegt hat, zeigt den Weg durch
+      // seine Stufe.
+      art: zeilen.length > 0 && zeilen.every(z => /\bta-(rek|chr|aus|ins)\b/.test((z.querySelector('.nw-ic') || {}).className || '')),
+      wege: nd.querySelectorAll('.nd-tsp-w .nd-is-g').length,
       hinweise: [...nd.querySelectorAll('.nw-hinweis')].map(e => e.textContent.trim())};
     K(`__vollZurueck(); closeNewsDetail(); closeSheet(true); 'x'`);
     return out;
@@ -6730,9 +6735,9 @@ return JSON.stringify(funde,null,1);
   ok(voll && voll.achse > 0 && voll.achse <= 100 && voll.uhrInZeile === 0 && voll.partien === 0,
      'die Säule über einer Partie bleibt flach, und keine Zeile und kein Kopf dazwischen nennt Uhrzeit oder Stand: den Tag zeigt die Achse',
      JSON.stringify(voll && {achse: voll.achse, uhrInZeile: voll.uhrInZeile, partien: voll.partien}));
-  ok(voll && !voll.satz && voll.zellen.length === 0 && !voll.verloren && voll.gruppen > 1 && voll.zahlen <= voll.gruppen,
-     'keine Zahlenreihe und kein Satz über der Liste: das Prestige steht einmal je Spieler im Kopf seiner Gruppe',
-     JSON.stringify(voll && {satz: voll.satz, zellen: voll.zellen, gruppen: voll.gruppen, zahlen: voll.zahlen, verloren: voll.verloren}));
+  ok(voll && !voll.satz && voll.zellen.length === 0 && !voll.verloren && voll.gruppen > 1 && voll.zahlen <= voll.gruppen && voll.art && voll.wege > 0,
+     'keine Zahlenreihe und kein Satz über der Liste: das Prestige steht einmal je Spieler im Kopf seiner Gruppe, darunter der Weg durch seine Stufe, und jedes Zeichen trägt die Farbe seiner Art',
+     JSON.stringify(voll && {satz: voll.satz, zellen: voll.zellen, gruppen: voll.gruppen, zahlen: voll.zahlen, verloren: voll.verloren, art: voll.art, wege: voll.wege}));
   // ── Offen steht, was zählt ───────────────────────────────────────
   // In der Chronik der Saison standen alle Einträge untereinander, bei einem
   // Spieler zwölf, von denen elf nichts zählten. Offen steht je Spieler der

@@ -6074,7 +6074,21 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-tsp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .nd-tsp-t b{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
 .nd-tsp-t small{font-size:11px;color:var(--muted);line-height:1.35}
-.nd-tsp-z.neg small,.nd-tsp-z.neg .nw-ic{color:var(--red)}
+.nd-tsp-z.neg small{color:var(--red)}
+.nd-tsp-k{background:linear-gradient(100deg,rgba(247,207,74,.10),var(--surface) 62%)}
+.nd-tsp-k.r{background:linear-gradient(100deg,rgba(240,86,106,.10),var(--surface) 62%)}
+.nd-tsp-w{padding:12px 13px 8px;background:var(--surface)}
+.nd-tsp-w .nd-is-g{margin:0}
+.nd-tsp-z > .nw-ic{flex:0 0 30px;width:30px;height:30px;border-radius:9px;
+  background:rgba(247,207,74,.13);color:var(--gold)}
+.nd-tsp-z > .nw-ic svg{width:16px;height:16px}
+.nd-tsp-z > .nw-ic.ta-chr{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(247,207,74,.6)}
+.nd-tsp-z > .nw-ic.ta-aus{background:rgba(194,201,208,.12);color:var(--silber)}
+.nd-tsp-z > .nw-ic.ta-ins{background:rgba(167,139,250,.15);color:var(--purple)}
+.nd-tsp-z.neg > .nw-ic{background:rgba(240,86,106,.12);box-shadow:none;color:var(--red)}
+@media (prefers-reduced-motion:no-preference){
+  .nd-tsp-g{animation:ndMarke .45s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.25s + var(--k,0) * 90ms)}
+}
 .nd-tsp-v{font-family:'Sometype Mono',monospace;font-size:11.5px;font-weight:600;color:var(--gold);white-space:nowrap}
 
 .nd-mo{display:flex;flex-direction:column;gap:12px}
@@ -7148,6 +7162,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     box-shadow:0 0 0 1px rgba(var(--kr),.35),0 0 20px -3px rgba(var(--kr),.55),inset 0 0 18px -7px rgba(var(--kr),.4)}
   :is(.nd, .nf-card) > .kl{position:absolute;z-index:3}
   :is(.nd, .nf-card) > .kl-schein{position:absolute;z-index:2}
+  :is(.nd, .bp) > :is(.kl, .kl-schein){z-index:7}
   .kl-schein.kl-innen{inset:0}
   .kl.kl-leise{padding:1.5px}
   .kl-schein.kl-leise{box-shadow:0 0 0 1px rgba(var(--kr),.16),0 0 14px -4px rgba(var(--kr),.28),inset 0 0 12px -7px rgba(var(--kr),.2)}
@@ -7408,7 +7423,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.1296e087';
+const BUILD_VERSION='2026.12.10.b681606c';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -32283,18 +32298,22 @@ function _ndTafelNachSpieler(teile){
   const plus = pid => je[pid].filter(x => !x.neg).length;
   const ids = Object.keys(je).sort((a, b) => zahl(b) - zahl(a) || plus(b) - plus(a)
     || _spName(a).localeCompare(_spName(b), 'de'));
-  const gruppe = pid => {
-    const d = zahl(pid);
+  const gruppe = (pid, k) => {
+    const d = zahl(pid), w = lb[pid] || {};
+    const vor = Number(w.vor), nach = Number(w.nach);
+    const weg = Number.isFinite(vor) && Number.isFinite(nach) && Math.round(vor) !== Math.round(nach)
+      ? _insWegHtml(pid, Math.round(nach), Math.round(vor)) : '';
     const zeilen = je[pid].slice().sort((a, b) => a.neg - b.neg || (a.t.ms || 0) - (b.t.ms || 0)).map(x => {
       const ziel = _ndTafelZiel(x.t);
       const kurz = x.wert && x.wert.length <= 14;
       return `<div class="nd-tsp-z${x.neg ? ' neg' : ''}"${ziel}${ziel ? ' style="cursor:pointer"' : ''}>`
-        + `<i class="nw-ic">${x.t.ic ? svgI(x.t.ic) : ''}</i>`
+        + `<i class="nw-ic ta-${_ndTafelArt(x.t)}">${x.t.ic ? svgI(x.t.ic) : ''}</i>`
         + `<span class="nd-tsp-t"><b>${esc(x.name)}</b><small>${esc(x.verb + (x.wert && !kurz ? ' · ' + x.wert : ''))}</small></span>`
         + (kurz ? `<b class="nd-tsp-v num">${esc(x.wert)}</b>` : '') + `</div>`;
     }).join('');
-    return `<div class="nd-tsp-g"><div class="nd-tsp-k" data-pid="${esc(pid)}" style="cursor:pointer">${rcpAvHtml(pid, 28, {})}`
-      + `<b>${esc(_spName(pid))}</b>${d ? `<em class="num${d < 0 ? ' r' : ''}">${d > 0 ? '+' + d : '−' + -d} P</em>` : ''}</div>${zeilen}</div>`;
+    return `<div class="nd-tsp-g" style="--k:${k}"><div class="nd-tsp-k${d < 0 ? ' r' : ''}" data-pid="${esc(pid)}" style="cursor:pointer">${avHtml(pm[pid], '', {ins:true, px:40, feuer:0})}`
+      + `<b>${esc(_spName(pid))}</b>${d ? `<em class="num${d < 0 ? ' r' : ''}">${d > 0 ? '+' + d : '−' + -d} P</em>` : ''}</div>`
+      + `${weg ? `<div class="nd-tsp-w">${weg}</div>` : ''}${zeilen}</div>`;
   };
   return {html:ids.length ? `<div class="nd-tsp">${ids.map(gruppe).join('')}</div>` : '', rest};
 }

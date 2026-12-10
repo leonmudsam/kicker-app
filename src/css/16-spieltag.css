@@ -1401,7 +1401,23 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-tsp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .nd-tsp-t b{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
 .nd-tsp-t small{font-size:11px;color:var(--muted);line-height:1.35}
-.nd-tsp-z.neg small,.nd-tsp-z.neg .nw-ic{color:var(--red)}
+.nd-tsp-z.neg small{color:var(--red)}
+/* Gold hinauf, Rot hinab, auch als Licht im Kopf der Gruppe [§C25]. */
+.nd-tsp-k{background:linear-gradient(100deg,rgba(247,207,74,.10),var(--surface) 62%)}
+.nd-tsp-k.r{background:linear-gradient(100deg,rgba(240,86,106,.10),var(--surface) 62%)}
+.nd-tsp-w{padding:12px 13px 8px;background:var(--surface)}
+.nd-tsp-w .nd-is-g{margin:0}
+/* Das Zeichen einer Zeile in der Farbe seiner Art, wie die Punkte der Bühne. */
+.nd-tsp-z > .nw-ic{flex:0 0 30px;width:30px;height:30px;border-radius:9px;
+  background:rgba(247,207,74,.13);color:var(--gold)}
+.nd-tsp-z > .nw-ic svg{width:16px;height:16px}
+.nd-tsp-z > .nw-ic.ta-chr{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(247,207,74,.6)}
+.nd-tsp-z > .nw-ic.ta-aus{background:rgba(194,201,208,.12);color:var(--silber)}
+.nd-tsp-z > .nw-ic.ta-ins{background:rgba(167,139,250,.15);color:var(--purple)}
+.nd-tsp-z.neg > .nw-ic{background:rgba(240,86,106,.12);box-shadow:none;color:var(--red)}
+@media (prefers-reduced-motion:no-preference){
+  .nd-tsp-g{animation:ndMarke .45s cubic-bezier(.2,.9,.3,1) both;animation-delay:calc(.25s + var(--k,0) * 90ms)}
+}
 .nd-tsp-v{font-family:'Sometype Mono',monospace;font-size:11.5px;font-weight:600;color:var(--gold);white-space:nowrap}
 
 /* ── Die Monatstafel [§C33] ───────────────────────────────────────── */

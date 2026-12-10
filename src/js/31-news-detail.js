@@ -1652,6 +1652,13 @@ function _ndTafelZeileBild(t){
 // Eintrag im Einzelnen ist, zeigt sein eigenes Blatt, ein Tippen weiter.
 // `rest` sind Zeilen ohne Halter (ältere Läufe): sie gehören keinem Spieler
 // und stehen darunter in der flachen Liste.
+// Aufgeräumt war das Blatt leblos: graue Zeichen, ein kleines Gesicht, nur
+// Text. Jetzt trägt jede Gruppe das Gesicht im Insignium, darunter den Weg
+// durch die Stufe, den die Tafel bewegt hat (`_insWegHtml`, dasselbe Bild
+// wie im Insignium-Blatt, die alte Marke blass), und jedes Zeichen steht in
+// der Farbe seiner Art wie die Punkte der Bühne darüber: Gold die Bestmarke,
+// Gold umrandet die Chronik, Silber der Ausbau, Violett die Stufe [§C25].
+// Die Gruppen kommen nacheinander herein und stehen dann still [§C43].
 function _ndTafelNachSpieler(teile){
   const pm = pmap(), je = {}, lb = {}, rest = [];
   const namen = ids => _namenListe(ids.map(_spName));
@@ -1686,18 +1693,22 @@ function _ndTafelNachSpieler(teile){
   const plus = pid => je[pid].filter(x => !x.neg).length;
   const ids = Object.keys(je).sort((a, b) => zahl(b) - zahl(a) || plus(b) - plus(a)
     || _spName(a).localeCompare(_spName(b), 'de'));
-  const gruppe = pid => {
-    const d = zahl(pid);
+  const gruppe = (pid, k) => {
+    const d = zahl(pid), w = lb[pid] || {};
+    const vor = Number(w.vor), nach = Number(w.nach);
+    const weg = Number.isFinite(vor) && Number.isFinite(nach) && Math.round(vor) !== Math.round(nach)
+      ? _insWegHtml(pid, Math.round(nach), Math.round(vor)) : '';
     const zeilen = je[pid].slice().sort((a, b) => a.neg - b.neg || (a.t.ms || 0) - (b.t.ms || 0)).map(x => {
       const ziel = _ndTafelZiel(x.t);
       const kurz = x.wert && x.wert.length <= 14;
       return `<div class="nd-tsp-z${x.neg ? ' neg' : ''}"${ziel}${ziel ? ' style="cursor:pointer"' : ''}>`
-        + `<i class="nw-ic">${x.t.ic ? svgI(x.t.ic) : ''}</i>`
+        + `<i class="nw-ic ta-${_ndTafelArt(x.t)}">${x.t.ic ? svgI(x.t.ic) : ''}</i>`
         + `<span class="nd-tsp-t"><b>${esc(x.name)}</b><small>${esc(x.verb + (x.wert && !kurz ? ' · ' + x.wert : ''))}</small></span>`
         + (kurz ? `<b class="nd-tsp-v num">${esc(x.wert)}</b>` : '') + `</div>`;
     }).join('');
-    return `<div class="nd-tsp-g"><div class="nd-tsp-k" data-pid="${esc(pid)}" style="cursor:pointer">${rcpAvHtml(pid, 28, {})}`
-      + `<b>${esc(_spName(pid))}</b>${d ? `<em class="num${d < 0 ? ' r' : ''}">${d > 0 ? '+' + d : '−' + -d} P</em>` : ''}</div>${zeilen}</div>`;
+    return `<div class="nd-tsp-g" style="--k:${k}"><div class="nd-tsp-k${d < 0 ? ' r' : ''}" data-pid="${esc(pid)}" style="cursor:pointer">${avHtml(pm[pid], '', {ins:true, px:40, feuer:0})}`
+      + `<b>${esc(_spName(pid))}</b>${d ? `<em class="num${d < 0 ? ' r' : ''}">${d > 0 ? '+' + d : '−' + -d} P</em>` : ''}</div>`
+      + `${weg ? `<div class="nd-tsp-w">${weg}</div>` : ''}${zeilen}</div>`;
   };
   return {html:ids.length ? `<div class="nd-tsp">${ids.map(gruppe).join('')}</div>` : '', rest};
 }

@@ -894,7 +894,14 @@ Kopf sein Prestige aus Rekorden und Chroniken (`_tafelPrestige`, dieselbe
 Rechnung wie `_newsPrestigeBand`), darunter jeder Eintrag als eine Zeile:
 was geschah, gegen wen, und der Wert. Die Uhrzeit trägt keine Zeile mehr:
 den Spieltag zeigt die Achse der Bühne, und ein Eintrag gilt für den Tag,
-nicht für die Minute.
+nicht für die Minute. So aufgeräumt war das Blatt leblos: graue Zeichen,
+ein kleines Gesicht, nur Text. Jetzt steht unter dem Kopf jeder Gruppe der
+Weg durch die Stufe, den die Tafel bewegt hat (`_insWegHtml`, dasselbe Bild
+wie im Insignium-Blatt, die alte Marke blass), jedes Zeichen steht in einer
+Kachel in der Farbe seiner Art wie die Punkte der Bühne (Gold die
+Bestmarke, Gold umrandet die Chronik, Silber der Ausbau, Violett die Stufe),
+der Kopf trägt ein leises Licht in Gold oder Rot, und die Gruppen kommen
+nacheinander herein [§C43].
 **Wer auf der Karte steht, steht in der Wirkung** (`_tafelLaufbahn`). Der
 Abschnitt liest die Angabe aus den Zeilen, und nur die REKORD-Zeile trug
 sie: gemessen fehlte Leo dort ganz, obwohl seine Zeile „+80 Prestige"

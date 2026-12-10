@@ -1472,8 +1472,12 @@ const ok = (c, msg, det) => {
             const dicht = k.filter(b => /ghost|gefahr/.test(b.className)).filter(b => { const bs = getComputedStyle(b);
               return alpha(bs.backgroundColor) > .7 || !/blur/.test(bs.backdropFilter || bs.webkitBackdropFilter || ''); })
               .map(b => b.textContent.trim() || 'Kreuz');
+            // Das Randlicht eines Fensters läuft über dem Fuß: darunter brach es dort ab.
+            let unter = '';
+            if(c.matches('.nd, .bp')){ const kl = document.createElement('span'); kl.className = 'kl kl-innen'; c.appendChild(kl);
+              if((+getComputedStyle(kl).zIndex || 0) <= (+getComputedStyle(fu).zIndex || 0)) unter = 'Randlicht unter dem Fuß'; kl.remove(); }
             return {drei:k.length === 3, f:[aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
-              band, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
+              band, unter, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
               // Trägt der Fuß den Weg hinaus, steht oben kein zweites Kreuz.
               fu.querySelector('[data-zu]') && [...c.querySelectorAll('.sheet-zu, .nd-x')].some(x => x.getClientRects().length) ? 'Kreuz oben und Schließen unten' : '',
               !fu.querySelector('[data-zu]') && /Schließen/.test(fu.textContent + [...fu.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label')).join(' ')) ? 'Schließen ohne Marke' : '',
