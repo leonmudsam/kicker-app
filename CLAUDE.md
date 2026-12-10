@@ -79,6 +79,8 @@ tools/golden.mjs      Vergleich zweier Fassungen: jede Rechnung und Ansicht
                       gegen einen früheren Stand (Umbau ohne sichtbare Folgen)
 tools/performance.cjs Messung und das Gerüst für Chromium (createHarness)
 tools/interaktion.cjs Messung der Bedienung
+tools/funfacts.cjs    jede Frage des Fun-Fact-Pools mit ihrer jüngsten Karte
+                      und dem Satz ihres Blatts, als dist/funfacts.html
 tests/run.mjs         Testläufer, jede Suite ein eigener Prozess
 tests/ziel.js         entscheidet, welche Datei geprüft wird (dist vor Wurzel)
 tests/runtime.js      die App ohne Browser, für reine Rechentests
@@ -98,6 +100,8 @@ docs/                 Herleitung, Laufzeit, Gesetze, Leistung, Erweitern —
                       Inhaltsverzeichnis in docs/README.md (erzeugt)
 icon.png              Symbol der App; build.mjs kopiert es nach dist/
 .github/workflows/    pages.yml — Prüf-Job, Veröffentlichung schaltbar
+.claude/              agents/zuarbeiter.md und agents/pruefer.md (die Rollen
+                      aus §9), skills/bauen (der Bauablauf aus §1)
 ```
 
 > **Pflegepflicht.** Kommt eine Datei in `src/` dazu, fällt eine weg oder
@@ -326,6 +330,10 @@ Kürzel wie `§5.2` Abschnitte im Code; beide stehen in
 
 ## 8. Vor dem Anfangen
 
+0. `docs/auftrag.md` und `docs/fehler.md` lesen: was der Betreiber dauerhaft
+   will und welche Fehler hier schon passiert sind. `git log --oneline -20`
+   zeigt, was zuletzt geändert wurde; jede Nachricht nennt, was vorher
+   falsch war. Beides zusammen ist der Stand, den keine Sitzung im Kopf hat.
 1. `docs/architektur.md` lesen. Das Inhaltsverzeichnis aller Doku steht in
    `docs/README.md`, die Abschnitte jeder Code-Datei in `docs/anker.md`.
 2. Die Datei, die du ändern willst, **ganz** lesen. Viele Kommentare halten
@@ -355,6 +363,10 @@ in zwei Dateien, die allen gehören. Parallele Arbeit ist deshalb möglich,
 aber nur nach festen Regeln.
 
 ### 9.1 Rollen
+
+Beide Rollen stehen als Agenten in `.claude/agents/` (`zuarbeiter`,
+`pruefer`); wer einen Zuarbeiter startet, nimmt diese Datei, damit die
+Regeln aus 9.2 mitgehen.
 
 - **Ein Koordinator.** Nur er committet, pusht, schreibt `CLAUDE.md`,
   `docs/` und führt den Bauablauf aus §1 aus.
@@ -459,6 +471,9 @@ Immer im **selben Commit** wie die Änderung, die sie auslöst:
 | Monatschronik kommt dazu oder ändert Art, Klasse oder Ausschlag | `docs/gesetze/C39-monatschronik.md`, `docs/erweitern.md` §10.2 |
 | Ein Katalogfeld kommt dazu (`beiname`, `streu`, `zufall`, `offen`, `fenster`, `paar`, …) | `docs/erweitern.md` §10.1/§10.2 als eigene Zeile, **und** eine Zusicherung in `tests/disziplinen`, die es für jeden Eintrag verlangt — **und** bei einem Feld unter `allzeit` die Projektion `_chronRoh` in `34-chronik-rekorde.js`, bei einem unter `monat` die Projektion `SEASON_TITLES` in `32-chronik-katalog.js` oder das Lesen über `_chronikMonat`, sonst kommt das Feld nie an |
 | Ein Liga-Rekord kommt dazu oder fällt weg | `docs/gesetze/C35-rekorde.md` (Zahl der Rekorde und Haltungen), `docs/erweitern.md` §10.2, §10.3 — und das Prestige verschiebt sich [§C34] |
+| Der Betreiber äußert einen dauerhaften Wunsch oder nimmt ihn zurück | `docs/auftrag.md` |
+| Ein Fehler passiert zum zweiten Mal | `docs/fehler.md`, eine Zeile mit der Zusicherung, die ihn fängt |
+| Eine Rolle oder der Bauablauf ändert sich | `.claude/agents/`, `.claude/skills/bauen` |
 | Eine Anweisung hier hat sich als falsch erwiesen | die Stelle selbst |
 
 ### Was zu einer Änderung immer dazugehört
