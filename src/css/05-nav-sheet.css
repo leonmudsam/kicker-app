@@ -123,9 +123,10 @@
   /* Trägt der schwebende Fuß „Schließen“ (oder das Kreuz neben zwei Wegen),
      steht oben kein zweites Kreuz: zwei Knöpfe, die dasselbe tun, ließen
      fragen, ob sie Verschiedenes tun, und das obere scrollte nie mit dem
-     Blick mit [§C27]. Der Pfeil zurück in einem Stapel bleibt. */
-  .sheet:has(> .blatt-fuss:last-of-type [data-zu]) .sheet-zu,
-  .nd:has(> .blatt-fuss:last-of-type [data-zu]) .nd-x{display:none}
+     Blick mit [§C27]. Der Pfeil zurück in einem Stapel bleibt. Eine Story
+     behält ihr Kreuz: sie liegt als Fenster über dem Feed, und oben rechts
+     sucht man den Weg hinaus aus jedem Fenster; ohne Kreuz fehlte er dort. */
+  .sheet:has(> .blatt-fuss:last-of-type [data-zu]) .sheet-zu{display:none}
   .sheet-zu:active{transform:scale(.94)}
   /* Zurück und Titel in der Leiste [§C27]: links der Pfeil mit dem Namen
      des Blatts darunter, in der Mitte der Titel, sobald der Kopf

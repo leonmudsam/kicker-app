@@ -1479,7 +1479,9 @@ const ok = (c, msg, det) => {
             return {drei:k.length === 3, f:[aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
               band, unter, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
               // Trägt der Fuß den Weg hinaus, steht oben kein zweites Kreuz.
-              fu.querySelector('[data-zu]') && [...c.querySelectorAll('.sheet-zu, .nd-x')].some(x => x.getClientRects().length) ? 'Kreuz oben und Schließen unten' : '',
+              fu.querySelector('[data-zu]') && [...c.querySelectorAll('.sheet-zu')].some(x => x.getClientRects().length) ? 'Kreuz oben und Schließen unten' : '',
+              // Eine Story behält ihr Kreuz oben rechts, auch über „Schließen“.
+              c.matches('.nd') && ![...c.querySelectorAll('.nd-x')].some(x => x.getClientRects().length) ? 'Story ohne Kreuz' : '',
               !fu.querySelector('[data-zu]') && /Schließen/.test(fu.textContent + [...fu.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label')).join(' ')) ? 'Schließen ohne Marke' : '',
               /Verstanden/.test(c.textContent) ? '„Verstanden"' : ''].filter(Boolean).join('; ')};
           }, [sc, anteil]);
