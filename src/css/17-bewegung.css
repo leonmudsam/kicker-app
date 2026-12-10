@@ -51,6 +51,25 @@
     .geruest::after{animation:geruestLicht 1.5s cubic-bezier(.4,0,.2,1) infinite}
   }
 
+  /* ── Das Kreuz kommt [§C27] ────────────────────────────────────────
+     Geht ein Blatt, eine Story oder eine Hinweiskarte auf, dreht sich das
+     Kreuz einmal herein, und ein Ring läuft einmal aus seiner Mitte bis an
+     den Rand und verlischt: das Auge findet den Weg hinaus, und nichts
+     blinkt weiter; nach gut einer Sekunde steht alles [§C43]. Es dreht sich
+     das Zeichen, nicht der Knopf: der Knopf hat vom ersten Bild an seine
+     Fläche, sonst traf ein Daumen in der ersten halben Sekunde daneben, und
+     der Fuß stand ungleich hoch. Der Ring bleibt im Knopf: einer, der über
+     ihn hinauswuchs, machte ihn breiter, als er ist, und als Schatten
+     bewegte er etwas anderes als Lage und Deckkraft. */
+  :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu)::after{content:"";position:absolute;inset:0;border-radius:50%;
+    border:1.5px solid var(--acid);opacity:0;pointer-events:none}
+  @keyframes zuDa{from{transform:rotate(-90deg) scale(.5);opacity:0}}
+  @keyframes zuRing{from{transform:scale(.35);opacity:.9}to{transform:scale(1);opacity:0}}
+  @media(prefers-reduced-motion:no-preference){
+    :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu) svg{animation:zuDa .4s cubic-bezier(.2,.9,.3,1.25) .12s backwards}
+    :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu)::after{animation:zuRing .7s ease-out .4s}
+  }
+
   /* ── Das Kantenlicht [§C27] ─────────────────────────────────────────
      Ein Ring aus einer Maske (nur der Rand bleibt sichtbar), darin ein
      Kegel aus Licht mit langem Schweif, der sich dreht: die Linie fährt die

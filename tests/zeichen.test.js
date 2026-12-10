@@ -1490,6 +1490,32 @@ const ok = (c, msg, det) => {
         }
       }
       ok(!fussFehler.length && fussDrei > 0, `In Rückblicken, Abschied, Award, Partie, Story und Popover schwebt der Fuß frei im sichtbaren Teil, auch mitten im Blatt, kein Knopf heißt „Verstanden", und drei Knöpfe stehen gleich hoch ohne abgeschnittenes Wort${fussFehler.length ? ' — ' + fussFehler.join(' | ') : ''}${fussDrei ? '' : ' — kein Fuß mit drei Knöpfen geprüft'}`);
+      // Ein Kreuz, überall dasselbe [§C27]: oben im Blatt, im Kopf einer Story,
+      // auf der Hinweiskarte und im Fuß neben zwei Wegen rund, im Ring der
+      // Akzentfarbe, und es kommt einmal herein. Vorher war das obere ein grauer
+      // Kasten mit runden Ecken und das einer Story ein graues Textzeichen „ד.
+      {
+        const kreuze = [], zu = `closeSheet(true);try{closeNewsDetail()}catch(e){};`;
+        const messen = async js => { await lh.K(`(()=>{${zu}${js};return 0})()`); await lh.page.waitForTimeout(250);
+          kreuze.push(...await lh.page.evaluate(() => [...document.querySelectorAll('.sheet-zu,.nd-x,.ek-zu,.blatt-fuss .btn.zu')]
+            .filter(b => b.getClientRects().length).map(b => { const c = getComputedStyle(b);
+              return {k:b.classList.contains('zu') ? 'Fuß' : b.className, r:c.borderRadius, f:c.color, rand:c.borderTopColor, svg:!!b.querySelector('svg')}; }))); };
+        await messen(`openSheet('<div style="height:400px">'+vorschauHtml('clock','Probe','Ein Satz.')+'</div>')`);
+        await messen(`openSheet('<div style="height:900px"></div>'+blattFussHtml([{label:'Eins',prim:true},{label:'Zwei'},{label:'Schließen',zu:true}]))`);
+        await messen(`openNewsDetail(getStoriesCache()[0].id)`);
+        await lh.K(`(()=>{${zu}return 0})()`);
+        const bewegt = await lh.page.evaluate(() => { const alle = [];
+          const lauf = rs => { for(const r of rs){ if(r.selectorText) alle.push(r); else if(r.cssRules) lauf(r.cssRules); } };
+          for(const s of document.styleSheets){ try{ lauf(s.cssRules); }catch(e){} }
+          return ['.ek-zu', '.sheet-zu', '.nd-x'].filter(k => !alle.some(r => r.selectorText.includes(k) && /zuDa/.test(r.style.animationName || '') && r.selectorText.includes(' svg'))); });
+        const arten = new Set(kreuze.map(x => x.k)), eins = x => new Set(kreuze.map(x)).size === 1;
+        const kf = [['sheet-zu', 'ek-zu', 'nd-x', 'Fuß'].filter(k => !arten.has(k)).map(k => 'fehlt: ' + k).join(', '),
+          kreuze.filter(x => x.r !== '50%' || !x.svg).map(x => x.k + ' ' + x.r + (x.svg ? '' : ' ohne Zeichnung')).join(', '),
+          eins(x => x.f) ? '' : 'Farben: ' + kreuze.map(x => x.k + ' ' + x.f).join(', '),
+          eins(x => x.rand) ? '' : 'Ringe: ' + kreuze.map(x => x.k + ' ' + x.rand).join(', '),
+          bewegt.length ? 'kommt nicht herein: ' + bewegt.join(', ') : ''].filter(Boolean).join('; ');
+        ok(!kf, `Das Kreuz in Blatt, Story, Hinweiskarte und Fuß ist dasselbe: rund, im Ring der Akzentfarbe, und es kommt einmal herein${kf ? ' — ' + kf : ''}`);
+      }
       // Der Pfeil einer Prestige-Bilanz hat die Farbe ihrer Beträge: ein
       // grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel.
       await lh.K(`(()=>{closeSheet(true);try{closeNewsDetail()}catch(e){};const lb={};lb[players[0].id]={vor:1000,nach:1040};lb[players[1].id]={vor:1000,nach:970};

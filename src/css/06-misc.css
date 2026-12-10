@@ -22,15 +22,22 @@
   .erklaer.weg{opacity:0;transform:scale(.97)}
   /* Das Kreuz: groß genug für den Daumen und in der Akzentfarbe, damit man
      es sofort findet — grau auf grau sieht es aus wie ein Zierrat, und die
-     Karte wirkt, als ließe sie sich nicht schließen. Der Titel läuft nicht
-     darunter. */
-  .ek-zu{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+     Karte wirkt, als ließe sie sich nicht schließen. Ein Kreuz, überall
+     dasselbe [§C27]: in der Leiste eines Blatts, im Kopf einer Story, auf
+     der Hinweiskarte und im Fuß neben zwei Wegen (05-nav-sheet.css). Vorher
+     trug nur die Hinweiskarte diesen Ring; das Kreuz eines Blatts war ein
+     grauer Kasten mit runden Ecken, das einer Story ein graues Textzeichen
+     „ד — dreimal derselbe Weg hinaus, dreimal anders gezeichnet, und zwei
+     davon übersah man. Der Titel läuft nicht darunter. */
+  :is(.ek-zu,.sheet-zu,.nd-x){width:34px;height:34px;border-radius:50%;
     border:1.5px solid rgba(190,242,100,.55);background:rgba(190,242,100,.12);color:var(--acid);
-    display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 3px rgba(190,242,100,.06)}
-  .ek-zu svg{width:16px;height:16px}
-  .ek-zu:hover{background:rgba(190,242,100,.2)}
-  .ek-zu:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
-  .ek-zu:active{transform:scale(.92)}
+    display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 3px rgba(190,242,100,.06);
+    transition:background .15s ease,transform .15s ease}
+  :is(.ek-zu,.sheet-zu,.nd-x) svg{width:16px;height:16px}
+  :is(.ek-zu,.sheet-zu,.nd-x):hover{background:rgba(190,242,100,.2)}
+  :is(.ek-zu,.sheet-zu,.nd-x):focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+  :is(.ek-zu,.sheet-zu,.nd-x):active{transform:scale(.92)}
+  .ek-zu{position:absolute;top:10px;right:10px}
   .ek-kopf{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);padding-right:44px;min-height:34px}
   .ek-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
     background:rgba(190,242,100,.1);color:var(--acid)}

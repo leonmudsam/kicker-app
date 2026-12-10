@@ -116,10 +116,8 @@
     -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
   :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.gefahr{
     background:rgba(240,86,106,.18);color:var(--red)}
-  .sheet-zu{position:absolute;top:8px;right:0;width:34px;height:34px;border-radius:11px;
-    display:grid;place-items:center;cursor:pointer;color:var(--muted);
-    background:var(--surface);border:1px solid var(--line)}
-  .sheet-zu .ic{font-size:15px}
+  /* Das Kreuz sieht aus wie jedes Kreuz (06-misc.css), hier steht nur sein Platz. */
+  .sheet-zu{position:absolute;top:8px;right:0}
   /* Trägt der schwebende Fuß „Schließen“ (oder das Kreuz neben zwei Wegen),
      steht oben kein zweites Kreuz: zwei Knöpfe, die dasselbe tun, ließen
      fragen, ob sie Verschiedenes tun, und das obere scrollte nie mit dem
@@ -127,7 +125,6 @@
      behält ihr Kreuz: sie liegt als Fenster über dem Feed, und oben rechts
      sucht man den Weg hinaus aus jedem Fenster; ohne Kreuz fehlte er dort. */
   .sheet:has(> .blatt-fuss:last-of-type [data-zu]) .sheet-zu{display:none}
-  .sheet-zu:active{transform:scale(.94)}
   /* Zurück und Titel in der Leiste [§C27]: links der Pfeil mit dem Namen
      des Blatts darunter, in der Mitte der Titel, sobald der Kopf
      weggescrollt ist (`_titelBeobachten`). Dann weicht der Griff, und der
@@ -309,7 +306,11 @@
      behält seine 46 px. */
   .blatt-fuss.drei{display:flex}
   .blatt-fuss.drei .btn{flex:1 1 auto;width:auto;min-width:0;padding:12px 8px;line-height:1.15;text-wrap:balance}
-  .blatt-fuss.drei .btn.zu{flex:0 0 46px;padding:12px 0}
+  /* Das Kreuz neben zwei Wegen ist das Kreuz von oben [§C27]: rund, im Ring
+     der Akzentfarbe. Als graue Glaskapsel sah es aus wie ein dritter Weg. */
+  .blatt-fuss.drei .btn.zu{flex:0 0 42px;width:42px;height:42px;padding:0;align-self:center;position:relative}
+  :is(.blatt-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.ghost.zu{
+    border-radius:50%;border:1.5px solid rgba(190,242,100,.55);background:rgba(190,242,100,.12);color:var(--acid)}
   .blatt-fuss .btn.zu .ic,.blatt-fuss .btn.zu svg{width:16px;height:16px}
   .blatt-fuss .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
     font-size:13px;border-radius:12px}

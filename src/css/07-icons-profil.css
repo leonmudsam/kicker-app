@@ -1808,11 +1808,9 @@
   /* Elo-Delta in nd-stat-val */
   .nd-stat-val.pos{color:var(--acid)}
   .nd-stat-val.neg{color:var(--red)}
-  /* X-Button oben rechts (v8.1 — bewusstes Schließen) */
-  .nd-x{background:none;border:0;color:var(--muted);font-size:26px;line-height:1;
-    cursor:pointer;padding:0 6px;border-radius:8px;flex-shrink:0;transition:.15s;
-    align-self:flex-start;margin-top:-2px}
-  .nd-x:active{background:var(--surface);color:var(--ink)}
+  /* Das Kreuz einer Story ist das Kreuz eines Blatts (06-misc.css); hier
+     steht nur, wo es im Kopf sitzt. */
+  .nd-x{position:relative;flex-shrink:0;align-self:flex-start;margin-top:-2px}
 
   /* Trophäen-Rail — feiner als das alte mit Goldener/Blauer Akzent-Fläche */
   .pp-trophies{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin:0;scrollbar-width:none}

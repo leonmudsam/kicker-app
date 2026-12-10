@@ -967,12 +967,8 @@
     -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
   :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.gefahr{
     background:rgba(240,86,106,.18);color:var(--red)}
-  .sheet-zu{position:absolute;top:8px;right:0;width:34px;height:34px;border-radius:11px;
-    display:grid;place-items:center;cursor:pointer;color:var(--muted);
-    background:var(--surface);border:1px solid var(--line)}
-  .sheet-zu .ic{font-size:15px}
+  .sheet-zu{position:absolute;top:8px;right:0}
   .sheet:has(> .blatt-fuss:last-of-type [data-zu]) .sheet-zu{display:none}
-  .sheet-zu:active{transform:scale(.94)}
   .sheet-leiste.gestapelt{padding-bottom:12px}
   .sheet-zurueck{position:absolute;top:8px;left:0;height:34px;max-width:46%;display:flex;align-items:center;gap:3px;
     padding:0 11px 0 5px;border-radius:11px;cursor:pointer;color:var(--ink2);font-family:inherit;font-size:12.5px;font-weight:600;line-height:1;
@@ -1107,7 +1103,9 @@
   .blatt-fuss.drei .btn:not(.zu) > :is(.ic,svg){display:none}
   .blatt-fuss.drei{display:flex}
   .blatt-fuss.drei .btn{flex:1 1 auto;width:auto;min-width:0;padding:12px 8px;line-height:1.15;text-wrap:balance}
-  .blatt-fuss.drei .btn.zu{flex:0 0 46px;padding:12px 0}
+  .blatt-fuss.drei .btn.zu{flex:0 0 42px;width:42px;height:42px;padding:0;align-self:center;position:relative}
+  :is(.blatt-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.ghost.zu{
+    border-radius:50%;border:1.5px solid rgba(190,242,100,.55);background:rgba(190,242,100,.12);color:var(--acid)}
   .blatt-fuss .btn.zu .ic,.blatt-fuss .btn.zu svg{width:16px;height:16px}
   .blatt-fuss .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
     font-size:13px;border-radius:12px}
@@ -1151,13 +1149,15 @@
   .erklaer{position:relative;margin:0 0 16px;padding:16px;border:1px solid var(--line);border-radius:var(--r);
     background:var(--surface);transition:opacity .2s ease,transform .2s ease}
   .erklaer.weg{opacity:0;transform:scale(.97)}
-  .ek-zu{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;
+  :is(.ek-zu,.sheet-zu,.nd-x){width:34px;height:34px;border-radius:50%;
     border:1.5px solid rgba(190,242,100,.55);background:rgba(190,242,100,.12);color:var(--acid);
-    display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 3px rgba(190,242,100,.06)}
-  .ek-zu svg{width:16px;height:16px}
-  .ek-zu:hover{background:rgba(190,242,100,.2)}
-  .ek-zu:focus-visible{outline:2px solid var(--acid);outline-offset:2px}
-  .ek-zu:active{transform:scale(.92)}
+    display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 3px rgba(190,242,100,.06);
+    transition:background .15s ease,transform .15s ease}
+  :is(.ek-zu,.sheet-zu,.nd-x) svg{width:16px;height:16px}
+  :is(.ek-zu,.sheet-zu,.nd-x):hover{background:rgba(190,242,100,.2)}
+  :is(.ek-zu,.sheet-zu,.nd-x):focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+  :is(.ek-zu,.sheet-zu,.nd-x):active{transform:scale(.92)}
+  .ek-zu{position:absolute;top:10px;right:10px}
   .ek-kopf{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink);padding-right:44px;min-height:34px}
   .ek-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
     background:rgba(190,242,100,.1);color:var(--acid)}
@@ -2914,10 +2914,7 @@
   .nd-form-dot.l{background:var(--red);opacity:.65}
   .nd-stat-val.pos{color:var(--acid)}
   .nd-stat-val.neg{color:var(--red)}
-  .nd-x{background:none;border:0;color:var(--muted);font-size:26px;line-height:1;
-    cursor:pointer;padding:0 6px;border-radius:8px;flex-shrink:0;transition:.15s;
-    align-self:flex-start;margin-top:-2px}
-  .nd-x:active{background:var(--surface);color:var(--ink)}
+  .nd-x{position:relative;flex-shrink:0;align-self:flex-start;margin-top:-2px}
 
   .pp-trophies{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin:0;scrollbar-width:none}
   .pp-trophies::-webkit-scrollbar{display:none}
@@ -7148,6 +7145,15 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     .geruest::after{animation:geruestLicht 1.5s cubic-bezier(.4,0,.2,1) infinite}
   }
 
+  :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu)::after{content:"";position:absolute;inset:0;border-radius:50%;
+    border:1.5px solid var(--acid);opacity:0;pointer-events:none}
+  @keyframes zuDa{from{transform:rotate(-90deg) scale(.5);opacity:0}}
+  @keyframes zuRing{from{transform:scale(.35);opacity:.9}to{transform:scale(1);opacity:0}}
+  @media(prefers-reduced-motion:no-preference){
+    :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu) svg{animation:zuDa .4s cubic-bezier(.2,.9,.3,1.25) .12s backwards}
+    :is(.ek-zu,.sheet-zu,.nd-x,.blatt-fuss .btn.zu)::after{animation:zuRing .7s ease-out .4s}
+  }
+
   .kl{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:3;padding:2px;overflow:hidden;
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
   .kl-innen{inset:0}
@@ -7422,7 +7428,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.037b055c';
+const BUILD_VERSION='2026.12.10.c814abd1';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -31193,7 +31199,7 @@ function openNewsDetail(sid){
         <div class="nd-title">${esc(s.title)}</div>
         <div class="nd-when">${svgI('clock')}${esc(_newsWhenLabel(s.when))}</div>
       </div>
-      <button class="nd-x" id="ndXBtn" aria-label="Schließen">×</button>${sorte === 'held' || sorte === 'woche' ? glanzBahn() : ''}
+      <button type="button" class="nd-x" id="ndXBtn" aria-label="Schließen">${svgI('x')}</button>${sorte === 'held' || sorte === 'woche' ? glanzBahn() : ''}
     </div>
     ${lead ? `<div class="nd-desc">${_newsBetont(lead)}</div>` : ''}
     ${body}
