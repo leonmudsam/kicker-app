@@ -333,6 +333,11 @@ function belegVerlaufHtml(s){
   const punkte = [];
   reihen.forEach(r => r.werte.forEach((v, i) => { if(v != null && isFinite(v)) punkte.push({v, t:(r.texte || [])[i]}); }));
   if(punkte.length < 2) return '';
+  // Eine Grafik, die nichts bewegt, fällt weg [§C45]: der Höchste Gipfel
+  // zeigte drei waagerechte Linien von Juni bis heute — jeder Wert stand
+  // seit dem ersten Monat fest, und das sagt die Tafel darüber schon.
+  const bewegt = reihen.some(r => new Set(r.werte.filter(v => v != null && isFinite(v))).size > 1);
+  if(!bewegt) return '';
   const oben = punkte.reduce((a, b) => b.v > a.v ? b : a), unten = punkte.reduce((a, b) => b.v < a.v ? b : a);
   let lo = unten.v, hi = oben.v;
   const flach = !(hi > lo);
@@ -370,23 +375,24 @@ function belegVerlaufHtml(s){
 }
 // Der Beleg in seiner festen Reihenfolge — nur die Formen, die für die
 // Größe etwas sagen: eine Serie hat keine Spanne, ein Monat keinen Verlauf.
+// „Wo im Feld" steht nicht mehr darin [§C45]: jedes Blatt, das den Beleg
+// zeigt, zeigt auch die Rangliste, als Podest und Liste, und der
+// Punktstreifen samt „Dahinter: Julian mit 502." sagte dasselbe ein
+// zweites und drittes Mal. Über den Formen steht keine Zählung mehr
+// („49 insgesamt", „Monatsenden"): der Satz unter den Zellen und die
+// Achse der Grafik nennen sie schon.
 //   o.ev       der Beleg des Halters („36 von 50 Partien gewonnen")
-//   o.feld     {v, t, er} je Eintrag im Rennen
-//   o.dahinter ein Satz über den Zweiten
 //   o.zweiter  {name, q} für die Spanne
 //   o.verlauf  die id eines Liga-Rekords: sein Verlauf kommt nach dem
 //              Öffnen (belegVerlaufLaden)
 function belegHtml(o){
   const a = belegAnteil(o.ev);
   const teile = [];
-  if(a) teile.push(blattAbschnittHtml('chartBar', 'Woraus', a.n + ' insgesamt')
+  if(a) teile.push(blattAbschnittHtml('chartBar', 'Woraus')
     + `<div class="bl-box">${belegZellenHtml(a, o.kurz)}</div>`);
-  const feld = belegFeldHtml(o.feld, true);
-  if(feld) teile.push(blattAbschnittHtml('users', 'Wo im Feld', o.feld.length + ' im Rennen')
-    + `<div class="bl-box">${feld}${o.dahinter ? `<div class="bl-satz">${o.dahinter}</div>` : ''}</div>`);
   const lz = a && _belegIstQuote(o.ev, a) ? belegLuftHtml(a, o.zweiter) : '';
   if(lz) teile.push(blattAbschnittHtml('target', 'Wie knapp') + `<div class="bl-box">${lz}</div>`);
-  if(o.verlauf) teile.push(blattAbschnittHtml('trendUp', 'Wie es dazu kam', 'Monatsenden')
+  if(o.verlauf) teile.push(blattAbschnittHtml('trendUp', 'Wie es dazu kam')
     + `<div class="bl-box" data-verlauf="${esc(o.verlauf)}"><div class="bl-lade"></div></div>`);
   return teile.join('');
 }

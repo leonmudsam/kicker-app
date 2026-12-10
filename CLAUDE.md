@@ -121,7 +121,7 @@ Daraus folgen drei harte Regeln:
    `12-insignium.css` stehen, sonst kippt das Wappen in der Ranglistenzeile.
 3. **Ein Bezeichner darf nur einmal auf oberster Ebene stehen.** Getrennte
    Dateien sehen unabhängig aus, teilen sich nach dem Zusammensetzen aber
-   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1657**) — und schlägt auch an, wenn einer
+   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1658**) — und schlägt auch an, wenn einer
    davon nirgends mehr gerufen wird.
 
 ---
@@ -271,6 +271,7 @@ die drei Abschnitte und die genannte Suite fest.
 | [§C42](docs/gesetze/C42-start.md) | Der Start zeigt den letzten Stand und schreibt nie (Stand des Geräts, Service Worker, nur die Uhr der Liga schreibt, nur aus den Partien von eben, eine neue Fassung lädt von selbst in Ruhe) |
 | [§C43](docs/gesetze/C43-bewegung.md) | Bewegung: nie warten, von selbst enden, nur, was man sieht (Öffnen, Wechsel, Aufbau, Kantenlicht) |
 | [§C44](docs/gesetze/C44-positionsprofil.md) | Das Positionsprofil: wo jemand spielt und wo er besser ist (eine Rechnung für Profil, Rollen, Elo-Positionsbonus, „Der Wandler" und Durchwechseln) |
+| [§C45](docs/gesetze/C45-antwort-zuerst.md) | Erst die Antwort, die Regel auf Abruf (Podest vor Erklärung, eine Rangliste einmal, „So wird gezählt“ zugeklappt am Ende, keine Zahl neben einer Überschrift) |
 
 Dazu die [allgemeinen Regeln](docs/gesetze/allgemein.md) ohne Kürzel: Detail folgt
 der Größe, ein Duo hat keinen Rang, nichts sagt zweimal dasselbe, keine

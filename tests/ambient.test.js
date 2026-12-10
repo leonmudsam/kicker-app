@@ -9463,7 +9463,7 @@ const _tafelBl = JSON.parse(K.eval(`JSON.stringify((function(){
     const b = blatt(ins), d = ins.dataRef, z = d.zuege[0];
     r.ins = {buehne:/class="nd-is-z"/.test(b.k), grade:zahl(/class="nd-is-gf/g, b.m),
       soll:d.zuege.filter(x => INSIGNIEN[x.nach.stufe + 1]).length * 3,
-      wirkung:zahl(/<div class="nd-wk[ "]/g, b.m), personen:d.zuege.length,
+      wirkung:zahl(/<div class="nd-wk[ "]/g, b.m), herkunft:zahl(/<div class="ni-bw-q"/g, b.m), personen:d.zuege.length,
       leiter:/nf-ll/.test(b.m), stufe:b.k.indexOf('>' + _insLageName(z.nach) + '<') >= 0};
   }
   // Die Tafel am Tag, an dem sie aufgeht: gestellt am laufenden Monat, mit
@@ -9531,9 +9531,13 @@ ok(_tb.moment && _tb.moment.punkte === _tb.moment.teile && _tb.moment.striche ==
    && _tb.moment.profil === 0 && _tb.moment.bilder >= _tb.moment.mitHalter && _tb.moment.saetze === 0,
    'das Blatt eines Tafel-Moments zeigt den Spieltag als Achse mit jeder Partie und jeder Bewegung ohne Namen, und jede Zeile führt zu ihrem Eintrag statt ins Profil',
    JSON.stringify(_tb.moment));
-ok(_tb.ins && _tb.ins.buehne && _tb.ins.grade === _tb.ins.soll && _tb.ins.wirkung === _tb.ins.personen
-   && _tb.ins.leiter && _tb.ins.stufe,
-   'das Blatt der Insignium-Karte zeigt die Verwandlung, je Bewegung die drei Grade und die Wirkung, und die Leiter der Liga',
+// Die Wirkung stand als eigener Block je Spieler unter „Woher das
+// Prestige kommt“, mit Stand, Restweg und einer Zeile je Quelle — jeder
+// Name ein drittes Mal [§C45]. Jetzt trägt jede Bewegung eine Zeile: das
+// Prestige des Tages und woher.
+ok(_tb.ins && _tb.ins.buehne && _tb.ins.grade === _tb.ins.soll && _tb.ins.wirkung === 0
+   && _tb.ins.herkunft === _tb.ins.personen && _tb.ins.leiter && _tb.ins.stufe,
+   'das Blatt der Insignium-Karte zeigt die Verwandlung, je Bewegung die drei Grade und eine Zeile mit dem Prestige des Tages, keinen Wirkungsblock, und die Leiter der Liga',
    JSON.stringify(_tb.ins));
 ok(_tb.monat && _tb.monat.zellen === _tb.monat.soll && _tb.monat.balken === _tb.monat.traeger
    && _tb.monat.erste === _tb.monat.max,

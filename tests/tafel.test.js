@@ -668,9 +668,10 @@ console.log('\n═══ 7e. DIE REKORDE SIND SORTIERT, DIE VITRINE HAT KEINE L�
   ok(wie.length > 40 && blatt.includes(wie.slice(0, 60)),
      'das Blatt erklärt, was der Wert ist');
   // Und es nennt, was der Rekord bringt, den Zeitraum und ab wann jemand
-  // gewertet wird — als Zeilen in Worten. Dort standen Kacheln „Grundwert"
-  // und „Beitrag" und das Wort „Mindestbasis", Wörter der Rechnung.
-  const zeilen = [...blatt.matchAll(/<span class="l">([^<]*)<\/span>/g)].map(m => m[1]);
+  // gewertet wird — als Zeilen in Worten, unter „So wird gezählt" [§C45].
+  // Dort standen Kacheln „Grundwert" und „Beitrag" und das Wort
+  // „Mindestbasis", Wörter der Rechnung.
+  const zeilen = [...blatt.matchAll(/<dt>([^<]*)<\/dt>/g)].map(m => m[1]);
   ok(zeilen[0] === 'Prestige' && zeilen.includes('Zeitraum') && zeilen.includes('Gewertet ab')
      && !/Mindestbasis|Grundwert|Beitrag/.test(blatt),
      'das Blatt nennt Prestige, Zeitraum und „Gewertet ab", keine Wörter der Rechnung', zeilen.join(' · '));
@@ -1659,6 +1660,8 @@ const _beleg = JSON.parse(K.eval(`JSON.stringify((function(){
              || Math.abs(x.werte[x.werte.length - 1] - soll[k].wert) > 1e-9))
           f.push(c.id + ': Verlauf zeichnet ' + v.reihen.map(x => x.name).join('/') + ' statt des Podests');
         const html = belegVerlaufHtml(v);
+        // Eine Grafik ohne Bewegung fällt weg [§C45]; fehlen darf nur sie.
+        if(!html){ if(v.reihen.some(x => new Set(x.werte.filter(w => w != null && isFinite(w))).size > 1)) f.push(c.id + ': Verlauf mit Bewegung fehlt'); return; }
         const leg = (html.match(/<div class="bl-legende">([\\s\\S]*?)<\\/div>/) || [])[1] || '';
         if(soll.length === 3){
           dreier++;
@@ -1687,11 +1690,49 @@ const _beleg = JSON.parse(K.eval(`JSON.stringify((function(){
 // die Anteile gewonnener Spieltage, Wochen und Partien als Rekorde
 // gestrichen sind [§C35], tragen vier Rekorde einen Anteil als Beleg und
 // drei davon einen Zweiten, gegen den ein Vorsprung zaehlt.
-ok(_beleg.f.length === 0 && _beleg.zellen >= 4 && _beleg.felder > 30 && _beleg.spannen >= 3 && _beleg.verlaeufe > 30
+ok(_beleg.f.length === 0 && _beleg.zellen >= 4 && _beleg.felder === 0 && _beleg.spannen >= 3 && _beleg.verlaeufe > 30
    && _beleg.dreier > 30,
-   'der Beleg nennt jeden Halter ganz, mit Gegner und Tag, zählt seine Stichprobe, zeigt die Halter im Feld, zählt den Vorsprung, endet beim Bestwert und zeichnet das Podest als Treppe mit Werten und jedem Monat',
+   'der Beleg nennt jeden Halter ganz, mit Gegner und Tag, zählt seine Stichprobe ohne zweite Rangliste daneben (kein „Wo im Feld“ [§C45]), zählt den Vorsprung, endet beim Bestwert und zeichnet das Podest als Treppe mit Werten und jedem Monat',
    _beleg.f.slice(0, 5).join(' · ') || _beleg.zellen + ' Zellenreihen · ' + _beleg.felder + ' Felder · '
      + _beleg.spannen + ' Vorsprünge · ' + _beleg.verlaeufe + ' Verläufe · ' + _beleg.dreier + ' mit drei Linien');
+
+// ── Erst die Antwort, die Regel auf Abruf [§C45] ─────────────────────
+// Ein Rekord-Blatt nannte Bedingung, Halterkarte, Faktentabelle, Absatz,
+// Punktstreifen „Wo im Feld", Grafik und „Die Tafel · 11 von 11 in der
+// Wertung", bevor die Rangliste kam, und den Halter dreimal. Jedes Rekord-,
+// Chronik- und Award-Blatt wird geöffnet und nachgezählt.
+const _ruhe = JSON.parse(K.eval(`(function(){
+  const f = []; let rek = 0, mon = 0, aw = 0;
+  const st = globalThis.setTimeout; globalThis.setTimeout = fn => fn();
+  const fang = fn => { let out = ''; const echt = openSheet; openSheet = x => { out = x; };
+    try { fn(); } catch(e){ out = 'FEHLER ' + e.message; } finally { openSheet = echt; } return out; };
+  const pruef = (art, id, out, regelPflicht) => {
+    const w = art + ' ' + id + ': ';
+    if(/^FEHLER/.test(out)) { f.push(w + out); return; }
+    if(/Wo im Feld|Dahinter: |in der Wertung|So wird gewertet|Monatsenden|insgesamt</.test(out)) f.push(w + 'zweite Rangliste, Zählung oder alter Name');
+    if(/<div class="blatt-abschn">(?:(?!<\\/div>)[\\s\\S])*<em class="num">/.test(out)) f.push(w + 'Zahl neben einer Überschrift');
+    if(/class="(tnote|rek-def|chron-fakten|bl-feld)"/.test(out)) f.push(w + 'Tabelle, Absatz oder Punktstreifen');
+    const n = (out.match(/class="bl-regel"/g) || []).length;
+    if(n > 1 || (regelPflicht && n !== 1)) f.push(w + n + '× „So wird gezählt“');
+    if(n){ const nach = out.slice(out.indexOf('class="bl-regel"'));
+      if(/blatt-abschn|class="bl-box|pod-karte|rek-halt|rek-verfolger|aw-li\\b/.test(nach)) f.push(w + 'Regel nicht am Ende');
+      if(/<details class="bl-regel" open/.test(out)) f.push(w + 'Regel offen'); }
+    const h = out.indexOf('class="rek-halt'), p = out.indexOf('pod-karte');
+    if(h >= 0 && p >= 0 && h < p) f.push(w + 'Halter über dem Podest');
+  };
+  try {
+    const H = chronicleHolders();
+    CHRONICLES.forEach(c => { if(!H[c.id]) return; rek++; pruef('Rekord', c.id, fang(() => showChronicle(c.id)), true); });
+    const sids = (seasons || []).slice().sort((a, b) => String(b.start || b.id).localeCompare(String(a.start || a.id))).slice(0, 3).map(s => s.id);
+    sids.forEach(sid => { let T; try { T = seasonTitles(sid); } catch(e){ return; }
+      [...new Set(((T && T.awarded) || []).map(a => a.titleId))].forEach(tid => { mon++; pruef('Chronik', tid + '@' + sid, fang(() => showDisziplin(tid, sid)), true); }); });
+    Object.keys(AWARD_META).forEach(k => { aw++; pruef('Award', k, fang(() => showAward(k)), false); });
+  } finally { globalThis.setTimeout = st; }
+  return JSON.stringify({rek, mon, aw, f:f.slice(0, 8), n:f.length});
+})()`));
+ok(_ruhe.rek > 30 && _ruhe.mon > 20 && _ruhe.aw > 20 && _ruhe.n === 0,
+   'Rekord, Chronik und Award antworten zuerst: keine zweite Rangliste, keine Zahl neben einer Überschrift, keine Tabelle, „So wird gezählt“ einmal, zugeklappt am Ende, der Halter unter dem Podest',
+   _ruhe.f.slice(0, 4).join(' · ') || _ruhe.rek + ' Rekorde, ' + _ruhe.mon + ' Chroniken, ' + _ruhe.aw + ' Awards');
 
 // ── Die Meisterbühne [§C31] ─────────────────────────────────────────
 // Der Meister stand im Feed als Karte ohne ein einziges Bild, und sein Blatt

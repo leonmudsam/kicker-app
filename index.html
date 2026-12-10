@@ -856,14 +856,14 @@
   .rek.fuegung .rek-w{color:var(--silber);text-shadow:none}
   .rek.schatten .rek-w{color:var(--red);text-shadow:none}
   .rek.offen .rek-ev{font-style:italic;margin-top:3px}
-  .rek-halt{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:12px 14px;
-    border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
-  .rek-halt-z{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:center;cursor:pointer}
-  .rek-halt-n{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink)}
-  .rek-halt-n span{font-size:10.5px;color:var(--muted);white-space:nowrap}
-  .rek-halt .rek-ev{font-size:12.5px;color:var(--ink2)}
-  .rek-halt.fuegung .rek-w{color:var(--silber);text-shadow:none}
-  .rek-halt.schatten .rek-w{color:var(--red);text-shadow:none}
+  .rek-halt{display:flex;flex-direction:column;gap:7px;margin:-4px 0 12px;padding:10px 13px;
+    border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .rek-halt-z{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;cursor:pointer;
+    font-size:13px;color:var(--ink)}
+  .rek-halt-z > b{font-weight:700}
+  .rek-halt .rek-ev{flex:1 1 150px;min-width:0;font-size:12.5px;color:var(--ink2)}
+  .rek-pp{margin-left:auto;font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap}
+  .rek-pp.aus{color:var(--muted);font-weight:600}
   .rek-feld{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
     gap:10px;margin-top:7px}
   .rek-feld .bl-feld{height:16px}
@@ -881,18 +881,7 @@
     letter-spacing:.05em;color:var(--faint);line-height:1.45;max-width:100%}
   .rek-p.zeit{color:var(--ink2)}
 
-  .rek-def{margin-top:12px;display:flex;flex-direction:column;gap:1px;
-    background:var(--line);border:1px solid var(--line);
-    border-radius:var(--r-sm);overflow:hidden}
-  .rek-df{background:var(--surface);display:grid;grid-template-columns:96px 1fr;
-    gap:10px;padding:9px 11px}
-  .rek-df .l{font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
-    letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:2px}
-  .rek-df .v{font-size:12px;color:var(--ink2);line-height:1.45}
-  .rek-df .v b{color:var(--gold);font-weight:800;font-size:13px}
-  .rek-df .v small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
-
-  .rek-verfolger{margin-top:12px;display:flex;flex-direction:column;gap:1px;
+  .rek-verfolger{margin-top:0;display:flex;flex-direction:column;gap:1px;
     background:var(--line);border:1px solid var(--line);
     border-radius:var(--r-sm);overflow:hidden}
   .rvf{background:var(--surface);display:grid;
@@ -1133,6 +1122,24 @@
   .buehne-stand i{font-style:normal;color:var(--faint);margin:0 1px}
   .buehne-zeile{grid-column:1 / -1;text-align:center;font-size:10.5px;color:var(--muted);margin-top:4px}
   .blatt-text{font-size:12.5px;color:var(--ink2);line-height:1.55;padding:0 2px}
+  .bl-regel{margin:18px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .bl-regel summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 14px;
+    font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .bl-regel summary::-webkit-details-marker{display:none}
+  .bl-regel summary .svg-ic,.bl-regel summary svg{width:15px;height:15px;color:var(--muted);flex:0 0 auto}
+  .bl-regel summary::after{content:"";margin-left:auto;width:7px;height:7px;flex:0 0 auto;
+    border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+    transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+  .bl-regel[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+  .bl-regel-in{padding:0 14px 13px;font-size:13px;line-height:1.55;color:var(--ink2)}
+  .bl-regel-in p{margin:0 0 8px}
+  .bl-regel-in dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:10px 0 0;
+    padding-top:10px;border-top:1px solid var(--line)}
+  .bl-regel-in dl:first-child{margin-top:0;padding-top:0;border-top:0}
+  .bl-regel-in dt{font:700 9.5px/1.9 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .bl-regel-in dd{margin:0;font-size:12.5px;color:var(--ink2)}
+  .bl-regel-in dd b{color:var(--gold);font-weight:800}
+  .bl-regel-in dd small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
   .leerstand{text-align:center;color:var(--muted);padding:48px 20px;font-size:13px}
   .leerstand .ee{font-size:34px;margin-bottom:12px;opacity:.5}
   .erklaer{position:relative;margin:0 0 16px;padding:16px;border:1px solid var(--line);border-radius:var(--r);
@@ -4298,7 +4305,7 @@
     margin-left:7px;vertical-align:1px;white-space:nowrap}
   .chron-hero{flex-wrap:wrap}
   .chron-kose{flex:0 0 100%;display:flex;align-items:baseline;gap:8px;
-    margin-top:2px;padding-top:9px;border-top:1px solid rgba(var(--ttr),.16)}
+    margin-top:2px}
   .chron-kose i{font-family:'Sometype Mono',monospace;font-size:8.5px;
     font-weight:700;font-style:normal;text-transform:uppercase;
     letter-spacing:.13em;color:var(--muted);white-space:nowrap}
@@ -4394,10 +4401,9 @@
   .chline .hd{flex:0 1 auto;font-family:'Sometype Mono',monospace;font-size:10.5px;
     color:var(--tt);max-width:46%;text-align:right;line-height:1.3}
 
-  .chron-hero{display:flex;align-items:center;gap:12px;margin:14px 0;
-    background:linear-gradient(120deg,rgba(var(--ttr),.13),transparent 70%),var(--surface);
-    border:1px solid rgba(var(--ttr),.22);border-radius:15px;padding:13px 14px}
-  .chron-hero .c{font-size:11.5px;color:var(--ink2);line-height:1.5}
+  .chron-hero{display:flex;align-items:center;gap:12px;margin:14px 0 16px;
+    border-left:2px solid rgba(var(--ttr),.6);padding:2px 0 2px 12px}
+  .chron-hero .c{font-size:14px;color:var(--ink);line-height:1.5}
 
   .av.avring{box-shadow:0 0 0 1.5px var(--bg),0 0 0 3.5px var(--tt),
     0 0 12px rgba(var(--ttr),.45)}
@@ -6160,6 +6166,10 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .ni-bw{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:12px}
 .ni-bw b{color:var(--ink)}
 .ni-bw span{color:var(--muted)}
+.ni-bw-q{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:6px 0 4px;font-size:12px}
+.ni-bw-q b{color:var(--gold);font-weight:800}
+.ni-bw-q b.r{color:var(--red)}
+.ni-bw-q span{color:var(--muted)}
 .nd-rk-pf.ab path{stroke:var(--red)}
 .nd-is-gm.alt{opacity:.35}
 .nd-is{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
@@ -7022,6 +7032,11 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .eh-q-m{display:block;height:3px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden}
 .eh-q-m i{display:block;height:100%;border-radius:2px;background:var(--acid)}
 .eh-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 9px 9px}
+.eh-mehr summary{list-style:none;cursor:pointer;padding:0 13px 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.eh-mehr summary::-webkit-details-marker{display:none}
+.eh-mehr summary::after{content:" ›";color:var(--muted)}
+.eh-mehr[open] summary{display:none}
+.eh-mehr .eh-g{padding-top:0}
 .eh-g-t.legendary .eh-q-m i{background:var(--gold)}
 .eh-g-t.rare .eh-q-m i{background:var(--purple)}
 .eh-g-t > .zk,.eh-g-o > .zk{position:relative;overflow:hidden}
@@ -7386,7 +7401,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.4a9f6646';
+const BUILD_VERSION='2026.12.10.a8256135';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9052,6 +9067,8 @@ function belegVerlaufHtml(s){
   const punkte = [];
   reihen.forEach(r => r.werte.forEach((v, i) => { if(v != null && isFinite(v)) punkte.push({v, t:(r.texte || [])[i]}); }));
   if(punkte.length < 2) return '';
+  const bewegt = reihen.some(r => new Set(r.werte.filter(v => v != null && isFinite(v))).size > 1);
+  if(!bewegt) return '';
   const oben = punkte.reduce((a, b) => b.v > a.v ? b : a), unten = punkte.reduce((a, b) => b.v < a.v ? b : a);
   let lo = unten.v, hi = oben.v;
   const flach = !(hi > lo);
@@ -9089,14 +9106,11 @@ function belegVerlaufHtml(s){
 function belegHtml(o){
   const a = belegAnteil(o.ev);
   const teile = [];
-  if(a) teile.push(blattAbschnittHtml('chartBar', 'Woraus', a.n + ' insgesamt')
+  if(a) teile.push(blattAbschnittHtml('chartBar', 'Woraus')
     + `<div class="bl-box">${belegZellenHtml(a, o.kurz)}</div>`);
-  const feld = belegFeldHtml(o.feld, true);
-  if(feld) teile.push(blattAbschnittHtml('users', 'Wo im Feld', o.feld.length + ' im Rennen')
-    + `<div class="bl-box">${feld}${o.dahinter ? `<div class="bl-satz">${o.dahinter}</div>` : ''}</div>`);
   const lz = a && _belegIstQuote(o.ev, a) ? belegLuftHtml(a, o.zweiter) : '';
   if(lz) teile.push(blattAbschnittHtml('target', 'Wie knapp') + `<div class="bl-box">${lz}</div>`);
-  if(o.verlauf) teile.push(blattAbschnittHtml('trendUp', 'Wie es dazu kam', 'Monatsenden')
+  if(o.verlauf) teile.push(blattAbschnittHtml('trendUp', 'Wie es dazu kam')
     + `<div class="bl-box" data-verlauf="${esc(o.verlauf)}"><div class="bl-lade"></div></div>`);
   return teile.join('');
 }
@@ -15020,13 +15034,10 @@ function showAward(key){
         }
       }
 
-      const w = AW_WERT[key];
       const zweitE = arr.find(e => e.sort !== top.sort) || null;
       const zA = zweitE ? belegAnteil(zweitE.detail) : null;
       const belegAw = belegHtml({
         ev: top.z + ' ' + (top.detail || ''),
-        feld: w.f ? arr.map(e => ({v:w.f(e.x), t:e.z, er:e.sort === top.sort})) : null,
-        dahinter: zweitE ? `Dahinter: <b>${esc(zweitE.name)}</b> mit ${esc(zweitE.z)}.` : '',
         zweiter: zA && _belegIstQuote(zweitE.z + ' ' + zweitE.detail, zA) ? {name:zweitE.name, q:zA.k / zA.n} : null
       });
       const listLabel = isNeg ? 'Weitere Sünder' : 'Weitere Plätze';
@@ -15045,8 +15056,8 @@ function showAward(key){
   openSheet(`
     ${blattKopfHtml({ic:AW_IC[key] || 'trophy', ton:kopfTon, titel:meta.title, unter:pl + ' · Award'})}
     ${bodyHtml}
-    ${blattAbschnittHtml('info', 'So wird gewertet')}
-    <div class="blatt-text">${meta.why}</div>
+    ${
+''}${regelFaltHtml({saetze:[meta.why]})}
     ${fuss}`);
 
   document.querySelectorAll('#sheet .buehne-s[data-team], #sheet .blatt-fuss [data-li-team]').forEach(el=>{
@@ -15912,6 +15923,15 @@ window.sheetNav = sheetNav;
 function blattAbschnittHtml(ic, titel, rechts){
   return `<div class="blatt-abschn">${ic ? svgI(ic) : ''}<span>${esc(titel)}</span>${
     rechts ? `<em class="num">${esc(String(rechts))}</em>` : ''}</div>`;
+}
+
+function regelFaltHtml(o){
+  const saetze = (o.saetze || []).filter(Boolean);
+  const zeilen = (o.zeilen || []).filter(z => z && z[1]);
+  if(!saetze.length && !zeilen.length) return '';
+  return `<details class="bl-regel"><summary>${svgI('info')}<span>So wird gezählt</span></summary>`
+    + `<div class="bl-regel-in">${saetze.map(x => `<p>${x}</p>`).join('')}${zeilen.length
+      ? `<dl>${zeilen.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}</div></details>`;
 }
 
 function blattKopfHtml(o){
@@ -30616,14 +30636,26 @@ function _ndInsTagBlatt(s){
   const je = {};
   l.forEach(x => { if(pm[x.pid] && d.laufbahn && d.laufbahn[x.pid]) je[x.pid] = d.laufbahn[x.pid]; });
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
+  const tagMs = new Date(s.when).getTime();
+  const herkunft = pid => {
+    const w = je[pid]; if(!w) return '';
+    const delta = Math.round(Number(w.nach) || 0) - Math.round(Number(w.vor) || 0);
+    if(!delta) return '';
+    const q = _ndWirkungQuellen(pid, w, tagMs);
+    const vz = v => (v < 0 ? '\u2212' : '+') + Math.abs(v);
+    const teile = q ? [[q.mon, 'Monatschroniken'], [q.rek, 'Rekorden'], [q.aus, 'Auszeichnungen']]
+      .map(([v, t]) => [Math.round(v), t]).filter(([v]) => v) : [];
+    const rest = teile.length === 1 ? `aus ${teile[0][1]}`
+      : teile.map(([v, t]) => `${vz(v)} aus ${t}`).join(' · ');
+    return `<div class="ni-bw-q"><b class="num${delta < 0 ? ' r' : ''}">${vz(delta)} Prestige</b>${rest ? `<span>${esc(rest)}</span>` : ''}</div>`;
+  };
   const weg = l.filter(x => pm[x.pid]).map(x => `<div class="ni-bw">${rcpAvHtml(x.pid, 20, {})}`
     + `<b>${esc(pm[x.pid].name)}</b><span>${esc(_insLageName(x.vor))} → ${esc(_insLageName(x.nach))}</span></div>`
-    + _insWegHtml(x.pid, x.nach.punkte, x.vor.punkte)).join('');
+    + _insWegHtml(x.pid, x.nach.punkte, x.vor.punkte) + herkunft(x.pid)).join('');
   const leiter = Array.isArray(d.leiter) ? _newsLigaLeiter({je:d.leiter}) : '';
   const woche = d.schluss === 'woche';
   return {kopf, mitte: ab(l.length > 1 ? 'Die Bewegungen' : 'Der Weg durch die Stufe', weg)
     + (woche ? ab('Am Ende der Woche vergeben', _newsAbschlussHtml(d.grund, true)) : '')
-    + ab('Woher das Prestige kommt', _ndWirkungBlock(je, null, new Date(s.when).getTime()))
     + ab(woche ? 'Die Leiter der Liga nach der Woche' : 'Die Leiter der Liga an diesem Tag', leiter)};
 }
 
@@ -31040,11 +31072,11 @@ function _ndEhrungBlatt(s){
   const g = d.gegenstueck;
   const gegen = g && pm[g.pid] ? `<div class="nd-section">Der härteste Tag</div>${_spGegenHtml(g)}` : '';
   return {kopf, mitte: anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
-    + `<div class="nd-section">Wer was geholt hat</div>`
-    + `<div class="nw-hinweis eh-strich">Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. `
-    + `Die ersten zwei Male zählen voll, danach immer weniger.</div>${_ehrungBloeckeHtml(sp)}`
+    + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
     + (d.tagesschluss ? (h => h ? `<div class="nd-section">Am Ende des Tages</div>${h}` : '')(_ehrungSchlussHtml(d.tagesschluss, {blatt:d.tag || null})) : '')
-    + gegen};
+    + gegen
+    + regelFaltHtml({saetze:['Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. '
+      + 'Die ersten zwei Male zählen voll, danach immer weniger.']})};
 }
 function _ehrungBloeckeHtml(sp){
   const pm = pmap();
@@ -31061,10 +31093,13 @@ function _ehrungBloeckeHtml(sp){
     + `<b>${esc(q.name)}</b><small>${esc(mal(q))}</small>${strich(q)}</div>`;
   return (Array.isArray(sp) ? sp : []).filter(x => x && pm[x.pid]).map((x, i) => {
     const posten = x.posten || [];
+    const vorn = posten.length > 5 ? posten.slice(0, 4) : posten, mehr = posten.slice(vorn.length);
     return `<div class="eh-p" style="--i:${i}">
       <div class="eh-p-k" data-pid="${esc(x.pid)}" style="cursor:pointer">${rcpAvHtml(x.pid, 30, {})}
         <b>${esc(pm[x.pid].name)}</b><em class="num">+${_ehZahl(x.summe)}</em></div>
-      ${posten.length ? `<div class="eh-g">${posten.map(q => kachel(q, x.pid)).join('')}</div>` : ''}
+      ${vorn.length ? `<div class="eh-g">${vorn.map(q => kachel(q, x.pid)).join('')}</div>` : ''}
+      ${mehr.length ? `<details class="eh-mehr"><summary>${mehr.length} weitere</summary>`
+        + `<div class="eh-g">${mehr.map(q => kachel(q, x.pid)).join('')}</div></details>` : ''}
     </div>`;
   }).join('');
 }
@@ -38012,13 +38047,36 @@ function showDisziplin(tid, sid){
     ? T.awarded.filter(a => a.pid === eigene[0].pid && chronikUeberschattet(T, a) === eigene[0]) : [];
   const zweitM = reihe.find(r => !halterM.has(r.pid)) || null;
   const zweitMA = zweitM ? belegAnteil(zweitM.wert) : null;
-  const beleg = reihe.length ? belegHtml({
+  const beleg = reihe.length ? belegHtml({kurz:true,
     ev: (eigene[0] && eigene[0].ev) || (reihe[0] && reihe[0].wert) || '',
-    feld: reihe.map(r => ({v:r.v, t:_chronKurz(r.wert), er:halterM.has(r.pid)})),
-    dahinter: zweitM ? `Dahinter: <b>${esc(pname(zweitM.pid))}</b> mit ${esc(_chronKurz(zweitM.wert))}.` : '',
     zweiter: zweitMA && _belegIstQuote(zweitM.wert, zweitMA) ? {name:pname(zweitM.pid), q:zweitMA.k / zweitMA.n} : null
   }) : '';
 
+  const punkteVon = a => {
+    const sch = chronikUeberschattet(T, a);
+    return sch ? 0 : chronikPunkte(def.id, a.wert);
+  };
+  const halterHtml = eigene.length ? `<div class="rek-halt${monatSchatten ? ' schatten' : ''}">${eigene.map(a => {
+    const pk = punkteVon(a);
+    return `<div class="rek-halt-z" data-tplayer="${esc(a.pid)}"><b>${esc(pname(a.pid))}</b>`
+      + (pk > 0 ? `<span class="rek-pp num">+${pk} Prestige</span>` : monatSchatten ? '' : `<span class="rek-pp aus">kein Prestige</span>`)
+      + `</div>`;
+  }).join('')}</div>` : '';
+  const klasse = CHRONIK_KLASSE_NAME[def.klasse], art = CHRONIK_ART_NAME[def.kunst];
+  const w0 = eigene.length ? eigene[0].wert : undefined;
+  const pz = schattenM ? 0 : chronikPunkte(def.id, w0);
+  const bonus = chronikUeber(def.id, w0) == null ? null : chronikBonus(def.id, w0);
+  const regel = regelFaltHtml({
+    saetze:[def.wie ? esc(def.wie) : '',
+      schattenM ? `„${esc(schattenM.name)}“ wiegt in diesem Monat schwerer. Diese Chronik bleibt in der Tafel, bringt aber kein Prestige.` : '',
+      loescht.length ? `Wiegt in diesem Monat schwerer als ${esc(_namenListe(loescht.map(a => '„' + a.name + '“')))}. ${
+        loescht.length === 1 ? 'Sie bleibt' : loescht.length === 2 ? 'Beide bleiben' : 'Alle bleiben'} in der Tafel, ${esc(pname(eigene[0].pid))} bekommt dafür aber kein Prestige.` : ''],
+    zeilen:[klasse ? ['Klasse', esc(klasse)] : null,
+      art && art !== klasse ? ['Art', esc(art)] : null,
+      klasse ? ['Prestige', pz > 0 ? `<b class="num">+${pz}</b>${bonus > 0 ? `<small>${CHRONIK_GRUNDWERT} + ${bonus} Bonus</small>` : ''}`
+        : `<b class="num">0</b>${schattenM ? '<small>überschattet</small>' : ''}`] : null]
+  });
+  const rest = reihe.slice(3);
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:monatSchatten ? 'rot' : 'gold', titel:def.name,
       unter:'Monatschronik · ' + seasonLabel(sid) + (T.live ? ' · läuft noch' : '')})}
@@ -38031,21 +38089,23 @@ function showDisziplin(tid, sid){
         def.beiname ? `<span class="chron-kose"><i>Beiname im Profil</i>`
         + `<b>${esc(def.beiname)}</b></span>` : ''}
     </div>
-    ${_chronFaktenHtml(def, eigene.length ? eigene[0].wert : undefined, schattenM)}
-    ${schattenM ? `<div class="tnote">„${esc(schattenM.name)}“ wiegt in diesem Monat schwerer. Diese Chronik bleibt in der Tafel, bringt aber kein Prestige.</div>` : ''}
-    ${loescht.length ? `<div class="tnote">Wiegt in diesem Monat schwerer als ${esc(_namenListe(loescht.map(a => '„' + a.name + '“')))}. ${
-      loescht.length === 1 ? 'Sie bleibt' : loescht.length === 2 ? 'Beide bleiben' : 'Alle bleiben'} in der Tafel, ${esc(pname(eigene[0].pid))} bekommt dafür aber kein Prestige.</div>` : ''}
-    ${def.wie ? `<div class="tnote">${esc(def.wie)}</div>` : ''}
-    ${beleg}
     ${rang.length
-      ? `<div class="pp-sec-title" style="margin-top:14px"><div class="l"><h4>Dieser Monat</h4></div>
-           <div class="m num">${rang.length} erfüllt${rang.length === 1 ? '' : 'en'} die Bedingung</div></div>
-         ${podest}`
+      ? podest + halterHtml + (rest.length ? `<div class="rek-verfolger">${rest.map(r => {
+          const p = pmap()[r.pid];
+          return `<div class="rvf" data-tplayer="${esc(r.pid)}">
+            <span class="p num">${_chronPlatz(reihe, r) || ''}</span>
+            ${p ? avHtml(p, 'width:21px;height:21px;font-size:9px;border-radius:7px') : ''}
+            <span class="n">${esc(p ? p.name : '?')}</span>
+            <span class="w num">${esc(_chronKurz(r.wert))}</span>
+          </div>`;
+        }).join('')}</div>` : '')
       : (eigene.length
           ? `<div class="tplates">${eigene.map(a => _titlePlateHtml(a, {keinDetail:true})).join('')}</div>`
           : emptyState('scroll', T.live
               ? 'Diese Bedingung erfüllt in diesem Monat noch niemand.'
               : 'Diese Bedingung hat in diesem Monat niemand erfüllt.'))}
+    ${beleg}
+    ${regel}
   `);
   _bindChronikClicks(document.getElementById('sheet'));
 }
@@ -38069,66 +38129,55 @@ function showChronicle(cid){
         return `<b class="num">+${Math.round(q.p)}</b> für ${n}`
           + (warum.length ? `<small>${warum.join(' · ')}</small>` : '');
       })();
-  const halterHtml = h ? `<div class="rek-halt${def.neg ? ' schatten' : def.kind === 'fuegung' ? ' fuegung' : ''}">${
-    (h.holders && h.holders.length ? h.holders : [{pid:h.pid, ev:h.ev, zeit:h.zeit}]).slice(0, 3).map(x => {
-      const p = pmap()[x.pid], ev = String(x.ev || '');
-      const m = ev.match(/^([+\u2212-]?\d[^\s]*(?:\s?%)?)\s+(.*)$/);
-      return `<div class="rek-halt-z" data-tplayer="${esc(x.pid)}">
-        ${p ? avHtml(p, 'width:34px;height:34px;font-size:12px;border-radius:11px') : ''}
-        <div class="rek-halt-b"><div class="rek-halt-n"><b>${esc(pname(x.pid))}</b>${
-          x.zeit ? `<span class="num">${esc(String(x.zeit))}</span>` : ''}</div>
-        <div class="rek-wz">${m ? `<span class="rek-w num">${esc(m[1])}</span><span class="rek-ev">${esc(m[2])}</span>`
-          : `<span class="rek-ev">${esc(ev)}</span>`}</div></div></div>`;
+  const halter = h ? (h.holders && h.holders.length ? h.holders : [{pid:h.pid, ev:h.ev, zeit:h.zeit}]) : [];
+  const halterHtml = halter.length ? `<div class="rek-halt${def.neg ? ' schatten' : def.kind === 'fuegung' ? ' fuegung' : ''}">${
+    halter.map(x => {
+      const qx = def.basis > 0 ? rekordQuelleVon(x.pid, cid) : null;
+      return `<div class="rek-halt-z" data-tplayer="${esc(x.pid)}"><b>${esc(pname(x.pid))}</b>`
+        + `<span class="rek-ev">${esc(String(x.ev || ''))}</span>`
+        + (qx && qx.p > 0 ? `<span class="rek-pp num">+${Math.round(qx.p)} Prestige</span>` : '') + `</div>`;
     }).join('')}</div>` : '';
-  const fakten = [
-    ['Prestige', prestige],
-    def.zeitraum ? ['Zeitraum', esc(def.zeitraum)] : null,
-    def.mind     ? ['Gewertet ab', esc(def.mind)] : null
-  ].filter(Boolean);
+  const regel = regelFaltHtml({
+    saetze:[def.wie ? esc(def.wie) : '',
+      halterN > 1 ? `${halterN} Spieler halten diesen Rekord gemeinsam und teilen sich sein Prestige, bis einer ihn überbietet.` : ''],
+    zeilen:[['Prestige', prestige],
+      def.zeitraum ? ['Zeitraum', esc(def.zeitraum)] : null,
+      def.mind ? ['Gewertet ab', esc(def.mind)] : null]
+  });
   const halterSet = new Set(h ? (h.pids || [h.pid]) : []);
   const zweit = rang.find(r => !halterSet.has(r.pid)) || null;
   const zweitA = zweit ? belegAnteil(zweit.ev) : null;
-  const beleg = rang.length ? belegHtml({
+  const beleg = rang.length ? belegHtml({kurz:true,
     ev: h ? h.ev : '',
-    feld: rang.map(r => ({v:r.wert, t:_chronKurz(r.ev), er:halterSet.has(r.pid)})),
-    dahinter: zweit ? `Dahinter: <b>${esc(pname(zweit.pid))}</b> mit ${esc(_chronKurz(zweit.ev))}.` : '',
     zweiter: zweitA && _belegIstQuote(zweit.ev, zweitA) ? {name:pname(zweit.pid), q:zweitA.k / zweitA.n} : null,
     verlauf: cid
   }) : '';
   const fussRek = h ? blattFussHtml([
     {label:'Profil von ' + pname(h.pid), ic:'user', prim:true, attr:`data-tplayer="${esc(h.pid)}"`}]) : '';
   const rekTon = def.neg ? 'rot' : def.kind === 'fuegung' ? '' : 'gold';
+  const tor = rekordTor();
+  const leer = tor.offen ? 'Diesen Rekord hat noch niemand erreicht'
+    : `Die Rekorde werden vergeben, sobald die Liga ${CHRON_MIN_GAMES} Partien gespielt hat. Bisher sind es ${tor.n}.`;
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:rekTon, titel:def.name, unter:'Liga-Rekord · ' + CHRON_KINDS[def.kind].label})}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
       <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
     </div>
-    ${halterHtml}
-    <div class="rek-def">${fakten.map(([l, v]) =>
-      `<div class="rek-df"><span class="l">${esc(l)}</span><span class="v">${v}</span></div>`
-    ).join('')}</div>
-    ${halterN > 1 ? `<div class="tnote">${halterN} Spieler halten diesen Rekord gemeinsam und teilen sich sein Prestige,
-      bis einer ihn überbietet.</div>` : ''}
-    ${def.wie ? `<div class="tnote">${esc(def.wie)}</div>` : ''}
-    ${beleg}
     ${rang.length
-      ? `<div class="pp-sec-title" style="margin-top:14px"><div class="l"><h4>Die Tafel</h4></div>
-           <div class="m num">${rang.length} von ${allChronicles().rated} in der Wertung</div></div>
-         ${_chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))}`
-      : emptyState('scroll', (() => {
-        const tor = rekordTor();
-        return tor.offen ? 'Diesen Rekord hat noch niemand erreicht'
-          : `Die Rekorde werden vergeben, sobald die Liga ${CHRON_MIN_GAMES} Partien gespielt hat. Bisher sind es ${tor.n}.`;
-      })())}
-    ${verfolger.length ? `<div class="rek-verfolger">${verfolger.map((r, i) => {
-      const p = pmap()[r.pid];
-      return `<div class="rvf" data-tplayer="${esc(r.pid)}">
-        <span class="p num">${_chronPlatz(rang.map(x => ({v:x.wert})), {v:r.wert}) || i + 4}</span>
-        ${p ? avHtml(p, 'width:21px;height:21px;font-size:9px;border-radius:7px') : ''}
-        <span class="n">${esc(p ? p.name : '?')}</span>
-        <span class="w num">${esc(_chronKurz(r.ev))}</span>
-      </div>`;
-    }).join('')}</div>` : ''}
+      ? _chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))
+        + halterHtml
+        + (verfolger.length ? `<div class="rek-verfolger">${verfolger.map((r, i) => {
+          const p = pmap()[r.pid];
+          return `<div class="rvf" data-tplayer="${esc(r.pid)}">
+            <span class="p num">${_chronPlatz(rang.map(x => ({v:x.wert})), {v:r.wert}) || i + 4}</span>
+            ${p ? avHtml(p, 'width:21px;height:21px;font-size:9px;border-radius:7px') : ''}
+            <span class="n">${esc(p ? p.name : '?')}</span>
+            <span class="w num">${esc(_chronKurz(r.ev))}</span>
+          </div>`;
+        }).join('')}</div>` : '')
+      : emptyState('scroll', leer)}
+    ${beleg}
+    ${regel}
     ${fussRek}
   `);
   _bindChronikClicks(document.getElementById('sheet'));

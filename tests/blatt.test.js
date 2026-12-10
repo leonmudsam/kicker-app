@@ -1320,6 +1320,42 @@ const ok = (c, msg, det) => {
      JSON.stringify({kopf:insKarte.kopfVon === insKarte.erster, spuren:insKarte.kopfSpuren, zeilen:insKarte.zeilen, reihen:insKarte.reihen}));
 
 
+  // ── Das Insignium-Blatt nennt jeden einmal [§C45] ─────────────────
+  //    Jeder Spieler stand dreimal da: im Kopf, unter „Die Bewegungen“ und
+  //    unter „Woher das Prestige kommt“ noch einmal mit Stand, Restweg, einer
+  //    Zeile je Quelle und je Eintrag und der Summe. Jetzt steht unter seinem
+  //    Weg eine Zeile: das Prestige des Tages und woher, und die Teile
+  //    ergeben die Zahl. Geöffnet wird die Karte mit den meisten Bewegungen.
+  // Gezeichnet wird das Blatt selbst (`_ndInsTagBlatt`), nicht über den
+  // Feed geöffnet: das Öffnen hinterließ einen Stand, und vier Prüfungen
+  // des Feeds weiter unten fanden ihre Karten nicht mehr.
+  const insBlatt = await page.evaluate(() => {
+    const K = window.__k.eval.bind(window.__k);
+    const b = JSON.parse(K(`JSON.stringify((() => {
+      const art = l => (l || []).filter(s => (s.dataRef||{}).type === 'insignium_tag' && s.dataRef.laufbahn);
+      let st = art(getStoriesCache()); if(!st.length) st = art(_buildStories());
+      st.sort((a, b) => (b.dataRef.zuege || []).length - (a.dataRef.zuege || []).length);
+      const x = st[0] && _ndInsTagBlatt(st[0]);
+      return x ? {html:(x.kopf || '') + (x.mitte || '')} : null;
+    })())`));
+    if(!b) return {f:'keine Insignium-Karte'};
+    const nd = document.createElement('div'); nd.innerHTML = b.html; document.body.appendChild(nd);
+    const zahl = t => +String(t).replace('\u2212', '-').replace('+', '').replace(/[^0-9-]/g, '');
+    const out = {
+      bw:[...nd.querySelectorAll('.ni-bw b')].map(b => b.textContent),
+      q:[...nd.querySelectorAll('.ni-bw-q')].map(z => { const b = z.querySelector('b').textContent, sp = (z.querySelector('span') || {}).textContent || '';
+        const teile = (sp.match(/[+\u2212]\d+/g) || []).map(zahl);
+        return {d:zahl(b), teile, ok:!teile.length || teile.reduce((x, y) => x + y, 0) === zahl(b)}; }),
+      abschnitte:[...nd.querySelectorAll('.nd-section')].map(e => e.textContent),
+      wk:nd.querySelectorAll('.nd-wk').length};
+    nd.remove();
+    return out;
+  });
+  ok(!insBlatt.f && insBlatt.bw.length >= 1 && new Set(insBlatt.bw).size === insBlatt.bw.length && !insBlatt.wk
+    && !insBlatt.abschnitte.includes('Woher das Prestige kommt') && insBlatt.q.length >= 1 && insBlatt.q.every(x => x.ok),
+    'Das Insignium-Blatt nennt jeden Spieler einmal mit seinem Weg und einer Zeile, was der Tag an Prestige brachte; die Teile ergeben die Zahl, und „Woher das Prestige kommt“ steht nicht mehr darunter',
+    JSON.stringify(insBlatt).slice(0, 600));
+
   // ── Das Blatt der Ewigen Tafel zeigt, was ausschlaggebend war ────
   //    Die Punktewirkung stand als Zeile „1205 → 1240 Prestige": zwei Zahlen,
   //    die man erst lesen und dann verrechnen muss, und bei neun Zeilen
@@ -3487,7 +3523,9 @@ const ok = (c, msg, det) => {
     box.remove();
     // Das Blatt einer gehaltenen Chronik rechnet mit dem Wert ihres Halters
     // in der Tafel [§C39]: unter dem Prestige stehen Grundwert und Bonus, und
-    // die Summe ist, was die Laufbahn zählt.
+    // die Summe ist, was die Laufbahn zählt. Die Zeilen stehen zugeklappt
+    // unter „So wird gezählt" am Ende [§C45]; Kacheln trägt das Blatt keine
+    // mehr — die Zahlenreihe steht nur noch in der Story.
     const a = JSON.parse(K(`JSON.stringify((function(){
       for(const sid of ['2026-08','2026-07','2026-06']){
         const x = seasonTitles(sid).awarded.find(a => chronikBonus(a.titleId, a.wert) > 0);
@@ -3498,15 +3536,19 @@ const ok = (c, msg, det) => {
     let blatt = null;
     if(a){
       K('showDisziplin(' + JSON.stringify(a.id) + ',' + JSON.stringify(a.sid) + ')');
-      const zellen = [...document.querySelectorAll('#sheet .rcp-z-s')];
-      const pr = zellen.find(z => /Prestige/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''));
-      // Gleich hoch und mittig: der Inhalt jeder Kachel steht um ihre Mitte.
-      const mitte = zellen.map(z => { const o = z.firstElementChild.getBoundingClientRect(), u = z.lastElementChild.getBoundingClientRect(),
-        k = z.getBoundingClientRect(); return Math.round(((o.top + u.bottom) / 2 - (k.top + k.bottom) / 2) * 10) / 10; });
-      blatt = {soll:a, v:pr && pr.querySelector('.rcp-z-v').textContent.trim(),
-               d:pr && pr.querySelector('.rcp-z-d') ? pr.querySelector('.rcp-z-d').textContent.trim() : '',
-               n:zellen.length, mitte,
-               selten:zellen.some(z => /Seltenheit/.test((z.querySelector('.rcp-z-l') || {}).textContent || ''))};
+      const regel = document.querySelector('#sheet details.bl-regel');
+      const zu = !!regel && !regel.open;
+      if(regel) regel.open = true;
+      const dt = [...document.querySelectorAll('#sheet .bl-regel-in dt')];
+      const pr = dt.find(e => e.textContent.trim() === 'Prestige');
+      const dd = pr && pr.nextElementSibling;
+      // Keine Zeile läuft über ihre Spalte, auch aufgeklappt nicht.
+      const breit = [...document.querySelectorAll('#sheet .bl-regel-in dd')].filter(e => e.scrollWidth > e.clientWidth + 1).length;
+      blatt = {soll:a, zu, breit, zeilen:dt.map(e => e.textContent.trim()),
+               v:dd && dd.querySelector('b') ? dd.querySelector('b').textContent.trim() : '',
+               d:dd && dd.querySelector('small') ? dd.querySelector('small').textContent.trim() : '',
+               kacheln:document.querySelectorAll('#sheet .rcp-z-s').length,
+               selten:/Seltenheit/.test(document.getElementById('sheet').textContent)};
       K('closeSheet()');
     }
     return {zu, n, nd, blatt};
@@ -3522,10 +3564,12 @@ const ok = (c, msg, det) => {
   // Eine vierte Kachel nannte die Seltenheit („1 von 650"): eine Rechnung
   // über die Verteilung, die niemand nachprüfen konnte, und mit vier
   // Kacheln lief „legendär" aus seiner Zelle.
-  ok(zahlen.blatt && zahlen.blatt.v === '+' + zahlen.blatt.soll.p
+  ok(zahlen.blatt && zahlen.blatt.zu && zahlen.blatt.v === '+' + zahlen.blatt.soll.p
        && zahlen.blatt.d === '50 + ' + zahlen.blatt.soll.b + ' Bonus' && !zahlen.blatt.selten
-       && zahlen.blatt.n <= 3 && zahlen.blatt.mitte.every(m => Math.abs(m) <= 1.5),
-     'das Blatt einer gehaltenen Chronik zeigt Grundwert und Bonus in höchstens drei Kacheln, mittig und ohne Seltenheit',
+       && !zahlen.blatt.kacheln && !zahlen.blatt.breit
+       && zahlen.blatt.zeilen.length >= 2 && zahlen.blatt.zeilen.length <= 3
+       && zahlen.blatt.zeilen[zahlen.blatt.zeilen.length - 1] === 'Prestige',
+     'das Blatt einer gehaltenen Chronik nennt Klasse, Art und zuletzt Prestige mit Grundwert und Bonus zugeklappt unter „So wird gezählt“, ohne Kacheln und ohne Seltenheit',
      JSON.stringify(zahlen.blatt));
 
   // ── Die Schattenseite sagt, was sie überschattet ──────────────────
@@ -3552,9 +3596,11 @@ const ok = (c, msg, det) => {
     const lies = f => {
       if(!f) return null;
       K('showDisziplin(' + JSON.stringify(f.id) + ',' + JSON.stringify(f.sid) + ')');
-      const zellen = [...document.querySelectorAll('#sheet .rcp-z-s')];
-      const r = {selten:zellen.some(z => /Seltenheit|1 von/.test(z.textContent || '')), n:zellen.length,
-                 noten:[...document.querySelectorAll('#sheet .tnote')].map(n => n.textContent.trim())};
+      // Klasse, Art und Prestige stehen unter „So wird gezählt“ [§C45], und
+      // dort auch der Satz, was die Schattenseite überschattet.
+      const zeilen = [...document.querySelectorAll('#sheet .bl-regel-in dd')];
+      const r = {selten:/Seltenheit|1 von/.test((document.querySelector('#sheet .bl-regel') || {}).textContent || ''), n:zeilen.length,
+                 noten:[...document.querySelectorAll('#sheet .bl-regel-in p')].map(n => n.textContent.trim())};
       K('closeSheet()');
       return r;
     };
@@ -7310,6 +7356,7 @@ return JSON.stringify(funde,null,1);
               wer:(z.querySelector('.nw-tz-t small') || {}).textContent || '', zeichen:!!z.querySelector('.nd-tz-z svg'),
               ziel:z.getAttributeNames().filter(a => a.indexOf('data-') === 0).join(',')})) : [],
             nachWer:w >= 0 && k[w + 1] ? k[w + 1].className + '|' + k[w + 1].textContent : '',
+            regel:k.length && k[k.length - 1].matches('details.bl-regel:not([open])') ? k[k.length - 1].textContent : '',
             mal:[...d.querySelectorAll('.eh-g-t > small')].map(x => x.textContent), text:d.textContent}; };
         const alt = JSON.parse(JSON.stringify(s)); alt.dataRef.tagesschluss.forEach(z => { delete z.nach; delete z.wieder; });
         const p = st.find(x => (x.dataRef||{}).type === 'potd');
@@ -7327,8 +7374,10 @@ return JSON.stringify(funde,null,1);
          `Am Ende des Tages stehen dieselben Zeilen wie im Blatt der Tafel: Eintrag, wer, rechts Gesicht und beim Insignium sein Zeichen (${n.zeilen.map(z => z.label + ' / ' + z.wer).join(' · ')})`);
       ok(JSON.stringify(e.alt) === JSON.stringify(n) && !!insZ,
          'eine gespeicherte Zeile ohne neue Lage zeigt dasselbe Zeichen und denselben Namen der Stufe', JSON.stringify((e.alt || {}).zeilen));
-      ok(/^nw-hinweis/.test(n.nachWer || '') && /Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt\. Die ersten zwei Male zählen voll, danach immer weniger\./.test(n.nachWer || ''),
-         `der Satz zum Strich steht direkt unter „Wer was geholt hat“, in einfachen Worten (${String(n.nachWer || '').slice(0, 90)})`);
+      // Der Satz zum Strich steht auf Abruf am Ende [§C45]: unter „Wer was
+      // geholt hat" stand er vor jeder Kachel, auch für den, der ihn kannte.
+      ok(!/^nw-hinweis/.test(n.nachWer || '') && /Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt\. Die ersten zwei Male zählen voll, danach immer weniger\./.test(n.regel || ''),
+         `der Satz zum Strich steht zugeklappt unter „So wird gezählt“ am Ende, nicht unter „Wer was geholt hat“ (${String(n.regel || n.nachWer || '').slice(0, 90)})`);
       const MAL = /^(Erstes Mal|\d+\. Mal|\d+\. und \d+\. Mal|\d+\. bis \d+\. Mal)$/;
       ok(n.mal.length > 5 && n.mal.every(m => MAL.test(m)) && n.mal.some(m => / (und|bis) /.test(m)),
          `das wievielte Mal steht in Worten, nicht als „2.–3. Mal“ (${n.mal.filter(m => !MAL.test(m)).slice(0, 3).join(', ') || n.mal.slice(0, 4).join(', ')})`);

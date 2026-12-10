@@ -443,16 +443,18 @@
   .rek.fuegung .rek-w{color:var(--silber);text-shadow:none}
   .rek.schatten .rek-w{color:var(--red);text-shadow:none}
   .rek.offen .rek-ev{font-style:italic;margin-top:3px}
-  /* Der Beleg des Halters im Blatt eines Rekords: Gesicht, Name, Zeitpunkt
-     und der ganze Beleg, in der Farbe der Kammer wie die Karte im Reiter. */
-  .rek-halt{display:flex;flex-direction:column;gap:10px;margin:0 0 14px;padding:12px 14px;
-    border:1px solid var(--line);border-radius:14px;background:var(--surface2)}
-  .rek-halt-z{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:center;cursor:pointer}
-  .rek-halt-n{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink)}
-  .rek-halt-n span{font-size:10.5px;color:var(--muted);white-space:nowrap}
-  .rek-halt .rek-ev{font-size:12.5px;color:var(--ink2)}
-  .rek-halt.fuegung .rek-w{color:var(--silber);text-shadow:none}
-  .rek-halt.schatten .rek-w{color:var(--red);text-shadow:none}
+  /* Der Beleg des Halters unter dem Podest [§C45]: je Halter eine Zeile mit
+     Name, Satz und dem, was er an Prestige bringt. Gesicht und Zahl trägt
+     das Podest darüber; vorher stand der Halter in einer eigenen Karte über
+     dem Podest und darin noch einmal. */
+  .rek-halt{display:flex;flex-direction:column;gap:7px;margin:-4px 0 12px;padding:10px 13px;
+    border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .rek-halt-z{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;cursor:pointer;
+    font-size:13px;color:var(--ink)}
+  .rek-halt-z > b{font-weight:700}
+  .rek-halt .rek-ev{flex:1 1 150px;min-width:0;font-size:12.5px;color:var(--ink2)}
+  .rek-pp{margin-left:auto;font-size:11px;font-weight:700;color:var(--gold);white-space:nowrap}
+  .rek-pp.aus{color:var(--muted);font-weight:600}
   /* Der Feldstreifen: jeder im Rennen ein Punkt, der Halter groß am
      rechten Ende, daneben der Erste, der ihn nicht hält. */
   .rek-feld{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
@@ -481,24 +483,8 @@
      wäre schlimmer — die Pille ist die einzige Stelle, die den Zeitraum nennt. */
   .rek-p.zeit{color:var(--ink2)}
 
-  /* Die Faktenzeilen im Rekord-Blatt: Prestige, Zeitraum, ab wann jemand
-     gewertet wird. Sätze und keine Werte — in einer Zahlenreihe liefen sie
-     in die Nachbarzelle. Die Zahl des Prestiges steht in Gold und fett, die
-     Rechnung dahinter klein darunter: vorher stand dort „Grundwert 40" in
-     derselben Schrift wie alles andere. */
-  .rek-def{margin-top:12px;display:flex;flex-direction:column;gap:1px;
-    background:var(--line);border:1px solid var(--line);
-    border-radius:var(--r-sm);overflow:hidden}
-  .rek-df{background:var(--surface);display:grid;grid-template-columns:96px 1fr;
-    gap:10px;padding:9px 11px}
-  .rek-df .l{font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
-    letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-top:2px}
-  .rek-df .v{font-size:12px;color:var(--ink2);line-height:1.45}
-  .rek-df .v b{color:var(--gold);font-weight:800;font-size:13px}
-  .rek-df .v small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
-
-  /* Verfolger unter dem Podest im Rekord-Blatt. */
-  .rek-verfolger{margin-top:12px;display:flex;flex-direction:column;gap:1px;
+  /* Verfolger unter dem Podest im Rekord- und Chronik-Blatt. */
+  .rek-verfolger{margin-top:0;display:flex;flex-direction:column;gap:1px;
     background:var(--line);border:1px solid var(--line);
     border-radius:var(--r-sm);overflow:hidden}
   .rvf{background:var(--surface);display:grid;

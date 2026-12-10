@@ -1,0 +1,53 @@
+# §C45 Erst die Antwort, die Regel auf Abruf
+
+## Regel
+
+- Ein Blatt beantwortet zuerst seine Frage: was gemessen wird, als ein Satz unter dem Kopf (`.chron-hero`, ein Strich statt eines Kastens), darunter wer vorn liegt, als Podest oder Held. Was erklärt, steht darunter, nicht davor.
+- Eine Aussage, eine Darstellung. Eine Rangliste steht einmal, als Podest mit der Liste der übrigen; kein Punktstreifen „Wo im Feld“ und kein Satz „Dahinter: …“ daneben. Der Halter steht als Zeile unter dem Podest, mit dem Prestige, das ihm der Eintrag bringt (`.rek-halt`), nie als eigene Karte darüber. Ein Satz steht einmal: trägt ihn das Podest, nennt die Zeile des Halters nur Namen und Prestige, und unter den Zellen des Belegs steht „k von n“ (`kurz`). Eine Grafik, deren Linien sich nicht bewegen, fällt weg.
+- Die Regel steht auf Abruf: Erklärung, Zeitraum, Mindestzahl, Klasse, Art, die Rechnung des Prestiges und der Satz zum Strich einer Ehrung stehen unter „So wird gezählt“ am Ende des Blatts, zugeklappt (`regelFaltHtml`), nie als Tabelle oder Absatz zwischen den Zahlen.
+- Eine Überschrift trennt, sie zählt nicht: neben ihr steht keine Zahl, die das Blatt darunter schon zeigt („11 von 11 in der Wertung“, „49 insgesamt“, „Monatsenden“, „5 erfüllen die Bedingung“).
+- Wer in einem Blatt mehrfach vorkäme, steht einmal: das Insignium-Blatt zeigt je Spieler einen Block aus Weg durch die Stufe und einer Zeile, was der Tag an Prestige brachte und woher; die Ehrung zeigt je Spieler vier Kacheln, der Rest klappt auf („N weitere“, nie „1 weitere“).
+
+## Stellen
+
+`regelFaltHtml` (16-sheet-infra.js), `belegHtml` und `belegVerlaufHtml` (05b-recap-teile.js), `showChronicle` und `showDisziplin` (35-chronik-ui.js), `showAward` (14-top5-listen.js), `_ndInsTagBlatt` (30d-news-insignium.js), `_ndEhrungBlatt` und `_ehrungBloeckeHtml` (30e-news-ehrung.js), `.bl-regel` (05-nav-sheet.css), `.rek-halt` (04-awards.css), `.chron-hero` (11-chronik.css), `.ni-bw-q` und `.eh-mehr` (16-spieltag.css).
+
+## Prüfung
+
+`tests/tafel` öffnet jedes Rekord-Blatt, jede Monatschronik der letzten drei Saisons und jedes Award-Blatt und zählt nach: kein „Wo im Feld“, keine Zahl neben einer Überschrift, keine Faktentabelle, kein Absatz und kein Punktstreifen, genau ein „So wird gezählt“ in Rekord und Chronik, zugeklappt und als letzter Abschnitt, und der Halter steht unter dem Podest. `tests/blatt` prüft, dass der Satz zum Strich einer Ehrung zugeklappt am Ende steht und nicht unter „Wer was geholt hat“.
+
+## Herleitung
+
+Ein Rekord-Blatt las sich wie eine Bedienungsanleitung, bevor es sagte, wer
+vorn liegt. Unter dem Kopf „Der höchste Gipfel“ standen der Reihe nach: die
+Bedingung in einem Kasten, eine Karte des Halters mit „594 Elo, nie stand
+jemand höher“, eine Tabelle aus Prestige („zählt als 4. Rekord von Leon zu
+71 %“), Zeitraum und Mindestzahl, ein Absatz, wie die Elo zählt, ein
+Punktstreifen „Wo im Feld · 11 im Rennen“ mit „Dahinter: Julian mit 502.“,
+eine Grafik mit drei waagerechten Linien von Juni bis heute, und dann „Die
+Tafel · 11 von 11 in der Wertung“ mit demselben Halter auf Platz 1. Wer
+das Blatt öffnete, sah denselben Menschen dreimal und dieselbe Rangliste
+dreimal, und die Rechnung des Prestiges stand vor der Antwort. Das
+Chronik-Blatt trug dazu eine Zahlenreihe aus Klasse, Art und Prestige und
+bis zu drei Absätze, und „2 von 8 Spieltagen ohne Niederlage“ stand im
+Podest, in der Zeile des Halters und unter den Zellen. Das Award-Blatt
+hatte „So wird gewertet“ als offenen Text.
+
+Gestrichen wurde nichts, was eine Frage beantwortet: die Bedingung steht
+als Satz unter dem Kopf, das Podest ist die Antwort, der Halter und sein
+Prestige stehen als Zeile darunter, die übrigen als Liste. Woraus der Wert
+besteht und wie knapp er ist, bleiben als Grafik. Alles, was erklärt, wie
+gezählt wird, steht in einer Zeile am Ende, die aufklappt — gleich benannt
+in jedem Blatt; vorher hieß sie hier „So wird gewertet“ und dort „So wird
+gezählt“.
+
+Dieselbe Frage stellte sich in zwei Story-Blättern. Das Insignium-Blatt
+nannte jeden Spieler dreimal: im Kopf, unter „Die Bewegungen“ mit seinem
+Weg und unter „Woher das Prestige kommt“ noch einmal mit Stand, Abstand zur
+nächsten Stufe (den der Weg darüber schon zeichnet), einer Zeile je Quelle,
+einer je Eintrag und der Summe. Jetzt steht unter dem Weg eine Zeile:
+„+97 Prestige · +89 aus Monatschroniken · +8 aus Auszeichnungen“. Die
+Ehrung einer Woche mit 58 Auszeichnungen stand als 29 Zeilen Kacheln da,
+und vor der ersten stand ein Satz zum Strich unter jeder Kachel, auch für
+den, der ihn kannte. Jetzt zeigt sie je Spieler die vier seltensten, der
+Rest klappt auf, und der Satz steht am Ende auf Abruf.

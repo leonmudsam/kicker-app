@@ -215,10 +215,14 @@ function _insBewegungenHtml(liste){
 }
 
 // ── Das Blatt ───────────────────────────────────────────────────────
-// Oben die Bewegung der Schlagzeile groß, darunter jede Bewegung mit ihrem
-// Weg durch die Stufe und den drei Quellen des Prestiges an diesem Tag
-// (`_ndWirkungBlock`, dasselbe Bauteil wie im Blatt eines Rekords oder einer Chronik [§C27]) und am Ende
-// die Leiter der Liga, wie sie an diesem Abend stand.
+// Oben die Bewegung der Schlagzeile groß, darunter je Spieler ein Block: der
+// Weg durch die Stufe und in einer Zeile, was der Tag an Prestige brachte und
+// woher (`_ndWirkungQuellen`, dieselbe Rechnung wie im Blatt eines Rekords
+// oder einer Chronik [§C27]), am Ende die Leiter der Liga, wie sie an diesem
+// Abend stand. Vorher stand jeder Spieler dreimal da: im Kopf, unter „Die
+// Bewegungen" mit seinem Weg und unter „Woher das Prestige kommt" noch einmal
+// mit Stand, Abstand zur nächsten Stufe (den der Weg darüber zeichnet),
+// einer Zeile je Quelle und je Eintrag und der Summe darunter.
 function _ndInsTagBlatt(s){
   const d = (s && s.dataRef) || {}, l = _insZuege(d), pm = pmap(), z = l[0];
   if(!z || !pm[z.pid]) return null;
@@ -246,16 +250,31 @@ function _ndInsTagBlatt(s){
   const je = {};
   l.forEach(x => { if(pm[x.pid] && d.laufbahn && d.laufbahn[x.pid]) je[x.pid] = d.laufbahn[x.pid]; });
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
+  const tagMs = new Date(s.when).getTime();
+  // Die Zahl des Tages und ihre Quellen in einer Zeile. Eine Quelle allein
+  // steht als Wort ohne zweite Zahl („+22 Prestige aus Auszeichnungen"),
+  // mehrere mit ihrer Zahl. Ohne gespeicherte Stände steht nichts [§C31].
+  const herkunft = pid => {
+    const w = je[pid]; if(!w) return '';
+    const delta = Math.round(Number(w.nach) || 0) - Math.round(Number(w.vor) || 0);
+    if(!delta) return '';
+    const q = _ndWirkungQuellen(pid, w, tagMs);
+    const vz = v => (v < 0 ? '\u2212' : '+') + Math.abs(v);
+    const teile = q ? [[q.mon, 'Monatschroniken'], [q.rek, 'Rekorden'], [q.aus, 'Auszeichnungen']]
+      .map(([v, t]) => [Math.round(v), t]).filter(([v]) => v) : [];
+    const rest = teile.length === 1 ? `aus ${teile[0][1]}`
+      : teile.map(([v, t]) => `${vz(v)} aus ${t}`).join(' · ');
+    return `<div class="ni-bw-q"><b class="num${delta < 0 ? ' r' : ''}">${vz(delta)} Prestige</b>${rest ? `<span>${esc(rest)}</span>` : ''}</div>`;
+  };
   const weg = l.filter(x => pm[x.pid]).map(x => `<div class="ni-bw">${rcpAvHtml(x.pid, 20, {})}`
     + `<b>${esc(pm[x.pid].name)}</b><span>${esc(_insLageName(x.vor))} → ${esc(_insLageName(x.nach))}</span></div>`
-    + _insWegHtml(x.pid, x.nach.punkte, x.vor.punkte)).join('');
+    + _insWegHtml(x.pid, x.nach.punkte, x.vor.punkte) + herkunft(x.pid)).join('');
   const leiter = Array.isArray(d.leiter) ? _newsLigaLeiter({je:d.leiter}) : '';
   // Die Karte eines Schlusses nennt, was er vergab: daher kommt die Bewegung,
   // ohne Partie [§11.0e].
   const woche = d.schluss === 'woche';
   return {kopf, mitte: ab(l.length > 1 ? 'Die Bewegungen' : 'Der Weg durch die Stufe', weg)
     + (woche ? ab('Am Ende der Woche vergeben', _newsAbschlussHtml(d.grund, true)) : '')
-    + ab('Woher das Prestige kommt', _ndWirkungBlock(je, null, new Date(s.when).getTime()))
     + ab(woche ? 'Die Leiter der Liga nach der Woche' : 'Die Leiter der Liga an diesem Tag', leiter)};
 }
 

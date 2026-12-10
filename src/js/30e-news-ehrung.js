@@ -650,11 +650,14 @@ function _ndEhrungBlatt(s){
   const g = d.gegenstueck;
   const gegen = g && pm[g.pid] ? `<div class="nd-section">Der härteste Tag</div>${_spGegenHtml(g)}` : '';
   return {kopf, mitte: anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
-    + `<div class="nd-section">Wer was geholt hat</div>`
-    + `<div class="nw-hinweis eh-strich">Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. `
-    + `Die ersten zwei Male zählen voll, danach immer weniger.</div>${_ehrungBloeckeHtml(sp)}`
+    + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
     + (d.tagesschluss ? (h => h ? `<div class="nd-section">Am Ende des Tages</div>${h}` : '')(_ehrungSchlussHtml(d.tagesschluss, {blatt:d.tag || null})) : '')
-    + gegen};
+    + gegen
+    // Der Satz zum Strich steht auf Abruf am Ende [§C45]: unter „Wer was
+    // geholt hat" stand er vor jeder Kachel, auch für den, der ihn schon
+    // kannte, und schob die Namen eine Zeile tiefer.
+    + regelFaltHtml({saetze:['Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. '
+      + 'Die ersten zwei Male zählen voll, danach immer weniger.']})};
 }
 // Je Spieler sein Kasten, im Blatt einer Ehrung und unter dem Spieler des
 // Tages derselbe [§C27].
@@ -686,12 +689,20 @@ function _ehrungBloeckeHtml(sp){
   // Eine seltene und eine legendäre standen vorher als eigene Zeile über
   // die ganze Breite, mit „Selten · 1. Mal" und „+25 von 25": dieselbe
   // Angabe in einer anderen Form, und „von 25" wiederholte die Zahl daneben.
+  // Vier Kacheln je Spieler, der Rest auf Abruf [§C45]: eine Woche mit
+  // 58 Auszeichnungen stand als 29 Zeilen Kacheln da, und die
+  // Pflichterfüller des Fünften schoben den Sechsten aus dem Bild. Die
+  // seltensten stehen vorn (`posten` ist so geordnet). Bleibt nur eine
+  // übrig, steht sie mit da: „1 weitere" verbirgt nichts.
   return (Array.isArray(sp) ? sp : []).filter(x => x && pm[x.pid]).map((x, i) => {
     const posten = x.posten || [];
+    const vorn = posten.length > 5 ? posten.slice(0, 4) : posten, mehr = posten.slice(vorn.length);
     return `<div class="eh-p" style="--i:${i}">
       <div class="eh-p-k" data-pid="${esc(x.pid)}" style="cursor:pointer">${rcpAvHtml(x.pid, 30, {})}
         <b>${esc(pm[x.pid].name)}</b><em class="num">+${_ehZahl(x.summe)}</em></div>
-      ${posten.length ? `<div class="eh-g">${posten.map(q => kachel(q, x.pid)).join('')}</div>` : ''}
+      ${vorn.length ? `<div class="eh-g">${vorn.map(q => kachel(q, x.pid)).join('')}</div>` : ''}
+      ${mehr.length ? `<details class="eh-mehr"><summary>${mehr.length} weitere</summary>`
+        + `<div class="eh-g">${mehr.map(q => kachel(q, x.pid)).join('')}</div></details>` : ''}
     </div>`;
   }).join('');
 }

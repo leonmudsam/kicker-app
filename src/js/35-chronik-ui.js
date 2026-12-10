@@ -352,14 +352,47 @@ function showDisziplin(tid, sid){
     ? T.awarded.filter(a => a.pid === eigene[0].pid && chronikUeberschattet(T, a) === eigene[0]) : [];
   const zweitM = reihe.find(r => !halterM.has(r.pid)) || null;
   const zweitMA = zweitM ? belegAnteil(zweitM.wert) : null;
-  const beleg = reihe.length ? belegHtml({
+  // Unter den Zellen steht nur „2 von 8" (`kurz`): der ganze Satz steht im
+  // Podest darüber, und im Blatt stand er dreimal untereinander [§C45].
+  const beleg = reihe.length ? belegHtml({kurz:true,
     ev: (eigene[0] && eigene[0].ev) || (reihe[0] && reihe[0].wert) || '',
-    feld: reihe.map(r => ({v:r.v, t:_chronKurz(r.wert), er:halterM.has(r.pid)})),
-    dahinter: zweitM ? `Dahinter: <b>${esc(pname(zweitM.pid))}</b> mit ${esc(_chronKurz(zweitM.wert))}.` : '',
     zweiter: zweitMA && _belegIstQuote(zweitM.wert, zweitMA) ? {name:pname(zweitM.pid), q:zweitMA.k / zweitMA.n} : null
   }) : '';
 
-  // Der Kopf jedes Blatts [§C27]; der Kasten darunter trägt die Bedingung.
+  // Was der Eintrag bringt, steht an seiner Zeile; Klasse, Art, die
+  // Rechnung des Prestiges und warum ein Eintrag nichts bringt, auf Abruf
+  // [§C45]. Vorher standen sie als Zahlenreihe und bis zu drei Absätze
+  // zwischen Bedingung und Podest.
+  const punkteVon = a => {
+    const sch = chronikUeberschattet(T, a);
+    return sch ? 0 : chronikPunkte(def.id, a.wert);
+  };
+  const halterHtml = eigene.length ? `<div class="rek-halt${monatSchatten ? ' schatten' : ''}">${eigene.map(a => {
+    const pk = punkteVon(a);
+    // Ohne den Satz des Eintrags: ihn trägt das Podest darüber.
+    return `<div class="rek-halt-z" data-tplayer="${esc(a.pid)}"><b>${esc(pname(a.pid))}</b>`
+      + (pk > 0 ? `<span class="rek-pp num">+${pk} Prestige</span>` : monatSchatten ? '' : `<span class="rek-pp aus">kein Prestige</span>`)
+      + `</div>`;
+  }).join('')}</div>` : '';
+  const klasse = CHRONIK_KLASSE_NAME[def.klasse], art = CHRONIK_ART_NAME[def.kunst];
+  const w0 = eigene.length ? eigene[0].wert : undefined;
+  const pz = schattenM ? 0 : chronikPunkte(def.id, w0);
+  const bonus = chronikUeber(def.id, w0) == null ? null : chronikBonus(def.id, w0);
+  const regel = regelFaltHtml({
+    saetze:[def.wie ? esc(def.wie) : '',
+      schattenM ? `„${esc(schattenM.name)}“ wiegt in diesem Monat schwerer. Diese Chronik bleibt in der Tafel, bringt aber kein Prestige.` : '',
+      loescht.length ? `Wiegt in diesem Monat schwerer als ${esc(_namenListe(loescht.map(a => '„' + a.name + '“')))}. ${
+        loescht.length === 1 ? 'Sie bleibt' : loescht.length === 2 ? 'Beide bleiben' : 'Alle bleiben'} in der Tafel, ${esc(pname(eigene[0].pid))} bekommt dafür aber kein Prestige.` : ''],
+    zeilen:[klasse ? ['Klasse', esc(klasse)] : null,
+      art && art !== klasse ? ['Art', esc(art)] : null,
+      klasse ? ['Prestige', pz > 0 ? `<b class="num">+${pz}</b>${bonus > 0 ? `<small>${CHRONIK_GRUNDWERT} + ${bonus} Bonus</small>` : ''}`
+        : `<b class="num">0</b>${schattenM ? '<small>überschattet</small>' : ''}`] : null]
+  });
+  const rest = reihe.slice(3);
+  // Die Frage mit dem Beinamen, das Podest des Monats mit allen, die die
+  // Bedingung erfüllen, der Beleg, die Regel [§C45]. Über dem Podest stand
+  // „Dieser Monat · 5 erfüllen die Bedingung", und wer nach dem dritten
+  // kam, stand nirgends.
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:monatSchatten ? 'rot' : 'gold', titel:def.name,
       unter:'Monatschronik · ' + seasonLabel(sid) + (T.live ? ' · läuft noch' : '')})}
@@ -367,33 +400,28 @@ function showDisziplin(tid, sid){
          Zeilenende und „%" allein am Anfang der nächsten. */''}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
       <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
-      ${/* Der Beiname stand nur im Profilkopf [§C39], und im Blatt der
-            Wertung war nicht zu sehen, wie ihr Halter dort heisst: „Der
-            Nervenkitzel" macht seinen Traeger zum „Dauerzitterer", und
-            beide Namen standen nirgends nebeneinander. Er sitzt IM Kopf
-            des Blatts, weil er zur Wertung gehoert und nicht zu ihren
-            Zahlen — die Zahlenreihe darunter traegt die vier Angaben,
-            die ihren Wert bestimmen [§C39]. Er heisst nie wie die Wertung;
-            hiess er so wie bei „Der Beidfuessige", trug das Profil keinen
-            Beinamen, sondern den Namen der Wertung. */
+      ${/* Der Beiname gehört zur Wertung und nicht zu ihren Zahlen [§C39]:
+            er steht bei der Bedingung. Er heißt nie wie die Wertung. */
         def.beiname ? `<span class="chron-kose"><i>Beiname im Profil</i>`
         + `<b>${esc(def.beiname)}</b></span>` : ''}
     </div>
-    ${_chronFaktenHtml(def, eigene.length ? eigene[0].wert : undefined, schattenM)}
-    ${schattenM ? `<div class="tnote">„${esc(schattenM.name)}“ wiegt in diesem Monat schwerer. Diese Chronik bleibt in der Tafel, bringt aber kein Prestige.</div>` : ''}
-    ${loescht.length ? `<div class="tnote">Wiegt in diesem Monat schwerer als ${esc(_namenListe(loescht.map(a => '„' + a.name + '“')))}. ${
-      loescht.length === 1 ? 'Sie bleibt' : loescht.length === 2 ? 'Beide bleiben' : 'Alle bleiben'} in der Tafel, ${esc(pname(eigene[0].pid))} bekommt dafür aber kein Prestige.</div>` : ''}
-    ${def.wie ? `<div class="tnote">${esc(def.wie)}</div>` : ''}
-    ${beleg}
     ${rang.length
-      ? `<div class="pp-sec-title" style="margin-top:14px"><div class="l"><h4>Dieser Monat</h4></div>
-           <div class="m num">${rang.length} erfüllt${rang.length === 1 ? '' : 'en'} die Bedingung</div></div>
-         ${podest}`
+      ? podest + halterHtml + (rest.length ? `<div class="rek-verfolger">${rest.map(r => {
+          const p = pmap()[r.pid];
+          return `<div class="rvf" data-tplayer="${esc(r.pid)}">
+            <span class="p num">${_chronPlatz(reihe, r) || ''}</span>
+            ${p ? avHtml(p, 'width:21px;height:21px;font-size:9px;border-radius:7px') : ''}
+            <span class="n">${esc(p ? p.name : '?')}</span>
+            <span class="w num">${esc(_chronKurz(r.wert))}</span>
+          </div>`;
+        }).join('')}</div>` : '')
       : (eigene.length
           ? `<div class="tplates">${eigene.map(a => _titlePlateHtml(a, {keinDetail:true})).join('')}</div>`
           : emptyState('scroll', T.live
               ? 'Diese Bedingung erfüllt in diesem Monat noch niemand.'
               : 'Diese Bedingung hat in diesem Monat niemand erfüllt.'))}
+    ${beleg}
+    ${regel}
   `);
   _bindChronikClicks(document.getElementById('sheet'));
 }
@@ -428,38 +456,36 @@ function showChronicle(cid){
         return `<b class="num">+${Math.round(q.p)}</b> für ${n}`
           + (warum.length ? `<small>${warum.join(' · ')}</small>` : '');
       })();
-  // Der ganze Beleg jedes Halters: Zahl, wogegen, woraus und wann — wie auf
-  // der Karte im Reiter, mit dem Gesicht dazu. Bei geteilten Rekorden steht
-  // jeder mit seinem eigenen Beleg.
-  const halterHtml = h ? `<div class="rek-halt${def.neg ? ' schatten' : def.kind === 'fuegung' ? ' fuegung' : ''}">${
-    (h.holders && h.holders.length ? h.holders : [{pid:h.pid, ev:h.ev, zeit:h.zeit}]).slice(0, 3).map(x => {
-      const p = pmap()[x.pid], ev = String(x.ev || '');
-      const m = ev.match(/^([+\u2212-]?\d[^\s]*(?:\s?%)?)\s+(.*)$/);
-      return `<div class="rek-halt-z" data-tplayer="${esc(x.pid)}">
-        ${p ? avHtml(p, 'width:34px;height:34px;font-size:12px;border-radius:11px') : ''}
-        <div class="rek-halt-b"><div class="rek-halt-n"><b>${esc(pname(x.pid))}</b>${
-          x.zeit ? `<span class="num">${esc(String(x.zeit))}</span>` : ''}</div>
-        <div class="rek-wz">${m ? `<span class="rek-w num">${esc(m[1])}</span><span class="rek-ev">${esc(m[2])}</span>`
-          : `<span class="rek-ev">${esc(ev)}</span>`}</div></div></div>`;
+  // Der Beleg jedes Halters steht als Zeile unter dem Podest, mit dem
+  // Prestige, das er ihm bringt [§C45]. Vorher stand der Halter in einer
+  // eigenen Karte über dem Podest und darin noch einmal als Platz 1, und
+  // zwischen beiden eine Tabelle aus Prestige, Zeitraum und Mindestzahl.
+  const halter = h ? (h.holders && h.holders.length ? h.holders : [{pid:h.pid, ev:h.ev, zeit:h.zeit}]) : [];
+  const halterHtml = halter.length ? `<div class="rek-halt${def.neg ? ' schatten' : def.kind === 'fuegung' ? ' fuegung' : ''}">${
+    halter.map(x => {
+      const qx = def.basis > 0 ? rekordQuelleVon(x.pid, cid) : null;
+      return `<div class="rek-halt-z" data-tplayer="${esc(x.pid)}"><b>${esc(pname(x.pid))}</b>`
+        + `<span class="rek-ev">${esc(String(x.ev || ''))}</span>`
+        + (qx && qx.p > 0 ? `<span class="rek-pp num">+${Math.round(qx.p)} Prestige</span>` : '') + `</div>`;
     }).join('')}</div>` : '';
-  // Zeitraum und Mindestzahl sind Sätze und keine Werte; „12 Spieltage mit
-  // je 3 Partien" lief in einer Kachel in die Nachbarzelle. Die Zeilen sind
-  // Text, Prestige vorn, weil es das ist, wonach man fragt.
-  const fakten = [
-    ['Prestige', prestige],
-    def.zeitraum ? ['Zeitraum', esc(def.zeitraum)] : null,
-    def.mind     ? ['Gewertet ab', esc(def.mind)] : null
-  ].filter(Boolean);
+  // Was gezählt wird, über welchen Zeitraum und ab wann, steht auf Abruf
+  // am Ende [§C45]; die Rechnung des Prestiges mit.
+  const regel = regelFaltHtml({
+    saetze:[def.wie ? esc(def.wie) : '',
+      halterN > 1 ? `${halterN} Spieler halten diesen Rekord gemeinsam und teilen sich sein Prestige, bis einer ihn überbietet.` : ''],
+    zeilen:[['Prestige', prestige],
+      def.zeitraum ? ['Zeitraum', esc(def.zeitraum)] : null,
+      def.mind ? ['Gewertet ab', esc(def.mind)] : null]
+  });
   // Der Beleg [§C27]: woraus der Bestwert besteht, wo er im Feld liegt, wie
   // knapp der Abstand ist und wie es dazu kam — aus chronicleRang und dem
   // Beleg des Katalogs, ohne zweite Rechnung.
   const halterSet = new Set(h ? (h.pids || [h.pid]) : []);
   const zweit = rang.find(r => !halterSet.has(r.pid)) || null;
   const zweitA = zweit ? belegAnteil(zweit.ev) : null;
-  const beleg = rang.length ? belegHtml({
+  // Den ganzen Satz trägt die Zeile des Halters; unter den Zellen „k von n".
+  const beleg = rang.length ? belegHtml({kurz:true,
     ev: h ? h.ev : '',
-    feld: rang.map(r => ({v:r.wert, t:_chronKurz(r.ev), er:halterSet.has(r.pid)})),
-    dahinter: zweit ? `Dahinter: <b>${esc(pname(zweit.pid))}</b> mit ${esc(_chronKurz(zweit.ev))}.` : '',
     zweiter: zweitA && _belegIstQuote(zweit.ev, zweitA) ? {name:pname(zweit.pid), q:zweitA.k / zweitA.n} : null,
     verlauf: cid
   }) : '';
@@ -473,39 +499,34 @@ function showChronicle(cid){
   // Gold für Können, Form und Bestmarke, Metall für die Fügung, Rot für
   // die Kehrseite [§C25].
   const rekTon = def.neg ? 'rot' : def.kind === 'fuegung' ? '' : 'gold';
+  // Vor dem Tor der Liga hieß es auch nach vierzehn Siegen in Folge nur
+  // „noch niemand", und woran es lag, stand nirgends.
+  const tor = rekordTor();
+  const leer = tor.offen ? 'Diesen Rekord hat noch niemand erreicht'
+    : `Die Rekorde werden vergeben, sobald die Liga ${CHRON_MIN_GAMES} Partien gespielt hat. Bisher sind es ${tor.n}.`;
+  // Die Frage, dann die Antwort als Podest, darunter der Beleg des Halters
+  // und wer dahinter liegt [§C45]. Die Überschrift „Die Tafel" mit „11 von
+  // 11 in der Wertung" fällt weg: das Podest ist die Tafel.
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:rekTon, titel:def.name, unter:'Liga-Rekord · ' + CHRON_KINDS[def.kind].label})}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
       <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
     </div>
-    ${halterHtml}
-    <div class="rek-def">${fakten.map(([l, v]) =>
-      `<div class="rek-df"><span class="l">${esc(l)}</span><span class="v">${v}</span></div>`
-    ).join('')}</div>
-    ${halterN > 1 ? `<div class="tnote">${halterN} Spieler halten diesen Rekord gemeinsam und teilen sich sein Prestige,
-      bis einer ihn überbietet.</div>` : ''}
-    ${def.wie ? `<div class="tnote">${esc(def.wie)}</div>` : ''}
-    ${beleg}
     ${rang.length
-      ? `<div class="pp-sec-title" style="margin-top:14px"><div class="l"><h4>Die Tafel</h4></div>
-           <div class="m num">${rang.length} von ${allChronicles().rated} in der Wertung</div></div>
-         ${_chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))}`
-      : emptyState('scroll', (() => {
-        // Vor dem Tor der Liga hieß es auch nach vierzehn Siegen in Folge nur
-        // „noch niemand", und woran es lag, stand nirgends.
-        const tor = rekordTor();
-        return tor.offen ? 'Diesen Rekord hat noch niemand erreicht'
-          : `Die Rekorde werden vergeben, sobald die Liga ${CHRON_MIN_GAMES} Partien gespielt hat. Bisher sind es ${tor.n}.`;
-      })())}
-    ${verfolger.length ? `<div class="rek-verfolger">${verfolger.map((r, i) => {
-      const p = pmap()[r.pid];
-      return `<div class="rvf" data-tplayer="${esc(r.pid)}">
-        <span class="p num">${_chronPlatz(rang.map(x => ({v:x.wert})), {v:r.wert}) || i + 4}</span>
-        ${p ? avHtml(p, 'width:21px;height:21px;font-size:9px;border-radius:7px') : ''}
-        <span class="n">${esc(p ? p.name : '?')}</span>
-        <span class="w num">${esc(_chronKurz(r.ev))}</span>
-      </div>`;
-    }).join('')}</div>` : ''}
+      ? _chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))
+        + halterHtml
+        + (verfolger.length ? `<div class="rek-verfolger">${verfolger.map((r, i) => {
+          const p = pmap()[r.pid];
+          return `<div class="rvf" data-tplayer="${esc(r.pid)}">
+            <span class="p num">${_chronPlatz(rang.map(x => ({v:x.wert})), {v:r.wert}) || i + 4}</span>
+            ${p ? avHtml(p, 'width:21px;height:21px;font-size:9px;border-radius:7px') : ''}
+            <span class="n">${esc(p ? p.name : '?')}</span>
+            <span class="w num">${esc(_chronKurz(r.ev))}</span>
+          </div>`;
+        }).join('')}</div>` : '')
+      : emptyState('scroll', leer)}
+    ${beleg}
+    ${regel}
     ${fussRek}
   `);
   _bindChronikClicks(document.getElementById('sheet'));

@@ -312,3 +312,23 @@
   .buehne-zeile{grid-column:1 / -1;text-align:center;font-size:10.5px;color:var(--muted);margin-top:4px}
   /* Fließtext eines Abschnitts, etwa „So wird gewertet". */
   .blatt-text{font-size:12.5px;color:var(--ink2);line-height:1.55;padding:0 2px}
+  /* Die Regel auf Abruf [§C45]: eine Zeile am Ende des Blatts, die
+     aufklappt. Der Pfeil dreht sich nur, er wartet auf nichts [§C43]. */
+  .bl-regel{margin:18px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+  .bl-regel summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 14px;
+    font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
+  .bl-regel summary::-webkit-details-marker{display:none}
+  .bl-regel summary .svg-ic,.bl-regel summary svg{width:15px;height:15px;color:var(--muted);flex:0 0 auto}
+  .bl-regel summary::after{content:"";margin-left:auto;width:7px;height:7px;flex:0 0 auto;
+    border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+    transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+  .bl-regel[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+  .bl-regel-in{padding:0 14px 13px;font-size:13px;line-height:1.55;color:var(--ink2)}
+  .bl-regel-in p{margin:0 0 8px}
+  .bl-regel-in dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:10px 0 0;
+    padding-top:10px;border-top:1px solid var(--line)}
+  .bl-regel-in dl:first-child{margin-top:0;padding-top:0;border-top:0}
+  .bl-regel-in dt{font:700 9.5px/1.9 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .bl-regel-in dd{margin:0;font-size:12.5px;color:var(--ink2)}
+  .bl-regel-in dd b{color:var(--gold);font-weight:800}
+  .bl-regel-in dd small{display:block;font-size:11px;color:var(--muted);margin-top:2px}

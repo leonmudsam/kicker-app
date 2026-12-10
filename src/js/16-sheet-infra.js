@@ -161,6 +161,23 @@ function blattAbschnittHtml(ic, titel, rechts){
     rechts ? `<em class="num">${esc(String(rechts))}</em>` : ''}</div>`;
 }
 
+// Die Regel auf Abruf [§C45]: was gezählt wird, über welchen Zeitraum, ab
+// wann jemand in die Wertung kommt und was es an Prestige bringt. Es stand
+// als Tabelle und Absatz zwischen Halter und Grafik, und ein Blatt las sich
+// wie eine Anleitung, bevor es sagte, wer vorn liegt. Zugeklappt am Ende
+// steht es dort, wo man nachsieht, und nicht im Weg. Ein `<details>`: es
+// öffnet ohne Skript und ohne Warten [§C43].
+//   o.saetze  Erklärungen als HTML, schon maskiert
+//   o.zeilen  [[Aufschrift, Wert als HTML]]
+function regelFaltHtml(o){
+  const saetze = (o.saetze || []).filter(Boolean);
+  const zeilen = (o.zeilen || []).filter(z => z && z[1]);
+  if(!saetze.length && !zeilen.length) return '';
+  return `<details class="bl-regel"><summary>${svgI('info')}<span>So wird gezählt</span></summary>`
+    + `<div class="bl-regel-in">${saetze.map(x => `<p>${x}</p>`).join('')}${zeilen.length
+      ? `<dl>${zeilen.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}</div></details>`;
+}
+
 // Der Kopf eines Blatts [§C27]: die Zeichenkachel in der Farbe der Rolle,
 // der Titel, darunter Zeitraum und Art. Blätter hatten fünf Köpfe — ein
 // leuchtender Kreis über der Mitte im Award-Blatt, ein nackter Titel im

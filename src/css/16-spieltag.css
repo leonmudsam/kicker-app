@@ -1536,6 +1536,12 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .ni-bw{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:12px}
 .ni-bw b{color:var(--ink)}
 .ni-bw span{color:var(--muted)}
+/* Was der Tag brachte, unter dem Weg: die Zahl in Gold, die Quellen leise
+   daneben [§C25]. */
+.ni-bw-q{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin:6px 0 4px;font-size:12px}
+.ni-bw-q b{color:var(--gold);font-weight:800}
+.ni-bw-q b.r{color:var(--red)}
+.ni-bw-q span{color:var(--muted)}
 .nd-rk-pf.ab path{stroke:var(--red)}
 .nd-is-gm.alt{opacity:.35}
 .nd-is{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
@@ -2526,6 +2532,13 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
    Wert, darunter der Name über die ganze Breite, der Strich als Unterkante
    in der Farbe ihrer Klasse [§C25]. */
 .eh-g{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 9px 9px}
+/* Der Rest eines Spielers auf Abruf [§C45]: eine leise Zeile unter den
+   ersten vier Kacheln, die aufklappt, ohne Skript und ohne Warten [§C43]. */
+.eh-mehr summary{list-style:none;cursor:pointer;padding:0 13px 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.eh-mehr summary::-webkit-details-marker{display:none}
+.eh-mehr summary::after{content:" ›";color:var(--muted)}
+.eh-mehr[open] summary{display:none}
+.eh-mehr .eh-g{padding-top:0}
 .eh-g-t.legendary .eh-q-m i{background:var(--gold)}
 .eh-g-t.rare .eh-q-m i{background:var(--purple)}
 .eh-g-t > .zk,.eh-g-o > .zk{position:relative;overflow:hidden}

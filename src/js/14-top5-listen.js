@@ -389,13 +389,10 @@ function showAward(key){
 
       // Der Beleg [§C27]: woraus der Wert besteht, wo er im Feld liegt und
       // wie knapp der Abstand zum Nächsten ist — aus derselben Liste.
-      const w = AW_WERT[key];
       const zweitE = arr.find(e => e.sort !== top.sort) || null;
       const zA = zweitE ? belegAnteil(zweitE.detail) : null;
       const belegAw = belegHtml({
         ev: top.z + ' ' + (top.detail || ''),
-        feld: w.f ? arr.map(e => ({v:w.f(e.x), t:e.z, er:e.sort === top.sort})) : null,
-        dahinter: zweitE ? `Dahinter: <b>${esc(zweitE.name)}</b> mit ${esc(zweitE.z)}.` : '',
         zweiter: zA && _belegIstQuote(zweitE.z + ' ' + zweitE.detail, zA) ? {name:zweitE.name, q:zA.k / zA.n} : null
       });
       const listLabel = isNeg ? 'Weitere Sünder' : 'Weitere Plätze';
@@ -417,8 +414,8 @@ function showAward(key){
   openSheet(`
     ${blattKopfHtml({ic:AW_IC[key] || 'trophy', ton:kopfTon, titel:meta.title, unter:pl + ' · Award'})}
     ${bodyHtml}
-    ${blattAbschnittHtml('info', 'So wird gewertet')}
-    <div class="blatt-text">${meta.why}</div>
+    ${/* Die Regel auf Abruf [§C45], unter demselben Namen wie in jedem
+         Blatt: hier hieß sie „So wird gewertet" und stand offen da. */''}${regelFaltHtml({saetze:[meta.why]})}
     ${fuss}`);
 
   // Die Bühne und der Fuß führen, wohin sie zeigen: eine Seite ins Duo, der
