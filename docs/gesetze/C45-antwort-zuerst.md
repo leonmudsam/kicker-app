@@ -7,7 +7,7 @@
 - Die Regel steht auf Abruf: Erklärung, Zeitraum, Mindestzahl, Klasse, Art, die Rechnung des Prestiges und der Satz zum Strich einer Ehrung stehen unter „So wird gezählt“ am Ende des Blatts, zugeklappt (`regelFaltHtml`), nie als Tabelle oder Absatz zwischen den Zahlen.
 - Eine Überschrift trennt, sie zählt nicht: neben ihr steht keine Zahl, die das Blatt darunter schon zeigt („11 von 11 in der Wertung“, „49 insgesamt“, „Monatsenden“, „5 erfüllen die Bedingung“, „Liga-Titel · 2 Titel“, „Nicht vergeben · 19“). Der Kopf eines Abschnitts (`blattAbschnittHtml`) nimmt keine Zahl an. Im Profil zählen Liga-Titel, Liga-Rekorde und Saisonverlauf nicht, was darunter steht; rechts neben dem Saisonverlauf steht nur, wohin die Form zeigt („Form stabil“, nicht „Ø Platz 6“).
 - Die Laufbahn zählt in keinem Kopf, was darunter steht (nicht „10 im Feld“ neben dem Fingerabdruck, nicht „17“ neben „Posten für Posten“). Ein Posten nennt unter seinem Namen, was er ist — Klasse und wie oft, Monat und Klasse, Kammer und mit wie vielen geteilt —, nicht seine Rechnung; „Wie die Punkte entstehen“ steht unter der Summe.
-- Das Blatt der Auszeichnungen zeigt zuerst, was einer geholt hat, in der Reihenfolge der Seltenheit; darunter steht unter „Noch nicht geholt“, was offen ist. Bei der Schande ebenso das Geholte zuerst.
+- Das Blatt der Auszeichnungen zeigt alle Karten in der Reihenfolge des Katalogs (legendär, selten, gewöhnlich), geholt oder nicht: jede Karte steht in jedem Profil an derselben Stelle. Bei der Schande ebenso das Geholte zuerst.
 - Wer in einem Blatt mehrfach vorkäme, steht einmal: das Insignium-Blatt zeigt je Spieler einen Block aus Weg durch die Stufe und einer Zeile, was der Tag an Prestige brachte und woher; die Ehrung zeigt je Spieler vier Kacheln, der Rest klappt auf („N weitere“, nie „1 weitere“). Der Kopf des Profils zeigt immer drei Elo-Kacheln, Aktuell, Spitze der Saison und Allzeit, auch bei gleichen Werten und ohne Partie in der Saison (dann ein Strich), und keine Unterzeile erklärt, was die Zahl schon zeigt.
 - Was die Bühne eines Partie-Blatts trägt, steht darunter nicht noch einmal: trägt ihr Kopf die Elo jedes Spielers, nennt der Abschnitt darunter nur, wer in der Tabelle den Platz gewechselt hat („In der Tabelle“); trägt er die Siegchance als Zahl, fällt die Skala weg. Erkannt wird beides am Inhalt des Kopfs, nicht an einer Liste seiner Klassen. Die Leiste des Tages zeigt die Stände ohne Uhrzeit; die Zeit der Partie steht im Kopf des Blatts.
 - Wo viele Einträge untereinander stehen — die Plaketten der Chronik der Saison, „Am nächsten dran“ unter „Nicht vergeben“, die Beinamen im Rückblick —, steht der Kern des Belegs, sein erster Teil vor „ · “ (`belegKern`); den ganzen Satz mit dem gewerteten Wert [§C39] nennt das Blatt der Chronik in seinem Podest, und ohne Blatt dahinter (die Plaketten im Profil) bleibt er ganz.
@@ -112,10 +112,11 @@ Zahl der gehaltenen Rekorde über zwei Karten und „N weitere anzeigen“,
 wobei die Schattenseiten in der Zahl fehlten und auf den Karten nicht, und
 „Saisonverlauf (6)“ über sechs Karten.
 
-Das Blatt der Auszeichnungen ordnete nur nach Seltenheit. Wer keine
-legendäre hatte, und das sind die meisten, öffnete es auf zwei Bildschirme
-voller Schlösser, bevor die erste eigene Auszeichnung kam. Jetzt steht das
-Geholte oben und das Offene darunter.
+Das Blatt der Auszeichnungen stellte eine Zeit lang das Geholte nach oben
+und das Offene unter „Noch nicht geholt“. Dann stand jede Karte in jedem
+Profil an einer anderen Stelle, und die Ordnung nach Seltenheit, an der man
+das Blatt liest, war zerrissen. Es bleibt bei der Reihenfolge des Katalogs;
+was geholt ist, erkennt man an Farbe und Zahl.
 
 In der Laufbahn stand unter jedem Posten seine Rechnung: „Gewöhnlich · 5×
 erreicht · zuletzt 1,8 P“, „August 2026 · selten · Können · Grundwert 30 +

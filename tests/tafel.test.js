@@ -453,18 +453,15 @@ const _aktive = K.eval(`activePlayers().length`);
       || (/Saisonverlauf/.test(x.t) && x.m && !/^[↗↘→] (Form steigend|Form fallend|Form stabil|stabil top [35])$/.test(x.m)))
       .map(x => x.t + ' · ' + x.m);
     if(/<h4>Liga Titel</.test(h)) k.push('Liga Titel statt Liga-Titel');
-    // Das Blatt der Auszeichnungen zeigt zuerst, was einer hat: nach
-    // Seltenheit allein öffnete es für einen Spieler ohne legendäre auf
-    // zwei Bildschirme voller Schlösser [§C45].
+    // Die Auszeichnungen stehen in der Reihenfolge des Katalogs, für jeden
+    // Spieler gleich; „Noch nicht geholt“ trennte eine Zeit lang das Geholte
+    // vom Rest, und jede Karte stand in jedem Profil woanders.
     document.getElementById('sheet').innerHTML = ''; showPlayerBadges(p.id);
-    const teile = document.getElementById('sheet').innerHTML.split('bsh-neg-divider');
-    const reihe = t => [...t.matchAll(/bsh-card (locked|unlocked)/g)].map(m => m[1]);
-    teile.forEach((t, j) => { const r = reihe(t), z = r.indexOf('locked');
-      if(z >= 0 && r.indexOf('unlocked', z) >= 0) k.push((j ? 'Schande' : 'Auszeichnungen') + ': ein Schloss vor dem Geholten'); });
-    const r0 = reihe(teile[0]);
-    if(!r0.length) k.push('Auszeichnungen: keine Karte');
-    if(r0.includes('locked') && r0.includes('unlocked') && !/Noch nicht geholt/.test(teile[0])) k.push('Auszeichnungen: ohne „Noch nicht geholt“');
-    return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0), k,
+    const bh = document.getElementById('sheet').innerHTML;
+    if(!/bsh-card/.test(bh)) k.push('Auszeichnungen: keine Karte');
+    if(/Noch nicht geholt/.test(bh)) k.push('Auszeichnungen: „Noch nicht geholt“');
+    const ids = [...bh.matchAll(/data-bid="([^"]*)"/g)].map(m => m[1]).join(',');
+    return {name:p.name, ids, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0), k,
       sub:[...teil.matchAll(/<div class="sub">([^<]*)<\\/div>/g)].map(m => m[1].trim()), kopf:kopf.length, titel:/<h4>Liga-?\\s?Titel</.test(h),
       v:[...teil.matchAll(/<div class="val">([^<]*)<\\/div>/g)].map(m => m[1].trim())}; }));
     } finally { seasons.slice(0, 2).forEach((x, j) => { x.player_id = alt[j]; }); invalidateCache(); } })()`));
@@ -475,8 +472,8 @@ const _aktive = K.eval(`activePlayers().length`);
   // Striche zeigen.
   const triDoppelt = tri.filter(x => x.n || x.v.length !== 3 || x.sub.some(t => /noch kein/.test(t)));
   const kopfZaehlt = tri.filter(x => x.k.length);
-  ok(tri.length > 4 && tri.every(x => x.kopf > 5) && tri.some(x => x.titel) && !kopfZaehlt.length,
-     'im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), und das Blatt der Auszeichnungen zeigt zuerst das Geholte, darunter „Noch nicht geholt“',
+  ok(tri.length > 4 && tri.every(x => x.kopf > 5) && tri.some(x => x.titel) && !kopfZaehlt.length && new Set(tri.map(x => x.ids)).size === 1 && tri[0].ids.length > 0,
+     'im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), und das Blatt der Auszeichnungen zeigt jede Karte in jedem Profil an derselben Stelle, in der Reihenfolge des Katalogs',
      kopfZaehlt.slice(0, 3).map(x => x.name + ' ' + x.k.join(' / ')).join(' · ') || tri.length + ' Profile');
   ok(tri.length > 4 && !triDoppelt.length && tri.some(x => new Set(x.v).size < 3),
      'im Profil stehen immer drei Elo-Kacheln, auch bei gleichen Werten, und keine erklärt, dass noch keine Partie gespielt ist',

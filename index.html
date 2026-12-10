@@ -7408,7 +7408,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.2e21503c';
+const BUILD_VERSION='2026.12.10.1296e087';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -18641,14 +18641,11 @@ function showPlayerBadges(playerId){
     </div>`;
   };
 
-  const _pos = ['legendary','rare','common'].flatMap(r => buckets[r].map(b => ({b, r})));
-  const _hat = x => earnedIds.has(x.b.id);
-  const _karten = xs => xs.map(x => renderCard(x.b, x.r)).join('');
-  const positiveCards = _karten(_pos.filter(_hat));
-  const offenCards = _karten(_pos.filter(x => !_hat(x)));
+  const positiveCards = ['legendary','rare','common']
+    .flatMap(r => buckets[r].map(b => renderCard(b, r)))
+    .join('');
 
-  const _neg = buckets.negative.map(b => ({b, r:'negative'}));
-  const negativeCards = _karten(_neg.filter(_hat).concat(_neg.filter(x => !_hat(x))));
+  const negativeCards = buckets.negative.map(b => renderCard(b, 'negative')).join('');
   const negativeBlock = negativeCards ? `
     <div class="bsh-neg-divider">
       <div class="bsh-neg-divider-line"></div>
@@ -18662,8 +18659,7 @@ function showPlayerBadges(playerId){
       unter:p.name + ' · ' + haveTotal + ' von ' + (buckets.legendary.length + buckets.rare.length + buckets.common.length + buckets.negative.length) + ' · ' + trigCount + '× geholt'})}
     <div style="height:12px"></div>
     ${counterHtml}
-    ${positiveCards ? `<div class="bsh-grid">${positiveCards}</div>` : ''}
-    ${offenCards ? `${positiveCards ? blattAbschnittHtml('lock', 'Noch nicht geholt') : ''}<div class="bsh-grid">${offenCards}</div>` : ''}
+    <div class="bsh-grid">${positiveCards}</div>
     ${negativeBlock}
   `);
   document.querySelectorAll('.bsh-card[data-bid]').forEach(el => {
