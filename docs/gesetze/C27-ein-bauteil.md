@@ -476,7 +476,7 @@ Story bauten je einen eigenen. Den Knopf zum Schließen setzt `openSheet`
 zusätzlich in eine Leiste, die beim Scrollen oben bleibt. Liegt ein Blatt
 darunter, steht links in ihr „‹ Name“ und führt eine Ebene zurück, und
 sobald der Kopf weggescrollt ist, steht sein Titel in der Mitte der Leiste
-(`_titelBeobachten`). Vorher schloss das Kreuz den ganzen Stapel, und
+(`_titelBeobachten`), auf einer deckenden Fläche, die bis unter den Titel reicht und dann weich ausläuft: die Leiste selbst ist nur 20 px hoch, und die Linien einer Rekord-Grafik liefen mitten durch den Titel. Vorher schloss das Kreuz den ganzen Stapel, und
 zurück ging es nur durch Wischen oder einen Knopf „Zurück zum Profil“, den
 manche Blätter bauten und andere nicht.
 **Eine Partie steht auf der Bühne** (`buehneHtml`): die Sieger links und

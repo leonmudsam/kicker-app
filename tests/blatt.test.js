@@ -1378,18 +1378,17 @@ const ok = (c, msg, det) => {
       const seg = r.querySelectorAll('.nd-wk-b em');
       return !seg.length || seg[0].getBoundingClientRect().width <= 0;
     }).length;
-    const out = {zellen, reihen: reihen.length, raus, ohneZuwachs,
+    const out = {zellen, reihen: reihen.length, raus, ohneZuwachs, zeilen: host.querySelectorAll('.nw-zeile').length,
       // Nur das Zeichen der Stufe, nicht der Pfeil eines Auf- oder Abstiegs.
       zeichen: host.querySelectorAll('.nd-wk-z > svg').length,
       werte: [...host.querySelectorAll('.nd-wk-d')].map(x => x.textContent.trim()).join(' ')};
     host.remove(); return out;
   });
-  ok(tafelBlatt.zellen.length >= 4
-     && tafelBlatt.zellen.some(z => /Bestmarke/.test(z))
-     && tafelBlatt.zellen.some(z => /Ausbau/.test(z))
-     && tafelBlatt.zellen.some(z => /Prestige/.test(z)),
-     'das Blatt eines Tafel-Moments nennt Wechsel, Ausbauten und Prestige in Zahlen',
-     tafelBlatt.zellen.join(' · '));
+  // Die Zahlenreihe über der Liste ist weg: die Bühne zählt nach Art [§C33].
+  // Zeilen ohne Halter (ältere Läufe) gehören keinem Spieler und stehen flach.
+  ok(tafelBlatt.zellen.length === 0 && tafelBlatt.zeilen === 3,
+     'ein Tafel-Moment ohne Halter zeigt seine drei Zeilen flach, ohne Zahlenreihe darüber',
+     tafelBlatt.zeilen + ' Zeilen · ' + tafelBlatt.zellen.join(' · '));
   ok(tafelBlatt.reihen === 2,
      'die Wirkung steht einmal je Spieler',
      tafelBlatt.reihen + ' Zeilen: ' + tafelBlatt.werte);
@@ -6513,7 +6512,7 @@ return JSON.stringify(funde,null,1);
     const sh = document.getElementById('sheet');
     for(const art of ['chron', 'disz', 'laufbahn']){
       auf();
-      const z = document.querySelector(`#nd .nw-tz[data-${art}]`);
+      const z = document.querySelector(`#nd .nd-tsp-z[data-${art}]`);
       if(!z) continue;
       const wert = z.getAttribute('data-' + art);
       const soll = art === 'chron' ? K(`CHRONICLE_BY_ID[${JSON.stringify(wert)}].name`)
@@ -6569,11 +6568,11 @@ return JSON.stringify(funde,null,1);
     if(!id) return null;
     K(`closeSheet(true); openNewsFeed(); openNewsDetail(${JSON.stringify(id)}); 'x'`);
     const nd = document.getElementById('nd');
-    const zeilen = [...nd.querySelectorAll('.nw-tz')];
+    const zeilen = [...nd.querySelectorAll('.nd-tsp-z')];
     const wortweise = [], raus = [];
     zeilen.forEach(z => {
       const zr = z.getBoundingClientRect();
-      z.querySelectorAll('.nw-label, .nw-tz-t small').forEach(e => {
+      z.querySelectorAll('.nd-tsp-t b, .nd-tsp-t small').forEach(e => {
         const rg = document.createRange(); rg.selectNodeContents(e);
         const zl = new Set([...rg.getClientRects()].filter(r => r.width > .5).map(r => Math.round(r.top))).size;
         const w = e.textContent.trim().split(/\s+/).length;
@@ -6592,14 +6591,15 @@ return JSON.stringify(funde,null,1);
     const reihen = new Set(zellen.map(c => Math.round(c.getBoundingClientRect().top))).size;
     const out = {zeilen:zeilen.length, wortweise, raus,
       achse: f ? Math.round(f.getBoundingClientRect().height) : 0,
-      uhrInZeile: zeilen.filter(z => /\d\d:\d\d/.test((z.querySelector('.nw-tz-t small') || {}).textContent || '')).length,
+      uhrInZeile: zeilen.filter(z => /\d\d:\d\d/.test((z.querySelector('.nd-tsp-t small') || {}).textContent || '')).length,
       partien: nd.querySelectorAll('.nw-zk').length,
+      gruppen: nd.querySelectorAll('.nd-tsp-g').length, zahlen: nd.querySelectorAll('.nd-tsp-k em').length,
       satz: !!nd.querySelector('.nd-desc') && /Laufbahn bleiben/.test(nd.querySelector('.nd-desc').textContent),
       zellen: zellen.map(c => c.textContent.trim()), reihen,
       verloren: (nd.querySelector('.nd-sec-r') || {}).textContent || '',
       // Ein Blatt zeigt alles: bei 360 px stand „Johan…" und „übernimmt Der
       // Höhe…" in der Wirkung auf die Laufbahn.
-      gekappt: [...nd.querySelectorAll('.nd-wk-n b, .nd-wk-n em, .nd-wk-g, .nd-wk-g b')]
+      gekappt: [...nd.querySelectorAll('.nd-tsp-k b, .nd-tsp-k em, .nd-tsp-t b, .nd-tsp-t small')]
         .filter(e => e.scrollWidth > e.clientWidth + 1 || getComputedStyle(e).textOverflow === 'ellipsis')
         .map(e => e.textContent.trim().slice(0, 30)),
       wirkungen: nd.querySelectorAll('.nd-wk').length,
@@ -6607,16 +6607,15 @@ return JSON.stringify(funde,null,1);
     K(`__vollZurueck(); closeNewsDetail(); closeSheet(true); 'x'`);
     return out;
   });
-  ok(voll && voll.zeilen === 19 && !voll.wortweise.length && !voll.raus.length,
+  ok(voll && voll.zeilen >= 19 && !voll.wortweise.length && !voll.raus.length,
      'ein voller Tafel-Moment: kein Wert drückt Eintrag oder Satz Wort für Wort zusammen, und kein Text läuft aus seiner Zeile',
      JSON.stringify(voll && {wortweise: voll.wortweise.slice(0, 3), raus: voll.raus.slice(0, 3)}));
-  ok(voll && voll.achse > 0 && voll.achse <= 100 && voll.uhrInZeile === 0 && voll.partien >= 2,
-     'die Säule über einer Partie bleibt flach, und Uhrzeit und Stand stehen einmal über ihren Zeilen statt in jeder',
+  ok(voll && voll.achse > 0 && voll.achse <= 100 && voll.uhrInZeile === 0 && voll.partien === 0,
+     'die Säule über einer Partie bleibt flach, und keine Zeile und kein Kopf dazwischen nennt Uhrzeit oder Stand: den Tag zeigt die Achse',
      JSON.stringify(voll && {achse: voll.achse, uhrInZeile: voll.uhrInZeile, partien: voll.partien}));
-  ok(voll && !voll.satz && voll.zellen.length === 4 && voll.reihen === 2 && !voll.zellen.some(z => /verloren/.test(z))
-     && /verloren/.test(voll.verloren),
-     'der Zuwachs steht einmal, die vier Zahlen zwei mal zwei, und was verloren ging, über der Wirkung',
-     JSON.stringify(voll && {satz: voll.satz, zellen: voll.zellen, reihen: voll.reihen, verloren: voll.verloren}));
+  ok(voll && !voll.satz && voll.zellen.length === 0 && !voll.verloren && voll.gruppen > 1 && voll.zahlen <= voll.gruppen,
+     'keine Zahlenreihe und kein Satz über der Liste: das Prestige steht einmal je Spieler im Kopf seiner Gruppe',
+     JSON.stringify(voll && {satz: voll.satz, zellen: voll.zellen, gruppen: voll.gruppen, zahlen: voll.zahlen, verloren: voll.verloren}));
   // ── Offen steht, was zählt ───────────────────────────────────────
   // In der Chronik der Saison standen alle Einträge untereinander, bei einem
   // Spieler zwölf, von denen elf nichts zählten. Offen steht je Spieler der
@@ -6677,8 +6676,8 @@ return JSON.stringify(funde,null,1);
   ok(zaehltOffen.fall && zaehltOffen.schattenZeile,
      'eine überschattete Chronik nennt auf ihrer Plakette die Schattenseite, die sie überschattet',
      JSON.stringify(zaehltOffen.fall));
-  ok(voll && voll.wirkungen > 0 && !voll.gekappt.length && voll.hinweise.some(h => /Prestige/.test(h)),
-     'in der Wirkung steht jeder Name und jeder Grund ganz, und die Gruppen sagen in einem Satz, was sie fürs Prestige heißen',
+  ok(voll && voll.wirkungen === 0 && !voll.gekappt.length && !voll.hinweise.length,
+     'in den Gruppen steht jeder Name und jeder Eintrag ganz, und kein Satz erklärt zwischen den Zeilen die Regel',
      JSON.stringify(voll && {gekappt: voll.gekappt.slice(0, 3), hinweise: voll.hinweise}));
 
   // ── Ein Blatt zeigt alles ─────────────────────────────────────────

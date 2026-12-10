@@ -83,8 +83,10 @@ const ok=(c,s)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+s);}
     await page.waitForTimeout(300);
     ok(await K(`document.getElementById('ndBg').classList.contains('show') && document.getElementById('nd').scrollTop===0 && document.querySelector('#nd .nd-title').textContent==='Die Partie 1'`),
       'Sofortiges Wiederöffnen überlebt den vorherigen Schließübergang');
-    // Die Tafel zeichnet entweder Gruppen oder die flache Liste. Beide
-    // vorbereiten verdoppelte zuvor Zeichen und Textarbeit ohne Nutzen.
+    // Die Tafel zeichnet jede Zeile einmal. Beide Formen vorzubereiten,
+    // Gruppen nach Art und die flache Liste, verdoppelte zuvor Zeichen und
+    // Textarbeit ohne Nutzen. Seit das Blatt nach Spielern steht [§C33],
+    // stehen Zeilen ohne Halter immer flach: Gruppen nach Art gibt es nicht.
     await K(`window.__neuFn=_ndNeu;window.__zeilenArbeit=[];
       _ndNeu=txt=>{if(String(txt).startsWith('Scrolltest-Zeile'))window.__zeilenArbeit.push(txt);return window.__neuFn(txt)};
       window.__tafelScroll={id:'scroll-tafel',title:'Die Tafel',desc:'',dataRef:{type:'sammel',quelle:'tafel',
@@ -94,8 +96,8 @@ const ok=(c,s)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+s);}
       const host=document.createElement('div');host.innerHTML=html;
       return {calls:window.__zeilenArbeit.length,rows:host.querySelectorAll('.nw-zeile').length,
         groups:host.querySelectorAll('.nw-liste').length};})()`);
-    ok(gross.calls===4 && gross.rows===4 && gross.groups===2,
-      'Eine große Tafel zeichnet jede ihrer vier Zeilen nur einmal in ihrer Gruppe');
+    ok(gross.calls===4 && gross.rows===4 && gross.groups===1,
+      'Eine große Tafel ohne Halter zeichnet jede ihrer vier Zeilen nur einmal, in einer flachen Liste ohne Gruppen nach Art');
     const klein=await K(`(() => {window.__zeilenArbeit=[];const s=structuredClone(window.__tafelScroll);s.dataRef.teile.pop();
       const html=_newsDetailMitte(s),host=document.createElement('div');host.innerHTML=html;
       return {calls:window.__zeilenArbeit.length,rows:host.querySelectorAll('.nw-zeile').length,

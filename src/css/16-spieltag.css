@@ -1378,9 +1378,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
    das hielt den Satz rechts in einer Zeile fest. */
 .nw-tz-lang{grid-column:2 / -1;margin-top:-3px;font-family:'Sometype Mono',monospace;font-size:10.5px;
   font-weight:600;color:var(--gold);line-height:1.4;white-space:normal;overflow-wrap:anywhere}
-/* Die Partie über ihren Zeilen: Uhrzeit und Stand einmal statt in jeder. */
-.nw-zk{background:var(--surface);padding:5px 13px;font-family:'Sometype Mono',monospace;
-  font-size:10px;letter-spacing:.04em;color:var(--muted)}
 /* Eine Überschrift gehört zu der Liste unter ihr: sie stand 4 px unter der
    vorigen Liste und 20 px über ihrer eigenen. */
 .nw-liste + .rcp-section{margin-top:16px}
@@ -1388,10 +1385,25 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 /* Ein Satz unter der Überschrift, was die Gruppe fürs Prestige heißt. */
 .nw-hinweis{margin:-4px 2px 9px;font-size:11.5px;line-height:1.45;color:var(--muted)}
 .nw-hinweis + .nw-liste{margin-top:0}
-/* Die Überschrift der Wirkung trägt rechts, was die roten Zeilen verlieren. */
-.nd-sec-z{display:flex;align-items:baseline;gap:8px}
-.nd-sec-r{margin-left:auto;letter-spacing:.06em;color:var(--muted)}
-.nd-sec-r b{color:var(--red);font-weight:700}
+/* Die Tafel nach Spielern [§C33]: je Spieler eine Gruppe wie die Liste der
+   Zeilen, oben Gesicht, Name und Prestige, darunter die Einträge. Gold
+   hinauf, Rot hinab, wie auf der Karte [§C25]. */
+.nd-tsp{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.nd-tsp-g{display:flex;flex-direction:column;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nd-tsp-k{display:flex;align-items:center;gap:10px;padding:9px 13px;background:var(--surface)}
+.nd-tsp-k > b{flex:1 1 auto;min-width:0;font-family:'Archivo Black',sans-serif;font-size:13px;
+  color:var(--ink);overflow-wrap:anywhere}
+.nd-tsp-k > em{flex:0 0 auto;font-style:normal;font-family:'Sometype Mono',monospace;
+  font-size:12.5px;font-weight:700;color:var(--gold)}
+.nd-tsp-k > em.r{color:var(--red)}
+.nd-tsp-z{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;
+  padding:9px 13px;background:var(--bg2)}
+.nd-tsp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nd-tsp-t b{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+.nd-tsp-t small{font-size:11px;color:var(--muted);line-height:1.35}
+.nd-tsp-z.neg small,.nd-tsp-z.neg .nw-ic{color:var(--red)}
+.nd-tsp-v{font-family:'Sometype Mono',monospace;font-size:11.5px;font-weight:600;color:var(--gold);white-space:nowrap}
 
 /* ── Die Monatstafel [§C33] ───────────────────────────────────────── */
 /* Die Zahl der Einträge, daneben je Träger eine Säule so hoch wie seine

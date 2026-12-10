@@ -217,7 +217,7 @@ function _insBewegungenHtml(liste){
 // ── Das Blatt ───────────────────────────────────────────────────────
 // Oben die Bewegung der Schlagzeile groß, darunter jede Bewegung mit ihrem
 // Weg durch die Stufe und den drei Quellen des Prestiges an diesem Tag
-// (`_ndWirkungBlock`, dasselbe Bauteil wie in der Tafel [§C27]) und am Ende
+// (`_ndWirkungBlock`, dasselbe Bauteil wie im Blatt eines Rekords oder einer Chronik [§C27]) und am Ende
 // die Leiter der Liga, wie sie an diesem Abend stand.
 function _ndInsTagBlatt(s){
   const d = (s && s.dataRef) || {}, l = _insZuege(d), pm = pmap(), z = l[0];

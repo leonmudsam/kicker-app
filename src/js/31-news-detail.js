@@ -15,8 +15,12 @@
 //
 // Dasselbe gilt für den Zuwachs: „Für die Laufbahn bleiben 279 Prestige."
 // stand über der Reihe, deren vierte Zelle „+279 Prestige" ist.
+// Steht die Tafel nach Spielern darunter (`nd-tsp`), fällt der Satz ganz weg:
+// die Bühne zählt die Einträge nach Art, und jede Gruppe nennt ihr Prestige.
 function _ndLead(desc, body){
   const lead = String(desc || '');
+  if(String(body || '').indexOf('class="nd-tsp"') >= 0
+    && /^[^:]+:\s+(für die Laufbahn bleiben \d+ Prestige|der Spieltag ordnet die Ewige Tafel neu)\.$/i.test(lead)) return '';
   if(String(body || '').indexOf('rcp-z') < 0 || !/^[^:]+:\s+\S/.test(lead)) return lead;
   const rest = lead.replace(/^[^:]+:\s+/, '');
   if(/^für die Laufbahn bleiben \d+ Prestige\.$/i.test(rest) && /rcp-z-l">Prestige</.test(body)) return '';
@@ -1631,6 +1635,69 @@ function _ndTafelZeileBild(t){
     + (weg.length ? pf : '') + neu.map(id => chip(id)).join('') + `</span>`,
     wert:wert ? (alt ? `<s>${esc(alt)}</s> ` : '') + esc(wert) : '',
     wertText:wert ? (alt ? alt + ' ' : '') + wert : ''};
+}
+
+// ── Die Tafel nach Spielern [§C33] ──────────────────────────────────
+// Ein Tafel-Moment stand nach Art geordnet — Bestmarken, Monatschroniken,
+// Ausbauten —, jede Gruppe mit einem Satz zur Regel, darin Uhrzeit und
+// Stand jeder Partie als eigener Kopf, darüber vier Zahlenkacheln und
+// darunter je Spieler eine Karte mit Insignium, Balken, Restweg und drei
+// Quellen. Wer das Blatt öffnete, wollte wissen, wer was geholt hat, und
+// musste es aus drei Listen und fünf Karten zusammensetzen. Jetzt steht je
+// Spieler eine Gruppe: Gesicht, Name und das Prestige, das die Tafel ihm
+// bewegt hat — dieselbe Zahl wie auf der Karte (`_tafelPrestige`) —,
+// darunter jeder seiner Einträge mit einem Verb und dem Wert. Was ein
+// Eintrag im Einzelnen ist, zeigt sein eigenes Blatt, ein Tippen weiter.
+// `rest` sind Zeilen ohne Halter (ältere Läufe): sie gehören keinem Spieler
+// und stehen darunter in der flachen Liste.
+function _ndTafelNachSpieler(teile){
+  const pm = pmap(), je = {}, lb = {}, rest = [];
+  const namen = ids => _namenListe(ids.map(_spName));
+  const dazu = (pid, z) => { (je[pid] = je[pid] || []).push(z); };
+  (teile || []).forEach(t => {
+    if(t.lb) Object.keys(t.lb).forEach(pid => { if(!lb[pid]) lb[pid] = t.lb[pid]; });
+    const ty = String(t.typ || t.type || ''), ref = t.ref || {};
+    if(ty === 'insignium_stufe' && ref.pid && pm[ref.pid]){
+      const p = Number(ref.punkte) || 0, i = p ? insigniumStufeVon(p) : (ref.stufe | 0);
+      if(INSIGNIEN[i]){ dazu(ref.pid, {t, name:INSIGNIEN[i].name, verb:'erreicht', wert:p ? p + ' P' : ''}); return; }
+    }
+    const neu = (Array.isArray(t.halter) ? t.halter : []).filter(id => pm[id]);
+    const vor = (Array.isArray(t.vorher) ? t.vorher : []).filter(id => pm[id]);
+    if(!t.rname || !neu.length){ rest.push(t); return; }
+    const kam = neu.filter(id => vor.indexOf(id) < 0), weg = vor.filter(id => neu.indexOf(id) < 0);
+    // Ein langer Wert („auf 40 Partien 0,3 %-Punkte daneben · 47,4 %
+    // gespielt, 46,9 % erwartet") steht nur mit seinem ersten Teil da; die
+    // ganze Rechnung trägt das Blatt des Eintrags.
+    const wert = ref.ev ? String(_chronKurz(ref.ev) || '').split(' · ')[0] : '';
+    const z = (verb, neg) => ({t, name:t.rname, verb, wert:neg ? '' : wert, neg:!!neg});
+    neu.forEach(id => {
+      const mit = neu.filter(x => x !== id);
+      if(ty === 'rekord_gesteigert') dazu(id, z('baut aus'));
+      else if(kam.indexOf(id) >= 0) dazu(id, z(weg.length ? 'übernimmt von ' + namen(weg)
+        : vor.length ? 'zieht gleich mit ' + namen(vor) : mit.length ? 'holt mit ' + namen(mit) : 'holt'));
+      else if(neu.length < vor.length) dazu(id, z('hält jetzt allein'));
+      else if(kam.length) dazu(id, z('teilt jetzt mit ' + namen(kam), true));
+    });
+    weg.forEach(id => dazu(id, z('verliert an ' + namen(kam.length ? kam : neu), true)));
+  });
+  const zahl = pid => _tafelPrestige(lb[pid]);
+  const plus = pid => je[pid].filter(x => !x.neg).length;
+  const ids = Object.keys(je).sort((a, b) => zahl(b) - zahl(a) || plus(b) - plus(a)
+    || _spName(a).localeCompare(_spName(b), 'de'));
+  const gruppe = pid => {
+    const d = zahl(pid);
+    const zeilen = je[pid].slice().sort((a, b) => a.neg - b.neg || (a.t.ms || 0) - (b.t.ms || 0)).map(x => {
+      const ziel = _ndTafelZiel(x.t);
+      const kurz = x.wert && x.wert.length <= 14;
+      return `<div class="nd-tsp-z${x.neg ? ' neg' : ''}"${ziel}${ziel ? ' style="cursor:pointer"' : ''}>`
+        + `<i class="nw-ic">${x.t.ic ? svgI(x.t.ic) : ''}</i>`
+        + `<span class="nd-tsp-t"><b>${esc(x.name)}</b><small>${esc(x.verb + (x.wert && !kurz ? ' · ' + x.wert : ''))}</small></span>`
+        + (kurz ? `<b class="nd-tsp-v num">${esc(x.wert)}</b>` : '') + `</div>`;
+    }).join('');
+    return `<div class="nd-tsp-g"><div class="nd-tsp-k" data-pid="${esc(pid)}" style="cursor:pointer">${rcpAvHtml(pid, 28, {})}`
+      + `<b>${esc(_spName(pid))}</b>${d ? `<em class="num${d < 0 ? ' r' : ''}">${d > 0 ? '+' + d : '−' + -d} P</em>` : ''}</div>${zeilen}</div>`;
+  };
+  return {html:ids.length ? `<div class="nd-tsp">${ids.map(gruppe).join('')}</div>` : '', rest};
 }
 
 // ── Ein Wappen und eine Zahl [§C33] ─────────────────────────────────

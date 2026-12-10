@@ -2133,16 +2133,21 @@ const _tmoment = JSON.parse(K.eval(`JSON.stringify((function(){
   // sonst prueft der Test die Implementierung gegen sich selbst und bleibt
   // gruen, gerade wenn eine Zeile ihre Angabe nicht mitbringt.
   const genannt = (d.playerIds || []).filter(x => pmap()[x]);
-  const inWirkung = (html.match(/class="nd-wk[^"]*" data-pid="([0-9a-f-]+)"/g) || [])
+  // Das Blatt steht nach Spielern [§C33]: jeder Beteiligte hat eine Gruppe.
+  const inGruppe = (html.match(/class="nd-tsp-k" data-pid="([0-9a-f-]+)"/g) || [])
     .map(x => x.slice(x.indexOf('data-pid="') + 10, -1));
-  // Und die Prestige-Zelle wird gegen das gezaehlt, was der Bereich darunter
-  // ZEIGT — zwei Stellen im Markup, nicht zweimal dieselbe Rechnung.
-  const zelle = (html.match(/>\\+(\\d+)<\\/div><div class="rcp-z-l">Prestige</) || [])[1];
-  const summe = (html.match(/class="nd-wk-d g">\\+(\\d+)</g) || [])
-    .reduce((a, x) => a + Number((x.match(/\\+(\\d+)/) || [0, 0])[1]), 0);
+  // Und die Zahl im Kopf jeder Gruppe wird gegen die Karte gezaehlt — zwei
+  // Stellen im Markup, nicht zweimal dieselbe Rechnung. Vorher stand in der
+  // Zahlenreihe der Zuwachs des ganzen Tages, auf der Karte der der Tafel.
+  const paare = h => { const o = {}; let m;
+    const re = /<(?:b|i)>([^<]+)<\\/(?:b|i)><em class="num[^"]*">([^<]+)<\\/em>/g;
+    while((m = re.exec(h))) o[m[1]] = m[2].trim(); return o; };
+  const karte = paare(_newsPrestigeBand(s)), blatt = paare(html);
   return {fehlt:false, n:teile.length,
-    ohneWirkung: genannt.filter(p => inWirkung.indexOf(p) < 0).map(p => pmap()[p].name),
-    zelle: zelle == null ? null : Number(zelle), summe,
+    ohneWirkung: genannt.filter(p => inGruppe.indexOf(p) < 0).map(p => pmap()[p].name),
+    karte:Object.keys(karte).length,
+    abweichend:Object.keys(karte).filter(n => blatt[n] !== karte[n]).concat(Object.keys(blatt).filter(n => !(n in karte)))
+      .map(n => n + ' ' + karte[n] + '/' + blatt[n]),
     // Die Zeile nennt den Beitrag DIESES Eintrags und ihren Halter einmal.
     zeilen: teile.filter(t => String(t.typ||'').indexOf('chronik_') === 0)
       .map(t => t.text || ''),
@@ -2154,11 +2159,11 @@ const _tmoment = JSON.parse(K.eval(`JSON.stringify((function(){
 ok(!_tmoment.fehlt && _tmoment.n >= 3, 'der Tafel-Moment der Messung hat genug Zeilen',
    _tmoment.n + ' Zeilen');
 ok(_tmoment.ohneWirkung.length === 0,
-   'jeder, von dem eine Tafel-Zeile erzaehlt, steht in der Wirkung auf die Laufbahn',
+   'jeder, von dem eine Tafel-Zeile erzaehlt, hat im Blatt seine Gruppe',
    _tmoment.ohneWirkung.join(', ') || 'keiner fehlt');
-ok(_tmoment.zelle != null && _tmoment.zelle === _tmoment.summe,
-   'und die Prestige-Zelle ist die Summe aller, nicht der Zuwachs eines',
-   _tmoment.zelle + ' gegen ' + _tmoment.summe);
+ok(_tmoment.karte > 0 && _tmoment.abweichend.length === 0,
+   'und im Kopf jeder Gruppe steht dieselbe Zahl wie auf der Karte',
+   _tmoment.abweichend.join(' | ') || _tmoment.karte + ' Namen');
 // ── Der Zeitpunkt gehoert einer Zeile, die die Karte ZEIGT ───────────
 // Gestellt wird der gemessene Fall: der Ausbau um 15:19 ist die aelteste
 // Zeile, die beiden Wechsel liegen um 15:37 — und ein Ausbau steht gar nicht
@@ -2443,11 +2448,12 @@ ok(_eloSatz.n > 0 && _eloSatz.falsch.length === 0 && _eloSatz.ohneNm.length === 
    _eloSatz.falsch.concat(_eloSatz.ohneNm).join(' | ')
      || _eloSatz.n + ' Partien mit Elo-Gewinn');
 
-// ── Das Blatt sagt die Aufzaehlung nicht vor ihrer eigenen Reihe ─────
+// ── Das Blatt sagt die Aufzaehlung nicht ein zweites Mal ─────────────
 // Ueber den Zellen „1 BESTMARKE / 1 AUSBAU / 2 CHRONIKEN" stand „Eine
 // Bestmarke, ein Ausbau, zwei Monatschroniken und ein neues Insignium: fuer
 // die Laufbahn bleiben 279 Prestige." — dieselbe Angabe zweimal in sechs
-// Zeilen. Die Zahlenreihe zaehlt, der Satz sagt, was bleibt.
+// Zeilen. Die Zahlenreihe ist weg: die Buehne zaehlt nach Art, und jede
+// Gruppe nennt ihr Prestige; der Satz faellt im Blatt ganz weg.
 const _blead = JSON.parse(K.eval(`JSON.stringify((function(){
   const roh = _buildStories();
   _cache._stories = roh.slice().sort((a,b)=>new Date(b.when)-new Date(a.when));
@@ -2456,11 +2462,11 @@ const _blead = JSON.parse(K.eval(`JSON.stringify((function(){
   if(!s) return {fehlt:true};
   const html = _newsDetailBody(s);
   return {fehlt:false, lead:_ndLead(s.desc, html),
-    zahlen: html.indexOf('rcp-z') >= 0, voll: s.desc};
+    gruppen: html.indexOf('class="nd-tsp"') >= 0, voll: s.desc};
 })())`));
-ok(!_blead.fehlt && _blead.zahlen && !/^[^:]{6,}:\s/.test(_blead.lead),
-   'das Blatt eines Tafel-Moments zeigt die Aufzaehlung nur in seiner Zahlenreihe',
-   _blead.lead.slice(0, 90));
+ok(!_blead.fehlt && _blead.gruppen && _blead.lead === '',
+   'das Blatt eines Tafel-Moments wiederholt seine Aufzaehlung nicht: die Buehne zaehlt, die Gruppen nennen das Prestige',
+   _blead.lead.slice(0, 90) || _blead.voll.slice(0, 90));
 
 // ── So viele Wappen wie Namen ────────────────────────────────────────
 // Der Kopf zeigte immer die ersten ZWEI, waehrend die Zeile daneben bis zu
@@ -4187,8 +4193,12 @@ const _sam = JSON.parse(K.eval(`JSON.stringify((function(){
   sicht.forEach(x => {
     const b = _newsDetailBody(x);
     const obenTitel = norm(x.title), obenText = norm(x.desc);
-    const labels = (b.match(/class="nw-label">([^<]*)</g)||[])
+    const nwLabels = (b.match(/class="nw-label">([^<]*)</g)||[])
       .map(t => norm(t.replace(/^[^>]*>/,'').replace(/<$/,'')));
+    // Die Tafel steht nach Spielern [§C33]: ein Eintrag steht in der Gruppe
+    // dessen, der ihn holt, und in der dessen, der ihn verliert.
+    const eintraege = (b.match(/class="nd-tsp-t"><b>([^<]*)</g)||[]).map(t => norm(t.replace(/^.*<b>/,'')));
+    const labels = nwLabels.concat(eintraege);
     const teile = x.dataRef.teile || [];
     // Die Karte einer Partie, deren einzige Meldung ihr Hauptanlass ist:
     // Schlagzeile und Satz stehen oben, die Bühne darunter, und eine Zeile
@@ -4210,7 +4220,13 @@ const _sam = JSON.parse(K.eval(`JSON.stringify((function(){
     // Steht der Hauptanlass mit Satz und Schlagzeile schon oben, hat er keine
     // Zeile mehr: sie wiederholte beides.
     const oben = partie ? teile.filter(t => norm(t.titel) === obenTitel && norm(t.text) === obenText && obenText).length : 0;
-    if(labels.length !== teile.length - buehne - oben) unvollstaendig++;
+    if(b.indexOf('class="nd-tsp"') >= 0){
+      const namen = new Set(eintraege), pm = pmap();
+      const mitHalter = teile.filter(t => t.rname && (t.halter || []).some(id => pm[id]));
+      const ins = teile.filter(t => String(t.typ || t.type || '') === 'insignium_stufe' && pm[(t.ref || {}).pid]);
+      if(mitHalter.some(t => !namen.has(norm(t.rname))) || nwLabels.length !== teile.length - mitHalter.length - ins.length
+        || eintraege.length < mitHalter.length + ins.length) unvollstaendig++;
+    } else if(labels.length !== teile.length - buehne - oben) unvollstaendig++;
     if(b.indexOf('nw-zeile-kopf-teil') >= 0) markiert++;
     // Der Text der Karte darf nicht die Schlagzeilen aller Zeilen sein.
     const alle = (x.dataRef.teile||[]).map(t => norm(t.titel));
@@ -6080,15 +6096,22 @@ ok(_gegen.swing > 0 && _gegen.mit === _gegen.swing && !_gegen.allein.length && !
 // alle drei Quellen, die Chips nennen nur die Wechsel der Karte. Gemeldet
 // stand „übernimmt ‚Der Einzelkämpfer'" neben −33 und „verliert ‚Der Lauf'"
 // neben +34, ohne dass zu sehen war, warum. Jede Zeile mit Bewegung trägt
-// jetzt ihre Quellen, und die ergeben zusammen die Zahl daneben.
+// jetzt ihre Quellen, und die ergeben zusammen die Zahl daneben. Das Blatt
+// der Tafel trägt keine Wirkung mehr (es nennt je Spieler die Zahl der
+// Karte); geprüft wird das Bauteil, wie die Insignium-Karte es zeigt.
 const _quell = JSON.parse(K.eval(`JSON.stringify((function(){
-  const roh = _buildStories();
-  _cache._stories = roh.slice().sort((a,b)=>new Date(b.when)-new Date(a.when));
-  _cache._consolFrom = null; _cache._frischVon = null;
   const zahl = t => +String(t).replace('−', '-').replace('+', '');
   let n = 0; const falsch = [];
-  getStoriesCache().filter(x => (x.dataRef||{}).type === 'sammel' && x.dataRef.quelle === 'tafel').forEach(x => {
-    const b = _newsDetailBody(x);
+  // Gestellt wird die Wirkung der letzten Spieltage, wie das Blatt der
+  // Insignium-Karte sie zeigt („Woher das Prestige kommt").
+  const tage = [...new Set((matches || []).map(m => tagKey(mts(m))))].sort().slice(-6);
+  tage.forEach(tag => {
+    const ms = Math.max(...matches.filter(m => tagKey(mts(m)) === tag).map(mts));
+    const tg = _storyTagGrenzen(ms); if(!tg) return;
+    const vor = _storyStand(tg.vorMs), nach = _storyStand(tg.nachMs), je = {};
+    players.forEach(p => { const x = _prestigeWirkung(p.id, vor, nach);
+      if(x && x.nach !== x.vor) je[p.id] = {vor:x.vor, nach:x.nach}; });
+    const b = _ndWirkungBlock(je, null, ms) || '';
     b.split('<div class="nd-wk').slice(1).filter(z => z.indexOf('data-pid') >= 0 && z.indexOf('data-pid') < 40).forEach(z => {
       const d0 = z.indexOf('nd-wk-d');
       const d = d0 < 0 ? 0 : zahl(z.slice(z.indexOf('>', d0) + 1, z.indexOf('<', d0)));
@@ -6098,7 +6121,7 @@ const _quell = JSON.parse(K.eval(`JSON.stringify((function(){
       const q = q0 < 0 ? '' : z.slice(q0).split('<span class="nd-wk-gs')[0].split('nd-wk-p')[0];
       const summe = q.split('<b class="').slice(1)
         .reduce((s, t) => s + zahl(t.slice(t.indexOf('>') + 1, t.indexOf('<'))), 0);
-      if(!q || summe !== d) falsch.push(x.id + ': ' + d + ' gegen ' + summe);
+      if(!q || summe !== d) falsch.push(tag + ': ' + d + ' gegen ' + summe);
     });
   });
   return {n, falsch};
@@ -7817,61 +7840,40 @@ ok(_worte.etikett.length === 0, 'kein Etikett mit Doppelpunkt am Satzanfang',
 ok(_worte.fragment.length === 0, 'kein Satzfragment als letzter Satz',
    _worte.fragment.slice(0, 2).join(' | ') || 'keins');
 
-console.log('=== JEDE ZEILE HAT IHRE ZEIT, DIE WIRKUNG STEHT EINMAL ===');
-// Im Blatt eines Tafel-Moments stand eine Liste ohne jeden Zeitbezug,
-// obwohl ein Moment mehrere Partien umfasst. Und die Punktewirkung stand
-// gar nicht darin: sie ist je Spieler EINE Zahl, egal aus welcher Zeile sie
-// kommt — beide Staende gehoeren dem Spieltag [§11.0e]. Je Zeile gezeigt
-// waere dieselbe Rechnung neunmal untereinander.
+console.log('=== DIE TAFEL STEHT NACH SPIELERN, OHNE UHRZEIT JE ZEILE ===');
+// Im Blatt eines Tafel-Moments trug jede Zeile Uhrzeit und Stand, darunter
+// stand die Wirkung auf die Laufbahn als eigener Abschnitt mit einer Karte
+// je Spieler: Insignium, Balken, Restweg, drei Quellen. Wer was geholt hat
+// und was es ihm brachte, stand an zwei Stellen, und zwischen den Zeilen
+// standen Köpfe mit Uhrzeit. Den Spieltag zeigt die Bühne als Achse;
+// darunter steht je Spieler eine Gruppe mit seiner Zahl einmal im Kopf.
 const _wirk = JSON.parse(K.eval(`JSON.stringify((function(){
   const roh = _buildStories() || [];
   _cache._consolFrom = null;
   const feed = _consolidateStories(roh.slice()) || [];
-  const sam = feed.filter(s => (s.dataRef || {}).quelle === 'tafel')[0]
-           || feed.filter(s => (s.dataRef || {}).type === 'sammel')[0];
+  const sam = feed.filter(s => (s.dataRef || {}).quelle === 'tafel')[0];
   if(!sam) return {n:0};
-  const d = sam.dataRef, teile = d.teile || [];
+  const teile = sam.dataRef.teile || [];
   const m = String(_newsDetailMitte(sam) || '');
-  const uhr = t => new Date(t.ms).toLocaleTimeString('de-DE',
-    {hour:'2-digit', minute:'2-digit'});
-  const standVon = t => {
-    const p = (matches || []).find(x => x.id === t.matchId);
-    if(!p) return '';
-    return p.winner === 'A' ? p.score_a + ':' + p.score_b
-                            : p.score_b + ':' + p.score_a;
-  };
-  const eigene = teile.filter(t => t.matchId && t.matchId !== d.matchId);
-  const wPos = m.indexOf('Wirkung auf das Insignium');
-  const spieler = {};
-  teile.forEach(t => Object.keys(t.lb || {}).forEach(pid => { spieler[pid] = 1; }));
+  const uhr = t => new Date(t.ms).toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
+  const pm = pmap(), spieler = {};
+  teile.forEach(t => { const neu = t.halter || [], vor = t.vorher || [], ty = String(t.typ || t.type || '');
+    if(ty === 'insignium_stufe' && pm[(t.ref || {}).pid]) spieler[t.ref.pid] = 1;
+    neu.filter(id => ty === 'rekord_gesteigert' || vor.indexOf(id) < 0).concat(vor.filter(id => neu.indexOf(id) < 0))
+      .forEach(id => { if(pm[id]) spieler[id] = 1; }); });
   return {n:teile.length,
     zeiten:teile.filter(t => t.ms && m.indexOf(uhr(t)) >= 0).length,
-    eigene:eigene.length,
-    staende:eigene.filter(t => { const v = standVon(t); return v && m.indexOf(v) >= 0; }).length,
-    abschnitte:(m.match(/Wirkung auf die Laufbahn/g) || []).length,
-    reihen: (m.match(/class="nd-wk( [^"]*)?"/g) || []).length,
-    // Der Balken zeigt die Strecke zur naechsten Schwelle, und darin heller,
-    // was der Spieltag dazugelegt hat: zwei Segmente je Zeile.
-    balken: (m.match(/class="nd-wk-b"/g) || []).length,
-    zuwachs: (m.match(/class="nd-wk-d/g) || []).length,
+    wirkung:(m.match(/Wirkung auf die Laufbahn/g) || []).length + (m.match(/class="nd-wk/g) || []).length,
+    gruppen:(m.match(/class="nd-tsp-g"/g) || []).length,
+    zahlen:(m.match(/<em class="num( r)?">[^<]*P<\\/em>/g) || []).length,
     spieler:Object.keys(spieler).length};
 })())`));
-ok(_wirk.n > 1, 'eine Sammelkarte mit mehreren Zeilen steht im Feed', String(_wirk.n));
-ok(_wirk.zeiten === _wirk.n, 'jede Zeile im Blatt nennt ihre eigene Uhrzeit',
+ok(_wirk.n > 1, 'ein Tafel-Moment mit mehreren Zeilen steht im Feed', String(_wirk.n));
+ok(_wirk.zeiten === 0, 'keine Zeile im Blatt der Tafel nennt eine Uhrzeit: den Spieltag zeigt die Bühne als Achse',
    _wirk.zeiten + ' von ' + _wirk.n);
-ok(_wirk.eigene === 0 || _wirk.staende === _wirk.eigene,
-   'und ihr eigenes Ergebnis, wo es ein anderes ist als oben',
-   _wirk.staende + ' von ' + _wirk.eigene);
-ok(_wirk.abschnitte === 1 && _wirk.reihen === _wirk.spieler && _wirk.spieler > 0,
-   'die Punktewirkung steht in einem Abschnitt, einmal je Spieler',
-   _wirk.abschnitte + ' Abschnitt, ' + _wirk.reihen + ' Zeilen für '
-   + _wirk.spieler + ' Spieler');
-// „1205 → 1240 Prestige" sind zwei Zahlen, die man erst verrechnen muss, und
-// bei neun Zeilen darueber weiss niemand mehr, was ausschlaggebend war. Jede
-// Zeile traegt deshalb den Balken zur naechsten Schwelle und den Zuwachs.
-ok(_wirk.balken === _wirk.reihen && _wirk.zuwachs === _wirk.reihen,
-   'und jede Zeile zeigt den Weg zur naechsten Schwelle und den Zuwachs',
-   _wirk.balken + ' Balken, ' + _wirk.zuwachs + ' Zuwaechse');
+ok(_wirk.wirkung === 0 && _wirk.gruppen === _wirk.spieler && _wirk.spieler > 0 && _wirk.zahlen <= _wirk.gruppen,
+   'die Wirkung steht im Kopf der Gruppe, einmal je Spieler, und nicht als eigener Abschnitt',
+   _wirk.wirkung + ' Wirkung, ' + _wirk.gruppen + ' Gruppen für ' + _wirk.spieler + ' Spieler, ' + _wirk.zahlen + ' Zahlen');
 
 console.log('=== ERST ZEICHNEN, DANN RECHNEN ===');
 // `loadAll` ruft den Abgleich direkt nach `render()`. Lief der Generator
@@ -9510,7 +9512,7 @@ const _tafelBl = JSON.parse(K.eval(`JSON.stringify((function(){
       if(ty(t) === 'insignium_stufe') return 'data-laufbahn="' + esc(ref.pid) + '"';
       return '';
     };
-    const zeilen = b.m.match(/<div class="nw-zeile nw-tz[^>]*>/g) || [];
+    const zeilen = b.m.match(/<div class="nd-tsp-z[^>]*>/g) || [];
     const mitHalter = teile.filter(t => t.rname && (t.halter || []).length);
     r.moment = {punkte:zahl(/<i class="ta-(rek|chr|aus|ins)"><\\/i>/g, b.k) + mehr, teile:teile.length,
       striche:zahl(/class="nd-ta-p( an)?"/g, b.k), hell:zahl(/class="nd-ta-p an"/g, b.k), partien:(matches || []).filter(m => tagKey(mts(m)) === tag).length,
@@ -9519,14 +9521,14 @@ const _tafelBl = JSON.parse(K.eval(`JSON.stringify((function(){
       zielZahl:teile.filter(t => ziel(t)).length,
       profil:zeilen.filter(z => /data-pid=/.test(z)).length,
       bilder:zeilen.length, mitHalter:mitHalter.length + teile.filter(t => ty(t) === 'insignium_stufe').length,
-      saetze:zahl(/class="nw-zeile nw-tz[^]*?class="nw-satz/g, b.m)};
+      saetze:zahl(/class="nd-tsp-z[^]*?class="nw-satz/g, b.m)};
   }
   return r;
 })())`));
 const _tb = _tafelBl;
 ok(_tb.moment && _tb.moment.punkte === _tb.moment.teile && _tb.moment.striche === _tb.moment.partien
    && _tb.moment.partien > 0 && _tb.moment.hell > 0 && _tb.moment.ohneNamen && _tb.moment.zielZahl > 0 && _tb.moment.ziele
-   && _tb.moment.profil === 0 && _tb.moment.bilder === _tb.moment.mitHalter && _tb.moment.saetze === 0,
+   && _tb.moment.profil === 0 && _tb.moment.bilder >= _tb.moment.mitHalter && _tb.moment.saetze === 0,
    'das Blatt eines Tafel-Moments zeigt den Spieltag als Achse mit jeder Partie und jeder Bewegung ohne Namen, und jede Zeile führt zu ihrem Eintrag statt ins Profil',
    JSON.stringify(_tb.moment));
 ok(_tb.ins && _tb.ins.buehne && _tb.ins.grade === _tb.ins.soll && _tb.ins.wirkung === _tb.ins.personen

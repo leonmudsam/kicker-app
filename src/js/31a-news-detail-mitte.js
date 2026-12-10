@@ -376,106 +376,12 @@ function _ndMitteRoh(s){
               ${_ndNeu(text) ? `<div class="nw-satz">${esc(text)}</div>` : ''}
             </div>`;
         };
-        // ── Was hier relevant ist, steht in Zahlen davor ────────────
-        // Neun Zeilen untereinander sagen nicht, wovon der Tag handelt: wie
-        // viele Rekorde wirklich den Halter gewechselt haben, wie viele nur
-        // ausgebaut wurden, wie viele Chroniken dazukamen und was am Ende an
-        // Prestige haengenblieb. Die Zahlenreihe ist das Bauteil, das die
-        // Rueckblicke dafuer schon haben [§C31].
-        // Gewonnen und verloren über alle Spieler, je Spieler einmal.
-        const prestigeSumme = (function(){
-          let plus = 0, minus = 0;
-          const gez = {};
-          teile.forEach(t => { const lb = t.lb; if(!lb) return;
-            Object.keys(lb).forEach(pid => { if(gez[pid]) return; gez[pid] = 1;
-              const dd = Math.round(Number(lb[pid].nach) || 0) - Math.round(Number(lb[pid].vor) || 0);
-              if(dd > 0) plus += dd; else minus -= dd; }); });
-          return {plus, minus};
-        })();
-        const uebersicht = (function(){
-          if(d.quelle !== 'tafel' && d.quelle !== 'form') return '';
-          if(typeof rcpZahlenHtml !== 'function') return '';
-          const typ = t => String((t && (t.typ || t.type)) || '');
-          const wech = teile.filter(t => typ(t).indexOf('rekord_') === 0
-            && typ(t) !== 'rekord_gesteigert').length;
-          const aus = teile.filter(t => typ(t) === 'rekord_gesteigert').length;
-          const chr = teile.filter(t => typ(t).indexOf('chronik_') === 0).length;
-          const plus = prestigeSumme.plus;
-          // Was andere dabei verloren haben, steht nicht in derselben Summe:
-          // sie hiesse, der Tag haette weniger gebracht, und er hat zwei
-          // Dinge getan [§C25]. Es steht über der Wirkung, deren rote Zeilen
-          // es zusammenzählt — als fünfte Zelle brach es die Reihe in zwei,
-          // und „−413 verloren" stand allein auf einer Zeile.
-          const z = [
-            wech ? {v: wech, l: wech === 1 ? 'Bestmarke' : 'Bestmarken', ton:'gold'} : null,
-            aus ? {v: aus, l: aus === 1 ? 'Ausbau' : 'Ausbauten'} : null,
-            chr ? {v: chr, l: chr === 1 ? 'Chronik' : 'Chroniken'} : null,
-            plus ? {v: '+' + plus, l:'Prestige', ton:'gold'} : null
-          ].filter(Boolean);
-          return z.length > 1 ? rcpZahlenHtml(z) : '';
-        })();
-        // ── Zweiundzwanzig Zeilen sind keine Liste, sie sind eine Wand ──
-        // Gemessen trug ein Tafel-Moment 22 Zeilen — sechs Bestmarken, neun
-        // Ausbauten, fuenf Chroniken und zwei Insignien — und sie standen als
-        // EIN Stapel untereinander. Wer ihn oeffnete, konnte nicht sehen, was
-        // ein Wechsel und was nur ein besserer Wert war. Gruppen mit Zeichen
-        // und Zahl machen das navigierbar; `rcpAbschnitt` ist die
-        // Ueberschrift, die die App dafuer schon hat [§C31].
-        const gruppiert = (function(){
-          if(d.quelle !== 'tafel' && d.quelle !== 'form') return '';
-          if(typeof rcpAbschnitt !== 'function') return '';
-          // Unter vier Zeilen sagt eine Gruppierung nichts. Erst danach
-          // zeichnen, sonst würde ihre komplette, verworfene Liste gebaut.
-          if(teile.length < 4) return '';
-          const typ = t => String((t && (t.typ || t.type)) || '');
-          // Unter zwei Gruppen ein Satz, was sie fürs Prestige heißen: die
-          // Wirkung darunter nennt nur, was Prestige bewegt, und ohne den
-          // Satz sah eine Chronik ohne Chip dort wie vergessen aus.
-          const gr = [
-            {t:'Bestmarken', f:x => typ(x).indexOf('rekord_') === 0
-                                 && typ(x) !== 'rekord_gesteigert'},
-            {t:'Monatschroniken', f:x => typ(x).indexOf('chronik_') === 0,
-             h:'Fürs Prestige zählt je Spieler und Monat eine Chronik, die wertvollste.'},
-            {t:'Ausbauten', f:x => typ(x) === 'rekord_gesteigert',
-             h:'Ein besserer Wert beim selben Halter ändert das Prestige nicht.'}
-          ];
-          // ── Die Partie steht einmal, über ihren Zeilen ────────────────
-          // Jede Zeile trug „· 17:17 · 10:4", und zehn Monatschroniken aus
-          // derselben Partie sagten es zehnmal untereinander. Die Zeilen
-          // stehen jetzt unter der Partie, aus der sie kommen.
-          const liste = l => {
-            const gruppen = [];
-            l.slice().sort((a, b) => (a.ms || 0) - (b.ms || 0)).forEach(t => {
-              const k = (t.matchId || '') + '|' + (t.ms || '');
-              const g = gruppen[gruppen.length - 1];
-              if(g && g.k === k) g.l.push(t); else gruppen.push({k, l:[t]});
-            });
-            return `<div class="nw-liste">${gruppen.map(g => {
-              const t = g.l[0];
-              const kopf = [t.ms ? _newsUhrzeit(t.ms) : '', zeileStand(t)].filter(Boolean).join(' · ');
-              return (kopf ? `<div class="nw-zk num">${esc(kopf)}</div>` : '')
-                + g.l.map(x => _zeile(x, !!kopf)).join('');
-            }).join('')}</div>`;
-          };
-          const rest = teile.slice();
-          const aus = [];
-          gr.forEach(g => {
-            const l = rest.filter(g.f);
-            l.forEach(x => rest.splice(rest.indexOf(x), 1));
-            // Die Zahl steht in der Reihe darüber; nur ohne sie zählt die
-            // Überschrift selbst.
-            if(l.length) aus.push(rcpAbschnitt(g.t, uebersicht ? 0 : l.length)
-              + (g.h ? `<div class="nw-hinweis">${esc(g.h)}</div>` : '') + liste(l));
-          });
-          if(rest.length) aus.push(liste(rest));
-          return aus.join('');
-        })();
         // ── Ein Bereich für die Wirkung, nicht einer je Zeile ───────────
         // Die Punktewirkung eines Spieltags ist je Spieler EINE Zahl, egal
         // aus welcher Zeile sie kommt: beide Stände gehören dem Tag, nicht
         // dem einzelnen Rekord [§11.0e]. Je Zeile gezeigt stünde dieselbe
         // Rechnung neunmal untereinander; hier steht sie einmal je Spieler.
-        const wirkung = (function(){
+        const wirkung = () => {
           const je = {};
           teile.forEach(t => {
             const lb = t.lb;
@@ -484,13 +390,9 @@ function _ndMitteRoh(s){
           });
           const ids = Object.keys(je);
           if(!ids.length) return '';
-          // Was die roten Zeilen zusammen verlieren, steht über ihnen; der
-          // Zuwachs steht in der Zahlenreihe oben.
-          const verloren = uebersicht && prestigeSumme.minus
-            ? `<span class="nd-sec-r"><b class="num">−${prestigeSumme.minus}</b> verloren</span>` : '';
-          return `<div class="nd-section${verloren ? ' nd-sec-z' : ''}">Wirkung auf die Laufbahn${verloren}</div>`
+          return `<div class="nd-section">Wirkung auf die Laufbahn</div>`
             + _ndWirkungBlock(je, _ndWirkungsGruende(teile), new Date(s.when).getTime());
-        })();
+        };
         // ── Das Bündel einer Partie ──────────────────────────────────
         // Es trägt die Zeichnung seiner Karte als Bühne [§C33], darunter, was
         // an der Partie hängt, und dann dieselben Abschnitte wie das Blatt
@@ -502,12 +404,19 @@ function _ndMitteRoh(s){
           const eigen = teile.filter(t => String(t.typ || t.type || '') !== 'spiel');
           const zl = eigen.map(t => _zeile(Object.assign({}, t, {ms:t.matchId && t.matchId !== d.matchId ? t.ms : null}))).join('');
           return (zl ? `<div class="nd-section">Was dazu gehört</div><div class="nw-liste">${zl}</div>` : '')
-            + _ndPartieAbschnitte(s) + wirkung;
+            + _ndPartieAbschnitte(s) + wirkung();
         }
-        // Die Gruppierung und das Matchblatt haben ihre Zeilen bereits.
-        // Nur der tatsächlich sichtbare Rückfall zeichnet die flache Liste.
-        const zeilen = gruppiert ? '' : teile.map(_zeile).join('');
         const mv = d.matchId ? _newsMatchVsBlock(d.matchId) : '';
+        // Die Tafel steht nach Spielern, mit dem Prestige im Kopf jeder
+        // Gruppe — die Wirkung auf die Laufbahn hat darin ihren Platz
+        // (`_ndTafelNachSpieler`). Nur Zeilen ohne Halter fallen auf die
+        // flache Liste zurück.
+        if(tafelBild){
+          const ns = _ndTafelNachSpieler(teile);
+          if(ns.html) return mv + ns.html
+            + (ns.rest.length ? `<div class="nw-liste">${ns.rest.map(t => _zeile(t)).join('')}</div>` : '');
+        }
+        const zeilen = teile.map(t => _zeile(t)).join('');
         // Die Ueberschrift sagt, was die Liste ist. „In dieser Partie" stand
         // auch ueber der Karte, auf der drei Spieler dieselbe Stufe
         // erreichen — und die entsteht am Ende eines Spieltags, nicht in
@@ -518,19 +427,7 @@ function _ndMitteRoh(s){
           : d.quelle === 'erfolg' ? 'Alle mit diesem Erfolg'
           : d.quelle === 'ergebnis' ? 'Diese beiden Partien'
           : 'In dieser Partie';
-        // ── Eine Ueberschrift ueber Ueberschriften sagt nichts ─────────
-        // „An der Ewigen Tafel" stand als Sammelueberschrift direkt ueber
-        // „Bestmarken 1" und „Monatschroniken 2" — und dieselbe Aussage stand
-        // auf demselben Blatt schon dreimal: in der Rubrik, in der
-        // Schlagzeile („… bewegen die Ewige Tafel") und unter den Wappen
-        // („an der Ewigen Tafel"). Wo die Liste ihre eigenen Ueberschriften
-        // traegt, faellt die darueber weg; ohne Gruppierung bleibt sie, denn
-        // dann hat die Liste keine [§C33].
-        return uebersicht
-          + (gruppiert
-              ? `${mv}${gruppiert}`
-              : `<div class="nd-section">${kopfzeile}</div>${mv}<div class="nw-liste">${zeilen}</div>`)
-          + wirkung;
+        return `<div class="nd-section">${kopfzeile}</div>${mv}<div class="nw-liste">${zeilen}</div>` + wirkung();
       }
       // Die Stufe IST die Story — und das Blatt war leer.
       case 'insignium_stufe': {

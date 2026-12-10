@@ -262,8 +262,11 @@ function _ersterSatz(txt){
 }
 // `gross` für den Satzanfang: „drei Siege in Folge." stand klein am Anfang
 // der Beschreibung.
+// Bis zwölf als Wort: die Liste endete bei vier, und auf der Tafel-Karte
+// stand „Zwei Ausbauten und 7 Monatschroniken" — Wort und Ziffer im selben
+// Satz.
 function _zahlwortDe(n, gross){
-  const w = ['', 'ein', 'zwei', 'drei', 'vier'][n] || String(n);
+  const w = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][n] || String(n);
   return gross ? w.charAt(0).toUpperCase() + w.slice(1) : w;
 }
 

@@ -1492,7 +1492,12 @@ const ok = (c, msg, det) => {
       const name = await lh.K(`players[0].name`);
       const leiste = () => lh.page.evaluate(() => { const l = document.querySelector('#sheet .sheet-leiste'), z = document.querySelector('#sheet .sheet-zurueck');
         return {an:!!l && l.classList.contains('titel-an'), titel:((l && l.querySelector('.sheet-titel')) || {}).textContent || '',
-          zurueck:z ? z.textContent.trim() : null, profil:!!document.querySelector('#sheet .pp-name')}; });
+          zurueck:z ? z.textContent.trim() : null, profil:!!document.querySelector('#sheet .pp-name'),
+        // Die deckende Fläche reicht bis unter den Titel: die Leiste selbst
+        // ist nur so hoch wie der Griff, und die Linien einer Grafik liefen
+        // durch den Titel.
+        deckt:(() => { if(!l) return false; const b = getComputedStyle(l, '::before'), t = l.querySelector('.sheet-titel').getBoundingClientRect(),
+          o = l.getBoundingClientRect().top + parseFloat(b.top); return parseFloat(b.opacity) > .99 && o <= t.top && o + parseFloat(b.height) >= t.bottom + 4; })()}; });
       const lOben = await leiste();
       await lh.page.evaluate(() => { document.getElementById('sheet').scrollTop = 900; }); await lh.page.waitForTimeout(400);
       const lUnten = await leiste();
@@ -1500,9 +1505,9 @@ const ok = (c, msg, det) => {
       const lDrauf = await leiste();
       await lh.page.evaluate(() => { const z = document.querySelector('#sheet .sheet-zurueck'); if(z) z.click(); }); await lh.page.waitForTimeout(1500);
       const lZurueck = await leiste();
-      ok(!lOben.an && lOben.zurueck === null && lUnten.an && lUnten.titel === name && lDrauf.zurueck === name && !lDrauf.profil
+      ok(!lOben.an && lOben.zurueck === null && lUnten.an && lUnten.deckt && lUnten.titel === name && lDrauf.zurueck === name && !lDrauf.profil
         && lZurueck.profil && lZurueck.zurueck === null,
-        `Der Titel erscheint in der Leiste, sobald der Kopf weggescrollt ist, und über dem Profil führt „‹ ${name}" eine Ebene zurück`,
+        `Der Titel erscheint in der Leiste, sobald der Kopf weggescrollt ist, auf deckender Fläche bis unter den Titel, und über dem Profil führt „‹ ${name}" eine Ebene zurück`,
         JSON.stringify({lOben, lUnten, lDrauf, lZurueck}));
       await lh.K(`closeSheet(true);0`);
     } finally { await lh.browser.close(); }

@@ -129,11 +129,15 @@
   /* Mit Titel wird die Leiste deckend, und ein Verlauf darunter lässt den
      Inhalt auslaufen: der Titel stand sonst auf den Ringen des Profils.
      Über ein Pseudo-Element, damit sich die Höhe der Leiste nicht ändert
-     und der Inhalt beim Umschalten nicht springt. */
-  .sheet-leiste::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
+     und der Inhalt beim Umschalten nicht springt. Die Fläche reicht bis
+     unter Titel und Knöpfe (50 px) und über den Innenabstand des Blatts:
+     die Leiste selbst ist nur so hoch wie der Griff, und über einem
+     Rekord-Blatt liefen die Linien der Grafik durch den Titel. */
+  .sheet-leiste::before{content:'';position:absolute;left:-20px;right:-20px;top:0;height:50px;z-index:-1;
+    pointer-events:none;background:var(--bg2);opacity:0;transition:opacity .16s}
+  .sheet-leiste::after{content:'';position:absolute;left:-20px;right:-20px;top:50px;height:14px;pointer-events:none;
     background:linear-gradient(180deg,var(--bg2),rgba(15,19,17,0));opacity:0;transition:opacity .16s}
-  .sheet-leiste.titel-an{background:var(--bg2)}
-  .sheet-leiste.titel-an::after{opacity:1}
+  .sheet-leiste.titel-an::before,.sheet-leiste.titel-an::after{opacity:1}
   .sheet-leiste.titel-an .sheet-titel{opacity:1}
   .sheet-leiste.titel-an .sheet-grab{opacity:0}
   .sheet-leiste.titel-an .sheet-zurueck span:last-child{display:none}

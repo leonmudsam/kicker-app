@@ -1430,16 +1430,18 @@ function _consolidateStoriesLegacy(list){
       // ── Und er nennt, was am Ende haengenblieb ────────────────────
       // Die Aufzaehlung bleibt: der grosse Wert zaehlt nur die Wechsel, und
       // ein Ausbau steht sonst nirgends auf der Karte [§C33]. Dazu kommt die
-      // eine Zahl, die die Karte bisher nicht nannte — was der Spieltag fuer
-      // die Laufbahn wirklich gebracht hat.
+      // eine Zahl, die die Karte bisher nicht nannte — was die Tafel fuer
+      // die Laufbahn gebracht hat. Gezaehlt wird, was die Namen darunter
+      // tragen (`_tafelPrestige`, Rekorde und Monatschroniken): die Summe
+      // enthielt auch die Auszeichnungen des Tages und war groesser als
+      // alle Zahlen der Karte zusammen.
       const plusTafel = (function(){
         let p = 0; const gez = {};
         teile.forEach(t => {
           const lb = (t.dataRef || {}).laufbahn || {};
           Object.keys(lb).forEach(pid => {
             if(gez[pid]) return; gez[pid] = 1;
-            p += Math.max(0, Math.round(Number(lb[pid].nach) || 0)
-                            - Math.round(Number(lb[pid].vor) || 0));
+            p += Math.max(0, _tafelPrestige(lb[pid]));
           });
         });
         return p;

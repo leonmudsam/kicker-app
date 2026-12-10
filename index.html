@@ -989,10 +989,11 @@
     height:34px;line-height:34px;font-size:14px;font-weight:700;color:var(--ink);letter-spacing:-.01em;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s}
   .sheet-grab{transition:opacity .16s}
-  .sheet-leiste::after{content:'';position:absolute;left:0;right:0;top:100%;height:14px;pointer-events:none;
+  .sheet-leiste::before{content:'';position:absolute;left:-20px;right:-20px;top:0;height:50px;z-index:-1;
+    pointer-events:none;background:var(--bg2);opacity:0;transition:opacity .16s}
+  .sheet-leiste::after{content:'';position:absolute;left:-20px;right:-20px;top:50px;height:14px;pointer-events:none;
     background:linear-gradient(180deg,var(--bg2),rgba(15,19,17,0));opacity:0;transition:opacity .16s}
-  .sheet-leiste.titel-an{background:var(--bg2)}
-  .sheet-leiste.titel-an::after{opacity:1}
+  .sheet-leiste.titel-an::before,.sheet-leiste.titel-an::after{opacity:1}
   .sheet-leiste.titel-an .sheet-titel{opacity:1}
   .sheet-leiste.titel-an .sheet-grab{opacity:0}
   .sheet-leiste.titel-an .sheet-zurueck span:last-child{display:none}
@@ -6042,15 +6043,26 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-tz-v s, .nw-tz-lang s{color:var(--muted);font-weight:400}
 .nw-tz-lang{grid-column:2 / -1;margin-top:-3px;font-family:'Sometype Mono',monospace;font-size:10.5px;
   font-weight:600;color:var(--gold);line-height:1.4;white-space:normal;overflow-wrap:anywhere}
-.nw-zk{background:var(--surface);padding:5px 13px;font-family:'Sometype Mono',monospace;
-  font-size:10px;letter-spacing:.04em;color:var(--muted)}
 .nw-liste + .rcp-section{margin-top:16px}
 .rcp-section + .nw-liste{margin-top:0}
 .nw-hinweis{margin:-4px 2px 9px;font-size:11.5px;line-height:1.45;color:var(--muted)}
 .nw-hinweis + .nw-liste{margin-top:0}
-.nd-sec-z{display:flex;align-items:baseline;gap:8px}
-.nd-sec-r{margin-left:auto;letter-spacing:.06em;color:var(--muted)}
-.nd-sec-r b{color:var(--red);font-weight:700}
+.nd-tsp{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.nd-tsp-g{display:flex;flex-direction:column;gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nd-tsp-k{display:flex;align-items:center;gap:10px;padding:9px 13px;background:var(--surface)}
+.nd-tsp-k > b{flex:1 1 auto;min-width:0;font-family:'Archivo Black',sans-serif;font-size:13px;
+  color:var(--ink);overflow-wrap:anywhere}
+.nd-tsp-k > em{flex:0 0 auto;font-style:normal;font-family:'Sometype Mono',monospace;
+  font-size:12.5px;font-weight:700;color:var(--gold)}
+.nd-tsp-k > em.r{color:var(--red)}
+.nd-tsp-z{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;
+  padding:9px 13px;background:var(--bg2)}
+.nd-tsp-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nd-tsp-t b{font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+.nd-tsp-t small{font-size:11px;color:var(--muted);line-height:1.35}
+.nd-tsp-z.neg small,.nd-tsp-z.neg .nw-ic{color:var(--red)}
+.nd-tsp-v{font-family:'Sometype Mono',monospace;font-size:11.5px;font-weight:600;color:var(--gold);white-space:nowrap}
 
 .nd-mo{display:flex;flex-direction:column;gap:12px}
 .nd-mo-k{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
@@ -7374,7 +7386,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.b22ff038';
+const BUILD_VERSION='2026.12.10.4a9f6646';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -21406,7 +21418,7 @@ function _ersterSatz(txt){
   return m ? m[1] : s;
 }
 function _zahlwortDe(n, gross){
-  const w = ['', 'ein', 'zwei', 'drei', 'vier'][n] || String(n);
+  const w = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][n] || String(n);
   return gross ? w.charAt(0).toUpperCase() + w.slice(1) : w;
 }
 
@@ -25645,8 +25657,7 @@ function _consolidateStoriesLegacy(list){
           const lb = (t.dataRef || {}).laufbahn || {};
           Object.keys(lb).forEach(pid => {
             if(gez[pid]) return; gez[pid] = 1;
-            p += Math.max(0, Math.round(Number(lb[pid].nach) || 0)
-                            - Math.round(Number(lb[pid].vor) || 0));
+            p += Math.max(0, _tafelPrestige(lb[pid]));
           });
         });
         return p;
@@ -27013,6 +27024,11 @@ function _newsSammelBand(teile, kopfTitel, vollstaendig, fz){
     + fussZeile + `</div>`;
 }
 
+function _tafelPrestige(w){
+  if(!w) return 0;
+  const tafel = isFinite(w.rek) && isFinite(w.mon) && w.rek != null && w.mon != null;
+  return tafel ? Math.round(w.rek + w.mon) : Math.round(Number(w.nach) || 0) - Math.round(Number(w.vor) || 0);
+}
 function _newsPrestigeBand(s){
   const d = (s && s.dataRef) || {};
   const je = {};
@@ -27021,10 +27037,7 @@ function _newsPrestigeBand(s){
   else nimm(d.laufbahn);
   const pm = pmap();
   const alle = Object.keys(je).filter(pid => pm[pid]).map(pid => {
-    const w = je[pid];
-    const vor = Math.round(Number(w.vor) || 0), nach = Math.round(Number(w.nach) || 0);
-    const tafel = isFinite(w.rek) && isFinite(w.mon) && w.rek != null && w.mon != null;
-    return {pid, d: tafel ? Math.round(w.rek + w.mon) : nach - vor, n: pm[pid].name || ''};
+    return {pid, d:_tafelPrestige(je[pid]), n: pm[pid].name || ''};
   }).filter(x => x.d);
   const plus = alle.filter(x => x.d > 0).sort((a, b) => b.d - a.d || a.n.localeCompare(b.n, 'de'));
   const minus = alle.filter(x => x.d < 0).sort((a, b) => a.d - b.d || a.n.localeCompare(b.n, 'de'));
@@ -31057,6 +31070,8 @@ function _ehrungBloeckeHtml(sp){
 }
 function _ndLead(desc, body){
   const lead = String(desc || '');
+  if(String(body || '').indexOf('class="nd-tsp"') >= 0
+    && /^[^:]+:\s+(für die Laufbahn bleiben \d+ Prestige|der Spieltag ordnet die Ewige Tafel neu)\.$/i.test(lead)) return '';
   if(String(body || '').indexOf('rcp-z') < 0 || !/^[^:]+:\s+\S/.test(lead)) return lead;
   const rest = lead.replace(/^[^:]+:\s+/, '');
   if(/^für die Laufbahn bleiben \d+ Prestige\.$/i.test(rest) && /rcp-z-l">Prestige</.test(body)) return '';
@@ -32202,6 +32217,53 @@ function _ndTafelZeileBild(t){
     wertText:wert ? (alt ? alt + ' ' : '') + wert : ''};
 }
 
+function _ndTafelNachSpieler(teile){
+  const pm = pmap(), je = {}, lb = {}, rest = [];
+  const namen = ids => _namenListe(ids.map(_spName));
+  const dazu = (pid, z) => { (je[pid] = je[pid] || []).push(z); };
+  (teile || []).forEach(t => {
+    if(t.lb) Object.keys(t.lb).forEach(pid => { if(!lb[pid]) lb[pid] = t.lb[pid]; });
+    const ty = String(t.typ || t.type || ''), ref = t.ref || {};
+    if(ty === 'insignium_stufe' && ref.pid && pm[ref.pid]){
+      const p = Number(ref.punkte) || 0, i = p ? insigniumStufeVon(p) : (ref.stufe | 0);
+      if(INSIGNIEN[i]){ dazu(ref.pid, {t, name:INSIGNIEN[i].name, verb:'erreicht', wert:p ? p + ' P' : ''}); return; }
+    }
+    const neu = (Array.isArray(t.halter) ? t.halter : []).filter(id => pm[id]);
+    const vor = (Array.isArray(t.vorher) ? t.vorher : []).filter(id => pm[id]);
+    if(!t.rname || !neu.length){ rest.push(t); return; }
+    const kam = neu.filter(id => vor.indexOf(id) < 0), weg = vor.filter(id => neu.indexOf(id) < 0);
+    const wert = ref.ev ? String(_chronKurz(ref.ev) || '').split(' · ')[0] : '';
+    const z = (verb, neg) => ({t, name:t.rname, verb, wert:neg ? '' : wert, neg:!!neg});
+    neu.forEach(id => {
+      const mit = neu.filter(x => x !== id);
+      if(ty === 'rekord_gesteigert') dazu(id, z('baut aus'));
+      else if(kam.indexOf(id) >= 0) dazu(id, z(weg.length ? 'übernimmt von ' + namen(weg)
+        : vor.length ? 'zieht gleich mit ' + namen(vor) : mit.length ? 'holt mit ' + namen(mit) : 'holt'));
+      else if(neu.length < vor.length) dazu(id, z('hält jetzt allein'));
+      else if(kam.length) dazu(id, z('teilt jetzt mit ' + namen(kam), true));
+    });
+    weg.forEach(id => dazu(id, z('verliert an ' + namen(kam.length ? kam : neu), true)));
+  });
+  const zahl = pid => _tafelPrestige(lb[pid]);
+  const plus = pid => je[pid].filter(x => !x.neg).length;
+  const ids = Object.keys(je).sort((a, b) => zahl(b) - zahl(a) || plus(b) - plus(a)
+    || _spName(a).localeCompare(_spName(b), 'de'));
+  const gruppe = pid => {
+    const d = zahl(pid);
+    const zeilen = je[pid].slice().sort((a, b) => a.neg - b.neg || (a.t.ms || 0) - (b.t.ms || 0)).map(x => {
+      const ziel = _ndTafelZiel(x.t);
+      const kurz = x.wert && x.wert.length <= 14;
+      return `<div class="nd-tsp-z${x.neg ? ' neg' : ''}"${ziel}${ziel ? ' style="cursor:pointer"' : ''}>`
+        + `<i class="nw-ic">${x.t.ic ? svgI(x.t.ic) : ''}</i>`
+        + `<span class="nd-tsp-t"><b>${esc(x.name)}</b><small>${esc(x.verb + (x.wert && !kurz ? ' · ' + x.wert : ''))}</small></span>`
+        + (kurz ? `<b class="nd-tsp-v num">${esc(x.wert)}</b>` : '') + `</div>`;
+    }).join('');
+    return `<div class="nd-tsp-g"><div class="nd-tsp-k" data-pid="${esc(pid)}" style="cursor:pointer">${rcpAvHtml(pid, 28, {})}`
+      + `<b>${esc(_spName(pid))}</b>${d ? `<em class="num${d < 0 ? ' r' : ''}">${d > 0 ? '+' + d : '−' + -d} P</em>` : ''}</div>${zeilen}</div>`;
+  };
+  return {html:ids.length ? `<div class="nd-tsp">${ids.map(gruppe).join('')}</div>` : '', rest};
+}
+
 function _ndHeldBuehne(pid, wert, label, neg, extra){
   const pm = pmap();
   return `<div class="nd-buehne nd-hz${neg ? ' neg' : ''}"><div class="nd-hz-k"><span data-pid="${esc(pid)}">${avHtml(pm[pid], '', {ins:true, px:64, feuer:0})}</span>`
@@ -32808,71 +32870,7 @@ function _ndMitteRoh(s){
               ${_ndNeu(text) ? `<div class="nw-satz">${esc(text)}</div>` : ''}
             </div>`;
         };
-        const prestigeSumme = (function(){
-          let plus = 0, minus = 0;
-          const gez = {};
-          teile.forEach(t => { const lb = t.lb; if(!lb) return;
-            Object.keys(lb).forEach(pid => { if(gez[pid]) return; gez[pid] = 1;
-              const dd = Math.round(Number(lb[pid].nach) || 0) - Math.round(Number(lb[pid].vor) || 0);
-              if(dd > 0) plus += dd; else minus -= dd; }); });
-          return {plus, minus};
-        })();
-        const uebersicht = (function(){
-          if(d.quelle !== 'tafel' && d.quelle !== 'form') return '';
-          if(typeof rcpZahlenHtml !== 'function') return '';
-          const typ = t => String((t && (t.typ || t.type)) || '');
-          const wech = teile.filter(t => typ(t).indexOf('rekord_') === 0
-            && typ(t) !== 'rekord_gesteigert').length;
-          const aus = teile.filter(t => typ(t) === 'rekord_gesteigert').length;
-          const chr = teile.filter(t => typ(t).indexOf('chronik_') === 0).length;
-          const plus = prestigeSumme.plus;
-          const z = [
-            wech ? {v: wech, l: wech === 1 ? 'Bestmarke' : 'Bestmarken', ton:'gold'} : null,
-            aus ? {v: aus, l: aus === 1 ? 'Ausbau' : 'Ausbauten'} : null,
-            chr ? {v: chr, l: chr === 1 ? 'Chronik' : 'Chroniken'} : null,
-            plus ? {v: '+' + plus, l:'Prestige', ton:'gold'} : null
-          ].filter(Boolean);
-          return z.length > 1 ? rcpZahlenHtml(z) : '';
-        })();
-        const gruppiert = (function(){
-          if(d.quelle !== 'tafel' && d.quelle !== 'form') return '';
-          if(typeof rcpAbschnitt !== 'function') return '';
-          if(teile.length < 4) return '';
-          const typ = t => String((t && (t.typ || t.type)) || '');
-          const gr = [
-            {t:'Bestmarken', f:x => typ(x).indexOf('rekord_') === 0
-                                 && typ(x) !== 'rekord_gesteigert'},
-            {t:'Monatschroniken', f:x => typ(x).indexOf('chronik_') === 0,
-             h:'Fürs Prestige zählt je Spieler und Monat eine Chronik, die wertvollste.'},
-            {t:'Ausbauten', f:x => typ(x) === 'rekord_gesteigert',
-             h:'Ein besserer Wert beim selben Halter ändert das Prestige nicht.'}
-          ];
-          const liste = l => {
-            const gruppen = [];
-            l.slice().sort((a, b) => (a.ms || 0) - (b.ms || 0)).forEach(t => {
-              const k = (t.matchId || '') + '|' + (t.ms || '');
-              const g = gruppen[gruppen.length - 1];
-              if(g && g.k === k) g.l.push(t); else gruppen.push({k, l:[t]});
-            });
-            return `<div class="nw-liste">${gruppen.map(g => {
-              const t = g.l[0];
-              const kopf = [t.ms ? _newsUhrzeit(t.ms) : '', zeileStand(t)].filter(Boolean).join(' · ');
-              return (kopf ? `<div class="nw-zk num">${esc(kopf)}</div>` : '')
-                + g.l.map(x => _zeile(x, !!kopf)).join('');
-            }).join('')}</div>`;
-          };
-          const rest = teile.slice();
-          const aus = [];
-          gr.forEach(g => {
-            const l = rest.filter(g.f);
-            l.forEach(x => rest.splice(rest.indexOf(x), 1));
-            if(l.length) aus.push(rcpAbschnitt(g.t, uebersicht ? 0 : l.length)
-              + (g.h ? `<div class="nw-hinweis">${esc(g.h)}</div>` : '') + liste(l));
-          });
-          if(rest.length) aus.push(liste(rest));
-          return aus.join('');
-        })();
-        const wirkung = (function(){
+        const wirkung = () => {
           const je = {};
           teile.forEach(t => {
             const lb = t.lb;
@@ -32881,30 +32879,29 @@ function _ndMitteRoh(s){
           });
           const ids = Object.keys(je);
           if(!ids.length) return '';
-          const verloren = uebersicht && prestigeSumme.minus
-            ? `<span class="nd-sec-r"><b class="num">−${prestigeSumme.minus}</b> verloren</span>` : '';
-          return `<div class="nd-section${verloren ? ' nd-sec-z' : ''}">Wirkung auf die Laufbahn${verloren}</div>`
+          return `<div class="nd-section">Wirkung auf die Laufbahn</div>`
             + _ndWirkungBlock(je, _ndWirkungsGruende(teile), new Date(s.when).getTime());
-        })();
+        };
         if(d.matchId && _newsSorte(s) === 'spiel'){
           const eigen = teile.filter(t => String(t.typ || t.type || '') !== 'spiel');
           const zl = eigen.map(t => _zeile(Object.assign({}, t, {ms:t.matchId && t.matchId !== d.matchId ? t.ms : null}))).join('');
           return (zl ? `<div class="nd-section">Was dazu gehört</div><div class="nw-liste">${zl}</div>` : '')
-            + _ndPartieAbschnitte(s) + wirkung;
+            + _ndPartieAbschnitte(s) + wirkung();
         }
-        const zeilen = gruppiert ? '' : teile.map(_zeile).join('');
         const mv = d.matchId ? _newsMatchVsBlock(d.matchId) : '';
+        if(tafelBild){
+          const ns = _ndTafelNachSpieler(teile);
+          if(ns.html) return mv + ns.html
+            + (ns.rest.length ? `<div class="nw-liste">${ns.rest.map(t => _zeile(t)).join('')}</div>` : '');
+        }
+        const zeilen = teile.map(t => _zeile(t)).join('');
         const kopfzeile = d.quelle === 'tafel' ? 'An der Ewigen Tafel'
           : d.quelle === 'form' ? 'Auf kurzer Strecke'
           : d.quelle === 'spieler' ? 'Alles in diesem Moment'
           : d.quelle === 'erfolg' ? 'Alle mit diesem Erfolg'
           : d.quelle === 'ergebnis' ? 'Diese beiden Partien'
           : 'In dieser Partie';
-        return uebersicht
-          + (gruppiert
-              ? `${mv}${gruppiert}`
-              : `<div class="nd-section">${kopfzeile}</div>${mv}<div class="nw-liste">${zeilen}</div>`)
-          + wirkung;
+        return `<div class="nd-section">${kopfzeile}</div>${mv}<div class="nw-liste">${zeilen}</div>` + wirkung();
       }
       case 'insignium_stufe': {
         return `<div class="nd-section">Die neue Stufe</div>`
