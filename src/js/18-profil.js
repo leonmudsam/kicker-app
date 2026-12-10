@@ -294,9 +294,9 @@ function showPlayer(id){
   const seasonHistory = computeSeasonHistory(id);
   // Saison-Trend: vergleicht jüngste mit älteren Platzierungen, über die
   // letzten fünf. Über die ganze Laufbahn verglichen hieße „Form" das erste
-  // halbe Jahr gegen das zweite. Im Kopf des Abschnitts steht der Trend
-  // rechts hinter der Zahl der Saisons, wie jede Zahl im Profil; die Zahl
-  // stand als einzige in Klammern im Titel.
+  // halbe Jahr gegen das zweite. Im Kopf des Abschnitts steht nur der
+  // Trend; die Zahl der Saisons stand davor und zählte die Karten, die
+  // darunter nebeneinander stehen [§C45].
   const seasonTrend = (() => {
     if(!seasonHistory || seasonHistory.length < 2) return null;
     const places = seasonHistory.slice(0, 5).map(h => h.place).filter(p => p > 0);
@@ -312,7 +312,10 @@ function showPlayer(id){
     const avg = places.reduce((a,b)=>a+b, 0) / places.length;
     if(avg <= 3) return {arrow:'→', cls:'', text:'stabil top 3'};
     if(avg <= 5) return {arrow:'→', cls:'neutral', text:'stabil top 5'};
-    return {arrow:'→', cls:'neutral', text:'Ø Platz '+Math.round(avg)};
+    // Hier stand „Ø Platz 6“, ein gerechneter Wert neben der Überschrift,
+    // wo jede andere Lage sagt, wohin die Form zeigt [§C45]. Die Plätze
+    // stehen darunter auf den Karten.
+    return {arrow:'→', cls:'neutral', text:'Form stabil'};
   })();
 
   const rInfo = getPlayerRank(id);
@@ -710,11 +713,12 @@ const rankProgHtml = rInfo ? `
     </div>`;
     })():''}
     
+    ${/* „Liga Titel · 2 Titel“ zählte die Pokale, die darunter stehen, und
+          hieß anders als derselbe Abschnitt im Duo-Blatt („Liga-Titel“) [§C45]. */''}
     ${sa.length?`
     <div class="pp-sec" style="animation-delay:.435s">
       <div class="pp-sec-title">
-        <div class="l">${svgI('trophy')}<h4>Liga Titel</h4></div>
-        <div class="m">${(()=>{let n=0;sa.forEach(s=>{if(s.player_id===id)n++;if(s.team_p1===id||s.team_p2===id)n++;});return n;})()} Titel</div>
+        <div class="l">${svgI('trophy')}<h4>Liga-Titel</h4></div>
       </div>
       ${trophyHtml}
     </div>`:''}
@@ -852,7 +856,7 @@ const rankProgHtml = rInfo ? `
     <div class="pp-sec" style="animation-delay:.7s">
       <div class="pp-sec-title">
         <div class="l">${svgI('saisonKal')}<h4>Saisonverlauf</h4></div>
-        <div class="m">${seasonHistory.length} Saison${seasonHistory.length===1?'':'s'}${seasonTrend ? ` · <span class="trend ${seasonTrend.cls}">${seasonTrend.arrow} ${esc(seasonTrend.text)}</span>` : ''}</div>
+        ${seasonTrend ? `<div class="m"><span class="trend ${seasonTrend.cls}">${seasonTrend.arrow} ${esc(seasonTrend.text)}</span></div>` : ''}
       </div>
       ${seasonRailHtml}
     </div>`:''}
@@ -1289,13 +1293,20 @@ function showPlayerBadges(playerId){
     </div>`;
   };
 
-  // Positive Tiers (Legendary → Rare → Common) zusammengefasst in einem Grid
-  const positiveCards = ['legendary','rare','common']
-    .flatMap(r => buckets[r].map(b => renderCard(b, r)))
-    .join('');
+  // Erst, was einer hat, darunter, was noch offen ist [§C45]. Nach Seltenheit
+  // allein standen die legendären zuerst, und wer keine davon hatte, öffnete
+  // das Blatt auf zwei Bildschirme voller Schlösser, bevor die erste eigene
+  // Auszeichnung kam. Innerhalb beider Teile bleibt die Reihenfolge der
+  // Seltenheit und des Katalogs.
+  const _pos = ['legendary','rare','common'].flatMap(r => buckets[r].map(b => ({b, r})));
+  const _hat = x => earnedIds.has(x.b.id);
+  const _karten = xs => xs.map(x => renderCard(x.b, x.r)).join('');
+  const positiveCards = _karten(_pos.filter(_hat));
+  const offenCards = _karten(_pos.filter(x => !_hat(x)));
 
-  // Negative-Block separat mit Schande-Trennlinie
-  const negativeCards = buckets.negative.map(b => renderCard(b, 'negative')).join('');
+  // Negative-Block separat mit Schande-Trennlinie; auch dort das Geholte zuerst.
+  const _neg = buckets.negative.map(b => ({b, r:'negative'}));
+  const negativeCards = _karten(_neg.filter(_hat).concat(_neg.filter(x => !_hat(x))));
   const negativeBlock = negativeCards ? `
     <div class="bsh-neg-divider">
       <div class="bsh-neg-divider-line"></div>
@@ -1309,7 +1320,8 @@ function showPlayerBadges(playerId){
       unter:p.name + ' · ' + haveTotal + ' von ' + (buckets.legendary.length + buckets.rare.length + buckets.common.length + buckets.negative.length) + ' · ' + trigCount + '× geholt'})}
     <div style="height:12px"></div>
     ${counterHtml}
-    <div class="bsh-grid">${positiveCards}</div>
+    ${positiveCards ? `<div class="bsh-grid">${positiveCards}</div>` : ''}
+    ${offenCards ? `${positiveCards ? blattAbschnittHtml('lock', 'Noch nicht geholt') : ''}<div class="bsh-grid">${offenCards}</div>` : ''}
     ${negativeBlock}
   `);
   // Badge-Card-Click → öffnet Detail-Popover ÜBER dem Sheet (Sheet bleibt offen!)

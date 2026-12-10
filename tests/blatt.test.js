@@ -746,9 +746,12 @@ const ok = (c, msg, det) => {
   ok(negRot.rot === negRot.alle - negRot.positiv,
      'jede negative Karte im Profil ist rot, keine andere',
      negRot.rot + ' rot von ' + (negRot.alle - negRot.positiv) + ' negativen');
-  ok(negRot.zahl === negRot.positiv,
-     'die Zahl neben „Liga-Rekorde" zaehlt nur das Positive',
-     negRot.zahl + ' statt ' + negRot.positiv);
+  // Neben „Liga-Rekorde" stand die Zahl der positiven Rekorde, über zwei
+  // Karten und „N weitere“; keine der beiden Zahlen ergab die andere. Jetzt
+  // steht neben dem Kopf keine Zahl [§C45].
+  ok(negRot.zahl === null && negRot.positiv > 0,
+     'neben „Liga-Rekorde" steht keine Zahl',
+     negRot.zahl + ' neben dem Kopf, ' + negRot.positiv + ' positive Rekorde');
   ok(negRot.negZuerst === false, 'und das Negative steht nicht an erster Stelle');
 
   // ── Der offene Feed frischt sich auf ──────────────────────────────
@@ -6909,7 +6912,7 @@ return JSON.stringify(funde,null,1);
         const rest = mehr ? +(mehr.textContent.match(/\\+(\\d+)/) || [])[1] : 0;
         const pm = pmap(), mit = playerH2HList(rpid, 3).filter(x => pm[x.oid]).length;
         const out = {nRek, vorher, nachher, alle:karten.length, textVor, textNach,
-          rek:wo(/^Liga-Rekord/), titel:wo(/^Liga Titel/), ausz:wo(/^Auszeichnungen/),
+          rek:wo(/^Liga-Rekord/), titel:wo(/^Liga-Titel/), ausz:wo(/^Auszeichnungen/),
           bez:wo(/^Beziehungen/), chronik:wo(/^Chronik/), farbe, kanten, stufen,
           // Eine Zeile: jedes Kind beginnt, bevor das höchste endet. Die
           // Oberkanten allein unterscheiden sich schon, weil die Aufschrift
