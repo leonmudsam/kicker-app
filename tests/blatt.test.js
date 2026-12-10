@@ -3785,6 +3785,14 @@ const ok = (c, msg, det) => {
       + sh.querySelectorAll('.lb-teil').length;
     const radar=[...sh.querySelectorAll('.fa-radar text')].map(t=>t.textContent.trim());
     const feld=sh.querySelectorAll('.fa-feld .fa-v').length;
+    // Kein Kopf zählt, was darunter steht („10 im Feld“, „Posten für Posten
+    // · 17“), kein Posten trägt seine Rechnung, und die Regel steht nach der
+    // Summe statt als erste Zeile im Buch [§C45].
+    const kopfZahl=[...sh.querySelectorAll('.pp-sec-title')].filter(t=>/\d/.test((t.querySelector('.m')||{}).textContent||'')).map(t=>t.textContent.replace(/\s+/g,' ').trim());
+    const posten=sh.querySelectorAll('.lb-q:not(.leer) em').length;
+    const rechnung=[...sh.querySelectorAll('.lb-q em')].map(e=>e.textContent).filter(t=>/Grundwert|Startwert|zuletzt|Bonus|geteilt durch| P\b|zählt \d/.test(t)).slice(0,3);
+    const _sum=sh.querySelector('.lb-summe'), _reg=sh.querySelector('[data-prestige-regeln]');
+    const regelNachSumme=!!(_sum && _reg && (_sum.compareDocumentPosition(_reg) & 4) && !_reg.closest('.lb-buch'));
     const regelKnopf=document.querySelector('#sheet [data-prestige-regeln]');
     const regelHinweis=regelKnopf ? (regelKnopf.textContent||'').replace(/\s+/g,' ').trim() : '';
     const sport=/Sportliche Leistung/.test((document.querySelector('#sheet')||{}).textContent||'');
@@ -3798,21 +3806,20 @@ const ok = (c, msg, det) => {
     return Object.assign({},daten,{
       text:grp ? grp.textContent.replace(/\s+/g,' ').trim() : '',
       regeln, regelHinweis, regelHoehen, regelIntro, regelAbgeschnitten, kacheln, radar, feld,
+      kopfZahl, posten, rechnung, regelNachSumme,
       regelTitel:(document.querySelector('#sheet h3')||{}).textContent||'',
       sport
     });
   });
-  // Grundwert und Bonus: „+16" allein sagt nicht, wofuer. Ein Grund dahinter
-  // („weil weiter als verlangt") las sich wie eine Begründung statt wie ein
-  // Posten.
-  ok(!chronRechnung.fehlt && chronRechnung.bonus > 0
-     && new RegExp('Grundwert 50 \\+ ' + chronRechnung.bonus + ' Bonus').test(chronRechnung.text)
-     && !/weil|verlangt/.test(chronRechnung.text),
-     'das Laufbahnblatt nennt Grundwert und Bonus einer Chronik, ohne Begründung',
-     chronRechnung.text.slice(0,220));
-  ok(chronRechnung.rang === 1 || new RegExp(chronRechnung.rang + '\\. Chronik zählt ' + Math.round(100 / Math.sqrt(chronRechnung.staffel)) + ' %').test(chronRechnung.text),
-     'eine Wiederholung zeigt knapp ihre Herunterrechnung',
-     chronRechnung.text.slice(0,220));
+  // Unter jedem Posten steht, was er ist, nicht wie er gerechnet wird:
+  // „Können · Grundwert 50 + 16 Bonus · 2. Chronik zählt 71 %“ unter jeder
+  // Zeile war Rechenwerk unter einer Summe, die man lesen wollte [§C45].
+  // Grundwert und Bonus nennt das Blatt der Chronik.
+  ok(!chronRechnung.fehlt && chronRechnung.bonus > 0 && chronRechnung.posten > 3
+     && !chronRechnung.rechnung.length && !/weil|verlangt/.test(chronRechnung.text)
+     && !chronRechnung.kopfZahl.length && chronRechnung.regelNachSumme,
+     'die Laufbahn nennt unter jedem Posten, was er ist, ohne Rechnung, zählt in keinem Kopf und zeigt die Regel nach der Summe',
+     JSON.stringify({re:chronRechnung.rechnung, kz:chronRechnung.kopfZahl, n:chronRechnung.regelNachSumme}) + ' ' + chronRechnung.text.slice(0,160));
   // Was für alle drei Klassen gilt, steht einmal im Satz darüber: „1. und 2.
   // Mal voll" und „nie 0" standen in jeder Karte und im Satz noch einmal.
   ok(chronRechnung.regeln.length === 3
@@ -6182,7 +6189,7 @@ return JSON.stringify(funde,null,1);
     const ids = E('activePlayers().map(p => p.id)'), paare = [];
     for(let i = 0; i < ids.length; i++) for(let j = i + 1; j < ids.length; j++) paare.push([ids[i], ids[j]]);
     const f = [], uhr = /\d\d\.\d\d\.,? \d\d:\d\d/;
-    let n = 0, mitZahl = 0, ohneZahl = 0;
+    let n = 0, mitZahl = 0, ohneZahl = 0, zeilen = 0;
     const blatt = () => document.getElementById('sheet');
     for(const [a, b] of paare){
       E(`closeSheet(true); showH2H('${a}','${b}')`);
@@ -6202,6 +6209,9 @@ return JSON.stringify(funde,null,1);
       E(`closeSheet(true); showTeam('${a}','${b}')`);
       const d = blatt();
       if(d && uhr.test(d.innerText)) f.push('Duo ' + wer + ': Uhrzeit in der Liste');
+      // Jede Zeile einer Partie nennt ihren Tag, auch die Überraschung.
+      if(d) for(const r of d.querySelectorAll('[data-match]')){ zeilen++;
+        if(!/\d\d\.\d\d\./.test(r.innerText)) f.push('Duo ' + wer + ': Zeile ohne Tag ' + r.innerText.replace(/\s+/g, ' ').slice(0, 40)); }
     }
     for(const k of E('Object.keys(AWARD_META)')){
       E(`closeSheet(true); showAward('${k}')`);
@@ -6209,10 +6219,10 @@ return JSON.stringify(funde,null,1);
       if(s && uhr.test(s.innerText)) f.push('Award ' + k + ': Uhrzeit');
     }
     E('closeSheet(true)');
-    return {f: f.slice(0, 6), n, mitZahl, ohneZahl};
+    return {f: f.slice(0, 6), n, mitZahl, ohneZahl, zeilen};
   });
-  ok(!duell.f.length && duell.n > 10 && duell.mitZahl > 0 && duell.ohneZahl > 0,
-     'der Direkte Vergleich nennt die Namen einmal und keine Zahl neben „Als Team“ und „Als Gegner“, die Zeichnung Zahlen nur über die letzten vierzig; Vergleich, Duo und Award-Blätter nennen je Zeile den Tag ohne Uhrzeit',
+  ok(!duell.f.length && duell.n > 10 && duell.mitZahl > 0 && duell.ohneZahl > 0 && duell.zeilen > 50,
+     'der Direkte Vergleich nennt die Namen einmal und keine Zahl neben „Als Team“ und „Als Gegner“, die Zeichnung Zahlen nur über die letzten vierzig; Vergleich, Duo und Award-Blätter nennen je Zeile den Tag ohne Uhrzeit, im Duo jede Zeile',
      duell.f.length ? duell.f.join(' | ') : JSON.stringify(duell));
 
   // ── Die Rückblicke zeigen, wie es dazu kam ───────────────────────

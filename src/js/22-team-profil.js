@@ -67,8 +67,10 @@ function showTeam(p1Id,p2Id){
     const oppIds=onA?[m.b1,m.b2]:[m.a1,m.a2];
     const o1=pm[oppIds[0]], o2=pm[oppIds[1]];
     const won=kind!=='loss';
+    // Jede Zeile nennt ihren Tag; die Überraschung stand als einzige ohne
+    // ihn da und nannte nur die Erwartung.
     const meta = kind==='upset'
-      ? `Erwartung ${Math.round(entry.expected*100)}\u00A0%`
+      ? `${datumFmt(m.created_at, 'tmx')} · Erwartung ${Math.round(entry.expected*100)}\u00A0%`
       : datumFmt(m.created_at, 'tmx');
     const labelMap={
       win:    {l:'Höchster Sieg',     ic:'explosion', col:'var(--acid)'},

@@ -304,11 +304,11 @@
   .lb-grp .chron-more{margin:0;border:0;border-top:1px solid var(--line);border-radius:0;
     padding:9px 13px}
 
-  /* Die Rechnung öffnet sich aus dem Buch in ein eigenes Blatt. Im Buch
-     bleibt nur ein ruhiger, gut treffbarer Verweis; im Blatt stehen die drei
-     Klassen weiterhin nebeneinander, jetzt aber mit genug vertikalem Raum. */
-  .lb-regel-auf{width:100%;border:0;border-top:1px solid var(--line);
-    border-radius:0;padding:11px 13px;background:var(--bg);color:var(--ink);
+  /* Die Rechnung öffnet sich in ein eigenes Blatt. Der Verweis steht unter
+     der Summe, nicht als erste Zeile im Buch zwischen Kopf und Posten
+     [§C45]; im Blatt stehen die drei Klassen nebeneinander. */
+  .lb-regel-auf{width:100%;border:1px solid var(--line);margin-top:10px;
+    border-radius:var(--r-sm);padding:11px 13px;background:var(--bg);color:var(--ink);
     display:flex;align-items:center;justify-content:space-between;text-align:left}
   .lb-regel-auf span{display:flex;flex-direction:column;gap:2px}
   .lb-regel-auf b{font-size:11.5px;letter-spacing:.02em}

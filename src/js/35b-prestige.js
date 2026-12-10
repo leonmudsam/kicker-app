@@ -1505,9 +1505,21 @@ function showLaufbahn(pid){
 
   // Ein Rekord öffnet seine Chronik, eine Auszeichnung ihre Detailansicht:
   // wann sie kam, in welchen Partien oder an welchem Schluss [§8.5].
+  // Unter dem Namen steht, was der Posten ist, nicht wie er gerechnet wird.
+  // Hier stand die Rechnung jedes Postens („Gewöhnlich · 5× erreicht ·
+  // zuletzt 1,8 P“, „Können · Grundwert 30 + 59 Bonus“, „Grundwert 20,
+  // geteilt durch 7 Halter“): siebzehn Zeilen Rechenwerk unter einer Summe,
+  // die man lesen wollte [§C45]. Die Rechnung steht, wo der Posten erklärt
+  // wird: im Regelblatt, im Blatt der Auszeichnung und der Chronik.
+  const art = q => q.q === 'auszeichnung'
+      ? [(RARITY_META[q.klasse] || RARITY_META.common).label, badgeEinmalig(q.id) ? 'freigeschaltet' : `${q.mal}× erreicht`]
+    : q.q === 'monat' ? [q.label, CHRONIK_KLASSE_NAME[q.klasse]]
+    : q.q === 'rekord' ? [(CHRON_KINDS[q.kind] || {}).label || CHRONIK_ART_NAME[q.art] || 'Bestmarke',
+        q.halter > 1 ? (q.halter === 2 ? 'mit einem geteilt' : `mit ${q.halter - 1} anderen geteilt`) : '']
+    : [q.label];
   const zeile = (q, w) => `<div class="lb-q"${q.q === 'rekord' ? ` data-chron="${esc(q.id)}"`
       : q.q === 'auszeichnung' ? ` data-bp="${esc(q.id)}" data-bp-pid="${esc(pid)}"` : ''}>
-      <span class="n">${esc(q.name)}<em>${esc(_prestigeQuellSatz(q))}</em></span>
+      <span class="n">${esc(q.name)}<em>${esc(art(q).filter(Boolean).join(' · '))}</em></span>
       <span class="p num">${zahl(w)}</span>
     </div>`;
 
@@ -1526,7 +1538,6 @@ function showLaufbahn(pid){
     const rest = qs.length > OFFEN ? qs.slice(OFFEN) : [];
     return `<div class="lb-grp">
       <div class="lb-grp-k"><span>${esc(g.kopf)}</span><span class="num">${zahl(summen[gi])}</span></div>
-      ${g.q === 'auszeichnung' ? regeln : ''}
       ${qs.length ? qs.slice(0, OFFEN).map((q, i) => zeile(q, w[i])).join('')
                   : `<div class="lb-q leer">${g.leer}</div>`}
       ${_chronRestHtml('lb-rest', rest.map((q, i) => zeile(q, w[OFFEN + i])).join(''), rest.length)}
@@ -1562,20 +1573,24 @@ function showLaufbahn(pid){
         _lbAuf('aura'), _lbAuf('aura') ? _lbTeile.aura : '')}
     </div>
 
+    ${/* Neben dem Kopf stand „10 im Feld“: die Punkte auf jeder Linie
+          darunter zeigen das Feld schon, Spieler für Spieler [§C45]. */''}
     ${_fa ? `<div class="pp-sec-title" style="margin-top:18px">
-      <div class="l"><h4>Der Fingerabdruck</h4></div>
-      <div class="m num">${_fa[0].von} im Feld</div></div>
+      <div class="l"><h4>Der Fingerabdruck</h4></div></div>
     <div class="fa-karte" style="--tt:${_faTon.c};--ttr:${_faTon.rgb}">
       ${fingerRadarSvg(pid)}
       ${fingerFeldZeilen(pid)}
     </div>` : ''}
 
-    <div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Posten für Posten</h4></div>
-      <div class="m num">${P.quellen.length}</div></div>
+    ${/* „Posten für Posten · 17“ zählte die Zeilen darunter, und „Wie die
+          Punkte entstehen“ stand als erste Zeile zwischen Kopf und Posten.
+          Die Regel steht jetzt nach der Summe, auf Abruf [§C45]. */''}
+    <div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Posten für Posten</h4></div></div>
     <div class="lb-buch">
       ${gruppen.map(block).join('')}
       <div class="lb-summe"><span>Gesamt</span><span class="num">${P.punkte}</span></div>
     </div>
+    ${regeln}
    </div>
   `);
   _bindChronikClicks(document.getElementById('sheet'));
