@@ -1463,7 +1463,20 @@ const ok = (c, msg, det) => {
             const hs = k.map(b => b.getBoundingClientRect().height);
             const hoch = Math.max(...hs) - Math.min(...hs) > 1 || Math.max(...hs) > 64 || k.some(b => b.scrollWidth > b.clientWidth + 1)
               ? k.map((b, i) => (b.textContent.trim() || 'Kreuz') + ' ' + Math.round(hs[i])) : [];
+            // Der Fuß ist Glas: hinter ihm steht kein Band, und ein Knopf ohne
+            // eigene Farbe lässt den Inhalt darunter durchscheinen. Ein
+            // deckender Verlauf ließ das Blatt an dieser Stelle zu Ende
+            // aussehen, obwohl darunter noch Abschnitte kamen.
+            const fs = getComputedStyle(fu), alpha = c => { if(c === 'transparent') return 0; let m = c.match(/\/\s*([\d.]+)(%?)\s*\)\s*$/); if(m) return m[2] ? m[1] / 100 : +m[1]; m = c.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/); return m ? +m[1] : 1; };
+            const band = fs.backgroundImage !== 'none' || alpha(fs.backgroundColor) > 0 ? 'Band hinter dem Fuß' : '';
+            const dicht = k.filter(b => /ghost|gefahr/.test(b.className)).filter(b => { const bs = getComputedStyle(b);
+              return alpha(bs.backgroundColor) > .7 || !/blur/.test(bs.backdropFilter || bs.webkitBackdropFilter || ''); })
+              .map(b => b.textContent.trim() || 'Kreuz');
             return {drei:k.length === 3, f:[aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
+              band, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
+              // Trägt der Fuß den Weg hinaus, steht oben kein zweites Kreuz.
+              fu.querySelector('[data-zu]') && [...c.querySelectorAll('.sheet-zu, .nd-x')].some(x => x.getClientRects().length) ? 'Kreuz oben und Schließen unten' : '',
+              !fu.querySelector('[data-zu]') && /Schließen/.test(fu.textContent + [...fu.querySelectorAll('[aria-label]')].map(x => x.getAttribute('aria-label')).join(' ')) ? 'Schließen ohne Marke' : '',
               /Verstanden/.test(c.textContent) ? '„Verstanden"' : ''].filter(Boolean).join('; ')};
           }, [sc, anteil]);
           if(f.drei) fussDrei++;

@@ -230,7 +230,7 @@ function showPlayer(id){
   // Peak Saison: höchster Stand in der LAUFENDEN Saison — aus History rekonstruiert
   // Peak Allzeit: höchster je erreichter Saison-Elo (saison-übergreifend, aus globalSim)
   // Zusätzlich: Saison-Label des Allzeit-Peaks als Sub-Text ("Mai 2026")
-  let peakSeason = null, peakAlltime = null, peakAlltimeSeason = '', peakAlltimeHier = false;
+  let peakSeason = null, peakAlltime = null, peakAlltimeSeason = '';
   {
     const histByMatch = getHistoryByMatchId();
     // Peak Saison: über alle Saison-Matches des Spielers in chronologischer Reihenfolge
@@ -263,7 +263,6 @@ function showPlayer(id){
       if(bestMatch){
         const sn = seasonOf(bestMatch.created_at);
         peakAlltimeSeason = sn.label;
-        peakAlltimeHier = seasonMs.includes(bestMatch);
       }
     }
   }
@@ -519,28 +518,21 @@ const rankProgHtml = rInfo ? `
 
       ${(()=>{
         // ── SIGNATURE: Peak-Elo-Trinity ──
-        // Aktuell, Spitze der Saison und Spitze aller Zeiten. Wer gerade auf
-        // seinem Höchststand steht, las dreimal dieselbe Zahl nebeneinander
-        // („189 · 189 · 189"): drei Kacheln für eine Antwort. Gleiche
-        // Werte stehen deshalb in einer Kachel, und die Unterzeile sagt, was
-        // die Zahl zugleich ist [§C45]. Die Spitze aller Zeiten zählt nur als
-        // dieselbe, wenn sie in dieser Saison fiel — eine gleich hohe Zahl
-        // aus einem früheren Monat ist ein anderer Stand.
+        // Aktuell, Spitze der Saison und Spitze aller Zeiten, immer alle drei
+        // in derselben Reihenfolge. Gleiche Werte lagen eine Zeit lang in
+        // einer Kachel, und ohne Partie in der Saison stand eine einzige
+        // Kachel mit „noch keine Partie in der Saison“: das Profil sah je nach
+        // Stand anders aus, und der Satz sagte, was die Striche schon zeigen.
+        // Drei feste Plätze liest man ohne Unterzeile; ein Strich heißt, dass
+        // es diesen Stand noch nicht gibt.
         const games=gSim.playedSeason[id]||0;
         // Ein Ruheständler hat keine laufende Saison [§C40]: vorn steht die
-        // Karriere-Elo, mit der er aufgehört hat. Sie ist eine andere Größe
-        // als die Saison-Elo und wird mit keiner Spitze zusammengelegt.
+        // Karriere-Elo, mit der er aufgehört hat.
         const curElo = _ruhe ? Math.round(gSim.careerElo[id] ?? cfg.start_elo)
           : games>0 ? Math.round(gSim.elo[id]) : '—';
         const ps = peakSeason !== null ? peakSeason : '—';
         const pa = peakAlltime !== null ? peakAlltime : '—';
         const paSub = peakAlltimeSeason ? esc(peakAlltimeSeason) : 'saison-übergreifend';
-        // Ohne Partie in der Saison standen zwei leere Striche nebeneinander
-        // („— · — · 82"); sie sind derselbe fehlende Stand und stehen in einer
-        // Kachel, die sagt, warum dort keine Zahl steht.
-        const ohneSaison = !_ruhe && curElo === '—';
-        const jetztSpitze = !_ruhe && (ohneSaison || (typeof curElo === 'number' && curElo === ps));
-        const spitzeAllzeit = !_ruhe && typeof ps === 'number' && ps === pa && peakAlltimeHier;
         const icSpitze = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('peak')}</svg>`;
         const icAllzeit = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('rekord')}</svg>`;
         const zelle = (cls, label, val, sub) => `<div class="pp-et-col ${cls}">
@@ -548,14 +540,10 @@ const rankProgHtml = rInfo ? `
             <div class="val">${val}</div>
             <div class="sub">${sub}</div>
           </div>`;
-        const zellen = [zelle('now', _ruhe ? 'Abschied' : 'Aktuell', curElo,
-          _ruhe ? 'Karriere-Elo' : ohneSaison ? 'noch keine Partie in der Saison' : jetztSpitze ? (spitzeAllzeit ? 'höchster Stand aller Zeiten' : 'höchster Stand der Saison') : 'Saison')];
-        if(!jetztSpitze) zellen.push(spitzeAllzeit
-          ? zelle('alltime', icAllzeit + ' Allzeit', pa, 'diese Saison')
-          : zelle('peak', icSpitze + ' Spitze', ps, _ruhe ? esc(seasonLabel(_profilSid)) : 'diese Saison'));
-        if(!spitzeAllzeit) zellen.push(zelle('alltime', icAllzeit + ' Allzeit', pa, paSub));
-        return `<div class="pp-elo-trinity n${zellen.length}">
-          ${zellen.join('\n          ')}
+        return `<div class="pp-elo-trinity">
+          ${zelle('now', _ruhe ? 'Abschied' : 'Aktuell', curElo, _ruhe ? 'Karriere-Elo' : 'Saison')}
+          ${zelle('peak', icSpitze + ' Spitze', ps, _ruhe ? esc(seasonLabel(_profilSid)) : 'diese Saison')}
+          ${zelle('alltime', icAllzeit + ' Allzeit', pa, paSub)}
         </div>`;
       })()}
 

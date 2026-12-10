@@ -464,17 +464,23 @@ const _aktive = K.eval(`activePlayers().length`);
     const r0 = reihe(teile[0]);
     if(!r0.length) k.push('Auszeichnungen: keine Karte');
     if(r0.includes('locked') && r0.includes('unlocked') && !/Noch nicht geholt/.test(teile[0])) k.push('Auszeichnungen: ohne „Noch nicht geholt“');
-    return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0), k, kopf:kopf.length, titel:/<h4>Liga-?\\s?Titel</.test(h),
+    return {name:p.name, n:+((teil.match(/^pp-elo-trinity n(\\d)/) || [])[1] || 0), k,
+      sub:[...teil.matchAll(/<div class="sub">([^<]*)<\\/div>/g)].map(m => m[1].trim()), kopf:kopf.length, titel:/<h4>Liga-?\\s?Titel</.test(h),
       v:[...teil.matchAll(/<div class="val">([^<]*)<\\/div>/g)].map(m => m[1].trim())}; }));
     } finally { seasons.slice(0, 2).forEach((x, j) => { x.player_id = alt[j]; }); invalidateCache(); } })()`));
-  const triDoppelt = tri.filter(x => !x.v.length || x.n !== x.v.length || new Set(x.v).size !== x.v.length);
+  // Der Kopf des Profils zeigt immer drei Kacheln: Aktuell, Spitze, Allzeit.
+  // Gleiche Werte lagen eine Zeit lang in einer Kachel, ohne Partie in der
+  // Saison stand eine einzige mit „noch keine Partie in der Saison“ — das
+  // Profil sah je nach Stand anders aus, und die Unterzeile sagte, was die
+  // Striche zeigen.
+  const triDoppelt = tri.filter(x => x.n || x.v.length !== 3 || x.sub.some(t => /noch kein/.test(t)));
   const kopfZaehlt = tri.filter(x => x.k.length);
   ok(tri.length > 4 && tri.every(x => x.kopf > 5) && tri.some(x => x.titel) && !kopfZaehlt.length,
      'im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), und das Blatt der Auszeichnungen zeigt zuerst das Geholte, darunter „Noch nicht geholt“',
      kopfZaehlt.slice(0, 3).map(x => x.name + ' ' + x.k.join(' / ')).join(' · ') || tri.length + ' Profile');
-  ok(tri.length > 4 && !triDoppelt.length && tri.some(x => x.n < 3),
-     'im Profil steht keine Elo-Zahl zweimal nebeneinander, gleiche Werte in einer Kachel',
-     (triDoppelt.slice(0, 3).map(x => x.name + ' ' + x.v.join('/') + ' n' + x.n).join(' · ')) || tri.map(x => x.v.join('/')).slice(0, 6).join(' · '));
+  ok(tri.length > 4 && !triDoppelt.length && tri.some(x => new Set(x.v).size < 3),
+     'im Profil stehen immer drei Elo-Kacheln, auch bei gleichen Werten, und keine erklärt, dass noch keine Partie gespielt ist',
+     (triDoppelt.slice(0, 3).map(x => x.name + ' ' + x.v.join('/') + ' ' + x.sub.join('/')).join(' · ')) || tri.map(x => x.v.join('/')).slice(0, 6).join(' · '));
   K.eval(`teamSort='wr'`);
 }
 K.eval(`period='season'; rankMetric='elo'`);

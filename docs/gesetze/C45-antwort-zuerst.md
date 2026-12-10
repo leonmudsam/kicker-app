@@ -8,7 +8,7 @@
 - Eine Überschrift trennt, sie zählt nicht: neben ihr steht keine Zahl, die das Blatt darunter schon zeigt („11 von 11 in der Wertung“, „49 insgesamt“, „Monatsenden“, „5 erfüllen die Bedingung“, „Liga-Titel · 2 Titel“, „Nicht vergeben · 19“). Der Kopf eines Abschnitts (`blattAbschnittHtml`) nimmt keine Zahl an. Im Profil zählen Liga-Titel, Liga-Rekorde und Saisonverlauf nicht, was darunter steht; rechts neben dem Saisonverlauf steht nur, wohin die Form zeigt („Form stabil“, nicht „Ø Platz 6“).
 - Die Laufbahn zählt in keinem Kopf, was darunter steht (nicht „10 im Feld“ neben dem Fingerabdruck, nicht „17“ neben „Posten für Posten“). Ein Posten nennt unter seinem Namen, was er ist — Klasse und wie oft, Monat und Klasse, Kammer und mit wie vielen geteilt —, nicht seine Rechnung; „Wie die Punkte entstehen“ steht unter der Summe.
 - Das Blatt der Auszeichnungen zeigt zuerst, was einer geholt hat, in der Reihenfolge der Seltenheit; darunter steht unter „Noch nicht geholt“, was offen ist. Bei der Schande ebenso das Geholte zuerst.
-- Wer in einem Blatt mehrfach vorkäme, steht einmal: das Insignium-Blatt zeigt je Spieler einen Block aus Weg durch die Stufe und einer Zeile, was der Tag an Prestige brachte und woher; die Ehrung zeigt je Spieler vier Kacheln, der Rest klappt auf („N weitere“, nie „1 weitere“). Dasselbe gilt für eine Zahl: der Kopf des Profils legt gleiche Elo-Werte (Aktuell, Spitze der Saison, Allzeit) in eine Kachel, deren Unterzeile sagt, was die Zahl zugleich ist; ohne Partie in der Saison steht ein Strich mit „noch keine Partie in der Saison“, nicht zwei Striche nebeneinander.
+- Wer in einem Blatt mehrfach vorkäme, steht einmal: das Insignium-Blatt zeigt je Spieler einen Block aus Weg durch die Stufe und einer Zeile, was der Tag an Prestige brachte und woher; die Ehrung zeigt je Spieler vier Kacheln, der Rest klappt auf („N weitere“, nie „1 weitere“). Der Kopf des Profils zeigt immer drei Elo-Kacheln, Aktuell, Spitze der Saison und Allzeit, auch bei gleichen Werten und ohne Partie in der Saison (dann ein Strich), und keine Unterzeile erklärt, was die Zahl schon zeigt.
 - Was die Bühne eines Partie-Blatts trägt, steht darunter nicht noch einmal: trägt ihr Kopf die Elo jedes Spielers, nennt der Abschnitt darunter nur, wer in der Tabelle den Platz gewechselt hat („In der Tabelle“); trägt er die Siegchance als Zahl, fällt die Skala weg. Erkannt wird beides am Inhalt des Kopfs, nicht an einer Liste seiner Klassen. Die Leiste des Tages zeigt die Stände ohne Uhrzeit; die Zeit der Partie steht im Kopf des Blatts.
 - Wo viele Einträge untereinander stehen — die Plaketten der Chronik der Saison, „Am nächsten dran“ unter „Nicht vergeben“, die Beinamen im Rückblick —, steht der Kern des Belegs, sein erster Teil vor „ · “ (`belegKern`); den ganzen Satz mit dem gewerteten Wert [§C39] nennt das Blatt der Chronik in seinem Podest, und ohne Blatt dahinter (die Plaketten im Profil) bleibt er ganz.
 - Der Direkte Vergleich nennt die beiden Namen einmal, im Kopf. Neben „Als Team“ und „Als Gegner“ steht keine Zahl; an den Enden der Leiste „Als Gegner“ steht je Name die Zahl seiner Siege. Die Zeichnung darunter trägt Zahlen nur, wenn sie die letzten vierzig von mehr Partien zeigt; zeigt sie jede, wären es die Zahlen der Leiste. Ihr Abschnitt heißt wie die Spiele im Kopf, „Partien“, ohne „insgesamt“ daneben.
@@ -61,14 +61,12 @@ den, der ihn kannte. Jetzt zeigt sie je Spieler die vier seltensten, der
 Rest klappt auf, und der Satz steht am Ende auf Abruf.
 
 Im Profil stand über allem die Elo dreimal nebeneinander: Aktuell, Spitze
-der Saison, Spitze aller Zeiten. Wer gerade auf seinem Höchststand stand —
-und das ist oft der, dessen Profil man öffnet —, las „189 · 189 · 189“,
-drei Kacheln für eine Antwort. Gleiche Werte stehen deshalb in einer Kachel,
-die Unterzeile sagt „höchster Stand der Saison“ oder „aller Zeiten“. Die
-Spitze aller Zeiten gilt nur dann als dieselbe, wenn sie in dieser Saison
-fiel; eine gleich hohe Zahl aus einem früheren Monat ist ein anderer Stand.
-Die Karriere-Elo eines Ruheständlers ist eine andere Größe und wird mit
-keiner Spitze zusammengelegt.
+der Saison, Spitze aller Zeiten. Eine Zeit lang lagen gleiche Werte in einer
+Kachel, und ohne Partie in der Saison stand eine einzige mit „noch keine Partie in
+der Saison“. Das Profil sah dadurch je nach Stand anders aus: einmal drei,
+einmal zwei, einmal eine Kachel, und die Unterzeile sagte, was jeder an den
+Strichen sieht. Drei feste Plätze liest man ohne Erklärung; eine Zahl, die
+zweimal steht, sagt dort, dass jemand gerade auf der Spitze steht.
 
 Das Blatt einer Partie wiederholte seine Bühne. Über dem Tauziehen stand
 „+22 +12“ und „−7 −13“, darunter unter „Was die Partie bewegt hat“ dieselben

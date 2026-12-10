@@ -207,9 +207,12 @@ function blattFussHtml(knoepfe){
   if(zu) k.push(zu);
   if(!k.length) return '';
   const klein = !!zu && k.length === 3;
+  // `data-zu` markiert den Weg hinaus: trägt ihn der Fuß am Ende, weicht
+  // das Kreuz oben in der Leiste (05-nav-sheet.css). Zwei Knöpfe, die
+  // dasselbe tun, oben und unten, ließen fragen, ob sie Verschiedenes tun.
   return `<div class="blatt-fuss${k.length === 1 ? ' eins' : klein ? ' drei' : ''}">${k.map(b => b.zu && klein
-    ? `<button type="button" class="btn ghost zu" aria-label="${esc(b.label)}" ${b.attr || ''}>${svgI('x')}</button>`
-    : `<button type="button" class="btn${b.prim ? '' : ' ghost'}" ${b.attr || ''}>${
+    ? `<button type="button" class="btn ghost zu" data-zu aria-label="${esc(b.label)}" ${b.attr || ''}>${svgI('x')}</button>`
+    : `<button type="button" class="btn${b.prim ? '' : ' ghost'}"${b.zu ? ' data-zu' : ''} ${b.attr || ''}>${
       b.ic ? svgI(b.ic) : ''}${esc(b.label)}</button>`).join('')}</div>`;
 }
 // Die Partie als Bühne [§C27]: die Sieger links und hell, die Verlierer
