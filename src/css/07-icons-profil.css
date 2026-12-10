@@ -1134,6 +1134,7 @@
     box-shadow:inset 2px 0 0 rgb(var(--zeile-rgb));
     background:linear-gradient(90deg,rgba(var(--zeile-rgb),.13),transparent 72%)}
   .eh-ts-b .nw-tz.hoch.gold{--zeile-rgb:247,207,74}
+  .eh-ts-b .nw-tz.hoch.gold .nw-ic{color:rgb(var(--zeile-rgb))}
   @media(prefers-reduced-motion:reduce){.eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{animation:none;opacity:0}}
   .nf-s-tafel .nf-sam-z .nf-sam-i,.eh-ts .nf-sam-z .nf-sam-i{color:rgb(var(--zeile-rgb));
     border-color:rgba(var(--zeile-rgb),.22);background:rgba(var(--zeile-rgb),.075);

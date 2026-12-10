@@ -2418,6 +2418,7 @@
     box-shadow:inset 2px 0 0 rgb(var(--zeile-rgb));
     background:linear-gradient(90deg,rgba(var(--zeile-rgb),.13),transparent 72%)}
   .eh-ts-b .nw-tz.hoch.gold{--zeile-rgb:247,207,74}
+  .eh-ts-b .nw-tz.hoch.gold .nw-ic{color:rgb(var(--zeile-rgb))}
   @media(prefers-reduced-motion:reduce){.eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{animation:none;opacity:0}}
   .nf-s-tafel .nf-sam-z .nf-sam-i,.eh-ts .nf-sam-z .nf-sam-i{color:rgb(var(--zeile-rgb));
     border-color:rgba(var(--zeile-rgb),.22);background:rgba(var(--zeile-rgb),.075);
@@ -7433,7 +7434,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.3ddd307a';
+const BUILD_VERSION='2026.12.10.12e36e96';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -30809,7 +30810,8 @@ function _ehrungLegMal(q){
   const n = q.bis;
   return badgeEinmalig(q.id) ? '' : n === 1 ? ' zum ersten Mal' : n > 1 ? ` zum ${n}.\u00a0Mal` : '';
 }
-const _ehrungLegText = q => `${pname(q.pid)} holt „${q.name}“${_ehrungLegMal(q)}`;
+const _ehrungLegText = q => { const w = q.wer || [q.pid];
+  return `${_namenKurz(w.map(pname))} ${w.length > 1 ? 'holen' : 'holt'} „${q.name}“${_ehrungLegMal(q)}`; };
 function _ehrungSchlussVon(s){
   const d = (s && s.dataRef) || {};
   if(d.periode === 'tag' && d.tag){ const t = new Date(d.tag + 'T00:00:00'); t.setHours(23, 59, 0, 0); return {art:'tag', ms:t.getTime()}; }
@@ -30822,8 +30824,11 @@ function _ehrungSchlussZeilen(s){
   const ts = Array.isArray(d.tagesschluss) ? d.tagesschluss : [];
   const sch = d.type === 'ehrung' && !(d.breaking === false && d.periode !== 'monat') ? _ehrungSchlussVon(s) : null;
   const leg = sch ? _ehrungSchlussLegendaer(sch.art, sch.ms) : [];
-  return leg.map(q => ({art:'auszeichnung', id:q.id, name:q.name, ic:q.ic, fall:'legendaer', hoch:true,
-    wer:[q.pid], namen:pname(q.pid), bis:q.bis, text:_ehrungLegText(q)})).concat(ts);
+  const gruppen = [];
+  leg.forEach(q => { const g = gruppen.find(x => x.id === q.id && x.bis === q.bis);
+    if(g) g.wer.push(q.pid); else gruppen.push(Object.assign({}, q, {wer:[q.pid]})); });
+  return gruppen.map(q => ({art:'auszeichnung', id:q.id, name:q.name, ic:q.ic, fall:'legendaer', hoch:true,
+    wer:q.wer, namen:_namenKurz(q.wer.map(pname)), bis:q.bis, text:_ehrungLegText(q)})).concat(ts);
 }
 const _ehrungZeileHoch = x => !!x && (x.hoch === true || (x.art === 'insignium' && x.fall === 'auf' && !x.wieder));
 
@@ -31075,8 +31080,7 @@ function _ehrungSchlussBlattHtml(z, tag){
       if(l) rechts += `<span class="nd-tz-z">${_insZeichen(ids[0], l, true)}</span>`;
       t = {typ:'insignium_stufe', ref:{pid:ids[0]}};
     } else if(x.art === 'auszeichnung'){
-      was = 'holt' + _ehrungLegMal(x);
-      rechts += `<span class="nd-tz-z">${_ehrungKachel({ic:x.ic, klasse:'legendary'})}</span>`;
+      was = (ids.length > 1 ? 'holen' : 'holt') + _ehrungLegMal(x);
       t = null;
     } else {
       was = (VERB[x.fall] || ['holt', 'holen'])[ids.length > 1 ? 1 : 0];

@@ -3619,11 +3619,12 @@ const _monatLeg = JSON.parse(K.eval(`JSON.stringify((function(){
   const e = {id:'ehrung_des_monats_MONAT', when:new Date(ms + 1), title:'M', desc:'',
     dataRef:{type:'ehrung', periode:'monat', sid:'MONAT', breaking:false, spieler:[]}};
   const html = _ehrungSchlussHtml(_ehrungSchlussZeilen(e), {max:3, kopf:EH_ENDE.monat});
-  return {ids:l.map(q => q.id), kopf:html.indexOf('Am Ende des Monats') >= 0, hoch:html.split('nf-sam-legendaer hoch').length - 1};
+  return {ids:l.map(q => q.id), kopf:html.indexOf('Am Ende des Monats') >= 0, hoch:html.split('nf-sam-legendaer hoch').length - 1,
+    zwei:/ und [^<]*<\\/b> holen „Untouchable“ zum ersten Mal/.test(html)};
 })())`.replace(/MONAT/g, '2026-07')));
 ok(_monatLeg.ids.includes('untouchable') && !_monatLeg.ids.some(id => EHRUNG_KOPF_IDS.includes(id)) && _monatLeg.kopf
-   && _monatLeg.hoch === Math.min(3, _monatLeg.ids.length),
-   'die Ehrung des Monats hebt unter „Am Ende des Monats" Untouchable hervor, nicht Meister und Team der Saison, die schon Schlagzeile sind', JSON.stringify(_monatLeg));
+   && _monatLeg.ids.length === 2 && _monatLeg.hoch === 1 && _monatLeg.zwei,
+   'die Ehrung des Monats hebt unter „Am Ende des Monats" Untouchable hervor, nicht Meister und Team der Saison, die schon Schlagzeile sind; zwei, die sie zum selben Mal holen, stehen in einer Zeile', JSON.stringify(_monatLeg));
 ok(_wocheSchluss.runden === 0, 'eine Ehrung je Runde entsteht nicht mehr: der Tag hat eine', JSON.stringify(_wocheSchluss));
 const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(), `
   const z = roh.find(x => x.id === 'instag_woche_2026-06-29');

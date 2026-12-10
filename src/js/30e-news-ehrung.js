@@ -151,7 +151,12 @@ function _ehrungLegMal(q){
   const n = q.bis;
   return badgeEinmalig(q.id) ? '' : n === 1 ? ' zum ersten Mal' : n > 1 ? ` zum ${n}.\u00a0Mal` : '';
 }
-const _ehrungLegText = q => `${pname(q.pid)} holt „${q.name}“${_ehrungLegMal(q)}`;
+// Holen zwei dieselbe zum selben Mal, ist es eine Zeile mit beiden Namen:
+// am Ende des Juli standen „Leon holt „Untouchable“ zum ersten Mal" und
+// „Martin holt „Untouchable“ zum ersten Mal" untereinander, dieselbe Nachricht
+// zweimal.
+const _ehrungLegText = q => { const w = q.wer || [q.pid];
+  return `${_namenKurz(w.map(pname))} ${w.length > 1 ? 'holen' : 'holt'} „${q.name}“${_ehrungLegMal(q)}`; };
 // Der Schluss, den eine Ehrung trägt: der Tag einer Ehrung des Tages, der
 // Montag nach einer Woche, die letzte Millisekunde eines Monats.
 function _ehrungSchlussVon(s){
@@ -172,8 +177,11 @@ function _ehrungSchlussZeilen(s){
   const ts = Array.isArray(d.tagesschluss) ? d.tagesschluss : [];
   const sch = d.type === 'ehrung' && !(d.breaking === false && d.periode !== 'monat') ? _ehrungSchlussVon(s) : null;
   const leg = sch ? _ehrungSchlussLegendaer(sch.art, sch.ms) : [];
-  return leg.map(q => ({art:'auszeichnung', id:q.id, name:q.name, ic:q.ic, fall:'legendaer', hoch:true,
-    wer:[q.pid], namen:pname(q.pid), bis:q.bis, text:_ehrungLegText(q)})).concat(ts);
+  const gruppen = [];
+  leg.forEach(q => { const g = gruppen.find(x => x.id === q.id && x.bis === q.bis);
+    if(g) g.wer.push(q.pid); else gruppen.push(Object.assign({}, q, {wer:[q.pid]})); });
+  return gruppen.map(q => ({art:'auszeichnung', id:q.id, name:q.name, ic:q.ic, fall:'legendaer', hoch:true,
+    wer:q.wer, namen:_namenKurz(q.wer.map(pname)), bis:q.bis, text:_ehrungLegText(q)})).concat(ts);
 }
 // Was in diesen Zeilen hervorsticht, mit einem kleinen Lichtlauf statt eines
 // Breaking für die ganze Karte: eine legendäre Auszeichnung des Schlusses
@@ -614,8 +622,9 @@ function _ehrungSchlussBlattHtml(z, tag){
       if(l) rechts += `<span class="nd-tz-z">${_insZeichen(ids[0], l, true)}</span>`;
       t = {typ:'insignium_stufe', ref:{pid:ids[0]}};
     } else if(x.art === 'auszeichnung'){
-      was = 'holt' + _ehrungLegMal(x);
-      rechts += `<span class="nd-tz-z">${_ehrungKachel({ic:x.ic, klasse:'legendary'})}</span>`;
+      // Das Zeichen der Auszeichnung steht links, in Gold; rechts noch einmal
+      // als Kachel war es dasselbe Bild zweimal in einer Zeile.
+      was = (ids.length > 1 ? 'holen' : 'holt') + _ehrungLegMal(x);
       t = null;
     } else {
       was = (VERB[x.fall] || ['holt', 'holen'])[ids.length > 1 ? 1 : 0];
