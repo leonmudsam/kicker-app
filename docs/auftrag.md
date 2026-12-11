@@ -56,8 +56,10 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   unten hintereinander.
 - Ein Hinweis lenkt auf sich, ohne zu stören: eine leise Runde Licht und
   ein Ring, nichts liegt über einer Zahl, nichts wiederholt sich [§C43].
-- In jedem Bild eines Fun Facts ist der Gemeinte klar zu erkennen: hell
-  und umrandet, die übrigen gedämpft, nie greller als nötig [§C33].
+- In jedem Bild eines Fun Facts ist der Gemeinte eindeutig zu erkennen:
+  hell und umrandet, auch seine Linie, sein Balken, sein Punkt; die
+  übrigen blasser; ein kleiner Impuls zeigt einmal auf ihn, sparsam und
+  ohne Wiederholung, nie greller als nötig [§C33].
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.

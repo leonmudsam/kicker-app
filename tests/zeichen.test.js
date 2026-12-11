@@ -246,6 +246,33 @@ const ok = (c, msg, det) => {
      && werRest.every(z => z.op < .8 && !z.ring),
      'im Bild trägt der Genannte einen hellen Ring und den vollen Namen, die übrigen Gesichter treten zurück', JSON.stringify(wer));
 
+  // Auch was im Bild zu ihm gehört, ist hell: in der Formkurve lief die
+  // Linie von Henry im Grau der Fun-Fact-Karte und war kaum heller als die
+  // übrigen. Ein Impuls zeigt einmal auf ihn und endet von selbst [§C43].
+  const linie = await page.evaluate(() => {
+    const K = window.__k.eval.bind(window.__k);
+    K(`window.__werAlt = players; players = ['Henry','Maxi','Johannes'].map((name, i) => ({id:'sg-' + i, name,
+      hidden:false, elo:0, atk:.5, avatar_id:null})); invalidateCache(); 0`);
+    const html = K(`_faktBild({id:'sg', dataRef:{type:'ambient', sub:'form_gegen_laufbahn', bild:{f:'steigung',
+      z:[{p:'sg-0', v:48, j:67, hell:1}, {p:'sg-1', v:47, j:65}, {p:'sg-2', v:46, j:52}]}}}, false)`) || '';
+    document.body.innerHTML = '<div id="app"><main style="padding:14px 15px"><div class="nf-card nf-s-fakt" style="width:360px">'
+      + html + '</div></main></div>';
+    const hell = s => { const m = String(s).match(/\d+(\.\d+)?/g) || [0, 0, 0]; return (+m[0] + +m[1] + +m[2]) / 3; };
+    const l = [...document.querySelectorAll('.ff-sg-l')].map(x => { const st = getComputedStyle(x);
+      return {hl:x.classList.contains('hl'), hell:hell(st.stroke), op:Number(st.opacity)}; });
+    const av = [...document.querySelectorAll('.ff-sg-n')].map(x => { const st = getComputedStyle(x.querySelector('.av'));
+      return {hl:x.classList.contains('hl'), anim:st.animationName, mal:st.animationIterationCount, filter:st.filter}; });
+    K(`players = window.__werAlt; invalidateCache(); 0`);
+    return {l, av};
+  });
+  const lHl = linie.l.filter(z => z.hl), lRest = linie.l.filter(z => !z.hl);
+  ok(lHl.length === 1 && lHl[0].hell > 225 && lRest.length === 2 && lRest.every(z => z.op <= .5),
+     'die Linie des Genannten ist hell, die übrigen treten zurück', JSON.stringify(linie.l));
+  const aHl = linie.av.filter(z => z.hl), aRest = linie.av.filter(z => !z.hl);
+  ok(aHl.length === 1 && aHl[0].anim === 'ffGemeint' && aHl[0].mal === '1'
+     && aRest.every(z => z.anim === 'none' && /saturate/.test(z.filter)),
+     'ein einziger Impuls zeigt auf den Genannten und endet von selbst, die übrigen Gesichter sind blasser', JSON.stringify(linie.av));
+
   console.log('\n═══ 2. DIE FLAMME BLEIBT IN IHRER ZEILE ═══');
   // Eine echte Ranglistenzeile aus dem echten CSS, je Stufe eine — und
   // zwar mit dem echten Bauteil: seit [§C27] sitzt in jeder Zeile der
