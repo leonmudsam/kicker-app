@@ -2195,6 +2195,16 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-se i.liga::after{content:'';position:absolute;top:-4px;bottom:-4px;right:-3px;width:2px;border-radius:1px;background:var(--ink)}
   .ff-leg .z::before{width:10px;height:8px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.7)}
   .ff-leg .l::before{width:2px;height:11px;border-radius:1px;background:var(--ink)}
+  /* Die knappen der dreißig Tage (`knappreihe`): der Balken trägt den
+     Anteil, der Strich den der Liga; die Kacheln die knappen Ergebnisse. */
+  .ff-kr-bar{position:relative;height:8px;border-radius:4px;background:var(--surface3);margin:2px 0 10px}
+  .ff-kr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgb(var(--story-rgb))}
+  .ff-kr-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+  .ff-kr{display:flex;flex-wrap:wrap;gap:5px}
+  .ff-kr span{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:40px;padding:4px 6px;border-radius:7px;
+    background:rgba(var(--story-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.4)}
+  .ff-kr span b{font-size:13px;line-height:1.1;color:var(--ink)}
+  .ff-kr span small{font-size:9px;line-height:1.1;color:var(--muted)}
 
   /* Der Gipfel: die Kurve des Aufwinds, die Bezugslinie der Gipfel davor. */
   .ff-gp .sp-ln-l{stroke:rgb(var(--story-rgb));opacity:.9}

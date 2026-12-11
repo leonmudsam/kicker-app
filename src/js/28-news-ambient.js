@@ -142,7 +142,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', saison_rueckblick:'chronik',
     duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo', duo_neu:'duo',
-    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich', spieler_knapp:'persoenlich',
+    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich', spieler_knapp:'persoenlich', knapp_monat:'persoenlich',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
     liga_marke:'liga', liga_tempo:'liga', saison_spitze:'liga'
@@ -555,7 +555,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   const aktiv = id => ligaAktiv(pm[id]);
   const activePids = Object.keys(pm).filter(aktiv);
   const T = [];
-  const TAG = 86400000, jetzt = now.getTime(), ab14 = jetzt - 14 * TAG, ab56 = jetzt - 56 * TAG;
+  const TAG = 86400000, jetzt = now.getTime(), ab14 = jetzt - 14 * TAG, ab30 = jetzt - 30 * TAG, ab56 = jetzt - 56 * TAG;
 
   // ── Eine Schleife für alle ──────────────────────────────────────────
   // Laufbahn, die vierzehn Tage und die sechs Wochen davor, je Spieler in
@@ -568,16 +568,23 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const je = {};
     const zu = id => je[id] || (je[id] = {g:0, w:0, gf:0, g14:0, w14:0, e14:0, d14:0, gf14:0,
       aG14:0, dG14:0, gV:0, wV:0, aGV:0, dGV:0, dV:0, tage:new Map(), tageN:new Map(), tage14:new Set(),
-      fav:[0, 0, 0], aus:[0, 0, 0], t:0, kn:0, kw:0, on:0, ow:0, kw14:0, kl14:0, knLetzt:null, klLetzt:null});
+      fav:[0, 0, 0], aus:[0, 0, 0], t:0, kn:0, kw:0, on:0, ow:0, kw14:0, kl14:0, knLetzt:null, klLetzt:null, l30:[]});
+    // Die Liga zählt mit, wie viele ihrer Partien knapp endeten: der
+    // Maßstab der dreißig Tage (`knapp_monat`).
+    let ligaN = 0, ligaKn = 0;
     bis.forEach(m => {
       const t = mts(m), e = m.exp_a != null && isFinite(m.exp_a) ? Number(m.exp_a) : .5, aW = m.winner === 'A';
+      const knapp = Math.abs((m.score_a || 0) - (m.score_b || 0)) === 1;
+      ligaN++; if(knapp) ligaKn++;
       [[m.a1, m.a1_pos, true], [m.a2, m.a2_pos, true], [m.b1, m.b1_pos, false], [m.b2, m.b2_pos, false]].forEach(([id, pos, aufA]) => {
         if(!id || !pm[id]) return;
         const x = zu(id), w = aufA ? aW : !aW, gf = (aufA ? m.score_a : m.score_b) || 0;
         const dl = Number((m.deltas || {})[id]) || 0;
         x.g++; if(w) x.w++; x.gf += gf; x.t = Math.max(x.t, t);
         // Knapp ist ein Tor Unterschied (10:9), wie in der Monatschronik.
-        if(Math.abs((m.score_a || 0) - (m.score_b || 0)) === 1){
+        // Das Ergebnis aus Sicht des Spielers, für die Kacheln des Bilds.
+        if(t >= ab30) x.l30.push([t, w, knapp, `${aufA ? m.score_a : m.score_b}:${aufA ? m.score_b : m.score_a}`]);
+        if(knapp){
           x.kn++;
           if(w){ x.kw++; x.knLetzt = t; if(t >= ab14) x.kw14++; } else { x.klLetzt = t; if(t >= ab14) x.kl14++; }
         } else { x.on++; if(w) x.ow++; }
@@ -601,7 +608,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         }
       });
     });
-    return _memo = {bis, je};
+    return _memo = {bis, je, ligaN, ligaKn};
   };
   const von = id => lage().je[id] || null;
   // Die letzte Partie eines Spielers bis zur Ziehung: der Anlass der Karte,
@@ -811,6 +818,47 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           + `Verglichen wird mit allen übrigen Partien der Laufbahn, ab ${KNAPP_MIN} knappen Partien.`,
         vv:pct(x.kw / x.kn) + '\u00a0%', vl:'Siegquote in knappen Partien',
         dataRef:{ ambientPid:pid, bild:{f:'anzeige', p:pid, kn:x.kn, kw:x.kw, on:x.on, ow:x.ow} } };
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
+  }});
+
+  // ── 4b. Die knappen Siege und Niederlagen der dreißig Tage ─────────
+  // Eine andere Frage als die davor: nicht, ob jemand die knappen Partien
+  // gewinnt, sondern wie viele der eigenen Siege (nach unten: Niederlagen)
+  // in dreißig Tagen knapp waren — gemessen am Anteil knapper Partien in
+  // der ganzen Liga. An den echten Partien endet etwa jede siebte Partie
+  // mit einem Tor Unterschied; ab acht Siegen, drei davon knapp und einem
+  // Anteil 15 Prozentpunkte über dem der Liga stand die Karte an knapp
+  // einem Drittel der Spieltage, für fünf Spieler, nach unten an einem
+  // guten Drittel für sechs. Mit weniger als acht Siegen war ein Anteil ein
+  // Zufall (drei von fünf sind zwei Partien). Der Abstand ist ein Zuschlag
+  // und kein Vielfaches: in der Padel-Liga ist jeder zweite Satz knapp, das
+  // Doppelte wäre dort unerreichbar, und beide Ligen zählen gleich.
+  // Das Bild zeigt höchstens die letzten zwölf knappen als Kacheln; der
+  // Balken darüber trägt alle.
+  const KNAPP30_MIN = 8, KNAPP30_K = 3, KNAPP30_PLUS = .15, KNAPP30_KACHELN = 12;
+  const ordinal = n => ['', 'jede', 'jede zweite', 'jede dritte', 'jede vierte', 'jede fünfte', 'jede sechste', 'jede siebte',
+    'jede achte', 'jede neunte', 'jede zehnte', 'jede elfte', 'jede zwölfte'][n] || `jede ${n}.`;
+  T.push({ key:'knapp_monat', make: (rng, ohneNeg) => {
+    const L = lage(), ligaQ = L.ligaN ? L.ligaKn / L.ligaN : 0;
+    if(!(ligaQ > 0)) return null;
+    const karte = vz => {
+      const neg = vz < 0;
+      const r = besteNach(activePids.filter(id => von(id)), id => {
+        const l = von(id).l30.filter(z => z[1] !== neg), k = l.filter(z => z[2]).length;
+        return l.length >= KNAPP30_MIN && k >= KNAPP30_K && k / l.length >= ligaQ + KNAPP30_PLUS ? k / l.length : null; });
+      if(!r.length) return null;
+      const pid = ziehe(r, rng).id, N = nameOf(pid);
+      const l = von(pid).l30.filter(z => z[1] !== neg), kn = l.filter(z => z[2]);
+      const W = neg ? 'Niederlagen' : 'Siege', k = kn.length, n = l.length;
+      const zahlwort = wort(k);
+      return { cat:'personal', ic:neg ? 'sollMinus' : 'target', prio:4, anlass:kn[kn.length - 1][0],
+        title:`${zahlwort[0].toUpperCase() + zahlwort.slice(1)} der ${wort(n)} ${W} von ${N} in 30 Tagen waren knapp`,
+        desc:`Knapp ist eine Partie mit einem Tor Unterschied, also 10:9 oder 9:10. `
+          + `In der ganzen Liga endet etwa ${ordinal(Math.round(1 / ligaQ))} Partie so.`,
+        vv:pct(k / n) + ' %', vl:neg ? 'knappe Niederlagen in 30 Tagen' : 'knappe Siege in 30 Tagen',
+        dataRef:{ ambientPid:pid, bild:{f:'knappreihe', p:pid, neg:neg ? 1 : 0, n, k, liga:pct(ligaQ),
+          kn:kn.slice(-KNAPP30_KACHELN).map(z => [datumFmt(new Date(z[0]), 'tm'), z[3]])} } };
     };
     return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
   }});

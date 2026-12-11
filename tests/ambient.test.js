@@ -538,12 +538,12 @@ ok(_standTraeger.titel_sterne.length && _standTraeger.chronik_reihe.length
    [...new Set(_standTraeger.titel_sterne.concat(_standTraeger.chronik_reihe))].slice(0, 4).join(' · '));
 
 // ── Fun Facts nach unten [§C33] ──────────────────────────────────────
-// Vier Fragen tragen beide Richtungen mit demselben Bild (`zweiseitig`).
+// Sechs Fragen tragen beide Richtungen mit demselben Bild (`zweiseitig`).
 // Vorher zeigte der Feed nur, wer zulegt: wer die meiste Elo verlor, stand
 // nie da. Geprüft an den echten Partien mit einem Los, das die Richtung
-// nach unten nimmt, wo es sie gibt: jede der vier zieht, rot (Karte, Bild,
+// nach unten nimmt, wo es sie gibt: jede der sechs zieht, rot (Karte, Bild,
 // `_newsIstNegativ`) und mit einem Titel nach unten; mit `ohneNeg` nie.
-const NEG_FRAGEN = ['form_aufwind', 'form_erwartung', 'form_gegen_laufbahn', 'duo_chemie', 'spieler_knapp'];
+const NEG_FRAGEN = ['form_aufwind', 'form_erwartung', 'form_gegen_laufbahn', 'duo_chemie', 'spieler_knapp', 'knapp_monat'];
 const _negR = JSON.parse(K.eval(`JSON.stringify((function(){
   const pm = pmap(), nameOf = id => pname(id), gesehen = {}, falsch = [], gesperrt = [], beispiele = [];
   const t0 = Math.min(...matches.map(mts)) + 30 * 864e5, t1 = Math.max(...matches.map(mts));
@@ -564,7 +564,7 @@ const _negR = JSON.parse(K.eval(`JSON.stringify((function(){
   return {gesehen, falsch:[...new Set(falsch)].slice(0, 5), gesperrt:[...new Set(gesperrt)], beispiele};
 })())`));
 ok(NEG_FRAGEN.every(k => _negR.gesehen[k] > 0) && Object.keys(_negR.gesehen).every(k => NEG_FRAGEN.includes(k)),
-   'fünf Fragen ziehen an den echten Partien auch nach unten, sonst keine', JSON.stringify(_negR.gesehen));
+   'sechs Fragen ziehen an den echten Partien auch nach unten, sonst keine', JSON.stringify(_negR.gesehen));
 ok(!_negR.falsch.length && !_negR.gesperrt.length,
    'ein Fun Fact nach unten ist rot, sagt es im Titel und bleibt aus, wenn die Richtung gesperrt ist',
    _negR.falsch.concat(_negR.gesperrt).join(' · ') || _negR.beispiele.slice(0, 2).join(' · '));
@@ -649,6 +649,39 @@ const vorher = build('2026-08-14T15:30:00', []).find(s => s.id === 'ambient_2026
 ok(!vorher || vorher.sub !== 'rueckblick_halbzeit', 'am 14. nicht',
    vorher ? vorher.sub : '—');
 
+// ── Die knappen der dreißig Tage, nachgezählt ────────────────────────
+// `knapp_monat` zählt, wie viele der Siege (nach unten der Niederlagen)
+// in dreißig Tagen knapp waren, gegen den Anteil knapper Partien der Liga.
+// Nachgezählt an den echten Partien, unabhängig von `lage`: die Zahlen im
+// Titel, im Bild und im Blatt, die Kacheln nur knappe Ergebnisse aus Sicht
+// des Genannten, und die Schwelle (acht, drei, 15 Punkte über der Liga).
+const _k30 = JSON.parse(K.eval(`JSON.stringify((function(){
+  const pm = pmap(), nameOf = id => pname(id), TAG = 864e5, falsch = [], gesehen = {hoch:0, tief:0};
+  const t0 = Math.min(...matches.map(mts)) + 30 * TAG, t1 = Math.max(...matches.map(mts));
+  for(let t = t0; t <= t1; t += 2 * TAG){ const d = new Date(t); d.setHours(15, 30, 0, 0); const jetzt = d.getTime();
+    const x = _ambientTemplatePool(d, pm, nameOf).find(q => q.key === 'knapp_monat');
+    [0, .99].forEach(los => { const r = x.make(() => los, false); if(!r) return;
+      const b = r.dataRef.bild, neg = !!r.dataRef.neg; gesehen[neg ? 'tief' : 'hoch']++;
+      const bis = matches.filter(m => mts(m) <= jetzt), knapp = m => Math.abs((m.score_a || 0) - (m.score_b || 0)) === 1;
+      const ligaQ = bis.filter(knapp).length / bis.length;
+      const mein = bis.filter(m => mts(m) >= jetzt - 30 * TAG && [m.a1, m.a2, m.b1, m.b2].includes(b.p)).filter(m => {
+        const aufA = m.a1 === b.p || m.a2 === b.p, w = (m.winner === 'A') === aufA; return neg ? !w : w; });
+      const kn = mein.filter(knapp), wort = String(r.title).toLowerCase();
+      if(b.n !== mein.length || b.k !== kn.length) falsch.push(nameOf(b.p) + ' zählt ' + b.k + '/' + b.n + ' statt ' + kn.length + '/' + mein.length);
+      if(!(mein.length >= 8 && kn.length >= 3 && kn.length / mein.length >= ligaQ + .15)) falsch.push(r.title + ' unter der Schwelle');
+      if(!wort.includes(neg ? 'niederlagen' : 'siege') || !wort.includes(nameOf(b.p).toLowerCase())) falsch.push(r.title);
+      if((b.kn || []).some(z => { const [a, c] = String(z[1]).split(':').map(Number); return Math.abs(a - c) !== 1 || (neg ? a > c : a < c); }))
+        falsch.push('Kacheln ' + JSON.stringify(b.kn));
+      if(b.liga !== Math.round(ligaQ * 100)) falsch.push('Liga ' + b.liga + ' statt ' + Math.round(ligaQ * 100));
+      const blatt = _faktBild({id:'k', cat:r.cat, title:r.title, when:d, dataRef:Object.assign({type:'ambient', sub:'knapp_monat'}, r.dataRef)}, false) || '';
+      if((blatt.match(/class="ff-kr"[\\s\\S]*?<\\/div>/) || [''])[0].split('<span').length - 1 !== (b.kn || []).length) falsch.push('Bild ohne Kacheln');
+    }); }
+  return {falsch:[...new Set(falsch)].slice(0, 4), gesehen};
+})())`));
+ok(!_k30.falsch.length && _k30.gesehen.hoch > 0 && _k30.gesehen.tief > 0,
+   'die knappen der dreißig Tage stimmen nachgezählt in beiden Richtungen: Titel, Bild, Kacheln, Schwelle',
+   _k30.falsch.join(' · ') || JSON.stringify(_k30.gesehen));
+
 console.log('\n=== 8. DIE ACHT FRAGEN DER FUN FACTS ===');
 // Ein Fun Fact erzählt eine Entwicklung, einen Vergleich oder ein Ziel,
 // keinen Einzeleintrag [§C33]. Der Pool trug vierzig Vorlagen — „holte
@@ -662,7 +695,7 @@ const FF_FRAGEN = ['form_aufwind','form_erwartung','form_gegen_laufbahn',
                    'saison_spitze','tafel_karriere','laufbahn_rennen','titel_sterne','prestige_leiter',
                    'auszeichnung_monat','form_serie','form_gipfel','saison_vergleich',
                    'saison_rueckblick','positionen_spitze','partner_netz','duo_rangliste','duo_lauf',
-                   'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg','duo_neu','liga_tempo','spieler_knapp'];
+                   'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg','duo_neu','liga_tempo','spieler_knapp','knapp_monat'];
 const FF_POOL = FF_FRAGEN.concat(['rueckblick_halbzeit','rueckblick_jahr']);
 // Das Tempo der Liga vergleicht einen Monat mit den drei davor. Die echten
 // Partien reichen über vier Monate, und der letzte ist nicht der dichteste:

@@ -2064,6 +2064,12 @@ function _ndFaktBlatt(s){
     anzeige:(b, ab) => ab('Die Partien dahinter', zeile('Knappe Partien', String(b.kn | 0)) + zeile('Übrige Partien', String(b.on | 0))
         + zeile('Siegquote insgesamt', Math.round(((b.kw | 0) + (b.ow | 0)) / Math.max(1, (b.kn | 0) + (b.on | 0)) * 100) + '\u00a0%'))
       + lauf(b.p) + fuss([prim(profil(b.p))]),
+    // Die knappen der dreißig Tage: wie viele der Siege (nach unten der
+    // Niederlagen) knapp waren, gegen den Anteil der Liga.
+    knappreihe:(b, ab) => { const n = b.n | 0, k = b.k | 0;
+      return (n > 0 ? ab('Die 30 Tage', zeile(b.neg ? 'Niederlagen' : 'Siege', String(n)) + zeile('davon knapp', String(k))
+          + zeile('Anteil knapp', Math.round(k / n * 100) + '\u00a0%') + zeile('Anteil knapp in der Liga', (b.liga | 0) + '\u00a0%')) : '')
+        + lauf(b.p) + fuss([prim(profil(b.p))]); },
     // Die Fragen der Laufbahn: woher das Prestige kam und der Weg durch
     // die Leiter führen in die Laufbahn, das Tempo ins Profil. Ihre Mitte
     // bleibt die jeder Frage ohne eigene Zahlen (`ohneFrage`): ein Eintrag

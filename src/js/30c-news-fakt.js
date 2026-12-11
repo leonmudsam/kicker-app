@@ -1211,8 +1211,25 @@ const _FF_FORM = (() => {
       + `<div class="ff-az">${tafel('knapp', b.kw, b.kn, true)}${tafel('übrige', b.ow, b.on, false)}</div>`;
   };
 
+  // ── Die knappen der dreißig Tage: Balken und Kacheln ────────────────
+  // Oben der Anteil der knappen an allen Siegen der dreißig Tage (nach
+  // unten an allen Niederlagen), der Strich der Anteil knapper Partien in
+  // der Liga: so vergleicht das Bild selbst. Darunter die knappen
+  // Ergebnisse als Kacheln mit ihrem Tag. Zuerst stand je Sieg ein Feld da,
+  // wie in der Serie — bei 45 Siegen in dreißig Tagen eine Reihe, die
+  // niemand mehr zählt.
+  const knappreihe = b => {
+    const n = b.n | 0, k = b.k | 0;
+    if(!pm()[b.p] || !(n > 0)) return '';
+    const q = Math.min(100, k / n * 100), liga = Math.min(100, Math.max(0, b.liga | 0));
+    return `<div class="ff-se-k">${gesicht(b.p, 30)}${_ffNm(b.p)}</div>`
+      + `<div class="ff-kr-bar"><i style="width:${q.toFixed(1)}%"></i><b style="left:${liga}%"></b></div>`
+      + `<div class="ff-kr">${(b.kn || []).map((x, i) => `<span style="--k:${i}"><b class="num">${esc(x[1] || '')}</b><small class="num">${esc(x[0] || '')}</small></span>`).join('')}</div>`
+      + `<div class="ff-leg"><span class="g">${b.neg ? 'knappe Niederlagen' : 'knappe Siege'}</span><span class="l">Anteil in der Liga</span></div>`;
+  };
+
   return {
-    anzeige, steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
+    anzeige, knappreihe, steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
@@ -1238,4 +1255,4 @@ const FF_FAMILIE = {
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
-  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige'};
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige', knappreihe:'kacheln'};

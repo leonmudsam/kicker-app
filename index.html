@@ -6749,6 +6749,14 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-se i.liga::after{content:'';position:absolute;top:-4px;bottom:-4px;right:-3px;width:2px;border-radius:1px;background:var(--ink)}
   .ff-leg .z::before{width:10px;height:8px;border-radius:2px;box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.7)}
   .ff-leg .l::before{width:2px;height:11px;border-radius:1px;background:var(--ink)}
+  .ff-kr-bar{position:relative;height:8px;border-radius:4px;background:var(--surface3);margin:2px 0 10px}
+  .ff-kr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:rgb(var(--story-rgb))}
+  .ff-kr-bar b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
+  .ff-kr{display:flex;flex-wrap:wrap;gap:5px}
+  .ff-kr span{display:inline-flex;flex-direction:column;align-items:center;gap:1px;min-width:40px;padding:4px 6px;border-radius:7px;
+    background:rgba(var(--story-rgb),.12);box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.4)}
+  .ff-kr span b{font-size:13px;line-height:1.1;color:var(--ink)}
+  .ff-kr span small{font-size:9px;line-height:1.1;color:var(--muted)}
 
   .ff-gp .sp-ln-l{stroke:rgb(var(--story-rgb));opacity:.9}
   .ff-gp .sp-ln-r{stroke-dasharray:3 3}
@@ -7505,7 +7513,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.8c83b5f0';
+const BUILD_VERSION='2026.12.11.91273c3f';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -23850,7 +23858,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', saison_rueckblick:'chronik',
     duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo', duo_neu:'duo',
-    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich', spieler_knapp:'persoenlich',
+    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich', spieler_knapp:'persoenlich', knapp_monat:'persoenlich',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
     liga_marke:'liga', liga_tempo:'liga', saison_spitze:'liga'
@@ -24064,7 +24072,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   const aktiv = id => ligaAktiv(pm[id]);
   const activePids = Object.keys(pm).filter(aktiv);
   const T = [];
-  const TAG = 86400000, jetzt = now.getTime(), ab14 = jetzt - 14 * TAG, ab56 = jetzt - 56 * TAG;
+  const TAG = 86400000, jetzt = now.getTime(), ab14 = jetzt - 14 * TAG, ab30 = jetzt - 30 * TAG, ab56 = jetzt - 56 * TAG;
 
   let _memo = null;
   const lage = () => {
@@ -24073,15 +24081,19 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const je = {};
     const zu = id => je[id] || (je[id] = {g:0, w:0, gf:0, g14:0, w14:0, e14:0, d14:0, gf14:0,
       aG14:0, dG14:0, gV:0, wV:0, aGV:0, dGV:0, dV:0, tage:new Map(), tageN:new Map(), tage14:new Set(),
-      fav:[0, 0, 0], aus:[0, 0, 0], t:0, kn:0, kw:0, on:0, ow:0, kw14:0, kl14:0, knLetzt:null, klLetzt:null});
+      fav:[0, 0, 0], aus:[0, 0, 0], t:0, kn:0, kw:0, on:0, ow:0, kw14:0, kl14:0, knLetzt:null, klLetzt:null, l30:[]});
+    let ligaN = 0, ligaKn = 0;
     bis.forEach(m => {
       const t = mts(m), e = m.exp_a != null && isFinite(m.exp_a) ? Number(m.exp_a) : .5, aW = m.winner === 'A';
+      const knapp = Math.abs((m.score_a || 0) - (m.score_b || 0)) === 1;
+      ligaN++; if(knapp) ligaKn++;
       [[m.a1, m.a1_pos, true], [m.a2, m.a2_pos, true], [m.b1, m.b1_pos, false], [m.b2, m.b2_pos, false]].forEach(([id, pos, aufA]) => {
         if(!id || !pm[id]) return;
         const x = zu(id), w = aufA ? aW : !aW, gf = (aufA ? m.score_a : m.score_b) || 0;
         const dl = Number((m.deltas || {})[id]) || 0;
         x.g++; if(w) x.w++; x.gf += gf; x.t = Math.max(x.t, t);
-        if(Math.abs((m.score_a || 0) - (m.score_b || 0)) === 1){
+        if(t >= ab30) x.l30.push([t, w, knapp, `${aufA ? m.score_a : m.score_b}:${aufA ? m.score_b : m.score_a}`]);
+        if(knapp){
           x.kn++;
           if(w){ x.kw++; x.knLetzt = t; if(t >= ab14) x.kw14++; } else { x.klLetzt = t; if(t >= ab14) x.kl14++; }
         } else { x.on++; if(w) x.ow++; }
@@ -24102,7 +24114,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         }
       });
     });
-    return _memo = {bis, je};
+    return _memo = {bis, je, ligaN, ligaKn};
   };
   const von = id => lage().je[id] || null;
   const zuletzt = id => (von(id) || {}).t || null;
@@ -24217,6 +24229,33 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           + `Verglichen wird mit allen übrigen Partien der Laufbahn, ab ${KNAPP_MIN} knappen Partien.`,
         vv:pct(x.kw / x.kn) + '\u00a0%', vl:'Siegquote in knappen Partien',
         dataRef:{ ambientPid:pid, bild:{f:'anzeige', p:pid, kn:x.kn, kw:x.kw, on:x.on, ow:x.ow} } };
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
+  }});
+
+  const KNAPP30_MIN = 8, KNAPP30_K = 3, KNAPP30_PLUS = .15, KNAPP30_KACHELN = 12;
+  const ordinal = n => ['', 'jede', 'jede zweite', 'jede dritte', 'jede vierte', 'jede fünfte', 'jede sechste', 'jede siebte',
+    'jede achte', 'jede neunte', 'jede zehnte', 'jede elfte', 'jede zwölfte'][n] || `jede ${n}.`;
+  T.push({ key:'knapp_monat', make: (rng, ohneNeg) => {
+    const L = lage(), ligaQ = L.ligaN ? L.ligaKn / L.ligaN : 0;
+    if(!(ligaQ > 0)) return null;
+    const karte = vz => {
+      const neg = vz < 0;
+      const r = besteNach(activePids.filter(id => von(id)), id => {
+        const l = von(id).l30.filter(z => z[1] !== neg), k = l.filter(z => z[2]).length;
+        return l.length >= KNAPP30_MIN && k >= KNAPP30_K && k / l.length >= ligaQ + KNAPP30_PLUS ? k / l.length : null; });
+      if(!r.length) return null;
+      const pid = ziehe(r, rng).id, N = nameOf(pid);
+      const l = von(pid).l30.filter(z => z[1] !== neg), kn = l.filter(z => z[2]);
+      const W = neg ? 'Niederlagen' : 'Siege', k = kn.length, n = l.length;
+      const zahlwort = wort(k);
+      return { cat:'personal', ic:neg ? 'sollMinus' : 'target', prio:4, anlass:kn[kn.length - 1][0],
+        title:`${zahlwort[0].toUpperCase() + zahlwort.slice(1)} der ${wort(n)} ${W} von ${N} in 30 Tagen waren knapp`,
+        desc:`Knapp ist eine Partie mit einem Tor Unterschied, also 10:9 oder 9:10. `
+          + `In der ganzen Liga endet etwa ${ordinal(Math.round(1 / ligaQ))} Partie so.`,
+        vv:pct(k / n) + ' %', vl:neg ? 'knappe Niederlagen in 30 Tagen' : 'knappe Siege in 30 Tagen',
+        dataRef:{ ambientPid:pid, bild:{f:'knappreihe', p:pid, neg:neg ? 1 : 0, n, k, liga:pct(ligaQ),
+          kn:kn.slice(-KNAPP30_KACHELN).map(z => [datumFmt(new Date(z[0]), 'tm'), z[3]])} } };
     };
     return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
   }});
@@ -30876,8 +30915,18 @@ const _FF_FORM = (() => {
       + `<div class="ff-az">${tafel('knapp', b.kw, b.kn, true)}${tafel('übrige', b.ow, b.on, false)}</div>`;
   };
 
+  const knappreihe = b => {
+    const n = b.n | 0, k = b.k | 0;
+    if(!pm()[b.p] || !(n > 0)) return '';
+    const q = Math.min(100, k / n * 100), liga = Math.min(100, Math.max(0, b.liga | 0));
+    return `<div class="ff-se-k">${gesicht(b.p, 30)}${_ffNm(b.p)}</div>`
+      + `<div class="ff-kr-bar"><i style="width:${q.toFixed(1)}%"></i><b style="left:${liga}%"></b></div>`
+      + `<div class="ff-kr">${(b.kn || []).map((x, i) => `<span style="--k:${i}"><b class="num">${esc(x[1] || '')}</b><small class="num">${esc(x[0] || '')}</small></span>`).join('')}</div>`
+      + `<div class="ff-leg"><span class="g">${b.neg ? 'knappe Niederlagen' : 'knappe Siege'}</span><span class="l">Anteil in der Liga</span></div>`;
+  };
+
   return {
-    anzeige, steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
+    anzeige, knappreihe, steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
@@ -30898,7 +30947,7 @@ const FF_FAMILIE = {
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
-  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige'};
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige', knappreihe:'kacheln'};
 
 const INS_ORDNUNG = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte'];
 
@@ -32993,6 +33042,10 @@ function _ndFaktBlatt(s){
     anzeige:(b, ab) => ab('Die Partien dahinter', zeile('Knappe Partien', String(b.kn | 0)) + zeile('Übrige Partien', String(b.on | 0))
         + zeile('Siegquote insgesamt', Math.round(((b.kw | 0) + (b.ow | 0)) / Math.max(1, (b.kn | 0) + (b.on | 0)) * 100) + '\u00a0%'))
       + lauf(b.p) + fuss([prim(profil(b.p))]),
+    knappreihe:(b, ab) => { const n = b.n | 0, k = b.k | 0;
+      return (n > 0 ? ab('Die 30 Tage', zeile(b.neg ? 'Niederlagen' : 'Siege', String(n)) + zeile('davon knapp', String(k))
+          + zeile('Anteil knapp', Math.round(k / n * 100) + '\u00a0%') + zeile('Anteil knapp in der Liga', (b.liga | 0) + '\u00a0%')) : '')
+        + lauf(b.p) + fuss([prim(profil(b.p))]); },
     quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + ohneFrage(ab),
     tempolauf:(b, ab) => fuss([prim(profil(b.hl))]) + ohneFrage(ab),
     weg:(b, ab) => fuss([prim(laufbahn(b.p)), profil(b.p)]) + ohneFrage(ab)
