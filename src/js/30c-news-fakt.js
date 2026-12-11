@@ -1042,6 +1042,56 @@ const _FF_FORM = (() => {
       + (liga > n ? `<span class="l">längste eines Duos ${liga}</span>` : '') + `</div>`;
   };
 
+  // ── Ein neues Duo: das Netz der beiden ─────────────────────────────
+  // Die Linie zwischen den beiden in der Farbe der Karte, dahinter je die
+  // drei Partner, mit denen jeder vorher am häufigsten stand, die Linie so
+  // stark wie die gemeinsamen Partien: so sieht man, dass die Verbindung
+  // neu ist. Dasselbe Bild wie in der Padel-Liga [§C27].
+  const duonetz = b => {
+    if(!pm()[b.a] || !pm()[b.b]) return '';
+    const W = 260, H = 96, A = [98, 46], B = [162, 46], f = x => x.toFixed(1);
+    const max = Math.max(1, ...[].concat(b.pa || [], b.pb || []).map(x => x[1] | 0));
+    const pc = (x, y) => `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
+    const kreis = (l, o, links) => (l || []).filter(x => pm()[x[0]]).slice(0, 3).map((x, k, all) => {
+      const t = all.length === 1 ? 0 : (k / (all.length - 1) - .5) * 1.7;
+      return {x:o[0] + (links ? -1 : 1) * 64 * Math.cos(t), y:o[1] + 40 * Math.sin(t), id:x[0], d:(1 + 2.5 * (x[1] | 0) / max).toFixed(1), o};
+    });
+    const pk = kreis(b.pa, A, true).concat(kreis(b.pb, B, false));
+    return `<div class="ff-nz"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`
+      + pk.map(q => `<path class="ff-nz-alt" d="M${f(q.o[0])} ${f(q.o[1])}L${f(q.x)} ${f(q.y)}" style="stroke-width:${q.d}"/>`).join('')
+      + `<path class="ff-nz-gl" d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/><path class="ff-nz-l" d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/></svg>`
+      + pk.map(q => `<span class="ff-nz-o" data-pid="${esc(q.id)}" style="${pc(q.x, q.y)}">${_ffChip(q.id)}</span>`).join('')
+      + [[b.a, A], [b.b, B]].map(([id, o]) => `<span class="ff-nz-p" data-pid="${esc(id)}" style="${pc(o[0], o[1])}">${rcpAvHtml(id, 32, {})}</span>`).join('')
+      + `</div><div class="ff-nz-n">${_ffNm(b.a)}<i>und</i>${_ffNm(b.b)}</div>`;
+  };
+
+  // ── Das Tempo der Liga: ein Tacho der Partien je Spieltag ──────────
+  // Der Bogen reicht vom langsamsten bis knapp über den schnellsten Monat
+  // im Bild; die Nadel steht beim laufenden, die Punkte am Rand sind die
+  // Monate davor, der schnellste davon mit seinem Namen. Dasselbe Bild wie
+  // in der Padel-Liga [§C27]; `tacho` ist hier der Rekord in Reichweite
+  // gespeicherter Karten und behält seinen Namen.
+  const tempo = b => {
+    const mon = (b.mon || []).filter(x => x && x[0]);
+    if(mon.length < 2) return '';
+    const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const hl = Math.max(0, Math.min(mon.length - 1, b.hl | 0)), v = mon.map(x => (x[1] | 0) / 10);
+    const lo = Math.max(0, Math.floor(Math.min(...v) * .8)), hi = Math.ceil(Math.max(...v) * 1.1 + .01);
+    const CX = 100, CY = 92, R = 74, f = x => x.toFixed(1);
+    const P = (val, rr) => { const t = Math.max(0, Math.min(1, (val - lo) / Math.max(.1, hi - lo)));
+      return [CX - rr * Math.cos(Math.PI * t), CY - rr * Math.sin(Math.PI * t)]; };
+    const bog = (a, z) => { const [x0, y0] = P(a, R), [x1, y1] = P(z, R); return `M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}`; };
+    const vor = v.map((x, i) => [x, i]).filter(([, i]) => i !== hl);
+    const schnell = vor.slice().sort((a, c) => c[0] - a[0])[0];
+    const [nx, ny] = P(v[hl], R - 14), [sx, sy] = schnell ? P(schnell[0], R + 13) : [0, 0];
+    return `<div class="ff-tm"><svg viewBox="0 0 200 104" aria-hidden="true">`
+      + `<path class="ff-tm-h" d="${bog(lo, hi)}"/><path class="ff-tm-v" d="${bog(lo, v[hl])}"/>`
+      + vor.map(([x]) => { const [px, py] = P(x, R + 7); return `<circle class="ff-tm-o" cx="${f(px)}" cy="${f(py)}" r="2.2"/>`; }).join('')
+      + `<path class="ff-tm-n" d="M${CX} ${CY}L${f(nx)} ${f(ny)}"/><circle class="ff-tm-hub" cx="${CX}" cy="${CY}" r="5"/></svg>`
+      + (schnell ? `<span class="ff-tm-m" style="left:${f(sx / 2)}%;top:${f(sy / 104 * 100)}%">${esc(MON[Number(mon[schnell[1]][0].slice(5, 7)) - 1] || '')}</span>` : '')
+      + `<span class="ff-tm-z"><b class="num">${esc(komma(v[hl], 1))}</b><small>Partien je Spieltag</small></span></div>`;
+  };
+
   // ── Das Rennen um das Team der Saison: der Verlauf des Monats ──────
   // Je Duo seine Elo zusammen nach jedem Spieltag, an dem es spielte, als
   // Kurve über die Tage des Monats; das gemeinte in der Farbe der Karte,
@@ -1141,7 +1191,7 @@ const _FF_FORM = (() => {
   };
 
   return {
-    steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen,
+    steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
@@ -1167,4 +1217,4 @@ const FF_FAMILIE = {
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
-  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette'};
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho'};

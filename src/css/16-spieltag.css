@@ -2387,6 +2387,33 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.04em}
   .ff-wg-x .ff-nm{font-family:inherit;font-size:11.5px;color:var(--ink);text-align:center}
 
+  /* Das Netz eines neuen Duos: die eine Verbindung hell, die alten leise
+     (dasselbe Bild wie in der Padel-Liga). */
+  .ff-nz{position:relative}
+  .ff-nz svg{display:block;width:100%;height:auto}
+  .ff-nz-alt{stroke:var(--line2);fill:none;stroke-linecap:round;opacity:.8}
+  .ff-nz-l{stroke:rgb(var(--story-rgb));stroke-width:3.2;stroke-linecap:round}
+  .ff-nz-gl{stroke:rgba(var(--story-rgb),.22);stroke-width:10;stroke-linecap:round}
+  .ff-nz-o,.ff-nz-p{position:absolute;transform:translate(-50%,-50%);display:flex}
+  .ff-nz-o .av{--av:20px;opacity:.8}
+  .ff-nz-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-nz-n{display:flex;justify-content:center;align-items:baseline;gap:5px;margin-top:3px}
+  .ff-nz-n .ff-nm{white-space:nowrap}
+  .ff-nz-n i{font-style:normal;font-size:11px;color:var(--muted)}
+
+  /* Das Tempo der Liga: ein Tacho der Partien je Spieltag. */
+  .ff-tm{position:relative;max-width:260px;margin:0 auto;padding-bottom:16px}
+  .ff-tm svg{display:block;width:100%;height:auto;overflow:visible}
+  .ff-tm-h{fill:none;stroke:var(--surface3);stroke-width:9;stroke-linecap:round}
+  .ff-tm-v{fill:none;stroke:rgb(var(--story-rgb));stroke-width:9;stroke-linecap:round}
+  .ff-tm-o{fill:var(--muted);opacity:.75}
+  .ff-tm-n{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+  .ff-tm-hub{fill:var(--ink)}
+  .ff-tm-m{position:absolute;transform:translate(-50%,-50%);font-family:'Sometype Mono',monospace;font-size:9px;color:var(--ink2)}
+  .ff-tm-z{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+  .ff-tm-z b{font-family:'Archivo Black',sans-serif;font-size:18px;line-height:1;color:var(--ink);background:var(--surface);padding:0 4px;border-radius:4px}
+  .ff-tm-z small{white-space:nowrap;margin-top:2px}
+
   /* Ein Rekord in Reichweite: der Zeiger vor der goldenen Marke. */
   .ff-tc{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);gap:6px;align-items:center}
   .ff-tc-s .ff-nm{font-size:11px;white-space:nowrap}

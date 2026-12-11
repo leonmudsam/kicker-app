@@ -571,15 +571,20 @@ console.log('\n=== 8. DIE ACHT FRAGEN DER FUN FACTS ===');
 // zuletzt Gold", „29 von 118 Chronik-Einträgen vergeben", eine Zufallszahl
 // —, und jede hatte dieselbe Zahlkachel. Jetzt beantwortet jede Vorlage
 // genau eine Frage, dazu die Halbzeit und der Jahresrückblick. Mit acht
-// Fragen blieb jeder zweite Slot leer; jetzt sind es 26, in Rubriken, die
+// Fragen blieb jeder zweite Slot leer; jetzt sind es 28, in Rubriken, die
 // sich nicht überschneiden.
 const FF_FRAGEN = ['form_aufwind','form_erwartung','form_gegen_laufbahn',
                    'chronik_reihe','duo_chemie','rolle_seite','liga_marke',
                    'saison_spitze','tafel_karriere','laufbahn_rennen','titel_sterne','prestige_leiter',
                    'auszeichnung_monat','form_serie','form_gipfel','saison_vergleich',
                    'saison_rueckblick','positionen_spitze','partner_netz','duo_rangliste','duo_lauf',
-                   'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
+                   'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg','duo_neu','liga_tempo'];
 const FF_POOL = FF_FRAGEN.concat(['rueckblick_halbzeit','rueckblick_jahr']);
+// Das Tempo der Liga vergleicht einen Monat mit den drei davor. Die echten
+// Partien reichen über vier Monate, und der letzte ist nicht der dichteste:
+// an ihnen zieht die Frage nie. Sie wird an einer gebauten Liga geprüft
+// (`_tempo`, nach den drei Ligen unten), mit ihrem Bild.
+const FF_GEBAUT = ['liga_tempo'], FF_BILD_GEBAUT = ['tempo'];
 const gebaut = JSON.parse(K.eval(`(function(){
   const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
   const tage = [new Date(2026, 7, 26, 15, 5), new Date(2026, 6, 20, 15, 5), new Date(2026, 5, 18, 15, 5),
@@ -610,7 +615,7 @@ ok(_fremd.length === 0 && _fehlt.length === 0,
    'fremd: ' + _fremd.join(' ') + ' · fehlt: ' + _fehlt.join(' '));
 FF_POOL.forEach(k => ok(gebaut.out[k] && !gebaut.out[k].err, 'Vorlage ' + k + ' läuft ohne Fehler',
   gebaut.out[k] ? gebaut.out[k].err || '' : 'fehlt'));
-FF_FRAGEN.forEach(k => ok(gebaut.out[k] && gebaut.out[k].n > 0,
+FF_FRAGEN.filter(k => !FF_GEBAUT.includes(k)).forEach(k => ok(gebaut.out[k] && gebaut.out[k].n > 0,
   'Vorlage ' + k + ' liefert an den echten Partien eine Karte', gebaut.out[k] ? (gebaut.out[k].texte[0] || '') : ''));
 FF_FRAGEN.forEach(k => (gebaut.out[k] ? gebaut.out[k].texte : []).forEach(t =>
   ok(!/undefined|NaN|\[object|: /.test(t.split(' | ')[0]) && /[.]$/.test(t.split(' | ')[1].trim()),
@@ -774,6 +779,43 @@ ok(_ligen.f.length === 0 && _ligen.n.jung.karten > 0 && _ligen.n.vier.karten > 0
 const _countdown = ['jung', 'vier', 'gross'].flatMap(a => (_ligen.n[a] || {}).countdown || ['?']);
 ok(!_countdown.length, 'kein Fun Fact zählt auf eine Marke oder einen Rekord hin, die eine Partie selbst feiert',
    _countdown.slice(0, 3).join(' · ') || 'keiner');
+// Das Tempo an einer gebauten Liga: drei Monate mit zwei Partien je
+// Spieltag, dann einer mit fünf. Die Karte nennt fünf Partien je Spieltag
+// als großen Wert, der Tacho endet auf dem Monat der Karte, und sein Bild
+// steht auf der Karte. Sechs Spieltage später mit je einer Partie trägt
+// der Monat zwei je Spieltag, so viele wie die davor: keine Karte.
+const _tempo = JSON.parse(K.eval(`(function(){
+  const alt = matches, altP = players, f = [];
+  try {
+    const ms = [], tag = (y, mo, d, i) => new Date(y, mo, d, 18, i * 10).toISOString();
+    let i = 0;
+    const leg = (mo, d, k) => { for(let j = 0; j < k; j++){ ms.push(Object.assign({}, alt[i % alt.length], {id:'tp' + i, created_at:tag(2025, mo, d, j)})); i++; } };
+    [0, 1, 2].forEach(mo => [3, 10, 17].forEach(d => leg(mo, d, 2)));
+    leg(3, 2, 5); leg(3, 9, 5);
+    matches = ms; invalidateCache();
+    const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
+    const zieh = now => { const t = _ambientTemplatePool(now, pm, nameOf).find(x => x.key === 'liga_tempo');
+      return t ? t.make(_ambientRng(1)) : 'fehlt'; };
+    const r = zieh(new Date(2025, 3, 10, 15, 5));
+    if(!r || r === 'fehlt') f.push('keine Karte: ' + r);
+    else {
+      const b = (r.dataRef || {}).bild || {};
+      if(b.f !== 'tempo') f.push('Bild ' + b.f);
+      if(r.vv !== '5,0' || r.vl !== 'Partien je Spieltag') f.push('Wert ' + r.vv + ' ' + r.vl);
+      if(!b.mon || b.hl !== b.mon.length - 1 || b.mon[b.hl][1] !== 50) f.push('Tacho ' + JSON.stringify(b.mon));
+      const s = {id:'t_tempo', title:r.title, desc:r.desc, when:new Date(2025, 3, 10, 15, 5), cat:r.cat, ic:r.ic,
+        dataRef:Object.assign({type:'ambient', sub:'liga_tempo'}, r.dataRef, {vv:r.vv, vl:r.vl})};
+      if(_newsCardHtmlM2(s, false, false, '').indexOf('class="ff ff-tempo') < 0) f.push('Bild nicht auf der Karte');
+    }
+    [12, 13, 14, 15, 16, 17].forEach(d => leg(3, d, 1)); invalidateCache();
+    const spaeter = zieh(new Date(2025, 3, 18, 15, 5));
+    if(spaeter) f.push('zieht ohne Mehr: ' + (spaeter.title || spaeter));
+  } catch(e){ f.push(e.message); }
+  finally { matches = alt; players = altP; invalidateCache(); }
+  return JSON.stringify(f);
+})()`));
+ok(_tempo.length === 0, 'das Tempo der Liga zieht, wenn ein Monat mehr Partien je Spieltag trägt als die drei davor, mit Tacho und Wert',
+   _tempo.join(' · ') || 'fünf je Spieltag gegen zwei');
 
 console.log('\n=== 8b. JEDER FUN FACT HAT SEIN BILD ===');
 // Jeder Fun Fact trug dieselbe Form: eine große Zahl links, der Satz rechts —
@@ -862,7 +904,7 @@ ok(_ffB.length >= 8 && !_ffB.some(x => x.err) && _ffOhne.length === 0,
 // Podest und sieben dieselben Bahnen.
 const FF_BILDER = ['aufwind','erwartung','steigung','chronik','chemie','landkarte','liga',
   'posv','karriere','strecke','meister','insleiter','stapel','serie','berge','saisons',
-  'kalender','stange','partnernetz','duoringe','kette','teamrennen','rivale'];
+  'kalender','stange','partnernetz','duoringe','kette','teamrennen','rivale','duonetz','tempo'];
 // Keine Bildform gehört zwei Vorlagen, und eine Familie (Formen, die gleich
 // aussehen, `FF_FAMILIE`) trägt höchstens zwei; das Podest nur eine.
 const _formVon = {}, _famVon = {};
@@ -873,7 +915,7 @@ const _formGeteilt = Object.keys(_formVon).filter(f => _formVon[f].size > 1).map
 const _famVoll = Object.keys(_famVon).filter(f => _famVon[f].size > (f === 'podest' ? 1 : 2)).map(f => f + ': ' + [..._famVon[f]].join(', '));
 ok(_formGeteilt.length === 0 && _famVoll.length === 0, 'keine Bildform gehört zwei Vorlagen, keine Familie mehr als zwei, das Podest einer',
    _formGeteilt.concat(_famVoll).join(' · ') || 'keine');
-ok(FF_BILDER.every(f => _ffB.some(x => x.f === f)),
+ok(FF_BILDER.every(f => FF_BILD_GEBAUT.includes(f) || _ffB.some(x => x.f === f)),
    'und jede Frage hat ihr eigenes Bild', [...new Set(_ffB.map(x => x.f))].join(' '));
 const _ffFalsch = _ffB.filter(x => x.f && (!x.gezeichnet || x.namen.length || x.fehler.length));
 ok(_ffFalsch.length === 0,

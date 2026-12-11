@@ -141,11 +141,11 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     form_aufwind:'form', form_erwartung:'form', form_gegen_laufbahn:'form', form_serie:'form', form_gipfel:'form',
     tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', saison_rueckblick:'chronik',
-    duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo',
+    duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo', duo_neu:'duo',
     rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
-    liga_marke:'liga', saison_spitze:'liga'
+    liga_marke:'liga', liga_tempo:'liga', saison_spitze:'liga'
   };
   // Die Grafik des Fun Facts davor ist im ersten Durchgang gesperrt, nicht
   // nur ihre Form, sondern ihre Familie: was im Feed gleich aussieht.
@@ -961,6 +961,37 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         summe:[bis.length, tore, new Set(bis.map(m => tagKey(m.created_at))).size]} } };
   }});
 
+  // ── Das Tempo: mehr Partien je Spieltag als in den Monaten davor ────
+  // Dieselbe Frage wie in der Padel-Liga. Gemessen gegen die letzten
+  // TEMPO_MONATE Monate, nicht gegen alle: der erste Monat einer Liga ist
+  // oft ihr dichtester, und „so viele wie nie" hätte danach nie mehr
+  // gezogen. Kein Spieltag feiert das Tempo der Liga, also nimmt die Karte
+  // keinen Anlass vorweg.
+  const TEMPO_MONATE = 3;
+  T.push({ key:'liga_tempo', make: () => {
+    if(!sidJetzt) return null;
+    const je = {}, tg = {};
+    lage().bis.forEach(m => { const sid = (seasonOf(m.created_at) || {}).id; if(!sid) return;
+      je[sid] = (je[sid] || 0) + 1; (tg[sid] || (tg[sid] = new Set())).add(tagKey(m.created_at)); });
+    if(!je[sidJetzt] || tg[sidJetzt].size < 2) return null;
+    const mon = Object.keys(je).sort(), q = k => je[k] / tg[k].size;
+    const davor = mon.filter(k => k < sidJetzt), zuletzt = davor.slice(-TEMPO_MONATE);
+    if(zuletzt.length < TEMPO_MONATE || q(sidJetzt) <= Math.max(...zuletzt.map(q))) return null;
+    const hoeher = davor.filter(k => q(k) >= q(sidJetzt)).pop();
+    // Ein Monat aus einem anderen Jahr trägt sein Jahr: „zuletzt im Mai"
+    // hieße in einer Liga über Jahre nicht, welcher Mai.
+    const wort = k => String(k).slice(0, 4) === String(sidJetzt).slice(0, 4) ? monatVon(k) : String(seasonLabel(k));
+    const zeig = mon.filter(k => k <= sidJetzt).slice(-12), M = monatVon(sidJetzt);
+    return { cat:'history', ic:'calendar', prio:4, anlass:mts(lage().bis[lage().bis.length - 1]),
+      vv:komma(Math.round(q(sidJetzt) * 10) / 10, 1), vl:'Partien je Spieltag',
+      // Die Zahl steht im Tacho; der Titel sagt, was sie bedeutet [§C33].
+      title:hoeher ? `Im ${M} spielt die Liga mehr Partien je Spieltag als zuletzt`
+        : `Im ${M} spielt die Liga so viele Partien je Spieltag wie nie`,
+      desc:`Ein Spieltag ist jeder Tag mit mindestens einer Partie. `
+        + (hoeher ? `Mehr waren es zuletzt im ${wort(hoeher)}.` : `Verglichen wird mit jedem Monat davor.`),
+      dataRef:{ ambientPids:[], bild:{f:'tempo', mon:zeig.map(k => [k, Math.round(q(k) * 10)]), hl:zeig.length - 1} } };
+  }});
+
   // ══ Die zweite Runde: Stände der Liga, Duos, Saisons ══════════════════
   // Mit acht Fragen blieb an rund jedem zweiten stillen Tag der Slot leer:
   // die Sperre derselben These über dieselbe Person hält dreißig Tage, und
@@ -1703,6 +1734,37 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       + `Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`;
     return { cat:'team', ic:'duo', prio:5, title, desc, anlass:d.t, vv:String(d.serie), vl:'Siege in Folge',
       dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'kette', a, b, n:d.serie, best:d.best, liga, w:d.w, g:d.g, seit:datumFmt(new Date((d.l[d.l.length - d.serie] || [d.t])[0]), 'tm')} } };
+  }});
+
+  // ── Ein neues Duo: zwei, die neuerdings zusammen spielen ───────
+  // Dieselbe Frage wie in der Padel-Liga: neu heißt, in den vierzehn Tagen
+  // an DUONEU_TAGE Spieltagen und mit DUONEU_MIN Partien zusammen, davor
+  // höchstens eine. Kein Spieltag feiert ein neues Duo, also gibt es keinen
+  // Anlass, den die Karte vorwegnähme. Das Netz im Bild zeigt die Partner,
+  // mit denen jeder der beiden vorher stand: so sieht man, dass die
+  // Verbindung neu ist. In den ersten 28 Tagen der Liga ist jedes Duo neu,
+  // und „Davor spielten sie nie zusammen" stünde über der zweiten Woche.
+  const DUONEU_MIN = 4, DUONEU_TAGE = 2;
+  T.push({ key:'duo_neu', make: () => {
+    const bis = lage().bis;
+    if(!bis.length || !(mts(bis[0]) < jetzt - 28 * TAG)) return null;
+    const D = verlauf().duo;
+    const o = Object.keys(D).map(k => { const l = D[k].l, neu = l.filter(x => x[0] >= ab14 && x[0] <= jetzt);
+        return {k, p:k.split('|'), l, neu, vor:l.filter(x => x[0] < ab14).length, tage:new Set(neu.map(x => tagKey(x[0]))).size}; })
+      .filter(y => y.p.every(aktiv) && y.neu.length >= DUONEU_MIN && y.tage >= DUONEU_TAGE && y.vor <= 1)
+      .sort((p, q) => q.neu.length - p.neu.length || (p.k < q.k ? -1 : 1))[0];
+    if(!o) return null;
+    const [a, b] = o.p, nn = `${nameOf(a)} und ${nameOf(b)}`;
+    const partner = pid => Object.keys(D).filter(k => k !== o.k && k.split('|').includes(pid))
+      .map(k => [k.split('|').find(id => id !== pid), D[k].g]).filter(y => aktiv(y[0]))
+      .sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1)).slice(0, 3);
+    const wochen = Array.from({length:10}, (_, i) => o.l.filter(x => x[0] <= jetzt - (9 - i) * 7 * TAG && x[0] > jetzt - (10 - i) * 7 * TAG).length);
+    return { cat:'team', ic:'duo', prio:5, title:`${nn} bilden ein neues Duo`,
+      desc:`Als neu gilt ein Duo, das in den letzten 14 Tagen an mehreren Spieltagen zusammen stand. `
+        + (o.vor ? 'Davor spielten sie eine einzige Partie zusammen.' : 'Davor spielten sie nie zusammen.'),
+      anlass:o.neu[o.neu.length - 1][0], vv:String(o.neu.length), vl:'Partien zusammen',
+      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duonetz', a, b, v:wochen, n:o.neu.length,
+        w:o.neu.filter(x => x[1]).length, pa:partner(a), pb:partner(b)} } };
   }});
 
   // ── 24. Das Rennen um das Team der Saison ────────────────────────────

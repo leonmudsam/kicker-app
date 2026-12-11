@@ -2048,6 +2048,15 @@ function _ndFaktBlatt(s){
     kalender:(b, ab) => FF_FRAGEN.vormonat(b, ab),
     stange:(b, ab) => FF_FRAGEN.position(b, ab),
     duoringe:(b, ab) => FF_FRAGEN.duopodest(b, ab),
+    // Die übernommenen Fragen der Padel-Liga: das neue Duo mit seinen
+    // vierzehn Tagen und dem Weg zum Duo, das Tempo mit den Monaten davor
+    // und dem Weg in den Verlauf.
+    duonetz:(b, ab) => (b.n > 0 ? ab('Die 14 Tage', zeile('Siege zusammen', `${b.w | 0} von ${b.n | 0}`)) : '')
+      + fuss([pm[b.a] && pm[b.b] ? {label:'Zum Duo', ic:'duo', attr:`data-ffziel="team:${esc(b.a)}|${esc(b.b)}"`, prim:true} : null,
+        {label:'Zu allen Duos', ic:'users', attr:'data-ffziel="teams:netz"'}]),
+    tempo:(b, ab) => ab('Die Monate davor', (b.mon || []).filter((x, i) => x && x[0] && i !== (b.hl | 0)).slice().reverse()
+        .map(x => zeile(String(seasonLabel(x[0])), komma((x[1] | 0) / 10, 1))).join(''))
+      + fuss([{label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"', prim:true}]),
     kette:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', `${b.w | 0} von ${b.g | 0}`)) : '') + FF_FRAGEN.duo(b, ab),
     teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab),
     // Die Fragen der Laufbahn: woher das Prestige kam und der Weg durch

@@ -6937,6 +6937,30 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.04em}
   .ff-wg-x .ff-nm{font-family:inherit;font-size:11.5px;color:var(--ink);text-align:center}
 
+  .ff-nz{position:relative}
+  .ff-nz svg{display:block;width:100%;height:auto}
+  .ff-nz-alt{stroke:var(--line2);fill:none;stroke-linecap:round;opacity:.8}
+  .ff-nz-l{stroke:rgb(var(--story-rgb));stroke-width:3.2;stroke-linecap:round}
+  .ff-nz-gl{stroke:rgba(var(--story-rgb),.22);stroke-width:10;stroke-linecap:round}
+  .ff-nz-o,.ff-nz-p{position:absolute;transform:translate(-50%,-50%);display:flex}
+  .ff-nz-o .av{--av:20px;opacity:.8}
+  .ff-nz-p .rcp-av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb));border-radius:50%}
+  .ff-nz-n{display:flex;justify-content:center;align-items:baseline;gap:5px;margin-top:3px}
+  .ff-nz-n .ff-nm{white-space:nowrap}
+  .ff-nz-n i{font-style:normal;font-size:11px;color:var(--muted)}
+
+  .ff-tm{position:relative;max-width:260px;margin:0 auto;padding-bottom:16px}
+  .ff-tm svg{display:block;width:100%;height:auto;overflow:visible}
+  .ff-tm-h{fill:none;stroke:var(--surface3);stroke-width:9;stroke-linecap:round}
+  .ff-tm-v{fill:none;stroke:rgb(var(--story-rgb));stroke-width:9;stroke-linecap:round}
+  .ff-tm-o{fill:var(--muted);opacity:.75}
+  .ff-tm-n{stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+  .ff-tm-hub{fill:var(--ink)}
+  .ff-tm-m{position:absolute;transform:translate(-50%,-50%);font-family:'Sometype Mono',monospace;font-size:9px;color:var(--ink2)}
+  .ff-tm-z{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center}
+  .ff-tm-z b{font-family:'Archivo Black',sans-serif;font-size:18px;line-height:1;color:var(--ink);background:var(--surface);padding:0 4px;border-radius:4px}
+  .ff-tm-z small{white-space:nowrap;margin-top:2px}
+
   .ff-tc{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);gap:6px;align-items:center}
   .ff-tc-s .ff-nm{font-size:11px;white-space:nowrap}
   .ff-tc-s{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
@@ -7468,7 +7492,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.89b8d229';
+const BUILD_VERSION='2026.12.11.8e0e6c49';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -23812,11 +23836,11 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     form_aufwind:'form', form_erwartung:'form', form_gegen_laufbahn:'form', form_serie:'form', form_gipfel:'form',
     tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', saison_rueckblick:'chronik',
-    duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo',
+    duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo', duo_neu:'duo',
     rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
-    liga_marke:'liga', saison_spitze:'liga'
+    liga_marke:'liga', liga_tempo:'liga', saison_spitze:'liga'
   };
   const familieVon = dr => { const f = ((dr || {}).bild || {}).f; return f ? (FF_FAMILIE[f] || f) : null; };
   const TERMIN_FAMILIE = {rueckblick_halbzeit:'bahnen', rueckblick_jahr:'saeulen'};
@@ -24269,6 +24293,28 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       vv:String(hit.n), vl:hit.art === 'partien' ? 'Partien' : 'Tore',
       dataRef:{ bild:{f:'liga', art:hit.art, n:hit.n, mid:hit.m.id, mk, s:_markenSchritt(hit.n, LIGA_MARKE_BASIS[hit.art]),
         summe:[bis.length, tore, new Set(bis.map(m => tagKey(m.created_at))).size]} } };
+  }});
+
+  const TEMPO_MONATE = 3;
+  T.push({ key:'liga_tempo', make: () => {
+    if(!sidJetzt) return null;
+    const je = {}, tg = {};
+    lage().bis.forEach(m => { const sid = (seasonOf(m.created_at) || {}).id; if(!sid) return;
+      je[sid] = (je[sid] || 0) + 1; (tg[sid] || (tg[sid] = new Set())).add(tagKey(m.created_at)); });
+    if(!je[sidJetzt] || tg[sidJetzt].size < 2) return null;
+    const mon = Object.keys(je).sort(), q = k => je[k] / tg[k].size;
+    const davor = mon.filter(k => k < sidJetzt), zuletzt = davor.slice(-TEMPO_MONATE);
+    if(zuletzt.length < TEMPO_MONATE || q(sidJetzt) <= Math.max(...zuletzt.map(q))) return null;
+    const hoeher = davor.filter(k => q(k) >= q(sidJetzt)).pop();
+    const wort = k => String(k).slice(0, 4) === String(sidJetzt).slice(0, 4) ? monatVon(k) : String(seasonLabel(k));
+    const zeig = mon.filter(k => k <= sidJetzt).slice(-12), M = monatVon(sidJetzt);
+    return { cat:'history', ic:'calendar', prio:4, anlass:mts(lage().bis[lage().bis.length - 1]),
+      vv:komma(Math.round(q(sidJetzt) * 10) / 10, 1), vl:'Partien je Spieltag',
+      title:hoeher ? `Im ${M} spielt die Liga mehr Partien je Spieltag als zuletzt`
+        : `Im ${M} spielt die Liga so viele Partien je Spieltag wie nie`,
+      desc:`Ein Spieltag ist jeder Tag mit mindestens einer Partie. `
+        + (hoeher ? `Mehr waren es zuletzt im ${wort(hoeher)}.` : `Verglichen wird mit jedem Monat davor.`),
+      dataRef:{ ambientPids:[], bild:{f:'tempo', mon:zeig.map(k => [k, Math.round(q(k) * 10)]), hl:zeig.length - 1} } };
   }});
 
 
@@ -24816,6 +24862,29 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       + `Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`;
     return { cat:'team', ic:'duo', prio:5, title, desc, anlass:d.t, vv:String(d.serie), vl:'Siege in Folge',
       dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'kette', a, b, n:d.serie, best:d.best, liga, w:d.w, g:d.g, seit:datumFmt(new Date((d.l[d.l.length - d.serie] || [d.t])[0]), 'tm')} } };
+  }});
+
+  const DUONEU_MIN = 4, DUONEU_TAGE = 2;
+  T.push({ key:'duo_neu', make: () => {
+    const bis = lage().bis;
+    if(!bis.length || !(mts(bis[0]) < jetzt - 28 * TAG)) return null;
+    const D = verlauf().duo;
+    const o = Object.keys(D).map(k => { const l = D[k].l, neu = l.filter(x => x[0] >= ab14 && x[0] <= jetzt);
+        return {k, p:k.split('|'), l, neu, vor:l.filter(x => x[0] < ab14).length, tage:new Set(neu.map(x => tagKey(x[0]))).size}; })
+      .filter(y => y.p.every(aktiv) && y.neu.length >= DUONEU_MIN && y.tage >= DUONEU_TAGE && y.vor <= 1)
+      .sort((p, q) => q.neu.length - p.neu.length || (p.k < q.k ? -1 : 1))[0];
+    if(!o) return null;
+    const [a, b] = o.p, nn = `${nameOf(a)} und ${nameOf(b)}`;
+    const partner = pid => Object.keys(D).filter(k => k !== o.k && k.split('|').includes(pid))
+      .map(k => [k.split('|').find(id => id !== pid), D[k].g]).filter(y => aktiv(y[0]))
+      .sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1)).slice(0, 3);
+    const wochen = Array.from({length:10}, (_, i) => o.l.filter(x => x[0] <= jetzt - (9 - i) * 7 * TAG && x[0] > jetzt - (10 - i) * 7 * TAG).length);
+    return { cat:'team', ic:'duo', prio:5, title:`${nn} bilden ein neues Duo`,
+      desc:`Als neu gilt ein Duo, das in den letzten 14 Tagen an mehreren Spieltagen zusammen stand. `
+        + (o.vor ? 'Davor spielten sie eine einzige Partie zusammen.' : 'Davor spielten sie nie zusammen.'),
+      anlass:o.neu[o.neu.length - 1][0], vv:String(o.neu.length), vl:'Partien zusammen',
+      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duonetz', a, b, v:wochen, n:o.neu.length,
+        w:o.neu.filter(x => x[1]).length, pa:partner(a), pb:partner(b)} } };
   }});
 
   const DUOSAISON_MIN = 5, DUOSAISON_ENG = 20;
@@ -30603,6 +30672,45 @@ const _FF_FORM = (() => {
       + (liga > n ? `<span class="l">längste eines Duos ${liga}</span>` : '') + `</div>`;
   };
 
+  const duonetz = b => {
+    if(!pm()[b.a] || !pm()[b.b]) return '';
+    const W = 260, H = 96, A = [98, 46], B = [162, 46], f = x => x.toFixed(1);
+    const max = Math.max(1, ...[].concat(b.pa || [], b.pb || []).map(x => x[1] | 0));
+    const pc = (x, y) => `left:${(x / W * 100).toFixed(2)}%;top:${(y / H * 100).toFixed(2)}%`;
+    const kreis = (l, o, links) => (l || []).filter(x => pm()[x[0]]).slice(0, 3).map((x, k, all) => {
+      const t = all.length === 1 ? 0 : (k / (all.length - 1) - .5) * 1.7;
+      return {x:o[0] + (links ? -1 : 1) * 64 * Math.cos(t), y:o[1] + 40 * Math.sin(t), id:x[0], d:(1 + 2.5 * (x[1] | 0) / max).toFixed(1), o};
+    });
+    const pk = kreis(b.pa, A, true).concat(kreis(b.pb, B, false));
+    return `<div class="ff-nz"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`
+      + pk.map(q => `<path class="ff-nz-alt" d="M${f(q.o[0])} ${f(q.o[1])}L${f(q.x)} ${f(q.y)}" style="stroke-width:${q.d}"/>`).join('')
+      + `<path class="ff-nz-gl" d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/><path class="ff-nz-l" d="M${A[0]} ${A[1]}L${B[0]} ${B[1]}"/></svg>`
+      + pk.map(q => `<span class="ff-nz-o" data-pid="${esc(q.id)}" style="${pc(q.x, q.y)}">${_ffChip(q.id)}</span>`).join('')
+      + [[b.a, A], [b.b, B]].map(([id, o]) => `<span class="ff-nz-p" data-pid="${esc(id)}" style="${pc(o[0], o[1])}">${rcpAvHtml(id, 32, {})}</span>`).join('')
+      + `</div><div class="ff-nz-n">${_ffNm(b.a)}<i>und</i>${_ffNm(b.b)}</div>`;
+  };
+
+  const tempo = b => {
+    const mon = (b.mon || []).filter(x => x && x[0]);
+    if(mon.length < 2) return '';
+    const MON = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+    const hl = Math.max(0, Math.min(mon.length - 1, b.hl | 0)), v = mon.map(x => (x[1] | 0) / 10);
+    const lo = Math.max(0, Math.floor(Math.min(...v) * .8)), hi = Math.ceil(Math.max(...v) * 1.1 + .01);
+    const CX = 100, CY = 92, R = 74, f = x => x.toFixed(1);
+    const P = (val, rr) => { const t = Math.max(0, Math.min(1, (val - lo) / Math.max(.1, hi - lo)));
+      return [CX - rr * Math.cos(Math.PI * t), CY - rr * Math.sin(Math.PI * t)]; };
+    const bog = (a, z) => { const [x0, y0] = P(a, R), [x1, y1] = P(z, R); return `M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}`; };
+    const vor = v.map((x, i) => [x, i]).filter(([, i]) => i !== hl);
+    const schnell = vor.slice().sort((a, c) => c[0] - a[0])[0];
+    const [nx, ny] = P(v[hl], R - 14), [sx, sy] = schnell ? P(schnell[0], R + 13) : [0, 0];
+    return `<div class="ff-tm"><svg viewBox="0 0 200 104" aria-hidden="true">`
+      + `<path class="ff-tm-h" d="${bog(lo, hi)}"/><path class="ff-tm-v" d="${bog(lo, v[hl])}"/>`
+      + vor.map(([x]) => { const [px, py] = P(x, R + 7); return `<circle class="ff-tm-o" cx="${f(px)}" cy="${f(py)}" r="2.2"/>`; }).join('')
+      + `<path class="ff-tm-n" d="M${CX} ${CY}L${f(nx)} ${f(ny)}"/><circle class="ff-tm-hub" cx="${CX}" cy="${CY}" r="5"/></svg>`
+      + (schnell ? `<span class="ff-tm-m" style="left:${f(sx / 2)}%;top:${f(sy / 104 * 100)}%">${esc(MON[Number(mon[schnell[1]][0].slice(5, 7)) - 1] || '')}</span>` : '')
+      + `<span class="ff-tm-z"><b class="num">${esc(komma(v[hl], 1))}</b><small>Partien je Spieltag</small></span></div>`;
+  };
+
   const teamrennen = b => {
     const z = (b.z || []).filter(x => pm()[x[0]] && pm()[x[1]]);
     if(!z.length) return '';
@@ -30672,7 +30780,7 @@ const _FF_FORM = (() => {
   };
 
   return {
-    steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen,
+    steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
@@ -30693,7 +30801,7 @@ const FF_FAMILIE = {
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
-  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette'};
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho'};
 
 const INS_ORDNUNG = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte'];
 
@@ -32777,6 +32885,12 @@ function _ndFaktBlatt(s){
     kalender:(b, ab) => FF_FRAGEN.vormonat(b, ab),
     stange:(b, ab) => FF_FRAGEN.position(b, ab),
     duoringe:(b, ab) => FF_FRAGEN.duopodest(b, ab),
+    duonetz:(b, ab) => (b.n > 0 ? ab('Die 14 Tage', zeile('Siege zusammen', `${b.w | 0} von ${b.n | 0}`)) : '')
+      + fuss([pm[b.a] && pm[b.b] ? {label:'Zum Duo', ic:'duo', attr:`data-ffziel="team:${esc(b.a)}|${esc(b.b)}"`, prim:true} : null,
+        {label:'Zu allen Duos', ic:'users', attr:'data-ffziel="teams:netz"'}]),
+    tempo:(b, ab) => ab('Die Monate davor', (b.mon || []).filter((x, i) => x && x[0] && i !== (b.hl | 0)).slice().reverse()
+        .map(x => zeile(String(seasonLabel(x[0])), komma((x[1] | 0) / 10, 1))).join(''))
+      + fuss([{label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"', prim:true}]),
     kette:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', `${b.w | 0} von ${b.g | 0}`)) : '') + FF_FRAGEN.duo(b, ab),
     teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab),
     quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + ohneFrage(ab),
