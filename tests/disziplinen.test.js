@@ -2444,6 +2444,42 @@ ok(_prTausch.profil.join(',') === [
    'die ersten fünf Auszeichnungszeilen folgen der gewünschten Reihenfolge',
    _prTausch.profil.join(', '));
 
+// Im Blatt der Auszeichnungen ist jede Reihe ein Paar, das zusammengehört
+// (Player of the Week neben Player of the Day), und oben in jeder Klasse
+// stehen die einmaligen. Vorher folgte das Blatt der Reihenfolge, in der eine
+// Auszeichnung in BADGES ergänzt wurde: Einmaliges stand zwischen Mehrfachem,
+// Player of the Day zwei Reihen unter Player of the Week. Jede Klasse hat ihr
+// eigenes Raster, sonst verschöbe eine ungerade Klasse alle Paare darunter.
+const _folge = JSON.parse(K.eval(`JSON.stringify((function(){
+  const alle = BADGES.map(b => b.id), flach = BADGE_FOLGE.flat(), f = [];
+  alle.forEach(id => { const n = flach.filter(x => x === id).length; if(n !== 1) f.push(id + ' steht ' + n + '×'); });
+  flach.forEach(id => { if(alle.indexOf(id) < 0) f.push(id + ' gibt es nicht'); });
+  BADGE_FOLGE.forEach(p => { if(p.length !== 2 || rarityOf(p[0]) !== rarityOf(p[1])) f.push(p.join('/') + ' ist kein Paar einer Klasse'); });
+  RARITY_ORDER.forEach(r => {
+    const reihen = BADGE_FOLGE.filter(p => rarityOf(p[0]) === r);
+    const e = reihen.map(p => p.filter(id => badgeEinmalig(id)).length);
+    // Eine Reihe mit einer einmaligen darf nur die letzte einmalige tragen;
+    // keine einmalige steht unter einer Reihe ohne.
+    e.forEach((n, i) => { if(n && e.slice(0, i).some(m => m < 2)) f.push(r + ': ' + reihen[i].join('/') + ' steht unter Mehrfachem'); });
+    reihen.forEach(p => { if(badgeEinmalig(p[1]) && !badgeEinmalig(p[0])) f.push(p.join('/') + ': die einmalige rechts'); });
+    const rang = reihen.flat().map(id => badgeProfilRang(id));
+    if(rang.some((x, i) => i && x <= rang[i - 1])) f.push(r + ': Ordnung');
+  });
+  const p = players.find(x => !x.hidden);
+  // Das Blatt ohne Browser: was es öffnen will, wird mitgeschrieben.
+  let h = ''; const _os = openSheet; openSheet = x => { h = String(x); };
+  try { showPlayerBadges(p.id); } finally { openSheet = _os; }
+  const ids = [...h.matchAll(/data-bid="([^"]*)"/g)].map(m => m[1]);
+  const soll = BADGE_FOLGE.flat().filter(id => badgeKatalog(p.id).some(x => x.b.id === id));
+  if(ids.join() !== soll.join()) f.push('Blatt: ' + ids.slice(0, 6).join());
+  const gitter = (h.match(/class="bsh-grid"/g) || []).length;
+  if(gitter !== RARITY_ORDER.length) f.push('Blatt: ' + gitter + ' Raster statt ' + RARITY_ORDER.length);
+  return f;
+})())`));
+ok(_folge.length === 0,
+   'im Blatt der Auszeichnungen je Klasse ein Raster, jede Reihe ein Paar derselben Klasse, die einmaligen oben, keine fehlt',
+   _folge.join(' · ') || 'alle');
+
 // Das Chronik-Blatt zeigt den Wert des Eintrags (zum Beispiel +116), die
 // Laufbahn darf daneben nicht kommentarlos nur den gekappten Rest zeigen. Die
 // Daten tragen deshalb Grundwert, Bonus, Rohwert und tatsaechlichen Beitrag,

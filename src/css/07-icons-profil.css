@@ -269,6 +269,8 @@
   .bsh-counter .tc-sep{width:1px;height:14px;background:var(--line2);opacity:.6}
 
   .bsh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  /* Je Klasse ein Raster, im selben Abstand wie zwei Reihen darin. */
+  .bsh-klassen{display:flex;flex-direction:column;gap:10px}
   .bsh-neg-divider{display:flex;align-items:center;gap:10px;margin:20px 4px 12px}
   .bsh-neg-divider-line{flex:1;height:1px;
     background:linear-gradient(90deg,transparent,var(--line2),transparent)}

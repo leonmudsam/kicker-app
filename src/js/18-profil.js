@@ -1211,15 +1211,9 @@ function showPlayerBadges(playerId){
   _sheetSetReopen(()=>showPlayerBadges(playerId));
   const earned = getCachedBadges(playerId);
   const earnedIds = new Map(earned.map(b => [b.id, b.count]));
-  // Einmalige Auszeichnungen (`badgeEinmalig`, keine Wiederholung als ×N)
-  // — werden in der Sortierung VOR den mehrfach-erreichbaren angezeigt.
-
   // ─── Aggregation pro Tier ───
-  // Pro Rarity: BADGES-Array in Buckets sortieren. Die goldene Vitrine folgt
-  // der expliziten sportlichen Reihenfolge aus §7; danach bleibt die
-  // Katalogreihenfolge stabil. Einmalige Badges springen nicht mehr vor
-  // wichtigere Saison- und Serienleistungen (Allwetter stand dadurch ganz
-  // vorne, obwohl es nur einmal freigeschaltet werden kann).
+  // Pro Klasse in der Ordnung des Blatts (`BADGE_FOLGE`): oben die
+  // einmaligen, darunter die mehrfachen, je Reihe ein Paar.
   // Der Katalog des Spielers: für einen Ruheständler der beim Abschied [§C40].
   const buckets = {legendary:[], rare:[], common:[], negative:[]};
   badgeKatalog(playerId).forEach(({b, r}) => {
@@ -1278,13 +1272,17 @@ function showPlayerBadges(playerId){
     </div>`;
   };
 
-  // Die Auszeichnungen stehen in der Reihenfolge des Katalogs, legendär →
-  // selten → gewöhnlich, geholt oder nicht; jede Karte hat für jeden
-  // Spieler denselben Platz. Eine Zeit lang stand das Geholte zuerst und der
-  // Rest darunter unter „Noch nicht geholt“: dann stand eine Karte in jedem
-  // Profil woanders, und die Ordnung nach Seltenheit ging verloren.
+  // Die Auszeichnungen stehen in der Ordnung des Blatts (`BADGE_FOLGE`),
+  // legendär → selten → gewöhnlich, geholt oder nicht; jede Karte hat für
+  // jeden Spieler denselben Platz. Eine Zeit lang stand das Geholte zuerst und
+  // der Rest darunter unter „Noch nicht geholt“: dann stand eine Karte in
+  // jedem Profil woanders, und die Ordnung nach Seltenheit ging verloren.
+  // Jede Klasse hat ihr eigenes Raster, damit ihre erste Karte links beginnt
+  // und jedes Paar in einer Reihe steht — in einem Raster für alle hinge das
+  // an einer geraden Zahl in jeder Klasse davor.
   const positiveCards = ['legendary','rare','common']
-    .flatMap(r => buckets[r].map(b => renderCard(b, r)))
+    .filter(r => buckets[r].length)
+    .map(r => `<div class="bsh-grid">${buckets[r].map(b => renderCard(b, r)).join('')}</div>`)
     .join('');
 
   // Negative-Block separat mit Schande-Trennlinie
@@ -1302,7 +1300,7 @@ function showPlayerBadges(playerId){
       unter:p.name + ' · ' + haveTotal + ' von ' + (buckets.legendary.length + buckets.rare.length + buckets.common.length + buckets.negative.length) + ' · ' + trigCount + '× geholt'})}
     <div style="height:12px"></div>
     ${counterHtml}
-    <div class="bsh-grid">${positiveCards}</div>
+    <div class="bsh-klassen">${positiveCards}</div>
     ${negativeBlock}
   `);
   // Badge-Card-Click → öffnet Detail-Popover ÜBER dem Sheet (Sheet bleibt offen!)

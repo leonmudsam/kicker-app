@@ -1866,6 +1866,7 @@
   .bsh-counter .tc-sep{width:1px;height:14px;background:var(--line2);opacity:.6}
 
   .bsh-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .bsh-klassen{display:flex;flex-direction:column;gap:10px}
   .bsh-neg-divider{display:flex;align-items:center;gap:10px;margin:20px 4px 12px}
   .bsh-neg-divider-line{flex:1;height:1px;
     background:linear-gradient(90deg,transparent,var(--line2),transparent)}
@@ -7523,7 +7524,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.399aae62';
+const BUILD_VERSION='2026.12.11.f8da01f9';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -16658,16 +16659,21 @@ const RARITY_META = {
 };
 const RARITY_ORDER = ['legendary','rare','common','negative'];
 
-const BADGE_PROFIL_ORDER = [
-  'dynasty_600', 'dominator_400',
-  'streak20', 'streak15',
-  'champion', 'team_of_season',
-  'untouchable', 'award_collector',
-  'perfect_win', 'mr_perfect',
+const BADGE_FOLGE = [
+  ['dynasty_600', 'dominator_400'], ['streak20', 'streak15'], ['champion', 'team_of_season'],
+  ['untouchable', 'award_collector'], ['perfect_win', 'mr_perfect'],
+  ['allrounder', 'allwetter'], ['games250', 'wins200'],
+  ['vice_champion', 'streak10'], ['potw', 'potd'], ['godly_streak', 'unbeatable'],
+  ['nerves_of_steel', 'krimi'], ['wall_badge', 'repeat_score'],
+  ['def50', 'atk50'], ['games25', 'games150'], ['first_match', 'early_bird'],
+  ['climber_100', 'overtake'], ['kingslayer', 'duty_done'], ['streak5', 'streak_breaker'],
+  ['upset_king', 'carry'], ['clear_win', 'nail_biter'], ['comeback_day', 'revanchist'],
+  ['losing5', 'nemesis'], ['black_day', 'crash_day'], ['perfect_loss', 'mr_disaster'],
+  ['bitter_loss', 'krimi_loser'],
 ];
-const _BADGE_PROFIL_RANG = new Map(BADGE_PROFIL_ORDER.map((id, i) => [id, i]));
+const _BADGE_PROFIL_RANG = new Map(BADGE_FOLGE.flat().map((id, i) => [id, i]));
 function badgeProfilRang(id){
-  return _BADGE_PROFIL_RANG.has(id) ? _BADGE_PROFIL_RANG.get(id) : BADGE_PROFIL_ORDER.length + BADGES.findIndex(b => b.id === id);
+  return _BADGE_PROFIL_RANG.has(id) ? _BADGE_PROFIL_RANG.get(id) : _BADGE_PROFIL_RANG.size + BADGES.findIndex(b => b.id === id);
 }
 
 function rarityOf(badgeId){ return BADGE_RARITY[badgeId] || 'common'; }
@@ -18763,7 +18769,6 @@ function showPlayerBadges(playerId){
   _sheetSetReopen(()=>showPlayerBadges(playerId));
   const earned = getCachedBadges(playerId);
   const earnedIds = new Map(earned.map(b => [b.id, b.count]));
-
   const buckets = {legendary:[], rare:[], common:[], negative:[]};
   badgeKatalog(playerId).forEach(({b, r}) => {
     if(buckets[r]) buckets[r].push(b);
@@ -18814,7 +18819,8 @@ function showPlayerBadges(playerId){
   };
 
   const positiveCards = ['legendary','rare','common']
-    .flatMap(r => buckets[r].map(b => renderCard(b, r)))
+    .filter(r => buckets[r].length)
+    .map(r => `<div class="bsh-grid">${buckets[r].map(b => renderCard(b, r)).join('')}</div>`)
     .join('');
 
   const negativeCards = buckets.negative.map(b => renderCard(b, 'negative')).join('');
@@ -18831,7 +18837,7 @@ function showPlayerBadges(playerId){
       unter:p.name + ' · ' + haveTotal + ' von ' + (buckets.legendary.length + buckets.rare.length + buckets.common.length + buckets.negative.length) + ' · ' + trigCount + '× geholt'})}
     <div style="height:12px"></div>
     ${counterHtml}
-    <div class="bsh-grid">${positiveCards}</div>
+    <div class="bsh-klassen">${positiveCards}</div>
     ${negativeBlock}
   `);
   document.querySelectorAll('.bsh-card[data-bid]').forEach(el => {

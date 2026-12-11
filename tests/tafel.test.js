@@ -439,7 +439,7 @@ const _aktive = K.eval(`activePlayers().length`);
       || (/Saisonverlauf/.test(x.t) && x.m && !/^[↗↘→] (Form steigend|Form fallend|Form stabil|stabil top [35])$/.test(x.m)))
       .map(x => x.t + ' · ' + x.m);
     if(/<h4>Liga Titel</.test(h)) k.push('Liga Titel statt Liga-Titel');
-    // Die Auszeichnungen stehen in der Reihenfolge des Katalogs, für jeden
+    // Die Auszeichnungen stehen in der Ordnung des Blatts (BADGE_FOLGE), für jeden
     // Spieler gleich; „Noch nicht geholt“ trennte eine Zeit lang das Geholte
     // vom Rest, und jede Karte stand in jedem Profil woanders.
     document.getElementById('sheet').innerHTML = ''; showPlayerBadges(p.id);
@@ -459,7 +459,7 @@ const _aktive = K.eval(`activePlayers().length`);
   const triDoppelt = tri.filter(x => x.n || x.v.length !== 3 || x.sub.some(t => /noch kein/.test(t)));
   const kopfZaehlt = tri.filter(x => x.k.length);
   ok(tri.length > 4 && tri.every(x => x.kopf > 5) && tri.some(x => x.titel) && !kopfZaehlt.length && new Set(tri.map(x => x.ids)).size === 1 && tri[0].ids.length > 0,
-     'im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), und das Blatt der Auszeichnungen zeigt jede Karte in jedem Profil an derselben Stelle, in der Reihenfolge des Katalogs',
+     'im Profil zählt kein Kopf, was darunter steht (Liga-Titel, Liga-Rekorde, Saisonverlauf), und das Blatt der Auszeichnungen zeigt jede Karte in jedem Profil an derselben Stelle',
      kopfZaehlt.slice(0, 3).map(x => x.name + ' ' + x.k.join(' / ')).join(' · ') || tri.length + ' Profile');
   ok(tri.length > 4 && !triDoppelt.length && tri.some(x => new Set(x.v).size < 3),
      'im Profil stehen immer drei Elo-Kacheln, auch bei gleichen Werten, und keine erklärt, dass noch keine Partie gespielt ist',

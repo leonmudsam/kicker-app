@@ -20,6 +20,7 @@ Alles in `17-badges.js`, außer wo anders genannt.
 | dort `count(id, ms, bis)` | bei einer Auszeichnung, die an einem Zeitraum hängt (Tag, Woche, Monat): den Schnitt `bis` weiterreichen; welcher Zeitraum offen ist, sagt `_periodeOffen`, nie die Uhr | der Stand eine Millisekunde vor dem Schluss der Woche trug den Spieler der Woche schon, sobald die Woche nach der Uhr vorbei war, und den Aufstieg, den er brachte, sah keine Karte. `tests/ambient` misst es am 03.08. |
 | dort `name` | ein Name, den keine Stufe des Karriere-Rangs trägt (`RANKS`) | die Auszeichnung für 150 Partien hieß „Legende" wie die oberste Rangstufe, und im Profil stand dasselbe Wort für zwei Dinge. `tests/disziplinen` misst es |
 | dort `desc` | ein Satz ohne Kürzel und Formelzeichen („ab 3 Partien", „höchstens 2 Tore Unterschied", „10:0-Sieg", nicht „20+ Siege") | er steht im Blatt und als Text der Karte im Feed; „Sieg mit Tordifferenz ≥ 7" und „mind. einen Gegner aus den Bottom-2" waren eine Formel. `tests/disziplinen` misst es |
+| `BADGE_FOLGE` | ein Paar mit der Auszeichnung, die zu ihr passt, in ihrer Klasse; einmalige oben | sie steht im Blatt am Ende ihrer Klasse, und `tests/disziplinen` ist rot |
 | `BADGE_RARITY` | die Klasse | `rarityOf` liefert still `common`, die billigste — das Badge ist als „Legendary" gedacht und zählt wie ein Zittersieg |
 | `RARITY_META.<klasse>.total` | um eins nach | der Zähler im Badge-Blatt („38 von 50") lügt |
 | `BADGE_WUERDE` | **nur**, wenn jeder neue saisonweise Erfolg eine neue News-Karte auslösen soll | ohne Eintrag meldet der Feed nur die festen Meilensteine; auf Prestige hat die Liste keinen Einfluss |
@@ -28,12 +29,18 @@ Alles in `17-badges.js`, außer wo anders genannt.
 | `EHRUNG_SCHLUSS` (`30e-news-ehrung.js`) | **nur**, wenn die Auszeichnung ohne Partie mit dem Schluss eines Tages, einer Woche oder eines Monats kommt (an der Partie mit `tagEnde` gehört sie zum Tag): unter `tag`, `woche` oder `monat`; ist sie die Schlagzeile der Karte dieses Schlusses, auch in `EHRUNG_KOPF` | gezählt wird sie in jeder Ehrung ohnehin, aus den Prestige-Ständen an den Grenzen des Zeitraums; fehlt sie unter `tag`, macht sie den Spieler des Tages, die Karte des Tages und, an einem Sonntag, die Ehrung der Woche nicht zum Breaking; unter `woche` die Ehrung der Woche nicht; unter `monat` zählt die Woche, in der der Monat endet, sie ein zweites Mal (`rcpWocheLaufbahn`) [§C33]. `tests/ambient` zählt an jedem Schluss der echten Partien über alle Auszeichnungen nach und nennt, was fehlt |
 | `src/js/02-icons.js` | das Icon aus `ic`: ein Schlüssel, den keine andere Sache trägt, oder das Zeichen derselben Sache, dann mit ihrer Familie in `ZEICHEN_FAMILIEN` (`tests/disziplinen`) [§C41] | die Kachel bleibt leer, oder ein Zeichen sagt zwei Dinge — die Krone stand für sechs |
 
-Die ersten fünf Zeilen der goldenen Vitrine folgen `BADGE_PROFIL_ORDER`, je
-zwei Einträge pro Zeile: Dynastie/Dominator, 20er/15er Serie,
-Meister/Team der Saison, Untouchable/Award-Sammler und Absoluter Sieger/
-Mr. Perfect. Danach bleibt die Reihenfolge aus `BADGES[]` stabil. „Absoluter
-Sieger" ist Legendary, „Allwetter" Rare; die wiederholbare 10:0-Leistung ist
-damit wertvoller als das einmalige Wochentags-Sammelziel.
+Das Blatt der Auszeichnungen folgt `BADGE_FOLGE` (`17-badges.js`): je Klasse
+ein eigenes Raster, jede Reihe ein Paar derselben Klasse, das zusammengehört
+(Player of the Week/Player of the Day, Klares Ding/Zittersieg), oben die
+einmaligen, darunter die mehrfachen; bei einer ungeraden Zahl einmaliger
+teilt die letzte ihre Reihe mit der mehrfachen, die zu ihr passt. Eine neue
+Auszeichnung kommt dort in ein Paar — `tests/disziplinen` nennt jede, die
+fehlt, doppelt steht oder ihr Paar mit einer anderen Klasse teilt. Die
+ersten fünf Reihen sind die goldene Vitrine: Dynastie/Dominator, 20er/15er
+Serie, Meister/Team der Saison, Untouchable/Award-Sammler und Absoluter
+Sieger/Mr. Perfect. „Absoluter Sieger" ist Legendary, „Allwetter" Rare; die
+wiederholbare 10:0-Leistung ist damit wertvoller als das einmalige
+Wochentags-Sammelziel.
 
 # 10.2 Eine Disziplin (Monatswertung, Liga-Rekord oder beides)
 

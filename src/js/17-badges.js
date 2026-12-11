@@ -349,21 +349,38 @@ const RARITY_META = {
 };
 const RARITY_ORDER = ['legendary','rare','common','negative'];
 
-// Die ersten fünf Reihen des Spielerprofils sind die goldene Vitrine. Ihre
-// Reihenfolge folgt der sportlichen Wertigkeit, nicht dem Zeitpunkt, zu dem
-// eine Definition einmal in BADGES ergänzt wurde. Danach bleibt die
-// Katalogreihenfolge stabil. Ein eigener Anzeige-Schlüssel verhindert, dass
-// die Berechnung oder bestehende Badge-IDs dafür umgebaut werden müssen.
-const BADGE_PROFIL_ORDER = [
-  'dynasty_600', 'dominator_400',
-  'streak20', 'streak15',
-  'champion', 'team_of_season',
-  'untouchable', 'award_collector',
-  'perfect_win', 'mr_perfect',
+// Die Ordnung im Blatt der Auszeichnungen, je Klasse als Reihen zu zwei
+// Karten. Das Blatt zeigt zwei Karten nebeneinander, also ist jede Reihe ein
+// Paar, das zusammengehört: Player of the Week neben Player of the Day,
+// Zittersieg neben Klares Ding, Thronfäller neben Pflichterfüller. Oben in
+// jeder Klasse stehen die einmaligen, darunter die mehrfachen; zählt eine
+// Klasse eine ungerade Zahl einmaliger, teilt die letzte ihre Reihe mit der
+// mehrfachen, die zu ihr passt (Debütant neben Frühschicht, beide die erste
+// Partie). Vorher folgte das Blatt der Reihenfolge, in der eine Auszeichnung
+// einmal in BADGES ergänzt wurde: Allwetter stand neben Tag der Götter, Player
+// of the Day zwei Reihen unter Player of the Week, und Einmaliges stand
+// zwischen Mehrfachem. Die goldene Vitrine (die ersten fünf Reihen) folgt der
+// sportlichen Wertigkeit. Was hier fehlt, kommt nach seiner Stelle in BADGES
+// ans Ende — `tests/disziplinen` verlangt, dass nichts fehlt.
+const BADGE_FOLGE = [
+  // legendär
+  ['dynasty_600', 'dominator_400'], ['streak20', 'streak15'], ['champion', 'team_of_season'],
+  ['untouchable', 'award_collector'], ['perfect_win', 'mr_perfect'],
+  // selten
+  ['allrounder', 'allwetter'], ['games250', 'wins200'],
+  ['vice_champion', 'streak10'], ['potw', 'potd'], ['godly_streak', 'unbeatable'],
+  ['nerves_of_steel', 'krimi'], ['wall_badge', 'repeat_score'],
+  // gewöhnlich
+  ['def50', 'atk50'], ['games25', 'games150'], ['first_match', 'early_bird'],
+  ['climber_100', 'overtake'], ['kingslayer', 'duty_done'], ['streak5', 'streak_breaker'],
+  ['upset_king', 'carry'], ['clear_win', 'nail_biter'], ['comeback_day', 'revanchist'],
+  // Schande
+  ['losing5', 'nemesis'], ['black_day', 'crash_day'], ['perfect_loss', 'mr_disaster'],
+  ['bitter_loss', 'krimi_loser'],
 ];
-const _BADGE_PROFIL_RANG = new Map(BADGE_PROFIL_ORDER.map((id, i) => [id, i]));
+const _BADGE_PROFIL_RANG = new Map(BADGE_FOLGE.flat().map((id, i) => [id, i]));
 function badgeProfilRang(id){
-  return _BADGE_PROFIL_RANG.has(id) ? _BADGE_PROFIL_RANG.get(id) : BADGE_PROFIL_ORDER.length + BADGES.findIndex(b => b.id === id);
+  return _BADGE_PROFIL_RANG.has(id) ? _BADGE_PROFIL_RANG.get(id) : _BADGE_PROFIL_RANG.size + BADGES.findIndex(b => b.id === id);
 }
 
 // Liefert die Rarity eines Badges (Default: common falls jemand neu hinzukommt
