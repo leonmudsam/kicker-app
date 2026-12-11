@@ -505,6 +505,44 @@ ok(!_slotNachMatch.vorzeitig,
 ok(!_slotNachMatch.nachSaisonende,
    'ein Saisonabschluss vor 15 Uhr verhindert den Funfact dieses Tages');
 
+// Derselbe Stand kommt nicht wieder: eine Karte, die zeigt, wer vorn steht
+// (`stand`), steht erst wieder, wenn die letzte Karte derselben Frage einen
+// anderen vorn zeigte. Die Paar-Sperre hält dreißig Tage, und „Leon holte
+// drei der fünf Meistertitel" stand in jedem Monat wieder, mit einer Zahl
+// mehr. Geprüft mit einem Topf aus einer Frage: derselbe Stand wie zuletzt
+// bleibt leer, ein anderer wird gezogen.
+const _standSperre = JSON.parse(K.eval(`JSON.stringify((function(){
+  const vorher = _cache._stories, pm = pmap(), nameOf = id => pname(id), pid = Object.keys(pm)[0], alt = _ambientTemplatePool;
+  const letzt = new Date(Math.max(...matches.map(mts)));
+  const tag = new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate() + 1, 15, 30), vor = new Date(tag.getTime() - 60 * 864e5);
+  const karte = () => ({cat:'history', ic:'trophy', prio:4, title:'Probe', desc:'Probe.', vv:'3', vl:'Meistertitel',
+    dataRef:{ambientPids:[pid], stand:'titel#' + pid, bild:{f:'meister', hl:pid, m:[]}}});
+  const lauf = wer => { _cache._stories = [{id:'ambient_' + tagKey(vor) + '_15', when:vor, title:'Probe', desc:'', prio:20, cat:'history', ic:'trophy',
+      dataRef:{type:'ambient', sub:'titel_sterne', ambientRubrik:'liga', ambientPids:[wer], stand:'titel#' + wer}}];
+    let neu = []; try { neu = _buildAmbientStories(tag, pm, nameOf, []) || []; } catch(e){ return String(e); }
+    return neu.filter(x => (x.dataRef || {}).sub === 'titel_sterne').length; };
+  let gleich = null, anders = null;
+  try { _ambientTemplatePool = () => [{key:'titel_sterne', make:karte}]; gleich = lauf(pid); anders = lauf('niemand'); }
+  finally { _ambientTemplatePool = alt; _cache._stories = vorher; _cache._snapshotConsolFrom = null; }
+  return {gleich, anders};
+})())`));
+ok(_standSperre.gleich === 0 && _standSperre.anders > 0,
+   'derselbe Stand wie auf der letzten Karte der Frage kommt nicht wieder, ein anderer schon', JSON.stringify(_standSperre));
+// Die Meistertitel und die Reihe der Chronik tragen ihren Stand: ohne ihn
+// fand die Sperre darüber nichts, und beide standen jeden Monat wieder.
+const _standTraeger = JSON.parse(K.eval(`JSON.stringify((function(){
+  const pm = pmap(), nameOf = id => pname(id), l = {titel_sterne:[], chronik_reihe:[]};
+  for(let t = new Date(2026, 5, 1, 15, 30).getTime(); t <= new Date(2026, 7, 14, 15, 30).getTime(); t += 864e5)
+    _ambientTemplatePool(new Date(t), pm, nameOf).filter(x => l[x.key]).forEach(x => { let r = null;
+      try { r = x.make(_ambientRng(t)); } catch(e){ r = {fehler:String(e)}; }
+      if(r) l[x.key].push(r.fehler || (r.dataRef || {}).stand || 'ohne'); });
+  return l;
+})())`));
+ok(_standTraeger.titel_sterne.length && _standTraeger.chronik_reihe.length
+    && _standTraeger.titel_sterne.every(x => /^titel#/.test(x)) && _standTraeger.chronik_reihe.every(x => /^(gold|erstgold|reihe|neu)#/.test(x)),
+   'Meistertitel und Reihe der Chronik tragen ihren Stand',
+   [...new Set(_standTraeger.titel_sterne.concat(_standTraeger.chronik_reihe))].slice(0, 4).join(' · '));
+
 // Ein Fun Fact gehört zu den drei Kalendertagen nach dem letzten Spieltag
 // (`AMBIENT_RUHE_TAGE`), danach bleibt er leer. Vorher stand in jeder Pause
 // Tag für Tag einer im Feed, nach dem 12.10. sieben hintereinander; danach

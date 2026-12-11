@@ -7492,7 +7492,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.d0f40686';
+const BUILD_VERSION='2026.12.11.bab83b2a';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -23858,6 +23858,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     return 'liga';
   };
 
+  const standTeile = st => { const i = String(st || '').lastIndexOf('#'); return i < 0 ? null : [st.slice(0, i), st.slice(i + 1)]; };
   const history = [];
   for(const s of known){
     const md = /^ambient_(\d{4}-\d{2}-\d{2})_/.exec(s.id);
@@ -23865,7 +23866,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     const sub = (s.dataRef && s.dataRef.sub) || null;
     history.push({day: md[1], ts: new Date(md[1] + 'T00:00:00').getTime(), sub,
                   rubrik:(s.dataRef && s.dataRef.ambientRubrik) || rubrikVon(sub || ''),
-                  pids: pidsOf(s.dataRef), familie:familieVon(s.dataRef)});
+                  pids: pidsOf(s.dataRef), familie:familieVon(s.dataRef), stand:(s.dataRef && s.dataRef.stand) || null});
   }
 
   for(const slot of dueSlots){
@@ -23913,6 +23914,13 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     }
     const zuletztAm = {};
     for(const h of history){ if(h.sub && h.ts < refMs && (zuletztAm[h.sub] == null || h.ts > zuletztAm[h.sub])) zuletztAm[h.sub] = h.ts; }
+    const standZuletzt = {}, standZeit = {};
+    for(const h of history){
+      const st = standTeile(h.stand);
+      if(!st || !h.sub || h.ts >= refMs) continue;
+      const k = h.sub + '|' + st[0];
+      if(standZeit[k] == null || h.ts > standZeit[k]){ standZeit[k] = h.ts; standZuletzt[k] = st[1]; }
+    }
     const feedPids = feedPidsZwischen(refMs - 3 * _dayMs, slot.when.getTime());
 
     const rng = _ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour));
@@ -23975,6 +23983,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
           if(pids.length
               ? pids.some(p => recentPaare.has(t.key + '|' + p))
               : recentPaare.has(t.key + '|')) continue;
+          const st = standTeile(res.dataRef && res.dataRef.stand);
+          if(st && standZuletzt[t.key + '|' + st[0]] === st[1]) continue;
           const w = gewicht(idx, res);
           if(w > bestW){ bestW = w; best = {res, key:t.key}; }
           break;
@@ -23985,7 +23995,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     if(chosenPflicht){ chosen = chosenPflicht; chosenKey = chosenPflichtKey; }
     if(!chosen) continue;
     history.push({day: slot.dateKey, ts: refMs, sub: chosenKey,
-                  rubrik:rubrikVon(chosenKey), pids: pidsOf(chosen.dataRef), familie:familieVon(chosen.dataRef)});
+                  rubrik:rubrikVon(chosenKey), pids: pidsOf(chosen.dataRef), familie:familieVon(chosen.dataRef),
+                  stand:(chosen.dataRef && chosen.dataRef.stand) || null});
 
     out.push({
       id:    slotId,
@@ -24200,7 +24211,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           : `Gerade steht sonst keiner so lange in Folge darin.`);
     return { cat:'history', ic:'verlauf', prio:4, title, desc, anlass:schluss,
       vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : c.art === 'erstgold' ? 'erste legendäre' : 'Monate in Folge',
-      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art,
+      dataRef:{ ambientPid:c.id, stand:c.art + '#' + c.id, bild:{f:'chronik', p:c.id, art:c.art,
         z:c.z.slice(-Math.min(24, Math.max(8, Math.ceil(((c.art === 'reihe' || c.art === 'gold' ? c.lauf : 0) + 2) / 8) * 8))), lauf:c.lauf} } };
   }});
 
@@ -24561,7 +24572,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const desc = `Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. `
       + `Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`;
     return { cat:'history', ic:'trophy', prio:4, title, desc:desc.trim(), anlass:schluss, vv:String(alleVerschieden ? N : k), vl:'Meistertitel',
-      dataRef:{ ambientPids:alleVerschieden ? [] : [eins], bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
+      dataRef:{ ambientPids:alleVerschieden ? [] : [eins], stand:'titel#' + (alleVerschieden ? 'alle' : eins), bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
         alt:N > monate.length ? [N - monate.length, alleVerschieden ? 0 : meister.slice(0, -monate.length).filter(x => x[1] === eins).length] : null} } };
   }});
 

@@ -197,6 +197,12 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   // Ziehung; alles Aeltere steht schon in der DB. Damit der Bestand ueberhaupt
   // gesehen wird, traegt der Memo-Schluessel des Generators die Zahl der
   // gespeicherten Fun Facts, und `syncStoriesViaDb` laedt sie, bevor es zieht.
+  // Der Stand einer Karte ist „Wertung#wer vorn steht" (`stand`), dieselbe
+  // Sperre wie in der Padel-Liga: derselbe Führende, den die letzte Karte
+  // dieser Frage schon zeigte, ist keine Nachricht. Ohne sie stand „Leon
+  // holte drei der fünf Meistertitel" in jedem Monat wieder, nur mit einer
+  // Zahl mehr — die Paar-Sperre hält dreißig Tage, ein Monat hat dreißig.
+  const standTeile = st => { const i = String(st || '').lastIndexOf('#'); return i < 0 ? null : [st.slice(0, i), st.slice(i + 1)]; };
   const history = [];
   for(const s of known){
     const md = /^ambient_(\d{4}-\d{2}-\d{2})_/.exec(s.id);
@@ -204,7 +210,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     const sub = (s.dataRef && s.dataRef.sub) || null;
     history.push({day: md[1], ts: new Date(md[1] + 'T00:00:00').getTime(), sub,
                   rubrik:(s.dataRef && s.dataRef.ambientRubrik) || rubrikVon(sub || ''),
-                  pids: pidsOf(s.dataRef), familie:familieVon(s.dataRef)});
+                  pids: pidsOf(s.dataRef), familie:familieVon(s.dataRef), stand:(s.dataRef && s.dataRef.stand) || null});
   }
 
   for(const slot of dueSlots){
@@ -282,6 +288,14 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     // Wann jede Frage zuletzt stand: was am längsten fehlt, ist an der Reihe.
     const zuletztAm = {};
     for(const h of history){ if(h.sub && h.ts < refMs && (zuletztAm[h.sub] == null || h.ts > zuletztAm[h.sub])) zuletztAm[h.sub] = h.ts; }
+    // Je Frage und Wertung, wen die letzte Karte vorn zeigte.
+    const standZuletzt = {}, standZeit = {};
+    for(const h of history){
+      const st = standTeile(h.stand);
+      if(!st || !h.sub || h.ts >= refMs) continue;
+      const k = h.sub + '|' + st[0];
+      if(standZeit[k] == null || h.ts > standZeit[k]){ standZeit[k] = h.ts; standZuletzt[k] = st[1]; }
+    }
     const feedPids = feedPidsZwischen(refMs - 3 * _dayMs, slot.when.getTime());
 
     const rng = _ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour));
@@ -381,6 +395,10 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
           if(pids.length
               ? pids.some(p => recentPaare.has(t.key + '|' + p))
               : recentPaare.has(t.key + '|')) continue;
+          // Derselbe Stand wie auf der letzten Karte der Frage, in keinem
+          // Durchgang: erst wenn ein anderer vorn gezeigt wurde.
+          const st = standTeile(res.dataRef && res.dataRef.stand);
+          if(st && standZuletzt[t.key + '|' + st[0]] === st[1]) continue;
           const w = gewicht(idx, res);
           if(w > bestW){ bestW = w; best = {res, key:t.key}; }
           break;
@@ -393,7 +411,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     // Sofort in die Historie eintragen: ein nachfolgender Backfill-Tag sieht
     // diesen Eintrag bereits und meidet Typ und Kopf.
     history.push({day: slot.dateKey, ts: refMs, sub: chosenKey,
-                  rubrik:rubrikVon(chosenKey), pids: pidsOf(chosen.dataRef), familie:familieVon(chosen.dataRef)});
+                  rubrik:rubrikVon(chosenKey), pids: pidsOf(chosen.dataRef), familie:familieVon(chosen.dataRef),
+                  stand:(chosen.dataRef && chosen.dataRef.stand) || null});
 
     out.push({
       id:    slotId,
@@ -807,7 +826,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       // Bild ist (dazu der laufende und einer davor), höchstens drei: der
       // Titel nannte den ersten Monat der Reihe, und bei mehr als acht
       // Monaten in Folge lag er vor der ersten Zelle.
-      dataRef:{ ambientPid:c.id, bild:{f:'chronik', p:c.id, art:c.art,
+      // Eine Reihe derselben Person wächst jeden Monat um einen: sie steht
+      // erst wieder, wenn die Karte dazwischen eine andere zeigte.
+      dataRef:{ ambientPid:c.id, stand:c.art + '#' + c.id, bild:{f:'chronik', p:c.id, art:c.art,
         z:c.z.slice(-Math.min(24, Math.max(8, Math.ceil(((c.art === 'reihe' || c.art === 'gold' ? c.lauf : 0) + 2) / 8) * 8))), lauf:c.lauf} } };
   }});
 
@@ -1329,7 +1350,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       // zusammen (Monate davor, davon Titel des Genannten). Nach vierzig
       // Monaten nannte der Titel „fünf der vierzig“, und das Bild zeigte
       // sechs Monate ohne ein Wort über die übrigen vierunddreißig.
-      dataRef:{ ambientPids:alleVerschieden ? [] : [eins], bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
+      // Der Stand ist, wer die meisten Titel hält: hält ihn noch derselbe,
+      // kommt die Karte nicht wieder, auch nicht mit einem Titel mehr.
+      dataRef:{ ambientPids:alleVerschieden ? [] : [eins], stand:'titel#' + (alleVerschieden ? 'alle' : eins), bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
         alt:N > monate.length ? [N - monate.length, alleVerschieden ? 0 : meister.slice(0, -monate.length).filter(x => x[1] === eins).length] : null} } };
   }});
 
