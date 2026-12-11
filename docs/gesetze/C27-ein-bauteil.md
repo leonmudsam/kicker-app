@@ -266,20 +266,24 @@ nach der ID, damit nicht alle Lichter im selben Takt laufen. Gemessen
 tragen ihn zehn von 77 Karten des Fensters.
 **Der Hinweis „x neue Stories" hat zwei Zeilen** (`_newsToastFuellen`,
 `_newsToastZeigen`): „15 neue Stories" neben einem Zeichen auf einer Marke
-in Acid — die Zeitung der Pille mit einem Funken, der beim Erscheinen
-zweimal aufblitzt, während das Blatt zweimal kippt (`.nh-ic`) —, darunter
+in Acid — die Zeitung der Pille, die einmal aufgeht und dann steht
+(`.nh-ic`) —, darunter
 leise die Schlagzeile der wichtigsten ungelesenen Story —
 Breaking, wichtig, Priorität, die neueste, nie ein Name — mit einem Punkt
 in der Farbe ihrer Karte (`_newsTonKlassen`, dieselben Klassen wie Karte
 und Blatt), höchstens zwei Zeilen. Er hält links wie rechts mindestens
-12 px Abstand zum Rand. Beim Erscheinen fährt zweimal Licht um seine Kante,
-von der Pille geht ein Ring aus, ihre Zahl springt auf [§C43]; dann steht
-er still. Der erste nach dem Öffnen steht 7 s, jeder weitere 4 s
+12 px Abstand zum Rand. Beim Erscheinen fährt einmal leises Licht um seine
+Kante (`leise`), von der Pille geht einmal ein schmaler Ring aus, und ihre
+Zahl springt auf [§C43]; dann steht er still. Die Zahl liegt über Licht und
+Ring (Ebene 4): die Linie lief quer durch sie. Der erste nach dem Öffnen steht 7 s, jeder weitere 4 s
 (`NEWS_TOAST_START_MS`, `NEWS_TOAST_MS`). Er war zuerst eine flache grüne
 Pille in der Schrift jedes Knopfs, die niemand bemerkte; danach eine
 leuchtende mit Lichtlauf alle vier Sekunden, und ein Entwurf trug noch
 einen Strich je Story, Gesichter, Rubrik und eine ablaufende Linie — zu
-viel für wenige Sekunden. Beim Öffnen sieht man zuerst der Liga beim
+viel für wenige Sekunden. Später liefen zwei helle Runden um Pille und
+Hinweis zugleich, zwei Ringe bis aufs Anderthalbfache, ein kippendes Blatt
+und ein Funke, der sich als Kreuz las: der Hinweis sollte den Blick holen
+und eskalierte. Beim Öffnen sieht man zuerst der Liga beim
 Aufbauen zu; in vier Sekunden war der Hinweis oft fort, bevor der Blick
 nach oben ging. Bei Bewegungsruhe steht er still.
 **Der Rand sagt, wie schwer eine Karte wiegt** (`--kante`, `--rahmen`): Nur

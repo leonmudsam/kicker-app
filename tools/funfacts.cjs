@@ -18,17 +18,10 @@ const APP = 'Kicker-Liga';
 const arg = n => (process.argv.find(a => a.startsWith('--' + n + '=')) || '').split('=').slice(1).join('=') || null;
 const AUS = arg('aus') || path.join(ROOT, 'dist', 'funfacts.html');
 
-// Dieselbe Entpackung wie in den Suiten (tests/ambient.test.js): zwölf
-// Spieler, eine Partie je Eintrag, Zeit in Sekunden.
+// Dieselbe Liga wie in den Suiten (tests/fixture.js).
 function ausFixture(){
-  const NAMES = ['Alex','Anton','Henry','Jane','Jannik','Johannes','Julian','Leo','Leon','Martin','Maxi','Stefan'];
-  const IDS = NAMES.map((n, i) => '00000000-0000-4000-8000-' + String(i).padStart(12, '0'));
-  const roh = fs.readFileSync(path.join(ROOT, 'tests/fixtures/matches.txt'), 'utf8').trim();
-  const matches = roh.split(';').map((z, i) => { const f = z.split(',').map(Number), pos = k => f[4 + k] === 0 ? 'atk' : 'def';
-    return {id:'m' + String(i).padStart(4, '0'), a1:IDS[f[0]], a2:IDS[f[1]], b1:IDS[f[2]], b2:IDS[f[3]],
-      a1_pos:pos(0), a2_pos:pos(1), b1_pos:pos(2), b2_pos:pos(3), score_a:f[8], score_b:f[9], winner:f[10] === 0 ? 'A' : 'B',
-      exp_a:f[11] / 1000, created_at:new Date(f[12] * 1000).toISOString(), deltas:{}}; });
-  return {players:NAMES.map((n, i) => ({id:IDS[i], name:n, hidden:false, elo:0, atk:.5, avatar_id:null})), matches};
+  const {ladePartien, spieler} = require('../tests/fixture.js');
+  return {players:spieler({atk:.5, avatar_id:null}), matches:ladePartien()};
 }
 const liga = arg('daten') ? JSON.parse(fs.readFileSync(arg('daten'), 'utf8')) : ausFixture();
 liga.matches.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));

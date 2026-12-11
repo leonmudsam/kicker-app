@@ -511,17 +511,19 @@ function _pilleKommt(btn, ungelesen){
   if(_bewegungRuhig()) return;
   btn.classList.add('kommt');
   setTimeout(() => btn.classList.remove('kommt'), 1100);
-  if(ungelesen) kantenlicht(btn, 'acid', 'hinweis', 350, 120);
+  if(ungelesen) kantenlicht(btn, 'acid', 'hinweis', 350, 120, false, true);
 }
-// Kommt der Hinweis „x neue Stories" (`_newsToastZeigen`), fährt zweimal
-// Licht um seine Kante, von der Pille geht zweimal ein Ring aus, und ihre
-// Zahl springt auf. Danach steht alles still: der Lichtlauf, der vorher
-// alle vier Sekunden über den Hinweis zog, entfällt.
+// Kommt der Hinweis „x neue Stories" (`_newsToastZeigen`), fährt einmal
+// leises Licht um seine Kante und um die Pille (`leise`), von der Pille geht
+// einmal ein Ring aus, und ihre Zahl springt auf. Danach steht alles still.
+// Vorher liefen zwei helle Runden um Pille und Hinweis zugleich, dazu zwei
+// Ringe, ein kippendes Blatt und ein Funke: der Hinweis sollte den Blick
+// holen und eskalierte stattdessen.
 let _rufAuftrag = 0;
 function _hinweisBewegung(toast){
   if(_bewegungRuhig()) return;
   toast.querySelectorAll(':scope > .kl, :scope > .kl-schein').forEach(e => e.remove());
-  kantenlicht(toast, 'acid', 'hinweis', 120, 300);
+  kantenlicht(toast, 'acid', 'hinweis', 120, 300, false, true);
   const teile = [document.getElementById('newsBtn'), document.getElementById('newsBtnBadge')].filter(Boolean);
   clearTimeout(_rufAuftrag);
   // Ein Hinweis kurz nach dem letzten startet den Ring neu.

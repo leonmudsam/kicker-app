@@ -1675,6 +1675,16 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     background:rgba(var(--story-rgb),.05);border:1px solid rgba(var(--story-rgb),.14)}
   .ff.gross{padding:14px 14px 12px;margin:0 0 6px}
   .ff .av{--av:22px;flex-shrink:0}
+  /* Wer gemeint ist [§C33]: der Genannte eines Bilds (`.hl`) trägt einen
+     hellen Ring und seinen Namen voll, die übrigen Gesichter treten einen
+     Schritt zurück. Hell, weil die Fun Facts nur einen schwachen Farbschnitt
+     tragen [§C25]: ein Ring in ihrem Grau war neben dem größeren Gesicht des
+     Ersten kaum zu sehen — „Jannik steht in der Abwehr neu auf Platz 3"
+     zeigte Leon am deutlichsten. */
+  .ff .hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 12px rgba(255,255,255,.2)}
+  .ff .hl .ff-nm{color:var(--ink);font-weight:700}
+  .ff:has(.hl .av) .av{opacity:.68}
+  .ff:has(.hl .av) .hl .av{opacity:1}
   .ff-nm{font-size:12px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;line-height:1.2}
   .ff-bar{display:block;height:5px;border-radius:3px;background:var(--surface3);overflow:hidden}
   .ff-bar i{display:block;height:100%;border-radius:3px;background:var(--muted)}
@@ -2231,7 +2241,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-dp .ff-pd-s.p1 em{height:58px}
   .ff-dp .ff-pd-s.p3 em{height:38px}
   .ff-dp .ff-pd-s em small{font-family:'Sometype Mono',monospace;font-size:9px;opacity:.75}
-  .ff-dp .ff-pd-s.hl .sp-chips .av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb))}
 
   /* Das Rennen um das Team der Saison: Paare als Bahnen. */
   .ff-dr-z{display:grid;grid-template-columns:auto minmax(0,1fr) 62px;gap:9px;align-items:center;padding:4px 0}
@@ -2298,7 +2307,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-sr-p.o{top:30%}
   .ff-sr-p.u{top:70%}
   .ff-sr-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2)}
-  .ff-sr-p.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
   .ff-sr-p::after{content:'';position:absolute;left:50%;width:1px;height:8px;background:var(--line2)}
   .ff-sr-p.o::after{top:100%}
   .ff-sr-p.u::after{bottom:100%}
@@ -2328,7 +2336,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-il-w{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
   .ff-il-w .ff-nm{font-size:10.5px;white-space:nowrap}
   .ff-il-w:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
-  .ff-il-w.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
   .ff-il-pt{display:none}
   .ff.gross .ff-il-pt{display:block;font-size:9.5px}
 
@@ -2474,10 +2481,9 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-fd-s{stroke:rgba(var(--story-rgb),.55);stroke-width:3;stroke-linecap:round}
   .ff-fd-p{position:absolute;transform:translate(-50%,-17px);display:flex;flex-direction:column;align-items:center;gap:2px}
   .ff-fd-p .av{box-shadow:0 0 0 2px var(--bg2)}
-  .ff-fd-p.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
   .ff-fd-p .ff-nm{font-size:10px;white-space:nowrap;padding:0 3px;border-radius:4px;background:var(--bg2)}
   .ff-fd-p:not(.hl):not(.eins) .ff-nm{color:var(--ink2);font-weight:500}
-  .ff-fd-p.eins .ff-nm{font-size:11px}
+  .ff-fd-p:is(.eins,.hl) .ff-nm{font-size:11px}
 
   /* Die Rangliste der Duos: je Duo ein Ring seiner Siegquote. */
   .ff-dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -2523,8 +2529,23 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-tr-z:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
   .ff-tr-z>b{font-family:'Sometype Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap}
   .ff-tr-z.hl>b{color:var(--ink);font-weight:700}
+  /* Die knappen Partien: zwei Anzeigetafeln unter dem Namen, die knappen
+     in der Farbe der Karte (nach unten rot über `.ff.neg`). */
+  .ff-kopf{display:flex;align-items:center;gap:10px;margin-bottom:6px;min-width:0}
+  .ff-kopf-p{display:flex;align-items:center;gap:7px;min-width:0}
+  .ff-kopf-p .ff-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ff-az{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .ff-az-t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 8px 9px;border-radius:9px;
+    background:var(--surface2);border:1px solid var(--line);min-width:0}
+  .ff-az-t.hl{background:rgba(var(--story-rgb),.1);border-color:rgba(var(--story-rgb),.45)}
+  .ff-az-t small{letter-spacing:.12em;text-transform:uppercase;font-size:9px;color:var(--muted)}
+  .ff-az-t b{font-family:'Archivo Black',sans-serif;font-size:22px;line-height:1;color:var(--muted);white-space:nowrap}
+  .ff-az-t b em{font-style:normal;opacity:.5;margin:0 1px}
+  .ff-az-t.hl b{color:var(--ink)}
+  .ff-az-t .ff-bar{align-self:stretch}
+  .ff-az-t.hl .ff-bar i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
   @media (prefers-reduced-motion:no-preference){
-    .ff-il-z,.ff-sk-s,.ff-dg-d,.ff-tr-z{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+    .ff-il-z,.ff-sk-s,.ff-dg-d,.ff-tr-z,.ff-az-t{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
   }
   @media (prefers-reduced-motion:no-preference){
     .ff-tb-z,.ff-aj-z,.ff-ms-c,.ff-lt-z,.ff-ab-z,.ff-dr-z,.ff-se i,.ff-rv i,.ff-pn-p{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}

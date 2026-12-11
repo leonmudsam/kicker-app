@@ -20,13 +20,8 @@ function zerlegen(html){
   return {code,styles,body};
 }
 const {code,styles,body}=zerlegen(fs.readFileSync(require('../tests/ziel.js'),'utf8'));
-const names=['Alex','Anton','Henry','Jane','Jannik','Johannes','Julian','Leo','Leon','Martin','Maxi','Stefan'];
-const ids=names.map((_,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'));
-const data=fs.readFileSync(path.join(root,'tests/fixtures/matches.txt'),'utf8').trim().split(';').map((row,i)=>{
-  const f=row.split(',').map(Number),pos=k=>f[4+k]===0?'atk':'def';
-  return {id:'m'+String(i).padStart(4,'0'),a1:ids[f[0]],a2:ids[f[1]],b1:ids[f[2]],b2:ids[f[3]],
-    a1_pos:pos(0),a2_pos:pos(1),b1_pos:pos(2),b2_pos:pos(3),score_a:f[8],score_b:f[9],winner:f[10]===0?'A':'B',exp_a:f[11]/1000,created_at:new Date(f[12]*1000).toISOString(),deltas:{}};
-});
+const {NAMES:names,IDS:ids,ladePartien}=require('../tests/fixture.js');
+const data=ladePartien();
 const players=names.map((name,i)=>({id:ids[i],name,hidden:false,elo:0,atk:.5,avatar_id:null}));
 const seasons=['05','06','07'].map(m=>({id:'2026-'+m,start_date:`2026-${m}-01`,end_date:`2026-${m}-31`}));
 const bootFuer=jetzt=>`(() => {

@@ -85,6 +85,8 @@ tests/run.mjs         Testläufer, jede Suite ein eigener Prozess
 tests/ziel.js         entscheidet, welche Datei geprüft wird (dist vor Wurzel)
 tests/runtime.js      die App ohne Browser, für reine Rechentests
 tests/browser.js      findet Chromium oder meldet, dass keins da ist
+tests/fixture.js      lädt die echten Partien für Suiten und Werkzeuge, eine
+                      Stelle für den Parser
 tests/fixtures/       die echten Partien der Liga, gepackt
 index.html            das ausgelieferte Ergebnis, mitversioniert
 sw.js                 sein Service Worker, ebenso gebaut und mitversioniert

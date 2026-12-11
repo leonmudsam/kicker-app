@@ -2059,6 +2059,11 @@ function _ndFaktBlatt(s){
       + fuss([{label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"', prim:true}]),
     kette:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', `${b.w | 0} von ${b.g | 0}`)) : '') + FF_FRAGEN.duo(b, ab),
     teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab),
+    // Die knappen Partien: die Zahlen hinter den beiden Tafeln, dazu die
+    // letzten zehn Partien und der Weg ins Profil.
+    anzeige:(b, ab) => ab('Die Partien dahinter', zeile('Knappe Partien', String(b.kn | 0)) + zeile('Übrige Partien', String(b.on | 0))
+        + zeile('Siegquote insgesamt', Math.round(((b.kw | 0) + (b.ow | 0)) / Math.max(1, (b.kn | 0) + (b.on | 0)) * 100) + '\u00a0%'))
+      + lauf(b.p) + fuss([prim(profil(b.p))]),
     // Die Fragen der Laufbahn: woher das Prestige kam und der Weg durch
     // die Leiter führen in die Laufbahn, das Tempo ins Profil. Ihre Mitte
     // bleibt die jeder Frage ohne eigene Zahlen (`ohneFrage`): ein Eintrag

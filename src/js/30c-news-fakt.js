@@ -1198,8 +1198,21 @@ const _FF_FORM = (() => {
       + `<div class="ff-wg-x"><span>${esc(b.ab || '')}</span>${_ffNm(b.p)}<span>heute</span></div></div>`;
   };
 
+  // ── Die knappen Partien: zwei Anzeigetafeln ────────────────────────
+  // Links die knappen Partien, rechts die übrigen, je die Bilanz und
+  // darunter die Quote als Balken; die knappen in der Farbe der Karte,
+  // nach unten rot (`.ff.neg`). Dasselbe Bild wie in der Padel-Liga.
+  const anzeige = b => {
+    if(!pm()[b.p] || !(b.kn > 0) || !(b.on > 0)) return '';
+    const tafel = (wort, w, n, hl) => { const q = Math.round((w | 0) / (n | 0) * 100);
+      return `<span class="ff-az-t${hl ? ' hl' : ''}"><small>${wort}</small><b class="num">${w | 0}<em>:</em>${(n | 0) - (w | 0)}</b>`
+        + `<span class="ff-bar"><i style="width:${q}%"></i></span></span>`; };
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${chip(b.p)}${_ffNm(b.p)}</span></div>`
+      + `<div class="ff-az">${tafel('knapp', b.kw, b.kn, true)}${tafel('übrige', b.ow, b.on, false)}</div>`;
+  };
+
   return {
-    steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
+    anzeige, steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
@@ -1225,4 +1238,4 @@ const FF_FAMILIE = {
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
-  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho'};
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige'};

@@ -431,7 +431,9 @@
     border-radius:9px;background:var(--acid);color:#000;font-size:9.5px;font-weight:800;
     line-height:16px;text-align:center;padding:0 4px;
     font-family:'Sometype Mono',monospace;letter-spacing:-.02em;
-    box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+    box-shadow:0 0 0 2px var(--bg);pointer-events:none;z-index:4}
+  /* Die Zahl liegt über dem Licht, das um die Pille fährt (`.kl`, Ebene 3),
+     und über ihrem Ring: die Linie lief sonst quer durch die Zahl. */
   /* v9: beschriftete News-Pille (Idee E) — hebt sich vom Zahnrad-Icon ab */
   .news-pill{width:auto;padding:0 13px 0 11px;gap:7px;grid-auto-flow:column;
     background:var(--acid-deep);border-color:rgba(190,242,100,.4);color:var(--acid)}

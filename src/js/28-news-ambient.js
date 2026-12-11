@@ -142,7 +142,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', saison_rueckblick:'chronik',
     duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo', duo_neu:'duo',
-    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich',
+    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich', spieler_knapp:'persoenlich',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
     liga_marke:'liga', liga_tempo:'liga', saison_spitze:'liga'
@@ -568,7 +568,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const je = {};
     const zu = id => je[id] || (je[id] = {g:0, w:0, gf:0, g14:0, w14:0, e14:0, d14:0, gf14:0,
       aG14:0, dG14:0, gV:0, wV:0, aGV:0, dGV:0, dV:0, tage:new Map(), tageN:new Map(), tage14:new Set(),
-      fav:[0, 0, 0], aus:[0, 0, 0], t:0});
+      fav:[0, 0, 0], aus:[0, 0, 0], t:0, kn:0, kw:0, on:0, ow:0, kw14:0, kl14:0, knLetzt:null, klLetzt:null});
     bis.forEach(m => {
       const t = mts(m), e = m.exp_a != null && isFinite(m.exp_a) ? Number(m.exp_a) : .5, aW = m.winner === 'A';
       [[m.a1, m.a1_pos, true], [m.a2, m.a2_pos, true], [m.b1, m.b1_pos, false], [m.b2, m.b2_pos, false]].forEach(([id, pos, aufA]) => {
@@ -576,6 +576,11 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         const x = zu(id), w = aufA ? aW : !aW, gf = (aufA ? m.score_a : m.score_b) || 0;
         const dl = Number((m.deltas || {})[id]) || 0;
         x.g++; if(w) x.w++; x.gf += gf; x.t = Math.max(x.t, t);
+        // Knapp ist ein Tor Unterschied (10:9), wie in der Monatschronik.
+        if(Math.abs((m.score_a || 0) - (m.score_b || 0)) === 1){
+          x.kn++;
+          if(w){ x.kw++; x.knLetzt = t; if(t >= ab14) x.kw14++; } else { x.klLetzt = t; if(t >= ab14) x.kl14++; }
+        } else { x.on++; if(w) x.ow++; }
         // Der Verlauf je Spieltag, im Fenster getrennt vom Tag davor: der
         // Tag, an dem das Fenster um 15 Uhr beginnt, hat Partien auf beiden
         // Seiten der Grenze.
@@ -776,6 +781,36 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           + (neg ? `unter denen, die nachlassen.` : `unter denen, die zulegen.`),
         vv:jetztQ + '\u00a0%', vl:'Siegquote in 14 Tagen',
         dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
+  }});
+
+  // ── 4. Die knappen Partien: gewinnt jemand das 10:9 öfter als sonst ──
+  // Gezählt wird die Laufbahn: knappe Partien gegen alle übrigen. Stehen
+  // darf die Karte nur nach KNAPP_JUNG knappen Partien in den vierzehn
+  // Tagen, gewonnen oder verloren wie die Richtung, sonst sagte sie Monat
+  // für Monat dasselbe; eine einzelne war kein Anlass, wie in der
+  // Padel-Liga mit ihren knappen Sätzen. Der Titel vergleicht und behauptet keinen Sieg: an den echten
+  // Partien gewann der Beste nach oben 42 % der knappen Partien gegen 18 %
+  // der übrigen, und „gewinnt die knappen Partien" hätte über einem
+  // gestanden, der die meisten verliert. Ein 10:9 ist fast ein Münzwurf,
+  // ein Unterschied unter KNAPP_ABSTAND ist Zufall; an den echten Partien
+  // lagen die Abstände bis zu 24 Punkte weit, nach beiden Seiten.
+  const KNAPP_MIN = 15, KNAPP_ANDERE = 40, KNAPP_ABSTAND = .1, KNAPP_JUNG = 2;
+  T.push({ key:'spieler_knapp', make: (rng, ohneNeg) => {
+    const ids = activePids.filter(id => { const x = von(id); return x && x.kn >= KNAPP_MIN && x.on >= KNAPP_ANDERE; });
+    const karte = vz => {
+      const neg = vz < 0;
+      const r = besteNach(ids.filter(id => (neg ? von(id).kl14 : von(id).kw14) >= KNAPP_JUNG),
+        id => { const x = von(id); return vz * (x.kw / x.kn - x.ow / x.on); }).filter(y => y.v >= KNAPP_ABSTAND);
+      if(!r.length) return null;
+      const pid = ziehe(r, rng).id, x = von(pid);
+      return { cat:'personal', ic:neg ? 'sollMinus' : 'target', prio:4, anlass:neg ? x.klLetzt : x.knLetzt,
+        title:`${nameOf(pid)} gewinnt knappe Partien ${neg ? 'seltener' : 'öfter'} als die übrigen`,
+        desc:`Knapp ist eine Partie mit einem Tor Unterschied, also 10:9 oder 9:10. `
+          + `Verglichen wird mit allen übrigen Partien der Laufbahn, ab ${KNAPP_MIN} knappen Partien.`,
+        vv:pct(x.kw / x.kn) + '\u00a0%', vl:'Siegquote in knappen Partien',
+        dataRef:{ ambientPid:pid, bild:{f:'anzeige', p:pid, kn:x.kn, kw:x.kw, on:x.on, ow:x.ow} } };
     };
     return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
   }});

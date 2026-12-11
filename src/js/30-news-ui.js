@@ -205,7 +205,7 @@ function _newsToastFuellen(txt, n){
   const ton = top ? (_isBreaking(top) || _newsIstNegativ(top) ? 'nh-rot' : _newsTonKlassen(top, 'nd')) : '';
   txt.innerHTML = `<span class="nh"><span class="nh-ic" aria-hidden="true">`
     + `<svg class="nh-blatt" viewBox="0 0 24 24">${icPfad('newspaper')}</svg>`
-    + `<svg class="nh-funke" viewBox="0 0 24 24">${icPfad('funkeln')}</svg></span><span class="nh-text">`
+    + `</span><span class="nh-text">`
     + `<b class="nh-wort"><span class="num">${n > 99 ? '99+' : n}</span> ${n === 1 ? 'neue Story' : 'neue Stories'}</b>`
     + (top ? `<span class="nh-zeile ${ton}"><i></i><span>${esc(top.title || '')}</span></span>` : '')
     + '</span></span>';

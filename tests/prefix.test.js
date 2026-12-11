@@ -82,14 +82,8 @@ if(!failed){
 // liest — auch nicht von einem ganzen Generatorlauf.
 {
   const R=require('./runtime.js').createRuntime();
-  const fs=require('node:fs'),path=require('node:path');
-  const NAMEN=['Alex','Anton','Henry','Jane','Jannik','Johannes','Julian','Leo','Leon','Martin','Maxi','Stefan'];
-  const IDS=NAMEN.map((_,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'));
-  const MS=fs.readFileSync(path.join(__dirname,'fixtures/matches.txt'),'utf8').trim().split(';').map((row,i)=>{
-    const f=row.split(',').map(Number),pos=k=>f[4+k]===0?'atk':'def';
-    return {id:'m'+String(i).padStart(4,'0'),a1:IDS[f[0]],a2:IDS[f[1]],b1:IDS[f[2]],b2:IDS[f[3]],
-      a1_pos:pos(0),a2_pos:pos(1),b1_pos:pos(2),b2_pos:pos(3),score_a:f[8],score_b:f[9],winner:f[10]===0?'A':'B',
-      exp_a:f[11]/1000,created_at:new Date(f[12]*1000).toISOString(),deltas:{}};});
+  const {NAMES:NAMEN,IDS,ladePartien}=require('./fixture.js');
+  const MS=ladePartien();
   R.setNow(new Date(2026,7,26,21).getTime());
   R.K(`players=${JSON.stringify(NAMEN.map((name,i)=>({id:IDS[i],name,hidden:false,elo:0})))};
     matches=${JSON.stringify(MS)};seasons=[];invalidateCache();`);

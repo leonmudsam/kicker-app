@@ -2,18 +2,8 @@
 // gegen die echten 466 Matches der Liga.
 const fs = require('fs');
 const DIR = __dirname;
-const NAMES = ['Alex','Anton','Henry','Jane','Jannik','Johannes','Julian','Leo','Leon','Martin','Maxi','Stefan'];
-const IDS = NAMES.map((n,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'));
-const packed = fs.readFileSync(DIR + '/fixtures/matches.txt', 'utf8').trim();
-const realMatches = packed.split(';').map((row, i) => {
-  const f = row.split(',').map(Number);
-  const pos = k => f[4+k] === 0 ? 'atk' : 'def';
-  return { id:'m'+String(i).padStart(4,'0'),
-    a1:IDS[f[0]], a2:IDS[f[1]], b1:IDS[f[2]], b2:IDS[f[3]],
-    a1_pos:pos(0), a2_pos:pos(1), b1_pos:pos(2), b2_pos:pos(3),
-    score_a:f[8], score_b:f[9], winner:f[10]===0?'A':'B',
-    exp_a:f[11]/1000, created_at:new Date(f[12]*1000).toISOString(), deltas:{} };
-});
+const {NAMES, IDS, ladePartien} = require('./fixture.js');
+const realMatches = ladePartien();
 
 const html = fs.readFileSync(require('./ziel.js'), 'utf8');
 const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
@@ -1296,12 +1286,7 @@ ok(_torText.length === 0, 'keine Bedingung nennt fuer den Monat weniger als fuen
 const HERBST_MON = ['2026-06','2026-07','2026-08','2026-09','2026-10'];
 const KH = (() => {
   const {K:k, setNow} = require('./runtime.js').createRuntime();
-  const liga = fs.readFileSync(DIR + '/fixtures/oktober.txt', 'utf8').trim().split(';').map((row, i) => {
-    const f = row.split(',').map(Number), pos = j => f[4+j] === 0 ? 'atk' : 'def';
-    return {id:'o'+String(i).padStart(4,'0'), a1:IDS[f[0]], a2:IDS[f[1]], b1:IDS[f[2]], b2:IDS[f[3]],
-      a1_pos:pos(0), a2_pos:pos(1), b1_pos:pos(2), b2_pos:pos(3), score_a:f[8], score_b:f[9],
-      winner:f[10]===0?'A':'B', exp_a:f[11]/1000, created_at:new Date(f[12]*1000).toISOString(), deltas:{}};
-  });
+  const liga = ladePartien('oktober', {praefix:'o'});
   setNow(new Date('2026-10-29T20:00:00Z').getTime());
   k(`players = ${JSON.stringify(NAMES.map((n,i)=>({id:IDS[i],name:n,hidden:false,elo:0,atk:0.5,avatar_id:null})))};
     matches = ${JSON.stringify(liga)}; seasons = []; invalidateCache();

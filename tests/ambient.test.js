@@ -2,18 +2,8 @@
 // gegen die echten 466 Matches der Liga.
 const fs = require('fs');
 const DIR = __dirname;
-const NAMES = ['Alex','Anton','Henry','Jane','Jannik','Johannes','Julian','Leo','Leon','Martin','Maxi','Stefan'];
-const IDS = NAMES.map((n,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'));
-const packed = fs.readFileSync(DIR + '/fixtures/matches.txt', 'utf8').trim();
-const realMatches = packed.split(';').map((row, i) => {
-  const f = row.split(',').map(Number);
-  const pos = k => f[4+k] === 0 ? 'atk' : 'def';
-  return { id:'m'+String(i).padStart(4,'0'),
-    a1:IDS[f[0]], a2:IDS[f[1]], b1:IDS[f[2]], b2:IDS[f[3]],
-    a1_pos:pos(0), a2_pos:pos(1), b1_pos:pos(2), b2_pos:pos(3),
-    score_a:f[8], score_b:f[9], winner:f[10]===0?'A':'B',
-    exp_a:f[11]/1000, created_at:new Date(f[12]*1000).toISOString(), deltas:{} };
-});
+const {NAMES, IDS, ladePartien} = require('./fixture.js');
+const realMatches = ladePartien();
 
 const html = fs.readFileSync(require('./ziel.js'), 'utf8');
 const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
@@ -553,7 +543,7 @@ ok(_standTraeger.titel_sterne.length && _standTraeger.chronik_reihe.length
 // nie da. Geprüft an den echten Partien mit einem Los, das die Richtung
 // nach unten nimmt, wo es sie gibt: jede der vier zieht, rot (Karte, Bild,
 // `_newsIstNegativ`) und mit einem Titel nach unten; mit `ohneNeg` nie.
-const NEG_FRAGEN = ['form_aufwind', 'form_erwartung', 'form_gegen_laufbahn', 'duo_chemie'];
+const NEG_FRAGEN = ['form_aufwind', 'form_erwartung', 'form_gegen_laufbahn', 'duo_chemie', 'spieler_knapp'];
 const _negR = JSON.parse(K.eval(`JSON.stringify((function(){
   const pm = pmap(), nameOf = id => pname(id), gesehen = {}, falsch = [], gesperrt = [], beispiele = [];
   const t0 = Math.min(...matches.map(mts)) + 30 * 864e5, t1 = Math.max(...matches.map(mts));
@@ -574,7 +564,7 @@ const _negR = JSON.parse(K.eval(`JSON.stringify((function(){
   return {gesehen, falsch:[...new Set(falsch)].slice(0, 5), gesperrt:[...new Set(gesperrt)], beispiele};
 })())`));
 ok(NEG_FRAGEN.every(k => _negR.gesehen[k] > 0) && Object.keys(_negR.gesehen).every(k => NEG_FRAGEN.includes(k)),
-   'vier Fragen ziehen an den echten Partien auch nach unten, sonst keine', JSON.stringify(_negR.gesehen));
+   'fünf Fragen ziehen an den echten Partien auch nach unten, sonst keine', JSON.stringify(_negR.gesehen));
 ok(!_negR.falsch.length && !_negR.gesperrt.length,
    'ein Fun Fact nach unten ist rot, sagt es im Titel und bleibt aus, wenn die Richtung gesperrt ist',
    _negR.falsch.concat(_negR.gesperrt).join(' · ') || _negR.beispiele.slice(0, 2).join(' · '));
@@ -672,7 +662,7 @@ const FF_FRAGEN = ['form_aufwind','form_erwartung','form_gegen_laufbahn',
                    'saison_spitze','tafel_karriere','laufbahn_rennen','titel_sterne','prestige_leiter',
                    'auszeichnung_monat','form_serie','form_gipfel','saison_vergleich',
                    'saison_rueckblick','positionen_spitze','partner_netz','duo_rangliste','duo_lauf',
-                   'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg','duo_neu','liga_tempo'];
+                   'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg','duo_neu','liga_tempo','spieler_knapp'];
 const FF_POOL = FF_FRAGEN.concat(['rueckblick_halbzeit','rueckblick_jahr']);
 // Das Tempo der Liga vergleicht einen Monat mit den drei davor. Die echten
 // Partien reichen über vier Monate, und der letzte ist nicht der dichteste:
@@ -3040,7 +3030,12 @@ ok(_nachhol.spieler === 8, 'und damit steht jeder Beteiligte wieder im Feed',
 ok(_feed.gesichter.ohne.length === 0,
    'jeder gewertete Spieler kommt im Feed vor',
    _feed.gesichter.ohne.join(', ') || (_feed.gesichter.gewertet + ' gewertet, alle dabei'));
-ok(_feed.gesichter.koepfe >= 8, 'der Feed zeigt viele verschiedene Gesichter',
+// Sieben Köpfe auf den ausgewählten Karten des Fensters, nicht acht: seit
+// die knappen Partien im Pool stehen, gewinnt ihre Karte am 21.08. den Platz
+// von „Stefan spielte noch nie mit Jane im Duo", und Martin, den sie nennt,
+// war in den drei Tagen davor nirgends — die Ziehung ist richtig, die Zahl
+// hing an diesem einen Platz. Dass niemand fehlt, prüft die Zeile davor.
+ok(_feed.gesichter.koepfe >= 7, 'der Feed zeigt viele verschiedene Gesichter',
    _feed.gesichter.koepfe + ' Köpfe');
 ok(_feed.kleinsteMoeglich === true,
    'auch ein Spieler mit wenigen Partien kann eine Story bekommen');

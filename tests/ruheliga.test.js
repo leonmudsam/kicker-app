@@ -30,18 +30,8 @@ if(!chromium){
 const GESCHICHTE = ['history'];
 const TIEFE = 3;
 
-const NAMES = ['Alex','Anton','Henry','Jane','Jannik','Johannes','Julian','Leo','Leon','Martin','Maxi','Stefan'];
-const IDS = NAMES.map((n,i) => '00000000-0000-4000-8000-' + String(i).padStart(12,'0'));
-const packed = fs.readFileSync(__dirname + '/fixtures/matches.txt', 'utf8').trim();
-const MATCHES = packed.split(';').map((row, i) => {
-  const f = row.split(',').map(Number);
-  const pos = k => f[4+k] === 0 ? 'atk' : 'def';
-  return {id:'m' + String(i).padStart(4,'0'),
-    a1:IDS[f[0]], a2:IDS[f[1]], b1:IDS[f[2]], b2:IDS[f[3]],
-    a1_pos:pos(0), a2_pos:pos(1), b1_pos:pos(2), b2_pos:pos(3),
-    score_a:f[8], score_b:f[9], winner:f[10] === 0 ? 'A' : 'B',
-    exp_a:f[11]/1000, created_at:new Date(f[12]*1000).toISOString(), deltas:{}};
-});
+const {NAMES, IDS, ladePartien} = require('./fixture.js');
+const MATCHES = ladePartien();
 // Er hört eine Minute nach der letzten Partie der Liga auf. Danach spielen
 // die anderen drei Wochen lang weiter, nach seinem Abschluss: die laufende
 // Woche und der laufende Monat sind dann ohne ihn gespielt.

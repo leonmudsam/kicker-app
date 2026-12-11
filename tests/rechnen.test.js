@@ -95,14 +95,8 @@ for(const [key,value]of Object.entries(erwartung))ok(value,'Grenzwerte der gespe
 // Das echte Liga-Fixture enthält Gruppen mit Bruchteilen aus Wiederholungs-
 // und Wurzeldämpfung. Gerade dort muss die sichtbare Aufteilung dieselbe
 // sein wie im Laufbahnblatt, nicht drei unabhängig gerundete Kopfzahlen.
-const names=['Alex','Anton','Henry','Jane','Jannik','Johannes','Julian','Leo','Leon','Martin','Maxi','Stefan'];
-const ids=names.map((_,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'));
-const fixture=fs.readFileSync(__dirname+'/fixtures/matches.txt','utf8').trim().split(';').map((row,i)=>{
-  const f=row.split(',').map(Number),pos=k=>f[4+k]===0?'atk':'def';
-  return{id:'m'+i,a1:ids[f[0]],a2:ids[f[1]],b1:ids[f[2]],b2:ids[f[3]],
-    a1_pos:pos(0),a2_pos:pos(1),b1_pos:pos(2),b2_pos:pos(3),score_a:f[8],score_b:f[9],
-    winner:f[10]===0?'A':'B',exp_a:f[11]/1000,created_at:new Date(f[12]*1000).toISOString(),deltas:{}};
-});
+const {NAMES:names,IDS:ids,ladePartien}=require('./fixture.js');
+const fixture=ladePartien('matches',{breite:0});
 K(`players=${JSON.stringify(names.map((name,i)=>({id:ids[i],name,hidden:false,elo:0,atk:.5})))};
   matches=${JSON.stringify(fixture)};seasons=[];cfg={...window.__cfgBasis};invalidateCache();
   const fixtureDeltas=new Map(simulateEloWithSliders(matches).history.map(h=>[h.matchId,h.deltas]));
@@ -619,22 +613,14 @@ ok(avatare.length>54&&!avFalsch.length,'Die Bildauswahl: '+avatare.length+' Bild
 // der echten Herbstpartien, am Tag danach mittags — montags ist damit auch
 // die Woche zu.
 {
-  const fsx=require('node:fs');
-  const NAMEN=['Alex','Anton','Henry','Jane','Jannik','Johannes','Julian','Leo','Leon','Martin','Maxi','Stefan'];
-  const IDX=NAMEN.map((n,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'));
-  const liga=fsx.readFileSync(__dirname+'/fixtures/oktober.txt','utf8').trim().split(';').map((row,i)=>{
-    const f=row.split(',').map(Number),pos=j=>f[4+j]===0?'atk':'def';
-    return {id:'o'+String(i).padStart(4,'0'),a1:IDX[f[0]],a2:IDX[f[1]],b1:IDX[f[2]],b2:IDX[f[3]],
-      a1_pos:pos(0),a2_pos:pos(1),b1_pos:pos(2),b2_pos:pos(3),score_a:f[8],score_b:f[9],
-      winner:f[10]===0?'A':'B',exp_a:f[11]/1000,created_at:new Date(f[12]*1000).toISOString(),deltas:{}};
-  });
+  const liga=ladePartien('oktober',{praefix:'o'});
   const R=require('./runtime.js').createRuntime();
   const letzte={};
   liga.forEach(m=>{const t=Date.parse(m.created_at),d=new Date(t);
     const k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); letzte[k]=Math.max(letzte[k]||0,t);});
   const tage=Object.values(letzte).sort((a,b)=>a-b).filter(t=>t>=Date.parse('2026-09-01T00:00:00'));
   R.setNow(tage[tage.length-1]+1);
-  R.K(`players=${JSON.stringify(NAMEN.map((n,i)=>({id:IDX[i],name:n,hidden:false,elo:0,atk:.5})))};
+  R.K(`players=${JSON.stringify(names.map((n,i)=>({id:ids[i],name:n,hidden:false,elo:0,atk:.5})))};
     matches=${JSON.stringify(liga)};seasons=[];invalidateCache();
     const _d=new Map(simulateEloWithSliders(matches).history.map(h=>[h.matchId,h.deltas]));
     matches.forEach(m=>{m.deltas=_d.get(m.id)||{}});window.__alle=matches.slice();invalidateCache();0`);

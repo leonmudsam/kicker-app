@@ -69,7 +69,7 @@
     transition:opacity .16s ease-in,transform .22s cubic-bezier(.5,0,.75,0)}
   .news-toast.visible{display:block}
   .news-toast.show{opacity:1;transform:none;pointer-events:auto;
-    transition:opacity .18s ease-out,transform .42s cubic-bezier(.3,1.25,.5,1)}
+    transition:opacity .18s ease-out,transform .36s cubic-bezier(.2,.9,.3,1.06)}
   .news-toast::before{content:'';position:absolute;top:-6px;right:var(--nt-arrow,18px);
     width:10px;height:10px;background:#141a10;border:1px solid rgba(190,242,100,.26);
     border-right:0;border-bottom:0;transform:rotate(45deg);border-radius:2px 0 0 0}
@@ -79,9 +79,7 @@
   .nh-ic{flex:0 0 auto;position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
     background:var(--acid);color:#0f1409}
   .nh-blatt{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;
-    stroke-linecap:round;stroke-linejoin:round;transform-origin:50% 80%}
-  .nh-funke{position:absolute;top:-9px;right:-10px;width:18px;height:18px;fill:#f6ffe0;
-    stroke:#141a10;stroke-width:1.4;opacity:0;filter:drop-shadow(0 0 3px rgba(190,242,100,.75))}
+    stroke-linecap:round;stroke-linejoin:round}
   .nh-wort .num{font-family:'Archivo Black',sans-serif;font-weight:400;color:var(--acid)}
   .nh-text{min-width:0;display:flex;flex-direction:column;gap:2px}
   .nh-wort{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:600;font-size:13px;line-height:1.2;color:var(--ink)}
@@ -91,16 +89,11 @@
   .nh-zeile span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .nh-zeile.nh-rot{--story-rgb:240,86,106}
   @media(prefers-reduced-motion:no-preference){
-    .news-toast.show .nh-ic{animation:nhPop .45s cubic-bezier(.3,1.4,.5,1) .06s both}
-    .news-toast.show .nh-blatt{animation:nhBlatt .7s ease-in-out .48s 2 both}
-    .news-toast.show .nh-funke{animation:nhFunke .7s ease-out .52s 2 both}
+    .news-toast.show .nh-ic{animation:nhPop .4s cubic-bezier(.2,.8,.2,1) .06s both}
     .news-toast.show .nh-text{animation:nhEin .32s cubic-bezier(.2,.8,.2,1) .12s both}
   }
-  @keyframes nhPop{0%{opacity:0;transform:scale(.5)}65%{opacity:1;transform:scale(1.08)}100%{transform:none}}
+  @keyframes nhPop{from{opacity:0;transform:scale(.7)}}
   @keyframes nhEin{from{opacity:0;transform:translateX(-6px)}}
-  @keyframes nhBlatt{0%,100%{transform:none}30%{transform:rotate(-10deg) translateY(-1px)}65%{transform:rotate(6deg)}}
-  @keyframes nhFunke{0%{opacity:0;transform:scale(.3) rotate(0)}45%{opacity:1;transform:scale(1.1) rotate(35deg)}
-    100%{opacity:0;transform:scale(.6) rotate(80deg)}}
   .appbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;
     background:linear-gradient(180deg,var(--bg),rgba(10,12,11,0))}
   .appbar-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -2004,7 +1997,7 @@
     border-radius:9px;background:var(--acid);color:#000;font-size:9.5px;font-weight:800;
     line-height:16px;text-align:center;padding:0 4px;
     font-family:'Sometype Mono',monospace;letter-spacing:-.02em;
-    box-shadow:0 0 0 2px var(--bg);pointer-events:none}
+    box-shadow:0 0 0 2px var(--bg);pointer-events:none;z-index:4}
   .news-pill{width:auto;padding:0 13px 0 11px;gap:7px;grid-auto-flow:column;
     background:var(--acid-deep);border-color:rgba(190,242,100,.4);color:var(--acid)}
   .news-pill svg{width:18px;height:18px}
@@ -6302,6 +6295,10 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     background:rgba(var(--story-rgb),.05);border:1px solid rgba(var(--story-rgb),.14)}
   .ff.gross{padding:14px 14px 12px;margin:0 0 6px}
   .ff .av{--av:22px;flex-shrink:0}
+  .ff .hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgba(255,255,255,.88),0 0 12px rgba(255,255,255,.2)}
+  .ff .hl .ff-nm{color:var(--ink);font-weight:700}
+  .ff:has(.hl .av) .av{opacity:.68}
+  .ff:has(.hl .av) .hl .av{opacity:1}
   .ff-nm{font-size:12px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;line-height:1.2}
   .ff-bar{display:block;height:5px;border-radius:3px;background:var(--surface3);overflow:hidden}
   .ff-bar i{display:block;height:100%;border-radius:3px;background:var(--muted)}
@@ -6794,7 +6791,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-dp .ff-pd-s.p1 em{height:58px}
   .ff-dp .ff-pd-s.p3 em{height:38px}
   .ff-dp .ff-pd-s em small{font-family:'Sometype Mono',monospace;font-size:9px;opacity:.75}
-  .ff-dp .ff-pd-s.hl .sp-chips .av{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px rgb(var(--story-rgb))}
 
   .ff-dr-z{display:grid;grid-template-columns:auto minmax(0,1fr) 62px;gap:9px;align-items:center;padding:4px 0}
   .ff-dr-z .sp-chips .av{--av:22px}
@@ -6852,7 +6848,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-sr-p.o{top:30%}
   .ff-sr-p.u{top:70%}
   .ff-sr-p .av{--av:24px;box-shadow:0 0 0 2px var(--bg2)}
-  .ff-sr-p.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
   .ff-sr-p::after{content:'';position:absolute;left:50%;width:1px;height:8px;background:var(--line2)}
   .ff-sr-p.o::after{top:100%}
   .ff-sr-p.u::after{bottom:100%}
@@ -6881,7 +6876,6 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-il-w{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
   .ff-il-w .ff-nm{font-size:10.5px;white-space:nowrap}
   .ff-il-w:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
-  .ff-il-w.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
   .ff-il-pt{display:none}
   .ff.gross .ff-il-pt{display:block;font-size:9.5px}
 
@@ -7011,10 +7005,9 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-fd-s{stroke:rgba(var(--story-rgb),.55);stroke-width:3;stroke-linecap:round}
   .ff-fd-p{position:absolute;transform:translate(-50%,-17px);display:flex;flex-direction:column;align-items:center;gap:2px}
   .ff-fd-p .av{box-shadow:0 0 0 2px var(--bg2)}
-  .ff-fd-p.hl .av{box-shadow:0 0 0 2px var(--bg2),0 0 0 3.5px rgb(var(--story-rgb))}
   .ff-fd-p .ff-nm{font-size:10px;white-space:nowrap;padding:0 3px;border-radius:4px;background:var(--bg2)}
   .ff-fd-p:not(.hl):not(.eins) .ff-nm{color:var(--ink2);font-weight:500}
-  .ff-fd-p.eins .ff-nm{font-size:11px}
+  .ff-fd-p:is(.eins,.hl) .ff-nm{font-size:11px}
 
   .ff-dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .ff-dg-d{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
@@ -7057,8 +7050,21 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-tr-z:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
   .ff-tr-z>b{font-family:'Sometype Mono',monospace;font-size:11.5px;color:var(--ink2);white-space:nowrap}
   .ff-tr-z.hl>b{color:var(--ink);font-weight:700}
+  .ff-kopf{display:flex;align-items:center;gap:10px;margin-bottom:6px;min-width:0}
+  .ff-kopf-p{display:flex;align-items:center;gap:7px;min-width:0}
+  .ff-kopf-p .ff-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ff-az{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .ff-az-t{display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 8px 9px;border-radius:9px;
+    background:var(--surface2);border:1px solid var(--line);min-width:0}
+  .ff-az-t.hl{background:rgba(var(--story-rgb),.1);border-color:rgba(var(--story-rgb),.45)}
+  .ff-az-t small{letter-spacing:.12em;text-transform:uppercase;font-size:9px;color:var(--muted)}
+  .ff-az-t b{font-family:'Archivo Black',sans-serif;font-size:22px;line-height:1;color:var(--muted);white-space:nowrap}
+  .ff-az-t b em{font-style:normal;opacity:.5;margin:0 1px}
+  .ff-az-t.hl b{color:var(--ink)}
+  .ff-az-t .ff-bar{align-self:stretch}
+  .ff-az-t.hl .ff-bar i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
   @media (prefers-reduced-motion:no-preference){
-    .ff-il-z,.ff-sk-s,.ff-dg-d,.ff-tr-z{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+    .ff-il-z,.ff-sk-s,.ff-dg-d,.ff-tr-z,.ff-az-t{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
   }
   @media (prefers-reduced-motion:no-preference){
     .ff-tb-z,.ff-aj-z,.ff-ms-c,.ff-lt-z,.ff-ab-z,.ff-dr-z,.ff-se i,.ff-rv i,.ff-pn-p{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
@@ -7293,8 +7299,8 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .news-pill.wartet > *{opacity:0}
   @keyframes pilleInhalt{from{opacity:0;transform:translateX(8px)}}
   #newsBtn::after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;
-    border:2px solid var(--acid);opacity:0}
-  @keyframes hinweisRuf{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.45)}}
+    border:1.5px solid var(--acid);opacity:0;z-index:1}
+  @keyframes hinweisRuf{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
   @keyframes aufbauPop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.12)}100%{transform:none}}
   @keyframes aufbauFab{0%{opacity:0;transform:scale(.3) rotate(-90deg)}70%{opacity:1;transform:scale(1.08) rotate(6deg)}100%{transform:none}}
   @keyframes aufbauPing{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
@@ -7394,12 +7400,12 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
     .pod-karte.erster.gold.bau > .glanz-bahn::after{animation:none}
     .glanz-einmal::after{animation:glanzEinmal 1.3s cubic-bezier(.45,0,.25,1) var(--gv,0ms) both}
     .sheet.show .staffel-k{animation:blattEin .34s cubic-bezier(.2,.8,.2,1) backwards}
-    #newsBtn.ruf::after{animation:hinweisRuf 1s cubic-bezier(.2,.8,.2,1) 2}
+    #newsBtn.ruf::after{animation:hinweisRuf 1s cubic-bezier(.2,.8,.2,1)}
     .news-pill{transition:background-color .5s ease,border-color .5s ease}
     .news-pill.kommt > svg{animation:pilleInhalt .45s cubic-bezier(.2,.8,.2,1) .05s both}
     .news-pill.kommt > .news-pill-lbl{animation:pilleInhalt .45s cubic-bezier(.2,.8,.2,1) .13s both}
-    .news-pill.kommt > .news-btn-badge{animation:aufbauPop .5s cubic-bezier(.3,1.6,.5,1) .32s both}
-    .news-btn-badge.ruf{animation:aufbauPop .5s cubic-bezier(.3,1.6,.5,1)}
+    .news-pill.kommt > .news-btn-badge{animation:aufbauPop .5s cubic-bezier(.3,1.3,.5,1) .32s both}
+    .news-btn-badge.ruf{animation:aufbauPop .5s cubic-bezier(.3,1.3,.5,1)}
   }
 
   @keyframes aufbauSchlitten{from{opacity:0;transform:scaleX(.3)}}
@@ -7499,7 +7505,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.88981e01';
+const BUILD_VERSION='2026.12.11.8c83b5f0';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -12670,13 +12676,13 @@ function _pilleKommt(btn, ungelesen){
   if(_bewegungRuhig()) return;
   btn.classList.add('kommt');
   setTimeout(() => btn.classList.remove('kommt'), 1100);
-  if(ungelesen) kantenlicht(btn, 'acid', 'hinweis', 350, 120);
+  if(ungelesen) kantenlicht(btn, 'acid', 'hinweis', 350, 120, false, true);
 }
 let _rufAuftrag = 0;
 function _hinweisBewegung(toast){
   if(_bewegungRuhig()) return;
   toast.querySelectorAll(':scope > .kl, :scope > .kl-schein').forEach(e => e.remove());
-  kantenlicht(toast, 'acid', 'hinweis', 120, 300);
+  kantenlicht(toast, 'acid', 'hinweis', 120, 300, false, true);
   const teile = [document.getElementById('newsBtn'), document.getElementById('newsBtnBadge')].filter(Boolean);
   clearTimeout(_rufAuftrag);
   teile.forEach(e => e.classList.remove('ruf'));
@@ -23844,7 +23850,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', saison_rueckblick:'chronik',
     duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo', duo_neu:'duo',
-    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich',
+    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich', spieler_knapp:'persoenlich',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
     liga_marke:'liga', liga_tempo:'liga', saison_spitze:'liga'
@@ -24067,7 +24073,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const je = {};
     const zu = id => je[id] || (je[id] = {g:0, w:0, gf:0, g14:0, w14:0, e14:0, d14:0, gf14:0,
       aG14:0, dG14:0, gV:0, wV:0, aGV:0, dGV:0, dV:0, tage:new Map(), tageN:new Map(), tage14:new Set(),
-      fav:[0, 0, 0], aus:[0, 0, 0], t:0});
+      fav:[0, 0, 0], aus:[0, 0, 0], t:0, kn:0, kw:0, on:0, ow:0, kw14:0, kl14:0, knLetzt:null, klLetzt:null});
     bis.forEach(m => {
       const t = mts(m), e = m.exp_a != null && isFinite(m.exp_a) ? Number(m.exp_a) : .5, aW = m.winner === 'A';
       [[m.a1, m.a1_pos, true], [m.a2, m.a2_pos, true], [m.b1, m.b1_pos, false], [m.b2, m.b2_pos, false]].forEach(([id, pos, aufA]) => {
@@ -24075,6 +24081,10 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         const x = zu(id), w = aufA ? aW : !aW, gf = (aufA ? m.score_a : m.score_b) || 0;
         const dl = Number((m.deltas || {})[id]) || 0;
         x.g++; if(w) x.w++; x.gf += gf; x.t = Math.max(x.t, t);
+        if(Math.abs((m.score_a || 0) - (m.score_b || 0)) === 1){
+          x.kn++;
+          if(w){ x.kw++; x.knLetzt = t; if(t >= ab14) x.kw14++; } else { x.klLetzt = t; if(t >= ab14) x.kl14++; }
+        } else { x.on++; if(w) x.ow++; }
         if(t >= ab56){
           const k = (t >= ab14 ? 'b' : 'a') + tagKey(m.created_at);
           x.tage.set(k, (x.tage.get(k) || 0) + dl); x.tageN.set(k, (x.tageN.get(k) || 0) + 1);
@@ -24188,6 +24198,25 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           + (neg ? `unter denen, die nachlassen.` : `unter denen, die zulegen.`),
         vv:jetztQ + '\u00a0%', vl:'Siegquote in 14 Tagen',
         dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
+  }});
+
+  const KNAPP_MIN = 15, KNAPP_ANDERE = 40, KNAPP_ABSTAND = .1, KNAPP_JUNG = 2;
+  T.push({ key:'spieler_knapp', make: (rng, ohneNeg) => {
+    const ids = activePids.filter(id => { const x = von(id); return x && x.kn >= KNAPP_MIN && x.on >= KNAPP_ANDERE; });
+    const karte = vz => {
+      const neg = vz < 0;
+      const r = besteNach(ids.filter(id => (neg ? von(id).kl14 : von(id).kw14) >= KNAPP_JUNG),
+        id => { const x = von(id); return vz * (x.kw / x.kn - x.ow / x.on); }).filter(y => y.v >= KNAPP_ABSTAND);
+      if(!r.length) return null;
+      const pid = ziehe(r, rng).id, x = von(pid);
+      return { cat:'personal', ic:neg ? 'sollMinus' : 'target', prio:4, anlass:neg ? x.klLetzt : x.knLetzt,
+        title:`${nameOf(pid)} gewinnt knappe Partien ${neg ? 'seltener' : 'öfter'} als die übrigen`,
+        desc:`Knapp ist eine Partie mit einem Tor Unterschied, also 10:9 oder 9:10. `
+          + `Verglichen wird mit allen übrigen Partien der Laufbahn, ab ${KNAPP_MIN} knappen Partien.`,
+        vv:pct(x.kw / x.kn) + '\u00a0%', vl:'Siegquote in knappen Partien',
+        dataRef:{ ambientPid:pid, bild:{f:'anzeige', p:pid, kn:x.kn, kw:x.kw, on:x.on, ow:x.ow} } };
     };
     return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
   }});
@@ -26817,7 +26846,7 @@ function _newsToastFuellen(txt, n){
   const ton = top ? (_isBreaking(top) || _newsIstNegativ(top) ? 'nh-rot' : _newsTonKlassen(top, 'nd')) : '';
   txt.innerHTML = `<span class="nh"><span class="nh-ic" aria-hidden="true">`
     + `<svg class="nh-blatt" viewBox="0 0 24 24">${icPfad('newspaper')}</svg>`
-    + `<svg class="nh-funke" viewBox="0 0 24 24">${icPfad('funkeln')}</svg></span><span class="nh-text">`
+    + `</span><span class="nh-text">`
     + `<b class="nh-wort"><span class="num">${n > 99 ? '99+' : n}</span> ${n === 1 ? 'neue Story' : 'neue Stories'}</b>`
     + (top ? `<span class="nh-zeile ${ton}"><i></i><span>${esc(top.title || '')}</span></span>` : '')
     + '</span></span>';
@@ -30838,8 +30867,17 @@ const _FF_FORM = (() => {
       + `<div class="ff-wg-x"><span>${esc(b.ab || '')}</span>${_ffNm(b.p)}<span>heute</span></div></div>`;
   };
 
+  const anzeige = b => {
+    if(!pm()[b.p] || !(b.kn > 0) || !(b.on > 0)) return '';
+    const tafel = (wort, w, n, hl) => { const q = Math.round((w | 0) / (n | 0) * 100);
+      return `<span class="ff-az-t${hl ? ' hl' : ''}"><small>${wort}</small><b class="num">${w | 0}<em>:</em>${(n | 0) - (w | 0)}</b>`
+        + `<span class="ff-bar"><i style="width:${q}%"></i></span></span>`; };
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${chip(b.p)}${_ffNm(b.p)}</span></div>`
+      + `<div class="ff-az">${tafel('knapp', b.kw, b.kn, true)}${tafel('übrige', b.ow, b.on, false)}</div>`;
+  };
+
   return {
-    steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
+    anzeige, steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
@@ -30860,7 +30898,7 @@ const FF_FAMILIE = {
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
-  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho'};
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige'};
 
 const INS_ORDNUNG = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte'];
 
@@ -32952,6 +32990,9 @@ function _ndFaktBlatt(s){
       + fuss([{label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"', prim:true}]),
     kette:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', `${b.w | 0} von ${b.g | 0}`)) : '') + FF_FRAGEN.duo(b, ab),
     teamrennen:(b, ab) => FF_FRAGEN.duorennen(b, ab),
+    anzeige:(b, ab) => ab('Die Partien dahinter', zeile('Knappe Partien', String(b.kn | 0)) + zeile('Übrige Partien', String(b.on | 0))
+        + zeile('Siegquote insgesamt', Math.round(((b.kw | 0) + (b.ow | 0)) / Math.max(1, (b.kn | 0) + (b.on | 0)) * 100) + '\u00a0%'))
+      + lauf(b.p) + fuss([prim(profil(b.p))]),
     quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + ohneFrage(ab),
     tempolauf:(b, ab) => fuss([prim(profil(b.hl))]) + ohneFrage(ab),
     weg:(b, ab) => fuss([prim(laufbahn(b.p)), profil(b.p)]) + ohneFrage(ab)

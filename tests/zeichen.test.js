@@ -222,6 +222,30 @@ const ok = (c, msg, det) => {
   const verschieden = await K(`_znBild(ZN_GEO_ZEILE,3,0,0) !== _znBild(ZN_GEO_ZEILE,3,1,0)`);
   ok(verschieden, 'aufeinanderfolgende Bilder unterscheiden sich');
 
+  console.log('\n═══ 1b. WER GEMEINT IST ═══');
+  // Der Genannte eines Fun-Fact-Bilds ist hell [§C33]: „Jannik steht in der
+  // Abwehr neu auf Platz 3" zeigte Leon am deutlichsten, denn der Erste trug
+  // das größte Gesicht und Jannik nur einen Ring im Grau der Karte.
+  const wer = await page.evaluate(() => {
+    const K = window.__k.eval.bind(window.__k);
+    K(`window.__werAlt = players; players = ['Leon','Leo','Jannik','Julian'].map((name, i) => ({id:'wer-' + i, name,
+      hidden:false, elo:0, atk:.5, avatar_id:null})); invalidateCache(); 0`);
+    const html = K(`_faktBild({id:'wer', dataRef:{type:'ambient', sub:'positionen_spitze', bild:{f:'stange', pos:'def', hl:['wer-2'],
+      pd:[{p:'wer-0', t:90}, {p:'wer-1', t:70}, {p:'wer-2', t:60}, {p:'wer-3', t:50}]}}}, false)`) || '';
+    document.body.innerHTML = '<div id="app"><main style="padding:14px 15px"><div class="nf-card nf-s-fakt" style="width:360px">'
+      + html + '</div></main></div>';
+    const zeilen = [...document.querySelectorAll('.ff-fd-p')].map(p => { const av = p.querySelector('.av'), nm = p.querySelector('.ff-nm');
+      const st = getComputedStyle(av);
+      return {hl:p.classList.contains('hl'), op:Number(st.opacity), ring:/rgba\(255, 255, 255, 0\.8/.test(st.boxShadow),
+        gewicht:Number(getComputedStyle(nm).fontWeight)}; });
+    K(`players = window.__werAlt; invalidateCache(); 0`);
+    return zeilen;
+  });
+  const werHl = wer.filter(z => z.hl), werRest = wer.filter(z => !z.hl);
+  ok(wer.length === 4 && werHl.length === 1 && werHl[0].op === 1 && werHl[0].ring && werHl[0].gewicht >= 700
+     && werRest.every(z => z.op < .8 && !z.ring),
+     'im Bild trägt der Genannte einen hellen Ring und den vollen Namen, die übrigen Gesichter treten zurück', JSON.stringify(wer));
+
   console.log('\n═══ 2. DIE FLAMME BLEIBT IN IHRER ZEILE ═══');
   // Eine echte Ranglistenzeile aus dem echten CSS, je Stufe eine — und
   // zwar mit dem echten Bauteil: seit [§C27] sitzt in jeder Zeile der
