@@ -15,6 +15,10 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   leer sein.
 - Eine neue Zusicherung, aber die Zahl der Checks in `tests/README.md` alt —
   `tests/run.mjs` nennt die richtige Zahl, sie wird übernommen.
+- Lokal grün, im Prüf-Job rot, weil eine lange Suite ihre Schlusszeile
+  verlor und still aus der Zählung fiel — `tests/run.mjs` liest die Ausgabe
+  aus einer Datei und macht eine grüne Suite ohne Zahl rot, wenn die
+  Tabelle eine nennt.
 - Eine Zusicherung, die nie rot war — die Gegenprobe aus CLAUDE.md §5.
 - Ein neuer Name auf oberster Ebene, die Zahl in CLAUDE.md §2 alt — Wächter 4.
 - Zwei volle Testläufe zugleich (oder beide Apps nebeneinander): der Lauf

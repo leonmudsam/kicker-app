@@ -13,7 +13,8 @@
  *  geschrumpft ist — und eine Zahl, die niemand nachzaehlt, ist nach drei
  *  Aenderungen falsch. Welche Suiten es ueberhaupt gibt, prueft check.mjs.
  */
-import { readdirSync, existsSync, readFileSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync, openSync, closeSync, rmSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
@@ -32,10 +33,20 @@ let rot = 0, grau = 0;
 const zeilen = [];
 // Name der Suite → Zahl der Checks, fuer den Abgleich mit tests/README.md.
 const gezaehlt = new Map();
+const TMP = mkdtempSync(join(tmpdir(), 'suiten-'));
 
 for(const f of suiten){
   const t0 = Date.now();
-  const r = spawnSync(process.execPath, [join(DIR, f)], { cwd: ROOT, encoding: 'utf8' });
+  // Die Ausgabe geht in eine Datei, nicht in eine Pipe. Eine Suite endet mit
+  // process.exit, und was dann noch in einer vollen Pipe wartet, verwirft
+  // Node: unter Last fehlte so die Schlusszeile einer langen Suite (ambient,
+  // über 100 KB), die Suite war grün ohne Zahl und wurde nicht nachgezählt —
+  // lokal grün, im Prüf-Job rot. In eine Datei schreibt Node synchron.
+  const aus = join(TMP, f + '.txt');
+  const fd = openSync(aus, 'w');
+  const r = spawnSync(process.execPath, [join(DIR, f)], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', fd, 'pipe'] });
+  closeSync(fd);
+  r.stdout = readFileSync(aus, 'utf8');
   const ms = Date.now() - t0;
   const treffer = (r.stdout || '').match(/ALLE (\d+) CHECKS BESTANDEN|(\d+) von (\d+) CHECKS FEHLGESCHLAGEN/);
   // Code 2 = die Suite hat sich selbst übersprungen (z. B. kein Browser da).
@@ -48,6 +59,9 @@ for(const f of suiten){
     ? 'übersprungen'
     : (treffer ? (treffer[1] ? treffer[1] + ' Checks' : treffer[2] + '/' + treffer[3] + ' rot') : '');
   if(ok && treffer && treffer[1]) gezaehlt.set(f.replace('.test.js', ''), +treffer[1]);
+  // Grün, aber ohne Zahl: der Abgleich unten muss es sehen, sonst fällt eine
+  // Suite still aus der Zählung.
+  if(ok && !treffer) gezaehlt.set(f.replace('.test.js', ''), null);
   zeilen.push(`  ${ok ? '✓' : uebersprungen ? '–' : '✗'} ${f.replace('.test.js','').padEnd(14)} ${zahl.padEnd(14)} ${ms} ms`);
   if(uebersprungen){
     (r.stdout || '').split('\n').filter(l => l.trim()).slice(0, 3)
@@ -72,6 +86,9 @@ if(!rot){
   for(const [name, zahl] of gezaehlt){
     const m = tabelle.match(new RegExp('^\\| `' + name + '` \\|[^\\n|]*\\|\\s*([\\d—-]+)\\s*\\|', 'm'));
     if(!m){ schief.push(`${name}: keine Zeile in der Tabelle`); continue; }
+    // Eine Suite ohne Schlusszahl steht dort mit „—“; meldet eine mit Zahl
+    // keine, ist ihre Ausgabe unvollständig.
+    if(zahl === null){ if(/\d/.test(m[1])) schief.push(`${name}: keine Zahl gemeldet, dort steht ${m[1]}`); continue; }
     if(m[1] !== String(zahl)) schief.push(`${name}: dort steht ${m[1]}, gelaufen sind ${zahl}`);
   }
   if(schief.length){
@@ -81,6 +98,7 @@ if(!rot){
   }
 }
 
+rmSync(TMP, { recursive: true, force: true });
 console.log(zeilen.join('\n'));
 const gelaufen = suiten.length - grau;
 console.log(rot
