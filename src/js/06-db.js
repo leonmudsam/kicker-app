@@ -584,12 +584,12 @@ function _recapPosMiniSVG(ph){
     for(const pid of ph.activeIds){
       const arr = ph.positionsByDay[pid] || [];
       const pts = [];
-      for(let d=0; d<arr.length; d++){ if(arr[d]!=null) pts.push(xOf(d).toFixed(1)+','+yOf(arr[d]).toFixed(1)); }
+      for(let d=0; d<arr.length; d++){ if(arr[d]!=null) pts.push([xOf(d), yOf(arr[d])]); }
       if(pts.length < 2) continue;
       const col = (ph.colorOf && ph.colorOf[pid]) || '#94a3b8';
-      lines += `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`;
-      const last = pts[pts.length-1].split(',');
-      lines += `<circle cx="${last[0]}" cy="${last[1]}" r="1.7" fill="${col}"/>`;
+      lines += `<path d="${glattPfad(pts)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`;
+      const last = pts[pts.length-1];
+      lines += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="1.7" fill="${col}"/>`;
     }
     if(lines) svg = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${lines}</svg>`;
   }

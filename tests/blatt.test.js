@@ -6142,7 +6142,7 @@ return JSON.stringify(funde,null,1);
     const sh = document.getElementById('sheet');
     const txt = sh.innerText;
     if(/…|antippen|Einzelheiten/.test(txt)) out.fehler.push('Hinweis oder Kürzung: ' + (txt.match(/.{0,20}(…|antippen|Einzelheiten).{0,10}/) || [''])[0]);
-    const kurven = [...sh.querySelectorAll('.posv-line')].filter(p => / C /.test(p.getAttribute('d'))).length;
+    const kurven = [...sh.querySelectorAll('.posv-line')].filter(p => /C/.test(p.getAttribute('d'))).length;
     if(kurven < d.activeIds.length - 1) out.fehler.push('Kurven ' + kurven);
     const ids = d.activeIds.filter(id => jetzt(id) !== null).sort((a, b) => jetzt(a) - jetzt(b));
     const rows = [...sh.querySelectorAll('.posv-row')];

@@ -612,7 +612,7 @@ function _spKurveBild(d){
   const pkt = [{v:0}].concat(d.werte);
   const lo = Math.min(...pkt.map(p => p.v)), hi = Math.max(...pkt.map(p => p.v));
   const X = i => 12 + i * (276 / Math.max(1, pkt.length - 1)), Y = v => 10 + (hi - v) / Math.max(1, hi - lo) * 54;
-  const pfad = pkt.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.v).toFixed(1)).join('');
+  const pfad = glattPfad(pkt.map((p, i) => [X(i), Y(p.v)]));
   const punkte = pkt.slice(1).map((p, i) => `<circle class="${p.w ? 'w' : 'l'}${p.jetzt ? ' jetzt' : ''}" cx="${X(i + 1).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p.jetzt ? 5 : 2.8}"/>`).join('');
   return `<div class="sp-ku"><div class="sp-ku-k">${_spChip(d.pid)}`
     + `<span class="sp-ku-s">${_spZahl(d.n)} Pleiten, dann <em class="g num">${_spVz(d.d)}</em></span></div>
@@ -775,9 +775,10 @@ function _spTagBild(d){
   const lo = Math.min(...pkt.map(p => p.e)), hi = Math.max(...pkt.map(p => p.e));
   const X = i => 8 + i * (284 / Math.max(1, n - 1)), Y = v => 6 + (hi - v) / Math.max(1, hi - lo) * 34;
   const w = d.partien.filter(p => p.w).length, l = d.partien.length - w;
+  const linie = glattPfad(pkt.map((p, i) => [X(i), Y(p.e)]));
   return `<div class="sp-tg"><svg viewBox="0 0 300 46" aria-hidden="true">
-      <path class="sp-tg-f" d="M${X(0)} 46${pkt.map((p, i) => `L${X(i).toFixed(1)} ${Y(p.e).toFixed(1)}`).join('')}L${X(n - 1).toFixed(1)} 46Z"/>
-      <path class="sp-tg-l" pathLength="1" d="${pkt.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.e).toFixed(1)}`).join('')}"/></svg>
+      <path class="sp-tg-f" d="${linie}L${X(n - 1).toFixed(1)} 46L${X(0).toFixed(1)} 46Z"/>
+      <path class="sp-tg-l" pathLength="1" d="${linie}"/></svg>
     <div class="sp-tg-b${d.partien.length > 24 ? ' eng' : ''}">${d.partien.map((p, i) => `<i class="${p.w ? 'w' : 'l'}" style="--i:${i}"></i>`).join('')}</div>
     <div class="sp-tg-z"><span><b class="num">${_spZahl(w)}</b> ${w === 1 ? 'Sieg' : 'Siege'}, <b class="num">${_spZahl(l)}</b> ${l === 1 ? 'Niederlage' : 'Niederlagen'}</span>`
     + `<span><b class="num ${d.elo >= 0 ? 'g' : 'r'}">${_spVz(d.elo)}</b> Elo</span></div></div>`;
@@ -1418,10 +1419,10 @@ function _spStreuBild(d){
   const X = c => 6 + c * 88, Y = v => 52 - Math.min(10, v) * 4.4;
   const max = Math.max(1, ...d.bins.map(b => b.n));
   const wolke = d.bins.map(b => `<rect x="${(X(b.c) - 2.1).toFixed(1)}" y="${(Y(b.d) - 2.1).toFixed(1)}" width="4.2" height="4.2" rx="1" style="opacity:${(0.15 + b.n / max * 0.6).toFixed(2)}"/>`).join('');
-  const erw = d.erw.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  const erw = d.erw.length > 1 ? glattPfad(d.erw.map(p => [X(p[0]), Y(p[1])])) : '';
   return `<div class="sp-fk sp-sd"><svg viewBox="0 0 100 56" aria-hidden="true">
       <line class="sp-sd-ax" x1="6" y1="54" x2="96" y2="54"/><line class="sp-sd-ax" x1="6" y1="4" x2="6" y2="54"/>
-      <g class="sp-sd-w">${wolke}</g>${erw ? `<polyline class="sp-sd-e" points="${erw}"/>` : ''}
+      <g class="sp-sd-w">${wolke}</g>${erw ? `<path class="sp-sd-e" d="${erw}"/>` : ''}
       <circle class="sp-sd-r" cx="${X(d.c).toFixed(1)}" cy="${Y(d.diff).toFixed(1)}" r="4.6"/><circle class="sp-sd-p" cx="${X(d.c).toFixed(1)}" cy="${Y(d.diff).toFixed(1)}" r="2.2"/></svg>
     <div class="sp-sd-t">${_spSt(d)}<em>${d.knapp ? 'knapper als erwartet' : 'deutlicher als erwartet'}</em>
       <span>bei <b class="num">${_spZahl(Math.round(d.c * 100))} %</b> Siegchance so ${d.knapp ? 'eng' : 'klar'} nur <b class="num">${_spZahl(d.so)}</b> von <b class="num">${_spZahl(d.gesamt)}</b></span></div>
@@ -1557,7 +1558,11 @@ function _spLinie(v, o){
   const X = i => LI + i * (W - LI - RE) / Math.max(1, n), Y = y => OB + (hi - y) * (H - OB - UN) / (hi - lo);
   const ticks = [];
   for(let y = lo; y <= hi + 1e-9; y += st) if(o.ref == null || Math.abs(Y(y) - Y(o.ref)) >= 10) ticks.push(y);
-  const d = v.map((y, i) => (i ? 'L' : 'M') + r(X(i)) + ' ' + r(Y(y))).join('');
+  // Glatt durch die Punkte [`glattPfad`]; ein Stück ab dem Punkt `k` ist
+  // dieselbe Kurve von dort an, nicht eine Strecke darüber: die letzte
+  // Partie und der Aufwind lagen sonst eckig auf der runden Linie.
+  const d = glattPfad(v.map((y, i) => [X(i), Y(y)]));
+  const ab = k => 'M' + r(X(k)) + ' ' + r(Y(v[k])) + d.split(/(?=[CL])/).slice(k + 1).join('');
   const basis = o.ref != null ? o.ref : lo, id = 'spl' + _spVisualHash(v.join() + '|' + o.ref + '|' + (o.x || []).join());
   const flaeche = `${d}L${r(X(n))} ${r(Y(basis))}L${r(X(0))} ${r(Y(basis))}Z`;
   const fl = o.zwei
@@ -1577,7 +1582,9 @@ function _spLinie(v, o){
     + (o.ref != null ? `<line class="sp-ln-r" x1="${LI}" x2="${W - RE}" y1="${r(Y(o.ref))}" y2="${r(Y(o.ref))}"/>`
       + `<text class="sp-ln-t ref" x="${LI - 5}" y="${r(Y(o.ref) + 3)}">${esc(f(o.ref))}</text>` : '')
     + fl
-    + (o.letzt && n > 0 ? `<path class="sp-ln-l letzt" d="M${r(X(n - 1))} ${r(Y(v[n - 1]))}L${r(X(n))} ${r(Y(v[n]))}"/>` : '')
+    + (o.letzt && n > 0 ? `<path class="sp-ln-l letzt" d="${ab(n - 1)}"/>` : '')
+    + (o.ab && o.ab.k >= 0 && o.ab.k < n ? `<path class="${o.ab.kl}-fl" d="${ab(o.ab.k)}L${r(X(n))} ${r(Y(basis))}L${r(X(o.ab.k))} ${r(Y(basis))}Z"/>`
+      + `<path class="${o.ab.kl}-hl" d="${ab(o.ab.k)}"/>` : '')
     + (o.fahne ? `<path class="sp-ln-fahne" d="M${r(X(n))} ${r(Y(v[n]) - 5)}v-13l9 3.5-9 3.5"/>` : '')
     + `<circle class="sp-ln-p${o.zwei && v[n] < o.ref ? ' neg' : ''}" cx="${r(X(n))}" cy="${r(Y(v[n]))}" r="4"/>`
     + `<text class="sp-ln-w" x="${r(X(n) + 8)}" y="${r(ey)}">${esc(ende)}</text>`
@@ -1810,7 +1817,7 @@ function _spHochDaten(pid, m, x){
 function _spHochBild(d){
   const lo = Math.min(d.alt, ...d.kurve), hi = Math.max(d.alt, ...d.kurve), n = d.kurve.length;
   const X = i => 4 + i * (192 / Math.max(1, n - 1)), Y = v => 6 + (hi - v) / Math.max(1, hi - lo) * 40;
-  const pfad = d.kurve.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+  const pfad = glattPfad(d.kurve.map((v, i) => [X(i), Y(v)]));
   return `<div class="sp-fk sp-ho"><div class="sp-ho-g"><svg viewBox="0 0 200 52" aria-hidden="true">`
     + `<line class="sp-ho-alt" x1="4" x2="196" y1="${Y(d.alt).toFixed(1)}" y2="${Y(d.alt).toFixed(1)}"/>`
     + `<path class="sp-ho-l" d="${pfad}"/><circle class="sp-ho-p" cx="${X(n - 1).toFixed(1)}" cy="${Y(d.elo).toFixed(1)}" r="3.4"/></svg></div>`

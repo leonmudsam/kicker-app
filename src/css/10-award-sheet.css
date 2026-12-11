@@ -265,7 +265,7 @@
   .posv-row .av{--av:26px}
   .posv-nm{font-size:13px;font-weight:600;color:var(--ink);overflow-wrap:anywhere;line-height:1.15}
   .posv-spark{width:56px;height:18px;display:block}
-  .posv-spark polyline{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .posv-spark path{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   .posv-bw{font-size:10.5px;font-family:'Sometype Mono',monospace;color:var(--muted);text-align:right}
   .posv-bw.auf{color:var(--acid)}
   .posv-bw.ab{color:var(--red)}

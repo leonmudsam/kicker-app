@@ -875,7 +875,10 @@ ok(_ffFalsch.length === 0,
 // anderer Wert der Grafik zufällig gleich groß ist, kommt vor und bleibt
 // unter 5 %.
 const _ffKarte = JSON.parse(K.eval(`(function(){
-  const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?', satz = [], blatt = [], doppelt = [], ohneWeg = [];
+  const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?', satz = [], blatt = [], doppelt = [], ohneWeg = [], ecken = [];
+  // Eine Linie durch drei und mehr Punkte aus lauter Strecken ist eckig.
+  const eckig = h => /<polyline[^>]*points="[^"]*\\d[ ,]\\S+ \\S+ \\S/.test(h)
+    || [...h.matchAll(/ d="(M[^"]*)"/g)].some(m => /^M[\\d. -]+(L[\\d. -]+){2,}Z?$/.test(m[1].trim()));
   let n = 0;
   const zahlen = t => { t = String(t).replace(/(\\d)\\.(\\d{3})/g, '$1$2').replace(/\\d+:\\d+|\\d{1,2}\\.\\d{1,2}\\.(\\d{2,4})?/g, ' ');
     return t.match(/\\d+(,\\d+)?/g) || []; };
@@ -895,9 +898,10 @@ const _ffKarte = JSON.parse(K.eval(`(function(){
       const bl = _ndFaktBlatt(s) || {}, k = String(bl.kopf || '');
       if(r.desc && !(k.indexOf('nd-buehne') >= 0 && k.indexOf('nd-ff-erkl') > k.indexOf('nd-buehne'))) blatt.push(t.key);
       if(!(_newsWeiterKnoepfe(s) || []).filter(Boolean).length) ohneWeg.push(t.key);
+      if(eckig((_faktBild(s) || '') + (bl.mitte || ''))) ecken.push(t.key);
     });
   });
-  return JSON.stringify({n, satz:[...new Set(satz)], blatt:[...new Set(blatt)], doppelt, ohneWeg:[...new Set(ohneWeg)]});
+  return JSON.stringify({n, satz:[...new Set(satz)], blatt:[...new Set(blatt)], doppelt, ohneWeg:[...new Set(ohneWeg)], ecken:[...new Set(ecken)]});
 })()`));
 ok(_ffKarte.n > 100 && !_ffKarte.satz.length, 'die Karte eines Fun Facts trägt Titel und Grafik ohne Satz darunter',
    _ffKarte.satz.join(' ') || _ffKarte.n + ' Karten');
@@ -909,6 +913,42 @@ ok(!_ffKarte.blatt.length, 'das Blatt trägt den erklärenden Satz unter der Gra
 // (Prestige-Quellen, Tempo, Weg durch die Leiter, Halbzeit, Jahresrückblick)
 // endeten vorher in einer Sackgasse.
 ok(!_ffKarte.ohneWeg.length, 'jedes Blatt eines Fun Facts führt neben „Schließen“ weiter', _ffKarte.ohneWeg.join(' ') || 'alle');
+// Jede Linie ist eine glatte Kurve [`glattPfad`], keine Folge von Ecken
+// und keine Treppe: das Rennen um das Team der Saison stieg in Stufen, jede
+// Elo-Kurve knickte an jeder Partie. Die Kurve bleibt monoton zwischen
+// zwei Punkten — sie erfindet keinen Gipfel über dem Höchststand und kein
+// Tal unter dem Tiefstand. Geprüft an jedem Fun Fact des Pools und an den
+// Linien von Profil, Duo, Rückblick, Partie-Karten und Positionsverlauf.
+const _glatt = JSON.parse(K.eval(`(function(){
+  const eckig = h => /<polyline[^>]*points="[^"]*\\d[ ,]\\S+ \\S+ \\S/.test(h)
+    || [...h.matchAll(/ d="(M[^"]*)"/g)].some(m => /^M[\\d. -]+(L[\\d. -]+){2,}Z?$/.test(m[1].trim()));
+  const pid = Object.keys(pmap())[0], ms = (matches || []).filter(m => [m.a1, m.a2, m.b1, m.b2].includes(pid)).slice(-30), aus = [];
+  const proben = {
+    linie:() => _spLinie([0, 12, 8, 30, 22, 41], {ref:0, letzt:true, x:['a', 'b']}),
+    aufwind:() => _spLinie([0, 5, 3, 20, 35], {ref:5, ab:{k:1, kl:'ff-af'}}),
+    bahn:() => rcpEloBahnHtml(ms, pid),
+    posv:() => '<path d="' + _posvPfad([{x:0, y:5}, {x:10, y:2}, {x:20, y:8}, {x:30, y:3}]) + '"/>',
+    beleg:() => belegVerlaufHtml({labels:['Mai', 'Jun', 'Jul', 'Aug'], reihen:[{name:'a', werte:[3, 5, 5, 9]}, {name:'b', werte:[1, 4, 6, 7]}]}),
+    tag:() => _spTagBild({pid, partien:[{w:1, e:8}, {w:0, e:-3}, {w:1, e:9}, {w:1, e:20}]}),
+    kurve:() => _spKurveBild({pid, werte:[{v:-5, w:0}, {v:-12, w:0}, {v:-4, w:1}, {v:6, w:1, jetzt:true}], n:3, d:10}),
+    hoch:() => _spHochBild({pid, kurve:[100, 120, 115, 140, 150], elo:150, alt:130, seit:2, monat:''})
+  };
+  Object.keys(proben).forEach(k => { let h = ''; try { h = proben[k]() || ''; } catch(e){ aus.push(k + ' Fehler ' + e.message); return; }
+    if(!h) aus.push(k + ' leer'); else if(eckig(h)) aus.push(k + ' eckig'); });
+  // Kein Überschwingen: jeder Stützpunkt einer Kurve liegt zwischen den
+  // Werten ihrer beiden Enden.
+  const ueber = [];
+  [[0, 10, 10, 10, 50, 51, 51, 20], [5, 4, 30, 2, 2, 60, 0], [1, 1, 1, 9]].forEach((v, j) => {
+    const d = glattPfad(v.map((y, i) => [i * 10, y]));
+    let y0 = v[0]; d.split('C').slice(1).forEach((c, i) => { const z = c.trim().split(/[ ,]+/).map(Number), y1 = v[i + 1];
+      const lo = Math.min(y0, y1) - 1e-6, hi = Math.max(y0, y1) + 1e-6;
+      if(z[1] < lo || z[1] > hi || z[3] < lo || z[3] > hi) ueber.push(j + ':' + i); y0 = y1; });
+  });
+  return JSON.stringify({aus, ueber});
+})()`));
+ok(!_ffKarte.ecken.length && !_glatt.aus.length, 'jede Linie ist eine glatte Kurve, keine Ecken und keine Treppe',
+   _ffKarte.ecken.concat(_glatt.aus).join(' ') || 'alle');
+ok(!_glatt.ueber.length, 'die Kurve schwingt zwischen zwei Punkten nicht über sie hinaus', _glatt.ueber.join(' ') || 'keine');
 const _ffCm = JSON.parse(K.eval(`(function(){
   const ids = Object.keys(pmap()).slice(0, 4), pm = pmap();
   const h = _faktBild({dataRef:{type:'ambient', sub:'duo_chemie', bild:{f:'chemie', a:ids[0], b:ids[1], g:79, w:51, e:43.7,

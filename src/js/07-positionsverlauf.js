@@ -153,12 +153,10 @@ function _posvPfad(pts){
   if(pts.length === 1){
     return `M ${(pts[0].x-2).toFixed(1)} ${pts[0].y.toFixed(1)} L ${(pts[0].x+2).toFixed(1)} ${pts[0].y.toFixed(1)}`;
   }
-  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
-  for(let i=1; i<pts.length; i++){
-    const a = pts[i-1], b = pts[i], h = (b.x - a.x) / 2;
-    d += ` C ${(a.x+h).toFixed(1)} ${a.y.toFixed(1)} ${(b.x-h).toFixed(1)} ${b.y.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-  }
-  return d;
+  // Dieselbe Kurve wie jede Grafik der App [`glattPfad`]: hier stand eine
+  // eigene, die an jedem Tag waagrecht ansetzte und so jeden Platz als
+  // kleine Stufe zeigte.
+  return glattPfad(pts.map(p => [p.x, p.y]));
 }
 
 // Die Vorschau unter der Rangliste: derselbe Verlauf wie im Blatt, nur
@@ -213,7 +211,7 @@ function _posvSpark(data, pid){
   const pts = [];
   arr.forEach((p, i) => { if(p !== null) pts.push([D <= 1 ? 28 : 2 + i / (D - 1) * 52, 2 + (p - 1) / (N - 1) * 14]); });
   if(pts.length < 2) return `<svg class="posv-spark" viewBox="0 0 56 18" aria-hidden="true"></svg>`;
-  return `<svg class="posv-spark" viewBox="0 0 56 18" aria-hidden="true"><polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" stroke="${data.colorOf[pid] || '#888'}"/>`
+  return `<svg class="posv-spark" viewBox="0 0 56 18" aria-hidden="true"><path d="${glattPfad(pts)}" stroke="${data.colorOf[pid] || '#888'}"/>`
     + `<circle cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="2" fill="${data.colorOf[pid] || '#888'}"/></svg>`;
 }
 

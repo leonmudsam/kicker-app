@@ -11,6 +11,38 @@
 //     der Zweck.
 // ╚═════════════════════════════════════════════════════════════════════╝
 
+// Die Linie jeder Grafik [§C27]: eine glatte Kurve durch die Punkte statt
+// Strecken mit Ecken oder Treppenstufen. Monoton (Fritsch–Butland): die
+// Kurve steigt nur, wo die Werte steigen, und erfindet zwischen zwei
+// Punkten keinen Gipfel, den es nicht gab — eine gewöhnliche Spline
+// schwang über den Höchststand hinaus. Die Treppe des Rennens um das Team
+// der Saison und die Ecken jeder Elo-Kurve lasen sich als Rechenschritte,
+// nicht als Verlauf. `pts` sind [x, y] mit wachsendem x; zwei Punkte mit
+// gleichem x verbindet eine Strecke. Der Pfad endet am letzten Punkt, eine
+// Fläche hängt ihr `L…Z` an.
+function glattPfad(pts){
+  const p = (pts || []).map(q => [Number(q[0]), Number(q[1])]).filter(q => isFinite(q[0]) && isFinite(q[1]));
+  const f = v => (Math.round(v * 10) / 10).toString();
+  if(!p.length) return '';
+  let d = 'M' + f(p[0][0]) + ' ' + f(p[0][1]);
+  if(p.length < 3) return d + p.slice(1).map(q => 'L' + f(q[0]) + ' ' + f(q[1])).join('');
+  const n = p.length, h = [], s = [], m = new Array(n).fill(0);
+  for(let i = 0; i < n - 1; i++){ h[i] = p[i + 1][0] - p[i][0]; s[i] = h[i] > 0 ? (p[i + 1][1] - p[i][1]) / h[i] : 0; }
+  m[0] = s[0]; m[n - 1] = s[n - 2];
+  for(let i = 1; i < n - 1; i++){
+    if(!(h[i - 1] > 0) || !(h[i] > 0) || s[i - 1] * s[i] <= 0){ m[i] = 0; continue; }
+    const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1];
+    m[i] = (w1 + w2) / (w1 / s[i - 1] + w2 / s[i]);
+  }
+  for(let i = 0; i < n - 1; i++){
+    const [x0, y0] = p[i], [x1, y1] = p[i + 1];
+    if(!(h[i] > 0)){ d += 'L' + f(x1) + ' ' + f(y1); continue; }
+    const k = h[i] / 3;
+    d += 'C' + f(x0 + k) + ' ' + f(y0 + m[i] * k) + ' ' + f(x1 - k) + ' ' + f(y1 - m[i + 1] * k) + ' ' + f(x1) + ' ' + f(y1);
+  }
+  return d;
+}
+
 // Eckdaten aus Teilen, die es geben kann oder nicht („12 Matches · 8 Spieler").
 function rcpMeta(teile){ return teile.filter(Boolean).join(' · '); }
 
@@ -357,17 +389,18 @@ function belegVerlaufHtml(s){
   const W = 300, H = 80, n = s.labels.length, f = v => v.toFixed(1);
   const x = i => 6 + i * (W - 12) / (n - 1);
   const y = v => H - 6 - (v - lo) / (hi - lo) * (H - 12);
+  // Glatt von Monat zu Monat [`glattPfad`]: die Treppe, die jeden Wert
+  // bis zum nächsten Monat waagrecht hielt, las sich als Rechenschritt.
   const linie = (werte, cls) => {
-    const teile = []; let lauf = [], vor = null;
+    const teile = []; let lauf = [];
     werte.forEach((v, i) => {
-      if(v == null || !isFinite(v)){ if(lauf.length) teile.push(lauf); lauf = []; vor = null; return; }
-      if(vor != null) lauf.push(f(x(i)) + ',' + f(y(vor)));
-      lauf.push(f(x(i)) + ',' + f(y(v))); vor = v;
+      if(v == null || !isFinite(v)){ if(lauf.length) teile.push(lauf); lauf = []; return; }
+      lauf.push([x(i), y(v)]);
     });
     if(lauf.length) teile.push(lauf);
     return teile.map(t => t.length > 1
-      ? `<polyline class="${cls}" points="${t.join(' ')}"/>`
-      : `<circle class="${cls}" cx="${t[0].split(',')[0]}" cy="${t[0].split(',')[1]}" r="2"/>`).join('');
+      ? `<path class="${cls}" d="${glattPfad(t)}"/>`
+      : `<circle class="${cls}" cx="${f(t[0][0])}" cy="${f(t[0][1])}" r="2"/>`).join('');
   };
   // Der Erste zuletzt, damit seine Linie über den anderen liegt.
   const linien = reihen.map((r, k) => linie(r.werte, 'bl-v-' + PLATZ[k])).reverse().join('');
@@ -550,7 +583,7 @@ function saisonRennenHtml(sid, pids, o){
     const pts = [];
     reihe.forEach((v, d) => { if(v != null) pts.push([x(d), y(v)]); });
     if(pts.length < 2) return;
-    const pfad = 'M' + pts.map(p => p.join(',')).join('L');
+    const pfad = glattPfad(pts);
     if(k === 0) flaeche = `<path class="srn-fl" d="${pfad}L${pts[pts.length - 1][0]},${H}L${pts[0][0]},${H}Z"/>`;
     const e = pts[pts.length - 1];
     linien += `<path class="srn-l ${METALL[k]}" pathLength="1" d="${pfad}"/>`
@@ -681,7 +714,7 @@ function rcpEloBahnHtml(ms, pid){
   const W = 320, H = 70, lo = Math.min(...pts), hi = Math.max(...pts), sp = hi - lo || 1;
   const x = i => (8 + i * (W - 16) / (pts.length - 1)).toFixed(1);
   const y = v => (H - 10 - (v - lo) / sp * (H - 22)).toFixed(1);
-  const d = 'M' + pts.map((v, i) => x(i) + ',' + y(v)).join('L');
+  const d = glattPfad(pts.map((v, i) => [x(i), y(v)]));
   const null0 = y(0);
   return `<div class="rcp-elo"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
     <line class="rcp-elo-0" x1="0" x2="${W}" y1="${null0}" y2="${null0}"/>

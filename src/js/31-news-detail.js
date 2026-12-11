@@ -1074,7 +1074,7 @@ function _ndRivalBlatt(s){
   const lo = Math.min(...v, 0), hi = Math.max(...v, 0), W = 300, H = 96;
   const X = i => 4 + i / Math.max(1, v.length - 1) * (W - 8), Y = x => 8 + (1 - (x - lo) / Math.max(1, hi - lo)) * (H - 16);
   const linie = `<div class="nd-li"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="nd-li-0" x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`
-    + `<polyline points="${v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ')}"/>`
+    + `<path class="nd-li-l" d="${glattPfad(v.map((x, i) => [X(i), Y(x)]))}"/>`
     + `<circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="3.5"/></svg>`
     + `<span class="nd-li-o">${esc(_spName(a))} vorn</span><span class="nd-li-u">${esc(_spName(b))} vorn</span></div>`;
   const letzte = f.slice(-30);
@@ -1231,7 +1231,7 @@ function _ndEndspurtBlatt(s){
       const lo = Math.min(...v, 0), hi = Math.max(...v, 0), W = 300, H = 90;
       const X = i => 4 + i / Math.max(1, v.length - 1) * (W - 8), Y = x => 8 + (1 - (x - lo) / Math.max(1, hi - lo)) * (H - 16);
       linie = `<div class="nd-li"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="nd-li-0" x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`
-        + `<polyline points="${v.map((x, i) => X(i).toFixed(1) + ',' + Y(x).toFixed(1)).join(' ')}"/><circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="3.5"/></svg>`
+        + `<path class="nd-li-l" d="${glattPfad(v.map((x, i) => [X(i), Y(x)]))}"/><circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="3.5"/></svg>`
         + `<span class="nd-li-o">${esc(_spName(a.pid))} vorn</span><span class="nd-li-u">${esc(_spName(b.pid))} vorn</span></div>`;
     }
   } catch(e){}
@@ -1754,7 +1754,7 @@ function _ndEloLinie(pid, bisId, marke){
   const lo = Math.min(...pkt, marke), hi = Math.max(...pkt, marke), W = 300, H = 90;
   const X = i => 4 + i / (pkt.length - 1) * (W - 8), Y = v => 6 + (hi - v) / Math.max(1, hi - lo) * (H - 12);
   return `<div class="nd-li nd-el"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="nd-li-0" x1="0" x2="${W}" y1="${Y(marke).toFixed(1)}" y2="${Y(marke).toFixed(1)}"/>`
-    + `<polyline points="${pkt.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}"/>`
+    + `<path class="nd-li-l" d="${glattPfad(pkt.map((v, i) => [X(i), Y(v)]))}"/>`
     + `<circle cx="${X(pkt.length - 1).toFixed(1)}" cy="${Y(pkt[pkt.length - 1]).toFixed(1)}" r="3.5"/></svg>`
     + `<span class="nd-li-o num">${_spZahl(marke)}</span></div>`;
 }

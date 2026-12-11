@@ -322,7 +322,7 @@
   .bl-vl-x span.a{transform:none}
   .bl-vl-x span.e{transform:translateX(-100%)}
   .bl-legende b{color:var(--ink);font-weight:700;margin-left:3px}
-  .bl-verlauf polyline{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .bl-verlauf path:not(.bl-v-gitter){fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   /* Die drei Plätze des Podests in seinen Metallen [§C25, §C27]: Gold für
      den Halter, Silber und Bronze dahinter, jede dünner als die davor. */
   .bl-verlauf .bl-v-p1{stroke:var(--gold);stroke-width:2.2}
@@ -368,9 +368,9 @@
   .duo-kz-skala i.auf{background:var(--acid)}
   .duo-kz-skala i.ab{background:var(--red)}
   .duo-kz-linie{display:block;width:100%;height:26px}
-  .duo-kz-linie polyline{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-  .duo-kz-linie.auf polyline{stroke:var(--acid)}
-  .duo-kz-linie.ab polyline{stroke:var(--red)}
+  .duo-kz-linie path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .duo-kz-linie.auf path{stroke:var(--acid)}
+  .duo-kz-linie.ab path{stroke:var(--red)}
   .duo-kz-lauf.auf i{background:var(--acid)}
   .duo-kz-lauf.ab i{background:var(--red)}
 

@@ -35,6 +35,7 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   nicht noch einmal; der Satz im Blatt hat zwei bis vier kurze Sätze [§C33].
 - Laufbahn und Prestige sind das spannende System der Liga und sollen im
   Feed vorkommen.
+- Linien in Grafiken sind glatt, nie eckig oder als Treppe [§C27].
 - Jedes Blatt eines Fun Facts hat neben „Schließen“ einen zweiten Knopf,
   der aufruft, wovon der Fun Fact erzählt: Profil, Laufbahn, Duo,
   Rückblick, Rekord, Tafel oder Rangliste [§C33].

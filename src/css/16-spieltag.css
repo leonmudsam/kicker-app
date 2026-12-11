@@ -1190,7 +1190,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .nd-rv-tb i{display:block;height:100%;background:var(--story,var(--acid))}
 .nd-li{position:relative;margin-bottom:6px;padding:6px 0;border-radius:11px;background:var(--surface)}
 .nd-li svg{display:block;width:100%;height:auto}
-.nd-li polyline{fill:none;stroke:var(--story,var(--acid));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.nd-li path.nd-li-l{fill:none;stroke:var(--story,var(--acid));stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .nd-li circle{fill:var(--story,var(--acid))}
 .nd-li-0{stroke:var(--line2);stroke-dasharray:3 3}
 .nd-li-o,.nd-li-u{position:absolute;left:8px;font:600 8.5px 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}

@@ -187,7 +187,7 @@ function showPlayer(id){
         const y=pad+(1-(e-minE)/range)*usableH;
         return [x,y];
       });
-      const linePath='M'+points.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+      const linePath=glattPfad(points);
       const fillPath=linePath+` L${W},${H} L0,${H} Z`;
       const last=points[points.length-1];
       // Konsistenz mit der Elo-Anzeige: gerundete Endsumme minus gerundeter Start

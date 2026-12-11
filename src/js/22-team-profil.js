@@ -124,8 +124,8 @@ function showTeam(p1Id,p2Id){
     // Elo: der Verlauf als Linie.
     const W = 120, H = 26;
     const minE = Math.min(...series), maxE = Math.max(...series), range = Math.max(20, maxE - minE);
-    const pfad = series.map((e, i) => (series.length > 1 ? i / (series.length - 1) * W : 0).toFixed(1)
-      + ',' + (3 + (1 - (e - minE) / range) * (H - 6)).toFixed(1)).join(' ');
+    const pfad = glattPfad(series.map((e, i) => [series.length > 1 ? i / (series.length - 1) * W : 0,
+      3 + (1 - (e - minE) / range) * (H - 6)]));
     // Serie: der laufende Lauf, dahinter die längsten.
     const cs = d.currentStreak;
     const serieZ = cs === 0 ? '–' : Math.abs(cs);
@@ -140,7 +140,7 @@ function showTeam(p1Id,p2Id){
         <div class="duo-kz-skala"><i class="${jePartie >= 0 ? 'auf' : 'ab'}" style="${jePartie >= 0 ? 'left:50%' : 'right:50%'};width:${bw.toFixed(1)}%"></i></div>
         <div class="duo-kz-s num">Ø ${jePartie>=0?'+':'−'}${komma(Math.abs(jePartie), 1)} je Partie</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${d.eloDelta >= 0 ? 'auf' : 'ab'}">${eloStr}</b><span>Elo zusammen</span></div>
-        <svg class="duo-kz-linie ${d.eloDelta >= 0 ? 'auf' : 'ab'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pfad}"/></svg>
+        <svg class="duo-kz-linie ${d.eloDelta >= 0 ? 'auf' : 'ab'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${pfad}"/></svg>
         <div class="duo-kz-s num">aus ${d.games} ${d.games === 1 ? 'Partie' : 'Partien'}, alle Saisons</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${cs > 0 ? 'auf' : cs < 0 ? 'ab' : ''}">${serieZ}</b><span>${serieE}</span></div>
         ${lauf ? `<div class="aw-lauf duo-kz-lauf ${cs > 0 ? 'auf' : 'ab'}">${'<i></i>'.repeat(lauf)}</div>` : ''}
