@@ -727,12 +727,17 @@ ok(_lb.f.length === 0 && _lb.n.prestige_quellen > 0 && _lb.n.laufbahn_tempo > 0 
 // In den ersten Tagen trägt die zehnte Partie eine Marke wie am Spieltag
 // (10, 25, 50 …); mit der Fünfzig als erster Marke blieben die stillen Tage
 // der jungen Liga leer.
+// Eine Form vergleicht, statt zu zählen: „holt in 14 Tagen 287 Elo" und
+// „gewinnt seit 6 Partien" sagten nicht, ob das viel ist, und die Serie
+// meldete die Karte der Partie schon selbst. Die Zahl steht im Bild.
+const ABSOLUT_QUELLE = String.raw`\b(holt in 14 Tagen \d+ Elo|gewinnt seit \d+ Partien|gewinnen zusammen seit \d+ Partien)\b`;
 const _ligen = JSON.parse(K.eval(`(function(){
+  const ABSOLUT = new RegExp(${JSON.stringify(ABSOLUT_QUELLE)});
   const alt = matches, altP = players, f = [], n = {}, TAG = 864e5;
   const lauf = (art, ms, ps, tage) => {
     matches = ms; players = ps; invalidateCache();
     const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
-    const start = Math.min(...ms.map(mts)), z = n[art] = {karten:0, countdown:[]};
+    const start = Math.min(...ms.map(mts)), z = n[art] = {karten:0, countdown:[], absolut:[]};
     tage.forEach(d => {
       const now = new Date(start + d * TAG); now.setHours(15, 5, 0, 0);
       _ambientTemplatePool(now, pm, nameOf).forEach(x => {
@@ -742,6 +747,7 @@ const _ligen = JSON.parse(K.eval(`(function(){
         // den Anlass feiert die Karte der Partie, die ihn erreicht. „fehlen
         // 14 Elo zum eigenen Höchststand" fing das engere Muster vorher nicht.
         if(/\\b(fehl(t|en)|steht (kurz )?vor (dem|der|einem)|braucht noch)\\b/.test(r.title)) z.countdown.push(x.key + ': ' + r.title);
+        if(ABSOLUT.test(r.title)) z.absolut.push(x.key + ': ' + r.title);
         const txt = r.title + ' ' + r.desc;
         if(/undefined|NaN|\\[object/.test(txt)) f.push(art + ' ' + x.key + ': ' + txt);
         (txt.match(/\\b(\\d{2})\\.(\\d{2})\\.(?!\\d)/g) || []).forEach(dm => {
@@ -776,6 +782,9 @@ ok(_ligen.f.length === 0 && _ligen.n.jung.karten > 0 && _ligen.n.vier.karten > 0
 // Kein Fun Fact zählt auf einen Anlass hin, den die Karte des Spieltags
 // selbst feiert [§C33]: „fehlen 2 Siege bis zum 200. Sieg" stand im Feed,
 // zwei Partien später feierte die Karte der Partie den 200. Sieg.
+const _absolut = ['jung', 'vier', 'gross'].flatMap(a => (_ligen.n[a] || {}).absolut || ['?'])
+  .concat(FF_FRAGEN.flatMap(k => (gebaut.out[k] ? gebaut.out[k].texte : []).map(t => t.split(' | ')[0]).filter(t => new RegExp(ABSOLUT_QUELLE).test(t)).map(t => k + ': ' + t)));
+ok(!_absolut.length, 'eine Form vergleicht, statt eine bloße Zahl zu nennen', _absolut.slice(0, 3).join(' · ') || 'keine');
 const _countdown = ['jung', 'vier', 'gross'].flatMap(a => (_ligen.n[a] || {}).countdown || ['?']);
 ok(!_countdown.length, 'kein Fun Fact zählt auf eine Marke oder einen Rekord hin, die eine Partie selbst feiert',
    _countdown.slice(0, 3).join(' · ') || 'keiner');

@@ -629,6 +629,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // sechs Wochen davor stand die Elo still" stand über einem, der erst zwei
   // Wochen dabei war.
   const AUFWIND_MIN_PARTIEN = 8, AUFWIND_MIN_ELO = 100, AUFWIND_MIN_DAVOR = 20;
+  // So viele andere braucht ein „die meisten“ oder „die längste“: gegen
+  // einen einzigen hieß „länger als jede Serie der Liga“ nichts.
+  const VERGLEICH_ANDERE = 3;
   T.push({ key:'form_aufwind', make: rng => {
     const ids = activePids.filter(id => { const x = von(id);
       return x && x.g14 >= AUFWIND_MIN_PARTIEN && x.gV >= AUFWIND_MIN_DAVOR && x.d14 >= AUFWIND_MIN_ELO && x.d14 > x.dV; });
@@ -647,7 +650,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const i = r.findIndex(y => y.id === pid), neben = i === 0 ? r[1] : r[0];
     const zweiter = neben ? {p:neben.id, d:Math.round(von(neben.id).d14), vorn:i !== 0} : null;
     return { cat:'personal', ic:'trendUp', prio:5, anlass:zuletzt(pid),
-      title:`${nameOf(pid)} holt in 14 Tagen ${plus} Elo`,
+      // Der Titel vergleicht, statt eine Zahl zu nennen: „holt in 14 Tagen
+      // 287 Elo" sagte nicht, ob das viel ist. Das Plus steht im Bild.
+      title:`${nameOf(pid)} holt in 14 Tagen mehr Elo als in sechs Wochen davor`,
       desc:`Gezählt sind die Elo-Punkte aller Partien seit dem ${seit14}, über die Grenze des Monats hinweg. `
         + `Zum Vergleich stehen die sechs Wochen davor. Ein Aufwind braucht mindestens ${AUFWIND_MIN_ELO} Elo und mehr als in diesen sechs Wochen.`,
       vv:'+' + plus, vl:'Elo in 14 Tagen',
@@ -1399,7 +1404,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const vor = rang(r7, x.id);
       return !vor || vor > rang(r, x.id) || nb.some(y => Math.abs(y.n - x.n) <= AUSZ_ENG); };
     const q = r.filter(x => x.n >= AUSZ_MIN && r.indexOf(x) < 3 && bewegt(x));
-    if(!q.length || r.length < 3) return null;
+    if(!q.length || r.length < VERGLEICH_ANDERE + 1) return null;
     const c = ziehe(q, rng), n = nameOf(c.id), mon = monatVon(sidJetzt);
     const vor = V.find(x => x.pid === c.id), vorN = vor ? zahl(vor) : 0;
     const allein = c === r[0] && (!r[1] || r[1].n < c.n);
@@ -1436,16 +1441,21 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const c = ziehe(r, rng), z = vl(c.id), n = nameOf(c.id);
     // Die längste Serie der anderen: wer den Rekord selbst hält, steht
     // sonst neben seiner eigenen Zahl.
-    const liga = Math.max(0, ...Object.keys(verlauf().je).filter(id => id !== c.id && aktiv(id)).map(id => verlauf().je[id].best));
+    // Die Liga ist ein Maßstab erst ab VERGLEICH_ANDERE anderen mit einer
+    // Serie. Ohne Vergleich steht die Serie nicht: „gewinnt seit 6 Partien"
+    // meldete die Karte der Partie schon selbst, an ihrer Marke [§C33].
+    const andere = Object.keys(verlauf().je).filter(id => id !== c.id && aktiv(id) && verlauf().je[id].best > 0);
+    const liga = andere.length >= VERGLEICH_ANDERE ? Math.max(0, ...andere.map(id => verlauf().je[id].best)) : Infinity;
     const eigen = z.best, ab = datumFmt(new Date(z.seit), 'tm');
     const title = z.serie > liga ? `${n} gewinnt ${z.serie} Partien in Folge, länger als jede Serie der Liga`
       : z.serie === liga ? `${n} stellt mit ${z.serie} Siegen in Folge die längste Serie der Liga ein`
       : z.serie >= eigen ? `${n} gewinnt ${z.serie} Partien in Folge, so viele wie nie zuvor`
-      : `${n} gewinnt seit ${z.serie} Partien`;
+      : null;
+    if(!title) return null;
     const desc = `Gezählt sind Siege in Folge bis zur Karte, mit jedem Partner. `
       + `Verglichen wird mit der eigenen besten Serie und der längsten eines anderen Spielers der Liga.`;
     return { cat:'personal', ic:'flame', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(z.serie), vl:'Siege in Folge',
-      dataRef:{ ambientPid:c.id, bild:{f:'serie', p:c.id, n:z.serie, best:eigen, liga, seit:ab} } };
+      dataRef:{ ambientPid:c.id, bild:{f:'serie', p:c.id, n:z.serie, best:eigen, liga:isFinite(liga) ? liga : null, seit:ab} } };
   }});
 
   // ── 16. So hoch wie nie: die Elo des Monats gegen den eigenen Gipfel ──
@@ -1732,9 +1742,13 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       .sort((a, b) => D[b].serie - D[a].serie || D[b].g - D[a].g || (a < b ? -1 : 1));
     if(!ks.length) return null;
     const k = ziehe(ks, rng), d = D[k], [a, b] = k.split('|'), nn = `${nameOf(a)} und ${nameOf(b)}`;
-    const liga = Math.max(...Object.keys(D).filter(q => q.split('|').every(aktiv)).map(q => D[q].best));
-    const title = d.serie >= liga ? `${nn} halten mit ${d.serie} Siegen den Rekord der Duos`
-      : `${nn} gewinnen zusammen seit ${d.serie} Partien`;
+    // Der Rekord der Duos erst gegen VERGLEICH_ANDERE andere Duos mit einer
+    // Serie; ohne Vergleich steht die Serie nicht: „gewinnen zusammen seit
+    // 6 Partien" meldete die Karte der Partie schon selbst [§C33].
+    const andere = Object.keys(D).filter(q => q !== k && q.split('|').every(aktiv) && D[q].best > 0);
+    const liga = Math.max(d.best, ...andere.map(q => D[q].best));
+    if(!(d.serie >= liga && andere.length >= VERGLEICH_ANDERE)) return null;
+    const title = `${nn} halten mit ${d.serie} Siegen den Rekord der Duos`;
     const desc = `Gezählt sind die gemeinsamen Siege der beiden in Folge, bis zur Karte. `
       + `Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`;
     return { cat:'team', ic:'duo', prio:5, title, desc, anlass:d.t, vv:String(d.serie), vl:'Siege in Folge',
