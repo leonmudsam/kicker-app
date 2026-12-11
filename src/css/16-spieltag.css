@@ -1996,6 +1996,18 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-cm-m small{margin-top:3px;font-size:9px}
   .ff-cm-ew{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
   .ff-cm-ew .ff-ew-b i{background:rgb(var(--story-rgb));box-shadow:0 0 8px rgba(var(--story-rgb),.45)}
+  /* Ein Fun Fact nach unten (`neg`) [§C25]: dasselbe Bild, die Richtung
+     rot. Gezeichnet waren Kurve, Bogen und Zahl der Form in Grün
+     (`--acid`), und eine Kurve, die fällt, stand grün unter einer roten
+     Kante. Wo das Bild die Farbe der Karte nimmt (`--story-rgb`), genügt
+     der Ton am Rahmen; im Blatt und in der Übersicht steht er ebenso. */
+  .ff.neg{--story:var(--red);--story-rgb:240,86,106}
+  .ff.neg .ff-af-hl{stroke:var(--red);filter:drop-shadow(0 0 3px rgba(240,86,106,.45))}
+  .ff.neg .ff-af-fl{fill:var(--red)}
+  .ff.neg .ff-af-p{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--red),0 0 12px rgba(240,86,106,.35)}
+  .ff.neg .ff-cm-m .netz-l{filter:drop-shadow(0 0 4px rgba(240,86,106,.4))}
+  .ff.neg .ff-cm-m b{color:var(--red)}
+  .ff.neg .ff-sg-n.hl b{color:var(--red)}
 
   /* Die Rolle: die Stangen von Sturm und Abwehr, das Gesicht so groß wie
      der Anteil der Partien dort, daneben Anteil und Leistung. Vorher ein

@@ -49,6 +49,11 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Der Stand des Monats als Fun Fact zeigt den Verlauf der Plätze (die
   Vorschau des Positionsverlaufs), nicht die Tabelle, die man beim Öffnen
   der App ohnehin sieht.
+- Fun Facts zeigen auch nach unten: wo eine Frage sich umdrehen lässt
+  (Elo verloren, weniger Siege als erwartet, unter der eigenen Laufbahn,
+  ein Duo unter der Erwartung), steht sie in beiden Richtungen, mit
+  demselben Bild in umgekehrter Logik, sachlich und nie zwei Karten nach
+  unten hintereinander.
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.

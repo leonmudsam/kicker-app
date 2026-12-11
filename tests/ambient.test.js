@@ -94,7 +94,7 @@ function build(iso, existing){
     _cache._stories = ${JSON.stringify(existing || [])}.map(s => Object.assign({}, s, {when:new Date(s.when)}));
     return _buildAmbientStories(new Date(${JSON.stringify(iso)}), pmap(), id=>pname(id))
       .map(s => ({id:s.id, when:s.when.toISOString(), sub:s.dataRef.sub, title:s.title,
-                  rubrik:s.dataRef.ambientRubrik, bild:s.dataRef.bild || null,
+                  rubrik:s.dataRef.ambientRubrik, bild:s.dataRef.bild || null, neg:s.dataRef.neg ? 1 : 0,
                   pids:(s.dataRef.ambientPids||(s.dataRef.ambientPid?[s.dataRef.ambientPid]:[]))}));
   })()`);
 }
@@ -330,7 +330,7 @@ const _thesen = (function(){
   const bestand = [];
   const wann = {};   // These -> letzter Tag
   const wannFrage = {}, folge = [];
-  let verstoesse = [], thesen = 0, gleicheFolge = 0, frageWieder = [];
+  let verstoesse = [], thesen = 0, gleicheFolge = 0, frageWieder = [], negFolge = 0, negN = 0, negVor = false;
   for(let d = 0; d < 40; d++){
     [10, 19].forEach(std => {
       const t = new Date(start + d * 864e5);
@@ -340,7 +340,7 @@ const _thesen = (function(){
       neu.forEach(x => {
         bestand.push({id:x.id, when:x.when, title:x.title, desc:'gespeichert',
           prio:20, cat:'season', ic:'sparkle',
-          dataRef:{type:'ambient', sub:x.sub, ambientRubrik:x.rubrik, ambientPids:x.pids, bild:x.bild}});
+          dataRef:Object.assign({type:'ambient', sub:x.sub, ambientRubrik:x.rubrik, ambientPids:x.pids, bild:x.bild}, x.neg ? {neg:1} : {})});
         // Der Abstand zaehlt am Datum der KARTE, nicht am Tag des Nachlaufs:
         // der erste Durchgang traegt das ganze Feed-Fenster auf einmal nach,
         // und alle diese Karten standen als Tag 0 da. „personal_glanztag"
@@ -355,6 +355,9 @@ const _thesen = (function(){
           if(wannFrage[x.sub] != null && tag - wannFrage[x.sub] < 30) frageWieder.push(x.sub + ' nach ' + (tag - wannFrage[x.sub]) + ' Tagen');
           wannFrage[x.sub] = tag;
         }
+        // Nie zwei Karten nach unten hintereinander [§C33].
+        if(x.neg){ negN++; if(negVor) negFolge++; }
+        negVor = !!x.neg;
         const f = (x.bild || {}).f || null, fam = f ? (_ffFamilie[f] || f) : null;
         if(fam && folge.length && folge[folge.length - 1] === fam) gleicheFolge++;
         folge.push(fam);
@@ -373,7 +376,7 @@ const _thesen = (function(){
       });
     });
   }
-  return {thesen, karten:bestand.length, verstoesse:[...new Set(verstoesse)], gleicheFolge, frageWieder};
+  return {thesen, karten:bestand.length, verstoesse:[...new Set(verstoesse)], gleicheFolge, frageWieder, negFolge, negN};
 })();
 console.log('  Vierzig Tage Rotation: ' + _thesen.karten + ' Karten, '
   + _thesen.thesen + ' Thesen');
@@ -388,6 +391,7 @@ ok(_thesen.karten >= 22, 'der Nachlauf fuellt die meisten Slots',
 ok(_thesen.frageWieder.length === 0, 'dieselbe Frage steht höchstens einmal in 30 Tagen',
    _thesen.frageWieder.slice(0, 4).join(' · ') || 'keine Wiederholung');
 ok(_thesen.gleicheFolge === 0, 'nie zweimal dieselbe Bildfamilie hintereinander', _thesen.gleicheFolge + ' Folgen');
+ok(_thesen.negFolge === 0, 'nie zwei Fun Facts nach unten hintereinander', _thesen.negN + ' nach unten, ' + _thesen.negFolge + ' Folgen');
 // Keine These über dieselbe Person zweimal in 30 Tagen, in keinem
 // Durchgang: der Notnagel liess die Sperre fallen und schrieb dieselbe
 // Duo-Chemie über dieselben zwei nach acht Tagen wieder.
@@ -542,6 +546,58 @@ ok(_standTraeger.titel_sterne.length && _standTraeger.chronik_reihe.length
     && _standTraeger.titel_sterne.every(x => /^titel#/.test(x)) && _standTraeger.chronik_reihe.every(x => /^(gold|erstgold|reihe|neu)#/.test(x)),
    'Meistertitel und Reihe der Chronik tragen ihren Stand',
    [...new Set(_standTraeger.titel_sterne.concat(_standTraeger.chronik_reihe))].slice(0, 4).join(' · '));
+
+// ── Fun Facts nach unten [§C33] ──────────────────────────────────────
+// Vier Fragen tragen beide Richtungen mit demselben Bild (`zweiseitig`).
+// Vorher zeigte der Feed nur, wer zulegt: wer die meiste Elo verlor, stand
+// nie da. Geprüft an den echten Partien mit einem Los, das die Richtung
+// nach unten nimmt, wo es sie gibt: jede der vier zieht, rot (Karte, Bild,
+// `_newsIstNegativ`) und mit einem Titel nach unten; mit `ohneNeg` nie.
+const NEG_FRAGEN = ['form_aufwind', 'form_erwartung', 'form_gegen_laufbahn', 'duo_chemie'];
+const _negR = JSON.parse(K.eval(`JSON.stringify((function(){
+  const pm = pmap(), nameOf = id => pname(id), gesehen = {}, falsch = [], gesperrt = [], beispiele = [];
+  const t0 = Math.min(...matches.map(mts)) + 30 * 864e5, t1 = Math.max(...matches.map(mts));
+  for(let t = t0; t <= t1; t += 2 * 864e5){ const d = new Date(t); d.setHours(15, 30, 0, 0);
+    _ambientTemplatePool(d, pm, nameOf).forEach(x => { let r = null, z = null;
+      try { r = x.make(() => 0, false); z = x.make(() => 0, true); } catch(e){ falsch.push(x.key + ' ' + e); return; }
+      if(z && (z.dataRef || {}).neg) gesperrt.push(x.key);
+      if(!r || !(r.dataRef || {}).neg) return;
+      gesehen[x.key] = (gesehen[x.key] || 0) + 1;
+      const s = {id:'ambient_n', cat:r.cat, ic:r.ic, title:r.title, desc:r.desc, when:d, dataRef:Object.assign({type:'ambient', sub:x.key}, r.dataRef, r.vv != null ? {vv:r.vv, vl:r.vl} : {})};
+      if(!_newsIstNegativ(s)) falsch.push(x.key + ' nicht negativ');
+      if(!/class="ff [^"]*\\bneg\\b/.test(_faktBild(s, false) || '')) falsch.push(x.key + ' Bild ohne neg');
+      if(!/nf-neg/.test(_newsCardHtmlM2(s, false, false, '') || '')) falsch.push(x.key + ' Karte ohne nf-neg');
+      // Die Zahl rechts trägt das Vorzeichen, außer sie ist eine Quote.
+      if(/mehr als erwartet|\\bholt\\b/.test(r.title) || (!/%/.test(String(r.vv || '')) && !/^−/.test(String(r.vv || '−')))) falsch.push(x.key + ' nach oben: ' + r.title + ' ' + r.vv);
+      if(gesehen[x.key] === 1) beispiele.push(r.title);
+    }); }
+  return {gesehen, falsch:[...new Set(falsch)].slice(0, 5), gesperrt:[...new Set(gesperrt)], beispiele};
+})())`));
+ok(NEG_FRAGEN.every(k => _negR.gesehen[k] > 0) && Object.keys(_negR.gesehen).every(k => NEG_FRAGEN.includes(k)),
+   'vier Fragen ziehen an den echten Partien auch nach unten, sonst keine', JSON.stringify(_negR.gesehen));
+ok(!_negR.falsch.length && !_negR.gesperrt.length,
+   'ein Fun Fact nach unten ist rot, sagt es im Titel und bleibt aus, wenn die Richtung gesperrt ist',
+   _negR.falsch.concat(_negR.gesperrt).join(' · ') || _negR.beispiele.slice(0, 2).join(' · '));
+// Nie zwei nach unten hintereinander: geprüft mit einem Topf aus einer
+// Frage, die nur nach unten zeigt. Nach einer Karte nach unten bleibt der
+// Slot leer, nach einer anderen wird gezogen.
+const _negFolge = JSON.parse(K.eval(`JSON.stringify((function(){
+  const vorher = _cache._stories, pm = pmap(), nameOf = id => pname(id), pid = Object.keys(pm)[0], alt = _ambientTemplatePool;
+  const letzt = new Date(Math.max(...matches.map(mts)));
+  const tag = new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate() + 1, 15, 30), vor = new Date(tag.getTime() - 864e5);
+  const karte = () => ({cat:'personal', ic:'trendDown', prio:5, title:'Probe', desc:'Probe.', vv:'−120', vl:'Elo in 14 Tagen',
+    dataRef:{ambientPid:pid, neg:1, bild:{f:'aufwind', p:pid, v:[0, -10, -120], k:1}}});
+  const lauf = neg => { _cache._stories = [{id:'ambient_' + tagKey(vor) + '_15', when:vor, title:'Probe', desc:'', prio:20, cat:'league', ic:'chartBar',
+      dataRef:Object.assign({type:'ambient', sub:'liga_tempo', ambientRubrik:'liga'}, neg ? {neg:1} : {})}];
+    let neu = []; try { neu = _buildAmbientStories(tag, pm, nameOf, []) || []; } catch(e){ return String(e); }
+    return neu.filter(x => (x.dataRef || {}).sub === 'form_aufwind').length; };
+  let nachNeg = null, nachPos = null;
+  try { _ambientTemplatePool = () => [{key:'form_aufwind', make:karte}]; nachNeg = lauf(true); nachPos = lauf(false); }
+  finally { _ambientTemplatePool = alt; _cache._stories = vorher; _cache._snapshotConsolFrom = null; }
+  return {nachNeg, nachPos};
+})())`));
+ok(_negFolge.nachNeg === 0 && _negFolge.nachPos > 0,
+   'nach einem Fun Fact nach unten folgt keiner nach unten, nach einem anderen schon', JSON.stringify(_negFolge));
 
 // Ein Fun Fact gehört zu den drei Kalendertagen nach dem letzten Spieltag
 // (`AMBIENT_RUHE_TAGE`), danach bleibt er leer. Vorher stand in jeder Pause

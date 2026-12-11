@@ -41,7 +41,9 @@ function _faktBild(s, gross){
   if(!f) return '';
   let h = '';
   try { h = f(b, d) || ''; } catch(e){ h = ''; }
-  return h ? `<div class="ff ff-${esc(b.f)}${gross ? ' gross' : ''}">${h}</div>` : '';
+  // Nach unten (`neg`) zeichnet dasselbe Bild in Rot [§C25]: die Klasse
+  // gilt auch im Blatt und in der Übersicht, wo keine Karte darum liegt.
+  return h ? `<div class="ff ff-${esc(b.f)}${d.neg ? ' neg' : ''}${gross ? ' gross' : ''}">${h}</div>` : '';
 }
 
 // ── Das Rennen: die ersten drei als Balken ──────────────────────────────
@@ -446,7 +448,7 @@ const _FF_FORM = (() => {
     const dick = (1.6 + Math.min(1, (b.g | 0) / 60) * 4.4).toFixed(1);
     const mehr = b.m != null ? b.m : Math.round((b.w | 0) - (Number(b.e) || 0));
     return `<div class="ff-cm"><span class="ff-cm-p">${gesicht(b.a, 36)}${_ffNm(b.a)}</span>`
-      + `<span class="ff-cm-m"><svg viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"><path class="netz-l w" d="M4 32Q60 -8 116 32" stroke-width="${dick}"/></svg>`
+      + `<span class="ff-cm-m"><svg viewBox="0 0 120 34" preserveAspectRatio="none" aria-hidden="true"><path class="netz-l ${mehr < 0 ? 'l' : 'w'}" d="M4 32Q60 -8 116 32" stroke-width="${dick}"/></svg>`
       // Unter dem Bogen die gemeinsamen Partien; wie viele Siege mehr, sagt
       // der Titel, und die Bahn zeigt es als Abstand zwischen Balken und
       // Strich. Gespeicherte Karten ohne `g` tragen die Zahl im Bogen.

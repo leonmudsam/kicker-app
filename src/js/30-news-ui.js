@@ -486,6 +486,9 @@ function _newsIstNegativ(s){
   // Eine Insignium-Karte, die nur Rückfälle meldet, hat die Richtung nach
   // unten — sie wird nie Karte des Tages und trägt kein Gold [§C25].
   if(typ === 'insignium_tag') return (d.zuege || []).length > 0 && d.zuege.every(z => z && z.art === 'ab');
+  // Ein Fun Fact nach unten (`neg`, `zweiseitig` [28-news-ambient]) ist
+  // negativ wie eine Pleite: rote Kante, nie Karte des Tages, kein Glanz.
+  if(typ === 'ambient') return !!d.neg;
   return /loss|dry_spell/.test(typ) || d.rarity === 'negative';
 }
 

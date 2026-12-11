@@ -210,7 +210,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     const sub = (s.dataRef && s.dataRef.sub) || null;
     history.push({day: md[1], ts: new Date(md[1] + 'T00:00:00').getTime(), sub,
                   rubrik:(s.dataRef && s.dataRef.ambientRubrik) || rubrikVon(sub || ''),
-                  pids: pidsOf(s.dataRef), familie:familieVon(s.dataRef), stand:(s.dataRef && s.dataRef.stand) || null});
+                  pids: pidsOf(s.dataRef), familie:familieVon(s.dataRef), stand:(s.dataRef && s.dataRef.stand) || null,
+                  neg:!!(s.dataRef && s.dataRef.neg)});
   }
 
   for(const slot of dueSlots){
@@ -297,6 +298,17 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       if(standZeit[k] == null || h.ts > standZeit[k]){ standZeit[k] = h.ts; standZuletzt[k] = st[1]; }
     }
     const feedPids = feedPidsZwischen(refMs - 3 * _dayMs, slot.when.getTime());
+    // Nie zwei Fun Facts nach unten hintereinander [§C33]: eine Frage kann
+    // beide Richtungen tragen (`neg`), und ohne diese Sperre standen an
+    // zwei stillen Tagen zwei Formtiefs untereinander. Gemeint ist die
+    // Karte direkt davor, auch eine desselben Tages, und die danach, wenn
+    // ein nachgetragener Tag vor einer gespeicherten liegt.
+    let vorige = null, danach = null;
+    for(const h of history){
+      if(h.ts <= refMs && (!vorige || h.ts >= vorige.ts)) vorige = h;
+      if(h.ts > refMs && (!danach || h.ts < danach.ts)) danach = h;
+    }
+    const ohneNeg = !!((vorige && vorige.neg) || (danach && danach.neg));
 
     const rng = _ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour));
     // Die Vorlagen in geseedeter Reihenfolge; sie entscheidet nur noch bei
@@ -332,7 +344,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       const t = templates[idx], l = [], titel = new Set();
       for(let k = 0; k < 3; k++){
         let res = null;
-        try { res = t.make(_ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour + '_' + t.key + '_' + k))); } catch(e){ res = null; }
+        try { res = t.make(_ambientRng(_ambientHash(slot.dateKey + '_' + slot.slotHour + '_' + t.key + '_' + k)), ohneNeg); } catch(e){ res = null; }
         if(res && !titel.has(res.title)){ titel.add(res.title); l.push(res); }
         if(!res) break;
       }
@@ -383,6 +395,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
         }
         for(const res of kartenVon(idx)){
           const pids = pidsOf(res.dataRef);
+          if(ohneNeg && res.dataRef && res.dataRef.neg) continue;
           if(pass < 2){
             // Sowohl heute schon gefeierte (usedPids) als auch in den letzten
             // AMBIENT_PLAYER_COOLDOWN_DAYS Tagen gefeierte (recentPids) Köpfe meiden.
@@ -412,7 +425,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     // diesen Eintrag bereits und meidet Typ und Kopf.
     history.push({day: slot.dateKey, ts: refMs, sub: chosenKey,
                   rubrik:rubrikVon(chosenKey), pids: pidsOf(chosen.dataRef), familie:familieVon(chosen.dataRef),
-                  stand:(chosen.dataRef && chosen.dataRef.stand) || null});
+                  stand:(chosen.dataRef && chosen.dataRef.stand) || null, neg:!!(chosen.dataRef && chosen.dataRef.neg)});
 
     out.push({
       id:    slotId,
@@ -601,6 +614,18 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // genau die Wiederholung, die sie verhindern soll. Ein Superlativ steht
   // nur im Satz, wenn der Gezogene der Erste ist.
   const ziehe = (l, rng) => l[Math.min(l.length - 1, Math.floor((rng ? rng() : 0) * Math.min(3, l.length)))];
+  // Beide Richtungen einer Frage [§C33]: wer am meisten verliert, steht
+  // unter derselben Frage wie wer am meisten holt, mit demselben Bild in
+  // umgekehrter Richtung (`neg`, rot). Zieht beides, entscheidet das Los
+  // der Karte; `ohneNeg` sperrt die Richtung nach unten, wenn die Karte
+  // davor schon nach unten zeigte. Gerechnet wird die zweite Richtung erst,
+  // wenn sie gebraucht wird, aus denselben Zahlen (`lage`).
+  const zweiseitig = (rng, ohneNeg, hoch, tief) => {
+    const h = hoch(), t = ohneNeg ? null : tief();
+    if(t) t.dataRef = Object.assign({}, t.dataRef, {neg:1});
+    if(h && t) return (rng ? rng() : 1) < .5 ? t : h;
+    return h || t;
+  };
   const wort = n => ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'][n] || String(n);
   // Der erste Tag des Fensters, so wie ihn die Erklärung im Blatt nennt.
   // Liegt der Anfang des Fensters vor dem ersten Spieltag, nennt der Satz
@@ -651,32 +676,41 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // So viele andere braucht ein „die meisten“ oder „die längste“: gegen
   // einen einzigen hieß „länger als jede Serie der Liga“ nichts.
   const VERGLEICH_ANDERE = 3;
-  T.push({ key:'form_aufwind', make: rng => {
-    const ids = activePids.filter(id => { const x = von(id);
-      return x && x.g14 >= AUFWIND_MIN_PARTIEN && x.gV >= AUFWIND_MIN_DAVOR && x.d14 >= AUFWIND_MIN_ELO && x.d14 > x.dV; });
-    const r = besteNach(ids, id => von(id).d14);
-    if(!r.length) return null;
-    const pid = ziehe(r, rng).id, x = von(pid), plus = Math.round(x.d14), vor = Math.round(x.dV);
-    const ks = [...x.tage.keys()].sort();
-    let sum = 0;
-    const v = [0].concat(ks.map(k => Math.round(sum += x.tage.get(k))));
-    const k = ks.filter(z => z[0] === 'a').length;
-    // Die Spieltage des Fensters für das Blatt: Tag, Elo, Partien.
-    const tg = ks.filter(z => z[0] === 'b').map(z => { const d = new Date(z.slice(1) + 'T12:00:00');
-      return [datumFmt(d, 'wt').slice(0, 2) + ' ' + datumFmt(d, 'tm'), Math.round(x.tage.get(z)), x.tageN.get(z)]; });
-    // Der Satz nennt den Nächsten: hinter dem Ersten den Zweiten, sonst den,
-    // der noch mehr holte.
-    const i = r.findIndex(y => y.id === pid), neben = i === 0 ? r[1] : r[0];
-    const zweiter = neben ? {p:neben.id, d:Math.round(von(neben.id).d14), vorn:i !== 0} : null;
-    return { cat:'personal', ic:'trendUp', prio:5, anlass:zuletzt(pid),
-      // Der Titel vergleicht, statt eine Zahl zu nennen: „holt in 14 Tagen
-      // 287 Elo" sagte nicht, ob das viel ist. Das Plus steht im Bild.
-      title:`${nameOf(pid)} holt in 14 Tagen mehr Elo als in sechs Wochen davor`,
-      desc:`Gezählt sind die Elo-Punkte aller Partien seit dem ${seit14}, über die Grenze des Monats hinweg. `
-        + `Zum Vergleich stehen die sechs Wochen davor. Ein Aufwind braucht mindestens ${AUFWIND_MIN_ELO} Elo und mehr als in diesen sechs Wochen.`,
-      vv:'+' + plus, vl:'Elo in 14 Tagen',
-      dataRef:{ ambientPid:pid, bild:{f:'aufwind', p:pid, v, k, d:plus, vor, g:x.g14, w:x.w14,
-        x:[datumFmt(new Date(ab56), 'tm'), datumFmt(now, 'tm')], nb:zweiter, tg} } };
+  // Nach unten dieselbe Frage: wer in den vierzehn Tagen mindestens
+  // AUFWIND_MIN_ELO verliert und mehr als in den sechs Wochen davor.
+  T.push({ key:'form_aufwind', make: (rng, ohneNeg) => {
+    const karte = vz => {
+      const ids = activePids.filter(id => { const x = von(id);
+        return x && x.g14 >= AUFWIND_MIN_PARTIEN && x.gV >= AUFWIND_MIN_DAVOR && vz * x.d14 >= AUFWIND_MIN_ELO && vz * x.d14 > vz * x.dV; });
+      const r = besteNach(ids, id => vz * von(id).d14);
+      if(!r.length) return null;
+      const pid = ziehe(r, rng).id, x = von(pid), plus = Math.round(x.d14), vor = Math.round(x.dV);
+      const ks = [...x.tage.keys()].sort();
+      let sum = 0;
+      const v = [0].concat(ks.map(k => Math.round(sum += x.tage.get(k))));
+      const k = ks.filter(z => z[0] === 'a').length;
+      // Die Spieltage des Fensters für das Blatt: Tag, Elo, Partien.
+      const tg = ks.filter(z => z[0] === 'b').map(z => { const d = new Date(z.slice(1) + 'T12:00:00');
+        return [datumFmt(d, 'wt').slice(0, 2) + ' ' + datumFmt(d, 'tm'), Math.round(x.tage.get(z)), x.tageN.get(z)]; });
+      // Der Satz nennt den Nächsten: hinter dem Ersten den Zweiten, sonst den,
+      // der noch mehr holte (oder verlor).
+      const i = r.findIndex(y => y.id === pid), neben = i === 0 ? r[1] : r[0];
+      const zweiter = neben ? {p:neben.id, d:Math.round(von(neben.id).d14), vorn:i !== 0} : null;
+      const neg = vz < 0;
+      return { cat:'personal', ic:neg ? 'trendDown' : 'trendUp', prio:5, anlass:zuletzt(pid),
+        // Der Titel vergleicht, statt eine Zahl zu nennen: „holt in 14 Tagen
+        // 287 Elo" sagte nicht, ob das viel ist. Das Plus steht im Bild.
+        title:neg ? `${nameOf(pid)} verliert in 14 Tagen mehr Elo als in sechs Wochen davor`
+          : `${nameOf(pid)} holt in 14 Tagen mehr Elo als in sechs Wochen davor`,
+        desc:`Gezählt sind die Elo-Punkte aller Partien seit dem ${seit14}, über die Grenze des Monats hinweg. `
+          + `Zum Vergleich stehen die sechs Wochen davor. `
+          + (neg ? `Genannt wird, wer mindestens ${AUFWIND_MIN_ELO} Elo verliert und mehr als in diesen sechs Wochen.`
+            : `Ein Aufwind braucht mindestens ${AUFWIND_MIN_ELO} Elo und mehr als in diesen sechs Wochen.`),
+        vv:(neg ? '−' : '+') + Math.abs(plus), vl:'Elo in 14 Tagen',
+        dataRef:{ ambientPid:pid, bild:{f:'aufwind', p:pid, v, k, d:plus, vor, g:x.g14, w:x.w14,
+          x:[datumFmt(new Date(ab56), 'tm'), datumFmt(now, 'tm')], nb:zweiter, tg} } };
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
   }});
 
   // ── 2. Über der Erwartung: mehr Siege, als die Elo aller vier versprach ─
@@ -690,47 +724,60 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // der vierzehn Tage zwischen 1,5 und 7, und darunter trennte ihn vom
   // Zweiten oft eine Zehntelpartie.
   const ERWARTUNG_MIN_PARTIEN = 10, ERWARTUNG_MIN_PLUS = 3;
-  T.push({ key:'form_erwartung', make: rng => {
+  // Nach unten: wer so viele Partien weniger gewinnt, als die Elo sagt.
+  T.push({ key:'form_erwartung', make: (rng, ohneNeg) => {
     const ids = activePids.filter(id => { const x = von(id); return x && x.g14 >= ERWARTUNG_MIN_PARTIEN; });
-    const r = besteNach(ids, id => von(id).w14 - von(id).e14).filter(y => y.v > 0);
-    const q = r.filter(y => y.v >= ERWARTUNG_MIN_PLUS);
-    if(!q.length) return null;
-    const c = ziehe(q, rng), pid = c.id, x = von(pid), i = r.indexOf(c);
-    // Die Zeilen sind die ersten drei, der Gezogene steht darin; ist er
-    // Vierter, steht er als dritte Zeile.
-    const zeilen = r.slice(0, 3).concat(i > 2 ? [c] : []).slice(-3).map(y => { const z = von(y.id);
-      return {p:y.id, w:z.w14, g:z.g14, e:+z.e14.toFixed(1), hell:y === c ? 1 : 0}; });
-    const neben = i === 0 ? r[1] : r[0];
-    return { cat:'personal', ic:'sollPlus', prio:5, anlass:zuletzt(pid),
-      title:`${nameOf(pid)} gewinnt ${Math.round(c.v)} Partien mehr als erwartet`,
-      desc:`Vor jeder Partie gibt die Elo der Spieler beider Teams jedem Team eine Siegchance. `
-        + `Zusammengezählt ergeben die Chancen der Partien seit dem ${seit14} die erwarteten Siege. `
-        + `Vorn steht, wer gegen Stärkere gewinnt, nicht wer mit Starken spielt.`,
-      vv:'+' + Math.round(c.v), vl:'Siege mehr als erwartet',
-      dataRef:{ ambientPid:pid, bild:{f:'erwartung', z:zeilen,
-        fav:[x.fav[0], x.fav[1], +x.fav[2].toFixed(1)], aus:[x.aus[0], x.aus[1], +x.aus[2].toFixed(1)]} } };
+    const karte = vz => {
+      const r = besteNach(ids, id => vz * (von(id).w14 - von(id).e14)).filter(y => y.v > 0);
+      const q = r.filter(y => y.v >= ERWARTUNG_MIN_PLUS);
+      if(!q.length) return null;
+      const c = ziehe(q, rng), pid = c.id, x = von(pid), i = r.indexOf(c), neg = vz < 0;
+      // Die Zeilen sind die ersten drei, der Gezogene steht darin; ist er
+      // Vierter, steht er als dritte Zeile.
+      const zeilen = r.slice(0, 3).concat(i > 2 ? [c] : []).slice(-3).map(y => { const z = von(y.id);
+        return {p:y.id, w:z.w14, g:z.g14, e:+z.e14.toFixed(1), hell:y === c ? 1 : 0}; });
+      return { cat:'personal', ic:neg ? 'sollMinus' : 'sollPlus', prio:5, anlass:zuletzt(pid),
+        title:`${nameOf(pid)} gewinnt ${Math.round(c.v)} Partien ${neg ? 'weniger' : 'mehr'} als erwartet`,
+        desc:`Vor jeder Partie gibt die Elo der Spieler beider Teams jedem Team eine Siegchance. `
+          + `Zusammengezählt ergeben die Chancen der Partien seit dem ${seit14} die erwarteten Siege. `
+          + (neg ? `Genannt wird, wer gegen Schwächere verliert, nicht wer mit Schwachen spielt.`
+            : `Vorn steht, wer gegen Stärkere gewinnt, nicht wer mit Starken spielt.`),
+        vv:(neg ? '−' : '+') + Math.round(c.v), vl:neg ? 'Siege weniger als erwartet' : 'Siege mehr als erwartet',
+        dataRef:{ ambientPid:pid, bild:{f:'erwartung', z:zeilen,
+          fav:[x.fav[0], x.fav[1], +x.fav[2].toFixed(1)], aus:[x.aus[0], x.aus[1], +x.aus[2].toFixed(1)]} } };
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
   }});
 
   // ── 3. Form gegen Laufbahn: die Quote der vierzehn Tage gegen die davor ─
   // „Beste Siegquote der letzten 14 Tage" stand hier und kürte meist, wer
-  // ohnehin am meisten gewinnt. Gefragt ist, wer über sich selbst
-  // hinauswächst: die Laufbahn davor ist der Maßstab. Nur nach oben — ein
-  // Formtief ist kein Fun Fact über jemanden [§C33].
+  // ohnehin am meisten gewinnt. Gefragt ist, wer über oder unter sich
+  // selbst spielt: die Laufbahn davor ist der Maßstab. Beide Richtungen
+  // [§C33], je unter sich: nach oben die drei, die am weitesten zulegen,
+  // nach unten die drei, die am weitesten nachlassen.
   const FORM_MIN_PARTIEN = 10, FORM_MIN_LAUFBAHN = 40, FORM_MIN_ABSTAND = .12;
-  T.push({ key:'form_gegen_laufbahn', make: rng => {
+  T.push({ key:'form_gegen_laufbahn', make: (rng, ohneNeg) => {
     const ids = activePids.filter(id => { const x = von(id); return x && x.g14 >= FORM_MIN_PARTIEN && x.gV >= FORM_MIN_LAUFBAHN; });
-    const r = besteNach(ids, id => { const x = von(id); return x.w14 / x.g14 - x.wV / x.gV; }).filter(y => y.v > 0);
-    const q = r.filter(y => y.v >= FORM_MIN_ABSTAND);
-    if(!q.length) return null;
-    const c = ziehe(q, rng), pid = c.id, x = von(pid), jetztQ = pct(x.w14 / x.g14), sonst = pct(x.wV / x.gV);
-    const zeilen = r.slice(0, 3).concat(r.indexOf(c) > 2 ? [c] : []).slice(-3).map(y => { const z = von(y.id);
-      return {p:y.id, v:pct(z.wV / z.gV), j:pct(z.w14 / z.g14), g:z.g14, w:z.w14, hell:y === c ? 1 : 0}; });
-    return { cat:'personal', ic:'steigerung', prio:5, anlass:zuletzt(pid),
-      title:`${nameOf(pid)} gewinnt zuletzt ${jetztQ}\u00a0% der Partien`,
-      desc:`Verglichen ist die Siegquote der Partien seit dem ${seit14} mit der ganzen Laufbahn davor. `
-        + `Genannt wird, wer zuletzt ${FORM_MIN_PARTIEN} und davor ${FORM_MIN_LAUFBAHN} Partien gespielt hat, und nur nach oben.`,
-      vv:jetztQ + '\u00a0%', vl:'Siegquote in 14 Tagen',
-      dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
+    const karte = vz => {
+      const r = besteNach(ids, id => { const x = von(id); return vz * (x.w14 / x.g14 - x.wV / x.gV); }).filter(y => y.v > 0);
+      const q = r.filter(y => y.v >= FORM_MIN_ABSTAND);
+      if(!q.length) return null;
+      const c = ziehe(q, rng), pid = c.id, x = von(pid), jetztQ = pct(x.w14 / x.g14), sonst = pct(x.wV / x.gV), neg = vz < 0;
+      const zeilen = r.slice(0, 3).concat(r.indexOf(c) > 2 ? [c] : []).slice(-3).map(y => { const z = von(y.id);
+        return {p:y.id, v:pct(z.wV / z.gV), j:pct(z.w14 / z.g14), g:z.g14, w:z.w14, hell:y === c ? 1 : 0}; });
+      return { cat:'personal', ic:neg ? 'sollMinus' : 'steigerung', prio:5, anlass:zuletzt(pid),
+        // Nach unten nennt der Titel die Laufbahn mit: „gewinnt zuletzt 38 %
+        // der Partien" läse sich ohne sie wie ein Lob. Das Bild zeigt die
+        // Quoten als Punkte und nur den Abstand als Zahl.
+        title:neg ? `${nameOf(pid)} gewinnt zuletzt ${jetztQ}\u00a0% der Partien statt ${sonst}\u00a0%`
+          : `${nameOf(pid)} gewinnt zuletzt ${jetztQ}\u00a0% der Partien`,
+        desc:`Verglichen ist die Siegquote der Partien seit dem ${seit14} mit der ganzen Laufbahn davor. `
+          + `Genannt wird, wer zuletzt ${FORM_MIN_PARTIEN} und davor ${FORM_MIN_LAUFBAHN} Partien gespielt hat, `
+          + (neg ? `unter denen, die nachlassen.` : `unter denen, die zulegen.`),
+        vv:jetztQ + '\u00a0%', vl:'Siegquote in 14 Tagen',
+        dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
   }});
 
   // ── 5. Die Chronik einer Laufbahn ───────────────────────────────────
@@ -847,7 +894,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // Monat mit demselben Satz wieder da („Leon und Martin gewinnen sechs
   // Partien mehr als erwartet", 5.08. und 9.09.).
   const CHEMIE_MIN_PARTIEN = 12, CHEMIE_MIN_WERT = .05, CHEMIE_MIN_ZULETZT = 1;
-  T.push({ key:'duo_chemie', make: rng => {
+  // Nach unten dasselbe mit umgekehrtem Vorzeichen: ein Duo, das zusammen
+  // weniger gewinnt, als die Elo sagt, ab denselben Schwellen.
+  T.push({ key:'duo_chemie', make: (rng, ohneNeg) => {
     const duo = {};
     lage().bis.forEach(m => {
       const e = m.exp_a != null && isFinite(m.exp_a) ? Number(m.exp_a) : .5;
@@ -861,27 +910,31 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         });
     });
     const wert = k => duo[k].s / (duo[k].g + POS_SCHRUMPF);
-    const ks = Object.keys(duo).filter(k => duo[k].g >= CHEMIE_MIN_PARTIEN && duo[k].t >= ab14 && wert(k) >= CHEMIE_MIN_WERT
-        && duo[k].w14 - duo[k].e14 >= CHEMIE_MIN_ZULETZT)
-      .sort((a, b) => wert(b) - wert(a) || duo[b].g - duo[a].g || (a < b ? -1 : 1));
-    if(!ks.length) return null;
-    const k = ziehe(ks, rng), d = duo[k], [a, b] = k.split('|');
-    // Gewählt wird nach der Rechnung des Netzes; gesagt wird, was man
-    // nachzählen kann: Siege gegen die Siege, die die Elo erwarten ließ.
-    // „Kein Duo spielt deutlicher über der Erwartung als …" verstand beim
-    // ersten Lesen niemand.
-    const pp = Math.round(wert(k) * 100), mehr = Math.round(d.w - d.e);
-    const nn = `${nameOf(a)} und ${nameOf(b)}`;
-    return { cat:'team', ic:'duo', prio:5, anlass:d.t,
-      title:mehr >= 2 ? `${nn} gewinnen ${wort(mehr)} Partien mehr als erwartet` : `${nn} gewinnen zusammen mehr als erwartet`,
-      // Der Satz sagt, woher die Erwartung kommt. „Die Elo der vier ließ
-      // 43,7 erwarten" warf die Frage auf, was die Gegner damit zu tun haben.
-      desc:`Vor jeder gemeinsamen Partie gibt die Elo beider Duos eine Siegchance; zusammengezählt sind das die erwarteten Siege. `
-        + `Genannt wird ein Duo ab ${CHEMIE_MIN_PARTIEN} gemeinsamen Partien, das seit dem ${seit14} zusammen spielte.`,
-      vv:'+' + mehr, vl:'Siege mehr als erwartet',
-      // Ohne zweites Duo im Bild: eine Karte über ein Duo zeigte zwei, und
-      // „Julian und Henry · 18 Partien" hatte mit der Aussage nichts zu tun.
-      dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'chemie', a, b, pp, m:mehr, g:d.g, w:d.w, e:+d.e.toFixed(1)} } };
+    const karte = vz => {
+      const ks = Object.keys(duo).filter(k => duo[k].g >= CHEMIE_MIN_PARTIEN && duo[k].t >= ab14 && vz * wert(k) >= CHEMIE_MIN_WERT
+          && vz * (duo[k].w14 - duo[k].e14) >= CHEMIE_MIN_ZULETZT)
+        .sort((a, b) => vz * (wert(b) - wert(a)) || duo[b].g - duo[a].g || (a < b ? -1 : 1));
+      if(!ks.length) return null;
+      const k = ziehe(ks, rng), d = duo[k], [a, b] = k.split('|'), neg = vz < 0;
+      // Gewählt wird nach der Rechnung des Netzes; gesagt wird, was man
+      // nachzählen kann: Siege gegen die Siege, die die Elo erwarten ließ.
+      // „Kein Duo spielt deutlicher über der Erwartung als …" verstand beim
+      // ersten Lesen niemand.
+      const pp = Math.round(wert(k) * 100), mehr = Math.round(vz * (d.w - d.e));
+      const nn = `${nameOf(a)} und ${nameOf(b)}`, wie = neg ? 'weniger' : 'mehr';
+      return { cat:'team', ic:neg ? 'sollMinus' : 'duo', prio:5, anlass:d.t,
+        title:mehr >= 2 ? `${nn} gewinnen ${wort(mehr)} Partien ${wie} als erwartet` : `${nn} gewinnen zusammen ${wie} als erwartet`,
+        // Der Satz sagt, woher die Erwartung kommt. „Die Elo der vier ließ
+        // 43,7 erwarten" warf die Frage auf, was die Gegner damit zu tun haben.
+        desc:`Vor jeder gemeinsamen Partie gibt die Elo beider Duos eine Siegchance; zusammengezählt sind das die erwarteten Siege. `
+          + `Genannt wird ein Duo ab ${CHEMIE_MIN_PARTIEN} gemeinsamen Partien, das seit dem ${seit14} zusammen spielte.`,
+        vv:(neg ? '−' : '+') + mehr, vl:neg ? 'Siege weniger als erwartet' : 'Siege mehr als erwartet',
+        // Ohne zweites Duo im Bild: eine Karte über ein Duo zeigte zwei, und
+        // „Julian und Henry · 18 Partien" hatte mit der Aussage nichts zu tun.
+        // `m` trägt das Vorzeichen: der Bogen ist darunter rot wie im Netz.
+        dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'chemie', a, b, pp, m:vz * mehr, g:d.g, w:d.w, e:+d.e.toFixed(1)} } };
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
   }});
 
   // ── 7. Die Rolle: wo jemand spielt und wo er besser ist ─────────────
@@ -1544,7 +1597,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // ── 17. Der Monat gegen den Monat davor ───────────────────────────────
   // Wer jetzt auf dem Podest des Monats steht und den Monat davor weit
   // hinten beendete — der Sprung zwischen zwei Saisons. Ein Platz ist nur
-  // auf dem Podest ein Fun Fact [§C33], also nur nach oben. Die Plätze der
+  // auf dem Podest ein Fun Fact [§C33], also nur nach oben: wer vom Podest
+  // des Vormonats fällt, zeigt schon der Rückblick (`saison_rueckblick`). Die Plätze der
   // letzten Monate stehen im Bild als Reihe, wie im Positionsverlauf.
   // Ab VERGLEICH_MIN_PARTIEN Partien in beiden Monaten und VERGLEICH_SPRUNG
   // Plätzen Sprung, ab dem 8. des Monats.
