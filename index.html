@@ -7492,7 +7492,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.8e0e6c49';
+const BUILD_VERSION='2026.12.11.d0b1a992';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -24560,7 +24560,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const desc = `Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. `
       + `Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`;
     return { cat:'history', ic:'trophy', prio:4, title, desc:desc.trim(), anlass:schluss, vv:String(alleVerschieden ? N : k), vl:'Meistertitel',
-      dataRef:{ ambientPids:alleVerschieden ? [] : [eins], bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate} } };
+      dataRef:{ ambientPids:alleVerschieden ? [] : [eins], bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
+        alt:N > monate.length ? [N - monate.length, alleVerschieden ? 0 : meister.slice(0, -monate.length).filter(x => x[1] === eins).length] : null} } };
   }});
 
   const PRESTIGE_ENG = .03, PRESTIGE_MIN = 300;
@@ -30378,10 +30379,13 @@ const _FF_FORM = (() => {
   const meister = b => {
     const m = (b.m || []).filter(x => pm()[x[1]]);
     if(m.length < 2) return '';
+    const a = b.alt, wer = b.hl && pm()[b.hl] ? pm()[b.hl].name : null;
+    const davor = a && a[0] > 0 ? `<span>Davor ${a[0] === 1 ? 'ein Monat' : a[0] + ' Monate'}`
+      + (wer ? `, ${a[1] ? (a[1] === 1 ? 'ein Titel' : a[1] + ' Titel') : 'kein Titel'} für ${esc(wer)}` : '') + `</span>` : '';
     return `<div class="ff-ms" style="--n:${m.length}">` + m.map((x, i) => `<span class="ff-ms-c${!b.hl || x[1] === b.hl ? ' hl' : ''}" style="--k:${i}">`
       + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0])}</small>${STERN}${gesicht(x[1], 30)}${_ffNm(x[1])}`
       + `<b class="num">${zahl(x[2])}</b>${x[4] != null ? `<i class="num">+${zahl(x[2] - x[4])}</i>` : ''}</span>`).join('') + `</div>`
-      + `<div class="ff-leg"><span>Elo zum Monatsende und Vorsprung</span></div>`;
+      + `<div class="ff-leg"><span>Elo zum Monatsende und Vorsprung</span>${davor}</div>`;
   };
 
   const leiter = b => {

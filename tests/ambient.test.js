@@ -741,7 +741,7 @@ const _ligen = JSON.parse(K.eval(`(function(){
         // Ein Countdown auf eine Marke, einen Höchststand oder einen Rekord:
         // den Anlass feiert die Karte der Partie, die ihn erreicht. „fehlen
         // 14 Elo zum eigenen Höchststand" fing das engere Muster vorher nicht.
-        if(/\\b(fehl(t|en)|steht (kurz )?vor (dem|der|einem))\\b/.test(r.title)) z.countdown.push(x.key + ': ' + r.title);
+        if(/\\b(fehl(t|en)|steht (kurz )?vor (dem|der|einem)|braucht noch)\\b/.test(r.title)) z.countdown.push(x.key + ': ' + r.title);
         const txt = r.title + ' ' + r.desc;
         if(/undefined|NaN|\\[object/.test(txt)) f.push(art + ' ' + x.key + ': ' + txt);
         (txt.match(/\\b(\\d{2})\\.(\\d{2})\\.(?!\\d)/g) || []).forEach(dm => {
@@ -814,6 +814,19 @@ const _tempo = JSON.parse(K.eval(`(function(){
   finally { matches = alt; players = altP; invalidateCache(); }
   return JSON.stringify(f);
 })()`));
+// Die Meister nach Jahren der Liga: das Bild zeigt die letzten sechs
+// Monate und fasst die davor in einem Satz zusammen. Nach vierzig Monaten
+// stand „holte fünf der vierzig Meistertitel“ über sechs Monaten, von den
+// übrigen war nichts zu sehen.
+const _msAlt = JSON.parse(K.eval(`(function(){
+  const ps = players.filter(p => !p.hidden).slice(0, 3), sids = ['2026-03','2026-04','2026-05','2026-06','2026-07','2026-08'];
+  const m = sids.map((sid, i) => [sid, ps[i % 3].id, 1100, ps[(i + 1) % 3].id, 1080]);
+  const bild = (hl, alt) => _faktBild({id:'m', dataRef:{type:'ambient', sub:'titel_sterne', bild:{f:'meister', hl, m, alt}}}) || '';
+  return JSON.stringify({mit:bild(ps[0].id, [34, 3]).indexOf('Davor 34 Monate, 3 Titel für ' + esc(ps[0].name)) >= 0,
+    ohne:bild(null, [1, 0]).indexOf('Davor ein Monat<') >= 0, kurz:bild(ps[0].id, null).indexOf('Davor') < 0});
+})()`));
+ok(_msAlt.mit && _msAlt.ohne && _msAlt.kurz, 'die Meister zeigen sechs Monate und fassen die davor in einem Satz zusammen',
+   JSON.stringify(_msAlt));
 ok(_tempo.length === 0, 'das Tempo der Liga zieht, wenn ein Monat mehr Partien je Spieltag trägt als die drei davor, mit Tacho und Wert',
    _tempo.join(' · ') || 'fünf je Spieltag gegen zwei');
 

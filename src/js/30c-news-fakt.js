@@ -625,10 +625,16 @@ const _FF_FORM = (() => {
   const meister = b => {
     const m = (b.m || []).filter(x => pm()[x[1]]);
     if(m.length < 2) return '';
+    // Die Monate vor den gezeigten in einem Satz: nach Jahren der Liga
+    // stand darüber „holte fünf der vierzig Meistertitel“, und von den
+    // übrigen vierunddreißig Monaten war nichts zu sehen.
+    const a = b.alt, wer = b.hl && pm()[b.hl] ? pm()[b.hl].name : null;
+    const davor = a && a[0] > 0 ? `<span>Davor ${a[0] === 1 ? 'ein Monat' : a[0] + ' Monate'}`
+      + (wer ? `, ${a[1] ? (a[1] === 1 ? 'ein Titel' : a[1] + ' Titel') : 'kein Titel'} für ${esc(wer)}` : '') + `</span>` : '';
     return `<div class="ff-ms" style="--n:${m.length}">` + m.map((x, i) => `<span class="ff-ms-c${!b.hl || x[1] === b.hl ? ' hl' : ''}" style="--k:${i}">`
       + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0])}</small>${STERN}${gesicht(x[1], 30)}${_ffNm(x[1])}`
       + `<b class="num">${zahl(x[2])}</b>${x[4] != null ? `<i class="num">+${zahl(x[2] - x[4])}</i>` : ''}</span>`).join('') + `</div>`
-      + `<div class="ff-leg"><span>Elo zum Monatsende und Vorsprung</span></div>`;
+      + `<div class="ff-leg"><span>Elo zum Monatsende und Vorsprung</span>${davor}</div>`;
   };
 
   // ── Die Leiter: Bahnen des Prestiges mit den Stufen als Sprossen ──

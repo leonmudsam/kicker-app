@@ -1320,7 +1320,12 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const desc = `Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. `
       + `Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`;
     return { cat:'history', ic:'trophy', prio:4, title, desc:desc.trim(), anlass:schluss, vv:String(alleVerschieden ? N : k), vl:'Meistertitel',
-      dataRef:{ ambientPids:alleVerschieden ? [] : [eins], bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate} } };
+      // Gezeigt sind die letzten sechs Monate; was davor liegt, fasst `alt`
+      // zusammen (Monate davor, davon Titel des Genannten). Nach vierzig
+      // Monaten nannte der Titel „fünf der vierzig“, und das Bild zeigte
+      // sechs Monate ohne ein Wort über die übrigen vierunddreißig.
+      dataRef:{ ambientPids:alleVerschieden ? [] : [eins], bild:{f:'meister', hl:alleVerschieden ? null : eins, m:monate,
+        alt:N > monate.length ? [N - monate.length, alleVerschieden ? 0 : meister.slice(0, -monate.length).filter(x => x[1] === eins).length] : null} } };
   }});
 
   // ── 13. Die Leiter der Liga: das Prestige der Spitze ────────────────
