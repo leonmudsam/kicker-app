@@ -7468,7 +7468,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.10.2939b835';
+const BUILD_VERSION='2026.12.11.89b8d229';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -10616,31 +10616,38 @@ function _posvPfad(pts){
 function posvVorschauHtml(sid){
   const data = getSeasonPositionHistory(sid);
   if(data.empty || !data.activeIds.length || !data.lastDay) return '';
-  const N = data.activeIds.length, D = data.lastDay;
+  const ids = data.activeIds.filter(id => _posvJetzt(data, id) !== null)
+    .sort((a, b) => _posvJetzt(data, a) - _posvJetzt(data, b));
+  if(ids.length < 2) return '';
+  return posvMiniSvg({N:data.activeIds.length, D:data.lastDay, st:data.spielTage || [],
+    r:ids.map(id => [id, (data.positionsByDay[id] || []).map(p => p === null ? 0 : p), data.colorOf[id] || '#888'])});
+}
+
+function posvMiniSvg(o){
+  const N = Math.max(1, o.N | 0), D = Math.max(1, o.D | 0), r = o.r || [];
   const W = 320, H = 132, ML = N >= 10 ? 22 : 16, MR = 10, MT = 8, MB = 16;
   const PW = W - ML - MR, PH = H - MT - MB;
   const xOf = day => ML + (D <= 1 ? PW / 2 : (day - 1) / (D - 1) * PW);
   const yOf = pos => MT + (N <= 1 ? PH / 2 : (pos - 1) / (N - 1) * PH);
-  const ids = data.activeIds.filter(id => _posvJetzt(data, id) !== null)
-    .sort((a, b) => _posvJetzt(data, a) - _posvJetzt(data, b));
-  if(ids.length < 2) return '';
+  const hl = new Set(o.hl || []), platz = id => r.findIndex(z => z[0] === id) + 1;
+  const vorn = id => hl.size ? hl.has(id) || platz(id) <= 3 : platz(id) <= 3;
   let linien = '', punkte = '';
-  ids.slice().reverse().forEach(id => {
-    const arr = data.positionsByDay[id] || [];
+  r.slice().reverse().forEach(([id, arr, c]) => {
     const pts = [];
-    arr.forEach((p, i) => { if(p !== null) pts.push({x:xOf(i + 1), y:yOf(p)}); });
+    (arr || []).forEach((p, i) => { if(p > 0) pts.push({x:xOf(i + 1), y:yOf(p)}); });
     if(!pts.length) return;
-    const vorn = _posvJetzt(data, id) <= 3;
-    const c = data.colorOf[id] || '#888';
-    linien += `<path class="posv-mini-l${vorn ? '' : ' leise'}" d="${_posvPfad(pts)}" stroke="${c}"/>`;
+    const v = vorn(id), k = v ? '' : ' leise';
+    linien += `<path class="posv-mini-l${k}${hl.has(id) ? ' hl' : ''}" d="${_posvPfad(pts)}" stroke="${c}"/>`;
     const e = pts[pts.length - 1];
-    punkte += `<circle class="posv-mini-p${vorn ? '' : ' leise'}" cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="${vorn ? 3.4 : 2.2}" fill="${c}"/>`;
+    punkte += `<circle class="posv-mini-p${k}" cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="${v ? 3.4 : 2.2}" fill="${c}"/>`;
   });
-  const st = (data.spielTage || []).map(d => `<circle class="posv-st" cx="${xOf(d).toFixed(1)}" cy="${H - 5}" r="1.8"/>`).join('');
+  const st = (o.st || []).map(d => `<circle class="posv-st" cx="${xOf(d).toFixed(1)}" cy="${H - 5}" r="1.8"/>`).join('');
   const raster = Array.from({length:N}, (_, i) => `<line x1="${ML}" x2="${ML + PW}" y1="${yOf(i + 1).toFixed(1)}" y2="${yOf(i + 1).toFixed(1)}"/>`).join('');
   const pm = pmap();
-  const legende = ids.slice(0, 3).map(id => `<span style="--c:${data.colorOf[id] || '#888'}"><i></i>`
-    + `<b class="num">${_posvJetzt(data, id)}.</b>${esc((pm[id] || {}).name || '?')}</span>`).join('');
+  const vl = r.filter(z => vorn(z[0]));
+  const legende = vl.filter(z => hl.has(z[0])).concat(vl.filter(z => !hl.has(z[0]))).slice(0, 4)
+    .sort((a, b) => platz(a[0]) - platz(b[0])).map(([id, , c]) => `<span style="--c:${c}"><i></i>`
+    + (o.nummern === false ? '' : `<b class="num">${platz(id)}.</b>`) + `${esc((pm[id] || {}).name || '?')}</span>`).join('');
   return `<span class="posv-mini"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`
     + `<g class="posv-mini-r">${raster}</g>`
     + `<text class="posv-mini-y eins" x="${ML - 6}" y="${yOf(1).toFixed(1)}">1</text>`
@@ -23803,8 +23810,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   const pidsOf = dr => !dr ? [] : (Array.isArray(dr.ambientPids) ? dr.ambientPids : (dr.ambientPid ? [dr.ambientPid] : []));
   const RUBRIK = {
     form_aufwind:'form', form_erwartung:'form', form_gegen_laufbahn:'form', form_serie:'form', form_gipfel:'form',
-    laufbahn_marke:'laufbahn', tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
-    chronik_reihe:'chronik', rekord_reichweite:'chronik', saison_rueckblick:'chronik',
+    tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
+    chronik_reihe:'chronik', saison_rueckblick:'chronik',
     duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo',
     rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
@@ -24113,60 +24120,6 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
   }});
 
-  const MARKE_MIN_PARTIEN = 4, MARKE_PRESTIGE_REST = .06;
-  const toreRund = v => _rundeMarke(v, 500, 500);
-  const partienRund = v => _rundeMarke(v, 10);
-  T.push({ key:'laufbahn_marke', make: rng => {
-    const kand = [];
-    const naechste = (ist, rund) => { let v = ist + 1; while(!rund(v)) v++; return v; };
-    activePids.forEach(id => {
-      const x = von(id);
-      if(!x || x.g14 < MARKE_MIN_PARTIEN || !x.tage14.size) return;
-      const jeTag = x.g14 / x.tage14.size;
-      const neben = [
-        {art:'siege', ist:x.w, rate:x.w14 / x.g14, rund:v => _rundeMarke(v, 50)},
-        {art:'partien', ist:x.g, rate:1, rund:partienRund},
-        {art:'tore', ist:x.gf, rate:x.gf14 / x.g14, rund:toreRund}];
-      neben.forEach(o => {
-        if(!(o.rate > 0)) return;
-        const ziel = naechste(o.ist, o.rund), rest = ziel - o.ist, partien = rest / o.rate;
-        if(partien <= jeTag) kand.push({id, art:o.art, ist:o.ist, ziel, rest, nah:partien / jeTag, zu14:o.art === 'siege' ? x.w14 : o.art === 'partien' ? x.g14 : x.gf14});
-      });
-      let P = null; try { P = prestigeOf(id); } catch(e){ P = null; }
-      if(P && P.naechste && P.punkte > 0){
-        const spanne = Math.max(1, P.naechste.min - P.insignie.min);
-        if(P.fehlt / spanne <= MARKE_PRESTIGE_REST) kand.push({id, art:'prestige', ist:P.punkte, ziel:P.naechste.min,
-          rest:P.fehlt, nah:P.fehlt / spanne / MARKE_PRESTIGE_REST, stufe:P.naechste.key, name:P.naechste.name,
-          vonMin:P.insignie.min, vonKey:P.insignie.key, vonName:P.insignie.name});
-      }
-    });
-    if(!kand.length) return null;
-    kand.sort((a, b) => a.nah - b.nah || b.ziel - a.ziel || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
-    const je = kand.filter((y, i) => kand.findIndex(z => z.id === y.id) === i);
-    const c = ziehe(je, rng), n = nameOf(c.id);
-    const einer = c.rest === 1;
-    const title = c.art === 'prestige' ? `${n} fehlen ${c.rest} Prestige bis zum ${c.name}`
-      : c.art === 'siege' ? (einer ? `${n} steht vor dem ${c.ziel}. Sieg` : `${n} fehlen ${c.rest} Siege bis zum ${c.ziel}. Sieg`)
-      : c.art === 'partien' ? (einer ? `${n} steht vor der ${c.ziel}. Partie` : `${n} fehlen ${c.rest} Partien bis zur ${c.ziel}. Partie`)
-      : (einer ? `${n} steht vor dem ${c.ziel}. Tor` : `${n} fehlen ${c.rest} Tore bis zum ${c.ziel}. Tor`);
-    const desc = c.art === 'prestige'
-      ? `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden. Mit dem ${c.name} wechselt das Zeichen am Wappen. `
-        + `Genannt wird, wem weniger als ${pct(MARKE_PRESTIGE_REST)}\u00a0% der Stufe fehlen.`
-      : `Gez\u00e4hlt ${c.art === 'partien' ? 'ist jede Partie' : c.art === 'siege' ? 'ist jeder Sieg' : 'ist jedes Tor des eigenen Teams'} seit der ersten Partie der Liga. `
-        + `In Sicht ist eine runde Marke, wenn sie beim Tempo seit dem ${seit14} schon am nächsten Spieltag fallen kann.`;
-    let vorher = c.art === 'prestige' ? c.vonMin : 0;
-    if(c.art !== 'prestige'){
-      const rund = c.art === 'tore' ? toreRund : c.art === 'partien' ? partienRund : (v => _rundeMarke(v, 50));
-      for(let v = c.ist; v > 0; v--) if(rund(v)){ vorher = v; break; }
-    }
-    return { cat:'personal', ic:c.art === 'prestige' ? 'peak' : 'marke', prio:5, anlass:zuletzt(c.id),
-      title, desc: tausender(desc), vv:String(c.rest), vl:c.art === 'prestige' ? 'Prestige fehlen' : c.art === 'siege' ? (einer ? 'Sieg fehlt' : 'Siege fehlen')
-        : c.art === 'partien' ? (einer ? 'Partie fehlt' : 'Partien fehlen') : (einer ? 'Tor fehlt' : 'Tore fehlen'),
-      dataRef:{ ambientPid:c.id, prestige:c.art === 'prestige',
-        bild:{f:'marke', p:c.id, art:c.art, ist:c.ist, ziel:c.ziel, vorher, rest:c.rest,
-          stufe:c.stufe || null, name:c.name || null, vonKey:c.vonKey || null, z14:c.art === 'prestige' ? null : c.zu14} } };
-  }});
-
   const CHRONIK_MIN_REIHE = 3, CHRONIK_MAX_GLEICH = 2, CHRONIK_MIN_GOLD = 2, CHRONIK_FRISCH_TAGE = 16;
   T.push({ key:'chronik_reihe', make: rng => {
     let alle = [];
@@ -24322,7 +24275,6 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   const sidJetzt = (seasonOf(now) || {}).id || null;
   const tagImMonat = now.getDate();
   const monatVon = sid => String(seasonLabel(sid)).split(' ')[0];
-  const monatGenau = sid => String(sid).slice(0, 4) === String(sidJetzt || '').slice(0, 4) ? monatVon(sid) : String(seasonLabel(sid));
   const sidVor = sid => { const [y, mo] = String(sid).split('-').map(Number);
     return mo > 1 ? y + '-' + String(mo - 1).padStart(2, '0') : (y - 1) + '-12'; };
   const sichtbarId = id => !!pm[id] && sichtbar(pm[id]);
@@ -24379,6 +24331,29 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       .sort((a, b) => b.elo - a.elo || b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
   };
   const platzIn = (l, id) => l.findIndex(x => x.id === id) + 1;
+  const monatsVerlauf = (sid, bisMs, hl) => {
+    const ms = lage().bis.filter(m => mts(m) <= bisMs && (seasonOf(m.created_at) || {}).id === sid);
+    const D = new Date(bisMs).getDate(), o = {}, pos = {}, st = new Set();
+    let i = 0;
+    for(let tag = 1; tag <= D; tag++){
+      for(; i < ms.length && new Date(mts(ms[i])).getDate() <= tag; i++){
+        const m = ms[i], aW = m.winner === 'A';
+        st.add(tag);
+        [[m.a1, aW], [m.a2, aW], [m.b1, !aW], [m.b2, !aW]].forEach(([id, w]) => {
+          if(!id || !sichtbarId(id)) return;
+          const x = o[id] || (o[id] = {id, e:0, w:0});
+          x.e += Number((m.deltas || {})[id]) || 0; if(w) x.w++;
+        });
+      }
+      Object.values(o).map(x => ({id:x.id, elo:Math.round(cfg.start_elo + x.e), w:x.w}))
+        .sort((a, b) => b.elo - a.elo || b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de'))
+        .forEach((x, k) => { (pos[x.id] || (pos[x.id] = new Array(D).fill(0)))[tag - 1] = k + 1; });
+    }
+    const ende = Object.keys(pos).sort((a, b) => pos[a][D - 1] - pos[b][D - 1]), alle = Object.keys(pos).sort();
+    const farbe = id => POSV_COLORS[alle.indexOf(id) % POSV_COLORS.length];
+    return {f:'posv', sid, N:ende.length, D, st:[...st].sort((a, b) => a - b), hl:hl || [],
+      r:ende.filter((id, k) => k < 5 || (hl || []).includes(id)).map(id => [id, pos[id], farbe(id)])};
+  };
 
   const karriere = bisMs => {
     const s = {};
@@ -24447,8 +24422,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
     return { cat:'season', ic:'chartBar', prio:5, title, desc, anlass:zuletzt(c.id),
       vv:String(x.elo), vl:'Elo im ' + mon,
-      dataRef:{ ambientPids:pids, bild:{f:'tabelle', sid:sidJetzt, seit:datumFmt(new Date(ab), 'tm'), hl:pids, pl:[c.id, plus],
-        z:l.slice(0, 5).map(r => [r.id, r.elo, platzIn(v, r.id), r.g])} } };
+      dataRef:{ ambientPids:pids, bild:Object.assign(monatsVerlauf(sidJetzt, jetzt, pids), {pl:[c.id, plus]}) } };
   }});
 
   const TAFEL_MIN_PARTIEN = 40, TAFEL_ENG = 10, TAFEL_AUF = 20;
@@ -24626,7 +24600,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       dataRef:{ ambientPid:c.id, bild:{f:'serie', p:c.id, n:z.serie, best:eigen, liga, seit:ab} } };
   }});
 
-  const GIPFEL_NAH = 25, GIPFEL_MIN_PARTIEN = 10, GIPFEL_MIN_ELO = 150;
+  const GIPFEL_MIN_PARTIEN = 10, GIPFEL_MIN_ELO = 150;
   T.push({ key:'form_gipfel', make: rng => {
     if(!sidJetzt) return null;
     const kand = [];
@@ -24634,7 +24608,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const z = vl(id), s = z && z.sid[sidJetzt];
       if(!s || s.g < GIPFEL_MIN_PARTIEN || z.peak == null || z.peak < GIPFEL_MIN_ELO) return;
       const elo = cfg.start_elo + s.e, frisch = z.peakSid === sidJetzt && z.peakT >= ab14;
-      if(frisch || z.peak - elo <= GIPFEL_NAH) kand.push({id, elo:Math.round(elo), peak:Math.round(z.peak), frisch, sid:z.peakSid});
+      if(frisch) kand.push({id, elo:Math.round(elo), peak:Math.round(z.peak), frisch, sid:z.peakSid});
     });
     if(!kand.length) return null;
     kand.sort((a, b) => (b.frisch - a.frisch) || b.peak - a.peak);
@@ -24649,12 +24623,11 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       lage().bis.forEach(m => { const sid = (seasonOf(m.created_at) || {}).id; if(sid === sidJetzt || ![m.a1, m.a2, m.b1, m.b2].includes(c.id)) return;
         s2[sid] = (s2[sid] || cfg.start_elo) + (Number((m.deltas || {})[c.id]) || 0);
         if(vorher == null || s2[sid] > vorher.e) vorher = {e:Math.round(s2[sid]), sid}; }); }
-    const neu = c.sid === sidJetzt;
-    const title = neu ? (c.elo >= c.peak ? `${n} steht mit ${c.elo} Elo so hoch wie nie` : `${n} erreichte im ${mon} den eigenen Höchststand`)
-      : `${n} fehlen ${c.peak - c.elo} Elo zum eigenen Höchststand`;
+    if(!vorher) return null;
+    const neu = true;
+    const title = c.elo >= c.peak ? `${n} steht mit ${c.elo} Elo so hoch wie nie` : `${n} erreichte im ${mon} den eigenen Höchststand`;
     const desc = `Die Elo beginnt jeden Monat neu. `
-      + (neu ? `Verglichen ist der Verlauf des ${mon} mit dem höchsten Stand, den ${n} in einem Monat davor erreichte. `
-        : `Verglichen ist der Verlauf des ${mon} mit dem eigenen Höchststand aus dem ${monatGenau(c.sid)}. `)
+      + `Verglichen ist der Verlauf des ${mon} mit dem höchsten Stand, den ${n} in einem Monat davor erreichte. `
       + `Genannt wird ab ${GIPFEL_MIN_PARTIEN} Partien im Monat und einem Höchststand von ${GIPFEL_MIN_ELO} Elo.`;
     const tg = tage;
     let ab6 = sidJetzt; for(let k = 0; k < 5; k++) ab6 = sidVor(ab6);
@@ -24693,41 +24666,6 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       vv:'Platz ' + (c.i + 1), vl:'im ' + mon,
       dataRef:{ ambientPid:c.x.id, bild:{f:'saisons', p:c.x.id, mo:reihe.map(x => [monatVon(x[0]).slice(0, 3), x[1], x[2]]),
         q:[[monatVon(vs), qv, c.y.g], [mon, qj, c.x.g]], elo:c.x.elo} } };
-  }});
-
-  const REICH_SIEGE = 2, REICH_REKORDE = {lauf:{n:40, min:.6}, hochform:{n:20, min:.25}};
-  T.push({ key:'rekord_reichweite', make: rng => {
-    let C = null, A = null;
-    try { C = _chronicleCtx(jetzt); A = allChronicles(jetzt); } catch(e){ return null; }
-    const kand = [];
-    Object.keys(REICH_REKORDE).forEach(cid => {
-      const def = CHRONICLE_BY_ID[cid], lead = A.byId[cid], fenster = REICH_REKORDE[cid].n;
-      if(!def || !lead || lead.val < REICH_REKORDE[cid].min) return;
-      activePids.forEach(id => {
-        const P = C.P[id];
-        if(!P || (lead.pids || []).includes(id)) return;
-        const v = def.val(P, C);
-        if(v == null || !isFinite(v)) return;
-        const fehlt = Math.round((lead.val - v) * fenster);
-        if(fehlt >= 1 && fehlt <= REICH_SIEGE) kand.push({id, cid, v, fehlt, lead, fenster, P});
-      });
-    });
-    if(!kand.length) return null;
-    kand.sort((a, b) => a.fehlt - b.fehlt || b.v - a.v);
-    const c = ziehe(kand, rng), n = nameOf(c.id), def = CHRONICLE_BY_ID[c.cid];
-    const halter = (c.lead.pids || []).filter(aktiv);
-    if(!halter.length) return null;
-    const mein = c.cid === 'lauf' ? `${c.P.l40W} Siege` : `+${Math.round(c.v * 20)} Siege`;
-    const stand = c.cid === 'lauf' ? `${Math.round(c.lead.val * 40)} Siege` : `+${Math.round(c.lead.val * 20)} Siege`;
-    const zahlw = c.fehlt === 1 ? 'ein Sieg' : wort(c.fehlt) + ' Siege';
-    const title = `${n} ${c.fehlt === 1 ? 'fehlt' : 'fehlen'} ${zahlw} zum Rekord „${def.name}“`;
-    const desc = c.cid === 'lauf'
-      ? `Der Rekord „${def.name}“ zählt die Siege der letzten ${c.fenster} Partien. Mit jeder neuen Partie fällt die älteste heraus, der Rekord ist der beste Wert der Liga.`
-      : `Der Rekord „${def.name}“ zählt, wie viele Siege die letzten ${c.fenster} Partien mehr bringen als die ${c.fenster} davor. Mit jeder neuen Partie rückt das Fenster weiter.`;
-    return { cat:'history', ic:def.ic || 'trophy', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(c.fehlt), vl:c.fehlt === 1 ? 'Sieg fehlt' : 'Siege fehlen',
-      dataRef:{ ambientPid:c.id, chronicle:c.cid, bild:{f:'tacho', p:c.id, ic:def.ic || 'trophy', halter, mein, stand,
-        w:c.cid === 'lauf' ? null : [Math.round(c.P.hfNeu * 20), Math.round(c.P.hfAlt * 20)],
-        nah:Math.max(0, Math.min(1, c.v / Math.max(1e-9, c.lead.val))), cid:c.cid, name:def.name} } };
   }});
 
   const RUECKBLICK_MIN_TAGE = 3;
@@ -30339,6 +30277,12 @@ const _FF_FORM = (() => {
       + `</div><div class="ff-leg"><span>Bewegung seit dem ${esc(b.seit || '')}</span></div>`;
   };
 
+  const posv = b => {
+    const r = (b.r || []).filter(x => pm()[x[0]] && Array.isArray(x[1]));
+    if(r.length < 2 || !(b.D > 0)) return '';
+    return posvMiniSvg({N:b.N, D:b.D, st:b.st, r, hl:b.hl, nummern:false});
+  };
+
   const mitBewegung = (b, o) => {
     const l = (b.pd || []).slice(0, 3), still = l.every((x, k) => x.v === k + 1);
     const h = podest(b.pd, Object.assign({hl:b.hl}, o, still ? {} : {u:(x, k) => bewegung(k + 1, x.v)}));
@@ -30733,7 +30677,7 @@ const _FF_FORM = (() => {
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
     aufwind, erwartung, hantel, marke, chronik, chemie, landkarte, liga,
-    tabelle, karriere, aufholjagd, meister, leiter, ausbeute, serie, duoserie:serie, gipfel, saisons, vormonat, position,
+    tabelle, posv, karriere, aufholjagd, meister, leiter, ausbeute, serie, duoserie:serie, gipfel, saisons, vormonat, position,
     partnernetz, duopodest, duorennen, rivale, quellen, tempolauf, weg
   };
 })();
@@ -30747,7 +30691,7 @@ const FF_FAMILIE = {
   marke:'ring', duoringe:'ring',
   liga:'zeitleiste', zaehler:'zeitleiste', saeulen:'saeulen', verteilung:'saeulen',
   rivale:'tauziehen', duell:'tauziehen',
-  chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', meister:'sterne', sterne:'sterne',
+  chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
   stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette'};
 
@@ -31520,6 +31464,7 @@ function openNewsDetail(sid){
       const roh = String(el.dataset.ffziel), [ziel, mehr] = roh.split(':');
       if(ziel === 'team'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showTeam(a, b)); return; }
       if(ziel === 'h2h'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showH2H(a, b)); return; }
+      if(ziel === 'posv'){ _ndWeiter(() => showPositionHistory(mehr || undefined)); return; }
       const se = ziel === 'saison' ? (seasons || []).find(x => x.id === mehr) : null;
       if(ziel === 'saison'){ if(se) _ndWeiter(() => showSeasonRecap(se)); else closeNewsDetail(); return; }
       closeNewsDetail();
@@ -32761,6 +32706,9 @@ function _ndFaktBlatt(s){
       + ab('Partien im Monat', (b.z || []).filter(x => pm[x[0]] && (b.hl || []).includes(x[0])).map(x => zeile(pm[x[0]].name, String(x[3]), x[0])).join(''))
       + lauf((b.hl || [])[0])
       + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"', prim:true}, profil((b.hl || [])[0])]),
+    posv:(b, ab) => (Array.isArray(b.pl) && pm[b.pl[0]] ? ab('In sieben Tagen', zeile(pm[b.pl[0]].name, vz(b.pl[1] | 0) + ' Elo', b.pl[0])) : '')
+      + lauf((b.hl || [])[0])
+      + fuss([{label:'Zum Positionsverlauf', ic:'chartBar', attr:`data-ffziel="${esc('posv:' + (b.sid || ''))}"`, prim:true}, profil((b.hl || [])[0])]),
     karriere:(b, ab) => ab('Dahinter', (b.pd || []).slice(3).filter(x => pm[x.p]).map((x, i) =>
         zeile(`${i + 4}. ${pm[x.p].name}`, x.t, x.p)).join(''))
       + ab('Partien der Laufbahn', (b.pd || []).filter(x => pm[x.p] && (b.hl || []).includes(x.p) && x.g).map(x => zeile(pm[x.p].name, String(x.g), x.p)).join(''))

@@ -139,8 +139,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   // der Rubrik davor nie die halbe Liste nimmt.
   const RUBRIK = {
     form_aufwind:'form', form_erwartung:'form', form_gegen_laufbahn:'form', form_serie:'form', form_gipfel:'form',
-    laufbahn_marke:'laufbahn', tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
-    chronik_reihe:'chronik', rekord_reichweite:'chronik', saison_rueckblick:'chronik',
+    tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
+    chronik_reihe:'chronik', saison_rueckblick:'chronik',
     duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo',
     rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
@@ -465,7 +465,6 @@ function _ambientShuffle(arr, rng){
 //   form_aufwind         wer hat in vierzehn Tagen am meisten Elo geholt?
 //   form_erwartung       wer gewinnt mehr, als die Elo aller vier erwarten ließ?
 //   form_gegen_laufbahn  wessen Form liegt am weitesten über der eigenen Laufbahn?
-//   laufbahn_marke       wem fehlt wenig bis zu einer runden Marke der Laufbahn?
 //   chronik_reihe        wessen Reihe in der Chronik ist ununterbrochen, wer ist neu?
 //   duo_chemie           welches Duo spielt am deutlichsten über der Erwartung?
 //   rolle_seite          wer wechselte die Position, wer spielt meist auf der schwächeren?
@@ -481,7 +480,6 @@ function _ambientShuffle(arr, rng){
 //   form_serie           wessen Serie läuft, und wie weit ist die Bestmarke?
 //   form_gipfel          wer steht so hoch wie in keinem Monat zuvor?
 //   saison_vergleich     wer sprang vom Ende des Vormonats aufs Podest?
-//   rekord_reichweite    wem fehlen zwei Siege zu einem Rekord der Form?
 //   saison_rueckblick    wo steht das Podest des Vormonats jetzt?
 //   positionen_spitze    was bewegte sich in der Rangliste einer Position?
 //   partner_netz         mit wem bildete jemand noch nie ein Duo?
@@ -494,6 +492,14 @@ function _ambientShuffle(arr, rng){
 //   laufbahn_weg         wie weit kam jemand auf der Leiter seit der ersten Partie?
 // Dazu die Halbzeit am 15. und der Jahresrückblick am 1. Januar, die am
 // Datum hängen und nicht am Los.
+//
+// Kein Fun Fact zählt auf einen Anlass hin, den eine Karte des Spieltags
+// selbst feiert: „fehlen 2 Siege bis zum 200. Sieg" stand im Feed, und
+// zwei Partien später feierte die Karte der Partie den 200. Sieg. Die
+// Marke in Sicht (Siege, Partien, Tore, Prestige-Stufe) und der Rekord in
+// Reichweite sind deshalb keine Fragen mehr; die runden Marken feiert die
+// Partie, eine neue Stufe die Insignium-Karte, einen Rekord die Karte, die
+// ihn bricht. Ihre Bilder (`marke`, `tacho`) bleiben für gespeicherte Karten.
 //
 // Ein Fun Fact liest sich beim ersten Mal [§C33]. Der Titel ist ein
 // Hauptsatz — wer, was, wie viel —, das Bild belegt ihn, und der Text
@@ -701,90 +707,6 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         + `Genannt wird, wer zuletzt ${FORM_MIN_PARTIEN} und davor ${FORM_MIN_LAUFBAHN} Partien gespielt hat, und nur nach oben.`,
       vv:jetztQ + '\u00a0%', vl:'Siegquote in 14 Tagen',
       dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
-  }});
-
-  // ── 4. Eine Marke in Sicht ──────────────────────────────────────────
-  // Siege und Partien an denselben Marken wie die Karte einer Partie
-  // (`_rundeMarke`: jede fünfzigste bis 1.000, dann jede fünfhundertste,
-  // dazu 100, 250, 500 …), Tore an jeder fünfhundertsten bis 10.000, dann
-  // jeder fünftausendsten, und der Leiter, Prestige an der nächsten Stufe
-  // des Insigniums. „In Sicht" heißt: am nächsten Spieltag erreichbar, so
-  // schnell, wie der Spieler in den vierzehn Tagen Partien, Siege und Tore
-  // sammelte — eine Marke, die rechnerisch drei Spieltage entfernt liegt,
-  // ist noch keine Nachricht. Gewählt wird die nächste, gemessen an diesem
-  // Tempo. Prestige hat kein Tempo je Partie, es kommt in Sprüngen; dort
-  // zählt der Rest der Stufe.
-  // Tore erst ab 500: jedes Tor des Teams zählt für beide, ein Spieler
-  // kommt auf rund acht je Partie, und „7 Tore bis zum 100. Tor" war nach
-  // zwölf Partien erreicht.
-  const MARKE_MIN_PARTIEN = 4, MARKE_PRESTIGE_REST = .06;
-  // Der Schritt wächst wie bei Siegen und Partien: mit festen Fünfhundertern
-  // stand über Jahre alle sechs Wochen „noch 23 Tore bis zum 12.500. Tor".
-  const toreRund = v => _rundeMarke(v, 500, 500);
-  // Partien zählen ab der zehnten, wie die Jubiläen des Spieltags (10, 25,
-  // 50 …): mit der Fünfzig als erster Marke blieben die stillen Tage einer
-  // jungen Liga leer, bis jemand fünfzig Partien hatte, und die Karte des
-  // Spieltags feierte die zehnte, die der Fun Fact nie ankündigte.
-  const partienRund = v => _rundeMarke(v, 10);
-  T.push({ key:'laufbahn_marke', make: rng => {
-    const kand = [];
-    const naechste = (ist, rund) => { let v = ist + 1; while(!rund(v)) v++; return v; };
-    activePids.forEach(id => {
-      const x = von(id);
-      if(!x || x.g14 < MARKE_MIN_PARTIEN || !x.tage14.size) return;
-      const jeTag = x.g14 / x.tage14.size;
-      const neben = [
-        {art:'siege', ist:x.w, rate:x.w14 / x.g14, rund:v => _rundeMarke(v, 50)},
-        {art:'partien', ist:x.g, rate:1, rund:partienRund},
-        {art:'tore', ist:x.gf, rate:x.gf14 / x.g14, rund:toreRund}];
-      neben.forEach(o => {
-        if(!(o.rate > 0)) return;
-        const ziel = naechste(o.ist, o.rund), rest = ziel - o.ist, partien = rest / o.rate;
-        if(partien <= jeTag) kand.push({id, art:o.art, ist:o.ist, ziel, rest, nah:partien / jeTag, zu14:o.art === 'siege' ? x.w14 : o.art === 'partien' ? x.g14 : x.gf14});
-      });
-      let P = null; try { P = prestigeOf(id); } catch(e){ P = null; }
-      if(P && P.naechste && P.punkte > 0){
-        const spanne = Math.max(1, P.naechste.min - P.insignie.min);
-        if(P.fehlt / spanne <= MARKE_PRESTIGE_REST) kand.push({id, art:'prestige', ist:P.punkte, ziel:P.naechste.min,
-          rest:P.fehlt, nah:P.fehlt / spanne / MARKE_PRESTIGE_REST, stufe:P.naechste.key, name:P.naechste.name,
-          vonMin:P.insignie.min, vonKey:P.insignie.key, vonName:P.insignie.name});
-      }
-    });
-    if(!kand.length) return null;
-    kand.sort((a, b) => a.nah - b.nah || b.ziel - a.ziel || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
-    // Je Spieler seine nächste Marke, gezogen unter den drei nächsten.
-    const je = kand.filter((y, i) => kand.findIndex(z => z.id === y.id) === i);
-    const c = ziehe(je, rng), n = nameOf(c.id);
-    // Fehlt genau eins, steht der Spieler davor: „fehlt ein Sieg bis zum
-    // 50." endete auf der Ordnungszahl, „bis zum 50. Sieg" nannte den Sieg
-    // zweimal.
-    const einer = c.rest === 1;
-    const title = c.art === 'prestige' ? `${n} fehlen ${c.rest} Prestige bis zum ${c.name}`
-      : c.art === 'siege' ? (einer ? `${n} steht vor dem ${c.ziel}. Sieg` : `${n} fehlen ${c.rest} Siege bis zum ${c.ziel}. Sieg`)
-      : c.art === 'partien' ? (einer ? `${n} steht vor der ${c.ziel}. Partie` : `${n} fehlen ${c.rest} Partien bis zur ${c.ziel}. Partie`)
-      : (einer ? `${n} steht vor dem ${c.ziel}. Tor` : `${n} fehlen ${c.rest} Tore bis zum ${c.ziel}. Tor`);
-    // „Es fehlt ein Sieg" stand unter „steht vor dem 250. Sieg": derselbe
-    // Satz zweimal.
-    const desc = c.art === 'prestige'
-      ? `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden. Mit dem ${c.name} wechselt das Zeichen am Wappen. `
-        + `Genannt wird, wem weniger als ${pct(MARKE_PRESTIGE_REST)}\u00a0% der Stufe fehlen.`
-      : `Gez\u00e4hlt ${c.art === 'partien' ? 'ist jede Partie' : c.art === 'siege' ? 'ist jeder Sieg' : 'ist jedes Tor des eigenen Teams'} seit der ersten Partie der Liga. `
-        + `In Sicht ist eine runde Marke, wenn sie beim Tempo seit dem ${seit14} schon am nächsten Spieltag fallen kann.`;
-    // Die Marke davor ist der Anfang des Rings: er zeigt den Weg von der
-    // letzten runden Zahl zur nächsten, nicht von null.
-    let vorher = c.art === 'prestige' ? c.vonMin : 0;
-    if(c.art !== 'prestige'){
-      const rund = c.art === 'tore' ? toreRund : c.art === 'partien' ? partienRund : (v => _rundeMarke(v, 50));
-      for(let v = c.ist; v > 0; v--) if(rund(v)){ vorher = v; break; }
-    }
-    return { cat:'personal', ic:c.art === 'prestige' ? 'peak' : 'marke', prio:5, anlass:zuletzt(c.id),
-      title, desc: tausender(desc), vv:String(c.rest), vl:c.art === 'prestige' ? 'Prestige fehlen' : c.art === 'siege' ? (einer ? 'Sieg fehlt' : 'Siege fehlen')
-        : c.art === 'partien' ? (einer ? 'Partie fehlt' : 'Partien fehlen') : (einer ? 'Tor fehlt' : 'Tore fehlen'),
-      dataRef:{ ambientPid:c.id, prestige:c.art === 'prestige',
-        // `z14`: was in den vierzehn Tagen dazukam — das Tempo, das die
-        // Marke in Sicht bringt, und eine Zahl, die der Titel nicht nennt.
-        bild:{f:'marke', p:c.id, art:c.art, ist:c.ist, ziel:c.ziel, vorher, rest:c.rest,
-          stufe:c.stufe || null, name:c.name || null, vonKey:c.vonKey || null, z14:c.art === 'prestige' ? null : c.zu14} } };
   }});
 
   // ── 5. Die Chronik einer Laufbahn ───────────────────────────────────
@@ -1052,10 +974,6 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   const sidJetzt = (seasonOf(now) || {}).id || null;
   const tagImMonat = now.getDate();
   const monatVon = sid => String(seasonLabel(sid)).split(' ')[0];
-  // Ein Monat, der länger zurückliegen kann, trägt sein Jahr, wenn es nicht
-  // das laufende ist: „Höchststand aus dem Mai" hieß in einer Liga über
-  // Jahre nicht, welcher Mai.
-  const monatGenau = sid => String(sid).slice(0, 4) === String(sidJetzt || '').slice(0, 4) ? monatVon(sid) : String(seasonLabel(sid));
   const sidVor = sid => { const [y, mo] = String(sid).split('-').map(Number);
     return mo > 1 ? y + '-' + String(mo - 1).padStart(2, '0') : (y - 1) + '-12'; };
   const sichtbarId = id => !!pm[id] && sichtbar(pm[id]);
@@ -1127,6 +1045,36 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       .sort((a, b) => b.elo - a.elo || b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
   };
   const platzIn = (l, id) => l.findIndex(x => x.id === id) + 1;
+  // Der Platz jedes Spielers am Ende jedes Tages des Monats bis zum Slot,
+  // in der Ordnung der Tabelle (`tabelle`): daraus zeichnet die Karte die
+  // Vorschau des Positionsverlaufs (`posvMiniSvg`), wie sie unter der
+  // Rangliste steht. Vorher zeigte sie die Tabelle selbst, die man beim
+  // Öffnen der App ohnehin als Erstes sieht. Gespeichert werden die ersten
+  // fünf und die Genannten; `N` ist das ganze Feld, damit die Achse stimmt.
+  // Die Farben wie im Verlauf: nach der sortierten Kennung (`POSV_COLORS`).
+  const monatsVerlauf = (sid, bisMs, hl) => {
+    const ms = lage().bis.filter(m => mts(m) <= bisMs && (seasonOf(m.created_at) || {}).id === sid);
+    const D = new Date(bisMs).getDate(), o = {}, pos = {}, st = new Set();
+    let i = 0;
+    for(let tag = 1; tag <= D; tag++){
+      for(; i < ms.length && new Date(mts(ms[i])).getDate() <= tag; i++){
+        const m = ms[i], aW = m.winner === 'A';
+        st.add(tag);
+        [[m.a1, aW], [m.a2, aW], [m.b1, !aW], [m.b2, !aW]].forEach(([id, w]) => {
+          if(!id || !sichtbarId(id)) return;
+          const x = o[id] || (o[id] = {id, e:0, w:0});
+          x.e += Number((m.deltas || {})[id]) || 0; if(w) x.w++;
+        });
+      }
+      Object.values(o).map(x => ({id:x.id, elo:Math.round(cfg.start_elo + x.e), w:x.w}))
+        .sort((a, b) => b.elo - a.elo || b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de'))
+        .forEach((x, k) => { (pos[x.id] || (pos[x.id] = new Array(D).fill(0)))[tag - 1] = k + 1; });
+    }
+    const ende = Object.keys(pos).sort((a, b) => pos[a][D - 1] - pos[b][D - 1]), alle = Object.keys(pos).sort();
+    const farbe = id => POSV_COLORS[alle.indexOf(id) % POSV_COLORS.length];
+    return {f:'posv', sid, N:ende.length, D, st:[...st].sort((a, b) => a - b), hl:hl || [],
+      r:ende.filter((id, k) => k < 5 || (hl || []).includes(id)).map(id => [id, pos[id], farbe(id)])};
+  };
 
   // Die Karriere-Elo zu einem Zeitpunkt: der Schnitt der Saison-Endstände,
   // gewichtet nach Partien (`_eloErgebnis`), aus den Partien bis dahin.
@@ -1169,7 +1117,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   };
 
   // ── 9. Die Spitze des Monats und wie sie sich in einer Woche bewegte ──
-  // Die Tabelle des Monats mit der Bewegung seit der Vorwoche. Zur Halbzeit
+  // Der Verlauf der Plätze im Monat bis zum Tag der Karte. Zur Halbzeit
   // am 15. steht schon die Halbzeit, am Anfang eines Monats sagt eine Woche
   // nichts, am Ende steht der Meister bald selbst im Feed. Erzählt wird,
   // was sich bewegt: wer in einer Woche aufs Podest kletterte, wer die
@@ -1212,8 +1160,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     return { cat:'season', ic:'chartBar', prio:5, title, desc, anlass:zuletzt(c.id),
       vv:String(x.elo), vl:'Elo im ' + mon,
       // `pl`: die Elo des Genannten in den sieben Tagen, eine Zeile im Blatt.
-      dataRef:{ ambientPids:pids, bild:{f:'tabelle', sid:sidJetzt, seit:datumFmt(new Date(ab), 'tm'), hl:pids, pl:[c.id, plus],
-        z:l.slice(0, 5).map(r => [r.id, r.elo, platzIn(v, r.id), r.g])} } };
+      dataRef:{ ambientPids:pids, bild:Object.assign(monatsVerlauf(sidJetzt, jetzt, pids), {pl:[c.id, plus]}) } };
   }});
 
   // ── 10. Die Ewige Tafel: das Podest der Karriere-Elo ─────────────────
@@ -1468,10 +1415,12 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // ── 16. So hoch wie nie: die Elo des Monats gegen den eigenen Gipfel ──
   // Die Elo beginnt jeden Monat bei null [§3.5a]; der höchste Stand, den
   // jemand je in einem Monat hatte, ist der eigene Gipfel. Erzählt wird,
-  // wer ihn in diesem Monat erreicht hat oder höchstens GIPFEL_NAH davor
-  // steht, ab GIPFEL_MIN_PARTIEN im Monat und GIPFEL_MIN_ELO: ein Gipfel
-  // bei 60 Elo ist keiner.
-  const GIPFEL_NAH = 25, GIPFEL_MIN_PARTIEN = 10, GIPFEL_MIN_ELO = 150;
+  // wer ihn in den vierzehn Tagen erreicht hat, ab GIPFEL_MIN_PARTIEN im
+  // Monat und GIPFEL_MIN_ELO: ein Gipfel bei 60 Elo ist keiner. Wer nur
+  // davor steht, ist keine Karte mehr: „fehlen 14 Elo zum eigenen
+  // Höchststand" stand im Feed, und eine Partie später feierte die Karte
+  // der Partie den Höchststand (`elo_hoch`).
+  const GIPFEL_MIN_PARTIEN = 10, GIPFEL_MIN_ELO = 150;
   T.push({ key:'form_gipfel', make: rng => {
     if(!sidJetzt) return null;
     const kand = [];
@@ -1479,7 +1428,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const z = vl(id), s = z && z.sid[sidJetzt];
       if(!s || s.g < GIPFEL_MIN_PARTIEN || z.peak == null || z.peak < GIPFEL_MIN_ELO) return;
       const elo = cfg.start_elo + s.e, frisch = z.peakSid === sidJetzt && z.peakT >= ab14;
-      if(frisch || z.peak - elo <= GIPFEL_NAH) kand.push({id, elo:Math.round(elo), peak:Math.round(z.peak), frisch, sid:z.peakSid});
+      if(frisch) kand.push({id, elo:Math.round(elo), peak:Math.round(z.peak), frisch, sid:z.peakSid});
     });
     if(!kand.length) return null;
     kand.sort((a, b) => (b.frisch - a.frisch) || b.peak - a.peak);
@@ -1498,12 +1447,13 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       lage().bis.forEach(m => { const sid = (seasonOf(m.created_at) || {}).id; if(sid === sidJetzt || ![m.a1, m.a2, m.b1, m.b2].includes(c.id)) return;
         s2[sid] = (s2[sid] || cfg.start_elo) + (Number((m.deltas || {})[c.id]) || 0);
         if(vorher == null || s2[sid] > vorher.e) vorher = {e:Math.round(s2[sid]), sid}; }); }
-    const neu = c.sid === sidJetzt;
-    const title = neu ? (c.elo >= c.peak ? `${n} steht mit ${c.elo} Elo so hoch wie nie` : `${n} erreichte im ${mon} den eigenen Höchststand`)
-      : `${n} fehlen ${c.peak - c.elo} Elo zum eigenen Höchststand`;
+    // Ein Gipfel aus dem ersten Monat hat kein Davor: „so hoch wie nie"
+    // stünde über jedem, der erst seit diesem Monat spielt.
+    if(!vorher) return null;
+    const neu = true;
+    const title = c.elo >= c.peak ? `${n} steht mit ${c.elo} Elo so hoch wie nie` : `${n} erreichte im ${mon} den eigenen Höchststand`;
     const desc = `Die Elo beginnt jeden Monat neu. `
-      + (neu ? `Verglichen ist der Verlauf des ${mon} mit dem höchsten Stand, den ${n} in einem Monat davor erreichte. `
-        : `Verglichen ist der Verlauf des ${mon} mit dem eigenen Höchststand aus dem ${monatGenau(c.sid)}. `)
+      + `Verglichen ist der Verlauf des ${mon} mit dem höchsten Stand, den ${n} in einem Monat davor erreichte. `
       + `Genannt wird ab ${GIPFEL_MIN_PARTIEN} Partien im Monat und einem Höchststand von ${GIPFEL_MIN_ELO} Elo.`;
     const tg = tage;
     // Der höchste Stand jedes Monats als Berg, der laufende zuletzt: so hoch
@@ -1559,58 +1509,6 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       // `q`: die Siegquote beider Monate und die Elo von jetzt, Zeilen im Blatt.
       dataRef:{ ambientPid:c.x.id, bild:{f:'saisons', p:c.x.id, mo:reihe.map(x => [monatVon(x[0]).slice(0, 3), x[1], x[2]]),
         q:[[monatVon(vs), qv, c.y.g], [mon, qj, c.x.g]], elo:c.x.elo} } };
-  }});
-
-  // ── 18. Ein Rekord in Reichweite ──────────────────────────────────────
-  // Die beiden Rekorde, deren Wert mit jeder Partie wandert: „Der Lauf"
-  // (die letzten vierzig) und „Der Höhenflug" (die letzten zwanzig gegen
-  // die zwanzig davor). Ein Rekord aus einer längsten Reihe wächst nur mit
-  // einer laufenden Serie und steht bei der Serie; einer aus einem Anteil
-  // der Laufbahn bewegt sich kaum. Erzählt wird, wem höchstens REICH_SIEGE
-  // Siege im Fenster zum Bestwert fehlen. Die Rechnung ist die des
-  // Rekords (`_chronicleCtx`, `allChronicles`) am Zeitpunkt der Ziehung;
-  // `nextRecordFor` kennt keinen Zeitschnitt und nur Reihen.
-  // Ein Rekord, den das erste Fenster der Liga vergab, ist noch keiner:
-  // im Juni hielt Maxi „Der Höhenflug" mit drei Siegen mehr. Erst ab
-  // REICH_REKORDE[…].min ist er ein Ziel.
-  const REICH_SIEGE = 2, REICH_REKORDE = {lauf:{n:40, min:.6}, hochform:{n:20, min:.25}};
-  T.push({ key:'rekord_reichweite', make: rng => {
-    let C = null, A = null;
-    try { C = _chronicleCtx(jetzt); A = allChronicles(jetzt); } catch(e){ return null; }
-    const kand = [];
-    Object.keys(REICH_REKORDE).forEach(cid => {
-      const def = CHRONICLE_BY_ID[cid], lead = A.byId[cid], fenster = REICH_REKORDE[cid].n;
-      if(!def || !lead || lead.val < REICH_REKORDE[cid].min) return;
-      activePids.forEach(id => {
-        const P = C.P[id];
-        if(!P || (lead.pids || []).includes(id)) return;
-        const v = def.val(P, C);
-        if(v == null || !isFinite(v)) return;
-        // Ein Sieg mehr im Fenster hebt den Anteil um ein Vierzigstel (der
-        // Lauf) oder ein Zwanzigstel (der Höhenflug).
-        const fehlt = Math.round((lead.val - v) * fenster);
-        if(fehlt >= 1 && fehlt <= REICH_SIEGE) kand.push({id, cid, v, fehlt, lead, fenster, P});
-      });
-    });
-    if(!kand.length) return null;
-    kand.sort((a, b) => a.fehlt - b.fehlt || b.v - a.v);
-    const c = ziehe(kand, rng), n = nameOf(c.id), def = CHRONICLE_BY_ID[c.cid];
-    const halter = (c.lead.pids || []).filter(aktiv);
-    if(!halter.length) return null;
-    // Der Wert des Rekords, wie sein Beleg ihn nennt: Siege aus vierzig
-    // oder der Sprung in Prozentpunkten.
-    // „von 40" stand an beiden Bahnen; das Fenster nennt die Erklärung.
-    const mein = c.cid === 'lauf' ? `${c.P.l40W} Siege` : `+${Math.round(c.v * 20)} Siege`;
-    const stand = c.cid === 'lauf' ? `${Math.round(c.lead.val * 40)} Siege` : `+${Math.round(c.lead.val * 20)} Siege`;
-    const zahlw = c.fehlt === 1 ? 'ein Sieg' : wort(c.fehlt) + ' Siege';
-    const title = `${n} ${c.fehlt === 1 ? 'fehlt' : 'fehlen'} ${zahlw} zum Rekord „${def.name}“`;
-    const desc = c.cid === 'lauf'
-      ? `Der Rekord „${def.name}“ zählt die Siege der letzten ${c.fenster} Partien. Mit jeder neuen Partie fällt die älteste heraus, der Rekord ist der beste Wert der Liga.`
-      : `Der Rekord „${def.name}“ zählt, wie viele Siege die letzten ${c.fenster} Partien mehr bringen als die ${c.fenster} davor. Mit jeder neuen Partie rückt das Fenster weiter.`;
-    return { cat:'history', ic:def.ic || 'trophy', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(c.fehlt), vl:c.fehlt === 1 ? 'Sieg fehlt' : 'Siege fehlen',
-      dataRef:{ ambientPid:c.id, chronicle:c.cid, bild:{f:'tacho', p:c.id, ic:def.ic || 'trophy', halter, mein, stand,
-        w:c.cid === 'lauf' ? null : [Math.round(c.P.hfNeu * 20), Math.round(c.P.hfAlt * 20)],
-        nah:Math.max(0, Math.min(1, c.v / Math.max(1e-9, c.lead.val))), cid:c.cid, name:def.name} } };
   }});
 
   // ── 19. Der Monat davor und wo sein Podest jetzt steht ───────────────

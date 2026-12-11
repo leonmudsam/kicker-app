@@ -169,34 +169,52 @@ function _posvPfad(pts){
 function posvVorschauHtml(sid){
   const data = getSeasonPositionHistory(sid);
   if(data.empty || !data.activeIds.length || !data.lastDay) return '';
-  const N = data.activeIds.length, D = data.lastDay;
+  const ids = data.activeIds.filter(id => _posvJetzt(data, id) !== null)
+    .sort((a, b) => _posvJetzt(data, a) - _posvJetzt(data, b));
+  if(ids.length < 2) return '';
+  return posvMiniSvg({N:data.activeIds.length, D:data.lastDay, st:data.spielTage || [],
+    r:ids.map(id => [id, (data.positionsByDay[id] || []).map(p => p === null ? 0 : p), data.colorOf[id] || '#888'])});
+}
+
+// Die Zeichnung der Vorschau, aus Zahlen statt aus der Liga: so zeichnet
+// ein Fun Fact „Stand des Monats" denselben Verlauf wie die Karte unter der
+// Rangliste [§C27], aus dem Stand seines Tages und nicht aus dem von heute.
+// `o.r` ist nach dem Platz am letzten Tag geordnet: [id, Plätze je Tag ab
+// dem ersten (0 = noch nicht gespielt), Farbe]. `o.hl` hebt Spieler hervor,
+// die übrigen der ersten drei bleiben voll, der Rest leise. `o.nummern`
+// stellt den Platz vor den Namen der Legende; ein Fun Fact lässt ihn weg,
+// weil sein Titel den Platz schon nennt.
+function posvMiniSvg(o){
+  const N = Math.max(1, o.N | 0), D = Math.max(1, o.D | 0), r = o.r || [];
   // Links steht die letzte Platzzahl: „12" ragte bei 16 Pixeln Rand aus
   // der Grafik, sobald die Liga zweistellig wurde.
   const W = 320, H = 132, ML = N >= 10 ? 22 : 16, MR = 10, MT = 8, MB = 16;
   const PW = W - ML - MR, PH = H - MT - MB;
   const xOf = day => ML + (D <= 1 ? PW / 2 : (day - 1) / (D - 1) * PW);
   const yOf = pos => MT + (N <= 1 ? PH / 2 : (pos - 1) / (N - 1) * PH);
-  const ids = data.activeIds.filter(id => _posvJetzt(data, id) !== null)
-    .sort((a, b) => _posvJetzt(data, a) - _posvJetzt(data, b));
-  if(ids.length < 2) return '';
+  const hl = new Set(o.hl || []), platz = id => r.findIndex(z => z[0] === id) + 1;
+  const vorn = id => hl.size ? hl.has(id) || platz(id) <= 3 : platz(id) <= 3;
   let linien = '', punkte = '';
   // Von hinten nach vorn gezeichnet: die Linie des Ersten liegt oben.
-  ids.slice().reverse().forEach(id => {
-    const arr = data.positionsByDay[id] || [];
+  r.slice().reverse().forEach(([id, arr, c]) => {
     const pts = [];
-    arr.forEach((p, i) => { if(p !== null) pts.push({x:xOf(i + 1), y:yOf(p)}); });
+    (arr || []).forEach((p, i) => { if(p > 0) pts.push({x:xOf(i + 1), y:yOf(p)}); });
     if(!pts.length) return;
-    const vorn = _posvJetzt(data, id) <= 3;
-    const c = data.colorOf[id] || '#888';
-    linien += `<path class="posv-mini-l${vorn ? '' : ' leise'}" d="${_posvPfad(pts)}" stroke="${c}"/>`;
+    const v = vorn(id), k = v ? '' : ' leise';
+    linien += `<path class="posv-mini-l${k}${hl.has(id) ? ' hl' : ''}" d="${_posvPfad(pts)}" stroke="${c}"/>`;
     const e = pts[pts.length - 1];
-    punkte += `<circle class="posv-mini-p${vorn ? '' : ' leise'}" cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="${vorn ? 3.4 : 2.2}" fill="${c}"/>`;
+    punkte += `<circle class="posv-mini-p${k}" cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="${v ? 3.4 : 2.2}" fill="${c}"/>`;
   });
-  const st = (data.spielTage || []).map(d => `<circle class="posv-st" cx="${xOf(d).toFixed(1)}" cy="${H - 5}" r="1.8"/>`).join('');
+  const st = (o.st || []).map(d => `<circle class="posv-st" cx="${xOf(d).toFixed(1)}" cy="${H - 5}" r="1.8"/>`).join('');
   const raster = Array.from({length:N}, (_, i) => `<line x1="${ML}" x2="${ML + PW}" y1="${yOf(i + 1).toFixed(1)}" y2="${yOf(i + 1).toFixed(1)}"/>`).join('');
   const pm = pmap();
-  const legende = ids.slice(0, 3).map(id => `<span style="--c:${data.colorOf[id] || '#888'}"><i></i>`
-    + `<b class="num">${_posvJetzt(data, id)}.</b>${esc((pm[id] || {}).name || '?')}</span>`).join('');
+  // Höchstens vier Namen; die Genannten zuerst gewählt, dann die ersten
+  // drei, gezeigt in der Reihenfolge der Plätze: mit drei vorn und zwei
+  // Genannten auf Platz 6 und 7 fiel sonst ein Genannter aus der Legende.
+  const vl = r.filter(z => vorn(z[0]));
+  const legende = vl.filter(z => hl.has(z[0])).concat(vl.filter(z => !hl.has(z[0]))).slice(0, 4)
+    .sort((a, b) => platz(a[0]) - platz(b[0])).map(([id, , c]) => `<span style="--c:${c}"><i></i>`
+    + (o.nummern === false ? '' : `<b class="num">${platz(id)}.</b>`) + `${esc((pm[id] || {}).name || '?')}</span>`).join('');
   return `<span class="posv-mini"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`
     + `<g class="posv-mini-r">${raster}</g>`
     + `<text class="posv-mini-y eins" x="${ML - 6}" y="${yOf(1).toFixed(1)}">1</text>`

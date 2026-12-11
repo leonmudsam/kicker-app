@@ -212,6 +212,7 @@ function openNewsDetail(sid){
       const roh = String(el.dataset.ffziel), [ziel, mehr] = roh.split(':');
       if(ziel === 'team'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showTeam(a, b)); return; }
       if(ziel === 'h2h'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showH2H(a, b)); return; }
+      if(ziel === 'posv'){ _ndWeiter(() => showPositionHistory(mehr || undefined)); return; }
       const se = ziel === 'saison' ? (seasons || []).find(x => x.id === mehr) : null;
       if(ziel === 'saison'){ if(se) _ndWeiter(() => showSeasonRecap(se)); else closeNewsDetail(); return; }
       closeNewsDetail();
@@ -1961,6 +1962,11 @@ function _ndFaktBlatt(s){
       + ab('Partien im Monat', (b.z || []).filter(x => pm[x[0]] && (b.hl || []).includes(x[0])).map(x => zeile(pm[x[0]].name, String(x[3]), x[0])).join(''))
       + lauf((b.hl || [])[0])
       + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"', prim:true}, profil((b.hl || [])[0])]),
+    // Der Stand des Monats als Verlauf: der Knopf öffnet den ganzen Verlauf
+    // des Monats, wie die Vorschau unter der Rangliste.
+    posv:(b, ab) => (Array.isArray(b.pl) && pm[b.pl[0]] ? ab('In sieben Tagen', zeile(pm[b.pl[0]].name, vz(b.pl[1] | 0) + ' Elo', b.pl[0])) : '')
+      + lauf((b.hl || [])[0])
+      + fuss([{label:'Zum Positionsverlauf', ic:'chartBar', attr:`data-ffziel="${esc('posv:' + (b.sid || ''))}"`, prim:true}, profil((b.hl || [])[0])]),
     karriere:(b, ab) => ab('Dahinter', (b.pd || []).slice(3).filter(x => pm[x.p]).map((x, i) =>
         zeile(`${i + 4}. ${pm[x.p].name}`, x.t, x.p)).join(''))
       + ab('Partien der Laufbahn', (b.pd || []).filter(x => pm[x.p] && (b.hl || []).includes(x.p) && x.g).map(x => zeile(pm[x.p].name, String(x.g), x.p)).join(''))

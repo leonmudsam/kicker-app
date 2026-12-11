@@ -571,12 +571,12 @@ console.log('\n=== 8. DIE ACHT FRAGEN DER FUN FACTS ===');
 // zuletzt Gold", „29 von 118 Chronik-Einträgen vergeben", eine Zufallszahl
 // —, und jede hatte dieselbe Zahlkachel. Jetzt beantwortet jede Vorlage
 // genau eine Frage, dazu die Halbzeit und der Jahresrückblick. Mit acht
-// Fragen blieb jeder zweite Slot leer; jetzt sind es 28, in Rubriken, die
+// Fragen blieb jeder zweite Slot leer; jetzt sind es 26, in Rubriken, die
 // sich nicht überschneiden.
-const FF_FRAGEN = ['form_aufwind','form_erwartung','form_gegen_laufbahn','laufbahn_marke',
+const FF_FRAGEN = ['form_aufwind','form_erwartung','form_gegen_laufbahn',
                    'chronik_reihe','duo_chemie','rolle_seite','liga_marke',
                    'saison_spitze','tafel_karriere','laufbahn_rennen','titel_sterne','prestige_leiter',
-                   'auszeichnung_monat','form_serie','form_gipfel','saison_vergleich','rekord_reichweite',
+                   'auszeichnung_monat','form_serie','form_gipfel','saison_vergleich',
                    'saison_rueckblick','positionen_spitze','partner_netz','duo_rangliste','duo_lauf',
                    'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg'];
 const FF_POOL = FF_FRAGEN.concat(['rueckblick_halbzeit','rueckblick_jahr']);
@@ -727,13 +727,16 @@ const _ligen = JSON.parse(K.eval(`(function(){
   const lauf = (art, ms, ps, tage) => {
     matches = ms; players = ps; invalidateCache();
     const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
-    const start = Math.min(...ms.map(mts)), z = n[art] = {karten:0, marke10:0};
+    const start = Math.min(...ms.map(mts)), z = n[art] = {karten:0, countdown:[]};
     tage.forEach(d => {
       const now = new Date(start + d * TAG); now.setHours(15, 5, 0, 0);
       _ambientTemplatePool(now, pm, nameOf).forEach(x => {
         let r = null; try { r = x.make(_ambientRng(1)); } catch(e){ f.push(art + ' ' + x.key + ': ' + e.message); return; }
         if(!r) return; z.karten++;
-        if(x.key === 'laufbahn_marke' && (r.dataRef.bild || {}).ziel === 10) z.marke10++;
+        // Ein Countdown auf eine Marke, einen Höchststand oder einen Rekord:
+        // den Anlass feiert die Karte der Partie, die ihn erreicht. „fehlen
+        // 14 Elo zum eigenen Höchststand" fing das engere Muster vorher nicht.
+        if(/\\b(fehl(t|en)|steht (kurz )?vor (dem|der|einem))\\b/.test(r.title)) z.countdown.push(x.key + ': ' + r.title);
         const txt = r.title + ' ' + r.desc;
         if(/undefined|NaN|\\[object/.test(txt)) f.push(art + ' ' + x.key + ': ' + txt);
         (txt.match(/\\b(\\d{2})\\.(\\d{2})\\.(?!\\d)/g) || []).forEach(dm => {
@@ -765,8 +768,12 @@ const _ligen = JSON.parse(K.eval(`(function(){
 ok(_ligen.f.length === 0 && _ligen.n.jung.karten > 0 && _ligen.n.vier.karten > 0 && _ligen.n.gross.karten > 0,
    'junge Liga, vier Spieler, große Liga: jede Frage läuft, kein Tag vor dem ersten Spieltag',
    _ligen.f.slice(0, 3).join(' · ') || JSON.stringify(_ligen.n));
-ok(_ligen.n.jung.marke10 > 0, 'in den ersten Tagen trägt die zehnte Partie eine Marke wie am Spieltag',
-   JSON.stringify(_ligen.n.jung));
+// Kein Fun Fact zählt auf einen Anlass hin, den die Karte des Spieltags
+// selbst feiert [§C33]: „fehlen 2 Siege bis zum 200. Sieg" stand im Feed,
+// zwei Partien später feierte die Karte der Partie den 200. Sieg.
+const _countdown = ['jung', 'vier', 'gross'].flatMap(a => (_ligen.n[a] || {}).countdown || ['?']);
+ok(!_countdown.length, 'kein Fun Fact zählt auf eine Marke oder einen Rekord hin, die eine Partie selbst feiert',
+   _countdown.slice(0, 3).join(' · ') || 'keiner');
 
 console.log('\n=== 8b. JEDER FUN FACT HAT SEIN BILD ===');
 // Jeder Fun Fact trug dieselbe Form: eine große Zahl links, der Satz rechts —
@@ -793,14 +800,25 @@ const _ffB = JSON.parse(K.eval(`(function(){
       const s = {id:'t_' + t.key, title:r.title, desc:r.desc, when:now, cat:r.cat, ic:r.ic,
         dataRef:Object.assign({type:'ambient', sub:t.key}, d, r.vv != null ? {vv:String(r.vv), vl:r.vl || ''} : {})};
       const html = _faktBild(s), karte = _newsCardHtmlM2(s, false, false, '');
-      const pids = !b ? [] : [b.p, b.a, b.b].concat((b.r || []).map(x => x.p), b.halter || [], b.sieger || [],
+      // Der Verlauf nennt in seiner Legende die Genannten und die ersten
+      // drei, die übrigen Linien stehen leise ohne Namen.
+      const pids = !b ? [] : b.f === 'posv' ? (b.hl || []).filter(x => pm[x]) : [b.p, b.a, b.b].concat((b.r || []).map(x => x.p), b.halter || [], b.sieger || [],
         (b.traeger || []).map(x => x[0]), b.zweiter ? [b.zweiter.p] : []).filter(x => x && pm[x]);
       const f = [];
       if(b && b.f === 'duell'){
         const e = h2h.get([b.a, b.b].sort().join('|'));
         if(!e || (e.wins[b.a] || 0) !== b.wa || (e.wins[b.b] || 0) !== b.wb) f.push('Bilanz ' + b.wa + ':' + b.wb);
       }
-      if(b && b.r){
+      // Der Positionsverlauf: jede Linie reicht über alle Tage des Monats bis
+      // heute, die erste endet auf Platz 1, die übrigen in ihrer Reihenfolge,
+      // und jeder Held der Karte hat eine Linie.
+      if(b && b.f === 'posv'){
+        const ende = b.r.map(x => x[1][b.D - 1]);
+        if(b.r.some(x => x[1].length !== b.D)) f.push('Linie nicht über den Monat');
+        if(ende[0] !== 1 || ende.some((p, i) => i && p <= ende[i - 1])) f.push('Plätze am Ende nicht 1, 2, 3 …');
+        const held = [d.ambientPid].concat(d.ambientPids || []).filter(Boolean);
+        if(held.some(id => !b.r.some(x => x[0] === id))) f.push('ein Held ohne Linie');
+      } else if(b && b.r){
         const held = [d.ambientPid].concat(d.ambientPids || []).filter(Boolean);
         if(held.length && !held.includes(b.r[0].p)) f.push('der Erste ist nicht der Held');
         if(b.r[0].w !== 1 || b.r.some((x, i) => i && x.w > b.r[i - 1].w + 1e-9)) f.push('Balken nicht absteigend');
@@ -842,8 +860,8 @@ ok(_ffB.length >= 8 && !_ffB.some(x => x.err) && _ffOhne.length === 0,
    'jede Fun-Fact-Vorlage trägt die Daten ihres Bilds', [...new Set(_ffOhne)].join(' ') || _ffB.filter(x => x.err).map(x => x.k + ': ' + x.err).join(' '));
 // Jede Frage hat ihr eigenes Bild [§C33]: vier Vorlagen teilten sich das
 // Podest und sieben dieselben Bahnen.
-const FF_BILDER = ['aufwind','erwartung','steigung','marke','chronik','chemie','landkarte','liga',
-  'tabelle','karriere','strecke','meister','insleiter','stapel','serie','berge','saisons','tacho',
+const FF_BILDER = ['aufwind','erwartung','steigung','chronik','chemie','landkarte','liga',
+  'posv','karriere','strecke','meister','insleiter','stapel','serie','berge','saisons',
   'kalender','stange','partnernetz','duoringe','kette','teamrennen','rivale'];
 // Keine Bildform gehört zwei Vorlagen, und eine Familie (Formen, die gleich
 // aussehen, `FF_FAMILIE`) trägt höchstens zwei; das Podest nur eine.

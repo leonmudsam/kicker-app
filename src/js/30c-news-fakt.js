@@ -574,6 +574,18 @@ const _FF_FORM = (() => {
       + `</div><div class="ff-leg"><span>Bewegung seit dem ${esc(b.seit || '')}</span></div>`;
   };
 
+  // ── Der Stand des Monats als Verlauf der Plätze ───────────────────
+  // Dieselbe Vorschau wie unter der Rangliste (`posvMiniSvg`) [§C27], aus
+  // dem Stand des Tages der Karte. Die Tabelle stand hier vorher noch
+  // einmal, und die sieht man beim Öffnen der App als Erstes; der Verlauf
+  // zeigt, wie es zu ihr kam. Der Platz steht nicht in der Legende: der
+  // Titel nennt ihn, und die Linie zeigt ihn.
+  const posv = b => {
+    const r = (b.r || []).filter(x => pm()[x[0]] && Array.isArray(x[1]));
+    if(r.length < 2 || !(b.D > 0)) return '';
+    return posvMiniSvg({N:b.N, D:b.D, st:b.st, r, hl:b.hl, nummern:false});
+  };
+
   // ── Die Ewige Tafel: das Podest der Karriere-Elo mit Wappen ───────
   // Unter jeder Stufe die Bewegung in vierzehn Tagen, wie in der Tabelle
   // des Monats; hat sich oben nichts bewegt, steht keine.
@@ -1134,7 +1146,7 @@ const _FF_FORM = (() => {
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
     platz:_ffPlatz, tafel:_ffTafel, zaehler:_ffZaehler, lauf:_ffLauf, halbzeit:_ffHalbzeit,
     aufwind, erwartung, hantel, marke, chronik, chemie, landkarte, liga,
-    tabelle, karriere, aufholjagd, meister, leiter, ausbeute, serie, duoserie:serie, gipfel, saisons, vormonat, position,
+    tabelle, posv, karriere, aufholjagd, meister, leiter, ausbeute, serie, duoserie:serie, gipfel, saisons, vormonat, position,
     partnernetz, duopodest, duorennen, rivale, quellen, tempolauf, weg
   };
 })();
@@ -1153,6 +1165,6 @@ const FF_FAMILIE = {
   marke:'ring', duoringe:'ring',
   liga:'zeitleiste', zaehler:'zeitleiste', saeulen:'saeulen', verteilung:'saeulen',
   rivale:'tauziehen', duell:'tauziehen',
-  chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', meister:'sterne', sterne:'sterne',
+  chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
   stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette'};
