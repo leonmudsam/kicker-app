@@ -437,6 +437,36 @@ function _consolidateStories(list){
     if(neu.length) aus = aus.concat(neu);
   }
 
+  // ── Das Zeichen der Woche steht in ihrer Ehrung ───────────────────
+  // Was der Schluss der Woche am Zeichen änderte, hatte eine eigene Karte am
+  // Montag um 00:00 (`instag_woche_…`, `schluss` 'woche'), mit dem Spieler
+  // der Woche als Grund, eine Minute über der Wochenkarte, die ihn schon als
+  // Schlagzeile trug. Es steht jetzt als Zeile unter „Am Ende der Woche" in
+  // der Ehrung der Woche (`wochenschluss`, `_wochenschlussZeichen`). Eine
+  // gespeicherte Karte ändert sich nicht [§C33]: sie geht hier in die
+  // Ehrung auf, die ihren Schluss trägt. Gibt es keine, bleibt sie.
+  {
+    const ehrungen = new Map();
+    aus.forEach(s => { const d = s.dataRef || {};
+      if(d.type === 'ehrung' && d.periode === 'woche' && d.bis) ehrungen.set(tagKey(Number(d.bis) + 1), s); });
+    const weg = new Set(), dazu = new Map();
+    aus.forEach(s => {
+      const d = s.dataRef || {};
+      if(d.type !== 'insignium_tag' || d.schluss !== 'woche' || !Array.isArray(d.zuege)) return;
+      const e = ehrungen.get(d.tag || tagKey(s.when));
+      if(!e) return;
+      weg.add(s.id);
+      const z = dazu.get(e.id) || {ids:[], felder:{}};
+      const ed = e.dataRef || {};
+      if(!Array.isArray(ed.wochenschluss))
+        z.felder.wochenschluss = (z.felder.wochenschluss || []).concat(
+          _insSchlussZeilen(_insZuege(d).map(x => Object.assign({}, x, {schluss:'woche'}))));
+      z.ids.push(s.id);
+      dazu.set(e.id, z);
+    });
+    aufKarte(dazu, weg);
+  }
+
   // Der sichtbare Tages-Tafel-Eintrag sitzt immer beim neuesten enthaltenen
   // Wechsel. So ersetzt eine Aktualisierung die heutige Karte an der richtigen
   // Stelle im Feed; historische Tage bleiben unangetastet.

@@ -3664,7 +3664,7 @@ const ok = (c, msg, det) => {
     const a = JSON.parse(K(`JSON.stringify((function(){
       for(const sid of ['2026-08','2026-07','2026-06']){
         const x = seasonTitles(sid).awarded.find(a => chronikBonus(a.titleId, a.wert) > 0);
-        if(x) return {sid, id:x.titleId, p:chronikPunkte(x.titleId, x.wert), b:chronikBonus(x.titleId, x.wert)};
+        if(x) return {sid, id:x.titleId, p:chronikPunkte(x.titleId, x.wert, x.tage), b:chronikBonus(x.titleId, x.wert, x.tage)};
       }
       return null;
     })())`));

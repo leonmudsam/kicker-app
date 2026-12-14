@@ -3987,28 +3987,52 @@ ok(_monatLeg.ids.includes('untouchable') && !_monatLeg.ids.some(id => EHRUNG_KOP
    && _monatLeg.ids.length === 2 && _monatLeg.hoch === 1 && _monatLeg.zwei,
    'die Ehrung des Monats hebt unter „Am Ende des Monats" Untouchable hervor, nicht Meister und Team der Saison, die schon Schlagzeile sind; zwei, die sie zum selben Mal holen, stehen in einer Zeile', JSON.stringify(_monatLeg));
 ok(_wocheSchluss.runden === 0, 'eine Ehrung je Runde entsteht nicht mehr: der Tag hat eine', JSON.stringify(_wocheSchluss));
+// Was der Schluss der Woche am Zeichen aendert, steht unter „Am Ende der
+// Woche" in ihrer Ehrung, nicht auf einer eigenen Karte am Montag um 00:00:
+// die stand eine Minute ueber der Wochenkarte und nannte als Grund den
+// Spieler der Woche, den die Wochenkarte schon als Schlagzeile trug. Auch
+// der Satz der Ehrung nennt ihn nicht noch einmal.
 const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(), `
-  const z = roh.find(x => x.id === 'instag_woche_2026-06-29');
-  const d = (z && z.dataRef) || {};
-  const karte = z ? _newsCardHtmlM2(z, false, false, '') : '';
-  const blatt = z ? (_ndInsTagBlatt(z) || {}).mitte || '' : '';
-  return {zeichen:!!z, schluss:d.schluss, wann:z ? new Date(z.when).getTime() === new Date(2026, 5, 29).getTime() : false,
-    zug:(d.zuege || []).map(x => x.pid === '${_L}' ? x.art : '?').join(','),
-    grund:(d.grund || []).map(x => x.id).join(','),
-    karte:/nf-abs viol[\\s\\S]*Leon[\\s\\S]*Player of the Week/.test(karte),
-    blatt:blatt.indexOf('Am Ende der Woche vergeben') >= 0 && blatt.indexOf('nach der Woche') >= 0,
-    seite:z ? _newsSeite(z) : ''};`);
-ok(_zeichenSchluss.zeichen && _zeichenSchluss.schluss === 'woche' && _zeichenSchluss.wann && _zeichenSchluss.zug === 'grad',
-   'Leons neuer Grad aus dem Schluss der Woche steht in einer Zeichen-Karte am Montag um 00:00', JSON.stringify(_zeichenSchluss));
-ok(_zeichenSchluss.grund === 'potw' && _zeichenSchluss.karte && _zeichenSchluss.blatt,
-   'die Zeichen-Karte nennt, was der Schluss vergab, auf der Karte und im Blatt', _zeichenSchluss.grund);
-ok(_zeichenSchluss.seite === 'zeichen', 'sie steht auf der Seite der Zeichen', _zeichenSchluss.seite);
+  const z = roh.find(x => /^instag_woche_/.test(x.id) || (x.dataRef||{}).schluss === 'woche');
+  const e = roh.find(x => x.id === 'ehrung_der_woche_2026-06-22');
+  const d = (e && e.dataRef) || {};
+  const karte = e ? _newsCardHtmlM2(e, false, false, '') : '';
+  const blatt = e ? (_ndEhrungBlatt(e) || {}).mitte || '' : '';
+  const l = (d.wochenschluss || []).find(x => x.wer[0] === '${_L}') || {};
+  return {zeichen:!!z, zeile:l.art + ':' + l.fall, text:l.text || '',
+    karte:/Am Ende der Woche[\\s\\S]*nf-sam-insignium[\\s\\S]*Leon<\\/b> steigt auf/.test(karte),
+    blatt:/Am Ende der Woche[\\s\\S]*Leon steigt auf/.test(blatt) && /nd-tz-z/.test(blatt),
+    desc:e ? e.desc : '', potw:(d.spieler || []).some(x => x.posten.some(q => q.id === 'potw'))};`);
+ok(!_zeichenSchluss.zeichen && _zeichenSchluss.zeile === 'insignium:grad' && /^Leon steigt auf /.test(_zeichenSchluss.text),
+   'Leons neuer Grad aus dem Schluss der Woche steht als Zeile in der Ehrung der Woche, ohne eigene Zeichen-Karte', JSON.stringify(_zeichenSchluss));
+ok(_zeichenSchluss.karte && _zeichenSchluss.blatt,
+   'die Zeile steht auf der Karte und im Blatt der Ehrung unter „Am Ende der Woche", im Blatt mit dem Zeichen', JSON.stringify(_zeichenSchluss));
+ok(_zeichenSchluss.potw && _zeichenSchluss.desc && !/Player of the Week/.test(_zeichenSchluss.desc),
+   'der Satz der Ehrung der Woche nennt nicht den Spieler der Woche, den die Karte darueber traegt', _zeichenSchluss.desc);
+
+// Eine gespeicherte Zeichen-Karte eines Wochenschlusses geht beim Anzeigen
+// in die Ehrung ihrer Woche auf; ohne Ehrung bleibt sie stehen.
+const _zeichenAlt = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(), `
+  const e = roh.find(x => x.id === 'ehrung_der_woche_2026-06-22');
+  const ohne = Object.assign({}, e, {dataRef:Object.assign({}, e.dataRef)}); delete ohne.dataRef.wochenschluss;
+  const alt = {id:'instag_woche_2026-06-29', cat:'tafel', ic:'award', title:'Leon steigt auf X', desc:'',
+    when:new Date(2026, 5, 29), prio:58, dataRef:{type:'insignium_tag', schluss:'woche', tag:'2026-06-29',
+      zuege:[{pid:'${_L}', art:'grad', vor:{stufe:2, grad:0, punkte:300}, nach:{stufe:2, grad:1, punkte:330}}], playerIds:['${_L}']}};
+  _cache.version++;
+  const mit = _consolidateStories([ohne, alt]);
+  _cache.version++;
+  const allein = _consolidateStories([alt]);
+  const em = mit.find(x => x.id === e.id) || {};
+  return {weg:!mit.some(x => x.id === alt.id), zeile:((em.dataRef||{}).wochenschluss || []).map(x => x.text).join('|'),
+    glieder:((em.dataRef||{}).memberIds || []).includes(alt.id), bleibt:allein.some(x => x.id === alt.id)};`);
+ok(_zeichenAlt.weg && /^Leon steigt auf /.test(_zeichenAlt.zeile) && _zeichenAlt.glieder && _zeichenAlt.bleibt,
+   'eine gespeicherte Zeichen-Karte des Wochenschlusses steht als Zeile in der Ehrung ihrer Woche, ohne sie bleibt sie', JSON.stringify(_zeichenAlt));
 
 // Faellt der Schluss der Woche auf den des Monats (31.05., ein Sonntag),
-// traegt der Monatsabschluss beide Zeichen, und keine zweite Karte entsteht.
-// In den echten Partien bewegte der Wochenschluss an diesem Abend allein
-// niemanden; die Bewegung wird deshalb gestellt, sonst bliebe die Probe auch
-// ohne die Regel gruen.
+// traegt der Monatsabschluss beide Zeichen, und keine Ehrung der Woche
+// nennt sie ein zweites Mal. In den echten Partien bewegte der Wochenschluss
+// an diesem Abend allein niemanden; die Bewegung wird deshalb gestellt,
+// sonst bliebe die Probe auch ohne die Regel gruen.
 const _wocheMonat = _schlussAm(new RealDate(2026, 5, 1, 9, 0, 0).getTime(), `
   const m = roh.find(x => x.id === 'season_recap_2026-05');
   const echt = _insZuegeZwischen;
@@ -4019,12 +4043,12 @@ const _wocheMonat = _schlussAm(new RealDate(2026, 5, 1, 9, 0, 0).getTime(), `
         nach:{stufe:0, grad:1, punkte:140}, ms:(wann('${_L}') || {}).ms, matchId:null, wieder:false, traeger:1, von:12});
       return L; };
     _cache._stories = []; _cache._buildStoriesKey = null; _cache._buildStoriesResult = null;
-    gestellt = _buildStories().some(x => (x.dataRef||{}).schluss === 'woche');
+    gestellt = _buildStories().some(x => (x.dataRef||{}).schluss === 'woche' || (x.dataRef||{}).wochenschluss);
   } finally { _insZuegeZwischen = echt; }
-  return {woche:roh.some(x => (x.dataRef||{}).schluss === 'woche'), gestellt,
+  return {woche:roh.some(x => (x.dataRef||{}).schluss === 'woche' || (x.dataRef||{}).wochenschluss), gestellt,
     monat:!!m && (m.dataRef.zeichen || []).some(z => z.pid === '${_L}')};`);
 ok(!_wocheMonat.woche && !_wocheMonat.gestellt && _wocheMonat.monat,
-   'am Monatsende traegt der Monatsabschluss die Zeichen der Woche mit, ohne eigene Karte', JSON.stringify(_wocheMonat));
+   'am Monatsende traegt der Monatsabschluss die Zeichen der Woche mit, keine Karte und keine Ehrung der Woche ein zweites Mal', JSON.stringify(_wocheMonat));
 
 // Der Monat: alle Auszeichnungen des Monats in seiner Ehrung, dieselben wie
 // in den Saeulen seines Rueckblicks, darunter Meister, Vize-Meister, Team
@@ -8564,9 +8588,20 @@ const _eh = JSON.parse(K.eval(`JSON.stringify((function(){
     if(fuss.reduce((a, c) => a + c, 0) !== d.zahl) falsch.push(s.id + ': Blatt-Klassen ' + fuss.join('+') + ' statt ' + d.zahl);
     // Der Satz im Blatt nennt die wertvollste Auszeichnung, nie die Summe —
     // die steht bei den Klassen.
-    const top = sp.flatMap(x => x.posten.map(q => ({x, q}))).sort((a, c) => ORD[a.q.klasse] - ORD[c.q.klasse] || c.q.p - a.q.p)[0];
-    if(s.desc.indexOf('„' + top.q.name + '“') < 0 || /Zusammen|Prestige/.test(s.desc)) falsch.push(s.id + ': ' + s.desc);
-    if(top.q.klasse === 'legendary') legendaer++;
+    // Tag, Woche und Monat nennen nicht, was ihre Karte darueber als
+    // Schlagzeile traegt (Player of the Day, of the Week, das Podest), keine
+    // gewoehnliche (die steht an ihrer Partie) und nichts, was eine kleinere
+    // Ehrung im Zeitraum schon als Satz nannte; bleibt nichts, nennt er, wer
+    // das meiste Prestige holte, ohne Zahl.
+    const alle = sp.flatMap(x => x.posten.map(q => ({x, q}))).sort((a, c) => ORD[a.q.klasse] - ORD[c.q.klasse] || c.q.p - a.q.p);
+    const gen = d.periode === 'woche' ? _ehrungGenannt(d.von, d.bis, false)
+      : d.periode === 'monat' ? _ehrungGenannt(rcpMonatGrenzen(d.sid).von, rcpMonatGrenzen(d.sid).bis, true) : new Set();
+    const neben = d.periode ? alle.filter(y => !EHRUNG_KOPF.has(y.q.id) && y.q.klasse !== 'common' && !gen.has(y.x.pid + '|' + y.q.id)) : alle;
+    const top = neben[0];
+    const wort = {tag:'des Tages', woche:'der Woche', monat:'des Monats'}[d.periode];
+    if(top ? s.desc.indexOf('„' + top.q.name + '“') < 0 || /Zusammen|Prestige/.test(s.desc)
+      : s.desc !== 'Das meiste Prestige ' + wort + ' holt ' + pname(sp[0].pid) + '.') falsch.push(s.id + ': ' + s.desc);
+    if(top && top.q.klasse === 'legendary') legendaer++;
     // Das Blatt: jede Auszeichnung genau einmal, jede als dieselbe Kachel
     // (zwei je Zeile), jede mit dem Rest ihres vollen Werts als Strich. Eine
     // seltene stand vorher als eigene Zeile über die ganze Breite.

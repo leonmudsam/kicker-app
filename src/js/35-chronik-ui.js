@@ -54,14 +54,14 @@ function _chronKlasse(tid){ return tid ? chronikStufe(tid) : ''; }
 // Ob eine Schattenseite eine besondere Chronik desselben Monats
 // überschattet [§C39], sagt die Notiz unter den Kacheln in Worten; eine
 // Zahl für ihren Abstand steht hier nicht.
-function _chronFaktenHtml(def, wert, schatten){
+function _chronFaktenHtml(def, wert, schatten, tage){
   if(!def || !CHRONIK_KLASSE_NAME[def.klasse]) return '';
-  const p = schatten ? 0 : chronikPunkte(def.id, wert);
+  const p = schatten ? 0 : chronikPunkte(def.id, wert, tage);
   const z = chronikUeber(def.id, wert);
   // Bei einer Schattenseite heißen Klasse und Art gleich: „Schattenseite"
   // stand zweimal nebeneinander und lief bei 390 px aus beiden Kacheln.
   const klasse = CHRONIK_KLASSE_NAME[def.klasse], art = CHRONIK_ART_NAME[def.kunst] || '—';
-  const bonus = z == null ? null : chronikBonus(def.id, wert);
+  const bonus = z == null ? null : chronikBonus(def.id, wert, tage);
   return `<div class="chron-fakten">${rcpZahlenHtml([
     {v:klasse, l:'Klasse'},
     art !== klasse ? {v:art, l:'Art'} : null,
@@ -371,7 +371,7 @@ function showDisziplin(tid, sid){
   // zwischen Bedingung und Podest.
   const punkteVon = a => {
     const sch = chronikUeberschattet(T, a);
-    return sch ? 0 : chronikPunkte(def.id, a.wert);
+    return sch ? 0 : chronikPunkte(def.id, a.wert, a.tage);
   };
   const halterHtml = eigene.length ? `<div class="rek-halt${monatSchatten ? ' schatten' : ''}">${eigene.map(a => {
     const pk = punkteVon(a);
@@ -381,11 +381,18 @@ function showDisziplin(tid, sid){
       + `</div>`;
   }).join('')}</div>` : '';
   const klasse = CHRONIK_KLASSE_NAME[def.klasse], art = CHRONIK_ART_NAME[def.kunst];
-  const w0 = eigene.length ? eigene[0].wert : undefined;
-  const pz = schattenM ? 0 : chronikPunkte(def.id, w0);
-  const bonus = chronikUeber(def.id, w0) == null ? null : chronikBonus(def.id, w0);
+  const w0 = eigene.length ? eigene[0].wert : undefined, t0 = eigene.length ? eigene[0].tage : undefined;
+  const pz = schattenM ? 0 : chronikPunkte(def.id, w0, t0);
+  const bonus = chronikUeber(def.id, w0) == null ? null : chronikBonus(def.id, w0, t0);
+  // Warum der Bonus kleiner ist als bei gleichem Abstand im Vormonat: er
+  // zählt erst ab fünf eigenen Spieltagen voll [§C39]. Nur, wenn es hier
+  // greift; sonst wäre es eine Regel ohne Fall.
+  const wenigTage = !schattenM && bonus > 0 && t0 > 0 && t0 < CHRONIK_VOLL_TAGE
+    && bonus < chronikBonus(def.id, w0) ? t0 : 0;
   const regel = regelFaltHtml({
     saetze:[def.wie ? esc(def.wie) : '',
+      wenigTage ? `Der Bonus zählt voll ab ${_zahlwortDe(CHRONIK_VOLL_TAGE)} eigenen Spieltagen im Monat. `
+        + `${esc(pname(eigene[0].pid))} hat ${wenigTage === 1 ? 'einen' : _zahlwortDe(wenigTage)}, darum zählt er zu ${Math.round(100 * Math.sqrt(wenigTage / CHRONIK_VOLL_TAGE))}\u00a0%.` : '',
       schattenM ? `„${esc(schattenM.name)}“ wiegt in diesem Monat schwerer. Diese Chronik bleibt in der Tafel, bringt aber kein Prestige.` : '',
       loescht.length ? `Wiegt in diesem Monat schwerer als ${esc(_namenListe(loescht.map(a => '„' + a.name + '“')))}. ${
         loescht.length === 1 ? 'Sie bleibt' : loescht.length === 2 ? 'Beide bleiben' : 'Alle bleiben'} in der Tafel, ${esc(pname(eigene[0].pid))} bekommt dafür aber kein Prestige.` : ''],
@@ -853,7 +860,7 @@ function _lchronZeilen(cols){
     T.awarded.forEach(a => { seen[a.pid] = (seen[a.pid] || 0) + 1; });
     new Set(T.awarded.map(a => a.pid)).forEach(pid => {
       const a = chronikEintragVon(T, pid);
-      wert[pid] = (wert[pid] || 0) + chronikPunkte(a.titleId, a.wert);
+      wert[pid] = (wert[pid] || 0) + chronikPunkte(a.titleId, a.wert, a.tage);
     });
   });
   // Nur wer in einer der Spalten einen Eintrag hält. Wer gewertet wurde und

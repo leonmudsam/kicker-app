@@ -763,12 +763,36 @@ function _freezeSeasonTitles(sid){
       champ: T.champ || null,
       awarded: T.awarded.map(a => ({titleId:a.titleId, name:a.name, short:a.short,
                                     ic:a.ic, tone:a.tone, cond:a.cond, pid:a.pid, ev:a.ev,
-                                    wert:a.wert})),
+                                    wert:a.wert, tage:a.tage})),
       empty: T.empty.slice(),
       zuWenig: (T.zuWenig || []).slice()
     };
   } catch(e){ return null; }
 }
+
+// Die eigenen Spieltage je Spieler in einem Monat, aus seinen Partien. Für
+// eine eingefrorene Tafel, die sie am Eintrag nicht trägt; der laufende
+// Monat liest sie aus dem Kontext (`days`). Je Datenstand gemerkt.
+const _chronikTageJe = (() => {
+  const memo = new WeakMap();
+  // Alle Monate in einem Durchgang: eine eingefrorene Tafel kommt selten
+  // allein, und je Monat über alle Partien zu gehen wiederholte die Arbeit.
+  return sid => {
+    let m = memo.get(matches);
+    if(!m){
+      const je = {};
+      (matches || []).forEach(x => {
+        const tag = tagKey(mts(x)), s = je[tag.slice(0, 7)] || (je[tag.slice(0, 7)] = {});
+        [x.a1, x.a2, x.b1, x.b2].forEach(pid => { if(pid) (s[pid] || (s[pid] = new Set())).add(tag); });
+      });
+      m = {};
+      Object.keys(je).forEach(k => { m[k] = {};
+        Object.keys(je[k]).forEach(pid => { m[k][pid] = je[k][pid].size; }); });
+      memo.set(matches, m);
+    }
+    return m[sid] || {};
+  };
+})();
 
 // ─── §13.3 Vergabe ───────────────────────────────────────────────────
 // Liefert [{titleId, name, ic, tone, pid, ev, wert}] in Katalog-Reihenfolge;
@@ -788,10 +812,15 @@ function seasonTitles(sid, bisMs){
   if(!bisMs && sid !== currentSeason().id){
     const frozen = _frozenTitlesOf((seasons || []).find(x => x && x.id === sid));
     if(frozen){
+      // Eine Tafel, die vor den Spieltagen am Eintrag eingefroren wurde,
+      // bekommt sie aus ihren Partien: der Bonus hängt an ihnen [§C39], und
+      // der Monat ist zu, sie ändern sich nicht mehr.
+      const tage = _chronikTageJe(sid);
       const res = {sid, label:seasonLabel(sid), live:false,
                    days:frozen.days || 0, matches:frozen.matches || 0,
                    champ:frozen.champ || null,
-                   awarded:frozen.awarded, empty:frozen.empty || [], zuWenig:frozen.zuWenig || [], frozen:true};
+                   awarded:frozen.awarded.map(a => a.tage != null ? a : Object.assign({}, a, {tage:tage[a.pid] || 0})),
+                   empty:frozen.empty || [], zuWenig:frozen.zuWenig || [], frozen:true};
       _cache._seasonTitles[key] = res;
       return res;
     }
@@ -826,8 +855,11 @@ function seasonTitles(sid, bisMs){
       const r = t.pick(C, new Set());
       if(!r || !r.halter || !r.halter.length) return;
       r.halter.forEach(pid => {
+        // Mit den eigenen Spieltagen bis zum Stand: nach ihnen zählt der
+        // Bonus über der Schwelle (`chronikBonus`) [§C39].
         out.push({titleId:t.id, name:t.name, short:t.short||t.name, ic:t.ic,
-                  tone:t.tone, cond:t.cond, pid, ev:r.evVon(pid), wert:r.wert(pid)});
+                  tone:t.tone, cond:t.cond, pid, ev:r.evVon(pid), wert:r.wert(pid),
+                  tage:(C.P[pid] || {}).days || 0});
       });
     });
   }
@@ -908,8 +940,10 @@ function seasonTitleHalter(sid, bisMs){
     if(r && r.halter && r.halter.length){
       let ev = '';
       try { ev = r.evVon(r.halter[0]) || ''; } catch(e){ ev = ''; }
-      // Alle Halter teilen den Bestwert, also auch den Bonus [§C39].
-      out[t.id] = {pids: r.halter.slice().sort(), ev, wert: r.wert(r.halter[0])};
+      // Alle Halter teilen den Bestwert; der Bonus darüber zählt nach den
+      // eigenen Spieltagen jedes Halters (`tage`) [§C39].
+      out[t.id] = {pids: r.halter.slice().sort(), ev, wert: r.wert(r.halter[0]),
+        tage: r.halter.reduce((o, pid) => { o[pid] = (C.P[pid] || {}).days || 0; return o; }, {})};
     }
   });
   _schnittMerken(gemerkt, out);
@@ -934,7 +968,7 @@ function chronikEintragVon(T, pid){
     if(a.pid !== pid) return;
     const s = chronikUeberschattet(T, a);
     if(s && !schatten) schatten = s;
-    const w = s ? 0 : chronikPunkte(a.titleId, a.wert);
+    const w = s ? 0 : chronikPunkte(a.titleId, a.wert, a.tage);
     if(w > bw){ best = a; bw = w; }
   });
   return bw <= 0 && schatten ? schatten : best;

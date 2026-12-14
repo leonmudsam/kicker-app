@@ -2997,8 +2997,11 @@ function _buildStories(){
         // kein Wechsel [§C33].
         if(a && a.pids.join(',') === neuKey) return;
         // Mit dem Wert der Halter: der Bonus über der Schwelle gehört zum
-        // Wert des Eintrags [§C39], und nach ihm ordnet die Karte unten.
-        const punkte = chronikPunkte(t.id, n.wert);
+        // Wert des Eintrags [§C39], und nach ihm ordnet die Karte unten. Er
+        // zählt nach den eigenen Spieltagen; bei mehreren Haltern zählt der
+        // mit den meisten, wie der Wert, den die Karte nennt.
+        const tage = Math.max(0, ...n.pids.map(p => (n.tage || {})[p] || 0)) || undefined;
+        const punkte = chronikPunkte(t.id, n.wert, tage);
         const artikel = t.klasse === 'legendaer' ? 'Eine legendäre' :
                         t.klasse === 'selten' ? 'Eine seltene' : 'Eine besondere';
         // Vier Faelle, vier Verben. „Julian holt ‚Der Nachzuegler'. Vorher
@@ -3138,7 +3141,7 @@ function _buildStories(){
                  : `. ${_namenListe(mitPlus.map(pid => `${nameOf(pid)} +${prestigeDelta[pid]}`))}`
                    + ' Prestige aus diesem Eintrag.')
              : '.');
-        _meldungen.push({t, n, a, punkte, art, zeigt: _zeigt, wer, wechsel, zaehlt,
+        _meldungen.push({t, n, a, punkte, tage, art, zeigt: _zeigt, wer, wechsel, zaehlt,
           prestigeDelta, titelJeSpieler, zeileText,
           title: titel,
           // Ohne die Punkte: die Karte zeigt sie als grossen Wert, und zweimal
@@ -3200,7 +3203,7 @@ function _buildStories(){
                     // der Karte, nicht am Tag, an dem sie geoeffnet wird.
                     punkte:Object.values(m.prestigeDelta).reduce((s, x) => s + x, 0),
                     grundwert:CHRONIK_GRUNDWERT, bonus:m.punkte - CHRONIK_GRUNDWERT,
-                    wert:m.n.wert, prestigeDelta:m.prestigeDelta,
+                    wert:m.n.wert, ...(m.tage ? {tage:m.tage} : {}), prestigeDelta:m.prestigeDelta,
                     titelJeSpieler:m.titelJeSpieler,
                     // Steht diese Chronik in der Monatstafel? null heisst:
                     // die Frage stellt sich nicht [§C32].
@@ -3262,47 +3265,9 @@ function _buildStories(){
     }
   } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] insignium', e); }
 
-  // ── Das Zeichen beim Schluss der Woche [§C30, §C33] ────────────────
-  // Der Spieler der Woche und der Award-Sammler kommen am Montag um 00:00,
-  // ohne Partie. Wer durch sie eine Stufe oder einen Grad weiter stand, stand
-  // in keiner Karte: die des Sonntags endet davor, die des Montags beginnt
-  // danach (`_storyTagGrenzen`). Gemessen stieg Julian so zweimal um einen
-  // Grad, am 15.06. mit dem Spieler der Woche und am 03.08. mit ihm und dem
-  // Award-Sammler, und das Zeichen im Profil hatte sich still verändert.
-  // Dieselbe Karte wie die eines Spieltags,
-  // mit `schluss` gekennzeichnet: sie wächst nicht mit, sie ist ein Schnitt.
-  // Fällt der Schluss der Woche auf den des Monats, trägt die Karte des
-  // Monatsabschlusses beide Zeichen, und diese entsteht nicht.
-  try {
-    const id = 'instag_woche_' + tagKey(_wocheEnde);
-    const bestand = Array.isArray(_cache._stories) ? _cache._stories : [];
-    const monat = stories.concat(bestand).some(x => { const d = (x && x.dataRef) || {};
-      return d.type === 'season_recap' && d.sid && Array.isArray(d.zeichen)
-        && seasonEnd(d.sid).getTime() + 1 === _wocheEnde; });
-    // Eine veröffentlichte Karte bleibt, wie sie ist [§C33]; zwei Stände
-    // dafür neu zu schneiden kostete jeden Lauf der Woche zwei Rechnungen.
-    if(now.getTime() >= _wocheEnde && !monat && !bestand.some(x => x && (x.id === id || x.id === id.replace('instag_woche_', 'instag_woche_erst_')))){
-      const L = _insZuegeZwischen(_storyStand(_wocheEnde - 1), _storyStand(_wocheEnde),
-        _insBestVor(_wocheEnde, bestand), () => ({ms:_wocheEnde}));
-      _insKartenTeile(L).forEach(kt => {
-        const t = _insTagTexte(kt.zuege, 'woche');
-        stories.push({
-          id:kt.erst ? id.replace('instag_woche_', 'instag_woche_erst_') : id, cat:'tafel', ic:'award', title:t.title, desc:t.desc,
-          when:new Date(_wocheEnde),
-          prio:STORY_PRIO.insignium_tag + (kt.erst ? 34 : 0),
-          dataRef:Object.assign({type:'insignium_tag', schluss:'woche', tag:tagKey(_wocheEnde), woche:_lastWeekKey,
-            zuege:kt.zuege, playerIds:kt.zuege.map(z => z.pid),
-            // Was die Woche zum Schluss vergab, als Grund der Bewegungen —
-            // nur bei denen, die sich bewegt haben: die Karte handelt vom
-            // Zeichen, nicht von der Woche.
-            grund:_abschlussAuszeichnungen(_wocheEnde, ['award_collector', 'potw'])
-              .map(a => Object.assign({}, a, {spieler:a.spieler.filter(x => kt.zuege.some(z => z.pid === x.pid))}))
-              .filter(a => a.spieler.length),
-            laufbahn:kt.laufbahn, leiter:L.leiter, best:L.best}, kt.erst ? {erst:true} : {})
-        });
-      });
-    }
-  } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] insignium woche', e); }
+  // Was der Schluss der Woche am Zeichen ändert, steht in der Ehrung der
+  // Woche (`_wochenschlussZeichen`, `_newsZeitraumEhrungen`), nicht auf einer
+  // eigenen Karte am Montag um 00:00 [§C33].
 
   // ── Ambiente Tages-Stories (v8.5) ──
   // Zeitlich verteilte Fun Facts / Nuggets, damit der Feed auch ohne neue

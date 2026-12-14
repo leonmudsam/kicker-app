@@ -744,8 +744,9 @@ function _newsSeite(s){
   return 'liga';
 }
 
-// Eine Karte, die am Ende des Tages eine erste volle Insignium-Stufe trägt
-// (die Ehrung des Tages, ohne sie der Spieler des Tages), steht auch unter
+// Eine Karte, die am Ende des Tages oder der Woche eine erste volle
+// Insignium-Stufe trägt (die Ehrung des Tages, ohne sie der Spieler des
+// Tages, die Ehrung der Woche), steht auch unter
 // „Zeichen": dort sucht man sie. Die Stufe hat keine eigene Karte, sie kommt
 // mit dem Schluss des Tages, und unter „Zeichen" fehlte Matti, der so auf
 // den Zierkranz stieg. Die Karte gehört weiter ihrer Seite; nur „Zeichen"
@@ -753,8 +754,8 @@ function _newsSeite(s){
 // „Alle".
 function _newsZeichenAuch(s){
   const d = (s && s.dataRef) || {};
-  return (d.type === 'ehrung' || d.type === 'potd') && Array.isArray(d.tagesschluss)
-    && d.tagesschluss.some(x => x && x.art === 'insignium' && _ehrungZeileHoch(x));
+  return (d.type === 'ehrung' || d.type === 'potd')
+    && [].concat(d.tagesschluss || [], d.wochenschluss || []).some(x => x && x.art === 'insignium' && _ehrungZeileHoch(x));
 }
 
 // Das Ergebnisband: vier Wappen und der Endstand über der Schlagzeile. Wer

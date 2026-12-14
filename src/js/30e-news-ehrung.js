@@ -39,10 +39,31 @@ function _ehrungSpieler(roh){
     .sort((a, b) => (b.summe - a.summe) || pname(a.pid).localeCompare(pname(b.pid), 'de'));
 }
 
+// Die Auszeichnung, die der Satz einer Ehrung nennt: die seltenste Klasse,
+// darin der höchste Wert. Eine Ehrung von Tag, Woche oder Monat steht unter
+// der Karte, deren Schlagzeile der Spieler des Tages, der Woche oder das
+// Podest ist: „Henry holt ‚Player of the Week' zum ersten Mal" sagte, was
+// die Karte darüber schon sagte. Eine gewöhnliche nennt er nicht, die steht
+// an ihrer Partie, und keine, die eine kleinere Ehrung im Zeitraum schon
+// nannte (`genannt`, als `Spieler|Auszeichnung`): „Julian holt ‚Mauer' zum
+// 2. Mal" stand so unter dem Tag und noch einmal unter seiner Woche. Bleibt
+// nichts, nennt der Satz, wer das meiste Prestige holte (null). Die Ehrung
+// einer Runde (gespeicherte Karten ohne `periode`) nennt das Wertvollste.
+function _ehrungSatzSpitze(spieler, ref, genannt){
+  const zeitraum = !!(ref && ref.periode);
+  let top = null;
+  spieler.forEach(x => x.posten.forEach(q => {
+    if(zeitraum && (EHRUNG_KOPF.has(q.id) || q.klasse === 'common' || (genannt && genannt.has(x.pid + '|' + q.id)))) return;
+    if(!top || EH_ORD[q.klasse] < EH_ORD[top.q.klasse] || (q.klasse === top.q.klasse && q.p > top.q.p))
+      top = {pid:x.pid, q};
+  }));
+  return top;
+}
+
 // Die Karte aus den Geehrten. `ref` trägt, woher sie kommen — `ab` und
 // `bis` einer Runde oder `periode` mit Woche oder Monat (nicht `schluss`:
 // so heißt bei der Zeichen-Karte der Schluss, der sie auslöste).
-function _ehrungKarte(roh, id, T, ref){
+function _ehrungKarte(roh, id, T, ref, o){
   const nm = pid => pname(pid);
   const spieler = _ehrungSpieler(roh);
   if(!spieler.length) return null;
@@ -59,21 +80,18 @@ function _ehrungKarte(roh, id, T, ref){
   // Klasse. Ohne Doppelpunkt: das Blatt kürzt einen Satz mit Etikett auf
   // seinen Rest (`_ndLead`), und „Darunter eine seltene: …" stand dort als
   // Satzrest ohne Verb.
-  let top = null;
-  spieler.forEach(x => x.posten.forEach(q => {
-    if(!top || EH_ORD[q.klasse] < EH_ORD[top.q.klasse] || (q.klasse === top.q.klasse && q.p > top.q.p))
-      top = {pid:x.pid, q};
-  }));
   // Ohne Klasse als Nachsatz: „…zum 17. Mal, eine seltene Auszeichnung."
   // hängte an den Satz, was der Fuß der Karte je Klasse schon zeigt.
   // Das wievielte Mal ab dem zweiten als Ziffer, wie im Blatt darunter;
   // „zum 1. Mal" las sich wie eine Zählung, das erste Mal ist ein Ereignis.
-  // Prestige nennt der Satz nicht, das steht bei den Klassen.
+  // Eine Zahl an Prestige nennt der Satz nicht, die steht bei den Klassen.
   // Ohne „dabei": „Leon holt dabei ‚Player of the Day‘" verwies auf die
   // Schlagzeile davor und las sich allein im Blatt wie ein halber Satz.
   // Eine einmalige Auszeichnung wird freigeschaltet, nicht zum ersten Mal
   // geholt: ein zweites Mal gibt es nicht [allgemein].
-  const desc = badgeEinmalig(top.q.id) ? `${nm(top.pid)} schaltet „${top.q.name}“ frei.`
+  const top = _ehrungSatzSpitze(spieler, ref, o && o.genannt);
+  const desc = !top ? `Das meiste Prestige ${({tag:'des Tages', woche:'der Woche', monat:'des Monats'})[ref.periode]} holt ${nm(spieler[0].pid)}.`
+    : badgeEinmalig(top.q.id) ? `${nm(top.pid)} schaltet „${top.q.name}“ frei.`
     : `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
@@ -168,13 +186,15 @@ function _ehrungSchlussVon(s){
 }
 // Die Zeilen unter „Am Ende …" einer Ehrung: die legendären Auszeichnungen
 // ihres Schlusses, dann, was der Schluss des Tages an Tafel und Leiter
-// änderte (`tagesschluss`). Eine gespeicherte Ehrung von Tag oder Woche, die
+// änderte (`tagesschluss`) und der der Woche am Zeichen (`wochenschluss`).
+// Eine gespeicherte Ehrung von Tag oder Woche, die
 // beim Speichern keine legendäre ihres Schlusses fand (`breaking` false),
 // rechnet nicht nach: sonst zählte jede Ehrung im Feed bei jedem Zeichnen
 // sechs Auszeichnungen für alle Spieler zweimal.
 function _ehrungSchlussZeilen(s){
   const d = (s && s.dataRef) || {};
-  const ts = Array.isArray(d.tagesschluss) ? d.tagesschluss : [];
+  const ts = (Array.isArray(d.tagesschluss) ? d.tagesschluss : [])
+    .concat(Array.isArray(d.wochenschluss) ? d.wochenschluss : []);
   const sch = d.type === 'ehrung' && !(d.breaking === false && d.periode !== 'monat') ? _ehrungSchlussVon(s) : null;
   const leg = sch ? _ehrungSchlussLegendaer(sch.art, sch.ms) : [];
   const gruppen = [];
@@ -276,6 +296,35 @@ function _ehrungTagesSchluss(rep){
   return _ehrungSpieler(_ehrungSchlussPosten(rep, EHRUNG_SCHLUSS.tag));
 }
 
+// Was die Ehrungen der Tage und, mit `mitWochen`, der Wochen zwischen `von`
+// und `bis` als Satz nannten (`_ehrungSatzSpitze`), als
+// `Spieler|Auszeichnung`. Ein Tag oder eine Woche, die eine größere Ehrung
+// trägt (`_ehrungGroessere`), hat keine eigene und nennt nichts.
+function _ehrungGenannt(von, bis, mitWochen){
+  const g = new Set(), tage = new Set(), wochen = new Set();
+  (matches || []).forEach(m => {
+    const t = mts(m);
+    if(t < von || t > bis) return;
+    tage.add(tagKey(t));
+    if(mitWochen) wochen.add(wochenBeginn(new Date(t)).getTime());
+  });
+  const nimm = (sp, periode, genannt) => {
+    const top = _ehrungSatzSpitze(sp, {periode}, genannt);
+    if(top) g.add(top.pid + '|' + top.q.id);
+  };
+  tage.forEach(k => {
+    const ms = new Date(k + 'T12:00:00').getTime();
+    if(!_ehrungGroessere(ms)) nimm(_ehrungDesTages(ms), 'tag');
+  });
+  wochen.forEach(ab => {
+    const ende = new Date(ab); ende.setDate(ende.getDate() + 7);
+    const S = ende.getTime();
+    if(S - 1 > bis || _ehrungGroessere(S - 1) === 'monat' || !_gewerteteWochen(matches || []).has(_wochenKey(ab))) return;
+    nimm(_ehrungSpieler(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1))), 'woche', _ehrungGenannt(ab, S - 1, false));
+  });
+  return g;
+}
+
 // ── Die Ehrung einer Woche und eines Monats ────────────────────────────
 // Alle Auszeichnungen des Zeitraums, aus denselben zwei Ständen wie die
 // Säulen seines Rückblicks (`rcpLaufbahnDaten`, `rcpWocheLaufbahn`) [§C27]:
@@ -292,8 +341,9 @@ function _ehrungTagesSchluss(rep){
 //
 // Was der Schluss selbst an legendären Auszeichnungen vergab, die keine
 // Schlagzeile sind (der Award-Sammler am Montag), steht hervorgehoben unter
-// „Am Ende der Woche" (`_ehrungSchlussZeilen`); die legendären aus Partien
-// haben ihre eigene Karte. Die Woche trägt ihren Sonntag
+// „Am Ende der Woche" (`_ehrungSchlussZeilen`), dazu, wen er am Zeichen
+// weiterbrachte (`wochenschluss`); die legendären aus Partien haben ihre
+// eigene Karte. Die Woche trägt ihren Sonntag
 // (`_ehrungGroessere`) und fragt deshalb auch, was dessen Schluss vergab.
 // `breaking` heißt im gespeicherten Schnappschuss: der Schluss vergab eine
 // solche (der Name stammt aus der Zeit, als sie die Karte zum Breaking
@@ -301,6 +351,7 @@ function _ehrungTagesSchluss(rep){
 function _newsZeitraumEhrungen(nowMs){
   const out = [], seit = nowMs - NEWS_FENSTER_TAGE * 864e5;
   const wochen = new Set(), monate = new Set();
+  const gespeichert = new Set((Array.isArray(_cache._stories) ? _cache._stories : []).map(x => x && x.id));
   (matches || []).forEach(m => {
     const t = mts(m);
     if(t > nowMs || t < seit - 31 * 864e5) return;
@@ -316,15 +367,21 @@ function _newsZeitraumEhrungen(nowMs){
     // ehrte: ihr Schluss vergibt nur den Spieler der Woche, und den gibt es
     // erst ab zwei Spieltagen [§C31].
     if(!_gewerteteWochen(matches || []).has(_wochenKey(ab))) return;
-    const st = _ehrungKarte(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1)), 'ehrung_der_woche_' + tagKey(ab), S - 60000 + 5000,
-      {periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungSchlussLegendaer('woche', S).length > 0});
+    const id = 'ehrung_der_woche_' + tagKey(ab);
+    // Was der Schluss am Zeichen änderte (`_wochenschlussZeichen`). Eine
+    // gespeicherte Ehrung ändert sich nicht [§C33]: für sie werden die zwei
+    // Stände nicht noch einmal geschnitten.
+    const ws = gespeichert.has(id) ? [] : _wochenschlussZeichen(S);
+    const st = _ehrungKarte(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1)), id, S - 60000 + 5000,
+      Object.assign({periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungSchlussLegendaer('woche', S).length > 0},
+        ws.length ? {wochenschluss:ws} : {}), {genannt:_ehrungGenannt(ab, S - 1, false)});
     if(st) out.push(st);
   });
   monate.forEach(sid => {
     const S = seasonEnd(sid).getTime(), mg = rcpMonatGrenzen(sid);
     if(S + 1 > nowMs || S + 1 < seit) return;
     const st = _ehrungKarte(_ehrungAusLaufbahn(rcpLaufbahnDaten(mg.von, mg.bis)), 'ehrung_des_monats_' + sid, S + 1,
-      {periode:'monat', sid, breaking:false});
+      {periode:'monat', sid, breaking:false}, {genannt:_ehrungGenannt(mg.von, mg.bis, true)});
     if(st) out.push(st);
   });
   return out.sort((a, b) => a.when - b.when);

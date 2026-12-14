@@ -7524,7 +7524,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.11.f8da01f9';
+const BUILD_VERSION='2026.12.14.da5a54c1';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -21294,29 +21294,6 @@ function _insBestVor(vonMs, bestand){
   return best;
 }
 
-const ABSCHLUSS_KLASSEN = {legendary:0, rare:1};
-function _abschlussAuszeichnungen(schlussMs, ids){
-  const vor = schlussMs - 1;
-  const msA = _partienBis(vor), msB = _partienBis(schlussMs);
-  const out = [];
-  BADGES.forEach(b => {
-    const klasse = rarityOf(b.id);
-    if(!ids.includes(b.id) || !(klasse in ABSCHLUSS_KLASSEN)) return;
-    const spieler = [];
-    (players || []).forEach(p => {
-      if(!sichtbar(p)) return;
-      let a = 0, n = 0;
-      try { a = b.count(p.id, msA, vor) || 0; n = b.count(p.id, msB, schlussMs) || 0; } catch(e){ return; }
-      let wert = 0;
-      for(let i = a + 1; i <= n; i++) wert += auszeichnungsTeilwert(b.id, i);
-      if(wert > 0) spieler.push({pid:p.id, mal:n, p:Math.round(wert * 10) / 10});
-    });
-    if(spieler.length) out.push({id:b.id, name:b.name, ic:b.ic, klasse, spieler});
-  });
-  return out.sort((x, y) => ABSCHLUSS_KLASSEN[x.klasse] - ABSCHLUSS_KLASSEN[y.klasse]
-    || ids.indexOf(x.id) - ids.indexOf(y.id));
-}
-
 function _insZuegeZwischen(vor, nach, best, wann){
   const aktiv = (players || []).filter(p => ligaAktiv(p));
   const lage = P => ({stufe:P.stufe | 0, grad:P.grad | 0, punkte:Math.round(P.punkte || 0)});
@@ -21407,11 +21384,30 @@ function _tagesschlussTafel(tagMs){
   try {
     const schluss = new Date(g.vonMs); schluss.setHours(23, 59, 0, 0);
     const L = _insZuegeZwischen(A, B, _insBestVor(g.vonMs, _cache._stories), () => ({ms:schluss.getTime()}));
-    L.zuege.forEach(z => zeilen.push({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award', kammer:'', fall:z.art,
-      wer:[z.pid], namen:nm(z.pid), text:_insTagTexte([z]).title,
-      nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte}, ...(z.wieder ? {wieder:true} : {})}));
+    _insSchlussZeilen(L.zuege).forEach(z => zeilen.push(z));
   } catch(e){}
   m.je.set(g.tag, zeilen);
+  return zeilen;
+}
+
+function _insSchlussZeilen(zuege){
+  return (zuege || []).filter(z => z && z.pid && z.nach).map(z => ({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award',
+    kammer:'', fall:z.art, wer:[z.pid], namen:pname(z.pid), text:_insTagTexte([z], z.schluss).title,
+    nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte}, ...(z.wieder ? {wieder:true} : {})}));
+}
+
+function _wochenschlussZeichen(schlussMs){
+  let m = _tagesschlussMemo.get(matches);
+  if(!m || m.pl !== players){ m = {pl:players, je:new Map()}; _tagesschlussMemo.set(matches, m); }
+  const k = 'woche|' + schlussMs;
+  if(m.je.has(k)) return m.je.get(k);
+  let zeilen = [];
+  try {
+    const L = _insZuegeZwischen(_storyStand(schlussMs - 1), _storyStand(schlussMs),
+      _insBestVor(schlussMs, _cache._stories), () => ({ms:schlussMs}));
+    zeilen = _insSchlussZeilen(L.zuege.map(z => Object.assign({}, z, {schluss:'woche'})));
+  } catch(e){ zeilen = []; }
+  m.je.set(k, zeilen);
   return zeilen;
 }
 
@@ -23551,7 +23547,8 @@ function _buildStories(){
         const a = _vorherH[t.id];
         const neuKey = n.pids.join(',');
         if(a && a.pids.join(',') === neuKey) return;
-        const punkte = chronikPunkte(t.id, n.wert);
+        const tage = Math.max(0, ...n.pids.map(p => (n.tage || {})[p] || 0)) || undefined;
+        const punkte = chronikPunkte(t.id, n.wert, tage);
         const artikel = t.klasse === 'legendaer' ? 'Eine legendäre' :
                         t.klasse === 'selten' ? 'Eine seltene' : 'Eine besondere';
         const alt = (a && a.pids) || [];
@@ -23624,7 +23621,7 @@ function _buildStories(){
                  : `. ${_namenListe(mitPlus.map(pid => `${nameOf(pid)} +${prestigeDelta[pid]}`))}`
                    + ' Prestige aus diesem Eintrag.')
              : '.');
-        _meldungen.push({t, n, a, punkte, art, zeigt: _zeigt, wer, wechsel, zaehlt,
+        _meldungen.push({t, n, a, punkte, tage, art, zeigt: _zeigt, wer, wechsel, zaehlt,
           prestigeDelta, titelJeSpieler, zeileText,
           title: titel,
           desc: (n.ev ? _evSatz(n.ev, true) + '. ' : '')
@@ -23652,7 +23649,7 @@ function _buildStories(){
                     chronArt:m.t.kunst, aus:m.t.aus,
                     punkte:Object.values(m.prestigeDelta).reduce((s, x) => s + x, 0),
                     grundwert:CHRONIK_GRUNDWERT, bonus:m.punkte - CHRONIK_GRUNDWERT,
-                    wert:m.n.wert, prestigeDelta:m.prestigeDelta,
+                    wert:m.n.wert, ...(m.tage ? {tage:m.tage} : {}), prestigeDelta:m.prestigeDelta,
                     titelJeSpieler:m.titelJeSpieler,
                     zeigt: m.zeigt ? m.zeigt.zeigt : null}
         });
@@ -23691,31 +23688,6 @@ function _buildStories(){
     }
   } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] insignium', e); }
 
-  try {
-    const id = 'instag_woche_' + tagKey(_wocheEnde);
-    const bestand = Array.isArray(_cache._stories) ? _cache._stories : [];
-    const monat = stories.concat(bestand).some(x => { const d = (x && x.dataRef) || {};
-      return d.type === 'season_recap' && d.sid && Array.isArray(d.zeichen)
-        && seasonEnd(d.sid).getTime() + 1 === _wocheEnde; });
-    if(now.getTime() >= _wocheEnde && !monat && !bestand.some(x => x && (x.id === id || x.id === id.replace('instag_woche_', 'instag_woche_erst_')))){
-      const L = _insZuegeZwischen(_storyStand(_wocheEnde - 1), _storyStand(_wocheEnde),
-        _insBestVor(_wocheEnde, bestand), () => ({ms:_wocheEnde}));
-      _insKartenTeile(L).forEach(kt => {
-        const t = _insTagTexte(kt.zuege, 'woche');
-        stories.push({
-          id:kt.erst ? id.replace('instag_woche_', 'instag_woche_erst_') : id, cat:'tafel', ic:'award', title:t.title, desc:t.desc,
-          when:new Date(_wocheEnde),
-          prio:STORY_PRIO.insignium_tag + (kt.erst ? 34 : 0),
-          dataRef:Object.assign({type:'insignium_tag', schluss:'woche', tag:tagKey(_wocheEnde), woche:_lastWeekKey,
-            zuege:kt.zuege, playerIds:kt.zuege.map(z => z.pid),
-            grund:_abschlussAuszeichnungen(_wocheEnde, ['award_collector', 'potw'])
-              .map(a => Object.assign({}, a, {spieler:a.spieler.filter(x => kt.zuege.some(z => z.pid === x.pid))}))
-              .filter(a => a.spieler.length),
-            laufbahn:kt.laufbahn, leiter:L.leiter, best:L.best}, kt.erst ? {erst:true} : {})
-        });
-      });
-    }
-  } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] insignium woche', e); }
 
   try {
     const amb = _buildAmbientStories(now, pm, nameOf, stories);
@@ -25505,6 +25477,28 @@ function _consolidateStories(list){
     if(felder.size) aus = aus.map(s => felder.has(s.id)
       ? Object.assign({}, s, {dataRef:Object.assign({}, s.dataRef, felder.get(s.id))}) : s);
     if(neu.length) aus = aus.concat(neu);
+  }
+
+  {
+    const ehrungen = new Map();
+    aus.forEach(s => { const d = s.dataRef || {};
+      if(d.type === 'ehrung' && d.periode === 'woche' && d.bis) ehrungen.set(tagKey(Number(d.bis) + 1), s); });
+    const weg = new Set(), dazu = new Map();
+    aus.forEach(s => {
+      const d = s.dataRef || {};
+      if(d.type !== 'insignium_tag' || d.schluss !== 'woche' || !Array.isArray(d.zuege)) return;
+      const e = ehrungen.get(d.tag || tagKey(s.when));
+      if(!e) return;
+      weg.add(s.id);
+      const z = dazu.get(e.id) || {ids:[], felder:{}};
+      const ed = e.dataRef || {};
+      if(!Array.isArray(ed.wochenschluss))
+        z.felder.wochenschluss = (z.felder.wochenschluss || []).concat(
+          _insSchlussZeilen(_insZuege(d).map(x => Object.assign({}, x, {schluss:'woche'}))));
+      z.ids.push(s.id);
+      dazu.set(e.id, z);
+    });
+    aufKarte(dazu, weg);
   }
 
   aus = aus.map(s => {
@@ -27717,8 +27711,8 @@ function _newsSeite(s){
 
 function _newsZeichenAuch(s){
   const d = (s && s.dataRef) || {};
-  return (d.type === 'ehrung' || d.type === 'potd') && Array.isArray(d.tagesschluss)
-    && d.tagesschluss.some(x => x && x.art === 'insignium' && _ehrungZeileHoch(x));
+  return (d.type === 'ehrung' || d.type === 'potd')
+    && [].concat(d.tagesschluss || [], d.wochenschluss || []).some(x => x && x.art === 'insignium' && _ehrungZeileHoch(x));
 }
 
 function _newsErgebnisBand(matchId){
@@ -31201,7 +31195,18 @@ function _ehrungSpieler(roh){
     .sort((a, b) => (b.summe - a.summe) || pname(a.pid).localeCompare(pname(b.pid), 'de'));
 }
 
-function _ehrungKarte(roh, id, T, ref){
+function _ehrungSatzSpitze(spieler, ref, genannt){
+  const zeitraum = !!(ref && ref.periode);
+  let top = null;
+  spieler.forEach(x => x.posten.forEach(q => {
+    if(zeitraum && (EHRUNG_KOPF.has(q.id) || q.klasse === 'common' || (genannt && genannt.has(x.pid + '|' + q.id)))) return;
+    if(!top || EH_ORD[q.klasse] < EH_ORD[top.q.klasse] || (q.klasse === top.q.klasse && q.p > top.q.p))
+      top = {pid:x.pid, q};
+  }));
+  return top;
+}
+
+function _ehrungKarte(roh, id, T, ref, o){
   const nm = pid => pname(pid);
   const spieler = _ehrungSpieler(roh);
   if(!spieler.length) return null;
@@ -31209,12 +31214,9 @@ function _ehrungKarte(roh, id, T, ref){
   const gesamt = Math.round(spieler.reduce((n, x) => n + x.summe, 0));
   const wer = ref && ref.periode && spieler.length > 3 ? spieler.length + ' Spieler' : _namenKurz(spieler.map(x => nm(x.pid)));
   const title = (zahl === 1 ? 'Eine Auszeichnung' : zahl + ' Auszeichnungen') + ' für ' + wer;
-  let top = null;
-  spieler.forEach(x => x.posten.forEach(q => {
-    if(!top || EH_ORD[q.klasse] < EH_ORD[top.q.klasse] || (q.klasse === top.q.klasse && q.p > top.q.p))
-      top = {pid:x.pid, q};
-  }));
-  const desc = badgeEinmalig(top.q.id) ? `${nm(top.pid)} schaltet „${top.q.name}“ frei.`
+  const top = _ehrungSatzSpitze(spieler, ref, o && o.genannt);
+  const desc = !top ? `Das meiste Prestige ${({tag:'des Tages', woche:'der Woche', monat:'des Monats'})[ref.periode]} holt ${nm(spieler[0].pid)}.`
+    : badgeEinmalig(top.q.id) ? `${nm(top.pid)} schaltet „${top.q.name}“ frei.`
     : `${nm(top.pid)} holt „${top.q.name}“ zum ${top.q.bis === 1 ? 'ersten' : top.q.bis + '.'} Mal.`;
   return {
     id, cat:'badge', ic:'medal', when:new Date(T),
@@ -31267,7 +31269,8 @@ function _ehrungSchlussVon(s){
 }
 function _ehrungSchlussZeilen(s){
   const d = (s && s.dataRef) || {};
-  const ts = Array.isArray(d.tagesschluss) ? d.tagesschluss : [];
+  const ts = (Array.isArray(d.tagesschluss) ? d.tagesschluss : [])
+    .concat(Array.isArray(d.wochenschluss) ? d.wochenschluss : []);
   const sch = d.type === 'ehrung' && !(d.breaking === false && d.periode !== 'monat') ? _ehrungSchlussVon(s) : null;
   const leg = sch ? _ehrungSchlussLegendaer(sch.art, sch.ms) : [];
   const gruppen = [];
@@ -31330,9 +31333,35 @@ function _ehrungTagesSchluss(rep){
   return _ehrungSpieler(_ehrungSchlussPosten(rep, EHRUNG_SCHLUSS.tag));
 }
 
+function _ehrungGenannt(von, bis, mitWochen){
+  const g = new Set(), tage = new Set(), wochen = new Set();
+  (matches || []).forEach(m => {
+    const t = mts(m);
+    if(t < von || t > bis) return;
+    tage.add(tagKey(t));
+    if(mitWochen) wochen.add(wochenBeginn(new Date(t)).getTime());
+  });
+  const nimm = (sp, periode, genannt) => {
+    const top = _ehrungSatzSpitze(sp, {periode}, genannt);
+    if(top) g.add(top.pid + '|' + top.q.id);
+  };
+  tage.forEach(k => {
+    const ms = new Date(k + 'T12:00:00').getTime();
+    if(!_ehrungGroessere(ms)) nimm(_ehrungDesTages(ms), 'tag');
+  });
+  wochen.forEach(ab => {
+    const ende = new Date(ab); ende.setDate(ende.getDate() + 7);
+    const S = ende.getTime();
+    if(S - 1 > bis || _ehrungGroessere(S - 1) === 'monat' || !_gewerteteWochen(matches || []).has(_wochenKey(ab))) return;
+    nimm(_ehrungSpieler(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1))), 'woche', _ehrungGenannt(ab, S - 1, false));
+  });
+  return g;
+}
+
 function _newsZeitraumEhrungen(nowMs){
   const out = [], seit = nowMs - NEWS_FENSTER_TAGE * 864e5;
   const wochen = new Set(), monate = new Set();
+  const gespeichert = new Set((Array.isArray(_cache._stories) ? _cache._stories : []).map(x => x && x.id));
   (matches || []).forEach(m => {
     const t = mts(m);
     if(t > nowMs || t < seit - 31 * 864e5) return;
@@ -31345,15 +31374,18 @@ function _newsZeitraumEhrungen(nowMs){
     const S = ende.getTime();
     if(S > nowMs || S < seit || _ehrungGroessere(S - 1) === 'monat') return;
     if(!_gewerteteWochen(matches || []).has(_wochenKey(ab))) return;
-    const st = _ehrungKarte(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1)), 'ehrung_der_woche_' + tagKey(ab), S - 60000 + 5000,
-      {periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungSchlussLegendaer('woche', S).length > 0});
+    const id = 'ehrung_der_woche_' + tagKey(ab);
+    const ws = gespeichert.has(id) ? [] : _wochenschlussZeichen(S);
+    const st = _ehrungKarte(_ehrungAusLaufbahn(rcpWocheLaufbahn(ab, S - 1)), id, S - 60000 + 5000,
+      Object.assign({periode:'woche', woche:tagKey(ab), von:ab, bis:S - 1, breaking:_ehrungSchlussLegendaer('woche', S).length > 0},
+        ws.length ? {wochenschluss:ws} : {}), {genannt:_ehrungGenannt(ab, S - 1, false)});
     if(st) out.push(st);
   });
   monate.forEach(sid => {
     const S = seasonEnd(sid).getTime(), mg = rcpMonatGrenzen(sid);
     if(S + 1 > nowMs || S + 1 < seit) return;
     const st = _ehrungKarte(_ehrungAusLaufbahn(rcpLaufbahnDaten(mg.von, mg.bis)), 'ehrung_des_monats_' + sid, S + 1,
-      {periode:'monat', sid, breaking:false});
+      {periode:'monat', sid, breaking:false}, {genannt:_ehrungGenannt(mg.von, mg.bis, true)});
     if(st) out.push(st);
   });
   return out.sort((a, b) => a.when - b.when);
@@ -32474,6 +32506,12 @@ function _ndWechselBuehne(o){
     + `</div>`;
 }
 
+function _ndChronikTage(d){
+  if(d && Number(d.tage) > 0) return Number(d.tage);
+  const pid = d && ((d.alle || d.playerIds || [])[0]);
+  return d && d.sid && pid ? (_chronikTageJe(d.sid)[pid] || undefined) : undefined;
+}
+
 function _ndChronikEbenen(d, bisMs, ids, wertVon, modus, titleId){
   const pm = pmap();
   let T = null;
@@ -32537,7 +32575,7 @@ function _ndChronikBlatt(s){
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   const cond = def && def.cond && _ndNeu(def.cond) ? def.cond : '';
   return {kopf, mitte:(cond ? `<div class="tnote nd-rk-c">${esc(cond)}</div>` : '')
-    + (def ? _chronFaktenHtml(def, halterWert) : '')
+    + (def ? _chronFaktenHtml(def, halterWert, null, _ndChronikTage(d)) : '')
     + ab('Das Feld im Monat', podest)
     + ab('Wirkung auf die Laufbahn', wirkung)
     + ab('Tafel, Profil und Laufbahn', ebenen)
@@ -33272,7 +33310,7 @@ function _ndMitteRoh(s){
             + _ndChronikEbenen(d, undefined, beitragIds, pid => laufbahn.werte[pid],
                             laufbahn.modus, d.titleId)
           : '';
-        return (def ? _chronFaktenHtml(def, halterWert) : '')
+        return (def ? _chronFaktenHtml(def, halterWert, null, _ndChronikTage(d)) : '')
           + (cond ? `<div class="tnote">${esc(cond)}</div>` : '')
           + (podest ? `<div class="nd-section">Dieser Monat</div>${podest}` : '')
           + (erfuellt > 1 ? `<div class="tnote">${erfuellt} erfüllen die Bedingung in diesem Monat.</div>` : '')
@@ -37364,12 +37402,31 @@ function _freezeSeasonTitles(sid){
       champ: T.champ || null,
       awarded: T.awarded.map(a => ({titleId:a.titleId, name:a.name, short:a.short,
                                     ic:a.ic, tone:a.tone, cond:a.cond, pid:a.pid, ev:a.ev,
-                                    wert:a.wert})),
+                                    wert:a.wert, tage:a.tage})),
       empty: T.empty.slice(),
       zuWenig: (T.zuWenig || []).slice()
     };
   } catch(e){ return null; }
 }
+
+const _chronikTageJe = (() => {
+  const memo = new WeakMap();
+  return sid => {
+    let m = memo.get(matches);
+    if(!m){
+      const je = {};
+      (matches || []).forEach(x => {
+        const tag = tagKey(mts(x)), s = je[tag.slice(0, 7)] || (je[tag.slice(0, 7)] = {});
+        [x.a1, x.a2, x.b1, x.b2].forEach(pid => { if(pid) (s[pid] || (s[pid] = new Set())).add(tag); });
+      });
+      m = {};
+      Object.keys(je).forEach(k => { m[k] = {};
+        Object.keys(je[k]).forEach(pid => { m[k][pid] = je[k][pid].size; }); });
+      memo.set(matches, m);
+    }
+    return m[sid] || {};
+  };
+})();
 
 function seasonTitles(sid, bisMs){
   if(!sid) sid = currentSeason().id;
@@ -37383,10 +37440,12 @@ function seasonTitles(sid, bisMs){
   if(!bisMs && sid !== currentSeason().id){
     const frozen = _frozenTitlesOf((seasons || []).find(x => x && x.id === sid));
     if(frozen){
+      const tage = _chronikTageJe(sid);
       const res = {sid, label:seasonLabel(sid), live:false,
                    days:frozen.days || 0, matches:frozen.matches || 0,
                    champ:frozen.champ || null,
-                   awarded:frozen.awarded, empty:frozen.empty || [], zuWenig:frozen.zuWenig || [], frozen:true};
+                   awarded:frozen.awarded.map(a => a.tage != null ? a : Object.assign({}, a, {tage:tage[a.pid] || 0})),
+                   empty:frozen.empty || [], zuWenig:frozen.zuWenig || [], frozen:true};
       _cache._seasonTitles[key] = res;
       return res;
     }
@@ -37402,7 +37461,8 @@ function seasonTitles(sid, bisMs){
       if(!r || !r.halter || !r.halter.length) return;
       r.halter.forEach(pid => {
         out.push({titleId:t.id, name:t.name, short:t.short||t.name, ic:t.ic,
-                  tone:t.tone, cond:t.cond, pid, ev:r.evVon(pid), wert:r.wert(pid)});
+                  tone:t.tone, cond:t.cond, pid, ev:r.evVon(pid), wert:r.wert(pid),
+                  tage:(C.P[pid] || {}).days || 0});
       });
     });
   }
@@ -37446,7 +37506,8 @@ function seasonTitleHalter(sid, bisMs){
     if(r && r.halter && r.halter.length){
       let ev = '';
       try { ev = r.evVon(r.halter[0]) || ''; } catch(e){ ev = ''; }
-      out[t.id] = {pids: r.halter.slice().sort(), ev, wert: r.wert(r.halter[0])};
+      out[t.id] = {pids: r.halter.slice().sort(), ev, wert: r.wert(r.halter[0]),
+        tage: r.halter.reduce((o, pid) => { o[pid] = (C.P[pid] || {}).days || 0; return o; }, {})};
     }
   });
   _schnittMerken(gemerkt, out);
@@ -37459,7 +37520,7 @@ function chronikEintragVon(T, pid){
     if(a.pid !== pid) return;
     const s = chronikUeberschattet(T, a);
     if(s && !schatten) schatten = s;
-    const w = s ? 0 : chronikPunkte(a.titleId, a.wert);
+    const w = s ? 0 : chronikPunkte(a.titleId, a.wert, a.tage);
     if(w > bw){ best = a; bw = w; }
   });
   return bw <= 0 && schatten ? schatten : best;
@@ -38354,12 +38415,12 @@ function _titlePlateHtml(a, opts){
 
 function _chronKlasse(tid){ return tid ? chronikStufe(tid) : ''; }
 
-function _chronFaktenHtml(def, wert, schatten){
+function _chronFaktenHtml(def, wert, schatten, tage){
   if(!def || !CHRONIK_KLASSE_NAME[def.klasse]) return '';
-  const p = schatten ? 0 : chronikPunkte(def.id, wert);
+  const p = schatten ? 0 : chronikPunkte(def.id, wert, tage);
   const z = chronikUeber(def.id, wert);
   const klasse = CHRONIK_KLASSE_NAME[def.klasse], art = CHRONIK_ART_NAME[def.kunst] || '—';
-  const bonus = z == null ? null : chronikBonus(def.id, wert);
+  const bonus = z == null ? null : chronikBonus(def.id, wert, tage);
   return `<div class="chron-fakten">${rcpZahlenHtml([
     {v:klasse, l:'Klasse'},
     art !== klasse ? {v:art, l:'Art'} : null,
@@ -38575,7 +38636,7 @@ function showDisziplin(tid, sid){
 
   const punkteVon = a => {
     const sch = chronikUeberschattet(T, a);
-    return sch ? 0 : chronikPunkte(def.id, a.wert);
+    return sch ? 0 : chronikPunkte(def.id, a.wert, a.tage);
   };
   const halterHtml = eigene.length ? `<div class="rek-halt${monatSchatten ? ' schatten' : ''}">${eigene.map(a => {
     const pk = punkteVon(a);
@@ -38584,11 +38645,15 @@ function showDisziplin(tid, sid){
       + `</div>`;
   }).join('')}</div>` : '';
   const klasse = CHRONIK_KLASSE_NAME[def.klasse], art = CHRONIK_ART_NAME[def.kunst];
-  const w0 = eigene.length ? eigene[0].wert : undefined;
-  const pz = schattenM ? 0 : chronikPunkte(def.id, w0);
-  const bonus = chronikUeber(def.id, w0) == null ? null : chronikBonus(def.id, w0);
+  const w0 = eigene.length ? eigene[0].wert : undefined, t0 = eigene.length ? eigene[0].tage : undefined;
+  const pz = schattenM ? 0 : chronikPunkte(def.id, w0, t0);
+  const bonus = chronikUeber(def.id, w0) == null ? null : chronikBonus(def.id, w0, t0);
+  const wenigTage = !schattenM && bonus > 0 && t0 > 0 && t0 < CHRONIK_VOLL_TAGE
+    && bonus < chronikBonus(def.id, w0) ? t0 : 0;
   const regel = regelFaltHtml({
     saetze:[def.wie ? esc(def.wie) : '',
+      wenigTage ? `Der Bonus zählt voll ab ${_zahlwortDe(CHRONIK_VOLL_TAGE)} eigenen Spieltagen im Monat. `
+        + `${esc(pname(eigene[0].pid))} hat ${wenigTage === 1 ? 'einen' : _zahlwortDe(wenigTage)}, darum zählt er zu ${Math.round(100 * Math.sqrt(wenigTage / CHRONIK_VOLL_TAGE))}\u00a0%.` : '',
       schattenM ? `„${esc(schattenM.name)}“ wiegt in diesem Monat schwerer. Diese Chronik bleibt in der Tafel, bringt aber kein Prestige.` : '',
       loescht.length ? `Wiegt in diesem Monat schwerer als ${esc(_namenListe(loescht.map(a => '„' + a.name + '“')))}. ${
         loescht.length === 1 ? 'Sie bleibt' : loescht.length === 2 ? 'Beide bleiben' : 'Alle bleiben'} in der Tafel, ${esc(pname(eigene[0].pid))} bekommt dafür aber kein Prestige.` : ''],
@@ -38888,7 +38953,7 @@ function _lchronZeilen(cols){
     T.awarded.forEach(a => { seen[a.pid] = (seen[a.pid] || 0) + 1; });
     new Set(T.awarded.map(a => a.pid)).forEach(pid => {
       const a = chronikEintragVon(T, pid);
-      wert[pid] = (wert[pid] || 0) + chronikPunkte(a.titleId, a.wert);
+      wert[pid] = (wert[pid] || 0) + chronikPunkte(a.titleId, a.wert, a.tage);
     });
   });
   return Object.keys(seen)
@@ -40097,6 +40162,7 @@ function _chronikMonat(titleId){
 const CHRONIK_GRUNDWERT = 50;
 const CHRONIK_BONUS_MAX = 100;
 const CHRONIK_BONUS_JE_HALBIERUNG = 10;
+const CHRONIK_VOLL_TAGE = 5;
 function _erfc(x){
   const z = Math.abs(x), t = 1 / (1 + 0.5 * z);
   const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418
@@ -40117,11 +40183,13 @@ function chronikUeber(titleId, wert){
   const z = (wert - m.ab) / m.streu;
   return z > 1e-9 ? z : 0;
 }
-function chronikBonus(titleId, wert){
+function chronikBonus(titleId, wert, tage){
   const z = chronikUeber(titleId, wert);
   if(!(z > 0)) return 0;
   const m = _chronikMonat(titleId);
-  return Math.min(CHRONIK_BONUS_MAX, Math.max(1, Math.round(CHRONIK_BONUS_JE_HALBIERUNG * chronikHalbierungenJeSigma(m.aus) * z)));
+  const t = Number(tage), anteil = t > 0 ? Math.min(1, Math.sqrt(t / CHRONIK_VOLL_TAGE)) : 1;
+  return Math.max(1, Math.round(anteil * Math.min(CHRONIK_BONUS_MAX,
+    CHRONIK_BONUS_JE_HALBIERUNG * chronikHalbierungenJeSigma(m.aus) * z)));
 }
 function chronikSchattenGewicht(titleId, wert){
   const m = _chronikMonat(titleId);
@@ -40144,10 +40212,10 @@ function chronikUeberschattet(T, a){
   });
   return best;
 }
-function chronikPunkte(titleId, wert){
+function chronikPunkte(titleId, wert, tage){
   const m = _chronikMonat(titleId);
   if(!m || m.art === 'schatten') return 0;
-  return CHRONIK_GRUNDWERT + chronikBonus(titleId, wert);
+  return CHRONIK_GRUNDWERT + chronikBonus(titleId, wert, tage);
 }
 
 function prestigeTabelle(bisMs){
@@ -40181,7 +40249,7 @@ function prestigeTabelle(bisMs){
   alle.forEach(p => {
     (seasonTitleHistory(p.id, bisMs) || []).forEach(r => {
       if(r.title) roh[p.id].monat.push(
-        {id:r.title.titleId, name:r.title.name, label:r.label, sid:r.sid, wert:r.title.wert});
+        {id:r.title.titleId, name:r.title.name, label:r.label, sid:r.sid, wert:r.title.wert, tage:r.title.tage});
     });
   });
 
@@ -40220,7 +40288,7 @@ function prestigeTabelle(bisMs){
 
     const mo = [];
     r.monat.forEach(m => {
-      const voll = chronikPunkte(m.id, m.wert);
+      const voll = chronikPunkte(m.id, m.wert, m.tage);
       if(voll <= 0) return;
       const km = _chronikMonat(m.id) || {};
       mo.push({q:'monat', id:m.id, name:m.name, label:m.label,

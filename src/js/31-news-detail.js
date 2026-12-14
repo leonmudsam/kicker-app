@@ -1266,6 +1266,15 @@ function _ndWechselBuehne(o){
     + `</div>`;
 }
 
+// Die eigenen Spieltage, nach denen der Bonus einer Chronik zählt [§C39]:
+// gespeichert mit der Karte, am Tag ihres Wechsels; eine ältere Karte trägt
+// sie nicht und nimmt die des ersten Halters im Monat aus seinen Partien.
+function _ndChronikTage(d){
+  if(d && Number(d.tage) > 0) return Number(d.tage);
+  const pid = d && ((d.alle || d.playerIds || [])[0]);
+  return d && d.sid && pid ? (_chronikTageJe(d.sid)[pid] || undefined) : undefined;
+}
+
 // ── Drei Ebenen, die nicht dasselbe sind [§C32] ─────────────────────
 // In der MONATSTAFEL kann ein Spieler mehrere Disziplinen führen, im PROFIL
 // steht genau eine davon, und nur diese eine zählt fürs PRESTIGE [§C34].
@@ -1352,7 +1361,7 @@ function _ndChronikBlatt(s){
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   const cond = def && def.cond && _ndNeu(def.cond) ? def.cond : '';
   return {kopf, mitte:(cond ? `<div class="tnote nd-rk-c">${esc(cond)}</div>` : '')
-    + (def ? _chronFaktenHtml(def, halterWert) : '')
+    + (def ? _chronFaktenHtml(def, halterWert, null, _ndChronikTage(d)) : '')
     + ab('Das Feld im Monat', podest)
     + ab('Wirkung auf die Laufbahn', wirkung)
     + ab('Tafel, Profil und Laufbahn', ebenen)

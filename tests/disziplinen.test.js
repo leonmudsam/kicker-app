@@ -1008,6 +1008,41 @@ const _bonusVert = JSON.parse(K.eval(`JSON.stringify((function(){
 })())`));
 ok(_bonusVert.n > 50 && _bonusVert.imBand / _bonusVert.n >= 0.7 && _bonusVert.median >= 1 && _bonusVert.median <= 50,
    'der Bonus liegt in der Regel zwischen 1 und 50', JSON.stringify(_bonusVert));
+// Der Bonus zaehlt voll ab fuenf eigenen Spieltagen, darunter nach der
+// Wurzel ihres Anteils, und mit ihm der Deckel: „Der makellose Tag" mit
+// einem von drei Spieltagen ohne Niederlage brachte im laufenden Monat den
+// vollen Bonus von 100. Jeder Eintrag der Tafel traegt die eigenen
+// Spieltage seines Halters, auch einer, der ohne sie eingefroren wurde.
+const _bonusTage = JSON.parse(K.eval(`JSON.stringify((function(){
+  const a = ['2026-08','2026-07','2026-06'].map(sid => seasonTitles(sid).awarded
+    .find(x => chronikBonus(x.titleId, x.wert) >= 20)).find(Boolean);
+  const m = _chronikMonat(a.titleId), roh = t => chronikBonus(a.titleId, a.wert, t);
+  // Ein Wert weit ueber dem Deckel: zehn Streuungen ueber der Schwelle.
+  const weit = m.ab + 10 * m.streu;
+  const sid = '2026-07', T = seasonTitles(sid);
+  const eigen = pid => new Set(matches.filter(x => seasonOf(x.created_at).id === sid
+    && [x.a1, x.a2, x.b1, x.b2].includes(pid)).map(x => tagKey(mts(x)))).size;
+  const frei = {v:SEASON_TITLES_FREEZE_V, days:T.days, matches:T.matches, champ:T.champ,
+    awarded:T.awarded.map(x => { const y = Object.assign({}, x); delete y.tage; return y; }), empty:T.empty, zuWenig:T.zuWenig};
+  const s0 = seasons; let eingefroren = null;
+  try {
+    seasons = [{id:sid, titles:frei}]; _cache._seasonTitles = {};
+    eingefroren = seasonTitles(sid).awarded;
+  } finally { seasons = s0; _cache._seasonTitles = {}; }
+  return {voll:roh(undefined), fuenf:roh(5), neun:roh(9), drei:roh(3), eins:roh(1),
+    soll3:Math.max(1, Math.round(Math.sqrt(3 / 5) * Math.min(100, 10 * chronikHalbierungenJeSigma(m.aus) * chronikUeber(a.titleId, a.wert)))),
+    deckel:[chronikBonus(a.titleId, weit), chronikBonus(a.titleId, weit, 3), chronikBonus(a.titleId, weit, 1)],
+    tafel:T.awarded.every(x => x.tage === eigen(x.pid)),
+    frost:!!eingefroren && eingefroren.frozen !== false && eingefroren.every(x => x.tage === eigen(x.pid)),
+    punkte:chronikPunkte(a.titleId, a.wert, 2) === CHRONIK_GRUNDWERT + roh(2)};
+})())`));
+ok(_bonusTage.voll === _bonusTage.fuenf && _bonusTage.fuenf === _bonusTage.neun && _bonusTage.drei === _bonusTage.soll3
+   && _bonusTage.eins < _bonusTage.drei && _bonusTage.drei < _bonusTage.voll && _bonusTage.punkte,
+   'der Bonus einer Monatschronik zaehlt ab fuenf eigenen Spieltagen voll, darunter nach der Wurzel ihres Anteils', JSON.stringify(_bonusTage));
+ok(_bonusTage.deckel.join(',') === '100,77,45',
+   'auch der Deckel zaehlt nach den Spieltagen: 100, bei drei Tagen 77, bei einem 45', _bonusTage.deckel.join(','));
+ok(_bonusTage.tafel && _bonusTage.frost,
+   'jeder Eintrag der Tafel traegt die eigenen Spieltage seines Halters, auch aus einer Tafel, die ohne sie eingefroren wurde', JSON.stringify(_bonusTage));
 ok(K.eval("DISZIPLINEN.filter(d=>d.monat&&d.monat.art==='schatten').every(d=>chronikPunkte(d.id)===0)"),
    'Schattenseiten geben kein Prestige');
 
@@ -2491,7 +2526,7 @@ const _prChron = JSON.parse(K.eval(`JSON.stringify((function(){
       alle.push(q);
       const a = seasonTitleOf(pid, q.sid);
       if(q.bonus > 0) mitBonus++;
-      if(!a || q.grundwert!==50 || q.voll!==chronikPunkte(a.titleId, a.wert)
+      if(!a || q.grundwert!==50 || q.voll!==chronikPunkte(a.titleId, a.wert, a.tage)
          || q.bonus!==q.voll-q.grundwert || q.p==null) falsch.push(q.id);
     }));
   return {n:alle.length,falsch,mitBonus,

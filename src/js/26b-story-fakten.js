@@ -16,9 +16,9 @@
 //       _storyStand(bisMs)      ein Stand der Liga zu EINEM Zeitpunkt
 //       _storyTagGrenzen(ms)    der Spieltag als Paar aus Vorher und Nachher
 //       _prestigeWirkung(…)     was eine Änderung wirklich gebracht hat
-//       _abschlussAuszeichnungen(…)  was ein Schluss vergibt, als Grund eines Zeichens
 //       _insZuegeZwischen(…)    die Bewegungen auf der Leiter dazwischen
 //       _tagesschlussTafel(ms)  was der Schluss des Tages an Tafel und Leiter ändert
+//       _wochenschlussZeichen(ms) was der Schluss der Woche an der Leiter ändert
 //       _storyRangFrei(sid)     ist die Rangliste dieser Saison belastbar
 // ╚═════════════════════════════════════════════════════════════════════════╝
 
@@ -202,46 +202,9 @@ function _insBestVor(vonMs, bestand){
   return best;
 }
 
-// ─── Was der Schluss eines Zeitraums vergibt, als Grund ──────────────
-// Steigt jemand mit dem Schluss der Woche auf einen neuen Grad, nennt die
-// Zeichen-Karte den Grund: den Spieler der Woche, den Award-Sammler [§C30].
-// Alles, was ein Schluss vergibt, steht in seiner Ehrung — der des Tages
-// unter dem Spieler des Tages, der der Woche und des Monats [§11.6f]; hier
-// nur Seltenes und Legendäres, je
-// Auszeichnung mit ihren Spielern, so wie die Zeile unter der Karte es
-// zeigt (`_newsAbschlussHtml`).
-//
-// Gezählt wird mit der Auszeichnung selbst (`count` mit Schnitt), eine
-// Millisekunde vor dem Schluss gegen den Schluss: was dazwischen dazukam,
-// hat er gebracht. Der Wert ist derselbe wie in der Ehrung, der Teilwert
-// beim wievielten Mal [§C34]. Ein Zeitraum: wer darin stand, steht darin
-// [§C40].
-const ABSCHLUSS_KLASSEN = {legendary:0, rare:1};
-function _abschlussAuszeichnungen(schlussMs, ids){
-  const vor = schlussMs - 1;
-  const msA = _partienBis(vor), msB = _partienBis(schlussMs);
-  const out = [];
-  BADGES.forEach(b => {
-    const klasse = rarityOf(b.id);
-    if(!ids.includes(b.id) || !(klasse in ABSCHLUSS_KLASSEN)) return;
-    const spieler = [];
-    (players || []).forEach(p => {
-      if(!sichtbar(p)) return;
-      let a = 0, n = 0;
-      try { a = b.count(p.id, msA, vor) || 0; n = b.count(p.id, msB, schlussMs) || 0; } catch(e){ return; }
-      let wert = 0;
-      for(let i = a + 1; i <= n; i++) wert += auszeichnungsTeilwert(b.id, i);
-      if(wert > 0) spieler.push({pid:p.id, mal:n, p:Math.round(wert * 10) / 10});
-    });
-    if(spieler.length) out.push({id:b.id, name:b.name, ic:b.ic, klasse, spieler});
-  });
-  return out.sort((x, y) => ABSCHLUSS_KLASSEN[x.klasse] - ABSCHLUSS_KLASSEN[y.klasse]
-    || ids.indexOf(x.id) - ids.indexOf(y.id));
-}
-
 // ─── Die Bewegungen auf der Leiter zwischen zwei Ständen ─────────────
-// Die Karte eines Spieltags und die des Wochenschlusses [§C30, §C33] fragen
-// dieselbe Rechnung; eine zweite daneben hätte irgendwann einen Grad anders
+// Die Karte eines Spieltags und die Schlüsse von Tag und Woche [§C30, §C33]
+// fragen dieselbe Rechnung; eine zweite daneben hätte irgendwann einen Grad anders
 // gezählt als die erste. Gemeldet wird, was sich am Zeichen ablesen lässt,
 // ohne Spam: jede neue Stufe (neu oder, mit Beleg, wieder), jeder Rückfall
 // auf eine tiefere Stufe und ein Grad nur, wenn der Spieler über seinem
@@ -377,13 +340,54 @@ function _tagesschlussTafel(tagMs){
   try {
     const schluss = new Date(g.vonMs); schluss.setHours(23, 59, 0, 0);
     const L = _insZuegeZwischen(A, B, _insBestVor(g.vonMs, _cache._stories), () => ({ms:schluss.getTime()}));
-    // Die neue Lage mit: das Blatt zeichnet ihr Zeichen und nennt sie als
-    // Eintrag (`_ehrungSchlussBlattHtml`). Ohne sie stand dort nur der Satz.
-    L.zuege.forEach(z => zeilen.push({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award', kammer:'', fall:z.art,
-      wer:[z.pid], namen:nm(z.pid), text:_insTagTexte([z]).title,
-      nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte}, ...(z.wieder ? {wieder:true} : {})}));
+    _insSchlussZeilen(L.zuege).forEach(z => zeilen.push(z));
   } catch(e){}
   m.je.set(g.tag, zeilen);
+  return zeilen;
+}
+
+// Die Bewegungen auf der Leiter als Zeilen unter „Am Ende …" einer Ehrung
+// oder eines Spielers des Tages. Die neue Lage mit: das Blatt zeichnet ihr
+// Zeichen und nennt sie als Eintrag (`_ehrungSchlussBlattHtml`). Ohne sie
+// stand dort nur der Satz. Der Schluss des Tages, der der Woche und eine
+// gespeicherte Zeichen-Karte eines Wochenschlusses (`_consolidateStories`)
+// bilden dieselben Zeilen [§C27].
+function _insSchlussZeilen(zuege){
+  return (zuege || []).filter(z => z && z.pid && z.nach).map(z => ({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award',
+    kammer:'', fall:z.art, wer:[z.pid], namen:pname(z.pid), text:_insTagTexte([z], z.schluss).title,
+    nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte}, ...(z.wieder ? {wieder:true} : {})}));
+}
+
+// ─── Was der Schluss der Woche an der Leiter ändert ──────────────────
+// Der Spieler der Woche und der Award-Sammler kommen am Montag um 00:00,
+// ohne Partie. Wer durch sie einen Grad oder eine Stufe weiter stand, stand
+// in keiner Karte: die des Sonntags endet davor, die des Montags beginnt
+// danach (`_storyTagGrenzen`). Gemessen stieg Julian so am 15.06. mit dem
+// Spieler der Woche um einen Grad, und das Zeichen im Profil hatte sich
+// still verändert.
+//
+// Die Bewegung steht als Zeile unter „Am Ende der Woche" in der Ehrung der
+// Woche (`wochenschluss`), wie die des Tages in der Ehrung des Tages. Sie
+// hatte eine eigene Zeichen-Karte am Montag um 00:00, eine Minute über der
+// Wochenkarte und ihrer Ehrung, mit einer Zeile „holt ‚Player of the Week'
+// zum ersten Mal" als Grund — den nannte die Wochenkarte direkt darunter
+// schon in ihrer Schlagzeile. Eine Bewegung ohne Partie gehört zu dem
+// Schluss, der sie brachte [§C33].
+//
+// Laufbahn mit der Liga von heute (`_insZuegeZwischen`, `ligaAktiv`) [§C40].
+// Je Datenstand und Schluss gemerkt, im Topf des Tagesschlusses.
+function _wochenschlussZeichen(schlussMs){
+  let m = _tagesschlussMemo.get(matches);
+  if(!m || m.pl !== players){ m = {pl:players, je:new Map()}; _tagesschlussMemo.set(matches, m); }
+  const k = 'woche|' + schlussMs;
+  if(m.je.has(k)) return m.je.get(k);
+  let zeilen = [];
+  try {
+    const L = _insZuegeZwischen(_storyStand(schlussMs - 1), _storyStand(schlussMs),
+      _insBestVor(schlussMs, _cache._stories), () => ({ms:schlussMs}));
+    zeilen = _insSchlussZeilen(L.zuege.map(z => Object.assign({}, z, {schluss:'woche'})));
+  } catch(e){ zeilen = []; }
+  m.je.set(k, zeilen);
   return zeilen;
 }
 

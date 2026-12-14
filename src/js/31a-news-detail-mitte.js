@@ -146,7 +146,7 @@ function _ndMitteRoh(s){
             + _ndChronikEbenen(d, undefined, beitragIds, pid => laufbahn.werte[pid],
                             laufbahn.modus, d.titleId)
           : '';
-        return (def ? _chronFaktenHtml(def, halterWert) : '')
+        return (def ? _chronFaktenHtml(def, halterWert, null, _ndChronikTage(d)) : '')
           + (cond ? `<div class="tnote">${esc(cond)}</div>` : '')
           + (podest ? `<div class="nd-section">Dieser Monat</div>${podest}` : '')
           + (erfuellt > 1 ? `<div class="tnote">${erfuellt} erfüllen die Bedingung in diesem Monat.</div>` : '')

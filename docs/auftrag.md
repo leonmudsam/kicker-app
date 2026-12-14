@@ -64,6 +64,12 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   Schande; in jeder Klasse oben die einmaligen, dann die mehrfachen, und
   was zusammengehört, steht als Paar in einer Reihe (Player of the Week
   neben Player of the Day) (`BADGE_FOLGE`).
+- Was ohne Partie mit dem Schluss eines Zeitraums kommt (ein neuer Grad
+  durch den Player of the Week), steht in der Ehrung dieses Zeitraums unter
+  „Am Ende …“, nicht auf einer eigenen Karte; keine Karte sagt, was die
+  Karte daneben schon sagt.
+- Der Bonus einer Monatschronik zählt nach der Menge, über die er entstand:
+  voll ab fünf eigenen Spieltagen im Monat, darunter etwas weniger.
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.
