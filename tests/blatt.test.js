@@ -7555,15 +7555,19 @@ return JSON.stringify(funde,null,1);
         if(!s) return JSON.stringify({});
         const lies = html => { const d = document.createElement('div'); d.innerHTML = html;
           const k = [...d.children], sec = t => k.findIndex(x => x.classList.contains('nd-section') && x.textContent === t);
-          const i = sec('Am Ende des Tages'), w = sec('Wer was geholt hat'), liste = i >= 0 ? k[i + 1] : null;
+          const i = sec('Am Ende des Tages'), w = sec('Wer was geholt hat');
+          const naechste = k.findIndex((x, q) => q > i && x.classList.contains('nd-section'));
+          const teil = i >= 0 ? k.slice(i + 1, naechste > i ? naechste : k.length) : [];
           return {secs:k.filter(x => x.classList.contains('nd-section')).map(x => x.textContent),
-            zeilen:liste ? [...liste.querySelectorAll('.nw-zeile.nw-tz')].map(z => ({label:(z.querySelector('.nw-label') || {}).textContent || '',
+            zeilen:teil.flatMap(x => [...x.querySelectorAll('.nw-zeile.nw-tz')]).map(z => ({label:(z.querySelector('.nw-label') || {}).textContent || '',
               wer:(z.querySelector('.nw-tz-t small') || {}).textContent || '', zeichen:!!z.querySelector('.nd-tz-z svg'),
-              ziel:z.getAttributeNames().filter(a => a.indexOf('data-') === 0).join(',')})) : [],
+              ziel:z.getAttributeNames().filter(a => a.indexOf('data-') === 0).join(',')})),
+            buehnen:teil.filter(x => x.classList.contains('eh-zb')).map(x => ({text:(x.querySelector('.eh-zb-s b') || {}).textContent || '',
+              brk:x.classList.contains('brk'), zeichen:!!x.querySelector('.ni-sz svg')})),
             nachWer:w >= 0 && k[w + 1] ? k[w + 1].className + '|' + k[w + 1].textContent : '',
             regel:k.length && k[k.length - 1].matches('details.bl-regel:not([open])') ? k[k.length - 1].textContent : '',
             mal:[...d.querySelectorAll('.eh-g-t > small')].map(x => x.textContent), text:d.textContent}; };
-        const alt = JSON.parse(JSON.stringify(s)); alt.dataRef.tagesschluss.forEach(z => { delete z.nach; delete z.wieder; });
+        const alt = JSON.parse(JSON.stringify(s)); alt.dataRef.tagesschluss.forEach(z => { delete z.nach; delete z.vor; delete z.wieder; });
         const p = st.find(x => (x.dataRef||{}).type === 'potd');
         return JSON.stringify({neu:lies(String((_ndEhrungBlatt(s) || {}).mitte || '')), alt:lies(String((_ndEhrungBlatt(alt) || {}).mitte || '')),
           karte:_newsCardHtmlM2(s, false, false, '').replace(/<[^>]+>/g, ' '), kopf:_newsRubrik('badge', s), desc:s.desc,
@@ -7572,13 +7576,22 @@ return JSON.stringify(funde,null,1);
       ok(n.secs.indexOf('Am Ende des Tages') >= 0 && /Am Ende des Tages/.test(e.karte || '')
          && !/Schluss/.test(n.text || '') && !/Schluss/.test(e.karte || ''),
          `Karte und Blatt der Ehrung des Tages sagen „Am Ende des Tages“, nirgends „Schluss“ (${n.secs.join(' · ')})`);
+      // Ein Zeichen mit seinem Stand davor steht groß wie auf der
+      // Insignium-Karte (`_ehrungZeichenBuehnen`), die übrigen wie im Blatt
+      // der Tafel; eine gespeicherte Zeile ohne Stand davor bleibt eine Zeile
+      // mit dem Zeichen ihrer Lage. Vorher stand jedes Zeichen als Zeile.
       const insZ = n.zeilen.find(z => /laufbahn/.test(z.ziel)), ins = ts.find(z => z.art === 'insignium') || {};
-      ok(n.zeilen.length === ts.length && !!insZ && insZ.zeichen && !!insZ.label && String(ins.text).indexOf(insZ.label) >= 0
-         && insZ.wer.indexOf(ins.namen + ' ') === 0
+      const insB = (n.buehnen || []).find(b => b.text === ins.text), gross = !!(ins.vor && ins.nach);
+      ok(n.zeilen.length + (n.buehnen || []).length === ts.length
+         && (gross ? !!insB && insB.zeichen && !insZ
+           : !!insZ && insZ.zeichen && !!insZ.label && String(ins.text).indexOf(insZ.label) >= 0 && insZ.wer.indexOf(ins.namen + ' ') === 0)
          && n.zeilen.filter(z => z !== insZ).every(z => ts.some(t => t.name === z.label) && !z.zeichen && !!z.ziel),
-         `Am Ende des Tages stehen dieselben Zeilen wie im Blatt der Tafel: Eintrag, wer, rechts Gesicht und beim Insignium sein Zeichen (${n.zeilen.map(z => z.label + ' / ' + z.wer).join(' · ')})`);
-      ok(JSON.stringify(e.alt) === JSON.stringify(n) && !!insZ,
-         'eine gespeicherte Zeile ohne neue Lage zeigt dasselbe Zeichen und denselben Namen der Stufe', JSON.stringify((e.alt || {}).zeilen));
+         `Am Ende des Tages stehen die Zeilen wie im Blatt der Tafel, das Zeichen mit seinem Stand davor groß wie auf der Insignium-Karte (${n.zeilen.map(z => z.label + ' / ' + z.wer).concat((n.buehnen || []).map(b => b.text)).join(' · ')})`);
+      const a = e.alt || {zeilen:[]}, aIns = (a.zeilen || []).find(z => /laufbahn/.test(z.ziel));
+      ok(!(a.buehnen || []).length && (a.zeilen || []).length === ts.length && !!aIns && aIns.zeichen && !!aIns.label
+         && String(ins.text).indexOf(aIns.label) >= 0 && aIns.wer.indexOf(ins.namen + ' ') === 0
+         && JSON.stringify(a.zeilen.filter(z => z !== aIns)) === JSON.stringify(n.zeilen.filter(z => z !== insZ)),
+         'eine gespeicherte Zeile ohne Stand davor und ohne neue Lage bleibt eine Zeile mit dem Zeichen und dem Namen der Stufe', JSON.stringify(a.zeilen));
       // Der Satz zum Strich steht auf Abruf am Ende [§C45]: unter „Wer was
       // geholt hat" stand er vor jeder Kachel, auch für den, der ihn kannte.
       ok(!/^nw-hinweis/.test(n.nachWer || '') && /Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt\. Die ersten zwei Male zählen voll, danach immer weniger\./.test(n.regel || ''),

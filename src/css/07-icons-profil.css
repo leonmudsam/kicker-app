@@ -634,7 +634,7 @@
      Variablen mit, weil ihr Schein außerhalb der Karte liegt. */
   .nf-brk,.nd-brk,.nf-brk-hof{--brk:var(--red);--brk-rgb:240,86,106;
     --brk-hell-rgb:255,138,138;--brk-blass:#ffdde1;--brk-pille:#ffb4b4;--brk-fett:#ffd2d7}
-  .nf-brk.nf-s-ins,.nd-brk.nd-s-ins,.nf-brk-hof-ins{--brk:var(--purple);
+  .nf-brk.nf-s-ins,.nd-brk.nd-s-ins,.nf-brk-hof-ins,.eh-zb.brk{--brk:var(--purple);
     --brk-rgb:167,139,250;--brk-hell-rgb:196,178,255;--brk-blass:#ece6ff;
     --brk-pille:#d6cbff;--brk-fett:#e4dcff}
   .nf-brk{border:1.5px solid rgba(var(--brk-rgb),.55);border-left-width:1.5px;

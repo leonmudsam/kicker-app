@@ -4003,7 +4003,16 @@ const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(),
   return {zeichen:!!z, zeile:l.art + ':' + l.fall, text:l.text || '',
     karte:/Am Ende der Woche[\\s\\S]*nf-sam-insignium[\\s\\S]*Leon<\\/b> steigt auf/.test(karte),
     weg:/eh-ins"><span class="rcp-av[\\s\\S]*?Leon<\\/b> steigt auf[\\s\\S]*?ni-z-z alt[\\s\\S]*?ni-z-pf[\\s\\S]*?class="ni-z-z"/.test(karte),
-    blatt:/Am Ende der Woche[\\s\\S]*Leon steigt auf/.test(blatt) && /nd-tz-z/.test(blatt),
+    blatt:/Am Ende der Woche[\\s\\S]*Leon steigt auf/.test(blatt),
+    gross:/Am Ende der Woche<\\/div><div class="eh-zb"><div class="ni-b ni-grad"[\\s\\S]*?ni-sz[\\s\\S]*?ni-spur[\\s\\S]*?Leon steigt auf[\\s\\S]*?Prestige<\\/span><\\/div><div class="nd-is-g"/.test(blatt)
+      && !/BREAKING/.test(blatt) && blatt.indexOf('Am Ende der Woche') > blatt.indexOf('Wer was geholt hat'),
+    brk:(() => { if(!e) return false;
+      const e2 = Object.assign({}, e, {dataRef:JSON.parse(JSON.stringify(d))});
+      const q = e2.dataRef.wochenschluss.find(x => x.wer[0] === '${_L}');
+      q.fall = 'auf'; delete q.wieder; q.nach.stufe += 1; q.nach.grad = 0; q.text = 'Leon erreicht den ' + INSIGNIEN[q.nach.stufe].name;
+      const b = (_ndEhrungBlatt(e2) || {}).mitte || '';
+      return /^<div class="nd-section">Am Ende der Woche<\\/div><div class="eh-zb brk"><div class="nf-brk-band">[\\s\\S]*?BREAKING[\\s\\S]*?ni-b ni-auf/.test(b)
+        && b.indexOf('Wer was geholt hat') > b.indexOf('eh-zb brk') && !_isBreaking(e2) && !/nf-brk/.test(_newsCardHtmlM2(e2, false, false, '')); })(),
     desc:e ? e.desc : '', potw:(d.spieler || []).some(x => x.posten.some(q => q.id === 'potw'))};`);
 ok(!_zeichenSchluss.zeichen && _zeichenSchluss.zeile === 'insignium:grad' && /^Leon steigt auf /.test(_zeichenSchluss.text),
    'Leons neuer Grad aus dem Schluss der Woche steht als Zeile in der Ehrung der Woche, ohne eigene Zeichen-Karte', JSON.stringify(_zeichenSchluss));
@@ -4013,6 +4022,14 @@ ok(_zeichenSchluss.karte && _zeichenSchluss.blatt,
 // neue Zeichen. Vorher trug die Zeile das Symbol einer Auszeichnung.
 ok(_zeichenSchluss.weg,
    'auf der Karte steht die Zeile mit Gesicht und dem Weg vom alten zum neuen Zeichen', JSON.stringify(_zeichenSchluss));
+// Im Blatt steht das Zeichen gross wie auf der Insignium-Karte, mit Satz,
+// Prestige und Weg durch die Stufe; vorher eine Zeile wie ein Rekord. Eine
+// erste volle Stufe traegt dort Band und Rahmen des Breaking in Violett und
+// steht zuoberst, die Karte im Feed bleibt ruhig.
+ok(_zeichenSchluss.gross,
+   'im Blatt steht der neue Grad gross: Buehne mit Verwandlung und Spur, Satz, Prestige und Weg durch die Stufe, ohne Breaking, unter den Auszeichnungen', JSON.stringify(_zeichenSchluss));
+ok(_zeichenSchluss.brk,
+   'eine erste volle Stufe am Ende der Woche steht im Blatt zuoberst mit violettem Breaking-Band, die Ehrung selbst ist nicht Breaking', JSON.stringify(_zeichenSchluss));
 ok(_zeichenSchluss.potw && _zeichenSchluss.desc && !/Player of the Week/.test(_zeichenSchluss.desc),
    'der Satz der Ehrung der Woche nennt nicht den Spieler der Woche, den die Karte darueber traegt', _zeichenSchluss.desc);
 

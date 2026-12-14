@@ -708,6 +708,32 @@ function _ehrungSchlussBlattHtml(z, tag){
   return h ? `<div class="nw-liste eh-ts-b">${h}</div>` : '';
 }
 
+// ── Ein Zeichen am Ende, groß ───────────────────────────────────────
+// Im Blatt steht eine Bewegung am Zeichen, die mit dem Ende eines Zeitraums
+// kam, wie auf der Insignium-Karte (`_newsInsTagKopf`) [§C27]: Wort und
+// Lage, die Verwandlung vom alten zum neuen Zeichen, die Spur der Leiter,
+// darunter der Satz, das Prestige und der Weg durch die Stufe. Vorher stand
+// sie als Zeile wie ein Rekord, und „Henry steigt auf Volutenkranz II“ sah
+// unter den Kacheln aus wie eine Fußnote. Eine erste volle Stufe
+// (`_ehrungZeileHoch`) wäre unter Tags eine eigene Breaking-Karte
+// (`_insErstStufe`); hier trägt ihre Bühne dasselbe Band und denselben Rahmen
+// in Violett [§C25], die Karte der Ehrung im Feed bleibt ruhig [§C33]. Eine
+// gespeicherte Zeile ohne den Stand davor bleibt eine Zeile.
+function _ehrungZeichenBuehnen(z){
+  const pm = pmap(), zahl = v => v != null && isFinite(Number(v)) ? Number(v) : null;
+  return (z || []).filter(x => x && x.art === 'insignium' && x.vor && x.nach && pm[(x.wer || [])[0]]
+      && INSIGNIEN[x.vor.stufe | 0] && INSIGNIEN[x.nach.stufe | 0]).map(x => {
+    const pid = x.wer[0], brk = _ehrungZeileHoch(x), p = zahl(x.nach.punkte);
+    const zug = {pid, art:x.fall, vor:x.vor, nach:x.nach, ...(x.wieder ? {wieder:true} : {})};
+    const weg = p !== null ? _insWegHtml(pid, p, zahl(x.vor.punkte)) : '';
+    return {x, brk, html:`<div class="eh-zb${brk ? ' brk' : ''}">`
+      + (brk ? '<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING</div>' : '')
+      + _newsInsTagKopf({dataRef:{zuege:[zug]}})
+      + `<div class="eh-zb-s"><b>${esc(x.text)}</b>${p !== null ? `<span class="num">${Math.round(p)} Prestige</span>` : ''}</div>`
+      + weg + '</div>'};
+  });
+}
+
 // ── Das Blatt ───────────────────────────────────────────────────────
 // Oben dieselben Säulen groß, mit Namen. Darunter die Summe der Runde und,
 // was jede Klasse dazu beitrug, als geteilter Balken; dann je Spieler jede
@@ -739,10 +765,17 @@ function _ndEhrungBlatt(s){
   // Ohne Spieler des Tages trägt die Ehrung des Tages, wer am meisten abgab.
   const g = d.gegenstueck;
   const gegen = g && pm[g.pid] ? `<div class="nd-section">Der härteste Tag</div>${_spGegenHtml(g)}` : '';
-  return {kopf, mitte: anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
+  // Das Ende des Zeitraums: jedes Zeichen groß, der Rest als Zeilen. Trägt
+  // es eine erste volle Stufe, steht es zuoberst — erst die Nachricht, dann
+  // die Kacheln [§C45].
+  const schluss = _ehrungSchlussZeilen(s), gross = _ehrungZeichenBuehnen(schluss);
+  const endeHtml = gross.map(g => g.html).join('')
+    + _ehrungSchlussHtml(schluss.filter(x => !gross.some(g => g.x === x)), {blatt:d.tag || null});
+  const ende = endeHtml ? `<div class="nd-section">${esc(EH_ENDE[d.periode] || EH_ENDE.tag)}</div>${endeHtml}` : '';
+  const vorn = gross.some(g => g.brk);
+  return {kopf, mitte: (vorn ? ende : '') + anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
     + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
-    + (h => h ? `<div class="nd-section">${esc(EH_ENDE[d.periode] || EH_ENDE.tag)}</div>${h}` : '')(_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {blatt:d.tag || null}))
-    + gegen
+    + (vorn ? '' : ende) + gegen
     // Der Satz zum Strich steht auf Abruf am Ende [§C45]: unter „Wer was
     // geholt hat" stand er vor jeder Kachel, auch für den, der ihn schon
     // kannte, und schob die Namen eine Zeile tiefer.

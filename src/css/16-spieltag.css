@@ -1552,6 +1552,23 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
    Symbols, die beiden Zeichen rechts am Rand. */
 .nf-sam-z.eh-ins .rcp-av{flex:0 0 auto}
 .nf-sam-z.eh-ins .ni-z-w{margin-left:auto}
+/* Im Blatt einer Ehrung steht ein Zeichen vom Ende groß, mit der Bühne der
+   Insignium-Karte; darunter Satz und Prestige, dann der Weg durch die Stufe.
+   Eine erste volle Stufe trägt Rahmen, Schein und Band des Breaking in
+   Violett (`--brk` aus §C25), wie die eigene Karte, die sie unter Tags hätte. */
+.eh-zb{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;min-width:0}
+.eh-zb .ni-b{margin:0;cursor:default}
+.eh-zb-s{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px;min-width:0}
+.eh-zb-s b{font-size:15px;font-weight:700;color:var(--ink);line-height:1.25;min-width:0}
+.eh-zb-s .num{flex:0 0 auto;font-size:12px;color:var(--purple)}
+.eh-zb.brk{position:relative;overflow:hidden;padding:0 10px 12px;border-radius:16px;
+  border:1.5px solid rgba(var(--brk-rgb),.55);
+  background:radial-gradient(220px 130px at 8% 112%,rgba(var(--brk-rgb),.16),transparent 68%),
+    linear-gradient(168deg,rgba(var(--brk-rgb),.09),transparent 46%);
+  box-shadow:0 10px 30px -18px rgba(var(--brk-rgb),.5)}
+.eh-zb.brk .nf-brk-band{margin:0 -10px 2px}
+/* Im Rahmen des Breaking steht die Bühne ohne eigenen: zwei Rahmen ineinander lasen sich als Kasten im Kasten. */
+.eh-zb.brk .ni-b{border-color:transparent}
 .ni-bw{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:12px}
 .ni-bw b{color:var(--ink)}
 .ni-bw span{color:var(--muted)}

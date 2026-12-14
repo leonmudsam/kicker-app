@@ -356,7 +356,7 @@ function _insSchlussZeilen(zuege){
   return (zuege || []).filter(z => z && z.pid && z.nach).map(z => ({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award',
     kammer:'', fall:z.art, wer:[z.pid], namen:pname(z.pid), text:_insTagTexte([z], z.schluss).title,
     nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte},
-    ...(z.vor ? {vor:{stufe:z.vor.stufe, grad:z.vor.grad}} : {}), ...(z.wieder ? {wieder:true} : {})}));
+    ...(z.vor ? {vor:{stufe:z.vor.stufe, grad:z.vor.grad, punkte:z.vor.punkte}} : {}), ...(z.wieder ? {wieder:true} : {})}));
 }
 
 // ─── Was der Schluss der Woche an der Leiter ändert ──────────────────

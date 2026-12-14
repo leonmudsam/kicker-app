@@ -2115,7 +2115,7 @@
   .nf-card:not(.read) .nf-when{color:var(--acid)}
   .nf-brk,.nd-brk,.nf-brk-hof{--brk:var(--red);--brk-rgb:240,86,106;
     --brk-hell-rgb:255,138,138;--brk-blass:#ffdde1;--brk-pille:#ffb4b4;--brk-fett:#ffd2d7}
-  .nf-brk.nf-s-ins,.nd-brk.nd-s-ins,.nf-brk-hof-ins{--brk:var(--purple);
+  .nf-brk.nf-s-ins,.nd-brk.nd-s-ins,.nf-brk-hof-ins,.eh-zb.brk{--brk:var(--purple);
     --brk-rgb:167,139,250;--brk-hell-rgb:196,178,255;--brk-blass:#ece6ff;
     --brk-pille:#d6cbff;--brk-fett:#e4dcff}
   .nf-brk{border:1.5px solid rgba(var(--brk-rgb),.55);border-left-width:1.5px;
@@ -6189,6 +6189,18 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .ni-z-pf.zurueck path{stroke:var(--red)}
 .nf-sam-z.eh-ins .rcp-av{flex:0 0 auto}
 .nf-sam-z.eh-ins .ni-z-w{margin-left:auto}
+.eh-zb{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;min-width:0}
+.eh-zb .ni-b{margin:0;cursor:default}
+.eh-zb-s{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px;min-width:0}
+.eh-zb-s b{font-size:15px;font-weight:700;color:var(--ink);line-height:1.25;min-width:0}
+.eh-zb-s .num{flex:0 0 auto;font-size:12px;color:var(--purple)}
+.eh-zb.brk{position:relative;overflow:hidden;padding:0 10px 12px;border-radius:16px;
+  border:1.5px solid rgba(var(--brk-rgb),.55);
+  background:radial-gradient(220px 130px at 8% 112%,rgba(var(--brk-rgb),.16),transparent 68%),
+    linear-gradient(168deg,rgba(var(--brk-rgb),.09),transparent 46%);
+  box-shadow:0 10px 30px -18px rgba(var(--brk-rgb),.5)}
+.eh-zb.brk .nf-brk-band{margin:0 -10px 2px}
+.eh-zb.brk .ni-b{border-color:transparent}
 .ni-bw{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:12px}
 .ni-bw b{color:var(--ink)}
 .ni-bw span{color:var(--muted)}
@@ -7526,7 +7538,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.14.58776d40';
+const BUILD_VERSION='2026.12.14.1c65e68f';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -21396,7 +21408,7 @@ function _insSchlussZeilen(zuege){
   return (zuege || []).filter(z => z && z.pid && z.nach).map(z => ({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award',
     kammer:'', fall:z.art, wer:[z.pid], namen:pname(z.pid), text:_insTagTexte([z], z.schluss).title,
     nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte},
-    ...(z.vor ? {vor:{stufe:z.vor.stufe, grad:z.vor.grad}} : {}), ...(z.wieder ? {wieder:true} : {})}));
+    ...(z.vor ? {vor:{stufe:z.vor.stufe, grad:z.vor.grad, punkte:z.vor.punkte}} : {}), ...(z.wieder ? {wieder:true} : {})}));
 }
 
 function _wochenschlussZeichen(schlussMs){
@@ -31585,6 +31597,21 @@ function _ehrungSchlussBlattHtml(z, tag){
   return h ? `<div class="nw-liste eh-ts-b">${h}</div>` : '';
 }
 
+function _ehrungZeichenBuehnen(z){
+  const pm = pmap(), zahl = v => v != null && isFinite(Number(v)) ? Number(v) : null;
+  return (z || []).filter(x => x && x.art === 'insignium' && x.vor && x.nach && pm[(x.wer || [])[0]]
+      && INSIGNIEN[x.vor.stufe | 0] && INSIGNIEN[x.nach.stufe | 0]).map(x => {
+    const pid = x.wer[0], brk = _ehrungZeileHoch(x), p = zahl(x.nach.punkte);
+    const zug = {pid, art:x.fall, vor:x.vor, nach:x.nach, ...(x.wieder ? {wieder:true} : {})};
+    const weg = p !== null ? _insWegHtml(pid, p, zahl(x.vor.punkte)) : '';
+    return {x, brk, html:`<div class="eh-zb${brk ? ' brk' : ''}">`
+      + (brk ? '<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING</div>' : '')
+      + _newsInsTagKopf({dataRef:{zuege:[zug]}})
+      + `<div class="eh-zb-s"><b>${esc(x.text)}</b>${p !== null ? `<span class="num">${Math.round(p)} Prestige</span>` : ''}</div>`
+      + weg + '</div>'};
+  });
+}
+
 function _ndEhrungBlatt(s){
   const d = s.dataRef || {};
   const sp = Array.isArray(d.spieler) ? d.spieler : [];
@@ -31600,10 +31627,14 @@ function _ndEhrungBlatt(s){
   const zeit = _ehrungZeitraum(d);
   const g = d.gegenstueck;
   const gegen = g && pm[g.pid] ? `<div class="nd-section">Der härteste Tag</div>${_spGegenHtml(g)}` : '';
-  return {kopf, mitte: anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
+  const schluss = _ehrungSchlussZeilen(s), gross = _ehrungZeichenBuehnen(schluss);
+  const endeHtml = gross.map(g => g.html).join('')
+    + _ehrungSchlussHtml(schluss.filter(x => !gross.some(g => g.x === x)), {blatt:d.tag || null});
+  const ende = endeHtml ? `<div class="nd-section">${esc(EH_ENDE[d.periode] || EH_ENDE.tag)}</div>${endeHtml}` : '';
+  const vorn = gross.some(g => g.brk);
+  return {kopf, mitte: (vorn ? ende : '') + anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
     + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
-    + (h => h ? `<div class="nd-section">${esc(EH_ENDE[d.periode] || EH_ENDE.tag)}</div>${h}` : '')(_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {blatt:d.tag || null}))
-    + gegen
+    + (vorn ? '' : ende) + gegen
     + regelFaltHtml({saetze:['Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. '
       + 'Die ersten zwei Male zählen voll, danach immer weniger.']})};
 }
