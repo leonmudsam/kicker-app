@@ -3960,8 +3960,9 @@ const _hoch = JSON.parse(K.eval(`JSON.stringify((function(){
   const e = {id:'tagesehrung_x', when:new Date(2026, 7, 20, 23, 59), title:'T', desc:'', cat:'badge',
     dataRef:{type:'ehrung', periode:'tag', tag:'2026-08-20', breaking:false, spieler:[], tagesschluss:ts}};
   const html = _ehrungSchlussHtml(_ehrungSchlussZeilen(e), {max:3, kopf:true});
+  // eh-ins sagt nur, dass die Zeile ein Gesicht statt eines Symbols trägt; hier zählen Art und Hervorhebung.
   const zeilen = html.split('<div class="nf-sam-z ').slice(1)
-    .map(x => x.split('"')[0] + '|' + (x.split('<span>')[1] || '').split('</span>')[0].replace(/<[^>]+>/g, ''));
+    .map(x => x.split('"')[0].replace(' eh-ins', '') + '|' + (x.split('<span>')[1] || '').split('</span>')[0].replace(/<[^>]+>/g, ''));
   const ohne = Object.assign({}, e, {dataRef:Object.assign({}, e.dataRef, {tagesschluss:[z('grad'), z('auf', true)]})});
   const potd = {id:'potd_x', when:e.when, dataRef:{type:'potd', dayKey:'2026-08-20', tagesschluss:[z('auf')]}};
   return {zeilen, brk:_isBreaking(e), zeichen:_newsZeichenAuch(e), seite:_newsSeite(e), ohne:_newsZeichenAuch(ohne), potd:_newsZeichenAuch(potd)};
@@ -4001,12 +4002,17 @@ const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(),
   const l = (d.wochenschluss || []).find(x => x.wer[0] === '${_L}') || {};
   return {zeichen:!!z, zeile:l.art + ':' + l.fall, text:l.text || '',
     karte:/Am Ende der Woche[\\s\\S]*nf-sam-insignium[\\s\\S]*Leon<\\/b> steigt auf/.test(karte),
+    weg:/eh-ins"><span class="rcp-av[\\s\\S]*?Leon<\\/b> steigt auf[\\s\\S]*?ni-z-z alt[\\s\\S]*?ni-z-pf[\\s\\S]*?class="ni-z-z"/.test(karte),
     blatt:/Am Ende der Woche[\\s\\S]*Leon steigt auf/.test(blatt) && /nd-tz-z/.test(blatt),
     desc:e ? e.desc : '', potw:(d.spieler || []).some(x => x.posten.some(q => q.id === 'potw'))};`);
 ok(!_zeichenSchluss.zeichen && _zeichenSchluss.zeile === 'insignium:grad' && /^Leon steigt auf /.test(_zeichenSchluss.text),
    'Leons neuer Grad aus dem Schluss der Woche steht als Zeile in der Ehrung der Woche, ohne eigene Zeichen-Karte', JSON.stringify(_zeichenSchluss));
 ok(_zeichenSchluss.karte && _zeichenSchluss.blatt,
    'die Zeile steht auf der Karte und im Blatt der Ehrung unter „Am Ende der Woche", im Blatt mit dem Zeichen', JSON.stringify(_zeichenSchluss));
+// Wie im Rueckblick des Monats: links das Gesicht, rechts das alte und das
+// neue Zeichen. Vorher trug die Zeile das Symbol einer Auszeichnung.
+ok(_zeichenSchluss.weg,
+   'auf der Karte steht die Zeile mit Gesicht und dem Weg vom alten zum neuen Zeichen', JSON.stringify(_zeichenSchluss));
 ok(_zeichenSchluss.potw && _zeichenSchluss.desc && !/Player of the Week/.test(_zeichenSchluss.desc),
    'der Satz der Ehrung der Woche nennt nicht den Spieler der Woche, den die Karte darueber traegt', _zeichenSchluss.desc);
 

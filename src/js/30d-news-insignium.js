@@ -178,6 +178,19 @@ function _newsInsTagKopf(s){
 function _newsInsTagZeilen(s){
   return _insZeilenHtml(_insZuege((s && s.dataRef) || {}).slice(1));
 }
+// Der Weg einer Bewegung, klein: das alte Zeichen blass, der Pfeil, das
+// neue — beim Rückfall „neu ← alt" in Rot. Dieselben zwei Zeichen in den
+// Zeilen unter der Schlagzeile, im Rückblick und unter „Am Ende …" einer
+// Ehrung [§C27]. Eine gespeicherte Zeile ohne `vor` zeigt nur das neue.
+function _insSchrittHtml(z){
+  const ab = z.art === 'ab';
+  const neu = `<span class="ni-z-z">${_insZeichen(z.pid, z.nach, true)}</span>`;
+  if(!z.vor || !INSIGNIEN[z.vor.stufe | 0]) return `<span class="ni-z-w">${neu}</span>`;
+  const alt = `<span class="ni-z-z alt">${_insZeichen(z.pid, z.vor, true)}</span>`;
+  const pf = ab ? `<svg class="ni-z-pf zurueck" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H2M5 2L1.5 5L5 8"/></svg>`
+                : `<svg class="ni-z-pf" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5H10M7 2L10.5 5L7 8"/></svg>`;
+  return `<span class="ni-z-w">${ab ? neu + pf + alt : alt + pf + neu}</span>`;
+}
 // Die Zeilen selbst — auch für die Zeichen, die erst mit den Titeln eines
 // Monats kommen, auf der Karte des Monatsabschlusses [§C27].
 function _insZeilenHtml(zuege){
@@ -187,16 +200,8 @@ function _insZeilenHtml(zuege){
   const text = z => z.art === 'ab' ? `fällt auf den ${INSIGNIEN[z.nach.stufe].name} zurück`
     : z.art === 'grad' ? `steigt auf ${_insLageName(z.nach)}`
     : z.wieder ? `trägt wieder den ${INSIGNIEN[z.nach.stufe].name}` : `erreicht den ${INSIGNIEN[z.nach.stufe].name}`;
-  const zeile = z => {
-    const ab = z.art === 'ab';
-    const alt = `<span class="ni-z-z alt">${_insZeichen(z.pid, z.vor, true)}</span>`;
-    const neu = `<span class="ni-z-z">${_insZeichen(z.pid, z.nach, true)}</span>`;
-    const pf = ab ? `<svg class="ni-z-pf zurueck" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H2M5 2L1.5 5L5 8"/></svg>`
-                  : `<svg class="ni-z-pf" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5H10M7 2L10.5 5L7 8"/></svg>`;
-    return `<div class="ni-z ni-${esc(z.art)}" data-pid="${esc(z.pid)}">${rcpAvHtml(z.pid, 22, {})}`
-      + `<span class="ni-z-t"><b>${esc(pm[z.pid].name)}</b> ${esc(text(z))}</span>`
-      + `<span class="ni-z-w">${ab ? neu + pf + alt : alt + pf + neu}</span></div>`;
-  };
+  const zeile = z => `<div class="ni-z ni-${esc(z.art)}" data-pid="${esc(z.pid)}">${rcpAvHtml(z.pid, 22, {})}`
+    + `<span class="ni-z-t"><b>${esc(pm[z.pid].name)}</b> ${esc(text(z))}</span>${_insSchrittHtml(z)}</div>`;
   return `<div class="ni-zs">${l.map(zeile).join('')}</div>`;
 }
 

@@ -6187,6 +6187,8 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .ni-z-pf{width:11px;height:9px}
 .ni-z-pf path{fill:none;stroke:var(--purple);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ni-z-pf.zurueck path{stroke:var(--red)}
+.nf-sam-z.eh-ins .rcp-av{flex:0 0 auto}
+.nf-sam-z.eh-ins .ni-z-w{margin-left:auto}
 .ni-bw{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:12px}
 .ni-bw b{color:var(--ink)}
 .ni-bw span{color:var(--muted)}
@@ -7524,7 +7526,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.14.da5a54c1';
+const BUILD_VERSION='2026.12.14.58776d40';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -21393,7 +21395,8 @@ function _tagesschlussTafel(tagMs){
 function _insSchlussZeilen(zuege){
   return (zuege || []).filter(z => z && z.pid && z.nach).map(z => ({art:'insignium', id:'ins_' + z.pid, name:'', ic:'award',
     kammer:'', fall:z.art, wer:[z.pid], namen:pname(z.pid), text:_insTagTexte([z], z.schluss).title,
-    nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte}, ...(z.wieder ? {wieder:true} : {})}));
+    nach:{stufe:z.nach.stufe, grad:z.nach.grad, punkte:z.nach.punkte},
+    ...(z.vor ? {vor:{stufe:z.vor.stufe, grad:z.vor.grad}} : {}), ...(z.wieder ? {wieder:true} : {})}));
 }
 
 function _wochenschlussZeichen(schlussMs){
@@ -31060,6 +31063,15 @@ function _newsInsTagKopf(s){
 function _newsInsTagZeilen(s){
   return _insZeilenHtml(_insZuege((s && s.dataRef) || {}).slice(1));
 }
+function _insSchrittHtml(z){
+  const ab = z.art === 'ab';
+  const neu = `<span class="ni-z-z">${_insZeichen(z.pid, z.nach, true)}</span>`;
+  if(!z.vor || !INSIGNIEN[z.vor.stufe | 0]) return `<span class="ni-z-w">${neu}</span>`;
+  const alt = `<span class="ni-z-z alt">${_insZeichen(z.pid, z.vor, true)}</span>`;
+  const pf = ab ? `<svg class="ni-z-pf zurueck" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H2M5 2L1.5 5L5 8"/></svg>`
+                : `<svg class="ni-z-pf" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5H10M7 2L10.5 5L7 8"/></svg>`;
+  return `<span class="ni-z-w">${ab ? neu + pf + alt : alt + pf + neu}</span>`;
+}
 function _insZeilenHtml(zuege){
   const pm = pmap();
   const l = (zuege || []).filter(z => z && z.nach && pm[z.pid] && INSIGNIEN[z.nach.stufe | 0]);
@@ -31067,16 +31079,8 @@ function _insZeilenHtml(zuege){
   const text = z => z.art === 'ab' ? `fällt auf den ${INSIGNIEN[z.nach.stufe].name} zurück`
     : z.art === 'grad' ? `steigt auf ${_insLageName(z.nach)}`
     : z.wieder ? `trägt wieder den ${INSIGNIEN[z.nach.stufe].name}` : `erreicht den ${INSIGNIEN[z.nach.stufe].name}`;
-  const zeile = z => {
-    const ab = z.art === 'ab';
-    const alt = `<span class="ni-z-z alt">${_insZeichen(z.pid, z.vor, true)}</span>`;
-    const neu = `<span class="ni-z-z">${_insZeichen(z.pid, z.nach, true)}</span>`;
-    const pf = ab ? `<svg class="ni-z-pf zurueck" viewBox="0 0 12 10" aria-hidden="true"><path d="M11 5H2M5 2L1.5 5L5 8"/></svg>`
-                  : `<svg class="ni-z-pf" viewBox="0 0 12 10" aria-hidden="true"><path d="M1 5H10M7 2L10.5 5L7 8"/></svg>`;
-    return `<div class="ni-z ni-${esc(z.art)}" data-pid="${esc(z.pid)}">${rcpAvHtml(z.pid, 22, {})}`
-      + `<span class="ni-z-t"><b>${esc(pm[z.pid].name)}</b> ${esc(text(z))}</span>`
-      + `<span class="ni-z-w">${ab ? neu + pf + alt : alt + pf + neu}</span></div>`;
-  };
+  const zeile = z => `<div class="ni-z ni-${esc(z.art)}" data-pid="${esc(z.pid)}">${rcpAvHtml(z.pid, 22, {})}`
+    + `<span class="ni-z-t"><b>${esc(pm[z.pid].name)}</b> ${esc(text(z))}</span>${_insSchrittHtml(z)}</div>`;
   return `<div class="ni-zs">${l.map(zeile).join('')}</div>`;
 }
 
@@ -31522,9 +31526,15 @@ function _ehrungSchlussHtml(l, o){
     : x.kammer === 'mark' ? 'marke' : x.kammer === 'fuegung' ? 'fuegung' : 'rekord';
   const satz = x => x.namen && String(x.text).indexOf(x.namen) === 0
     ? `<b>${esc(x.namen)}</b>${esc(String(x.text).slice(x.namen.length))}` : esc(x.text);
+  const pm = pmap();
+  const ins = x => { const pid = (x.wer || [])[0];
+    return x.art === 'insignium' && pm[pid] && x.nach && INSIGNIEN[x.nach.stufe | 0] ? pid : null; };
   return `<div class="nf-sam eh-ts">${o.kopf ? `<div class="eh-ts-k">${esc(o.kopf === true ? EH_ENDE.tag : o.kopf)}</div>` : ''}`
-    + vorn.map(x => `<div class="nf-sam-z nf-sam-${ton(x)}${_ehrungZeileHoch(x) ? ' hoch' : ''}"><i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`
-      + `<span>${satz(x)}</span>${x.art === 'auszeichnung' ? '<b class="nf-sam-kl">Legendär</b>' : ''}</div>`).join('')
+    + vorn.map(x => { const pid = ins(x);
+      return `<div class="nf-sam-z nf-sam-${ton(x)}${_ehrungZeileHoch(x) ? ' hoch' : ''}${pid ? ' eh-ins' : ''}">`
+        + (pid ? rcpAvHtml(pid, 22, {}) : `<i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`)
+        + `<span>${satz(x)}</span>${x.art === 'auszeichnung' ? '<b class="nf-sam-kl">Legendär</b>' : ''}`
+        + (pid ? _insSchrittHtml({pid, art:x.fall, vor:x.vor, nach:x.nach}) : '') + '</div>'; }).join('')
     + (rest ? `<div class="nf-sam-m">und ${rest} weitere</div>` : '') + '</div>';
 }
 

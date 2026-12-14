@@ -1548,6 +1548,10 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .ni-z-pf{width:11px;height:9px}
 .ni-z-pf path{fill:none;stroke:var(--purple);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ni-z-pf.zurueck path{stroke:var(--red)}
+/* Dieselbe Bewegung unter „Am Ende …" einer Ehrung: das Gesicht statt des
+   Symbols, die beiden Zeichen rechts am Rand. */
+.nf-sam-z.eh-ins .rcp-av{flex:0 0 auto}
+.nf-sam-z.eh-ins .ni-z-w{margin-left:auto}
 .ni-bw{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:12px}
 .ni-bw b{color:var(--ink)}
 .ni-bw span{color:var(--muted)}

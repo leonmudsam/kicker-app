@@ -633,9 +633,19 @@ function _ehrungSchlussHtml(l, o){
     : x.kammer === 'mark' ? 'marke' : x.kammer === 'fuegung' ? 'fuegung' : 'rekord';
   const satz = x => x.namen && String(x.text).indexOf(x.namen) === 0
     ? `<b>${esc(x.namen)}</b>${esc(String(x.text).slice(x.namen.length))}` : esc(x.text);
+  // Eine Bewegung am Zeichen steht wie im Rückblick des Monats und unter
+  // der Insignium-Karte [§C27]: links das Gesicht, rechts das alte und das
+  // neue Zeichen (`_insSchrittHtml`). Vorher trug sie das Symbol einer
+  // Auszeichnung, und „Henry steigt auf Volutenkranz II" zeigte nicht, wohin.
+  const pm = pmap();
+  const ins = x => { const pid = (x.wer || [])[0];
+    return x.art === 'insignium' && pm[pid] && x.nach && INSIGNIEN[x.nach.stufe | 0] ? pid : null; };
   return `<div class="nf-sam eh-ts">${o.kopf ? `<div class="eh-ts-k">${esc(o.kopf === true ? EH_ENDE.tag : o.kopf)}</div>` : ''}`
-    + vorn.map(x => `<div class="nf-sam-z nf-sam-${ton(x)}${_ehrungZeileHoch(x) ? ' hoch' : ''}"><i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`
-      + `<span>${satz(x)}</span>${x.art === 'auszeichnung' ? '<b class="nf-sam-kl">Legendär</b>' : ''}</div>`).join('')
+    + vorn.map(x => { const pid = ins(x);
+      return `<div class="nf-sam-z nf-sam-${ton(x)}${_ehrungZeileHoch(x) ? ' hoch' : ''}${pid ? ' eh-ins' : ''}">`
+        + (pid ? rcpAvHtml(pid, 22, {}) : `<i class="nf-sam-i">${svgI(x.ic || 'award')}</i>`)
+        + `<span>${satz(x)}</span>${x.art === 'auszeichnung' ? '<b class="nf-sam-kl">Legendär</b>' : ''}`
+        + (pid ? _insSchrittHtml({pid, art:x.fall, vor:x.vor, nach:x.nach}) : '') + '</div>'; }).join('')
     + (rest ? `<div class="nf-sam-m">und ${rest} weitere</div>` : '') + '</div>';
 }
 
