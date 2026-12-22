@@ -141,6 +141,8 @@ function showPlayer(id){
   // laufenden stand dort zwei Monate später ein Strich, und die Kurve der
   // Saison war verschwunden — ohne dass er gespielt hatte.
   const _ruhe = imRuhestand(id);
+  // Wann er nach einem Karriereende weg war, ab einer vollen Saison [§C40].
+  const _pausen = karrierePausen(id);
   const _profilSid = _ruhe ? seasonOf(new Date(ruhestandMs(id))).id : currentSeason().id;
   const seasonMs = matchesOfPlayer(id, matchesInSeason(_profilSid));
   const _last15 = playerMs.slice(-15);
@@ -509,6 +511,9 @@ const rankProgHtml = rInfo ? `
         </span>`:''}
         <span class="pp-pill">${posIcon}${esc(posLabel)}</span>
         ${_ruhe ? `<button type="button" class="pp-pill ruhe" id="ppAbschied">${svgI('hourglass')}Karriereende ${esc(datumFmt(ruhestandMs(id), 'tmj'))}</button>` : ''}
+        ${_pausen.length ? `<button type="button" class="pp-pill ruhe" id="ppPausen">${svgI('doorReturn')}${_pausen.length === 1
+          ? 'Karrierepause ' + esc(datumFmt(_pausen[0].von, 'tmj') + ' – ' + datumFmt(_pausen[0].bis, 'tmj'))
+          : _pausen.length + ' Karrierepausen'}</button>` : ''}
       </div>
 
       ${(()=>{
@@ -895,6 +900,8 @@ const rankProgHtml = rInfo ? `
   // Die Pille des Karriereendes öffnet den Abschied [§C40].
   const pab=document.getElementById('ppAbschied');
   if(pab) pab.onclick=()=>{ sheetNav(()=>zeigeAbschied(id)); };
+  const ppa=document.getElementById('ppPausen');
+  if(ppa) ppa.onclick=()=>{ sheetNav(()=>zeigeKarrierePausen(id)); };
   const eb=document.getElementById('ppEditBtn');
   if(eb) eb.onclick=()=>{ sheetNav(()=>showEditPlayer(id)); };
   const ppi=document.getElementById('ppPosInfo');
@@ -953,11 +960,13 @@ const rankProgHtml = rInfo ? `
   // Derselbe Weg aus dem Knopf und aus dem Blatt „Spieler entfernen".
   const rp=document.getElementById('ruhePlayer');
   const karriere=async(beenden)=>{
+    // Was es für die anderen heißt, steht vor dem Klick da und nicht erst danach.
+    const folge = karriereWirkungText(karriereWirkung(id, beenden), id, beenden);
     const ja = await bestaetigen(beenden
       ? {ic:'hourglass', ja:'Karriere beenden', nein:'Abbrechen', titel:p.name + ' beendet die Karriere',
-         text:'Jede Partie bleibt und mit ihr jeder Tag, jede Woche und jeder Monat, in dem ' + p.name + ' gespielt hat, samt Auszeichnungen und Titeln. Ewige Tafel und Rekorde vergleichen ab jetzt ohne ' + p.name + '. Das Profil bleibt stehen, sobald diese Woche und dieser Monat vorbei sind.'}
+         text:'Jede Partie bleibt und mit ihr jeder Tag, jede Woche und jeder Monat, in dem ' + p.name + ' gespielt hat, samt Auszeichnungen und Titeln. Ewige Tafel und Rekorde vergleichen ab jetzt ohne ' + p.name + '. ' + (folge ? folge + ' ' : '') + 'Das Profil bleibt stehen, sobald diese Woche und dieser Monat vorbei sind.'}
       : {ic:'hourglass', ja:'Karriere fortsetzen', nein:'Abbrechen', titel:p.name + ' kehrt zurück',
-         text:p.name + ' steht danach wieder in Ewiger Tafel, Rekorden und Rangliste.'});
+         text:p.name + ' steht danach wieder in Ewiger Tafel, Rekorden und Rangliste. Liegt eine volle Saison dazwischen, nennt das Profil die Pause.' + (folge ? ' ' + folge : '')});
     if(!ja) return;
     if(rp) rp.disabled = true;
     const r = await karriereSetzen(id, beenden);

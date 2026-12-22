@@ -220,7 +220,7 @@ function rcpZeileHtml(o){
   const t = o.ton ? titleTone(o.ton) : null;
   return `<div class="rcp-zeile${o.attr ? ' klick' : ''}"${
       t ? ` style="--tt:${t.c}"` : ''} ${o.attr || ''}>
-    <span class="rcp-zeile-ic">${svgI(o.ic || 'trophy')}</span>
+    ${o.bild ? `<span class="rcp-zeile-av">${o.bild}</span>` : `<span class="rcp-zeile-ic">${svgI(o.ic || 'trophy')}</span>`}
     <span class="rcp-zeile-tx">
       <span class="rcp-zeile-n">${esc(o.name)}</span>
       ${o.sub ? `<span class="rcp-zeile-s">${esc(o.sub)}</span>` : ''}

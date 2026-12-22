@@ -362,6 +362,7 @@ function _isBreaking(s){
     case 'season_recap':     // der Meister steht fest
     case 'season_endgame':   // der Schlusssprint, und nur bei offener Lage
     case 'karriereende':     // ein Spieler beendet die Karriere [§C40]
+    case 'karriererueckkehr': // und kehrt nach mindestens einer Saison zurück
     case 'rekorde_eroeffnet': // die Liga hat das Tor erreicht, es gibt sie einmal
       return true;
     // Ein neuer Tabellenführer ist eine Karte des Spieltags, kein Breaking:
@@ -691,6 +692,15 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
       {v: d.quote != null ? Math.round(d.quote * 100) + ' %' : null, l:'Siegquote'},
       {v: d.rekorde ? d.rekorde : (d.elo != null ? d.elo : null), l: d.rekorde ? (d.rekorde === 1 ? 'Rekord' : 'Rekorde') : 'Karriere-Elo', f: d.rekorde ? 'g' : ''}
     ]);
+  } else if(sorte === 'held' && d.type === 'karriererueckkehr'){
+    // Dieselbe Bühne; darunter, womit die Laufbahn weitergeht. Wie lange die
+    // Pause war, sagt der Satz darüber.
+    kopf = _newsAbschiedKopf(d);
+    fuss = _newsZahlband([
+      {v: d.spiele != null ? _spZahl(d.spiele) : null, l:'Partien'},
+      {v: d.quote != null ? Math.round(d.quote * 100) + ' %' : null, l:'Siegquote'},
+      {v: d.elo != null ? d.elo : null, l:'Karriere-Elo'}
+    ]);
   } else if(sorte === 'held'){
     const pid = d.playerId || (Array.isArray(d.playerIds) ? d.playerIds[0] : null);
     gesicht = `<div class="nf-gr-l">${av(pid, 52)}</div>`;
@@ -818,7 +828,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   // haetten sie ein zweites Mal daneben gestellt. Die Insignium-Karte zeigt
   // jedes Gesicht in Bühne und Zeilen.
   if(!gesicht && !faktBild && sorte !== 'spiel' && sorte !== 'woche' && sorte !== 'duell'
-     && d.type !== 'season_recap' && d.type !== 'karriereende' && d.type !== 'insignium_tag'){
+     && d.type !== 'season_recap' && d.type !== 'karriereende' && d.type !== 'karriererueckkehr' && d.type !== 'insignium_tag'){
     const g = _newsGesichtHtml(s);
     if(g) gesicht = `<div class="nf-gr-l">${g}</div>`;
   }

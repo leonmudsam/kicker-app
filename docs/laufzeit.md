@@ -432,7 +432,8 @@ neben der Eingabeliste auch an `matches` und `_cache.version`, damit eine zuvor
 noch nicht geladene Matchreferenz nach dem Datenladen richtig aufgelöst wird.
 
 **Ein Ruheständler kostet keine eigene Rechnung** [§C40]. Sein Stand liegt
-in der Datenbank; `_ruheGespeichertMemo` merkt das Zerlegte je Spieler, Text
+in der Datenbank; `_ruheLeseMemo` merkt den zerlegten Text der Spalte je
+Spieler, auch bei einem Aktiven mit Pausen; `_ruheGespeichertMemo` merkt das Gültige je Spieler, Text
 und Zeitpunkt. Bis zu seinem Abschluss rechnet `prestigeTabelle` ihn im selben
 Durchlauf wie alle mit (`ruhe`), danach liest `prestigeOf` den Abschluss-Teil.
 Die Daten des Abschieds (`abschiedDaten`, `_cache._abschied`, Deckel 8)

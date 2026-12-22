@@ -479,12 +479,14 @@ console.log('\n=== DER GESPEICHERTE STAND ===');
   globalThis.__updFehler = null;
   ok(!r2.ok && r2.fehlt && schreibe().length === vorFehlt + 1,
      'ohne die Spalte wird nichts gesetzt, und der Hinweis nennt die fehlende Spalte', JSON.stringify({ok:r2.ok, fehlt:r2.fehlt}));
-  // Die Rückkehr leert beides.
+  // Die Rückkehr leert Zeitpunkt, Karriere und Abschluss; was bleibt, ist die
+  // Pause (`tests/rueckkehr`).
   const vorZur = schreibe().length;
   const r3 = await K.eval(`karriereSetzen('${MARTIN}', false)`);
   const w3 = schreibe().slice(vorZur)[0] || {};
-  ok(r3.ok && w3.upd && w3.upd.retired_at === null && w3.upd.retired_stand === null,
-     'die Rückkehr leert Zeitpunkt und Stand', JSON.stringify(w3.upd));
+  ok(r3.ok && w3.upd && w3.upd.retired_at === null && !w3.upd.retired_stand.karriere
+     && w3.upd.retired_stand.abschluss === undefined && w3.upd.retired_stand.pausen.length === 1,
+     'die Rückkehr leert Zeitpunkt und Stand und behält nur die Pause', JSON.stringify(w3.upd));
   K.eval(`pmap()['${MARTIN}'].retired_at = null; pmap()['${MARTIN}'].retired_stand = null; invalidateCache();`);
   FIXED = new RealDate('2026-08-27T12:00:00Z').getTime();
   K.eval('invalidateCache();');

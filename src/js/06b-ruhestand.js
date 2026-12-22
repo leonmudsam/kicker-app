@@ -31,6 +31,9 @@
 //   4. DER FEED nennt ihn nach dem Abschluss nicht mehr, außer in der Karte
 //      seines Karriereendes (`ohneStoriesNachAbschied`, ein Tor für alles).
 //
+// Aufhören und zurückkommen geht beliebig oft. Nach einer Rückkehr gilt er wie
+// jeder andere; was bleibt, sind seine Pausen (`karrierePausen`).
+//
 // Eine Partie nach dem Karriereende gibt es nicht: Eingabe und Bearbeiten
 // bieten ihn dafür nicht an (`imRuhestandAm`). Alles Übrige folgt daraus.
 // Eine rohe `.hidden`-Abfrage lässt `tests/ruhestand` nicht zu: jede Stelle
@@ -139,6 +142,19 @@ function ohneStoriesNachAbschied(list){
 // den JSON-Text neu zerlegt. Ohne Stand (nur bei einem von Hand gesetzten
 // Zeitpunkt) zeigt das Profil keine Rekorde und keinen Rang.
 const RUHE_STAND_FASSUNG = 2;
+// Der Text der Spalte, einmal zerlegt. Auch wer spielt, kann einen haben:
+// nach einer Rückkehr stehen darin nur noch die Pausen.
+const _ruheLeseMemo = new Map();
+function _ruheLesen(p){
+  const roh = p && p.retired_stand;
+  if(!roh) return null;
+  const merk = _ruheLeseMemo.get(p.id);
+  if(merk && merk.roh === roh) return merk.o;
+  let o = roh;
+  if(typeof roh === 'string'){ try { o = JSON.parse(roh); } catch(e){ o = null; } }
+  _ruheLeseMemo.set(p.id, {roh, o});
+  return o;
+}
 const _ruheGespeichertMemo = new Map();
 function _ruheGespeichert(pid){
   const p = _spielerVon(pid);
@@ -146,8 +162,7 @@ function _ruheGespeichert(pid){
   const roh = p.retired_stand, t = ruhestandMs(p);
   const merk = _ruheGespeichertMemo.get(p.id);
   if(merk && merk.roh === roh && merk.t === t) return merk.wert;
-  let o = roh;
-  if(typeof roh === 'string'){ try { o = JSON.parse(roh); } catch(e){ o = null; } }
+  const o = _ruheLesen(p);
   const wert = (o && o.v === RUHE_STAND_FASSUNG && o.t === t && o.karriere) ? _ruheStufeNachName(o) : null;
   _ruheGespeichertMemo.set(p.id, {roh, t, wert});
   return wert;
@@ -236,15 +251,192 @@ function _ruheAbschliessen(){
   }
 }
 
+// ── Die Karrierepausen ──────────────────────────────────────────────────
+// Wer zurückkehrt, war eine Zeit lang weg, und danach stand das nirgends: die
+// Rückkehr leerte beide Spalten. Die Liste `pausen` im Stand überlebt jede
+// Rückkehr und jedes weitere Karriereende, in derselben Spalte, also ohne
+// Änderung an der Datenbank. Gespeichert ist jede, auch die eines Fehlgriffs;
+// gezeigt wird eine erst, wenn eine VOLLE Saison darin liegt: wer im selben
+// oder im nächsten Monat wieder spielt, hat keine Saison versäumt.
+function _ruhePausenRoh(p){
+  const o = _ruheLesen(p);
+  return (o && Array.isArray(o.pausen) ? o.pausen : [])
+    .filter(z => z && isFinite(z.von) && isFinite(z.bis) && z.bis > z.von);
+}
+// Die Saisons, die ganz zwischen zwei Zeitpunkten liegen.
+function _volleSaisons(von, bis){
+  const raus = [], d = new Date(von);
+  for(let i = 1; i < 600; i++){
+    const sid = seasonOf(new Date(d.getFullYear(), d.getMonth() + i, 1, 12)).id;
+    if(seasonEnd(sid).getTime() > bis) break;
+    raus.push(sid);
+  }
+  return raus;
+}
+// [{von, bis, saisons}], die älteste zuerst. Zu Ende ist eine Pause mit dem
+// Knopf oder mit der ersten Partie danach, je nachdem, was früher war: den Knopf
+// drückt vielleicht erst jemand, wenn schon wieder gespielt wurde.
+function karrierePausen(x, gemeldet){
+  const p = _spielerVon(x), roh = p ? _ruhePausenRoh(p) : [];
+  if(!roh.length) return [];
+  const zeiten = matchesOfPlayer(p.id, matches).map(mts);
+  return roh.map(z => {
+    const erste = zeiten.find(t => t > z.von);
+    const bis = erste != null ? Math.min(z.bis, erste) : z.bis;
+    return {von:z.von, bis, saisons:_volleSaisons(z.von, bis), wirkung:z.wirkung || null};
+  // Der Feed meldet auch eine kürzere, sobald sie für einen anderen etwas
+  // ändert (`gemeldet`): wer deswegen einen Rekord abgibt, soll lesen, warum.
+  // Am selben Tag zurückgenommen ist sie ein Fehlgriff, und es ändert sich nichts.
+  }).filter(z => z.saisons.length || (gemeldet && tagKey(z.von) !== tagKey(z.bis) && _wirkungFuerAndere(z.wirkung, p.id))).sort((a, b) => a.von - b.von);
+}
+
 // ── Speichern ───────────────────────────────────────────────────────────
 // Zeitpunkt und Karriere-Teil gehen in EINEM Schreiben: ein Karriereende
 // ohne seine Rekorde gibt es nicht. Fehlt die Spalte, wird nichts gesetzt und
-// der Hinweis nennt datenbank/karriereende.sql. Die Rückkehr leert beides.
+// der Hinweis nennt datenbank/karriereende.sql. Die Rückkehr leert Zeitpunkt,
+// Karriere und Abschluss und behält die Pausen.
+// Gefragt wird vorher die DATENBANK: auf einem Gerät mit altem Stand schriebe
+// der Knopf sonst über die Pausen, die ein anderes inzwischen gespeichert
+// hat, oder verschöbe ein Karriereende, das längst gilt. Antwortet sie nicht,
+// zählt der geladene Spieler, und das Schreiben meldet den Fehler.
+// Der Platz auf der Leiter, den er beim Karriereende trug. Er geht mit in die
+// Pause: die Karten, die ihn belegen, sind nach dreißig Tagen aus dem Feed, und
+// nach der Rückkehr rechnet das Prestige gegen eine Liga, die weitergespielt
+// hat. Gemessen fiel jemand damit um eine Stufe, und der erste Sieg danach
+// meldete als Breaking, die alte Stufe sei „erreicht".
+function _ruheZeichen(pid){
+  try { return insigniumPos(prestigeOf(pid)); } catch(e){ return 0; }
+}
+// Der höchste Platz aus allen Pausen, die vor `ms` zu Ende waren.
+function ruheZeichenVor(p, ms){
+  return _ruhePausenRoh(p).reduce((mx, z) => z.bis < ms && isFinite(z.zeichen) ? Math.max(mx, z.zeichen) : mx, -1);
+}
+
+// Wann sich zuletzt änderte, wer antritt: ein Karriereende oder eine Rückkehr.
+function _ligaWechselMs(){
+  return (players || []).reduce((mx, p) => _ruhePausenRoh(p).reduce((m, z) => Math.max(m, z.bis), Math.max(mx, ruhestandMs(p))), 0);
+}
+// Ein Laufbahn-Vergleich rechnet mit der Liga von heute, auch für einen Tag
+// davor. Kam jemand zurück, rechnete der Generator den letzten Spieltag und
+// die Fun Facts der letzten Tage neu und fand Wechsel, die es an dem Tag nicht
+// gab: „erreicht den Zierkranz" für einen Spieltag, an dem niemand etwas davon
+// gesehen hatte. Was vor dem Wechsel liegt und noch nicht im Feed steht, kommt
+// deshalb nicht mehr dazu. Geht der Spieltag danach weiter, gilt seine Tafel
+// als Ganzes. Ohne Bestand gibt es nichts, was schon erzählt wäre.
+function ohneRueckwirkung(list, bestand, tafelBis){
+  const ab = Array.isArray(bestand) && bestand.length ? _ligaWechselMs() : 0;
+  if(!ab) return list;
+  const da = new Set(bestand.map(s => s && s.id));
+  return list.filter(s => {
+    const d = (s && s.dataRef) || {};
+    if(da.has(s.id)) return true;
+    if(STORY_TAFEL_UPDATE.has(d.type) && !d.schluss) return !(+new Date(s.when) < ab && tafelBis <= ab);
+    return !(/^ambient_/.test(s.id) && +new Date(s.when) < ab);
+  });
+}
+
+// ─── Was eine Rückkehr oder ein Karriereende für die anderen heißt ───
+// Wer zurückkommt, tritt wieder in jedem Laufbahn-Vergleich an: Rekorde
+// gehen an ihn zurück, andere verlieren damit Prestige und manchmal ein
+// Zeichen, und die Rangstufen verschieben sich. Beim Karriereende dasselbe
+// andersherum. Das stand nirgends: am nächsten Tag trug jemand ein kleineres
+// Zeichen, ohne gespielt zu haben. Gerechnet wird genau einmal, beim Klick,
+// aus derselben Liga mit ihm und ohne ihn; gespeichert im Stand, damit
+// Dialog, Karte und Blatt auf jedem Gerät dieselben Zeilen nennen.
+function _ligaLage(){
+  const rek = {}, leute = {};
+  const byId = (allChronicles() || {}).byId || {};
+  Object.keys(byId).forEach(id => { const r = byId[id];
+    if(!r.neg && r.kind !== 'shame') rek[id] = {name:r.name, ic:r.ic, tone:r.tone, pids:r.pids.slice()}; });
+  (players || []).forEach(p => {
+    if(!sichtbar(p)) return;
+    const P = prestigeOf(p.id), r = getPlayerRank(p.id);
+    if(P) leute[p.id] = {pos:insigniumPos(P), punkte:Math.round(P.punkte || 0), rang:(r && r.label) || ''};
+  });
+  return {rek, leute};
+}
+// Dieselbe Liga mit einer anderen Zeile für einen Spieler. Der Speicher der
+// Rechnungen wird getauscht und nicht geleert: die Liga, wie sie ist, bleibt
+// gerechnet, und abgebrochen kostet der Dialog nichts.
+function _ligaLageMit(zeile){
+  const echt = players, topf = _cache;
+  players = echt.map(p => p.id === zeile.id ? Object.assign({}, p, zeile) : p);
+  _cache = {version:topf.version + 0.5 + Math.random() / 4};
+  try { return _ligaLage(); } finally { players = echt; _cache = topf; }
+}
+// {rekorde:[{id, name, ic, tone, vor, nach}], leute:[{pid, vor, nach}]}; `leute`
+// nennt, wessen Zeichen oder Rangstufe sich bewegt oder wer einen Rekord
+// bekommt oder abgibt. Er selbst steht nach einem Karriereende nicht darin:
+// sein Zeichen bleibt stehen.
+function karriereWirkung(pid, beenden, zeile){
+  try {
+    const p = Object.assign({id:pid}, zeile || pmap()[pid]);
+    const a = _ligaLageMit({id:pid, retired_at:p.retired_at || null, retired_stand:p.retired_stand || null});
+    const b = _ligaLageMit({id:pid, retired_at:beenden ? new Date().toISOString() : null, retired_stand:null});
+    const gleich = (x, y) => x.length === y.length && x.every(q => y.includes(q));
+    const rekorde = Object.keys(Object.assign({}, a.rek, b.rek)).map(id => {
+      const x = b.rek[id] || a.rek[id];
+      return {id, name:x.name, ic:x.ic, tone:x.tone, vor:a.rek[id] ? a.rek[id].pids : [], nach:b.rek[id] ? b.rek[id].pids : []};
+    }).filter(r => !gleich(r.vor, r.nach));
+    const bewegt = new Set();
+    rekorde.forEach(r => r.vor.concat(r.nach).forEach(q => { if(r.vor.includes(q) !== r.nach.includes(q)) bewegt.add(q); }));
+    const leute = Object.keys(b.leute).filter(q => a.leute[q] && !(beenden && q === pid) && (q === pid || ligaAktiv(q))
+        && (bewegt.has(q) || a.leute[q].pos !== b.leute[q].pos || a.leute[q].rang !== b.leute[q].rang))
+      .map(q => ({pid:q, vor:a.leute[q], nach:b.leute[q]}))
+      .sort((x, y) => (y.pid === pid) - (x.pid === pid)
+        || Math.abs(y.nach.punkte - y.vor.punkte) - Math.abs(x.nach.punkte - x.vor.punkte) || (x.pid < y.pid ? -1 : 1));
+    return {rekorde, leute};
+  } catch(e){ return null; }
+}
+const _wirkStufe = x => Math.floor((x.pos || 0) / INSIGNIUM_GRADE);
+// Ändert sich für einen anderen etwas, das er an sich sieht: ein Rekord oder
+// eine ganze Stufe?
+function _wirkungFuerAndere(w, pid){
+  return !!w && (w.rekorde || []).concat().some(r => r.vor.concat(r.nach).some(q => q !== pid && r.vor.includes(q) !== r.nach.includes(q)))
+    || !!w && (w.leute || []).some(l => l.pid !== pid && _wirkStufe(l.vor) !== _wirkStufe(l.nach));
+}
+// Die Sätze für Dialog und Karte: wie viele Rekorde, wer sie abgibt oder
+// übernimmt, wessen Stufe sich ändert.
+function karriereWirkungText(w, pid, beenden){
+  if(!w) return '';
+  const pm = pmap(), nm = q => (pm[q] && pm[q].name) || '?', s = [];
+  const zahl = n => n === 1 ? 'einen' : _zahlwortDe(n);
+  const je = {};
+  (w.rekorde || []).forEach(r => (beenden ? r.nach : r.vor).forEach(q => {
+    if(q !== pid && !(beenden ? r.vor : r.nach).includes(q)) je[q] = (je[q] || 0) + 1; }));
+  const zahlen = [...new Set(Object.values(je))].sort((x, y) => y - x);
+  const gruppen = zahlen.map(n => ({n, wer:Object.keys(je).filter(q => je[q] === n).map(nm).sort()}));
+  const teil = g => _namenListe(g.wer) + (g.wer.length > 1 ? ' je ' : ' ') + zahl(g.n);
+  const viele = gruppen.length && gruppen[0].wer.length > 1;
+  const liste = gruppen.length ? _namenListe(gruppen.slice(1).map(teil)) : '';
+  if(beenden){
+    if(gruppen.length) s.push(`Von den Rekorden ${viele ? 'übernehmen' : 'übernimmt'} ${teil(gruppen[0])}${liste ? ', ' + liste : ''}.`);
+  } else {
+    const hat = (w.rekorde || []).filter(r => r.nach.includes(pid) && !r.vor.includes(pid)).length;
+    if(hat) s.push(`${nm(pid)} hält damit ${hat === 1 ? 'einen Rekord' : _zahlwortDe(hat) + ' Rekorde'} der Ewigen Tafel.`);
+    if(gruppen.length) s.push(`${hat ? 'Dafür' : 'Von den Rekorden'} ${viele ? 'geben' : 'gibt'} ${teil(gruppen[0])} ab${liste ? ', ' + liste : ''}.`);
+  }
+  (w.leute || []).filter(l => l.pid !== pid && INSIGNIEN[_wirkStufe(l.nach)] && _wirkStufe(l.vor) !== _wirkStufe(l.nach)).forEach(l => {
+    const S = INSIGNIEN[_wirkStufe(l.nach)].name;
+    s.push(_wirkStufe(l.nach) < _wirkStufe(l.vor) ? `${nm(l.pid)} fällt auf den ${S} zurück.` : `${nm(l.pid)} trägt damit den ${S}.`);
+  });
+  return s.join(' ');
+}
+
 async function karriereSetzen(pid, beenden){
-  const t = beenden ? new Date().toISOString() : null;
+  const jetzt = new Date(), t = beenden ? jetzt.toISOString() : null;
+  let p = pmap()[pid] || {id:pid};
+  try {
+    const {data} = await sb.from('players').select('id,retired_at,retired_stand').eq('id', pid).maybeSingle();
+    if(data && data.id === pid) p = data;
+  } catch(e){}
+  if(!!p.retired_at === !!beenden) return {ok:true, wert:p.retired_at || null};
+  const pausen = _ruhePausenRoh(p).slice();
+  const wirkung = karriereWirkung(pid, beenden, p);
+  if(!beenden) pausen.push({von:Date.parse(p.retired_at), bis:jetzt.getTime(), zeichen:_ruheZeichen(pid), wirkung});
   const stand = beenden
-    ? {v:RUHE_STAND_FASSUNG, t:Date.parse(t), karriere:JSON.parse(JSON.stringify(_ruheKarriereBauen(pid))), abschluss:null}
-    : null;
+    ? {v:RUHE_STAND_FASSUNG, t:Date.parse(t), karriere:JSON.parse(JSON.stringify(_ruheKarriereBauen(pid))), abschluss:null, pausen, wirkung}
+    : {v:RUHE_STAND_FASSUNG, pausen};
   const {error} = await sb.from('players').update({retired_at: t, retired_stand: stand}).eq('id', pid);
   if(error){
     // 42703: eine Spalte gibt es nicht — die Migration in datenbank/ fehlt.

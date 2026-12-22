@@ -199,6 +199,8 @@ function _insBestVor(vonMs, bestand){
     if(d.type !== 'insignium_stufe' || !d.pid || tagKey(x.when) >= tag) return;
     merk(d.pid, (Number(d.punkte) ? insigniumStufeVon(Number(d.punkte)) : (d.stufe | 0)) * INSIGNIUM_GRADE);
   });
+  // Wer aus einer Karrierepause kommt: was er davor trug, steht dort [§C40].
+  (players || []).forEach(p => { const z = ruheZeichenVor(p, vonMs + 864e5); if(z >= 0) merk(p.id, z); });
   return best;
 }
 

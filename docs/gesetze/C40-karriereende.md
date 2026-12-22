@@ -9,7 +9,11 @@
 - 3. Das Profil steht im gespeicherten Stand: der Karriere-Teil beim Klick (`_ruheKarriereBauen`, `karriereSetzen`), der Abschluss-Teil nach `ruhestandAbschlussMs` einmal geschrieben (`_ruheAbschliessen`). Danach rechnet für ihn nichts mehr; gültig nur mit `RUHE_STAND_FASSUNG` und genau diesem Karriereende. Ein Rekord, den der Katalog nicht mehr führt, fällt auch aus seinem Stand und zählt kein Prestige (`chroniclesOfPlayer`) [§C35].
 - 4. Nach dem Abschluss nennt ihn keine Story mehr außer der seines Karriereendes (`ohneStoriesNachAbschied`, ein Tor im Generator und in `_consolidateStories`). Gesucht wird in dem, was die Story sagt, nicht in ihrer gespeicherten Zeichnung (`visual`): sonst fiel die Karte einer Partie anderer weg, weil ihr Fuß ihn in einer Rangliste trug; die Ranglisten eines Fußes lassen ihn nach dem Abschluss selbst weg (`_spNoch`).
 - Eine Partie nach dem Karriereende gibt es nicht (`imRuhestandAm`). Gelöscht wird nur, wer nie gespielt hat (`spielerLoeschen`, gefragt bei der Datenbank). Kehrt er zurück, gilt wieder die Liga von heute.
-- Er steht als zugeklappter Einblick am Ende von Gesamt, Positionen, Teams und Chronik-Matrix, ohne Platz; seine Serie brennt nicht. Die Story `karriereende_<Spieler>_<Tag>` ist Breaking und gilt nur, solange das Karriereende gilt (`_storyWiderrufen`); das Blatt ist `zeigeAbschied`.
+- Aufhören und Zurückkommen geht beliebig oft. Jede Rückkehr hängt eine Pause an `retired_stand.pausen` (`{von, bis, zeichen, wirkung}`); die Liste überlebt jedes weitere Karriereende und den Abschluss, alles andere leert die Rückkehr. `karriereSetzen` liest vorher die Zeile aus der Datenbank und schreibt nichts, wenn der Zustand schon gilt.
+- Gezeigt wird eine Pause erst, wenn mindestens eine volle Saison darin liegt (`karrierePausen`, `_volleSaisons`); zu Ende ist sie mit dem Knopf oder mit der ersten Partie danach, je nachdem, was früher war. Dann nennen sie das Profil (eine mit Anfang und Ende, mehrere als Zahl), ihr Blatt (`zeigeKarrierePausen`), der Abschied und die Story `karriererueckkehr_<Spieler>_<Tag>` (Breaking), und die erste Partie danach nennt das Karriereende. Eine kürzere steht nicht im Profil und kommt nur in den Feed, wenn sie für einen anderen etwas ändert (`karrierePausen(x, true)`); sonst fällt auch die Karte des Karriereendes heraus.
+- Beides sagt, was es für die anderen heißt: welche Rekorde den Halter wechseln und wessen Zeichen, Rangstufe und Prestige sich dadurch ändern. `karriereWirkung` rechnet es einmal beim Klick aus derselben Liga mit und ohne den Spieler und legt es in den Stand; Dialog und Karte nennen es in denselben Sätzen (`karriereWirkungText`), das Blatt Zeile für Zeile (`karriereWirkungHtml`). Schattenseiten zählen nicht.
+- Eine Pause merkt sich das Zeichen davor (`zeichen`): wer die alte Stufe danach wieder erreicht, trägt sie „wieder“ (`_insBestVor`). Tafel-, Zeichen- und Fun-Fact-Karten für die Zeit vor einem Karriereende oder einer Rückkehr entstehen danach nicht mehr (`ohneRueckwirkung`).
+- Er steht als zugeklappter Einblick am Ende von Gesamt, Positionen, Teams und Chronik-Matrix, ohne Platz; seine Serie brennt nicht. Die Story `karriereende_<Spieler>_<Tag>` ist Breaking und gilt, solange ein Karriereende an diesem Tag gilt oder eine gezeigte Pause an ihm begann (`_storyWiderrufen`); das Blatt ist `zeigeAbschied`.
 - Wer etwas Neues baut, entscheidet nur: Zeitraum oder aus seinen Partien (`sichtbar`), oder Laufbahn-Vergleich (`ligaAktiv`). Eine rohe `.hidden`-Abfrage gibt es nicht.
 
 ## Stellen
@@ -18,7 +22,7 @@
 
 ## Prüfung
 
-`tests/ruhestand` (die vier Regeln an den echten Partien, Profil zwei Monate und eine Fassung später Wort für Wort gleich), `tests/ruheliga` (kein Ruheständler auf dem Bildschirm außerhalb von `[data-ruhestand]` und `[data-bis]`, kein Bestwert mit ihm im Profil eines Aktiven), `tests/blatt` (Abschied bei 360 px).
+`tests/ruhestand` (die vier Regeln an den echten Partien, Profil zwei Monate und eine Fassung später Wort für Wort gleich), `tests/rueckkehr` (dreimal aufgehört, dreimal zurück: Pausen, Profil, Storys, Sicherung, ein Gerät mit altem Stand, die Folgen für die anderen gegen zwei geladene Stände verglichen, nichts nachträglich; der Feed danach wie in einer Liga ohne Karriereende), `tests/ruheliga` (kein Ruheständler auf dem Bildschirm außerhalb von `[data-ruhestand]` und `[data-bis]`, kein Bestwert mit ihm im Profil eines Aktiven), `tests/blatt` (Abschied bei 360 px).
 
 ## Herleitung
 
@@ -120,10 +124,32 @@ Chronik-Matrix bis zu ihrem letzten Eintrag), und im Verlauf
 Test sie kennt. `tests/ruhestand` zeichnet Profil, Laufbahn,
 Auszeichnungen, Bilanzen und Abschied nach dem Abschluss und noch einmal
 zwei Monate und eine neue Fassung der App später und vergleicht den Text.
-**Kehrt er zurück** (beide Spalten leer), gilt wieder die Liga von heute:
+**Kehrt er zurück** (`retired_at` leer, im Stand nur die Pausen), gilt wieder die Liga von heute:
 Auszeichnungen und Chroniken bleiben, die Rekorde werden gegen das Feld
 von heute gerechnet — das Prestige ist danach niedriger oder höher als beim
 Abschied, unverändert nur, wenn in der Pause niemand gespielt hat.
+Die Rückkehr leerte anfangs beide Spalten: dass jemand Monate weg war, stand
+danach nirgends, weder im Profil noch im Feed, und bei einem zweiten
+Karriereende fehlte das erste. Die Pausen stehen in derselben jsonb-Spalte,
+weil die App kein Schema ändert. Gespeichert ist jede, auch die eines
+Fehlgriffs; gezeigt wird nur, was eine volle Saison ausließ, denn wer im
+selben oder im nächsten Monat wieder spielt, hat keine Tabelle versäumt. Den
+Knopf drückt manchmal erst jemand, wenn schon wieder gespielt wurde, deshalb
+endet eine Pause spätestens mit der ersten Partie.
+Durchgespielt an der Kicker-Liga, fiel mit einer Rückkehr nach elf Wochen
+jemand anderes eine Stufe tiefer und vier gaben zusammen sechs Rekorde ab,
+ohne an dem Tag gespielt zu haben, und nirgends stand, warum. Der
+Zurückgekehrte stand selbst eine Stufe tiefer, weil die Liga weitergespielt
+hatte, und der erste Sieg meldete als Breaking den „ersten" Aufstieg in ein
+Zeichen, das im Profil schon gestanden hatte. Und weil ein Laufbahn-Vergleich
+immer mit der Liga von heute rechnet, meldete der Generator für den Spieltag
+vor dem Klick Aufstiege und Rekorde, die es an dem Tag nicht gab.
+Die Karte des Karriereendes verglich den genauen Zeitpunkt. Wer am selben
+Tag zurückgeholt und wieder verabschiedet wurde, bekam damit gar keine: die
+gespeicherte galt nicht mehr, und eine zweite mit derselben ID nimmt die
+Datenbank nicht. Verglichen wird der Tag, wie in der ID. Und nach einer
+Rückkehr zeigte das Blatt einer alten Karte den 01.01.70 als Ende; es nimmt
+Tag und Zahlen aus der Karte.
 **Wo er steht:** am Ende von Gesamt unter „Mehr zur Saison", der Positionen,
 der Teams und der Chronik-Matrix, jeweils als Einblick [§C27], der zu ist —
 dieselben Zeilen wie darüber (`ruhestandTafelHtml`, `positionsBlockHtml`,
@@ -139,8 +165,8 @@ Karriereende und Ausblenden an. Ob es Partien gibt, fragt die Datenbank
 und nicht die geladene Liste; ohne Antwort wird nichts gelöscht.
 **Das Karriereende ist eine Nachricht und ein Blatt** (`18b-abschied.js`).
 Die Story (`karriereende_<Spieler>_<Tag>`) ist Breaking und trägt die Bühne
-des Abschieds in kühlem Metall [§C25]; sie gilt nur, solange genau dieses
-Karriereende gilt (`_storyWiderrufen`). Das Blatt (`zeigeAbschied`) erzählt
+des Abschieds in kühlem Metall [§C25]; ein zurückgenommenes Karriereende
+nimmt sie aus dem Feed (`_storyWiderrufen`). Das Blatt (`zeigeAbschied`) erzählt
 die Laufbahn aus dem Baukasten der Rückblicke [§C31] und öffnet sich nach
 dem Knopf, über die Pille, aus der Story und einmal je Gerät beim nächsten
 Start, solange das Karriereende im Fenster des Feeds liegt.

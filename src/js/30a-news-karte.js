@@ -686,7 +686,7 @@ function _newsSorte(s){
   if(t === 'season_recap') return 'held';
   // Das Karriereende erzählt eine ganze Laufbahn: der Held mit seinem
   // Wappen, wie es beim Abschied stand [§C40].
-  if(t === 'karriereende') return 'held';
+  if(t === 'karriereende' || t === 'karriererueckkehr') return 'held';
   if(t === 'badge_unlocked') return 'badge';              // das Zeichen der Auszeichnung
   // Die gesammelten runden Marken eines Tages sind dieselbe Sache in der
   // Mehrzahl und tragen deshalb dieselbe Form [§C27]. Ohne diese Zeile fiele

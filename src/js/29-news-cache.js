@@ -156,8 +156,13 @@ const STORY_ABGEMELDET = [
 // Die Karte bleibt in der Datenbank wie jede andere, sie gilt aber nur,
 // solange genau dieses Karriereende gilt: wer versehentlich verabschiedet
 // und gleich zurückgeholt wurde, stünde sonst für immer als Breaking im
-// Feed. Ein zweites Karriereende trägt einen anderen Zeitpunkt und eine
-// eigene Karte.
+// Feed. Ein zweites Karriereende an einem anderen Tag hat eine eigene Karte.
+// Verglichen wird der Tag, wie in der ID: wer am selben Tag zurückgeholt und
+// wieder verabschiedet wird, bekäme sonst gar keine, denn die gespeicherte
+// trug den Zeitpunkt von vorher, und eine zweite mit ihrer ID nimmt die
+// Datenbank nicht. Ein Karriereende, auf das eine Pause mit einer vollen
+// Saison folgte, war eins, auch nach der Rückkehr; und die Karte einer
+// Rückkehr gilt, solange es ihre Pause gibt.
 function _storyWiderrufen(s){
   const d = (s && s.dataRef) || {};
   // Der beste Partner, der nicht besser war als mit allen: gespeichert,
@@ -177,9 +182,12 @@ function _storyWiderrufen(s){
   if(d.type === 'woche' && d.woche) return !_gewerteteWochen(matches || []).has(d.woche);
   if(d.type === 'ehrung' && d.periode === 'woche' && d.woche)
     return !_gewerteteWochen(matches || []).has(_wochenKey(new Date(d.woche + 'T12:00:00').getTime()));
+  if(d.type === 'karriererueckkehr')
+    return !karrierePausen(d.pid, true).some(z => tagKey(z.bis) === tagKey(d.bis));
   if(d.type !== 'karriereende') return false;
-  const p = pmap()[d.pid];
-  return !p || !p.retired_at || ruhestandMs(p) !== Date.parse(d.retiredAt);
+  const p = pmap()[d.pid], tag = tagKey(Date.parse(d.retiredAt));
+  if(!p) return true;
+  return !(imRuhestand(p) && tagKey(ruhestandMs(p)) === tag) && !karrierePausen(p, true).some(z => tagKey(z.von) === tag);
 }
 // Eine Hinweiskarte trägt die ID ihres Zeitfensters (`ambient_<Tag>_<Stunde>`)
 // und nicht die ihres Inhalts; abgemeldet wird sie deshalb an ihrer Sorte
@@ -530,7 +538,7 @@ function _consolidateStoriesLegacy(list){
   // genau die Karte, die ihre Schlagzeile ist. Solange das Fenster sieben
   // Tage breit war, fiel das nicht auf: da passten zwei Sieger hinein.
   const TAG_PFLICHT = new Set(['potd', 'woche', 'season_recap',
-    'chronik_frei', 'karriereende', 'rekorde_eroeffnet']);
+    'chronik_frei', 'karriereende', 'karriererueckkehr', 'rekorde_eroeffnet']);
 
   // ── Was eine Auszeichnung erzaehlt, erzaehlt das Ergebnis nicht ──
   // Der Generator laesst die Ergebnis-Karte weg, wenn eine Auszeichnung aus
@@ -683,7 +691,7 @@ function _consolidateStoriesLegacy(list){
   // Tag: es gibt sie je Runde genau einmal, also wiederholt sie nichts.
   const _OHNE_SPERRE = new Set(['ambient', 'sammel', 'season_endgame', 'spiel',
                                 'potd', 'woche', 'season_recap', 'runde',
-                                'ehrung', 'karriereende', 'rekorde_eroeffnet']);
+                                'ehrung', 'karriereende', 'karriererueckkehr', 'rekorde_eroeffnet']);
   const _aussage = st => {
     const d = (st && st.dataRef) || {};
     const typ = d.type || '';

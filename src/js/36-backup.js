@@ -753,11 +753,10 @@ async function startBackupImport(){
       // Nur mitschicken, wenn gesetzt: ohne die Migration gibt es die Spalte
       // nicht, und ein leerer Wert soll den Import nicht scheitern lassen.
       const ruhe = _col(row, pidx, 'Karriereende', 'retired_at');
-      if(ruhe && isFinite(Date.parse(ruhe))){
-        entry.retired_at = ruhe;
-        const stand = _col(row, pidx, 'Stand beim Karriereende', 'retired_stand');
-        if(stand){ try { entry.retired_stand = JSON.parse(stand); } catch(e){} }
-      }
+      if(ruhe && isFinite(Date.parse(ruhe))) entry.retired_at = ruhe;
+      // Auch ohne Karriereende: nach einer Rückkehr stehen die Pausen darin.
+      const stand = _col(row, pidx, 'Stand beim Karriereende', 'retired_stand');
+      if(stand){ try { entry.retired_stand = JSON.parse(stand); } catch(e){} }
       neueSpieler.push(entry);
       if(pid) extra[nm.toLowerCase()] = pid;
     }

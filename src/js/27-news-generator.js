@@ -1344,13 +1344,19 @@ function _buildStories(){
       // (14) Die Rückkehr: die erste Partie nach mindestens vierzehn Tagen.
       // Sie stand nur als Zeichnung im Fuß („Zurück"), ohne Satz, und nur,
       // wenn der Fuß gerade sie wählte.
+      const _seitEnde = (id, vor, t) => {
+        const z = karrierePausen(id).find(x => x.von >= vor && x.bis <= t);
+        return z ? `Es ist die erste Partie seit dem Karriereende am ${tagImSatz(z.von)}` : '';
+      };
       W.concat(L).forEach(id => {
         const vor = zuletzt[id];
         if(neu && vor && t - vor >= 14 * _dayMs && zeig(id)){
           const tage = Math.floor((t - vor) / _dayMs), sieg = W.includes(id);
           neuSt.push({id:'rueckkehr_' + id + '_' + m.id, cat:'personal', ic:'doorReturn',
             title:sieg ? `${nameOf(id)} gewinnt nach ${tage} Tagen Pause` : `${nameOf(id)} spielt nach ${tage} Tagen wieder`,
-            desc:`Die letzte Partie davor war am ${tagImSatz(vor)}`,
+            // Nach einem Karriereende ist das die erste seit ihm, nicht nur
+            // nach einer langen Pause.
+            desc:_seitEnde(id, vor, t) || `Die letzte Partie davor war am ${tagImSatz(vor)}`,
             when:zeit, prio:STORY_PRIO.rueckkehr,
             dataRef:{type:'rueckkehr', pid:id, tage, sieg, vorher:vor, matchId:m.id, playerIds:[id]}});
         }
@@ -1513,7 +1519,7 @@ function _buildStories(){
   try {
     const nowTs = now.getTime();
     players.forEach(p => {
-      const t = ruhestandMs(p);
+      const t = ruhestandMs(p), wirkung = t ? (_ruheLesen(p) || {}).wirkung || null : null;
       if(!t || !sichtbar(p) || t > nowTs || nowTs - t > NEWS_FENSTER_TAGE * _dayMs) return;
       const d = abschiedDaten(p.id);
       if(!d) return;
@@ -1521,14 +1527,46 @@ function _buildStories(){
       stories.push({
         id: 'karriereende_' + p.id + '_' + tagKey(t),
         cat: 'season', ic: 'hourglass',
-        title: `${p.name} beendet die Karriere`,
+        title: `${p.name} beendet die Karriere${karrierePausen(p).length ? ' erneut' : ''}`,
         desc: `${_spZahl(d.spiele)} Partien, ${_spZahl(d.siege)} Siege und ${Math.round(d.quote * 100)} % Siegquote. `
-            + (rek ? `Beim Abschied ${rek === 1 ? 'steht ein Rekord' : 'stehen ' + rek + ' Rekorde'} in der Ewigen Tafel.` : `Die Karriere-Elo steht bei ${d.elo}.`),
+            + (rek ? `Beim Abschied ${rek === 1 ? 'steht ein Rekord' : 'stehen ' + rek + ' Rekorde'} in der Ewigen Tafel.` : `Die Karriere-Elo steht bei ${d.elo}.`)
+            + ` ${karriereWirkungText(wirkung, p.id, true)}`.trimEnd(),
         when: new Date(t),
         prio: STORY_PRIO.karriereende,
         dataRef: {type:'karriereende', pid:p.id, playerId:p.id, playerIds:[p.id], retiredAt:p.retired_at,
                   spiele:d.spiele, siege:d.siege, quote:d.quote, elo:d.elo, titel:d.titel,
-                  rekorde:rek, prestige:d.prestige.punkte, stufe:d.prestige.stufe}
+                  rekorde:rek, prestige:d.prestige.punkte, stufe:d.prestige.stufe, wirkung}
+      });
+    });
+    // Das Gegenstück: die Rückkehr. Ohne sie stand die Nachricht vom Ende im
+    // Feed und die von der Rückkehr nirgends. Nach einer Pause, die auch das
+    // Profil nennt, oder wenn sie für andere etwas ändert; sonst fällt das
+    // Karriereende einfach aus dem Feed. Die erste Partie danach
+    // hat ihre eigene Zeile (`rueckkehr`).
+    players.forEach(p => {
+      if(!sichtbar(p)) return;
+      karrierePausen(p, true).forEach(z => {
+        if(z.bis > nowTs || nowTs - z.bis > NEWS_FENSTER_TAGE * _dayMs) return;
+        const d = abschiedDaten(p.id);
+        if(!d) return;
+        // Der Stand bei der Rückkehr, nicht der von heute: die Karte darf
+        // dieselbe sein, egal wann in den vierzehn Tagen sie entsteht.
+        const vor = matchesOfPlayer(p.id, matches).filter(m => mts(m) < z.bis);
+        const siege = vor.filter(m => won(p.id, m)).length;
+        const n = z.saisons.length;
+        stories.push({
+          id: 'karriererueckkehr_' + p.id + '_' + tagKey(z.bis),
+          cat: 'season', ic: 'doorReturn',
+          title: `${p.name} setzt die Karriere fort`,
+          desc: (!n ? `Das Karriereende war am ${datumFmt(z.von, 'tmx')}`
+            : `Seit dem Karriereende am ${datumFmt(z.von, 'tmx')} `
+              + (n === 1 ? 'lief eine volle Saison' : `liefen ${_zahlwortDe(n)} volle Saisons`)
+              + ` ohne ${p.name}`) + `. ${karriereWirkungText(z.wirkung, p.id, false)}`.trimEnd(),
+          when: new Date(z.bis),
+          prio: STORY_PRIO.karriererueckkehr,
+          dataRef: {type:'karriererueckkehr', pid:p.id, playerId:p.id, playerIds:[p.id], von:z.von, bis:z.bis, saisons:n,
+                    spiele:vor.length, siege, quote:vor.length ? siege / vor.length : 0, elo:d.elo, titel:d.titel, wirkung:z.wirkung}
+        });
       });
     });
   } catch(e){}
@@ -3364,7 +3402,7 @@ function _buildStories(){
   // erfolgt danach verlustfrei; hier verwirft kein Mengenlimit ein Ereignis.
   // Das Tor [§C40]: keine Story nach dem Karriereende nennt den, der aufgehört
   // hat. Hier und nicht je Typ, damit es kein neuer Typ vergessen kann.
-  const ergebnis = ohneStoriesNachAbschied(stories);
+  const ergebnis = ohneStoriesNachAbschied(ohneRueckwirkung(stories, _cache._stories, _tafelTag ? _tafelTag.letzte : 0));
   _cache._buildStoriesKey = _buildStoriesKey;
   _cache._buildStoriesResult = ergebnis;
   return ergebnis;

@@ -12,8 +12,10 @@
 --                Auszeichnungen, das Prestige und der Fingerabdruck. Damit
 --                sieht das Profil eines Ruheständlers in zwei Jahren aus wie
 --                an seinem Abschluss, auch wenn die App inzwischen neue
---                Rekorde oder Auszeichnungen kennt. Die App schreibt ihn und
---                leert ihn bei der Rückkehr.
+--                Rekorde oder Auszeichnungen kennt. Die App schreibt ihn; bei
+--                der Rückkehr bleibt davon nur die Liste der Pausen
+--                (`pausen`: von, bis,
+--                getragenes Zeichen, Folgen für die anderen), die jedes weitere Karriereende behält.
 --
 -- Fehlt eine der Spalten, meldet der Knopf das und ändert nichts.
 -- Bestehende Daten bleiben unberührt: beide Spalten sind für alle Spieler

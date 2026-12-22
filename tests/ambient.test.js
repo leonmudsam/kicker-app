@@ -664,6 +664,23 @@ const _dabei = JSON.parse(K.eval(`JSON.stringify((function(){
     const topf = _ambientTemplatePool(jetztD, pm, nameOf), genannt = new Set();
     for(let i = 0; i < 12; i++){ const r = topf.find(x => x.key === 'form_serie').make(() => i / 12, false); if(r) genannt.add(r.dataRef.ambientPid); }
     const pause = spiele(ende + 14 * TAG, jetzt);
+    // „Mehr als in sechs Wochen davor": dieselben vierzehn Tage, einmal nach
+    // sechs Wochen mit Partien ohne Gewinn, einmal nach sechs Wochen ohne eine.
+    // Am letzten Tag, vor dem jemand in vierzehn Tagen acht Partien hatte.
+    const ausgeduennt = matches, zahl = (p, t) => vorM.filter(m => drin(m, p) && mts(m) <= t && mts(m) > t - 13 * TAG).length;
+    const auf = (() => {
+      for(let t = jetzt; t > t0 + 60 * TAG; t -= TAG){
+        const wer = Object.keys(pm).find(p => zahl(p, t) >= 8);
+        if(!wer) continue;
+        const ab14 = t - 14 * TAG, ab56 = t - 57 * TAG;
+        return [false, true].map(leer => { matches = vorM.filter(m => mts(m) <= t && !(leer && drin(m, wer) && mts(m) >= ab56 && mts(m) < ab14))
+            .map(m => Object.assign({}, m, drin(m, wer) && mts(m) >= ab56 ? {deltas:Object.assign({}, m.deltas, {[wer]:mts(m) >= ab14 ? 60 : 0})} : {}));
+          invalidateCache(); const q = _ambientTemplatePool(new Date(t), pm, nameOf).find(x => x.key === 'form_aufwind');
+          return Array.from({length:12}, (_, i) => q.make(() => i / 12, true)).some(r => r && r.dataRef.ambientPid === wer); });
+      }
+      return [];
+    })();
+    matches = ausgeduennt; invalidateCache();
     // Der Rückzug: gespeicherte Karten vom Tag nach der letzten Partie, die
     // ohne ihn übrig ist.
     const tagD = new Date(Math.max(...matches.map(mts))); tagD.setDate(tagD.getDate() + 1); tagD.setHours(15, 30, 0, 0);
@@ -679,7 +696,7 @@ const _dabei = JSON.parse(K.eval(`JSON.stringify((function(){
     const slot = pid => { const s = {id:'ambient_' + tagKey(tagD) + '_15', when:tagD, title:'Probe', desc:'', prio:20, cat:'personal', ic:'flame',
         dataRef:{type:'ambient', sub:'form_serie', ambientRubrik:'form', ambientPid:pid}};
       _cache._stories = [s]; return (_buildAmbientStories(tagD, pm, nameOf, []) || []).map(x => x.id).filter(x => x.startsWith(s.id)); };
-    return {ganz, pause, fehlt:genannt.has(fehlt), da:genannt.has(da), rueck, bleibt, frei:slot(fehlt), belegt:slot(da), serie:matches.filter(m => drin(m, fehlt)).length};
+    return {ganz, pause, auf, fehlt:genannt.has(fehlt), da:genannt.has(da), rueck, bleibt, frei:slot(fehlt), belegt:slot(da), serie:matches.filter(m => drin(m, fehlt)).length};
   } catch(e){ return {fehler:String(e && e.stack || e).slice(0, 300)}; }
   finally { matches = vorM; _ambientTemplatePool = poolAlt; _cache._stories = vorher; invalidateCache(); _cache._snapshotConsolFrom = null; }
 })())`));
@@ -688,6 +705,8 @@ ok(_dabei.ganz && _dabei.ganz.n >= 40 && !_dabei.ganz.alt.length && !_dabei.paus
    _dabei.fehler || _dabei.ganz.n + ' / ' + _dabei.pause.n + ' Karten ' + _dabei.ganz.alt.concat(_dabei.pause.alt).slice(0, 3).join(' · '));
 ok(_dabei.fehlt === false && _dabei.da === true,
    'eine Serie läuft nur, solange jemand spielt: wer fehlt, steht nicht darin, wer spielt, schon', _dabei.fehler || JSON.stringify([_dabei.fehlt, _dabei.da]));
+ok(JSON.stringify(_dabei.auf) === '[true,false]',
+   'mehr als in sechs Wochen davor holt nur, wer in diesen Wochen gespielt hat', _dabei.fehler || JSON.stringify(_dabei.auf));
 ok((_dabei.rueck || []).every(Boolean) && (_dabei.rueck || []).length === 2 && _dabei.bleibt.length === 5 && !_dabei.bleibt.some(Boolean),
    'eine gespeicherte Karte über jemanden, der fehlt, tritt zurück; Vergleich, Monatsschluss und Liga bleiben', JSON.stringify([_dabei.rueck, _dabei.bleibt]));
 ok((_dabei.frei || []).length === 1 && /_15_2$/.test(_dabei.frei[0]) && !_dabei.belegt.length,

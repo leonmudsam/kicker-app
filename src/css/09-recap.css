@@ -239,6 +239,8 @@
     background:var(--surface2)}
   .rcp-zeile-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
+  .rcp-zeile-av{flex:0 0 auto;display:flex}
+  .ab-wirkung .rcp-zeile-n,.ab-wirkung .rcp-zeile-s{white-space:normal;overflow:visible;text-overflow:clip}
   .rcp-zeile-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .rcp-zeile-n{font-size:13px;font-weight:700;letter-spacing:-.01em;color:var(--ink);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -248,6 +248,10 @@ function _newsWeiterKnoepfe(s){
   // Die Eröffnung führt in den Reiter, der die Rekorde von heute zeigt.
   if(d.type === 'rekorde_eroeffnet')
     return [{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ffziel="awards:rekorde"'}];
+  // Der Abschied steht nur, solange dieses Karriereende gilt: nach einer
+  // Rückkehr führt die Karte von damals ins Profil.
+  if(d.type === 'karriererueckkehr' || (d.type === 'karriereende' && !imRuhestand(d.pid)))
+    return pmap()[d.pid] ? [{label:'Zum Profil', ic:'user', attr:`data-pid="${esc(d.pid)}"`}] : [];
   if(d.type === 'karriereende' && d.pid && pmap()[d.pid])
     return [{label:'Der ganze Abschied', ic:'hourglass', prim:true, attr:`data-rueckblick="${esc('abschied|' + d.pid)}"`}];
   const ziel = d.type === 'potd' && d.dayKey ? 'tag|' + d.dayKey
@@ -2159,7 +2163,7 @@ const _ND_BLATT = {win_streak:_ndSerieBlatt, loss_streak:_ndSerieBlatt, team_str
   jubilee:_ndMeilensteinBlatt, milestone_wins:_ndMeilensteinBlatt, milestone_goals:_ndMeilensteinBlatt,
   milestone_elo:_ndMeilensteinBlatt, top_form:_ndFormBlatt, elo_swing:_ndAusschlagBlatt,
   top_clash:_ndSpitzenspielBlatt, badge_marken:_ndMarkenBlatt, dry_spell:_ndFaktBlatt, ambient:_ndFaktBlatt,
-  karriereende:_ndAbschiedBlatt, ehrung:_ndEhrungBlatt, rekorde_eroeffnet:_ndEroeffnungBlatt};
+  karriereende:_ndAbschiedBlatt, karriererueckkehr:_ndAbschiedBlatt, ehrung:_ndEhrungBlatt, rekorde_eroeffnet:_ndEroeffnungBlatt};
 // Das Blatt der Eröffnung: dieselbe Bühne, größer, die Säulen der Halter
 // und darunter jeder vergebene Rekord nach seiner Kammer, mit Haltern und
 // Wert, wie er an diesem Tag stand. Ein Blatt zeigt alles [allgemein]; ein
@@ -2179,11 +2183,15 @@ function _ndEroeffnungBlatt(s){
           mitte};
 }
 // Das Blatt eines Karriereendes zeigt die Bühne und den Anfang des
-// Abschieds; der ganze steht einen Knopf weiter [§C40].
+// Abschieds; der ganze steht einen Knopf weiter [§C40]. Die Zahlen sind die
+// der Karte: nach einer Rückkehr zählt die Laufbahn weiter, und das Blatt
+// widerspräche seiner Schlagzeile. Das der Rückkehr zeigt auf derselben Bühne
+// die Pause statt der Laufbahn.
 function _ndAbschiedBlatt(s){
   const d = s.dataRef || {};
   if(!pmap()[d.pid]) return null;
-  return {kopf:abschiedBuehneHtml(d.pid), mitte:abschiedMitteHtml(d.pid, true)};
+  const zeit = d.type === 'karriererueckkehr' ? {von:d.von, bis:d.bis} : {bis:Date.parse(d.retiredAt)};
+  return {kopf:abschiedBuehneHtml(d.pid, zeit), mitte:abschiedMitteHtml(d.pid, true, d) + karriereWirkungHtml(d.wirkung, d.pid)};
 }
 // Gemerkt nur für einen Aufbau (`_newsDetailBody` leert es): an der Story
 // hängend hielte es nach einer neuen Partie den alten Stand fest.

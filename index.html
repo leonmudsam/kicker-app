@@ -3345,6 +3345,8 @@
     background:var(--surface2)}
   .rcp-zeile-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
+  .rcp-zeile-av{flex:0 0 auto;display:flex}
+  .ab-wirkung .rcp-zeile-n,.ab-wirkung .rcp-zeile-s{white-space:normal;overflow:visible;text-overflow:clip}
   .rcp-zeile-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
   .rcp-zeile-n{font-size:13px;font-weight:700;letter-spacing:-.01em;color:var(--ink);
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -7538,7 +7540,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.22.67c5f36a';
+const BUILD_VERSION='2026.12.22.3674019c';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9140,7 +9142,7 @@ function rcpZeileHtml(o){
   const t = o.ton ? titleTone(o.ton) : null;
   return `<div class="rcp-zeile${o.attr ? ' klick' : ''}"${
       t ? ` style="--tt:${t.c}"` : ''} ${o.attr || ''}>
-    <span class="rcp-zeile-ic">${svgI(o.ic || 'trophy')}</span>
+    ${o.bild ? `<span class="rcp-zeile-av">${o.bild}</span>` : `<span class="rcp-zeile-ic">${svgI(o.ic || 'trophy')}</span>`}
     <span class="rcp-zeile-tx">
       <span class="rcp-zeile-n">${esc(o.name)}</span>
       ${o.sub ? `<span class="rcp-zeile-s">${esc(o.sub)}</span>` : ''}
@@ -10353,6 +10355,17 @@ function ohneStoriesNachAbschied(list){
 }
 
 const RUHE_STAND_FASSUNG = 2;
+const _ruheLeseMemo = new Map();
+function _ruheLesen(p){
+  const roh = p && p.retired_stand;
+  if(!roh) return null;
+  const merk = _ruheLeseMemo.get(p.id);
+  if(merk && merk.roh === roh) return merk.o;
+  let o = roh;
+  if(typeof roh === 'string'){ try { o = JSON.parse(roh); } catch(e){ o = null; } }
+  _ruheLeseMemo.set(p.id, {roh, o});
+  return o;
+}
 const _ruheGespeichertMemo = new Map();
 function _ruheGespeichert(pid){
   const p = _spielerVon(pid);
@@ -10360,8 +10373,7 @@ function _ruheGespeichert(pid){
   const roh = p.retired_stand, t = ruhestandMs(p);
   const merk = _ruheGespeichertMemo.get(p.id);
   if(merk && merk.roh === roh && merk.t === t) return merk.wert;
-  let o = roh;
-  if(typeof roh === 'string'){ try { o = JSON.parse(roh); } catch(e){ o = null; } }
+  const o = _ruheLesen(p);
   const wert = (o && o.v === RUHE_STAND_FASSUNG && o.t === t && o.karriere) ? _ruheStufeNachName(o) : null;
   _ruheGespeichertMemo.set(p.id, {roh, t, wert});
   return wert;
@@ -10433,11 +10445,136 @@ function _ruheAbschliessen(){
   }
 }
 
+function _ruhePausenRoh(p){
+  const o = _ruheLesen(p);
+  return (o && Array.isArray(o.pausen) ? o.pausen : [])
+    .filter(z => z && isFinite(z.von) && isFinite(z.bis) && z.bis > z.von);
+}
+function _volleSaisons(von, bis){
+  const raus = [], d = new Date(von);
+  for(let i = 1; i < 600; i++){
+    const sid = seasonOf(new Date(d.getFullYear(), d.getMonth() + i, 1, 12)).id;
+    if(seasonEnd(sid).getTime() > bis) break;
+    raus.push(sid);
+  }
+  return raus;
+}
+function karrierePausen(x, gemeldet){
+  const p = _spielerVon(x), roh = p ? _ruhePausenRoh(p) : [];
+  if(!roh.length) return [];
+  const zeiten = matchesOfPlayer(p.id, matches).map(mts);
+  return roh.map(z => {
+    const erste = zeiten.find(t => t > z.von);
+    const bis = erste != null ? Math.min(z.bis, erste) : z.bis;
+    return {von:z.von, bis, saisons:_volleSaisons(z.von, bis), wirkung:z.wirkung || null};
+  }).filter(z => z.saisons.length || (gemeldet && tagKey(z.von) !== tagKey(z.bis) && _wirkungFuerAndere(z.wirkung, p.id))).sort((a, b) => a.von - b.von);
+}
+
+function _ruheZeichen(pid){
+  try { return insigniumPos(prestigeOf(pid)); } catch(e){ return 0; }
+}
+function ruheZeichenVor(p, ms){
+  return _ruhePausenRoh(p).reduce((mx, z) => z.bis < ms && isFinite(z.zeichen) ? Math.max(mx, z.zeichen) : mx, -1);
+}
+
+function _ligaWechselMs(){
+  return (players || []).reduce((mx, p) => _ruhePausenRoh(p).reduce((m, z) => Math.max(m, z.bis), Math.max(mx, ruhestandMs(p))), 0);
+}
+function ohneRueckwirkung(list, bestand, tafelBis){
+  const ab = Array.isArray(bestand) && bestand.length ? _ligaWechselMs() : 0;
+  if(!ab) return list;
+  const da = new Set(bestand.map(s => s && s.id));
+  return list.filter(s => {
+    const d = (s && s.dataRef) || {};
+    if(da.has(s.id)) return true;
+    if(STORY_TAFEL_UPDATE.has(d.type) && !d.schluss) return !(+new Date(s.when) < ab && tafelBis <= ab);
+    return !(/^ambient_/.test(s.id) && +new Date(s.when) < ab);
+  });
+}
+
+function _ligaLage(){
+  const rek = {}, leute = {};
+  const byId = (allChronicles() || {}).byId || {};
+  Object.keys(byId).forEach(id => { const r = byId[id];
+    if(!r.neg && r.kind !== 'shame') rek[id] = {name:r.name, ic:r.ic, tone:r.tone, pids:r.pids.slice()}; });
+  (players || []).forEach(p => {
+    if(!sichtbar(p)) return;
+    const P = prestigeOf(p.id), r = getPlayerRank(p.id);
+    if(P) leute[p.id] = {pos:insigniumPos(P), punkte:Math.round(P.punkte || 0), rang:(r && r.label) || ''};
+  });
+  return {rek, leute};
+}
+function _ligaLageMit(zeile){
+  const echt = players, topf = _cache;
+  players = echt.map(p => p.id === zeile.id ? Object.assign({}, p, zeile) : p);
+  _cache = {version:topf.version + 0.5 + Math.random() / 4};
+  try { return _ligaLage(); } finally { players = echt; _cache = topf; }
+}
+function karriereWirkung(pid, beenden, zeile){
+  try {
+    const p = Object.assign({id:pid}, zeile || pmap()[pid]);
+    const a = _ligaLageMit({id:pid, retired_at:p.retired_at || null, retired_stand:p.retired_stand || null});
+    const b = _ligaLageMit({id:pid, retired_at:beenden ? new Date().toISOString() : null, retired_stand:null});
+    const gleich = (x, y) => x.length === y.length && x.every(q => y.includes(q));
+    const rekorde = Object.keys(Object.assign({}, a.rek, b.rek)).map(id => {
+      const x = b.rek[id] || a.rek[id];
+      return {id, name:x.name, ic:x.ic, tone:x.tone, vor:a.rek[id] ? a.rek[id].pids : [], nach:b.rek[id] ? b.rek[id].pids : []};
+    }).filter(r => !gleich(r.vor, r.nach));
+    const bewegt = new Set();
+    rekorde.forEach(r => r.vor.concat(r.nach).forEach(q => { if(r.vor.includes(q) !== r.nach.includes(q)) bewegt.add(q); }));
+    const leute = Object.keys(b.leute).filter(q => a.leute[q] && !(beenden && q === pid) && (q === pid || ligaAktiv(q))
+        && (bewegt.has(q) || a.leute[q].pos !== b.leute[q].pos || a.leute[q].rang !== b.leute[q].rang))
+      .map(q => ({pid:q, vor:a.leute[q], nach:b.leute[q]}))
+      .sort((x, y) => (y.pid === pid) - (x.pid === pid)
+        || Math.abs(y.nach.punkte - y.vor.punkte) - Math.abs(x.nach.punkte - x.vor.punkte) || (x.pid < y.pid ? -1 : 1));
+    return {rekorde, leute};
+  } catch(e){ return null; }
+}
+const _wirkStufe = x => Math.floor((x.pos || 0) / INSIGNIUM_GRADE);
+function _wirkungFuerAndere(w, pid){
+  return !!w && (w.rekorde || []).concat().some(r => r.vor.concat(r.nach).some(q => q !== pid && r.vor.includes(q) !== r.nach.includes(q)))
+    || !!w && (w.leute || []).some(l => l.pid !== pid && _wirkStufe(l.vor) !== _wirkStufe(l.nach));
+}
+function karriereWirkungText(w, pid, beenden){
+  if(!w) return '';
+  const pm = pmap(), nm = q => (pm[q] && pm[q].name) || '?', s = [];
+  const zahl = n => n === 1 ? 'einen' : _zahlwortDe(n);
+  const je = {};
+  (w.rekorde || []).forEach(r => (beenden ? r.nach : r.vor).forEach(q => {
+    if(q !== pid && !(beenden ? r.vor : r.nach).includes(q)) je[q] = (je[q] || 0) + 1; }));
+  const zahlen = [...new Set(Object.values(je))].sort((x, y) => y - x);
+  const gruppen = zahlen.map(n => ({n, wer:Object.keys(je).filter(q => je[q] === n).map(nm).sort()}));
+  const teil = g => _namenListe(g.wer) + (g.wer.length > 1 ? ' je ' : ' ') + zahl(g.n);
+  const viele = gruppen.length && gruppen[0].wer.length > 1;
+  const liste = gruppen.length ? _namenListe(gruppen.slice(1).map(teil)) : '';
+  if(beenden){
+    if(gruppen.length) s.push(`Von den Rekorden ${viele ? 'übernehmen' : 'übernimmt'} ${teil(gruppen[0])}${liste ? ', ' + liste : ''}.`);
+  } else {
+    const hat = (w.rekorde || []).filter(r => r.nach.includes(pid) && !r.vor.includes(pid)).length;
+    if(hat) s.push(`${nm(pid)} hält damit ${hat === 1 ? 'einen Rekord' : _zahlwortDe(hat) + ' Rekorde'} der Ewigen Tafel.`);
+    if(gruppen.length) s.push(`${hat ? 'Dafür' : 'Von den Rekorden'} ${viele ? 'geben' : 'gibt'} ${teil(gruppen[0])} ab${liste ? ', ' + liste : ''}.`);
+  }
+  (w.leute || []).filter(l => l.pid !== pid && INSIGNIEN[_wirkStufe(l.nach)] && _wirkStufe(l.vor) !== _wirkStufe(l.nach)).forEach(l => {
+    const S = INSIGNIEN[_wirkStufe(l.nach)].name;
+    s.push(_wirkStufe(l.nach) < _wirkStufe(l.vor) ? `${nm(l.pid)} fällt auf den ${S} zurück.` : `${nm(l.pid)} trägt damit den ${S}.`);
+  });
+  return s.join(' ');
+}
+
 async function karriereSetzen(pid, beenden){
-  const t = beenden ? new Date().toISOString() : null;
+  const jetzt = new Date(), t = beenden ? jetzt.toISOString() : null;
+  let p = pmap()[pid] || {id:pid};
+  try {
+    const {data} = await sb.from('players').select('id,retired_at,retired_stand').eq('id', pid).maybeSingle();
+    if(data && data.id === pid) p = data;
+  } catch(e){}
+  if(!!p.retired_at === !!beenden) return {ok:true, wert:p.retired_at || null};
+  const pausen = _ruhePausenRoh(p).slice();
+  const wirkung = karriereWirkung(pid, beenden, p);
+  if(!beenden) pausen.push({von:Date.parse(p.retired_at), bis:jetzt.getTime(), zeichen:_ruheZeichen(pid), wirkung});
   const stand = beenden
-    ? {v:RUHE_STAND_FASSUNG, t:Date.parse(t), karriere:JSON.parse(JSON.stringify(_ruheKarriereBauen(pid))), abschluss:null}
-    : null;
+    ? {v:RUHE_STAND_FASSUNG, t:Date.parse(t), karriere:JSON.parse(JSON.stringify(_ruheKarriereBauen(pid))), abschluss:null, pausen, wirkung}
+    : {v:RUHE_STAND_FASSUNG, pausen};
   const {error} = await sb.from('players').update({retired_at: t, retired_stand: stand}).eq('id', pid);
   if(error){
     const fehlt = /retired_|42703|column/i.test(String(error.message || error.code || ''));
@@ -17921,6 +18058,7 @@ function showPlayer(id){
     : '';
   const playerMs = matchesOfPlayer(id, matches);
   const _ruhe = imRuhestand(id);
+  const _pausen = karrierePausen(id);
   const _profilSid = _ruhe ? seasonOf(new Date(ruhestandMs(id))).id : currentSeason().id;
   const seasonMs = matchesOfPlayer(id, matchesInSeason(_profilSid));
   const _last15 = playerMs.slice(-15);
@@ -18209,6 +18347,9 @@ const rankProgHtml = rInfo ? `
         </span>`:''}
         <span class="pp-pill">${posIcon}${esc(posLabel)}</span>
         ${_ruhe ? `<button type="button" class="pp-pill ruhe" id="ppAbschied">${svgI('hourglass')}Karriereende ${esc(datumFmt(ruhestandMs(id), 'tmj'))}</button>` : ''}
+        ${_pausen.length ? `<button type="button" class="pp-pill ruhe" id="ppPausen">${svgI('doorReturn')}${_pausen.length === 1
+          ? 'Karrierepause ' + esc(datumFmt(_pausen[0].von, 'tmj') + ' – ' + datumFmt(_pausen[0].bis, 'tmj'))
+          : _pausen.length + ' Karrierepausen'}</button>` : ''}
       </div>
 
       ${(()=>{
@@ -18523,6 +18664,8 @@ const rankProgHtml = rInfo ? `
 
   const pab=document.getElementById('ppAbschied');
   if(pab) pab.onclick=()=>{ sheetNav(()=>zeigeAbschied(id)); };
+  const ppa=document.getElementById('ppPausen');
+  if(ppa) ppa.onclick=()=>{ sheetNav(()=>zeigeKarrierePausen(id)); };
   const eb=document.getElementById('ppEditBtn');
   if(eb) eb.onclick=()=>{ sheetNav(()=>showEditPlayer(id)); };
   const ppi=document.getElementById('ppPosInfo');
@@ -18572,11 +18715,12 @@ const rankProgHtml = rInfo ? `
 
   const rp=document.getElementById('ruhePlayer');
   const karriere=async(beenden)=>{
+    const folge = karriereWirkungText(karriereWirkung(id, beenden), id, beenden);
     const ja = await bestaetigen(beenden
       ? {ic:'hourglass', ja:'Karriere beenden', nein:'Abbrechen', titel:p.name + ' beendet die Karriere',
-         text:'Jede Partie bleibt und mit ihr jeder Tag, jede Woche und jeder Monat, in dem ' + p.name + ' gespielt hat, samt Auszeichnungen und Titeln. Ewige Tafel und Rekorde vergleichen ab jetzt ohne ' + p.name + '. Das Profil bleibt stehen, sobald diese Woche und dieser Monat vorbei sind.'}
+         text:'Jede Partie bleibt und mit ihr jeder Tag, jede Woche und jeder Monat, in dem ' + p.name + ' gespielt hat, samt Auszeichnungen und Titeln. Ewige Tafel und Rekorde vergleichen ab jetzt ohne ' + p.name + '. ' + (folge ? folge + ' ' : '') + 'Das Profil bleibt stehen, sobald diese Woche und dieser Monat vorbei sind.'}
       : {ic:'hourglass', ja:'Karriere fortsetzen', nein:'Abbrechen', titel:p.name + ' kehrt zurück',
-         text:p.name + ' steht danach wieder in Ewiger Tafel, Rekorden und Rangliste.'});
+         text:p.name + ' steht danach wieder in Ewiger Tafel, Rekorden und Rangliste. Liegt eine volle Saison dazwischen, nennt das Profil die Pause.' + (folge ? ' ' + folge : '')});
     if(!ja) return;
     if(rp) rp.disabled = true;
     const r = await karriereSetzen(id, beenden);
@@ -19386,7 +19530,7 @@ function abschiedDaten(pid){
   return d;
 }
 
-function abschiedBuehneHtml(pid){
+function abschiedBuehneHtml(pid, zeit){
   const d = abschiedDaten(pid);
   if(!d) return '';
   const pr = d.prestige;
@@ -19394,7 +19538,7 @@ function abschiedBuehneHtml(pid){
     <div class="ab-strahl" aria-hidden="true"></div>
     <div class="ab-av">${rcpAvHtml(pid, 132, {band:true, titel:d.titel})}</div>
     <div class="ab-rang">${rankBadgeHtml(pid, 'sm')}<span>${esc(pr.insignie.name)} · ${_spZahl(pr.punkte)} Prestige</span></div>
-    <div class="ab-zeit num">${esc(datumFmt(mts(d.erste), 'tmj'))}<i></i>${esc(datumFmt(d.ende, 'tmj'))}</div>
+    <div class="ab-zeit num">${esc(datumFmt((zeit && zeit.von) || mts(d.erste), 'tmj'))}<i></i>${esc(datumFmt((zeit && zeit.bis) || d.ende, 'tmj'))}</div>
   </div>`;
 }
 
@@ -19446,11 +19590,12 @@ function _abDuoHtml(pid, x, art){
     <span class="ab-duo-z num"><b>${q} %</b><small>${w}–${g - w}</small></span></div>`;
 }
 
-function abschiedMitteHtml(pid, kurz){
+function abschiedMitteHtml(pid, kurz, karte){
   const d = abschiedDaten(pid);
   if(!d) return '';
   const ab = (t, html, n) => html ? rcpAbschnitt(t, n) + html : '';
-  if(kurz) return _abZahlen(d, true);
+  if(kurz) return _abZahlen(karte && karte.spiele != null
+    ? Object.assign({}, d, {spiele:karte.spiele, siege:karte.siege, quote:karte.quote}) : d, true);
   const momente = ab('Besondere Momente', _abMomenteHtml(d));
   const partner = d.partner.length ? `<div class="ab-duos">${d.partner.map(x => _abDuoHtml(pid, x, 'team')).join('')}</div>` : '';
   const gegner = [d.liebling ? `<div class="ab-gg"><span class="ab-gg-l">Lieblingsgegner</span>${_abDuoHtml(pid, d.liebling, 'gegner')}</div>` : '',
@@ -19470,6 +19615,7 @@ function abschiedMitteHtml(pid, kurz){
     {v:d.klasse.rare, l:'Selten'}, {v:d.klasse.common, l:'Gewöhnlich'}]) + legende : '';
   return _abZahlen(d)
     + ab('Saison für Saison', _abSaisonenHtml(d), d.saisons.length)
+    + ab('Karrierepausen', karrierePausenHtml(pid))
     + momente
     + ab('Die besten Partner', partner)
     + ab('Gegenüber', gegner)
@@ -19477,6 +19623,48 @@ function abschiedMitteHtml(pid, kurz){
     + ab('Rekorde beim Abschied', rekorde, d.rekorde.length)
     + ab('Monatschroniken', chroniken, d.chroniken.length)
     + ab('Auszeichnungen', auszeichnungen);
+}
+
+function karriereWirkungHtml(w, pid){
+  if(!w) return '';
+  const pm = pmap(), nm = l => _namenListe(l.map(q => (pm[q] && pm[q].name) || '?'));
+  const lage = x => _insLageName({stufe:_wirkStufe(x), grad:x.pos % INSIGNIUM_GRADE});
+  const wer = r => {
+    const dazu = r.nach.filter(q => !r.vor.includes(q)), weg = r.vor.filter(q => !r.nach.includes(q));
+    if(!r.vor.length) return nm(r.nach) + ', bisher nicht vergeben';
+    if(!r.nach.length) return 'nicht mehr vergeben, bisher ' + nm(r.vor);
+    if(!dazu.length) return nm(r.nach) + ', nicht mehr geteilt mit ' + nm(weg);
+    return weg.length ? nm(r.nach) + ' statt ' + nm(weg) : nm(dazu) + ' neben ' + nm(r.vor);
+  };
+  const rek = (w.rekorde || []).map(r => rcpZeileHtml({ic:r.ic, ton:r.tone, name:r.name, sub:wer(r)})).join('');
+  const leute = (w.leute || []).filter(l => pm[l.pid]).map(l => {
+    const d = l.nach.punkte - l.vor.punkte, t = [];
+    if(l.vor.pos !== l.nach.pos) t.push(lage(l.vor) + ' → ' + lage(l.nach));
+    if(l.vor.rang !== l.nach.rang) t.push((l.vor.rang || 'ohne Rang') + ' → ' + (l.nach.rang || 'ohne Rang'));
+    return rcpZeileHtml({bild:rcpAvHtml(l.pid, 30), name:pm[l.pid].name, sub:t.join(' · ') || lage(l.nach) + ' bleibt',
+      rechts:d ? _spZahl(l.nach.punkte) + ' (' + (d > 0 ? '+' : '−') + _spZahl(Math.abs(d)) + ')' : _spZahl(l.nach.punkte)});
+  }).join('');
+  return (rek ? rcpAbschnitt('Rekorde wechseln') + `<div class="rcp-liste ab-wirkung">${rek}</div>` : '')
+    + (leute ? rcpAbschnitt('Zeichen, Rang und Prestige') + `<div class="rcp-liste ab-wirkung">${leute}</div>` : '');
+}
+
+function karrierePausenHtml(pid){
+  const l = karrierePausen(pid);
+  return l.length ? `<div class="rcp-liste ab-pausen">${l.map(z => {
+    const n = z.saisons.length, a = seasonLabel(z.saisons[0]), b = seasonLabel(z.saisons[n - 1]);
+    return rcpZeileHtml({ic:'doorReturn', name:datumFmt(z.von, 'tmj') + ' – ' + datumFmt(z.bis, 'tmj'),
+      sub:n === 1 ? a + ' ohne Partie' : a + ' bis ' + b + ' ohne Partie',
+      rechts:Math.round((z.bis - z.von) / 864e5) + ' Tage'});
+  }).join('')}</div>` : '';
+}
+function zeigeKarrierePausen(pid){
+  const p = pmap()[pid], html = karrierePausenHtml(pid);
+  if(!p || !html) return;
+  _sheetSetReopen(() => zeigeKarrierePausen(pid));
+  openSheet(blattKopfHtml({ic:'doorReturn', titel:'Karrierepausen', unter:p.name}) + html
+    + blattFussHtml([{label:'Schließen', zu:true, attr:'id="kpFertig"'}]));
+  const zu = document.getElementById('kpFertig');
+  if(zu) zu.onclick = () => closeSheet();
 }
 
 function zeigeAbschied(pid, opts){
@@ -21132,6 +21320,7 @@ const STORY_PRIO = {
   lead_change:       93,
   season_recap:      92,
   karriereende:      92,
+  karriererueckkehr: 92,
 
   sammel_erfolg:     66,
   sammel_spieler:    66,
@@ -21321,6 +21510,7 @@ function _insBestVor(vonMs, bestand){
     if(d.type !== 'insignium_stufe' || !d.pid || tagKey(x.when) >= tag) return;
     merk(d.pid, (Number(d.punkte) ? insigniumStufeVon(Number(d.punkte)) : (d.stufe | 0)) * INSIGNIUM_GRADE);
   });
+  (players || []).forEach(p => { const z = ruheZeichenVor(p, vonMs + 864e5); if(z >= 0) merk(p.id, z); });
   return best;
 }
 
@@ -22534,13 +22724,17 @@ function _buildStories(){
           : `Es ist der erste gemeinsame Sieg, nach ${dn} gemeinsamen Partien.`,
         when:zeit, prio:STORY_PRIO.duo_pleiten_ende,
         dataRef:{type:'duo_pleiten_ende', a:W[0], b:W[1], n:dn, matchId:m.id, playerIds:W.slice()}});
+      const _seitEnde = (id, vor, t) => {
+        const z = karrierePausen(id).find(x => x.von >= vor && x.bis <= t);
+        return z ? `Es ist die erste Partie seit dem Karriereende am ${tagImSatz(z.von)}` : '';
+      };
       W.concat(L).forEach(id => {
         const vor = zuletzt[id];
         if(neu && vor && t - vor >= 14 * _dayMs && zeig(id)){
           const tage = Math.floor((t - vor) / _dayMs), sieg = W.includes(id);
           neuSt.push({id:'rueckkehr_' + id + '_' + m.id, cat:'personal', ic:'doorReturn',
             title:sieg ? `${nameOf(id)} gewinnt nach ${tage} Tagen Pause` : `${nameOf(id)} spielt nach ${tage} Tagen wieder`,
-            desc:`Die letzte Partie davor war am ${tagImSatz(vor)}`,
+            desc:_seitEnde(id, vor, t) || `Die letzte Partie davor war am ${tagImSatz(vor)}`,
             when:zeit, prio:STORY_PRIO.rueckkehr,
             dataRef:{type:'rueckkehr', pid:id, tage, sieg, vorher:vor, matchId:m.id, playerIds:[id]}});
         }
@@ -22656,7 +22850,7 @@ function _buildStories(){
   try {
     const nowTs = now.getTime();
     players.forEach(p => {
-      const t = ruhestandMs(p);
+      const t = ruhestandMs(p), wirkung = t ? (_ruheLesen(p) || {}).wirkung || null : null;
       if(!t || !sichtbar(p) || t > nowTs || nowTs - t > NEWS_FENSTER_TAGE * _dayMs) return;
       const d = abschiedDaten(p.id);
       if(!d) return;
@@ -22664,14 +22858,39 @@ function _buildStories(){
       stories.push({
         id: 'karriereende_' + p.id + '_' + tagKey(t),
         cat: 'season', ic: 'hourglass',
-        title: `${p.name} beendet die Karriere`,
+        title: `${p.name} beendet die Karriere${karrierePausen(p).length ? ' erneut' : ''}`,
         desc: `${_spZahl(d.spiele)} Partien, ${_spZahl(d.siege)} Siege und ${Math.round(d.quote * 100)} % Siegquote. `
-            + (rek ? `Beim Abschied ${rek === 1 ? 'steht ein Rekord' : 'stehen ' + rek + ' Rekorde'} in der Ewigen Tafel.` : `Die Karriere-Elo steht bei ${d.elo}.`),
+            + (rek ? `Beim Abschied ${rek === 1 ? 'steht ein Rekord' : 'stehen ' + rek + ' Rekorde'} in der Ewigen Tafel.` : `Die Karriere-Elo steht bei ${d.elo}.`)
+            + ` ${karriereWirkungText(wirkung, p.id, true)}`.trimEnd(),
         when: new Date(t),
         prio: STORY_PRIO.karriereende,
         dataRef: {type:'karriereende', pid:p.id, playerId:p.id, playerIds:[p.id], retiredAt:p.retired_at,
                   spiele:d.spiele, siege:d.siege, quote:d.quote, elo:d.elo, titel:d.titel,
-                  rekorde:rek, prestige:d.prestige.punkte, stufe:d.prestige.stufe}
+                  rekorde:rek, prestige:d.prestige.punkte, stufe:d.prestige.stufe, wirkung}
+      });
+    });
+    players.forEach(p => {
+      if(!sichtbar(p)) return;
+      karrierePausen(p, true).forEach(z => {
+        if(z.bis > nowTs || nowTs - z.bis > NEWS_FENSTER_TAGE * _dayMs) return;
+        const d = abschiedDaten(p.id);
+        if(!d) return;
+        const vor = matchesOfPlayer(p.id, matches).filter(m => mts(m) < z.bis);
+        const siege = vor.filter(m => won(p.id, m)).length;
+        const n = z.saisons.length;
+        stories.push({
+          id: 'karriererueckkehr_' + p.id + '_' + tagKey(z.bis),
+          cat: 'season', ic: 'doorReturn',
+          title: `${p.name} setzt die Karriere fort`,
+          desc: (!n ? `Das Karriereende war am ${datumFmt(z.von, 'tmx')}`
+            : `Seit dem Karriereende am ${datumFmt(z.von, 'tmx')} `
+              + (n === 1 ? 'lief eine volle Saison' : `liefen ${_zahlwortDe(n)} volle Saisons`)
+              + ` ohne ${p.name}`) + `. ${karriereWirkungText(z.wirkung, p.id, false)}`.trimEnd(),
+          when: new Date(z.bis),
+          prio: STORY_PRIO.karriererueckkehr,
+          dataRef: {type:'karriererueckkehr', pid:p.id, playerId:p.id, playerIds:[p.id], von:z.von, bis:z.bis, saisons:n,
+                    spiele:vor.length, siege, quote:vor.length ? siege / vor.length : 0, elo:d.elo, titel:d.titel, wirkung:z.wirkung}
+        });
       });
     });
   } catch(e){}
@@ -23775,7 +23994,7 @@ function _buildStories(){
     return b.prio - a.prio;
   });
 
-  const ergebnis = ohneStoriesNachAbschied(stories);
+  const ergebnis = ohneStoriesNachAbschied(ohneRueckwirkung(stories, _cache._stories, _tafelTag ? _tafelTag.letzte : 0));
   _cache._buildStoriesKey = _buildStoriesKey;
   _cache._buildStoriesResult = ergebnis;
   return ergebnis;
@@ -24159,12 +24378,14 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     return roh >= frueh ? roh : jetzt - frueh >= 7 * TAG ? frueh : null; };
 
 
+  const AUFWIND_TAGE_DAVOR = 2;
   const AUFWIND_MIN_PARTIEN = 8, AUFWIND_MIN_ELO = 100, AUFWIND_MIN_DAVOR = 20;
   const VERGLEICH_ANDERE = 3;
   T.push({ key:'form_aufwind', make: (rng, ohneNeg) => {
     const karte = vz => {
       const ids = activePids.filter(id => { const x = von(id);
-        return x && x.g14 >= AUFWIND_MIN_PARTIEN && x.gV >= AUFWIND_MIN_DAVOR && vz * x.d14 >= AUFWIND_MIN_ELO && vz * x.d14 > vz * x.dV; });
+        return x && x.g14 >= AUFWIND_MIN_PARTIEN && x.gV >= AUFWIND_MIN_DAVOR
+          && [...x.tage.keys()].filter(t => t[0] === 'a').length >= AUFWIND_TAGE_DAVOR && vz * x.d14 >= AUFWIND_MIN_ELO && vz * x.d14 > vz * x.dV; });
       const r = besteNach(ids, id => vz * von(id).d14);
       if(!r.length) return null;
       const pid = ziehe(r, rng).id, x = von(pid), plus = Math.round(x.d14), vor = Math.round(x.dV);
@@ -25328,9 +25549,12 @@ function _storyWiderrufen(s){
   if(d.type === 'woche' && d.woche) return !_gewerteteWochen(matches || []).has(d.woche);
   if(d.type === 'ehrung' && d.periode === 'woche' && d.woche)
     return !_gewerteteWochen(matches || []).has(_wochenKey(new Date(d.woche + 'T12:00:00').getTime()));
+  if(d.type === 'karriererueckkehr')
+    return !karrierePausen(d.pid, true).some(z => tagKey(z.bis) === tagKey(d.bis));
   if(d.type !== 'karriereende') return false;
-  const p = pmap()[d.pid];
-  return !p || !p.retired_at || ruhestandMs(p) !== Date.parse(d.retiredAt);
+  const p = pmap()[d.pid], tag = tagKey(Date.parse(d.retiredAt));
+  if(!p) return true;
+  return !(imRuhestand(p) && tagKey(ruhestandMs(p)) === tag) && !karrierePausen(p, true).some(z => tagKey(z.von) === tag);
 }
 const AMBIENT_ABGEMELDET = ['personal_umsteiger', 'personal_aufschwung'];
 const AMBIENT_TERMIN = {
@@ -25577,7 +25801,7 @@ function _consolidateStoriesLegacy(list){
   const nameOf = pid => (pm[pid] && pm[pid].name) || '?';
   const fmtNames = arr => arr.length <= 1 ? (arr[0] || '') : arr.slice(0, -1).join(', ') + ' & ' + arr[arr.length - 1];
   const TAG_PFLICHT = new Set(['potd', 'woche', 'season_recap',
-    'chronik_frei', 'karriereende', 'rekorde_eroeffnet']);
+    'chronik_frei', 'karriereende', 'karriererueckkehr', 'rekorde_eroeffnet']);
 
   const BADGE_DECKT = {zu_null:['perfect_win'], upset:['upset_king'],
                        krimi:['krimi', 'nerves_of_steel', 'nail_biter'],
@@ -25632,7 +25856,7 @@ function _consolidateStoriesLegacy(list){
   const _sperreMs = 0;
   const _OHNE_SPERRE = new Set(['ambient', 'sammel', 'season_endgame', 'spiel',
                                 'potd', 'woche', 'season_recap', 'runde',
-                                'ehrung', 'karriereende', 'rekorde_eroeffnet']);
+                                'ehrung', 'karriereende', 'karriererueckkehr', 'rekorde_eroeffnet']);
   const _aussage = st => {
     const d = (st && st.dataRef) || {};
     const typ = d.type || '';
@@ -27061,6 +27285,7 @@ function _isBreaking(s){
     case 'season_recap':
     case 'season_endgame':
     case 'karriereende':
+    case 'karriererueckkehr':
     case 'rekorde_eroeffnet':
       return true;
     case 'badge_unlocked':
@@ -27227,6 +27452,13 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
       {v: d.quote != null ? Math.round(d.quote * 100) + ' %' : null, l:'Siegquote'},
       {v: d.rekorde ? d.rekorde : (d.elo != null ? d.elo : null), l: d.rekorde ? (d.rekorde === 1 ? 'Rekord' : 'Rekorde') : 'Karriere-Elo', f: d.rekorde ? 'g' : ''}
     ]);
+  } else if(sorte === 'held' && d.type === 'karriererueckkehr'){
+    kopf = _newsAbschiedKopf(d);
+    fuss = _newsZahlband([
+      {v: d.spiele != null ? _spZahl(d.spiele) : null, l:'Partien'},
+      {v: d.quote != null ? Math.round(d.quote * 100) + ' %' : null, l:'Siegquote'},
+      {v: d.elo != null ? d.elo : null, l:'Karriere-Elo'}
+    ]);
   } else if(sorte === 'held'){
     const pid = d.playerId || (Array.isArray(d.playerIds) ? d.playerIds[0] : null);
     gesicht = `<div class="nf-gr-l">${av(pid, 52)}</div>`;
@@ -27298,7 +27530,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     kopf = _newsErgebnisBand(d.matchId) || kopf;
   }
   if(!gesicht && !faktBild && sorte !== 'spiel' && sorte !== 'woche' && sorte !== 'duell'
-     && d.type !== 'season_recap' && d.type !== 'karriereende' && d.type !== 'insignium_tag'){
+     && d.type !== 'season_recap' && d.type !== 'karriereende' && d.type !== 'karriererueckkehr' && d.type !== 'insignium_tag'){
     const g = _newsGesichtHtml(s);
     if(g) gesicht = `<div class="nf-gr-l">${g}</div>`;
   }
@@ -27731,7 +27963,7 @@ function _newsSorte(s){
   if(t === 'ambient') return 'fakt';
   if(t === 'potd' || t === 'potw') return 'held';
   if(t === 'season_recap') return 'held';
-  if(t === 'karriereende') return 'held';
+  if(t === 'karriereende' || t === 'karriererueckkehr') return 'held';
   if(t === 'badge_unlocked') return 'badge';
   if(t === 'badge_marken') return 'badge';
   if(t === 'sammel'){
@@ -31872,6 +32104,8 @@ function _newsWeiterKnoepfe(s){
   if(eigen && eigen.fuss) return eigen.fuss;
   if(d.type === 'rekorde_eroeffnet')
     return [{label:'Zu den Rekorden', ic:'trophyStar', prim:true, attr:'data-ffziel="awards:rekorde"'}];
+  if(d.type === 'karriererueckkehr' || (d.type === 'karriereende' && !imRuhestand(d.pid)))
+    return pmap()[d.pid] ? [{label:'Zum Profil', ic:'user', attr:`data-pid="${esc(d.pid)}"`}] : [];
   if(d.type === 'karriereende' && d.pid && pmap()[d.pid])
     return [{label:'Der ganze Abschied', ic:'hourglass', prim:true, attr:`data-rueckblick="${esc('abschied|' + d.pid)}"`}];
   const ziel = d.type === 'potd' && d.dayKey ? 'tag|' + d.dayKey
@@ -33235,7 +33469,7 @@ const _ND_BLATT = {win_streak:_ndSerieBlatt, loss_streak:_ndSerieBlatt, team_str
   jubilee:_ndMeilensteinBlatt, milestone_wins:_ndMeilensteinBlatt, milestone_goals:_ndMeilensteinBlatt,
   milestone_elo:_ndMeilensteinBlatt, top_form:_ndFormBlatt, elo_swing:_ndAusschlagBlatt,
   top_clash:_ndSpitzenspielBlatt, badge_marken:_ndMarkenBlatt, dry_spell:_ndFaktBlatt, ambient:_ndFaktBlatt,
-  karriereende:_ndAbschiedBlatt, ehrung:_ndEhrungBlatt, rekorde_eroeffnet:_ndEroeffnungBlatt};
+  karriereende:_ndAbschiedBlatt, karriererueckkehr:_ndAbschiedBlatt, ehrung:_ndEhrungBlatt, rekorde_eroeffnet:_ndEroeffnungBlatt};
 function _ndEroeffnungBlatt(s){
   const d = s.dataRef || {}, pm = pmap();
   const liste = (d.rekorde || []).filter(r => r && r.name);
@@ -33253,7 +33487,8 @@ function _ndEroeffnungBlatt(s){
 function _ndAbschiedBlatt(s){
   const d = s.dataRef || {};
   if(!pmap()[d.pid]) return null;
-  return {kopf:abschiedBuehneHtml(d.pid), mitte:abschiedMitteHtml(d.pid, true)};
+  const zeit = d.type === 'karriererueckkehr' ? {von:d.von, bis:d.bis} : {bis:Date.parse(d.retiredAt)};
+  return {kopf:abschiedBuehneHtml(d.pid, zeit), mitte:abschiedMitteHtml(d.pid, true, d) + karriereWirkungHtml(d.wirkung, d.pid)};
 }
 let _ndBlattJetzt = null;
 function _ndEigenesBlatt(s){
@@ -41852,11 +42087,9 @@ async function startBackupImport(){
         hidden: /^(ja|true|1)$/i.test(_col(row, pidx, 'Ausgeblendet', 'hidden'))
       };
       const ruhe = _col(row, pidx, 'Karriereende', 'retired_at');
-      if(ruhe && isFinite(Date.parse(ruhe))){
-        entry.retired_at = ruhe;
-        const stand = _col(row, pidx, 'Stand beim Karriereende', 'retired_stand');
-        if(stand){ try { entry.retired_stand = JSON.parse(stand); } catch(e){} }
-      }
+      if(ruhe && isFinite(Date.parse(ruhe))) entry.retired_at = ruhe;
+      const stand = _col(row, pidx, 'Stand beim Karriereende', 'retired_stand');
+      if(stand){ try { entry.retired_stand = JSON.parse(stand); } catch(e){} }
       neueSpieler.push(entry);
       if(pid) extra[nm.toLowerCase()] = pid;
     }

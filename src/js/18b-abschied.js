@@ -86,7 +86,9 @@ function abschiedDaten(pid){
 // Insignium, Rangfarbe und die Aura der Titel [§C36] —, darunter Rangstufe
 // und die Zeit von der ersten Partie bis zum Karriereende. Der Name steht
 // darüber im Kopf; auf der Bühne ein zweites Mal sagte er nichts Neues. Dieselbe Bühne für Story und Blatt [§C27].
-function abschiedBuehneHtml(pid){
+// `zeit` nennt einen anderen Zeitraum: die Karte eines Karriereendes, nach dem
+// er zurückkam, endet bei ihrem Tag, die einer Rückkehr zeigt die Pause.
+function abschiedBuehneHtml(pid, zeit){
   const d = abschiedDaten(pid);
   if(!d) return '';
   const pr = d.prestige;
@@ -94,7 +96,7 @@ function abschiedBuehneHtml(pid){
     <div class="ab-strahl" aria-hidden="true"></div>
     <div class="ab-av">${rcpAvHtml(pid, 132, {band:true, titel:d.titel})}</div>
     <div class="ab-rang">${rankBadgeHtml(pid, 'sm')}<span>${esc(pr.insignie.name)} · ${_spZahl(pr.punkte)} Prestige</span></div>
-    <div class="ab-zeit num">${esc(datumFmt(mts(d.erste), 'tmj'))}<i></i>${esc(datumFmt(d.ende, 'tmj'))}</div>
+    <div class="ab-zeit num">${esc(datumFmt((zeit && zeit.von) || mts(d.erste), 'tmj'))}<i></i>${esc(datumFmt((zeit && zeit.bis) || d.ende, 'tmj'))}</div>
   </div>`;
 }
 
@@ -155,13 +157,14 @@ function _abDuoHtml(pid, x, art){
 
 // Der Inhalt unter der Bühne. Die Story zeigt den Anfang davon, das Blatt
 // alles; beide aus derselben Funktion.
-function abschiedMitteHtml(pid, kurz){
+function abschiedMitteHtml(pid, kurz, karte){
   const d = abschiedDaten(pid);
   if(!d) return '';
   const ab = (t, html, n) => html ? rcpAbschnitt(t, n) + html : '';
   // Kurz für das Blatt einer Story: die Kacheln wurden dort gekürzt, und der
   // ganze Abschied steht einen Knopf weiter.
-  if(kurz) return _abZahlen(d, true);
+  if(kurz) return _abZahlen(karte && karte.spiele != null
+    ? Object.assign({}, d, {spiele:karte.spiele, siege:karte.siege, quote:karte.quote}) : d, true);
   const momente = ab('Besondere Momente', _abMomenteHtml(d));
   const partner = d.partner.length ? `<div class="ab-duos">${d.partner.map(x => _abDuoHtml(pid, x, 'team')).join('')}</div>` : '';
   const gegner = [d.liebling ? `<div class="ab-gg"><span class="ab-gg-l">Lieblingsgegner</span>${_abDuoHtml(pid, d.liebling, 'gegner')}</div>` : '',
@@ -183,6 +186,7 @@ function abschiedMitteHtml(pid, kurz){
     {v:d.klasse.rare, l:'Selten'}, {v:d.klasse.common, l:'Gewöhnlich'}]) + legende : '';
   return _abZahlen(d)
     + ab('Saison für Saison', _abSaisonenHtml(d), d.saisons.length)
+    + ab('Karrierepausen', karrierePausenHtml(pid))
     + momente
     + ab('Die besten Partner', partner)
     + ab('Gegenüber', gegner)
@@ -190,6 +194,54 @@ function abschiedMitteHtml(pid, kurz){
     + ab('Rekorde beim Abschied', rekorde, d.rekorde.length)
     + ab('Monatschroniken', chroniken, d.chroniken.length)
     + ab('Auszeichnungen', auszeichnungen);
+}
+
+// Was die Rückkehr oder das Karriereende in der Liga verschiebt, im Blatt der
+// Nachricht: je Rekord, wer ihn jetzt hält und wer bisher, darunter je
+// Spieler Zeichen, Rangstufe und Prestige vorher und nachher.
+function karriereWirkungHtml(w, pid){
+  if(!w) return '';
+  const pm = pmap(), nm = l => _namenListe(l.map(q => (pm[q] && pm[q].name) || '?'));
+  const lage = x => _insLageName({stufe:_wirkStufe(x), grad:x.pos % INSIGNIUM_GRADE});
+  const wer = r => {
+    const dazu = r.nach.filter(q => !r.vor.includes(q)), weg = r.vor.filter(q => !r.nach.includes(q));
+    if(!r.vor.length) return nm(r.nach) + ', bisher nicht vergeben';
+    if(!r.nach.length) return 'nicht mehr vergeben, bisher ' + nm(r.vor);
+    if(!dazu.length) return nm(r.nach) + ', nicht mehr geteilt mit ' + nm(weg);
+    return weg.length ? nm(r.nach) + ' statt ' + nm(weg) : nm(dazu) + ' neben ' + nm(r.vor);
+  };
+  const rek = (w.rekorde || []).map(r => rcpZeileHtml({ic:r.ic, ton:r.tone, name:r.name, sub:wer(r)})).join('');
+  const leute = (w.leute || []).filter(l => pm[l.pid]).map(l => {
+    const d = l.nach.punkte - l.vor.punkte, t = [];
+    if(l.vor.pos !== l.nach.pos) t.push(lage(l.vor) + ' → ' + lage(l.nach));
+    if(l.vor.rang !== l.nach.rang) t.push((l.vor.rang || 'ohne Rang') + ' → ' + (l.nach.rang || 'ohne Rang'));
+    return rcpZeileHtml({bild:rcpAvHtml(l.pid, 30), name:pm[l.pid].name, sub:t.join(' · ') || lage(l.nach) + ' bleibt',
+      rechts:d ? _spZahl(l.nach.punkte) + ' (' + (d > 0 ? '+' : '−') + _spZahl(Math.abs(d)) + ')' : _spZahl(l.nach.punkte)});
+  }).join('');
+  return (rek ? rcpAbschnitt('Rekorde wechseln') + `<div class="rcp-liste ab-wirkung">${rek}</div>` : '')
+    + (leute ? rcpAbschnitt('Zeichen, Rang und Prestige') + `<div class="rcp-liste ab-wirkung">${leute}</div>` : '');
+}
+
+// Die Pausen einer Laufbahn als Zeilen: von wann bis wann, wie lange und
+// welche Saisons ganz darin lagen. Dieselben Zeilen im Abschied und im Blatt
+// aus dem Profil [§C27].
+function karrierePausenHtml(pid){
+  const l = karrierePausen(pid);
+  return l.length ? `<div class="rcp-liste ab-pausen">${l.map(z => {
+    const n = z.saisons.length, a = seasonLabel(z.saisons[0]), b = seasonLabel(z.saisons[n - 1]);
+    return rcpZeileHtml({ic:'doorReturn', name:datumFmt(z.von, 'tmj') + ' – ' + datumFmt(z.bis, 'tmj'),
+      sub:n === 1 ? a + ' ohne Partie' : a + ' bis ' + b + ' ohne Partie',
+      rechts:Math.round((z.bis - z.von) / 864e5) + ' Tage'});
+  }).join('')}</div>` : '';
+}
+function zeigeKarrierePausen(pid){
+  const p = pmap()[pid], html = karrierePausenHtml(pid);
+  if(!p || !html) return;
+  _sheetSetReopen(() => zeigeKarrierePausen(pid));
+  openSheet(blattKopfHtml({ic:'doorReturn', titel:'Karrierepausen', unter:p.name}) + html
+    + blattFussHtml([{label:'Schließen', zu:true, attr:'id="kpFertig"'}]));
+  const zu = document.getElementById('kpFertig');
+  if(zu) zu.onclick = () => closeSheet();
 }
 
 // Das Blatt. `auto` beim ersten Öffnen der App nach einem Karriereende:

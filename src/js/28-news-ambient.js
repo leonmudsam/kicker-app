@@ -693,6 +693,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // AUFWIND_MIN_DAVOR Partien vor dem Fenster gibt es kein Davor: „In den
   // sechs Wochen davor stand die Elo still" stand über einem, der erst zwei
   // Wochen dabei war.
+  // Und gespielt haben muss man auch davor: nach einer langen Pause war jeder
+  // Gewinn „mehr als in sechs Wochen davor", in denen es keine Partie gab.
+  const AUFWIND_TAGE_DAVOR = 2;
   const AUFWIND_MIN_PARTIEN = 8, AUFWIND_MIN_ELO = 100, AUFWIND_MIN_DAVOR = 20;
   // So viele andere braucht ein „die meisten“ oder „die längste“: gegen
   // einen einzigen hieß „länger als jede Serie der Liga“ nichts.
@@ -702,7 +705,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   T.push({ key:'form_aufwind', make: (rng, ohneNeg) => {
     const karte = vz => {
       const ids = activePids.filter(id => { const x = von(id);
-        return x && x.g14 >= AUFWIND_MIN_PARTIEN && x.gV >= AUFWIND_MIN_DAVOR && vz * x.d14 >= AUFWIND_MIN_ELO && vz * x.d14 > vz * x.dV; });
+        return x && x.g14 >= AUFWIND_MIN_PARTIEN && x.gV >= AUFWIND_MIN_DAVOR
+          && [...x.tage.keys()].filter(t => t[0] === 'a').length >= AUFWIND_TAGE_DAVOR && vz * x.d14 >= AUFWIND_MIN_ELO && vz * x.d14 > vz * x.dV; });
       const r = besteNach(ids, id => vz * von(id).d14);
       if(!r.length) return null;
       const pid = ziehe(r, rng).id, x = von(pid), plus = Math.round(x.d14), vor = Math.round(x.dV);
