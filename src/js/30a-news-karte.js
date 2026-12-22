@@ -833,7 +833,7 @@ function _newsLeiter(pid){
                   i === stufe ? (P.grad || 0) : 0) || ''; } catch(e){ z = ''; }
       return `<span class="nf-lt-p${i <= stufe ? ' hat' : ''}${i === stufe ? ' jetzt' : ''}">${z}</span>`;
     }).join('');
-    const rest = P.naechste ? `${P.punkte} / ${P.naechste.min}` : `${P.punkte}`;
+    const rest = tausender(P.naechste ? `${P.punkte} / ${P.naechste.min}` : `${P.punkte}`);
     return `<div class="nf-leiter">${punkte}<span class="nf-lt-t">${esc(rest)}</span></div>`;
   } catch(e){ return ''; }
 }

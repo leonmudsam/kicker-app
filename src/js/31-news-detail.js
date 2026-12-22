@@ -646,10 +646,10 @@ function _newsInsigniumBlock(pid, stufeIdx){
       <div class="nd-ins-z">${zeichen}</div>
       <div class="nd-ins-t">
         <div class="nd-ins-n">${esc(ins.name)}</div>
-        <div class="nd-ins-p"><b>${P.punkte}</b> Prestige${P.platz ? ` · Platz ${P.platz} von ${P.von}` : ''}</div>
+        <div class="nd-ins-p"><b>${tausender(P.punkte)}</b> Prestige${P.platz ? ` · Platz ${P.platz} von ${P.von}` : ''}</div>
         ${n ? `<div class="nd-ins-b"><i style="width:${anteil}%"></i></div>
-          <div class="nd-ins-r">Noch <b>${P.fehlt}</b> bis zum ${esc(n.name)} · ${anteil}\u00a0%</div>`
-            : `<div class="nd-ins-r">${gradZiel ? `Noch <b>${gradZiel - P.punkte}</b> bis ${esc(ins.name + ' ' + INSIGNIUM_GRAD_NAME[P.grad + 1])}`
+          <div class="nd-ins-r">Noch <b>${tausender(P.fehlt)}</b> bis zum ${esc(n.name)} · ${anteil}\u00a0%</div>`
+            : `<div class="nd-ins-r">${gradZiel ? `Noch <b>${tausender(gradZiel - P.punkte)}</b> bis ${esc(ins.name + ' ' + INSIGNIUM_GRAD_NAME[P.grad + 1])}`
                 : 'Die höchste Stufe der Leiter'}</div>`}
       </div>
     </div>${_newsLeiter(pid)}`;
@@ -840,12 +840,12 @@ function _ndWirkungBlock(je, gruende, tagMs){
               : `<u style="width:${Math.max(0, war - fest).toFixed(1)}%"></u>`)
           + `</span>`;
         rest = ab
-          ? `${nach} Prestige · noch ${Math.max(0, INSIGNIEN[sv].min - nach)} zurück zum ${esc(INSIGNIEN[sv].name)}`
-          : `${nach} Prestige · noch ${Math.max(0, next.min - nach)} bis zum ${esc(next.name)}`;
+          ? `${tausender(nach)} Prestige · noch ${tausender(Math.max(0, INSIGNIEN[sv].min - nach))} zurück zum ${esc(INSIGNIEN[sv].name)}`
+          : `${tausender(nach)} Prestige · noch ${tausender(Math.max(0, next.min - nach))} bis zum ${esc(next.name)}`;
       } else if(ins){
-        rest = `${nach} Prestige · die letzte Stufe`;
+        rest = `${tausender(nach)} Prestige · die letzte Stufe`;
       } else {
-        rest = `${nach} Prestige`;
+        rest = `${tausender(nach)} Prestige`;
       }
       const marke = !ins ? ''
         : auf ? `<em>${esc('neu: ' + ins.name)}</em>`
@@ -1452,7 +1452,7 @@ function _ndInsigniumBlatt(s){
       + `<svg class="nd-rk-pf" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8H34"/><path d="M28 3L35 8L28 13"/></svg>` : ''}`
     + `<span class="nd-is-neu" data-pid="${esc(pid)}"><span class="nd-is-z">${zeichen(ins.key, grad)}</span>`
     + `<span class="nd-is-av">${avHtml(pm[pid], '', {px:58})}</span></span></div>`
-    + `<b class="nd-is-n">${esc(ins.name)}</b><span class="nd-is-p"><b class="num">${punkte}</b> Prestige · ${esc(_spName(pid))}</span>`
+    + `<b class="nd-is-n">${esc(ins.name)}</b><span class="nd-is-p"><b class="num">${tausender(punkte)}</b> Prestige · ${esc(_spName(pid))}</span>`
     + (d.wieder ? `<span class="nd-is-wd">wieder getragen${typeof d.wieder === 'string'
       ? ' · zuletzt ' + esc(datumFmt(d.wieder + 'T12:00:00', 'tmx')) : ''}</span>` : '') + `</div>`;
   // Woraus die Punkte kommen. Gespeichert ist die Aufteilung im Satz der

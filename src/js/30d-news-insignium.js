@@ -250,7 +250,7 @@ function _ndInsTagBlatt(s){
           : alt + `<svg class="nd-rk-pf" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8H34"/><path d="M28 3L35 8L28 13"/></svg>` + neu;
       })()}</div>`
     + `<b class="nd-is-n">${esc(_insLageName(z.nach))}</b>`
-    + `<span class="nd-is-p"><b class="num">${z.nach.punkte}</b> Prestige · ${esc(_spName(z.pid))}</span>`
+    + `<span class="nd-is-p"><b class="num">${tausender(z.nach.punkte)}</b> Prestige · ${esc(_spName(z.pid))}</span>`
     + `<span class="nd-is-wd">${esc(_insArtWort(z))}</span></div>`;
   const je = {};
   l.forEach(x => { if(pm[x.pid] && d.laufbahn && d.laufbahn[x.pid]) je[x.pid] = d.laufbahn[x.pid]; });

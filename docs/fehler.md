@@ -51,3 +51,8 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   nicht dorthin, wovon sie erzählt; `tests/ambient` fängt das leere Ende.
 - Eine gespeicherte Story durch Code „repariert“ erwartet — Storys sind
   Snapshots; siehe `docs/auftrag.md`, Datenbank.
+- Eine Abfrage ohne Seiten: die Datenbank schneidet bei 1000 Zeilen ab, ohne
+  Fehler. Erst fehlten so alte Stories im Bestand, dann hätte ab dem
+  tausendundersten Eintrag eine gespeicherte Partie auf keinem Gerät gestanden.
+  Jede Tabelle, die mit der Liga wächst, wird mit `.range` geholt
+  (`tests/rechnen`, „2345 Partien“).

@@ -58,7 +58,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
         </div>
         <div class="rmeta rmeta-tore">${goalsTxt} ${valLbl}</div>
       </div>
-      <div class="rval"><div class="big num">${wert}</div><div class="small">Wert</div></div>
+      <div class="rval"><div class="big num">${mitMinus(wert)}</div><div class="small">Wert</div></div>
     </div>`;}).join('')}</div>`;
 }
 

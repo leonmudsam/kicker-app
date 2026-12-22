@@ -233,7 +233,7 @@ const _snapshotWege = JSON.parse(K.eval(`JSON.stringify((function(){
   gestern.setHours(12, 0, 0, 0);
   const alt = [
     {id:'snap-normal',cat:'highlight',ic:'ball',title:'Normal alt',desc:'1.',prio:20,when:heute,
-      dataRef:{type:'spiel',matchId:'x'}},
+      dataRef:{type:'spiel'}},
     {id:'snap-tafel-alt',cat:'tafel',ic:'trophy',title:'Tafel gestern alt',desc:'2.',prio:40,when:gestern,
       dataRef:{type:'rekord_geholt',rekordId:'r1'}},
     {id:'snap-tafel-heute',cat:'tafel',ic:'trophy',title:'Tafel heute alt',desc:'3.',prio:40,when:heute,

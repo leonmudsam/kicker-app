@@ -528,10 +528,10 @@ const rankProgHtml = rInfo ? `
         const games=gSim.playedSeason[id]||0;
         // Ein Ruheständler hat keine laufende Saison [§C40]: vorn steht die
         // Karriere-Elo, mit der er aufgehört hat.
-        const curElo = _ruhe ? Math.round(gSim.careerElo[id] ?? cfg.start_elo)
-          : games>0 ? Math.round(gSim.elo[id]) : '—';
-        const ps = peakSeason !== null ? peakSeason : '—';
-        const pa = peakAlltime !== null ? peakAlltime : '—';
+        const curElo = _ruhe ? mitMinus(Math.round(gSim.careerElo[id] ?? cfg.start_elo))
+          : games>0 ? mitMinus(Math.round(gSim.elo[id])) : '—';
+        const ps = peakSeason !== null ? mitMinus(peakSeason) : '—';
+        const pa = peakAlltime !== null ? mitMinus(peakAlltime) : '—';
         const paSub = peakAlltimeSeason ? esc(peakAlltimeSeason) : 'saison-übergreifend';
         const icSpitze = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('peak')}</svg>`;
         const icAllzeit = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('rekord')}</svg>`;
@@ -572,7 +572,7 @@ const rankProgHtml = rInfo ? `
         if(tot === 0){
           return `<div class="pp-pos-combined">
             <div class="head"><div class="t">Sturm und Abwehr</div></div>
-            <div class="pp-roles-empty">Keine Partien</div>
+            <div class="pp-roles-empty">Nach der ersten Partie: wie oft im Sturm und in der Abwehr, und auf welcher Position besser</div>
           </div>`;
         }
         // Die staerkere Rolle traegt ihre Farbe, die schwaechere steht
@@ -1081,22 +1081,20 @@ function showEditPlayer(id){
 
   document.getElementById('editSave').onclick=async()=>{
     const updates = { avatar_id: selectedAvatar || null };
-    // Lokales Update sofort
-    p.avatar_id = updates.avatar_id;
-    // DB-Update versuchen
+    // Gespeichert ist nur, was in der Datenbank steht. Vorher fiel ein
+    // abgelehntes Speichern still auf localStorage zurück: das Bild stand auf
+    // dem einen Gerät und auf keinem anderen, und die Meldung hieß trotzdem
+    // „Gespeichert".
     const {error} = await sb.from('players').update(updates).eq('id',id);
     if(error){
-      // Spalte existiert evtl. nicht in DB – lokaler Fallback via localStorage
-      console.warn('DB-Update fehlgeschlagen, localStorage-Fallback:', error.message);
-      try{
-        localStorage.setItem('playerEdit_'+id, JSON.stringify(updates));
-        toast('Gespeichert (lokal)','ok');
-      }catch(e){
-        toast('Lokal gespeichert');
-      }
-    } else {
-      toast('Gespeichert','ok');
+      console.warn('Profilbild nicht gespeichert:', error.message);
+      toast('Nicht gespeichert', 'err', {sub:'Das Profilbild konnte nicht in die Liga geschrieben werden.'});
+      return;
     }
+    p.avatar_id = updates.avatar_id;
+    try{ localStorage.removeItem(AVATAR_LOKAL_LS+id); }catch(e){}
+    invalidateCache();
+    toast('Gespeichert','ok');
     closeSheet(); // zurück zum Spielerprofil (Stack-Pop, zeigt aktualisiertes Avatar)
   };
 }

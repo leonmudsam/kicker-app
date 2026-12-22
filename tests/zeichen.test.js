@@ -1603,7 +1603,10 @@ const ok = (c, msg, det) => {
             o = l.getBoundingClientRect().top + parseFloat(b.top); return parseFloat(b.opacity) > .99 && o <= t.top && o + parseFloat(b.height) >= t.bottom + 4; })()}; });
       const kreuz = async () => { await lh.page.evaluate(() => { const z = document.querySelector('#sheet .sheet-zu'); if(z) z.click(); }); await lh.page.waitForTimeout(1500); };
       const lOben = await leiste();
-      await lh.page.evaluate(() => { document.getElementById('sheet').scrollTop = 900; }); await lh.page.waitForTimeout(400);
+      await lh.page.evaluate(() => { document.getElementById('sheet').scrollTop = 900; });
+      // Die Fläche blendet ein: gemessen wird, wenn sie steht. Unter Last war
+      // sie nach einer festen Zeit noch halb durchsichtig.
+      await lh.page.waitForFunction(() => { const l = document.querySelector('#sheet .sheet-leiste'); return l && parseFloat(getComputedStyle(l, '::before').opacity) > .99; }, null, {timeout:5000}).catch(() => {});
       const lUnten = await leiste();
       await lh.K(`sheetNav(()=>showPlayerH2HList(players[0].id));0`); await lh.page.waitForTimeout(1500);
       const lDrauf = await leiste();

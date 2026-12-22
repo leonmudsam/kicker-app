@@ -15,11 +15,11 @@
   .wk-hl-kopf{display:flex;align-items:center;gap:4px;min-width:0}
   .wk-hl-ic{flex:0 0 auto;display:flex;color:var(--faint);opacity:.65}
   .wk-hl-ic svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-  .wk-hl-label{font-size:7.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  .wk-hl-label{font-size:9px;text-transform:uppercase;letter-spacing:-.01em;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-weight:700;
     min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   /* Bei 320 px fehlten „Überraschung" vier Pixel. */
-  @media (max-width:340px){ .wk-hl-label{letter-spacing:.02em} }
+  @media (max-width:340px){ .wk-hl-label{font-size:8px;letter-spacing:-.02em} }
   /* Zwei Zeilen, feste Höhe: ein Duo heißt „Julian & Martin" und passt auf
      einem Drittel nie in eine Zeile. Die feste Höhe hält die drei Kacheln
      gleich hoch, auch wenn nur eine davon zwei Zeilen braucht. */

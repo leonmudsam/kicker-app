@@ -914,7 +914,8 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
   ${aendern}
   const vorP = players, vorM = matches, vorV = _cache.version, fr = sb.from;
   sb.from = t => ({select: () => { const r = Promise.resolve({data: roh[t] || [], error: null});
-    r.order = () => r; r.eq = () => ({single: () => r}); r.limit = () => r; return r; }});
+    r.order = () => r; r.range = () => r; r.eq = () => ({single: () => r}); r.limit = () => r; return r; },
+    update: o => ({eq: (x, id) => ({is: async () => { window.__nachgetragen = t + ':' + (id === players[0].id) + ':' + o.avatar_id; return {error: null}; }})})});
   _lastLoadFingerprint = 'vorher'; _lastLoadDay = ${tag}; _standGezeigt = null; _standOffen = false;
   try {
     _loadAllDurchlauf();
@@ -935,9 +936,17 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
     const anders = await abrufLauf('roh.matches[5].score_b = roh.matches[5].score_b === 9 ? 8 : 9;');
     const tag = await abrufLauf('', "'ein anderer Tag'");
     A = {gleich, anders, tag};
+    // Beim Laden selbst: der Regler nur dieses Geräts fällt weg, sein
+    // Profilbild geht in die Liga. Ohne den Aufruf bliebe beides liegen.
+    await abrufLauf(`localStorage.setItem('cfg_overrides', '{"k_factor":99}');
+      roh.players.forEach(p => { p.avatar_id = null; });
+      localStorage.setItem('playerEdit_' + players[0].id, '{"avatar_id":"wolf"}');`);
+    A.laden = K(`[localStorage.getItem('cfg_overrides'), window.__nachgetragen,
+      localStorage.getItem('playerEdit_' + players[0].id)].join('|')`);
   } catch(e){ A = {fehler:String(e).slice(0, 100)}; }
   ok(A.gleich && A.gleich.spieler && A.gleich.partien && A.gleich.toepfe && !A.anders.partien && !A.anders.toepfe && !A.tag.toepfe,
     'Ein Abruf mit dem Inhalt des Speichers lässt Daten und Töpfe stehen, ein Abruf mit einer anderen Partie baut neu ein, auch derselbe Inhalt an einem anderen Tag: ' + JSON.stringify(A));
+  ok(A.laden === '|players:true:wolf|', 'Der Abruf räumt den Regler dieses Geräts weg und trägt sein Profilbild in der Liga nach: ' + A.laden);
   setNow(Date.parse(fixture[fixture.length - 1].created_at) + 3600e3);
   // Der Klon von IndexedDB: Node hat ihn, der Kontext der App nicht.
   K('window').__klon = structuredClone;
@@ -1061,6 +1070,69 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
       &&e.auf.regler&&e.auf.neu&&!e.auf.tuer&&e.auf.folge&&e.zahnrad,
       'Das Zahnrad öffnet Sicherung, Erklärkarten und Stand der App ohne Passwort, darunter das Feintuning hinter dem Schloss: '+JSON.stringify(e));
   }
+
+// ── Alle Partien, auch über der tausendsten ───────────────────────────
+// Die Datenbank gibt höchstens 1000 Zeilen je Anfrage zurück. Die Attrappe
+// tut dasselbe: ohne Seiten kämen von 2345 Partien die ältesten 1000 an.
+{
+  const lauf = (zahl, bekannt) => K(`(async()=>{
+    const _f=sb.from,_m=matches;let auf=0,offen=0,max=0;const folge=[];
+    const zeilen=Array.from({length:${zahl}},(_,i)=>({id:'s'+String(i).padStart(6,'0'),created_at:new Date(1.75e12+Math.floor(i/3)*60000).toISOString()}));
+    sb.from=()=>{let von=0,bis=1e9;const q={select:()=>q,order:k=>{folge.push(k);return q;},range:(a,b)=>{von=a;bis=b;return q;},
+      then:ja=>{auf++;offen++;max=Math.max(max,offen);Promise.resolve().then(()=>{offen--;ja({data:zeilen.slice(von,Math.min(bis+1,von+1000)),error:null});});}};return q;};
+    matches=zeilen.slice(0,${bekannt});
+    try{const r=await _partienLaden();return JSON.stringify({n:r.data.length,letzte:r.data[r.data.length-1]?.id||'',ids:new Set(r.data.map(m=>m.id)).size,auf,max,id:folge.includes('id')});}
+    finally{sb.from=_f;matches=_m;}})()`).then(JSON.parse);
+  const viele = await lauf(2345, 0), warm = await lauf(2345, 2344), voll = await lauf(1000, 0), wenig = await lauf(708, 700);
+  ok(viele.n === 2345 && viele.ids === 2345 && viele.letzte === 's002344' && viele.id,
+    'Eine Liga mit 2345 Partien kommt ganz an, bis zur neuesten: ' + JSON.stringify(viele));
+  ok(warm.n === 2345 && warm.auf === 3 && warm.max === 3 && voll.n === 1000 && voll.auf === 2 && wenig.n === 708 && wenig.auf === 1,
+    'Bekannte Seiten laden gleichzeitig, und unter tausend Partien bleibt es eine Abfrage: ' + JSON.stringify([warm, voll, wenig]));
+  const fehler = await K(`(async()=>{const _f=sb.from;sb.from=()=>{const q={select:()=>q,order:()=>q,range:()=>q,then:ja=>ja({data:null,error:{message:'weg'}})};return q;};
+    try{return (await _partienLaden()).error?.message||'';}finally{sb.from=_f;}})()`);
+  ok(fehler === 'weg', 'Scheitert eine Seite, gilt der ganze Abruf als gescheitert');
+}
+
+// ── Was die Liga betrifft, steht in der Liga, nicht auf einem Gerät ──
+{
+  const e = JSON.parse(await K(`(async()=>{
+    const _p=players,_m=matches,_c=cfg,_s=seasons,_f=sb.from;const upd=[];let fehler=true;
+    localStorage.setItem('playerEdit_g9',JSON.stringify({avatar_id:'wolf'}));localStorage.setItem('playerEdit_g8',JSON.stringify({avatar_id:'clown'}));
+    localStorage.setItem('cfg_overrides',JSON.stringify({k_factor:99}));
+    _overridesVerwerfen();_datenEinbauen({p:[{id:'g9',avatar_id:null},{id:'g8',avatar_id:'alien'}],m:[],c:{id:1,k_factor:40},se:[]});
+    const bild=players.map(p=>p.avatar_id).join('/'),k=cfg.k_factor,ov=localStorage.getItem('cfg_overrides');
+    sb.from=()=>({update:o=>({eq:(x,id)=>({is:async()=>{upd.push(id+':'+o.avatar_id);return {error:fehler?{message:'weg'}:null};}})})});
+    _avatareNachziehen([{id:'g9',avatar_id:null},{id:'g8',avatar_id:'alien'}]);await new Promise(r=>Promise.resolve().then(()=>Promise.resolve().then(()=>Promise.resolve().then(r))));
+    const da=localStorage.getItem('playerEdit_g9')!==null,weg=localStorage.getItem('playerEdit_g8')===null;fehler=false;
+    _avatareNachziehen([{id:'g9',avatar_id:null}]);await Promise.resolve().then(()=>{}).then(()=>{}).then(()=>{}).then(()=>{});
+    const nach=localStorage.getItem('playerEdit_g9')===null;
+    players=_p;matches=_m;cfg=_c;seasons=_s;sb.from=_f;invalidateCache();
+    return JSON.stringify({bild,k,ov,upd,da,weg,nach});})()`));
+  ok(e.bild === 'wolf/alien' && e.k === 40 && e.ov === null && e.upd.join() === 'g9:wolf,g9:wolf' && e.da && e.weg && e.nach,
+    'Ein Regler nur dieses Geräts wird verworfen, ein Profilbild nur dieses Geräts nachgetragen und erst danach vergessen; das der Liga geht vor: ' + JSON.stringify(e));
+  const s = K(`(()=>{const _m=matches;matches=[{id:'u1',created_at:new Date().toISOString()}];
+    const z=['weg','u1',''].map(x=>({id:'spiel_'+x,when:new Date(),dataRef:x?{matchId:x}:{}}));
+    const r=_mergeStorySnapshots(z,[],new Date()).map(x=>x.id).sort().join();matches=[];
+    const leer=_mergeStorySnapshots(z,[],new Date()).length;matches=_m;return r+'|'+leer;})()`);
+  ok(s === 'spiel_,spiel_u1|3', 'Die Story einer gelöschten Partie fällt aus dem Feed, ohne geladene Partien bleibt jede stehen: ' + s);
+}
+
+// ── Ein Regler gilt für die ganze Liga oder gar nicht ─────────────────
+{
+  const e = JSON.parse(await K(`(async()=>{
+    const _f=sb.from,_t=toast,_r=render,_tab=tab,_g=document.getElementById,_k=cfg.k_factor;const sl={value:'77'},an={textContent:''},m=[];
+    document.getElementById=id=>id==='probe'?sl:id==='probev'?an:_g.call(document,id);
+    toast=(t,a,o)=>m.push(t+'|'+((o||{}).sub||''));render=()=>m.push('gezeichnet');tab='settings';
+    let fehler=true;sb.from=()=>({update:()=>({eq:async()=>({error:fehler?{message:'weg'}:null})})});
+    localStorage.removeItem(REG_LS);
+    bindSlider('probe','k_factor',v=>v,v=>v);
+    await sl.onchange();const nein={k:cfg.k_factor===_k,ls:localStorage.getItem(REG_LS)};
+    fehler=false;await sl.onchange();const ja=cfg.k_factor===77;
+    sb.from=_f;toast=_t;render=_r;tab=_tab;document.getElementById=_g;cfg.k_factor=_k;invalidateCache();
+    return JSON.stringify({nein,ja,m});})()`.replace(/REG_LS/g, "'cfg_overrides'")));
+  ok(e.nein.k && e.nein.ls === null && e.ja && e.m[0] === 'gezeichnet' && /^Nicht gespeichert\|/.test(e.m[1]) && /^Gespeichert\|/.test(e.m[2]),
+    'Lehnt die Datenbank einen Regler ab, gilt er nirgends und die Meldung sagt es; gespeichert gilt er sofort: ' + JSON.stringify(e));
+}
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
   process.exitCode=fails?1:0;
 })();

@@ -957,7 +957,7 @@ function _consolidateStoriesLegacy(list){
       sache: d => 'ins|' + d.stufe,
       titel: (nm, d) => `${nm} tragen jetzt den ${d.stufeName || 'Reif'}`,
       satz:  n => `${_alleN(n)} steigen zugleich auf.`,
-      zeile: (nm, d) => `${nm}: ${d.punkte} Prestige`
+      zeile: (nm, d) => `${nm}: ${tausender(d.punkte)} Prestige`
     },
     jubilee: {
       sache: d => 'jub|' + (d.total || ''),
@@ -2176,7 +2176,13 @@ function _mergeStorySnapshots(bestand, neu, jetzt){
     if(!s || !s.id) return;
     if(!byId.has(s.id) || _storyIstTafelUpdate(s, jetzt)) byId.set(s.id, s);
   });
-  return [...byId.values()].filter(s => new Date(s.when).getTime() >= ab)
+  // Eine Story über eine Partie, die es nicht mehr gibt, fällt heraus:
+  // gespeicherte Stories ändern sich nie, und wer eine falsch eingetragene
+  // Partie löschte, las ihre Karte noch tagelang im Feed. Ohne geladene
+  // Partien wird nichts gefiltert.
+  const da = matches.length ? new Set(matches.map(m => m.id)) : null;
+  return [...byId.values()].filter(s => new Date(s.when).getTime() >= ab
+      && (!da || !(s.dataRef && s.dataRef.matchId) || da.has(s.dataRef.matchId)))
     .sort(_storyFolge);
 }
 
@@ -2318,7 +2324,9 @@ async function _loadStoriesFromDb(){
       .select('*')
       .gt('expires_at', new Date().toISOString())
       .gte('event_at', _ab)
-      .order('event_at', { ascending: false })
+      // `id` als zweiter Schlüssel: am Tagesende tragen viele Stories dieselbe
+      // Zeit, und an der Grenze zweier Seiten fiele sonst eine heraus.
+      .order('event_at', { ascending: false }).order('id', { ascending: true })
       .range(von, von + NEWS_DB_SEITENGROESSE - 1);
     if(error) throw error;
     const seite = data || [];

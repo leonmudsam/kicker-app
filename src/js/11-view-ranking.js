@@ -301,7 +301,7 @@ function _vRankingCore(){
       const offenTxt   = period==='day' || wocheZaehlt ? 'noch offen'
                        : `noch offen · ${wochenTage} von ${WOCHE_MIN_SPIELTAGE} Spieltagen`;
       const regelTxt   = period==='day' ? `ab ${PERIODE_MIN_SIEGE.tag} Siegen · die meisten Siege`
-                       : wocheZaehlt ? `ab ${PERIODE_MIN_SIEGE.woche} Siegen · die beste Quote`
+                       : wocheZaehlt ? `ab ${PERIODE_MIN_SIEGE.woche} Siegen · die beste Siegquote`
                        : `ab dem ${WOCHE_MIN_SPIELTAGE}. Spieltag der Woche`;
       const eloLabel   = period==='day' ? 'Elo Tag' : 'Elo Woche';
       if(winner){
@@ -314,7 +314,7 @@ function _vRankingCore(){
               ${avHtml(wp,'',{ins:true,band:true,px:72})}
               <div class="nw-mid">
                 <div class="nw-name">${esc(wp.name)}</div>
-                <div class="nw-meta">${winner.wins}–${winner.losses} · ${wWr}\u00A0% Quote</div>
+                <div class="nw-meta">${winner.wins}–${winner.losses} · ${wWr}\u00A0% Siegquote</div>
               </div>
               <div class="nw-val"><div class="v num${winner.eloNet<0?' minus':''}">${
                 winner.eloNet>=0?'+':'−'}${Math.abs(winner.eloNet)}</div><div class="l">${eloLabel}</div></div>
@@ -542,7 +542,12 @@ function _vRankingCore(){
       ${nebenHtml}
       ${sichtBar}
       ${metrikLeisteHtml(period)}
-      ${ps.length||leerZeile?`<div class="rlist">${leerZeile}${rows}</div>`:emptyState('calendar','Keine Partien in diesem Zeitraum')}`;
+      ${ps.length||leerZeile?`<div class="rlist">${leerZeile}${rows}</div>`:emptyState('calendar',
+        // Was hier stehen wird und ab wann; „Keine Partien in diesem
+        // Zeitraum" las sich an jedem Morgen wie ein Fehler.
+        period==='day' ? 'Heute noch keine Partie. Die Tabelle des Tages beginnt mit der ersten.'
+        : period==='week' ? 'In dieser Woche noch keine Partie. Die Tabelle beginnt mit der ersten.'
+        : 'In dieser Saison noch keine Partie. Die Tabelle beginnt mit der ersten.')}`;
   }
 
 
@@ -685,7 +690,7 @@ function _vRankingCore(){
     </div>`}
     ${hofPodsHtml}
     ${metrikLeisteHtml('all')}
-    ${list.length ? `<div class="rlist">${rows}</div>` : emptyState('search','Keine Spieler gefunden')}
+    ${list.length ? `<div class="rlist">${rows}</div>` : emptyState('search','Kein Spieler gefunden.')}
     <button class="btn ghost sm" id="addPlayerBtn" style="margin-top:14px">+ Spieler anlegen</button>`;
 
 }

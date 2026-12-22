@@ -135,7 +135,7 @@ function showPotwRecap(opts){
 
     const serieHtml = mainPotwStats.bestStreak >= 3
       ? rcpNotizHtml({ic:'flame',
-          text:`Siegesserie von <b class="num">${mainPotwStats.bestStreak}</b> Partien am Stück`,
+          text:`Siegesserie über <b class="num">${mainPotwStats.bestStreak}</b> Partien`,
           attr:`data-potw-player="${esc(mainPotwPlayerId)}"`})
       : '';
 
@@ -155,7 +155,7 @@ function showPotwRecap(opts){
           zahlen: rcpZahlenHtml([
             {v:mainPotwStats.wins,   l:'Siege',       ton:'gruen'},
             {v:mainPotwStats.losses, l:'Niederlagen', ton:'rot'},
-            {v:winrate+'\u00A0%',          l:'Quote'},
+            {v:winrate+'\u00A0%',          l:'Siegquote'},
             {v:eloDeltaStr,          l:'Elo', ton:eloDelta>=0 ? 'gruen' : 'rot'}
           ])})
       + serieHtml
@@ -485,7 +485,7 @@ function showPotdRecap(opts){
 
     const serieHtml = s.bestStreak >= 3
       ? rcpNotizHtml({ic:'flame',
-          text:`Siegesserie von <b class="num">${s.bestStreak}</b> Partien am Stück`})
+          text:`Siegesserie über <b class="num">${s.bestStreak}</b> Partien`})
       : '';
 
     openSheet(
@@ -495,7 +495,7 @@ function showPotdRecap(opts){
           zahlen: rcpZahlenHtml([
             {v:s.wins,      l:'Siege',       ton:'gruen'},
             {v:s.losses,    l:'Niederlagen', ton:'rot'},
-            {v:winrate+'\u00A0%', l:'Quote'},
+            {v:winrate+'\u00A0%', l:'Siegquote'},
             {v:eloDeltaStr, l:'Elo', ton:eloDelta>=0 ? 'gruen' : 'rot'}
           ])})
       + serieHtml

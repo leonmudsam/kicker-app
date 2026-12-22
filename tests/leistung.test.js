@@ -115,7 +115,7 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
       window.__from=sb.from;window.__render=render;window.__arch=autoArchiveSeasons;window.__sync=syncStoriesViaDb;
       render=()=>window.__laden.render++;autoArchiveSeasons=async()=>{};syncStoriesViaDb=async()=>{window.__laden.sync++};
       _lastLoadFingerprint=null;_lastLoadDay=null;
-      sb.from=table=>{const q={select:()=>q,order:()=>q,eq:()=>q,single:()=>q,
+      sb.from=table=>{const q={select:()=>q,order:()=>q,range:()=>q,eq:()=>q,single:()=>q,
         then:(resolve,reject)=>{const t=window.__laden;t.aufrufe++;t.aktiv++;t.max=Math.max(t.max,t.aktiv);
           t.q.push({table,fertig:data=>{t.aktiv--;resolve({data})},
             fehler:e=>{t.aktiv--;resolve({data:null,error:e})},scheitern:e=>{t.aktiv--;reject(e)}})}};return q;};

@@ -1570,7 +1570,7 @@ function showLaufbahn(pid){
       <div class="lb-k-band">${karten}</div>
     </div>
     <div class="lb-stand">
-      <span class="lb-st-p num">${P.punkte}</span>
+      <span class="lb-st-p num">${tausender(P.punkte)}</span>
       <span class="lb-st-l">Prestige</span>
       <span class="lb-st-n num">${P.naechste
         ? 'noch ' + P.fehlt + ' bis ' + esc(P.naechste.name)
@@ -1602,7 +1602,7 @@ function showLaufbahn(pid){
     <div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Posten für Posten</h4></div></div>
     <div class="lb-buch">
       ${gruppen.map(block).join('')}
-      <div class="lb-summe"><span>Gesamt</span><span class="num">${P.punkte}</span></div>
+      <div class="lb-summe"><span>Gesamt</span><span class="num">${tausender(P.punkte)}</span></div>
     </div>
     ${regeln}
    </div>

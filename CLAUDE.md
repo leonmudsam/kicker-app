@@ -90,6 +90,8 @@ tests/fixture.js      lädt die echten Partien für Suiten und Werkzeuge, eine
 tests/fixtures/       die echten Partien der Liga, gepackt
 index.html            das ausgelieferte Ergebnis, mitversioniert
 sw.js                 sein Service Worker, ebenso gebaut und mitversioniert
+manifest.webmanifest  Web-Manifest (Name, Farben, Symbol); build.mjs kopiert
+                      es nach dist/, damit die App installierbar ist
 mockup/               Entwürfe ohne Bauablauf, kein Teil der App —
                       Übersicht in mockup/README.md
 datenbank/            SQL, das der Betreiber selbst ausführt — die App ändert
@@ -100,7 +102,7 @@ README.md             Einstieg: was die App ist, wie man sie baut
 CLAUDE.md             diese Arbeitsanweisung
 docs/                 Herleitung, Laufzeit, Gesetze, Leistung, Erweitern —
                       Inhaltsverzeichnis in docs/README.md (erzeugt)
-icon.png              Symbol der App; build.mjs kopiert es nach dist/
+icon.png              Symbol der App (512 px); build.mjs kopiert es nach dist/
 .github/workflows/    pages.yml — Prüf-Job, Veröffentlichung schaltbar
 .claude/              agents/zuarbeiter.md und agents/pruefer.md (die Rollen
                       aus §9), skills/bauen (der Bauablauf aus §1)
@@ -127,7 +129,7 @@ Daraus folgen drei harte Regeln:
    `12-insignium.css` stehen, sonst kippt das Wappen in der Ranglistenzeile.
 3. **Ein Bezeichner darf nur einmal auf oberster Ebene stehen.** Getrennte
    Dateien sehen unabhängig aus, teilen sich nach dem Zusammensetzen aber
-   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1700**) — und schlägt auch an, wenn einer
+   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1704**) — und schlägt auch an, wenn einer
    davon nirgends mehr gerufen wird.
 
 ---

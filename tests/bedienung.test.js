@@ -83,7 +83,7 @@ const ok=(c,s)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+s);}
     ok(tick.ruht && tick.weiter,'Einstellungen ruhen unter Eingabe, Anzeige-Reiter behalten ihren Hintergrundtakt');
     await K(`window.__dbFn=sb.from;window.__archFn=autoArchiveSeasons;window.__syncFn=syncStoriesViaDb;
       window.__antwort={players,matches,config:cfg,seasons};window.__datenFehler=false;
-      sb.from=table=>{const q={select:()=>q,order:()=>q,eq:()=>q,single:()=>q,
+      sb.from=table=>{const q={select:()=>q,order:()=>q,range:()=>q,eq:()=>q,single:()=>q,
         then:resolve=>resolve(window.__datenFehler?{error:new Error('Eingabe-Testfehler')}:{data:window.__antwort[table]})};return q;};
       autoArchiveSeasons=async()=>{};syncStoriesViaDb=async()=>{};
       tab='match';M={A1:'',A2:players[1].id,B1:players[2].id,B2:players[3].id,pA1:'atk',pA2:'def',pB1:'atk',pB2:'def',sa:10,sb:5};

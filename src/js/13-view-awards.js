@@ -922,7 +922,8 @@ function _vAwardsCore(){
   const R=awardRankings(awPeriod);
   const pl=awPeriodLabel();
   if(!R.counts.matches)
-    return `${periodBar}${emptyState('trophy','Keine Partien in diesem Zeitraum')}`;
+    return `${periodBar}${emptyState('trophy', awPeriod==='week' ? 'In dieser Woche noch keine Partie. Mit der ersten beginnen die Awards der Woche.'
+      : 'In dieser Saison noch keine Partie. Mit der ersten beginnen die Awards der Saison.')}`;
   // Wer eine Kachel trägt, wie viel und woraus, sagt AW_WERT [§5.3d];
   // gezeichnet wird sie von awKachelHtml. Hier steht nur noch, welche
   // Kacheln in welchem Abschnitt stehen.

@@ -180,7 +180,9 @@ async function neueSeite(ctx){
     await a.page.goto(BASIS);
     await a.page.waitForFunction(() => document.querySelector('#main .rlist'), null, {timeout:20000});
     const gezeichnet = Date.now();
-    for(let i = 0; i < 80 && !anfragen.some(x => x.cb); i++) await a.page.waitForTimeout(100);
+    // Der Check wartet auf Ruhe (`_leerlauf`): auf einem vollen Rechner kam
+    // er nach acht Sekunden noch nicht, und fünf Checks waren grundlos rot.
+    await a.page.waitForFunction(() => localStorage.getItem('kicker_upd_v1'), null, {timeout:30000, polling:100}).catch(() => {});
     await a.page.waitForTimeout(200);
     ok(await a.page.evaluate(() => { try { return JSON.parse(localStorage.getItem('kicker_upd_v1')).etag === '"seite-1"'; } catch(e){ return false; } }),
       'Der ETag der eigenen Version wird auf dem Gerät gemerkt');
@@ -196,7 +198,7 @@ async function neueSeite(ctx){
     await b.page.goto(BASIS);
     await b.page.waitForFunction(() => document.querySelector('#main .rlist'), null, {timeout:20000});
     await b.page.waitForTimeout(400);
-    for(let i = 0; i < 50 && !anfragen.some(x => x.cb); i++) await b.page.waitForTimeout(100);
+    for(let i = 0; i < 300 && !anfragen.some(x => x.cb); i++) await b.page.waitForTimeout(100);
     const zweiter = anfragen.filter(x => x.cb);
     ok(zweiter.length === 1 && zweiter[0].inm === ETAG, 'Zweiter Start: der Update-Check sendet den gemerkten ETag');
     // Ein ETag, der einer anderen Version gehört, wird nicht gesendet: sonst
@@ -207,7 +209,7 @@ async function neueSeite(ctx){
     const c = await neueSeite(ctx);
     await c.page.goto(BASIS);
     await c.page.waitForFunction(() => document.querySelector('#main .rlist'), null, {timeout:20000});
-    for(let i = 0; i < 60 && !anfragen.some(x => x.cb); i++) await c.page.waitForTimeout(100);
+    for(let i = 0; i < 300 && !anfragen.some(x => x.cb); i++) await c.page.waitForTimeout(100);
     const dritter = anfragen.filter(x => x.cb);
     ok(dritter.length === 1 && dritter[0].inm === null, 'Ein ETag einer anderen Version wird nicht gesendet');
     await c.page.close();

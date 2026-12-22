@@ -4,11 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0c0b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Kicker Liga</title>
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Kicker Liga">
@@ -1119,7 +1118,7 @@
   .buehne-stand{font-family:'Archivo Black',sans-serif;font-size:38px;line-height:1;letter-spacing:-.03em;white-space:nowrap}
   .buehne-stand i{font-style:normal;color:var(--faint);margin:0 1px}
   .buehne-zeile{grid-column:1 / -1;text-align:center;font-size:10.5px;color:var(--muted);margin-top:4px}
-  .blatt-text{font-size:12.5px;color:var(--ink2);line-height:1.55;padding:0 2px}
+  .blatt-text{font-size:13px;color:var(--ink2);line-height:1.55;padding:0 2px}
   .bl-regel{margin:18px 0 4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
   .bl-regel summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 14px;
     font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
@@ -2756,7 +2755,7 @@
   .nd-brk::before{background:linear-gradient(90deg,var(--brk),transparent 70%)}
   .nd-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;--strich:1.75;stroke-linecap:round;stroke-linejoin:round}
   .nd-title-wrap{flex:1;min-width:0}
-  .nd-cat{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;
+  .nd-cat{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;
     font-family:'Sometype Mono',monospace;color:var(--story,var(--muted));margin-bottom:3px}
   .nd-title{font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1.2;letter-spacing:-.01em}
   .nd-when{color:var(--muted);font-size:9.5px;font-family:'Sometype Mono',monospace;
@@ -2895,7 +2894,7 @@
   .nd-vs-elo{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2)}
   .nd-vs-mid{flex-shrink:0;text-align:center;color:var(--muted);font-family:'Archivo Black',sans-serif;
     font-size:15px;letter-spacing:.08em;line-height:1}
-  .nd-vs-mid-sub{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;
+  .nd-vs-mid-sub{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;
     font-family:'Sometype Mono',monospace;margin-top:4px;font-weight:700}
   .nd-match{display:flex;align-items:center;gap:8px;padding:12px 10px;
     background:var(--surface);border:1px solid var(--line);border-radius:12px;
@@ -3094,10 +3093,10 @@
   .wk-hl-kopf{display:flex;align-items:center;gap:4px;min-width:0}
   .wk-hl-ic{flex:0 0 auto;display:flex;color:var(--faint);opacity:.65}
   .wk-hl-ic svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-  .wk-hl-label{font-size:7.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+  .wk-hl-label{font-size:9px;text-transform:uppercase;letter-spacing:-.01em;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-weight:700;
     min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (max-width:340px){ .wk-hl-label{letter-spacing:.02em} }
+  @media (max-width:340px){ .wk-hl-label{font-size:8px;letter-spacing:-.02em} }
   .wk-hl-val{font-family:'Archivo Black',sans-serif;font-size:12.5px;margin-top:5px;
     letter-spacing:-.015em;line-height:1.16;height:2.32em;
     overflow:hidden;text-overflow:ellipsis;
@@ -3295,7 +3294,7 @@
     .rcp-buehne .pod-karte.bronze{animation-delay:.44s}
     .rcp-buehne .nf-ms-strahl{animation:msDreh 48s linear infinite,rcpDa .9s ease-out .45s both}
   }
-  .rcp-z-l{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;
+  .rcp-z-l{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;
     color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:5px;
     white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 
@@ -3483,7 +3482,7 @@
     background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
   .nf-mb-f.team{background:radial-gradient(120% 90% at 0% 0%,rgba(86,180,232,.12),transparent 62%),var(--bg2);
     box-shadow:inset 0 0 0 1px rgba(86,180,232,.3)}
-  .nf-mb-l{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:.14em;
+  .nf-mb-l{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;
     text-transform:uppercase;color:var(--muted)}
   .nf-mb-f.team .nf-mb-l{color:var(--blue)}
   .nf-mb-v{display:flex;align-items:center;gap:8px;min-width:0}
@@ -4125,9 +4124,9 @@
   .tun .i{color:var(--faint);display:flex}
   .tun .i svg{width:15px;height:15px}
   .tun .n{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
-  .tun .c{font-size:10px;color:var(--muted);text-align:right;line-height:1.3;
+  .tun .c{grid-column:2 / -1;font-size:12.5px;color:var(--muted);line-height:1.4;
     font-family:'Sometype Mono',monospace}
-  .tun .w{grid-column:1 / -1;font-size:10px;color:var(--faint);cursor:pointer;
+  .tun .w{grid-column:1 / -1;font-size:12.5px;color:var(--faint);cursor:pointer;
     border-top:1px solid var(--line);padding-top:5px;margin-top:1px;
     font-family:'Sometype Mono',monospace}
   .tun .w b{color:var(--ink2);font-weight:700}
@@ -7540,7 +7539,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.22.3674019c';
+const BUILD_VERSION='2026.12.22.2cf928ed';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -9113,7 +9112,7 @@ function rcpKachelHtml(o){
     <div class="rcp-aw-info">
       <div class="rcp-aw-label">${esc(o.label)}</div>
       <div class="rcp-aw-name">–</div>
-      <div class="rcp-aw-val">keine Daten</div>
+      <div class="rcp-aw-val">Noch nicht vergeben</div>
     </div>
   </div>`;
   return `<div class="rcp-aw ${o.ton || 'gold'}${o.attr ? ' klick' : ''}" ${o.attr || ''}>
@@ -9763,24 +9762,12 @@ const LADEN_TOEPFE = ['global', 'stats', 'awards', 'teams', 'allTeamStats', 'per
 function _datenEinbauen(roh){
   players=roh.p||[];
   players.forEach(pp=>{
-    if(pp.avatar_id==null){
-      try{
-        const raw=localStorage.getItem('playerEdit_'+pp.id);
-        if(raw){
-          const e=JSON.parse(raw);
-          if(pp.avatar_id==null && e.avatar_id!=null) pp.avatar_id=e.avatar_id;
-        }
-      }catch(err){}
-    }
+    if(pp.avatar_id!=null) return;
+    const lokal=_avatarLokal(pp.id);
+    if(lokal) pp.avatar_id=lokal;
   });
   matches=roh.m||[];
   if(roh.c)cfg=roh.c;
-  try{
-    const overrides=JSON.parse(localStorage.getItem('cfg_overrides')||'{}');
-    Object.keys(overrides).forEach(k=>{
-      if(overrides[k]!==undefined && overrides[k]!==null) cfg[k]=overrides[k];
-    });
-  }catch(e){}
   seasons=roh.se||[];
 }
 function _spielerFolge(liste){
@@ -9806,26 +9793,44 @@ function _speicherWieAbruf(roh){
   return _listeGleich(players, roh.p || []) && _listeGleich(seasons, roh.se || [])
     && _listeGleich(matches, roh.m || []);
 }
-function _overridesNachziehen(){
+const AVATAR_LOKAL_LS = 'playerEdit_';
+function _avatarLokal(id){
   try{
-    const overrides=JSON.parse(localStorage.getItem('cfg_overrides')||'{}');
-    const overrideKeys=Object.keys(overrides);
-    if(!overrideKeys.length) return;
-    (async()=>{
-      const remaining={};
-      for(const k of overrideKeys){
-        try{
-          const o={};o[k]=overrides[k];
-          const {error}=await sb.from('config').update(o).eq('id',1);
-          if(error) remaining[k]=overrides[k];
-        }catch(e){ remaining[k]=overrides[k]; }
-      }
-      try{
-        if(Object.keys(remaining).length) localStorage.setItem('cfg_overrides',JSON.stringify(remaining));
-        else localStorage.removeItem('cfg_overrides');
-      }catch(e){}
-    })();
-  }catch(e){}
+    const raw=localStorage.getItem(AVATAR_LOKAL_LS+id);
+    const e=raw?JSON.parse(raw):null;
+    return e && typeof e.avatar_id==='string' ? e.avatar_id : null;
+  }catch(err){ return null; }
+}
+function _avatareNachziehen(roh){
+  (roh||[]).forEach(pp=>{
+    const lokal=_avatarLokal(pp.id);
+    if(!lokal) return;
+    const weg=()=>{ try{ localStorage.removeItem(AVATAR_LOKAL_LS+pp.id); }catch(e){} };
+    if(pp.avatar_id!=null){ weg(); return; }
+    Promise.resolve(sb.from('players').update({avatar_id:lokal}).eq('id',pp.id).is('avatar_id',null))
+      .then(r=>{ if(r && !r.error) weg(); }).catch(()=>{});
+  });
+}
+function _overridesVerwerfen(){
+  try{ localStorage.removeItem('cfg_overrides'); }catch(e){}
+}
+
+const PARTIEN_SEITE = 1000;
+async function _partienLaden(){
+  const holen = n => sb.from('matches').select('*')
+    .order('created_at',{ascending:true}).order('id',{ascending:true})
+    .range(n * PARTIEN_SEITE, (n + 1) * PARTIEN_SEITE - 1);
+  const seiten = await Promise.all(
+    Array.from({length:Math.floor((matches || []).length / PARTIEN_SEITE) + 1}, (_, n) => holen(n)));
+  while(true){
+    const fehler = seiten.find(s => s.error);
+    if(fehler) return fehler;
+    if((seiten[seiten.length - 1].data || []).length !== PARTIEN_SEITE) break;
+    seiten.push(await holen(seiten.length));
+  }
+  if(seiten.length === 1) return seiten[0];
+  const da = new Set();
+  return {data:seiten.flatMap(s => s.data || []).filter(m => !da.has(m.id) && da.add(m.id))};
 }
 
 async function _loadAllDurchlauf(){
@@ -9837,7 +9842,7 @@ async function _loadAllDurchlauf(){
     const abrufBeginn = Date.now();
     const abruf=Promise.allSettled([
       sb.from('players').select('*').order('elo',{ascending:false}),
-      sb.from('matches').select('*').order('created_at',{ascending:true}),
+      _partienLaden(),
       sb.from('config').select('*').eq('id',1).single(),
       sb.from('seasons').select('*').order('start_date',{ascending:false})
     ]).then(a=>{ abrufFertig=true; return a; });
@@ -9850,6 +9855,7 @@ async function _loadAllDurchlauf(){
     }
     _partienGeholt = abrufBeginn;
     const [p,m,c,se]=antworten.map(a=>a.value);
+    _avatareNachziehen(p.data);
     p.data = _spielerFolge(p.data);
     const _fp = JSON.stringify([p.data, m.data, c.data, se.data]);
     const _today = _standTag();
@@ -9872,7 +9878,7 @@ async function _loadAllDurchlauf(){
       invalidateCache(LADEN_TOEPFE);
       _standRestEinsetzen(fp);
     }
-    _overridesNachziehen();
+    _overridesVerwerfen();
     const active=activePlayers();
     setConn(active.length+' Spieler · '+matches.length+' Partien','ok');
     if(!bestaetigt && !gleich) neuZeichnen();
@@ -11153,7 +11159,7 @@ function showPotwRecap(opts){
 
     const serieHtml = mainPotwStats.bestStreak >= 3
       ? rcpNotizHtml({ic:'flame',
-          text:`Siegesserie von <b class="num">${mainPotwStats.bestStreak}</b> Partien am Stück`,
+          text:`Siegesserie über <b class="num">${mainPotwStats.bestStreak}</b> Partien`,
           attr:`data-potw-player="${esc(mainPotwPlayerId)}"`})
       : '';
 
@@ -11170,7 +11176,7 @@ function showPotwRecap(opts){
           zahlen: rcpZahlenHtml([
             {v:mainPotwStats.wins,   l:'Siege',       ton:'gruen'},
             {v:mainPotwStats.losses, l:'Niederlagen', ton:'rot'},
-            {v:winrate+'\u00A0%',          l:'Quote'},
+            {v:winrate+'\u00A0%',          l:'Siegquote'},
             {v:eloDeltaStr,          l:'Elo', ton:eloDelta>=0 ? 'gruen' : 'rot'}
           ])})
       + serieHtml
@@ -11410,7 +11416,7 @@ function showPotdRecap(opts){
 
     const serieHtml = s.bestStreak >= 3
       ? rcpNotizHtml({ic:'flame',
-          text:`Siegesserie von <b class="num">${s.bestStreak}</b> Partien am Stück`})
+          text:`Siegesserie über <b class="num">${s.bestStreak}</b> Partien`})
       : '';
 
     openSheet(
@@ -11420,7 +11426,7 @@ function showPotdRecap(opts){
           zahlen: rcpZahlenHtml([
             {v:s.wins,      l:'Siege',       ton:'gruen'},
             {v:s.losses,    l:'Niederlagen', ton:'rot'},
-            {v:winrate+'\u00A0%', l:'Quote'},
+            {v:winrate+'\u00A0%', l:'Siegquote'},
             {v:eloDeltaStr, l:'Elo', ton:eloDelta>=0 ? 'gruen' : 'rot'}
           ])})
       + serieHtml
@@ -13624,7 +13630,7 @@ function _vRankingCore(){
       const offenTxt   = period==='day' || wocheZaehlt ? 'noch offen'
                        : `noch offen · ${wochenTage} von ${WOCHE_MIN_SPIELTAGE} Spieltagen`;
       const regelTxt   = period==='day' ? `ab ${PERIODE_MIN_SIEGE.tag} Siegen · die meisten Siege`
-                       : wocheZaehlt ? `ab ${PERIODE_MIN_SIEGE.woche} Siegen · die beste Quote`
+                       : wocheZaehlt ? `ab ${PERIODE_MIN_SIEGE.woche} Siegen · die beste Siegquote`
                        : `ab dem ${WOCHE_MIN_SPIELTAGE}. Spieltag der Woche`;
       const eloLabel   = period==='day' ? 'Elo Tag' : 'Elo Woche';
       if(winner){
@@ -13637,7 +13643,7 @@ function _vRankingCore(){
               ${avHtml(wp,'',{ins:true,band:true,px:72})}
               <div class="nw-mid">
                 <div class="nw-name">${esc(wp.name)}</div>
-                <div class="nw-meta">${winner.wins}–${winner.losses} · ${wWr}\u00A0% Quote</div>
+                <div class="nw-meta">${winner.wins}–${winner.losses} · ${wWr}\u00A0% Siegquote</div>
               </div>
               <div class="nw-val"><div class="v num${winner.eloNet<0?' minus':''}">${
                 winner.eloNet>=0?'+':'−'}${Math.abs(winner.eloNet)}</div><div class="l">${eloLabel}</div></div>
@@ -13792,7 +13798,10 @@ function _vRankingCore(){
       ${nebenHtml}
       ${sichtBar}
       ${metrikLeisteHtml(period)}
-      ${ps.length||leerZeile?`<div class="rlist">${leerZeile}${rows}</div>`:emptyState('calendar','Keine Partien in diesem Zeitraum')}`;
+      ${ps.length||leerZeile?`<div class="rlist">${leerZeile}${rows}</div>`:emptyState('calendar',
+        period==='day' ? 'Heute noch keine Partie. Die Tabelle des Tages beginnt mit der ersten.'
+        : period==='week' ? 'In dieser Woche noch keine Partie. Die Tabelle beginnt mit der ersten.'
+        : 'In dieser Saison noch keine Partie. Die Tabelle beginnt mit der ersten.')}`;
   }
 
 
@@ -13869,7 +13878,7 @@ function _vRankingCore(){
     </div>`}
     ${hofPodsHtml}
     ${metrikLeisteHtml('all')}
-    ${list.length ? `<div class="rlist">${rows}</div>` : emptyState('search','Keine Spieler gefunden')}
+    ${list.length ? `<div class="rlist">${rows}</div>` : emptyState('search','Kein Spieler gefunden.')}
     <button class="btn ghost sm" id="addPlayerBtn" style="margin-top:14px">+ Spieler anlegen</button>`;
 
 }
@@ -13956,7 +13965,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
         </div>
         <div class="rmeta rmeta-tore">${goalsTxt} ${valLbl}</div>
       </div>
-      <div class="rval"><div class="big num">${wert}</div><div class="small">Wert</div></div>
+      <div class="rval"><div class="big num">${mitMinus(wert)}</div><div class="small">Wert</div></div>
     </div>`;}).join('')}</div>`;
 }
 
@@ -14703,7 +14712,8 @@ function _vAwardsCore(){
   const R=awardRankings(awPeriod);
   const pl=awPeriodLabel();
   if(!R.counts.matches)
-    return `${periodBar}${emptyState('trophy','Keine Partien in diesem Zeitraum')}`;
+    return `${periodBar}${emptyState('trophy', awPeriod==='week' ? 'In dieser Woche noch keine Partie. Mit der ersten beginnen die Awards der Woche.'
+      : 'In dieser Saison noch keine Partie. Mit der ersten beginnen die Awards der Saison.')}`;
   const zeigen = key => !(awPeriod === 'week' && (key === 'weekKing' || key === 'dayKing'));
   let html='';
   const _coll = {};
@@ -15093,7 +15103,7 @@ function showTopList(c){
     ${items?`${blattAbschnittHtml('medal', c.listLabel || ('Top ' + rows.length))}
       <div class="aw-list">${items}</div>`
      :`<div class="leerstand" style="margin-top:24px">${esc(c.leer || 'Noch nicht vergeben')}</div>`}
-    ${c.why?`${blattAbschnittHtml('info', 'So wird gewertet')}<div class="blatt-text">${esc(c.why)}</div>`:''}`);
+    ${c.why?`${blattAbschnittHtml('info', 'So wird gezählt')}<div class="blatt-text">${esc(c.why)}</div>`:''}`);
   document.querySelectorAll('.aw-li[data-li-player]').forEach(el=>{
     el.onclick=()=>{ sheetNav(()=>showPlayer(el.dataset.liPlayer)); };
   });
@@ -18354,10 +18364,10 @@ const rankProgHtml = rInfo ? `
 
       ${(()=>{
         const games=gSim.playedSeason[id]||0;
-        const curElo = _ruhe ? Math.round(gSim.careerElo[id] ?? cfg.start_elo)
-          : games>0 ? Math.round(gSim.elo[id]) : '—';
-        const ps = peakSeason !== null ? peakSeason : '—';
-        const pa = peakAlltime !== null ? peakAlltime : '—';
+        const curElo = _ruhe ? mitMinus(Math.round(gSim.careerElo[id] ?? cfg.start_elo))
+          : games>0 ? mitMinus(Math.round(gSim.elo[id])) : '—';
+        const ps = peakSeason !== null ? mitMinus(peakSeason) : '—';
+        const pa = peakAlltime !== null ? mitMinus(peakAlltime) : '—';
         const paSub = peakAlltimeSeason ? esc(peakAlltimeSeason) : 'saison-übergreifend';
         const icSpitze = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('peak')}</svg>`;
         const icAllzeit = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${icPfad('rekord')}</svg>`;
@@ -18391,7 +18401,7 @@ const rankProgHtml = rInfo ? `
         if(tot === 0){
           return `<div class="pp-pos-combined">
             <div class="head"><div class="t">Sturm und Abwehr</div></div>
-            <div class="pp-roles-empty">Keine Partien</div>
+            <div class="pp-roles-empty">Nach der ersten Partie: wie oft im Sturm und in der Abwehr, und auf welcher Position besser</div>
           </div>`;
         }
         const _stark = posLage.staerker;
@@ -18829,19 +18839,16 @@ function showEditPlayer(id){
 
   document.getElementById('editSave').onclick=async()=>{
     const updates = { avatar_id: selectedAvatar || null };
-    p.avatar_id = updates.avatar_id;
     const {error} = await sb.from('players').update(updates).eq('id',id);
     if(error){
-      console.warn('DB-Update fehlgeschlagen, localStorage-Fallback:', error.message);
-      try{
-        localStorage.setItem('playerEdit_'+id, JSON.stringify(updates));
-        toast('Gespeichert (lokal)','ok');
-      }catch(e){
-        toast('Lokal gespeichert');
-      }
-    } else {
-      toast('Gespeichert','ok');
+      console.warn('Profilbild nicht gespeichert:', error.message);
+      toast('Nicht gespeichert', 'err', {sub:'Das Profilbild konnte nicht in die Liga geschrieben werden.'});
+      return;
     }
+    p.avatar_id = updates.avatar_id;
+    try{ localStorage.removeItem(AVATAR_LOKAL_LS+id); }catch(e){}
+    invalidateCache();
+    toast('Gespeichert','ok');
     closeSheet();
   };
 }
@@ -20114,32 +20121,22 @@ function bindSlider(id,key,toState,toLabel){
   sl.onchange=async()=>{
     const newVal=toState(+sl.value);
     const o={};o[key]=newVal;
-    cfg[key]=newVal;
-    invalidateCache();
     let dbOk=false;
     try{
       const {error}=await sb.from('config').update(o).eq('id',1);
       if(!error) dbOk=true;
-      else console.warn('Config DB-Update fehlgeschlagen für',key,':',error.message);
+      else console.warn('Einstellung nicht gespeichert:',key,error.message);
     }catch(e){
-      console.warn('Config DB-Update Exception:',e);
+      console.warn('Einstellung nicht gespeichert:',key,e);
     }
     if(!dbOk){
-      try{
-        const overrides=JSON.parse(localStorage.getItem('cfg_overrides')||'{}');
-        overrides[key]=newVal;
-        localStorage.setItem('cfg_overrides',JSON.stringify(overrides));
-      }catch(e){}
-    } else {
-      try{
-        const overrides=JSON.parse(localStorage.getItem('cfg_overrides')||'{}');
-        if(key in overrides){
-          delete overrides[key];
-          localStorage.setItem('cfg_overrides',JSON.stringify(overrides));
-        }
-      }catch(e){}
+      if(tab==='settings') render();
+      toast('Nicht gespeichert','err',{sub:'Die Einstellung konnte nicht in die Liga geschrieben werden und gilt deshalb nirgends.'});
+      return;
     }
-    toast(dbOk?'Gespeichert':'Lokal gespeichert','ok');
+    cfg[key]=newVal;
+    invalidateCache();
+    toast('Gespeichert','ok');
   };
 }
 
@@ -20190,7 +20187,7 @@ function showH2H(idA, idB){
   const teamBlock = d.asTeam.g ? `
     <div style="background:var(--surface);border:1px solid rgba(86,180,232,.22);border-radius:14px;padding:14px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <span class="svg-ic" style="color:var(--blue);width:16px;height:16px">${svgI('handshake')}</span>
+        <span class="svg-ic" style="display:inline-grid;place-items:center;color:var(--blue);width:16px;height:16px">${svgI('handshake')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--blue);font-weight:700;font-family:'Sometype Mono',monospace">Als Team</span>
       </div>
       <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
@@ -20205,11 +20202,11 @@ function showH2H(idA, idB){
       <div style="display:flex;gap:7px">
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1">${teamGd}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Torbilanz</div>
+          <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Torbilanz</div>
         </div>
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1;color:${teamEloCol}">${teamEloStr}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Elo zusammen</div>
+          <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Elo zusammen</div>
         </div>
         <button data-team="${esc(paarKey(idA, idB))}" style="flex:1.2;background:rgba(86,180,232,.1);border:1px solid rgba(86,180,232,.3);border-radius:9px;padding:8px;color:var(--blue);font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
           Zum Duo
@@ -20222,7 +20219,7 @@ function showH2H(idA, idB){
   const oppBlock = d.asOppForA.g ? `
     <div style="background:var(--surface);border:1px solid rgba(167,139,250,.22);border-radius:14px;padding:14px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <span class="svg-ic" style="color:var(--purple);width:16px;height:16px">${svgI('crossedSwords')}</span>
+        <span class="svg-ic" style="display:inline-grid;place-items:center;color:var(--purple);width:16px;height:16px">${svgI('crossedSwords')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--purple);font-weight:700;font-family:'Sometype Mono',monospace">Als Gegner</span>
       </div>
       <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
@@ -20236,11 +20233,11 @@ function showH2H(idA, idB){
       <div style="display:flex;gap:7px">
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1">${oppGd}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Torbilanz</div>
+          <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Torbilanz</div>
         </div>
         <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1;color:${oppEloCol}">${oppEloStr}</div>
-          <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:3px">Elo für ${esc(vnA)}</div>
+          <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Elo für ${esc(vnA)}</div>
         </div>
       </div>
     </div>` : '';
@@ -20490,7 +20487,7 @@ function showTeam(p1Id,p2Id){
         ${blattAbschnittHtml('users', 'Aufstellungs-Vergleich')}
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
           ${buildLineupCard('Typisch', typWr+'\u00A0% aus '+typGames, d.posStats[d.ids[0]].dom, 48)}
-          ${buildLineupCard('Beste Quote', bestWr+'\u00A0% aus '+d.bestLineup.games, d.bestLineup.p0, 48)}
+          ${buildLineupCard('Beste Siegquote', bestWr+'\u00A0% aus '+d.bestLineup.games, d.bestLineup.p0, 48)}
         </div>
       </div>`;
   } else {
@@ -20567,8 +20564,8 @@ function showTeam(p1Id,p2Id){
         <div style="display:grid;grid-template-columns:${cols};gap:8px">
           ${facts.map(f => `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center">
             <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:15px;color:${f.color};line-height:1">${f.value}</div>
-            <div style="font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-top:4px">${f.label}</div>
-            ${f.sub?`<div style="font-size:8px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace">${f.sub}</div>`:''}
+            <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px">${f.label}</div>
+            ${f.sub?`<div style="font-size:9px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace">${f.sub}</div>`:''}
           </div>`).join('')}
         </div>
       </div>`;
@@ -22162,7 +22159,9 @@ function _buildStories(){
         cat: 'team',
         ic: 'trendCrash',
         title: `${nameOf(t.ids[0])} und ${nameOf(t.ids[1])} verlieren zusammen zum ${t.streak}. Mal in Folge`,
-        desc: `Ohne gemeinsamen Sieg seit dem ${tagImSatz(t.firstT || t.when)}`,
+        desc: tagKey(t.firstT || t.when) === tagKey(t.when)
+          ? `Ohne gemeinsamen Sieg seit ${datumFmt(t.firstT || t.when, 'uhr')} Uhr.`
+          : `Ohne gemeinsamen Sieg seit dem ${tagImSatz(t.firstT || t.when)}`,
         when: t.when,
         prio: STORY_PRIO.team_loss_streak + (t.streak >= 7 ? 4 : 0),
         dataRef: {type:'team_loss_streak', a:t.ids[0], b:t.ids[1], streak:t.streak,
@@ -23495,7 +23494,7 @@ function _buildStories(){
           art: 'potw', ic: 'weekKing', label: 'Player of the Week', held: true,
           pids: res.winners.map(w => w.id), wert: Math.round(main.wr*100) + ' %',
           satz: `${_namenListe(names)} ${names.length > 1 ? 'gewinnen' : 'gewinnt'} `
-              + `${main.wins} von ${main.wins + main.losses} Partien und ${names.length > 1 ? 'haben' : 'hat'} damit die beste Quote.`,
+              + `${main.wins} von ${main.wins + main.losses} Partien und ${names.length > 1 ? 'haben' : 'hat'} damit die beste Siegquote.`,
           potw: {weekKey: _potwKeyOf(range.start), playerId: main.id,
                  playerIds: res.winners.map(w => w.id), wins: main.wins, wr: main.wr}
         });
@@ -25994,7 +25993,7 @@ function _consolidateStoriesLegacy(list){
       sache: d => 'ins|' + d.stufe,
       titel: (nm, d) => `${nm} tragen jetzt den ${d.stufeName || 'Reif'}`,
       satz:  n => `${_alleN(n)} steigen zugleich auf.`,
-      zeile: (nm, d) => `${nm}: ${d.punkte} Prestige`
+      zeile: (nm, d) => `${nm}: ${tausender(d.punkte)} Prestige`
     },
     jubilee: {
       sache: d => 'jub|' + (d.total || ''),
@@ -26685,7 +26684,9 @@ function _mergeStorySnapshots(bestand, neu, jetzt){
     if(!s || !s.id) return;
     if(!byId.has(s.id) || _storyIstTafelUpdate(s, jetzt)) byId.set(s.id, s);
   });
-  return [...byId.values()].filter(s => new Date(s.when).getTime() >= ab)
+  const da = matches.length ? new Set(matches.map(m => m.id)) : null;
+  return [...byId.values()].filter(s => new Date(s.when).getTime() >= ab
+      && (!da || !(s.dataRef && s.dataRef.matchId) || da.has(s.dataRef.matchId)))
     .sort(_storyFolge);
 }
 
@@ -26780,7 +26781,7 @@ async function _loadStoriesFromDb(){
       .select('*')
       .gt('expires_at', new Date().toISOString())
       .gte('event_at', _ab)
-      .order('event_at', { ascending: false })
+      .order('event_at', { ascending: false }).order('id', { ascending: true })
       .range(von, von + NEWS_DB_SEITENGROESSE - 1);
     if(error) throw error;
     const seite = data || [];
@@ -28057,7 +28058,7 @@ function _newsLeiter(pid){
                   i === stufe ? (P.grad || 0) : 0) || ''; } catch(e){ z = ''; }
       return `<span class="nf-lt-p${i <= stufe ? ' hat' : ''}${i === stufe ? ' jetzt' : ''}">${z}</span>`;
     }).join('');
-    const rest = P.naechste ? `${P.punkte} / ${P.naechste.min}` : `${P.punkte}`;
+    const rest = tausender(P.naechste ? `${P.punkte} / ${P.naechste.min}` : `${P.punkte}`);
     return `<div class="nf-leiter">${punkte}<span class="nf-lt-t">${esc(rest)}</span></div>`;
   } catch(e){ return ''; }
 }
@@ -31395,7 +31396,7 @@ function _ndInsTagBlatt(s){
           : alt + `<svg class="nd-rk-pf" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8H34"/><path d="M28 3L35 8L28 13"/></svg>` + neu;
       })()}</div>`
     + `<b class="nd-is-n">${esc(_insLageName(z.nach))}</b>`
-    + `<span class="nd-is-p"><b class="num">${z.nach.punkte}</b> Prestige · ${esc(_spName(z.pid))}</span>`
+    + `<span class="nd-is-p"><b class="num">${tausender(z.nach.punkte)}</b> Prestige · ${esc(_spName(z.pid))}</span>`
     + `<span class="nd-is-wd">${esc(_insArtWort(z))}</span></div>`;
   const je = {};
   l.forEach(x => { if(pm[x.pid] && d.laufbahn && d.laufbahn[x.pid]) je[x.pid] = d.laufbahn[x.pid]; });
@@ -32356,10 +32357,10 @@ function _newsInsigniumBlock(pid, stufeIdx){
       <div class="nd-ins-z">${zeichen}</div>
       <div class="nd-ins-t">
         <div class="nd-ins-n">${esc(ins.name)}</div>
-        <div class="nd-ins-p"><b>${P.punkte}</b> Prestige${P.platz ? ` · Platz ${P.platz} von ${P.von}` : ''}</div>
+        <div class="nd-ins-p"><b>${tausender(P.punkte)}</b> Prestige${P.platz ? ` · Platz ${P.platz} von ${P.von}` : ''}</div>
         ${n ? `<div class="nd-ins-b"><i style="width:${anteil}%"></i></div>
-          <div class="nd-ins-r">Noch <b>${P.fehlt}</b> bis zum ${esc(n.name)} · ${anteil}\u00a0%</div>`
-            : `<div class="nd-ins-r">${gradZiel ? `Noch <b>${gradZiel - P.punkte}</b> bis ${esc(ins.name + ' ' + INSIGNIUM_GRAD_NAME[P.grad + 1])}`
+          <div class="nd-ins-r">Noch <b>${tausender(P.fehlt)}</b> bis zum ${esc(n.name)} · ${anteil}\u00a0%</div>`
+            : `<div class="nd-ins-r">${gradZiel ? `Noch <b>${tausender(gradZiel - P.punkte)}</b> bis ${esc(ins.name + ' ' + INSIGNIUM_GRAD_NAME[P.grad + 1])}`
                 : 'Die höchste Stufe der Leiter'}</div>`}
       </div>
     </div>${_newsLeiter(pid)}`;
@@ -32490,12 +32491,12 @@ function _ndWirkungBlock(je, gruende, tagMs){
               : `<u style="width:${Math.max(0, war - fest).toFixed(1)}%"></u>`)
           + `</span>`;
         rest = ab
-          ? `${nach} Prestige · noch ${Math.max(0, INSIGNIEN[sv].min - nach)} zurück zum ${esc(INSIGNIEN[sv].name)}`
-          : `${nach} Prestige · noch ${Math.max(0, next.min - nach)} bis zum ${esc(next.name)}`;
+          ? `${tausender(nach)} Prestige · noch ${tausender(Math.max(0, INSIGNIEN[sv].min - nach))} zurück zum ${esc(INSIGNIEN[sv].name)}`
+          : `${tausender(nach)} Prestige · noch ${tausender(Math.max(0, next.min - nach))} bis zum ${esc(next.name)}`;
       } else if(ins){
-        rest = `${nach} Prestige · die letzte Stufe`;
+        rest = `${tausender(nach)} Prestige · die letzte Stufe`;
       } else {
-        rest = `${nach} Prestige`;
+        rest = `${tausender(nach)} Prestige`;
       }
       const marke = !ins ? ''
         : auf ? `<em>${esc('neu: ' + ins.name)}</em>`
@@ -32955,7 +32956,7 @@ function _ndInsigniumBlatt(s){
       + `<svg class="nd-rk-pf" viewBox="0 0 40 16" aria-hidden="true"><path d="M2 8H34"/><path d="M28 3L35 8L28 13"/></svg>` : ''}`
     + `<span class="nd-is-neu" data-pid="${esc(pid)}"><span class="nd-is-z">${zeichen(ins.key, grad)}</span>`
     + `<span class="nd-is-av">${avHtml(pm[pid], '', {px:58})}</span></span></div>`
-    + `<b class="nd-is-n">${esc(ins.name)}</b><span class="nd-is-p"><b class="num">${punkte}</b> Prestige · ${esc(_spName(pid))}</span>`
+    + `<b class="nd-is-n">${esc(ins.name)}</b><span class="nd-is-p"><b class="num">${tausender(punkte)}</b> Prestige · ${esc(_spName(pid))}</span>`
     + (d.wieder ? `<span class="nd-is-wd">wieder getragen${typeof d.wieder === 'string'
       ? ' · zuletzt ' + esc(datumFmt(d.wieder + 'T12:00:00', 'tmx')) : ''}</span>` : '') + `</div>`;
   let teile = d.teile || null;
@@ -41226,7 +41227,7 @@ function showLaufbahn(pid){
       <div class="lb-k-band">${karten}</div>
     </div>
     <div class="lb-stand">
-      <span class="lb-st-p num">${P.punkte}</span>
+      <span class="lb-st-p num">${tausender(P.punkte)}</span>
       <span class="lb-st-l">Prestige</span>
       <span class="lb-st-n num">${P.naechste
         ? 'noch ' + P.fehlt + ' bis ' + esc(P.naechste.name)
@@ -41257,7 +41258,7 @@ function showLaufbahn(pid){
     <div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Posten für Posten</h4></div></div>
     <div class="lb-buch">
       ${gruppen.map(block).join('')}
-      <div class="lb-summe"><span>Gesamt</span><span class="num">${P.punkte}</span></div>
+      <div class="lb-summe"><span>Gesamt</span><span class="num">${tausender(P.punkte)}</span></div>
     </div>
     ${regeln}
    </div>

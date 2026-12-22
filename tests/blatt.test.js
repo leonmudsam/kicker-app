@@ -266,7 +266,10 @@ const ok = (c, msg, det) => {
     // Rückwärts, damit auch der Sprung über die ganze Breite dabei ist.
     for(const i of [6, 0, 3, 1, 5, 2, 4]){
       k[i].click();
+      // Erst messen, wenn die Vitrine steht: unter Last lief sie nach einer
+      // festen Zeit noch, und die Karte stand 40 px neben der Mitte.
       await warte(700);
+      for(let n = 0, vor = -1; n < 25 && Math.abs(d.scrollLeft - vor) > .5; n++){ vor = d.scrollLeft; await warte(120); }
       const mitte = d.scrollLeft + d.clientWidth / 2;
       out.schritte.push({i,
         fokus: k.findIndex(x => x.classList.contains('fokus')),
@@ -6644,10 +6647,20 @@ return JSON.stringify(funde,null,1);
     // Ein anderer Monat aus dem Wähler im Blatt: der Kopf steht, der Meister
     // kommt zuerst, ohne Auftritt.
     K(`closeSheet(true); ${juli}; 'x'`); await warte(3200);
-    K(`showSeasonRecap(seasons.find(s => s.id === '2026-06'), {wechsel:true}); 'x'`); await warte(60);
+    K(`showSeasonRecap(seasons.find(s => s.id === '2026-06'), {wechsel:true}); 'x'`);
+    // Die Reihenfolge, nicht die Uhr: Silber kommt 120 ms nach Gold, und auf
+    // einem beschäftigten Rechner war das 60 ms danach gelesene Bild schon
+    // eins mit beiden.
+    const folge = [], merk = () => ['gold', 'silber'].forEach(n => {
+      const k = q('.rcp-buehne .pod-karte.' + n); if(k && k.matches('.vs-da') && !folge.includes(n)) folge.push(n); });
+    merk();
+    const mo = new MutationObserver(merk); mo.observe(sh, {subtree:true, childList:true, attributes:true, attributeFilter:['class']});
+    await warte(60);
     const kopfAn = q('.rcp-head').getAnimations({subtree:true}).filter(a => a instanceof CSSAnimation).map(a => a.animationName);
     out.wechsel = {kopf:kopfAn, gross:!!q('.vs-gross, .vs-spot'), gold:q('.rcp-buehne .pod-karte.gold').matches('.vs-da'),
-      silberWartet:q('.rcp-buehne .pod-karte.silber').matches('.vs-w'), lage:kopf()};
+      lage:kopf()};
+    for(let i = 0; i < 40 && folge.length < 2; i++) await warte(50);
+    mo.disconnect(); out.wechsel.folge = folge.join();
     // Zurück aus einem Blatt darüber stellt nichts vor.
     K(`closeSheet(true); ${juli}; 'x'`); await warte(500);
     K(`sheetNav(() => showPlayer(players[0].id)); 'x'`); await warte(500);
@@ -6678,7 +6691,7 @@ return JSON.stringify(funde,null,1);
        && !vorst.woche.gross && vorst.woche.licht && vorst.woche.ring,
      'der Wochenrückblick stellt leiser vor: der Held ohne großen Auftritt, mit Licht an der Kante und einem Ring, dann der Rest',
      JSON.stringify(vorst.woche));
-  ok(vorst.wechsel.kopf.length === 0 && !vorst.wechsel.gross && vorst.wechsel.gold && vorst.wechsel.silberWartet,
+  ok(vorst.wechsel.kopf.length === 0 && !vorst.wechsel.gross && vorst.wechsel.gold && vorst.wechsel.folge === 'gold,silber',
      'ein anderer Monat im Blatt: der Kopf steht, der Meister kommt zuerst, ohne Auftritt',
      JSON.stringify(vorst.wechsel));
   const kS = vorst.saison.lage, kW = vorst.wechsel.lage, kWo = vorst.woche.lage;

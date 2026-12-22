@@ -9,7 +9,9 @@
 - **Das Nachholen eines abgebrochenen Nachschreibens** (`_nachholen`, Marke `kicker_nachrechnen`) [§3.1c] läuft nur nach einem Live-Abruf und nur mit der Uhr der Liga: es schreibt abgeleitete Deltas wie das Archiv.
 - **Aus dem Stand wird nur gezeichnet, nie geschrieben.** Kein Archiv, keine Story, kein Karriereende, kein Rückblick, der von selbst aufgeht, keine Migration der Einstellungen: was veröffentlicht oder speichert, hängt am Live-Abruf. Bis er da ist, steht „verbinde…“.
 - Der Live-Abruf mit demselben Fingerabdruck lässt Daten, Töpfe und DOM stehen (`_standGezeigt`); ein anderer ersetzt alles wie ohne Stand.
-- Ebenso ein Abruf am selben Tag, der bringt, was der Speicher schon trägt (`_speicherWieAbruf`; um 23:59 ergeben dieselben Daten eine andere Ansicht): nach dem Speichern ist die Partie lokal angehängt, gezeichnet und ihre Folgen nachgezogen, und der Abruf danach holt nur zurück, was eben geschrieben wurde. Verglichen wird der Inhalt, jsonb-Felder ohne ihre Schlüsselfolge (`_kanonisch`); was das Gerät selbst an den Daten ändert (lokales Profilbild, Regler nur auf dem Gerät), lässt den Vergleich scheitern, und es geht den vollen Weg. Die Spieler kommen dafür in einer Folge, die keine Partie verschiebt (`_spielerFolge`: Anmeldung, dann Kennung), nicht nach Elo.
+- Ebenso ein Abruf am selben Tag, der bringt, was der Speicher schon trägt (`_speicherWieAbruf`; um 23:59 ergeben dieselben Daten eine andere Ansicht): nach dem Speichern ist die Partie lokal angehängt, gezeichnet und ihre Folgen nachgezogen, und der Abruf danach holt nur zurück, was eben geschrieben wurde. Verglichen wird der Inhalt, jsonb-Felder ohne ihre Schlüsselfolge (`_kanonisch`); was das Gerät selbst an den Daten ändert (lokales Profilbild), lässt den Vergleich scheitern, und es geht den vollen Weg. Die Spieler kommen dafür in einer Folge, die keine Partie verschiebt (`_spielerFolge`: Anmeldung, dann Kennung), nicht nach Elo.
+- **Die Partien kommen seitenweise** (`_partienLaden`, `PARTIEN_SEITE`): die Datenbank gibt je Anfrage höchstens 1000 Zeilen zurück und sagt nicht, dass mehr da sind. Bekannte Seiten laden gleichzeitig, sortiert nach Zeit und `id`; scheitert eine, gilt der ganze Abruf als gescheitert.
+- **Was die Liga betrifft, gilt erst, wenn es in der Liga steht**: ein Regler oder Profilbild, dessen Speichern scheitert, bleibt auf keinem Gerät liegen, und die Meldung sagt es.
 - Scheitert der Live-Abruf, bleibt der Stand stehen und ein Hinweis sagt es; die Fehlerkarte kommt nur ohne Stand.
 - Dieselbe Liste leerer Töpfe gilt für Stand und Live-Abruf (`LADEN_TOEPFE`), dasselbe Einbauen (`_datenEinbauen`).
 - Der Service Worker (`src/sw.js`, ausgeliefert als `sw.js`) hält die Seite, das Symbol, die Schriften und die Supabase-Bibliothek: aus dem Topf, im Hintergrund nachgefüllt. Die Antworten der Datenbank hält er nie, und jede Anfrage mit `_cb` geht ans Netz — der Update-Check ganz, `forceReload` holt die Seite frisch und legt sie in den Topf.
@@ -18,7 +20,7 @@
 
 ## Stellen
 
-`01-update.js` (`checkForUpdate`, `_updVersuchen`, `_updImHintergrund`, `_updBelegt`, `_updMelden`, `forceReload`), `04-cache.js` (`_schnittSichern`, `_schnittLaden`), `06c-stand.js`, `06-db.js` (`_loadAllDurchlauf`, `_datenEinbauen`, `_speicherWieAbruf`, `_spielerFolge`, `_overridesNachziehen`, `ligaSchreibtAbgeleitet`, `_datenFrisch`, `autoArchiveSeasons`, `_nachholen`), `29-news-cache.js` (`syncStoriesViaDb`), `29b-news-sync.js` (`_newsAutoSyncTick`), `src/sw.js`, `37-boot.js` (Registrierung), `tools/build.mjs` und Wächter 1 und 5 in `tools/check.mjs`.
+`01-update.js` (`checkForUpdate`, `_updVersuchen`, `_updImHintergrund`, `_updBelegt`, `_updMelden`, `forceReload`), `04-cache.js` (`_schnittSichern`, `_schnittLaden`), `06c-stand.js`, `06-db.js` (`_loadAllDurchlauf`, `_datenEinbauen`, `_speicherWieAbruf`, `_spielerFolge`, `_partienLaden`, `_overridesVerwerfen`, `_avatareNachziehen`, `ligaSchreibtAbgeleitet`, `_datenFrisch`, `autoArchiveSeasons`, `_nachholen`), `29-news-cache.js` (`syncStoriesViaDb`), `29b-news-sync.js` (`_newsAutoSyncTick`), `src/sw.js`, `37-boot.js` (Registrierung), `tools/build.mjs` und Wächter 1 und 5 in `tools/check.mjs`.
 
 ## Prüfung
 
@@ -41,7 +43,7 @@ Karriereende ab und zieht Einstellungen nach. Jede dieser Handlungen aus
 einem alten Stand hätte etwas veröffentlicht, das die Datenbank gerade nicht
 sagt; eine Story aus gestrigen Daten ist mit dem Snapshot-Vertrag [§C33] für
 immer gespeichert. Deshalb trennt `_datenEinbauen` (rein lokal) das Einbauen
-vom Schreiben (`_overridesNachziehen`, Archiv, Sync), und nur der
+vom Schreiben (`_overridesVerwerfen`, `_avatareNachziehen`, Archiv, Sync), und nur der
 Live-Abruf ruft beides.
 
 Gespeichert werden die Antworten, wie sie aus der Datenbank kamen, nicht der

@@ -71,32 +71,21 @@ const LADEN_TOEPFE = ['global', 'stats', 'awards', 'teams', 'allTeamStats', 'per
 // Die vier Antworten in den Zustand einbauen, so wie sie aus der Datenbank
 // kommen. Rein lokal: der Schnellstart baut damit den gespeicherten Stand
 // ein, und der darf nichts schreiben [§3.1b]. Was schreibt, steht in
-// `_overridesNachziehen` und läuft nur nach einem Live-Abruf.
+// `_overridesVerwerfen` und `_avatareNachziehen` und läuft nur nach einem
+// Live-Abruf.
 function _datenEinbauen(roh){
   // Alle Spieler laden (auch hidden) → für Match-Berechnungen nötig
   players=roh.p||[];
-  // Lokaler Fallback: Wenn DB-Spalte avatar_id nicht existiert,
-  // wird Edit aus localStorage übernommen.
+  // Ein Profilbild, das noch nur auf diesem Gerät liegt (`_avatareNachziehen`),
+  // gilt hier, bis es in der Liga steht — sonst verschwände es mit dem ersten
+  // Abruf.
   players.forEach(pp=>{
-    if(pp.avatar_id==null){
-      try{
-        const raw=localStorage.getItem('playerEdit_'+pp.id);
-        if(raw){
-          const e=JSON.parse(raw);
-          if(pp.avatar_id==null && e.avatar_id!=null) pp.avatar_id=e.avatar_id;
-        }
-      }catch(err){}
-    }
+    if(pp.avatar_id!=null) return;
+    const lokal=_avatarLokal(pp.id);
+    if(lokal) pp.avatar_id=lokal;
   });
   matches=roh.m||[];
   if(roh.c)cfg=roh.c;
-  // localStorage-Overrides für neue cfg-Felder, die noch nicht in der DB-Spalte existieren
-  try{
-    const overrides=JSON.parse(localStorage.getItem('cfg_overrides')||'{}');
-    Object.keys(overrides).forEach(k=>{
-      if(overrides[k]!==undefined && overrides[k]!==null) cfg[k]=overrides[k];
-    });
-  }catch(e){}
   seasons=roh.se||[];
 }
 // Die Spieler in einer Folge, die keine Partie verschiebt. Die Datenbank
@@ -134,7 +123,7 @@ function _listeGleich(a, b){
 // trotzdem neue Objekte ein, leerte die Töpfe und zeichnete noch einmal —
 // gemessen bei 14 000 Partien und vierfach gedrosselter CPU sechs Sekunden,
 // in denen die Ansicht stand, die eben schon fertig war. Was das Gerät
-// selbst an den Daten ändert (ein lokales Profilbild, ein Regler, der nur auf dem Gerät steht), lässt den Vergleich
+// selbst an den Daten ändert (ein lokales Profilbild), lässt den Vergleich
 // scheitern; dann geht es den vollen Weg wie bisher.
 function _speicherWieAbruf(roh){
   if(!Array.isArray(matches) || !Array.isArray(players) || !Array.isArray(seasons)) return false;
@@ -142,31 +131,66 @@ function _speicherWieAbruf(roh){
   return _listeGleich(players, roh.p || []) && _listeGleich(seasons, roh.se || [])
     && _listeGleich(matches, roh.m || []);
 }
-// Auto-Migration: wenn die DB inzwischen die Spalten kennt, Overrides
-// synchronisieren und localStorage aufräumen. Läuft fire-and-forget im
-// Hintergrund — blockt loadAll nicht.
-function _overridesNachziehen(){
+// Profilbilder, die nur auf einem Gerät stehen. Lehnte die Datenbank das
+// Speichern ab, auch nur wegen eines Funklochs, legte die App das Bild still
+// in localStorage: sichtbar nur auf dem Gerät, das es gewählt hatte. Neue
+// Bilder gehen nur noch in die Datenbank; die alten schreibt jedes Gerät nach
+// und vergisst sie dann. Hat die Liga inzwischen ein anderes Bild, gewinnt
+// die Liga.
+const AVATAR_LOKAL_LS = 'playerEdit_';
+function _avatarLokal(id){
   try{
-    const overrides=JSON.parse(localStorage.getItem('cfg_overrides')||'{}');
-    const overrideKeys=Object.keys(overrides);
-    if(!overrideKeys.length) return;
-    (async()=>{
-      // Pro Key einzeln updaten: andere bleiben heile wenn einer fehlschlägt
-      const remaining={};
-      for(const k of overrideKeys){
-        try{
-          const o={};o[k]=overrides[k];
-          const {error}=await sb.from('config').update(o).eq('id',1);
-          if(error) remaining[k]=overrides[k];
-          // Bei !error: Spalte existiert nun → Override darf raus
-        }catch(e){ remaining[k]=overrides[k]; }
-      }
-      try{
-        if(Object.keys(remaining).length) localStorage.setItem('cfg_overrides',JSON.stringify(remaining));
-        else localStorage.removeItem('cfg_overrides');
-      }catch(e){}
-    })();
-  }catch(e){}
+    const raw=localStorage.getItem(AVATAR_LOKAL_LS+id);
+    const e=raw?JSON.parse(raw):null;
+    return e && typeof e.avatar_id==='string' ? e.avatar_id : null;
+  }catch(err){ return null; }
+}
+function _avatareNachziehen(roh){
+  (roh||[]).forEach(pp=>{
+    const lokal=_avatarLokal(pp.id);
+    if(!lokal) return;
+    const weg=()=>{ try{ localStorage.removeItem(AVATAR_LOKAL_LS+pp.id); }catch(e){} };
+    if(pp.avatar_id!=null){ weg(); return; }
+    Promise.resolve(sb.from('players').update({avatar_id:lokal}).eq('id',pp.id).is('avatar_id',null))
+      .then(r=>{ if(r && !r.error) weg(); }).catch(()=>{});
+  });
+}
+// Regler gelten für die ganze Liga. Ältere Fassungen legten einen
+// Wert, den die Datenbank ablehnte, in localStorage ab und rechneten auf
+// diesem Gerät damit — mit anderen Gewichten als alle anderen Geräte, deren
+// Elo aber in dieselbe Liga ging. Solche Gerätewerte werden verworfen, nicht
+// nachgeschrieben: ein alter Wert vom Ausprobieren überschriebe sonst den
+// der Liga, sobald die Spalte da ist.
+function _overridesVerwerfen(){
+  try{ localStorage.removeItem('cfg_overrides'); }catch(e){}
+}
+
+// ── Die Partien, seitenweise ─────────────────────────────────────────
+// Die Datenbank gibt auf eine Anfrage höchstens 1000 Zeilen zurück, ohne
+// Fehler und ohne Hinweis. Eine Abfrage „alle Partien, älteste zuerst" hätte
+// ab der tausendundersten die neuen weggelassen: gespeichert, aber auf
+// keinem Gerät zu sehen, und Elo, Rekorde und Stories wären stehen geblieben.
+// Wie viele Seiten es werden, weiß das Gerät aus dem Stand im Speicher; sie
+// laufen gleichzeitig. Nur was darüber hinausgeht, wird nacheinander geholt.
+// Die Folge braucht `id` als zweiten Schlüssel: bei gleicher Zeit wäre sie
+// sonst je Anfrage beliebig, und eine Partie an der Grenze stünde auf zwei
+// Seiten oder auf keiner.
+const PARTIEN_SEITE = 1000;
+async function _partienLaden(){
+  const holen = n => sb.from('matches').select('*')
+    .order('created_at',{ascending:true}).order('id',{ascending:true})
+    .range(n * PARTIEN_SEITE, (n + 1) * PARTIEN_SEITE - 1);
+  const seiten = await Promise.all(
+    Array.from({length:Math.floor((matches || []).length / PARTIEN_SEITE) + 1}, (_, n) => holen(n)));
+  while(true){
+    const fehler = seiten.find(s => s.error);
+    if(fehler) return fehler;
+    if((seiten[seiten.length - 1].data || []).length !== PARTIEN_SEITE) break;
+    seiten.push(await holen(seiten.length));
+  }
+  if(seiten.length === 1) return seiten[0];
+  const da = new Set();
+  return {data:seiten.flatMap(s => s.data || []).filter(m => !da.has(m.id) && da.add(m.id))};
 }
 
 async function _loadAllDurchlauf(){
@@ -182,7 +206,7 @@ async function _loadAllDurchlauf(){
     const abrufBeginn = Date.now();
     const abruf=Promise.allSettled([
       sb.from('players').select('*').order('elo',{ascending:false}),
-      sb.from('matches').select('*').order('created_at',{ascending:true}),
+      _partienLaden(),
       sb.from('config').select('*').eq('id',1).single(),
       sb.from('seasons').select('*').order('start_date',{ascending:false})
     ]).then(a=>{ abrufFertig=true; return a; });
@@ -204,6 +228,9 @@ async function _loadAllDurchlauf(){
     // von jetzt [§C42].
     _partienGeholt = abrufBeginn;
     const [p,m,c,se]=antworten.map(a=>a.value);
+    // Vor dem Einbauen: `_datenEinbauen` setzt ein lokales Bild in dieselben
+    // Objekte, und danach sähe es aus, als stünde es schon in der Liga.
+    _avatareNachziehen(p.data);
     p.data = _spielerFolge(p.data);
     const _fp = JSON.stringify([p.data, m.data, c.data, se.data]);
     // Zweimal am Tag ändert sich etwas ohne neue Partie (`_standTag`). Nur
@@ -239,7 +266,7 @@ async function _loadAllDurchlauf(){
       invalidateCache(LADEN_TOEPFE);
       _standRestEinsetzen(fp);
     }
-    _overridesNachziehen();
+    _overridesVerwerfen();
     // Nur aktive Spieler zählen für Anzeige
     const active=activePlayers();
     setConn(active.length+' Spieler · '+matches.length+' Partien','ok');

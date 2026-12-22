@@ -14,7 +14,7 @@ const ok=(c,s)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+s);}
     await K(`window.__original={from:sb.from,arch:autoArchiveSeasons,sync:syncStoriesViaDb};
       window.__antwort={players,matches,config:cfg,seasons};window.__abfragen=[];
       window.__syncs=0;autoArchiveSeasons=async()=>{};syncStoriesViaDb=async()=>{window.__syncs++};
-      sb.from=table=>{const q={select:()=>q,order:()=>q,eq:()=>q,single:()=>q,
+      sb.from=table=>{const q={select:()=>q,order:()=>q,range:()=>q,eq:()=>q,single:()=>q,
         then:resolve=>{window.__abfragen.push({table,resolve})}};return q;};
       window.__beenden=(fehler=false)=>{const q=window.__abfragen.splice(0);q.forEach(a=>a.resolve(fehler?{error:new Error('Testfehler')}:{data:window.__antwort[a.table]}));};
       _lastLoadFingerprint=JSON.stringify([players,matches,cfg,seasons]);_lastLoadDay=new Date().toDateString();

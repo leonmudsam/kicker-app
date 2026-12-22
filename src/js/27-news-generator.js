@@ -488,7 +488,11 @@ function _buildStories(){
         // zweimal im Feed. Die Zahl steht in der Schlagzeile; hier steht,
         // seit wann. „Seit dem 04.11. gehen drei gemeinsame Spiele in Folge
         // verloren" stand unter „verlieren zusammen zum 3. Mal in Folge".
-        desc: `Ohne gemeinsamen Sieg seit dem ${tagImSatz(t.firstT || t.when)}`,
+        // Am selben Tag die Uhrzeit: „seit dem 11.11." stand sonst unter einer
+        // Karte vom 11.11.
+        desc: tagKey(t.firstT || t.when) === tagKey(t.when)
+          ? `Ohne gemeinsamen Sieg seit ${datumFmt(t.firstT || t.when, 'uhr')} Uhr.`
+          : `Ohne gemeinsamen Sieg seit dem ${tagImSatz(t.firstT || t.when)}`,
         when: t.when,
         prio: STORY_PRIO.team_loss_streak + (t.streak >= 7 ? 4 : 0),
         dataRef: {type:'team_loss_streak', a:t.ids[0], b:t.ids[1], streak:t.streak,
@@ -2417,7 +2421,7 @@ function _buildStories(){
           art: 'potw', ic: 'weekKing', label: 'Player of the Week', held: true,
           pids: res.winners.map(w => w.id), wert: Math.round(main.wr*100) + ' %',
           satz: `${_namenListe(names)} ${names.length > 1 ? 'gewinnen' : 'gewinnt'} `
-              + `${main.wins} von ${main.wins + main.losses} Partien und ${names.length > 1 ? 'haben' : 'hat'} damit die beste Quote.`,
+              + `${main.wins} von ${main.wins + main.losses} Partien und ${names.length > 1 ? 'haben' : 'hat'} damit die beste Siegquote.`,
           potw: {weekKey: _potwKeyOf(range.start), playerId: main.id,
                  playerIds: res.winners.map(w => w.id), wins: main.wins, wr: main.wr}
         });
