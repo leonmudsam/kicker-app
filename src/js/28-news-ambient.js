@@ -396,6 +396,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
         for(const res of kartenVon(idx)){
           const pids = pidsOf(res.dataRef);
           if(ohneNeg && res.dataRef && res.dataRef.neg) continue;
+          // Wer nicht mehr spielt, steht in keinem Durchgang [§C33].
+          if(_ambientVeraltet(res.dataRef, t.key, slot.when.getTime())) continue;
           if(pass < 2){
             // Sowohl heute schon gefeierte (usedPids) als auch in den letzten
             // AMBIENT_PLAYER_COOLDOWN_DAYS Tagen gefeierte (recentPids) Köpfe meiden.
@@ -611,6 +613,13 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     return _memo = {bis, je, ligaN, ligaKn};
   };
   const von = id => lage().je[id] || null;
+  // Wer gerade dabei ist [§C33]: in den AMBIENT_DABEI_TAGE Tagen vor der
+  // Ziehung selbst gespielt. Verglichen wird weiter mit der ganzen aktiven
+  // Liga, genannt nur, wer dabei ist. Gefiltert wird vor dem Los, sonst fiele
+  // die ganze Frage aus, wenn es auf jemanden fällt, der fehlt.
+  const dabei = id => { const x = von(id); return !!x && jetzt - x.t <= AMBIENT_DABEI_TAGE * TAG; };
+  // Auf einem Podest nennt „eng" und „auf" zwei: bewegt hat es einer von ihnen.
+  const podestDabei = c => dabei(c.id) || (!!c.vor && dabei(c.vor));
   // Die letzte Partie eines Spielers bis zur Ziehung: der Anlass der Karte,
   // wo die Karte von seiner Form oder seinem Stand erzählt [§C33].
   const zuletzt = id => (von(id) || {}).t || null;
@@ -844,7 +853,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     if(!(ligaQ > 0)) return null;
     const karte = vz => {
       const neg = vz < 0;
-      const r = besteNach(activePids.filter(id => von(id)), id => {
+      const r = besteNach(activePids.filter(dabei), id => {
         const l = von(id).l30.filter(z => z[1] !== neg), k = l.filter(z => z[2]).length;
         return l.length >= KNAPP30_MIN && k >= KNAPP30_K && k / l.length >= ligaQ + KNAPP30_PLUS ? k / l.length : null; });
       if(!r.length) return null;
@@ -1328,7 +1337,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const l = tabelle(sidJetzt, jetzt), v = tabelle(sidJetzt, ab);
     if(l.length < 5) return null;
     const kand = podestLage(l, v, x => x.elo, () => SPITZE_ENG)
-      .filter(c => aktiv(c.id) && (c.art !== 'podest' || c.vorher - c.platz >= SPITZE_SPRUNG || !c.vorher)
+      .filter(c => aktiv(c.id) && podestDabei(c) && (c.art !== 'podest' || c.vorher - c.platz >= SPITZE_SPRUNG || !c.vorher)
         && (l[platzIn(l, c.id) - 1] || {}).g >= SPITZE_MIN_PARTIEN
         && (c.art !== 'eng' || (l[platzIn(l, c.vor) - 1] || {}).g >= SPITZE_MIN_PARTIEN));
     if(!kand.length) return null;
@@ -1382,8 +1391,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const auf = (a0.elo - b0.elo) - (a.elo - b.elo);
       if(auf >= TAFEL_AUF && a.elo - b.elo > TAFEL_ENG) kand.push({art:'auf', id:b.id, vor:a.id, platz:i + 2, d:auf});
     }
-    if(!kand.length) return null;
-    const c = ziehe(kand, rng), n = nameOf(c.id), x = l[c.platz - 1];
+    const da = kand.filter(podestDabei);
+    if(!da.length) return null;
+    const c = ziehe(da, rng), n = nameOf(c.id), x = l[c.platz - 1];
     const title = c.art === 'spitze' ? (c.ueber ? `${n} überholt ${nameOf(c.ueber)} an der Spitze der Ewigen Tafel` : `${n} führt die Ewige Tafel an`)
       : c.art === 'podest' ? `${n} steht neu auf Platz ${c.platz} der Ewigen Tafel`
       // „rückt 26 Elo an Leon heran" las sich wie ein Abstand von 26 Elo;
@@ -1434,9 +1444,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       else if(vorAb > jetztAb && vorAb - jetztAb >= RENNEN_MIN_ZAHL[art] && (vorAb - jetztAb) / Math.max(1, vorAb) >= RENNEN_AUFHOLEN)
         kand.push({art, an:'auf', p:zwei, q:eins, jetztAb, vorAb, w:2});
     });
-    if(!kand.length) return null;
-    kand.sort((a, b) => b.w - a.w);
-    const c = ziehe(kand, rng), n = nameOf(c.p), o = nameOf(c.q);
+    const da = kand.filter(x => dabei(x.p)).sort((a, b) => b.w - a.w);
+    if(!da.length) return null;
+    const c = ziehe(da, rng), n = nameOf(c.p), o = nameOf(c.q);
     const wortE = {siege:['Siegen', 'Siege', 'Sieg'], partien:['Partien', 'Partien', 'Partie'], tore:['Toren', 'Tore', 'Tor']}[c.art];
     const title = c.an === 'vorbei' ? `${n} überholt ${o} bei den ${wortE[0]} der Laufbahn`
       : `${n} liegt bei den ${wortE[0]} der Laufbahn nur noch ${tausender(String(c.jetztAb))} hinter ${o}`;
@@ -1510,7 +1520,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     if(l.length < 4) return null;
     // Unter PRESTIGE_MIN Punkten ist ein Platz eine Frage der ersten
     // Auszeichnungen: am fünften Tag der Liga stand Maxi mit 29 auf Platz 2.
-    const kand = podestLage(l, v, x => x.p, x => x.p * PRESTIGE_ENG).filter(c => l[c.platz - 1].p >= PRESTIGE_MIN);
+    const kand = podestLage(l, v, x => x.p, x => x.p * PRESTIGE_ENG).filter(c => l[c.platz - 1].p >= PRESTIGE_MIN && podestDabei(c));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id), x = l[c.platz - 1], y = v.find(z => z.id === c.id);
     const title = c.art === 'spitze' ? (c.ueber ? `${n} überholt ${nameOf(c.ueber)} im Prestige` : `${n} führt im Prestige`)
@@ -1562,7 +1572,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const bewegt = x => { const i = r.indexOf(x), nb = [r[i - 1], r[i + 1]].filter(Boolean);
       const vor = rang(r7, x.id);
       return !vor || vor > rang(r, x.id) || nb.some(y => Math.abs(y.n - x.n) <= AUSZ_ENG); };
-    const q = r.filter(x => x.n >= AUSZ_MIN && r.indexOf(x) < 3 && bewegt(x));
+    const q = r.filter(x => x.n >= AUSZ_MIN && r.indexOf(x) < 3 && dabei(x.id) && bewegt(x));
     if(!q.length || r.length < VERGLEICH_ANDERE + 1) return null;
     const c = ziehe(q, rng), n = nameOf(c.id), mon = monatVon(sidJetzt);
     const vor = V.find(x => x.pid === c.id), vorN = vor ? zahl(vor) : 0;
@@ -1591,10 +1601,11 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // Wer gerade SERIE_MIN Partien in Folge gewonnen hat, gegen die eigene
   // beste Serie und die längste der Liga (der Rekord „Der Unaufhaltsame").
   // Eine Serie ist erst ab fünf eine Nachricht: an den echten Partien hatte
-  // fast jeder schon einmal vier in Folge.
+  // fast jeder schon einmal vier in Folge. Und sie läuft nur, solange jemand
+  // spielt: ungerissen bleibt sie auch bei dem, der seit sechs Wochen fehlt.
   const SERIE_MIN = 5;
   T.push({ key:'form_serie', make: rng => {
-    const ids = activePids.filter(id => { const z = vl(id); return z && z.serie >= SERIE_MIN; });
+    const ids = activePids.filter(id => { const z = vl(id); return z && z.serie >= SERIE_MIN && dabei(id); });
     if(!ids.length) return null;
     const r = besteNach(ids, id => vl(id).serie);
     const c = ziehe(r, rng), z = vl(c.id), n = nameOf(c.id);
@@ -1696,7 +1707,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     // derselbe Sprung bis zum Monatsende jeden Tag zur Wahl.
     const l7 = tabelle(sidJetzt, jetzt - 7 * TAG);
     const kand = l.slice(0, 3).map((x, i) => ({x, i, y:v.find(z => z.id === x.id)}))
-      .filter(c => aktiv(c.x.id) && c.y && c.x.g >= VERGLEICH_MIN_PARTIEN && c.y.g >= VERGLEICH_MIN_PARTIEN
+      .filter(c => aktiv(c.x.id) && dabei(c.x.id) && c.y && c.x.g >= VERGLEICH_MIN_PARTIEN && c.y.g >= VERGLEICH_MIN_PARTIEN
         && platzIn(v, c.x.id) - (c.i + 1) >= VERGLEICH_SPRUNG
         && !(platzIn(l7, c.x.id) > 0 && platzIn(l7, c.x.id) <= c.i + 1));
     if(!kand.length) return null;
@@ -1798,7 +1809,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const kand = [];
     ['atk', 'def'].forEach(pos => { if(A[pos].length < 4) return;
       podestLage(A[pos], B[pos], x => x.wert, () => POSITION_ENG)
-        .filter(c => A[pos][c.platz - 1].g >= POSITION_MIN && (c.art !== 'eng' || A[pos][c.platz - 2].g >= POSITION_MIN))
+        .filter(c => podestDabei(c) && A[pos][c.platz - 1].g >= POSITION_MIN && (c.art !== 'eng' || A[pos][c.platz - 2].g >= POSITION_MIN))
         .forEach(c => kand.push(Object.assign(c, {pos}))); });
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id), l = A[c.pos], x = l[c.platz - 1];
@@ -1831,7 +1842,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const kand = [];
     feld.forEach(id => {
       const z = vl(id), x = von(id);
-      if(!z || x.g < NETZ_MIN_PARTIEN) return;
+      if(!z || x.g < NETZ_MIN_PARTIEN || !dabei(id)) return;
       // Wer fehlt, hat in den vierzehn Tagen selbst gespielt: mit jemandem,
       // der seit Wochen nicht kam, ist das Duo kein Ziel, und „Mit Alex …"
       // stand in vierzig Tagen fünfmal über fünf Spielern.
@@ -1878,7 +1889,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     if(abD == null) return null;
     const seitD = datumFmt(new Date(abD), 'tm'), l = liste(jetzt), v = liste(abD);
     if(l.length < 5) return null;
-    const kand = podestLage(l, v, x => x.w / x.g, () => -1).filter(c => (l[c.platz - 1] || {}).g >= DUOLISTE_MIN);
+    const kand = podestLage(l, v, x => x.w / x.g, () => -1).filter(c => (l[c.platz - 1] || {}).g >= DUOLISTE_MIN && c.id.split('|').every(dabei));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), x = l[c.platz - 1], [a, b] = c.id.split('|');
     const nn = `${nameOf(a)} und ${nameOf(b)}`;
@@ -1966,7 +1977,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const ab7 = jetzt - 7 * TAG, imMonat = (k, bis) => D[k].l.filter(e => e[0] <= bis && (seasonOf(new Date(e[0])) || {}).id === sidJetzt);
     const vor7 = ks.slice().sort((a, b) => imMonat(b, ab7).reduce((n, e) => n + e[4], 0) - imMonat(a, ab7).reduce((n, e) => n + e[4], 0) || (a < b ? -1 : 1))[0];
     const se = k => D[k].se[sidJetzt];
-    const q = ks.slice(0, 3).filter((k, i) => k.split('|').every(aktiv)
+    const q = ks.slice(0, 3).filter((k, i) => k.split('|').every(id => aktiv(id) && dabei(id))
       && ((i === 0 && vor7 !== k) || Math.abs(se(k) - se(ks[i === 0 ? 1 : i - 1])) <= DUOSAISON_ENG));
     if(!q.length) return null;
     const k = ziehe(q, rng), i = ks.indexOf(k), d = D[k], [a, b] = k.split('|'), mon = monatVon(sidJetzt);
@@ -2047,7 +2058,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       return {id:x.pid, t, d:t[0] + t[1] + t[2]}; })
       .filter(x => x.d > 0).sort((a, b) => b.d - a.d || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     if(r.length < 3) return null;
-    const kand = r.slice(0, 3).filter(x => x.d >= QUELLEN_MIN);
+    const kand = r.slice(0, 3).filter(x => x.d >= QUELLEN_MIN && dabei(x.id));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id);
     const mehr = r.filter(x => x.d > c.d).length, gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
@@ -2132,6 +2143,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const tagNach = (t0, monate, tage) => { const d = new Date(t0); d.setMonth(d.getMonth() + monate); return d.getTime() + tage * TAG; };
     const kand = [];
     Object.keys(erste).forEach(id => {
+      if(!dabei(id)) return;
       const t0 = erste[id];
       const marken = [[tagNach(t0, 0, 100), 'hundert Tagen'], [tagNach(t0, 6, 0), 'einem halben Jahr']];
       for(let j = 1; j <= 12; j++) marken.push([tagNach(t0, 12 * j, 0), j === 1 ? 'einem Jahr' : `${wort(j)} Jahren`]);

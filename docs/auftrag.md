@@ -43,6 +43,8 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   wenige Spieler, kaum Vergleichswerte) wie in einer großen und langen
   (viele Partien, viele Spieler, wenige Saisons). `tests/ambient` lässt den
   Pool über beide laufen.
+- Ein Fun Fact wirkt nie veraltet: er nennt nur, wer in den letzten vierzehn
+  Tagen selbst gespielt hat [§C33].
 - Ein Fun Fact zählt nie auf einen Anlass hin, den eine Story des Spieltags
   selbst feiert („noch 2 Siege bis zum 200. Sieg“): Marken, Stufen und
   Rekorde feiert die Partie, die sie erreicht [§C33].

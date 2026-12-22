@@ -196,6 +196,32 @@ const AMBIENT_TERMIN = {
   rueckblick_halbzeit: tag => tag.slice(8, 10) === '15',
   rueckblick_jahr:     tag => tag.slice(5, 10) === '01-01',
 };
+// ── Ein Fun Fact über jemanden, der nicht mehr dabei ist [§C33] ─────────
+// Wann jemand bis zu einem Zeitpunkt zuletzt gespielt hat, `null` ohne Partie.
+function _zuletztGespielt(pid, ms){
+  let l = null;
+  for(const m of (matches || [])){
+    if(m.a1 !== pid && m.a2 !== pid && m.b1 !== pid && m.b2 !== pid) continue;
+    const t = mts(m);
+    if(t <= ms && (l == null || t > l)) l = t;
+  }
+  return l;
+}
+function _ambientDabei(pid, ms){
+  const l = _zuletztGespielt(pid, ms);
+  return l != null && ms - l <= AMBIENT_DABEI_TAGE * 86400000;
+}
+// Eine Frage für Ziehung und Anzeige, damit nie eine Karte entsteht, die
+// sofort zurücktritt. Ein Duo und ein Duell brauchen beide; ein Vergleich
+// zweier Plätze braucht einen, denn bewegt hat ihn, wer spielte. Wer in den
+// geladenen Partien gar nicht vorkommt, entscheidet nichts: ein Stand ohne
+// Partien nähme sonst jede Karte aus dem Feed.
+function _ambientVeraltet(d, sub, ms){
+  if(!d || !Number.isFinite(ms) || AMBIENT_TERMIN[sub] || AMBIENT_ABSCHLUSS.includes(sub)) return false;
+  const pids = (Array.isArray(d.ambientPids) ? d.ambientPids : [d.ambientPid]).filter(Boolean);
+  if(!pids.length || !pids.some(p => _zuletztGespielt(p, Infinity) != null)) return false;
+  return d.pairKind ? !pids.every(p => _ambientDabei(p, ms)) : !pids.some(p => _ambientDabei(p, ms));
+}
 function _storyAbgemeldet(s){
   const t = String((s && s.id) || '');
   for(let i = 0; i < STORY_ABGEMELDET.length; i++){
@@ -206,6 +232,7 @@ function _storyAbgemeldet(s){
     const tag = /^ambient_(\d{4}-\d{2}-\d{2})_/.exec(t);
     if(tag && !AMBIENT_TERMIN[sub](tag[1])) return true;
   }
+  if(sub && t.indexOf('ambient_') === 0 && _ambientVeraltet(s.dataRef, sub, new Date(s.when).getTime())) return true;
   return !!sub && AMBIENT_ABGEMELDET.indexOf(sub) >= 0;
 }
 

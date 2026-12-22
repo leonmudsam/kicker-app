@@ -506,6 +506,16 @@ const AMBIENT_SLOTS = [15];
 // nächsten Tages. Jede Partie zählt, auch die eines späteren Ruheständlers
 // [§C40]: gefragt ist, ob die Liga spielt, nicht wer.
 const AMBIENT_RUHE_TAGE = 3;
+// Ein Fun Fact spricht in der Gegenwart: „gewinnt", „steht", „führt". Er gilt
+// nur für jemanden, der in den vierzehn Tagen vor der Karte selbst gespielt
+// hat. Am 22.12. stand „Jannik gewinnt 6 Partien in Folge" über einer
+// letzten Partie vom 12.11., und drei der acht Karten davor nannten Jannik:
+// der erste Durchgang bevorzugt, wer lange keine eigene Karte hatte, und
+// das ist zuerst, wer nicht mehr spielt [§C33].
+const AMBIENT_DABEI_TAGE = 14;
+// Ausgenommen ist, was der Schluss eines Monats entscheidet: diese Karten
+// erzählen vom Monat, nicht von der Form, und stehen nur kurz nach ihm.
+const AMBIENT_ABSCHLUSS = ['chronik_reihe', 'titel_sterne', 'saison_rueckblick'];
 // Die Halbzeit nennt je Position die besten drei des Monats nach Siegquote.
 // Ab vier Partien auf der Position: mit zweien stand ein 2:0 über einem
 // 12:3, und eine Quote aus zwei Partien ist keine Form.
