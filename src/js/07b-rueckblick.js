@@ -95,7 +95,7 @@ function showPotwRecap(opts){
 
     // Die Woche als Zahlen: was die Kopfzeile nicht schon sagt (Partien,
     // Spieler, Tore).
-    const spieltage = new Set(ms.map(m => tagKey(mts(m)))).size;
+    const spieltage = _spieltageIn(ms);
     const eng = ms.filter(m => Math.abs((m.score_a || 0) - (m.score_b || 0)) <= 2).length;
     const duos = new Set(ms.flatMap(m => [paarKey(m.a1, m.a2), paarKey(m.b1, m.b2)])).size;
 

@@ -42,8 +42,9 @@ const PERIODE_MIN_SIEGE = {tag:3, woche:5, monat:10};
 // werden Kalendertage (`tagKey`) über alle Partien der Woche, nicht die
 // eines Spielers.
 const WOCHE_MIN_SPIELTAGE = 2;
+const _spieltageIn = ms => new Set(ms.map(m => tagKey(mts(m)))).size;
 function _wocheHatSpieltage(ms){
-  return new Set(ms.map(m => tagKey(mts(m)))).size >= WOCHE_MIN_SPIELTAGE;
+  return _spieltageIn(ms) >= WOCHE_MIN_SPIELTAGE;
 }
 // ── Einmalig erreichbare Auszeichnungen ─────────────────────────────
 // Eine Schwelle der Laufbahn (die erste Partie, 300 Siege, 20 Siege auf

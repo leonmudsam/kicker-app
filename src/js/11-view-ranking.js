@@ -120,20 +120,7 @@ function formDotsHtml(erg, curStreak){
   return erg.map((w, i) => `<div class="dot ${w ? 'w' : 'l'}${
     glut && i >= erg.length - glut ? ' glut' : ''}"></div>`).join('');
 }
-// ── Die Woche als Zeitraum der Liga ─────────────────────────────────
-// Sie steht in der Leiste erst, wenn die laufende Woche so viele Spieltage
-// hat wie ein Player of the Week (`WOCHE_MIN_SPIELTAGE`), gleich wer an
-// ihnen gespielt hat. Mit einem einzigen Spieltag zeigte sie dieselbe
-// Tabelle wie der Tag noch einmal und einen Spieler der Woche, den die
-// Auszeichnung nicht kennt.
-function ligaWocheOffen(){
-  return _wocheHatSpieltage(matchesInPeriod('week'));
-}
 function _vRankingCore(){
-  // Am Montag beginnt eine Woche ohne Spieltag, und ihr Reiter fällt weg.
-  // Wer am Sonntag auf „Woche" stand, bekäme sonst eine Ansicht, deren
-  // Knopf es nicht mehr gibt, und keiner wäre markiert.
-  if(period==='week' && !ligaWocheOffen()) period='season';
   // Welche Saison gezeigt wird, steht an EINER Stelle — und nur unter
   // „Saison" gibt es dazu etwas zu wählen. Woche, Tag und Gesamt kennen
   // keine Saison.
@@ -142,11 +129,21 @@ function _vRankingCore(){
   // Der Zeitraum ist die erste Wahl dieser Seite, also der äußere Wähler
   // [§C27] — wie „Awards · Rekorde · Chronik" im Awards-Reiter. Als innere
   // Ebene stand er gleichrangig über „Spieler · Teams" und der Metrik.
-  // Die Woche nur ab ihrem zweiten Spieltag (`ligaWocheOffen`).
+  //
+  // Die Woche steht immer da, zwischen Saison und Tag. Eine Zeit lang fehlte
+  // sie bis zu ihrem zweiten Spieltag: die Leiste hatte je nach Wochentag
+  // drei oder vier Knöpfe, und am Montag suchte man die Woche vergeblich.
+  // Dass sie erst ab `WOCHE_MIN_SPIELTAGE` zählt [§C31], sagen jetzt zwei
+  // Zellen neben dem Wort, eine je nötigem Spieltag, in der Sprache des
+  // Streifens darunter (`.lauf-z`): hell ist gespielt. Zählt die Woche,
+  // fallen sie weg; volle Zellen sagten nichts mehr.
+  const wochenTage=_spieltageIn(matchesInPeriod('week')), wocheZaehlt=wochenTage>=WOCHE_MIN_SPIELTAGE;
+  const wochenZellen=wocheZaehlt?'':`<span class="wo-z" role="img" aria-label="${wochenTage} von ${WOCHE_MIN_SPIELTAGE} Spieltagen">${
+    Array.from({length:WOCHE_MIN_SPIELTAGE},(_,i)=>i<wochenTage?'<i class="s"></i>':'<i></i>').join('')}</span>`;
   const periodBar=`
     <div class="ui-switch">
       <button data-period="season" class="${period==='season'?'on':''}">Saison</button>
-      ${ligaWocheOffen()?`<button data-period="week" class="${period==='week'?'on':''}">Woche</button>`:''}
+      <button data-period="week" class="${period==='week'?'on':''}">Woche${wochenZellen}</button>
       <button data-period="day" class="${period==='day'?'on':''}">Tag</button>
       <button data-period="all" class="${period==='all'?'on':''}">Gesamt</button>
     </div>`;
@@ -302,8 +299,13 @@ function _vRankingCore(){
       // Spieler gross genug steht, um es zu tragen; in der Tabelle darunter
       // bleibt es beim Reif, weil eine Zeile die Hoehe nicht hat.
       const titelTxt   = period==='day' ? 'Player of the Day' : 'Player of the Week';
+      // Vor dem zweiten Spieltag gibt es keinen Player of the Week, egal wer
+      // wie oft gewinnt; „ab 5 Siegen" nennte dann die falsche Hürde.
+      const offenTxt   = period==='day' || wocheZaehlt ? 'noch offen'
+                       : `noch offen · ${wochenTage} von ${WOCHE_MIN_SPIELTAGE} Spieltagen`;
       const regelTxt   = period==='day' ? `ab ${PERIODE_MIN_SIEGE.tag} Siegen · die meisten Siege`
-                                        : `ab ${PERIODE_MIN_SIEGE.woche} Siegen · die beste Quote`;
+                       : wocheZaehlt ? `ab ${PERIODE_MIN_SIEGE.woche} Siegen · die beste Quote`
+                       : `ab dem ${WOCHE_MIN_SPIELTAGE}. Spieltag der Woche`;
       const eloLabel   = period==='day' ? 'Elo Tag' : 'Elo Woche';
       if(winner){
         const wp=pmap()[winner.id];
@@ -325,7 +327,7 @@ function _vRankingCore(){
         nebenHtml=`
           <div class="nw-hero">
             <div class="nw-h"><span class="l">${titelTxt}</span><span class="m">${regelTxt}</span></div>
-            <div class="nw-leer">noch offen</div>
+            <div class="nw-leer">${offenTxt}</div>
           </div>`;
       }
 

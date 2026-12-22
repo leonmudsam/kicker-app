@@ -329,6 +329,9 @@
   .lauf-z i.v{background:rgba(190,242,100,.2)}
   .lauf-z i.s{background:var(--acid)}
   .lauf-z i.h{box-shadow:0 0 0 1.5px var(--bg),0 0 0 3px var(--acid)}
+  .wo-z{flex:0 0 auto;display:flex;gap:2px}
+  .wo-z i{width:5px;height:9px;border-radius:1.5px;background:var(--line2)}
+  .wo-z i.s{background:var(--acid)}
 
   .nw-hero{position:relative;background:var(--surface);
     border:1px solid var(--line);border-radius:16px;
@@ -7538,7 +7541,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.14.1c65e68f';
+const BUILD_VERSION='2026.12.22.31d73974';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -10979,7 +10982,7 @@ function showPotwRecap(opts){
     let R;
     try { R = awardRankings('week'); } finally { awWeekStart = vorherWoche; }
 
-    const spieltage = new Set(ms.map(m => tagKey(mts(m)))).size;
+    const spieltage = _spieltageIn(ms);
     const eng = ms.filter(m => Math.abs((m.score_a || 0) - (m.score_b || 0)) <= 2).length;
     const duos = new Set(ms.flatMap(m => [paarKey(m.a1, m.a2), paarKey(m.b1, m.b2)])).size;
 
@@ -13365,17 +13368,16 @@ function formDotsHtml(erg, curStreak){
   return erg.map((w, i) => `<div class="dot ${w ? 'w' : 'l'}${
     glut && i >= erg.length - glut ? ' glut' : ''}"></div>`).join('');
 }
-function ligaWocheOffen(){
-  return _wocheHatSpieltage(matchesInPeriod('week'));
-}
 function _vRankingCore(){
-  if(period==='week' && !ligaWocheOffen()) period='season';
   const sid = ligaSaisonId(), laeuft = ligaSaisonLaeuft();
   const saisonArg = period==='season' ? sid : undefined;
+  const wochenTage=_spieltageIn(matchesInPeriod('week')), wocheZaehlt=wochenTage>=WOCHE_MIN_SPIELTAGE;
+  const wochenZellen=wocheZaehlt?'':`<span class="wo-z" role="img" aria-label="${wochenTage} von ${WOCHE_MIN_SPIELTAGE} Spieltagen">${
+    Array.from({length:WOCHE_MIN_SPIELTAGE},(_,i)=>i<wochenTage?'<i class="s"></i>':'<i></i>').join('')}</span>`;
   const periodBar=`
     <div class="ui-switch">
       <button data-period="season" class="${period==='season'?'on':''}">Saison</button>
-      ${ligaWocheOffen()?`<button data-period="week" class="${period==='week'?'on':''}">Woche</button>`:''}
+      <button data-period="week" class="${period==='week'?'on':''}">Woche${wochenZellen}</button>
       <button data-period="day" class="${period==='day'?'on':''}">Tag</button>
       <button data-period="all" class="${period==='all'?'on':''}">Gesamt</button>
     </div>`;
@@ -13476,8 +13478,11 @@ function _vRankingCore(){
 
     if(period==='week'||period==='day'){
       const titelTxt   = period==='day' ? 'Player of the Day' : 'Player of the Week';
+      const offenTxt   = period==='day' || wocheZaehlt ? 'noch offen'
+                       : `noch offen · ${wochenTage} von ${WOCHE_MIN_SPIELTAGE} Spieltagen`;
       const regelTxt   = period==='day' ? `ab ${PERIODE_MIN_SIEGE.tag} Siegen · die meisten Siege`
-                                        : `ab ${PERIODE_MIN_SIEGE.woche} Siegen · die beste Quote`;
+                       : wocheZaehlt ? `ab ${PERIODE_MIN_SIEGE.woche} Siegen · die beste Quote`
+                       : `ab dem ${WOCHE_MIN_SPIELTAGE}. Spieltag der Woche`;
       const eloLabel   = period==='day' ? 'Elo Tag' : 'Elo Woche';
       if(winner){
         const wp=pmap()[winner.id];
@@ -13499,7 +13504,7 @@ function _vRankingCore(){
         nebenHtml=`
           <div class="nw-hero">
             <div class="nw-h"><span class="l">${titelTxt}</span><span class="m">${regelTxt}</span></div>
-            <div class="nw-leer">noch offen</div>
+            <div class="nw-leer">${offenTxt}</div>
           </div>`;
       }
 
@@ -16491,8 +16496,9 @@ document.addEventListener('keydown', (e) => {
 
 const PERIODE_MIN_SIEGE = {tag:3, woche:5, monat:10};
 const WOCHE_MIN_SPIELTAGE = 2;
+const _spieltageIn = ms => new Set(ms.map(m => tagKey(mts(m)))).size;
 function _wocheHatSpieltage(ms){
-  return new Set(ms.map(m => tagKey(mts(m)))).size >= WOCHE_MIN_SPIELTAGE;
+  return _spieltageIn(ms) >= WOCHE_MIN_SPIELTAGE;
 }
 const badgeEinmalig = (() => {
   const s = new Set(['first_match','games25','games150','games250','wins200','allrounder','def50','atk50',
@@ -20889,7 +20895,7 @@ function erklaerKarte(key, leer){
 
 const HILFE = {
   liga: {titel:'Die Liga', absaetze:[
-    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> steht da, sobald die laufende Woche ${WOCHE_MIN_SPIELTAGE} Spieltage hat, wie der Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.`,
+    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die laufende Kalenderwoche; sie zählt ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, vorher gibt es keinen Player of the Week. Die Zellen am Reiter zeigen, wie viele Spieltage schon gespielt sind. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.`,
     'Die <b>Karriere-Elo</b> ist der Schnitt der Elo, mit der jemand jede Saison beendet hat, gewichtet nach den Partien darin: ein Monat mit 30 Partien zählt dreißigmal so viel wie einer mit einer. Die laufende Saison zählt mit dem Stand von heute. Ein Monat mit wenigen Partien verschiebt sie deshalb kaum.',
     'Jede Partie verschiebt die Elo der vier Spieler. Wie viel, hängt von der Elo aller vier ab: ein Sieg gegen Stärkere bringt mehr, eine Niederlage gegen Schwächere kostet mehr.',
     'In <b>Gesamt</b> sortiert die Leiste über der Liste um: Elo, Siegquote, Torbilanz, Prestige, Partien. <b>Spieler</b> und <b>Teams</b> wechseln zwischen Einzelnen und Duos. Ein Tippen auf einen Namen öffnet das Profil.',
