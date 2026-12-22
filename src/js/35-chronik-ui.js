@@ -561,7 +561,7 @@ function _rekordMeta(d, h){
   const pillen = [];
   if(h && h.zeit) pillen.push(`<span class="rek-p zeit">${esc(String(h.zeit))}</span>`);
   if(d.zeitraum) pillen.push(`<span class="rek-p">${esc(d.zeitraum)}</span>`);
-  if(d.basis > 0) pillen.push(`<span class="rek-p num">${d.basis} P Basis</span>`);
+  if(d.basis > 0) pillen.push(`<span class="rek-p num">${d.basis}\u00a0P\u00a0Basis</span>`);
   return pillen.length ? `<div class="rek-meta">${pillen.join('')}</div>` : '';
 }
 
@@ -583,14 +583,31 @@ function _titlePillHtml(pid){
   if(!b) return '';
   const t = titleTone(b.tone);
   // Ein Banner statt einer Pille: der Beiname ist ein Titel, und die
-  // gestrichelte Pille sah aus wie ein Knopf, der noch lädt. Dass der Monat
-  // noch läuft, sagt die Zeile darunter („läuft"). Eine Schattenseite steht
-  // hier nie (`playerTitleBadge`), das Band ist immer Gold [§C25].
+  // gestrichelte Pille sah aus wie ein Knopf, der noch lädt. Eine
+  // Schattenseite steht hier nie (`playerTitleBadge`), das Band ist immer
+  // Gold [§C25].
+  // Woher der Beiname kommt, steht erst nach einem Tippen darunter [§C45]:
+  // der Monat stand immer da und las sich als Datum des Profils. Dass sich
+  // das Band aufklappen lässt, zeigt kein Pfeil und keine Zeile; nur
+  // Bedienhilfen erfahren es (`aria-expanded`).
   return `<div class="pp-title-row">
-    <span class="pp-banner${b.live ? ' live' : ''}" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="pp-title-pill"><span class="i">${svgI(b.ic)}</span>${esc(b.name)}</span></span>
-    <span class="pp-title-sub num">${esc(b.sub)}</span>
+    <button type="button" class="pp-banner${b.live ? ' live' : ''}" data-band aria-expanded="false" style="--tt:${t.c};--ttr:${t.rgb}">
+      <span class="pp-title-pill"><span class="i">${svgI(b.ic)}</span>${esc(b.name)}</span></button>
+    <div class="pp-title-auf" aria-hidden="true"><div>
+      <span class="pp-title-sub num">Chronik aus ${esc(b.monat)}</span>
+      <span class="pp-title-quelle">„${esc(b.titel)}“${b.live ? ', der Monat läuft noch' : ''}</span>
+    </div></div>
   </div>`;
+}
+function _bandBinden(root){
+  const b = root.querySelector('[data-band]');
+  if(!b) return;
+  b.onclick = e => {
+    e.stopPropagation();
+    const auf = b.parentNode.classList.toggle('open');
+    b.setAttribute('aria-expanded', String(auf));
+    b.nextElementSibling.setAttribute('aria-hidden', String(!auf));
+  };
 }
 
 // Liga-Chronik: oben die Rekorde (wer hält was), darunter die Saison-Titel

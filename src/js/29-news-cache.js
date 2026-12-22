@@ -240,6 +240,10 @@ function _storyAbgemeldet(s){
     const tag = /^ambient_(\d{4}-\d{2}-\d{2})_/.exec(t);
     if(tag && !AMBIENT_TERMIN[sub](tag[1])) return true;
   }
+  // Ein Superlativ gehört dem, der vorn steht: „Henry holt im Dezember die
+  // zweitmeisten Auszeichnungen" war gespeichert, als noch aus den ersten
+  // drei gezogen wurde [§C33].
+  if(sub && t.indexOf('ambient_') === 0 && /\b(zweit|dritt)meiste/.test(String(s.title || ''))) return true;
   if(sub && t.indexOf('ambient_') === 0 && _ambientVeraltet(s.dataRef, sub, new Date(s.when).getTime())) return true;
   return !!sub && AMBIENT_ABGEMELDET.indexOf(sub) >= 0;
 }

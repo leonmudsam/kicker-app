@@ -414,17 +414,18 @@ const _FF_FORM = (() => {
   // Dieselbe Zelle wie in der Matrix der Chronik [§C27]: Farbe und Gewicht
   // der Stufe, das Zeichen des Eintrags, der laufende Monat gestrichelt.
   // Ein Strich heißt gewertet ohne Eintrag, ein leeres Feld nicht gewertet.
+  // Der Name steht im Blatt darunter: in der schmalen Zelle war er „Wec…".
   const chronik = b => {
     const z = (b.z || []);
     if(!pm()[b.p] || !z.length) return '';
     const zellen = z.map((c, i) => {
-      const [sid, kl, ic, kurz, offen] = c;
+      const [sid, kl, ic, , offen] = c;
       const mon = `<small>${esc(String(seasonLabel(sid)).split(' ')[0].slice(0, 3))}</small>`;
       if(kl == null) return `<span class="ff-cr-c" style="--k:${i}"><span class="ff-cr-leer"></span>${mon}</span>`;
       if(!kl) return `<span class="ff-cr-c" style="--k:${i}"><span class="ff-cr-leer gewertet"><span class="lc-dash">—</span></span>${mon}</span>`;
       const t = titleTone(CHRONIK_STUFE_TON[kl] || 'silver');
       return `<span class="ff-cr-c" style="--k:${i}"><span class="lc-cell${offen ? ' live' : ''}" data-kl="${esc(kl)}" style="--tt:${t.c};--ttr:${t.rgb};--k:${i}">`
-        + `<span class="i">${svgI(ic || 'trophy')}</span><span class="n">${esc(kurz || '')}</span></span>${mon}</span>`;
+        + `<span class="i">${svgI(ic || 'trophy')}</span></span>${mon}</span>`;
     }).join('');
     // Wie viele Monate in Folge, sagt der Titel; die Zellen zeigen sie.
     return `<div class="ff-cr-k">${chip(b.p)}${_ffNm(b.p)}</div>`
@@ -634,7 +635,7 @@ const _FF_FORM = (() => {
     const davor = a && a[0] > 0 ? `<span>Davor ${a[0] === 1 ? 'ein Monat' : a[0] + ' Monate'}`
       + (wer ? `, ${a[1] ? (a[1] === 1 ? 'ein Titel' : a[1] + ' Titel') : 'kein Titel'} für ${esc(wer)}` : '') + `</span>` : '';
     return `<div class="ff-ms" style="--n:${m.length}">` + m.map((x, i) => `<span class="ff-ms-c${!b.hl || x[1] === b.hl ? ' hl' : ''}" style="--k:${i}">`
-      + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0])}</small>${STERN}${gesicht(x[1], 30)}${_ffNm(x[1])}`
+      + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0].slice(0, 3))}</small>${STERN}${gesicht(x[1], 30)}${_ffNm(x[1])}`
       + `<b class="num">${zahl(x[2])}</b>${x[4] != null ? `<i class="num">+${zahl(x[2] - x[4])}</i>` : ''}</span>`).join('') + `</div>`
       + `<div class="ff-leg"><span>Elo zum Monatsende und Vorsprung</span>${davor}</div>`;
   };

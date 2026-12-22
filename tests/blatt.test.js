@@ -7683,6 +7683,95 @@ return JSON.stringify(funde,null,1);
     && (w.per !== 'week' || w.karte.includes(w.n + ' von 2 Spieltagen') === w.n < 2)),
     'Der Reiter „Woche" steht bei 320 px immer da, so breit wie die übrigen und nur als Wort; bis die Woche zählt, nennt die Karte die Spieltage', JSON.stringify(wochenReiter));
 
+  // ── Das Titelband sagt seine Herkunft erst auf Tippen [§C39] ───────────
+  // Unter dem Band stand immer „NOVEMBER 2026", ohne zu sagen, was in dem
+  // Monat war. Jetzt trägt der Kopf nur den Beinamen; wer ihn nicht kennt,
+  // tippt darauf. Kein Pfeil und kein Zeigefinger kündigt es an.
+  const titelBand = [];
+  for(const id of JSON.parse(await K(`JSON.stringify(players.filter(p => playerTitleBadge(p.id)).slice(0, 2).map(p => p.id))`))){
+    await page.setViewportSize({width:360, height:800});
+    await K(`closeSheet(true);showPlayer('${id}');0`);
+    await page.waitForTimeout(700);
+    const lage = () => page.evaluate(() => {
+      const z = document.querySelector('#sheet .pp-title-row'), b = z.querySelector('.pp-banner'), a = z.querySelector('.pp-title-auf');
+      if(!a) return {};
+      const c = getComputedStyle(a);
+      return {hoch:Math.round(a.getBoundingClientRect().height), sicht:c.visibility, text:a.innerText.replace(/\s+/g, ' ').trim(),
+        auf:b.getAttribute('aria-expanded'), knopf:b.tagName, zeiger:getComputedStyle(b).cursor, zeichen:b.querySelectorAll('svg').length};
+    });
+    // Bis die Bewegung wirklich zu Ende ist: unter Last lief sie nach einer
+    // festen Wartezeit noch, und das Fach war zu, aber noch „visible".
+    const tippen = () => page.evaluate(async () => {
+      const r = () => new Promise(f => requestAnimationFrame(f));
+      document.querySelector('#sheet .pp-banner').click(); await r(); await r();
+      const a = document.querySelector('#sheet .pp-title-auf');
+      await Promise.all((a ? a.getAnimations() : []).map(x => x.finished.catch(() => 0))); await r();
+    });
+    const zu = await lage(); await tippen(); const auf = await lage(); await tippen(); const wieder = await lage();
+    titelBand.push({zu, auf, wieder});
+  }
+  await K('closeSheet(true);0');
+  ok(titelBand.length === 2 && titelBand.every(b => b.zu.hoch === 0 && b.zu.sicht === 'hidden' && b.zu.auf === 'false' && b.zu.zeichen === 1
+    && b.zu.knopf === 'BUTTON' && b.zu.zeiger === 'default' && b.auf.hoch > 20 && b.auf.auf === 'true' && /^Chronik aus \p{L}+ \d{4} „.+“/iu.test(b.auf.text)
+    && b.wieder.hoch === 0 && b.wieder.sicht === 'hidden'),
+    'Das Titelband im Profil zeigt nur den Beinamen; ein Tippen nennt Monat und Chronik, ein zweites schließt, und kein Zeichen kündigt es an', JSON.stringify(titelBand));
+  // ── Jede Aufschrift bei 360 px in ihrem Kasten ─────────────────────────
+  // Zwei gleiche Hälften im Fuß brachen „Zum Saison-Rückblick" um und ließen
+  // „Zum Positionsverlauf" aus dem Knopf laufen; „Johannes" stand in den
+  // Kacheln der Awards als „Johan-nes".
+  const form = await page.evaluate(() => {
+    const E = window.__k.eval.bind(window.__k), feld = document.createElement('div');
+    feld.style.cssText = 'position:fixed;left:0;top:0;width:270px;visibility:hidden';
+    document.body.appendChild(feld);
+    const zeilen = n => { const g = document.createRange(); g.selectNodeContents(n);
+      return new Set([...g.getClientRects()].filter(x => x.width > .5).map(x => Math.round(x.top / 4))).size; };
+    const fuss = ['Zum Saison-Rückblick', 'Zum Positionsverlauf', 'Zur Rangliste der Duos', 'Zur Chronik'].map(l => {
+      feld.innerHTML = E('blattFussHtml')([{label:l, ic:'verlauf', prim:true}, {label:'Schließen', zu:true}]);
+      const kn = [...feld.querySelectorAll('.btn')], a = kn[0].getBoundingClientRect(), t = document.createRange();
+      t.selectNode(kn[0].lastChild); const w = t.getBoundingClientRect(), i = kn[0].querySelector('svg').getBoundingClientRect();
+      return {l, zeilen:Math.max(...kn.map(b => zeilen(b.lastChild))), frei:Math.round(Math.min(i.left - a.left, a.right - w.right)),
+        zeichen:Math.round(w.left - i.right), reihe:Math.abs(a.top - kn[1].getBoundingClientRect().top) < 2,
+        breit:Math.abs(feld.getBoundingClientRect().right - kn[1].getBoundingClientRect().right) < 2};
+    });
+    feld.remove();
+    return fuss;
+  });
+  ok(form.every(x => x.zeilen === 1 && x.frei >= 8 && x.zeichen >= 4 && x.zeichen <= 10 && x.breit) && form[3].reihe,
+    'Die Knöpfe im Fuß eines Blatts stehen einzeilig, mit dem Zeichen am Wort, und füllen die Breite; zwei kurze teilen sich die Zeile', JSON.stringify(form));
+  await K(`tab='awards';awView='awards';render();0`);
+  await page.waitForTimeout(150);
+  const kacheln = await page.evaluate(() => [...document.querySelectorAll('#main .aw-trophy:not(.gross) .aw-t-name')].map(e => {
+    const paar = /&/.test(e.textContent), alt = e.innerHTML;
+    e.textContent = paar ? 'Johannes & Stefan' : 'Johannes';
+    const n = e.firstChild, w = [...n.textContent.matchAll(/\p{L}{4,}/gu)].map(m => { const g = document.createRange();
+      g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); return new Set([...g.getClientRects()].map(x => Math.round(x.top))).size; });
+    const c = e.closest('.aw-trophy').getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e);
+    const r = {ganz:w.every(x => x === 1), innen:g.getBoundingClientRect().right <= c.right - 6};
+    e.innerHTML = alt; return r;
+  }));
+  ok(kacheln.length > 8 && kacheln.every(x => x.ganz && x.innen),
+    'Ein Name mit acht Buchstaben steht in jeder Kachel der Awards ungetrennt', JSON.stringify(kacheln.filter(x => !x.ganz || !x.innen).length + ' von ' + kacheln.length));
+  // Die Klassen einer Auszeichnung standen als Satz in der Zeile: bei
+  // „Johannes" brach er um, bei den kürzeren Namen nicht. Und in der Reihe
+  // der Monate waren leere Zellen höher als gefüllte, ihr Monat hing tiefer.
+  const reihen = JSON.parse(await K(`(() => {
+    const f = document.createElement('div'), ids = players.slice(0, 3).map(p => p.id), alt = players.slice(0, 3).map(p => p.name);
+    f.className = 'nd'; f.style.cssText = 'position:fixed;left:0;top:0;width:290px;visibility:hidden;transform:none';
+    document.body.appendChild(f);
+    ['Johannes', 'Leo', 'Maximilian'].forEach((n, i) => { players[i].name = n; }); invalidateCache();
+    const pm = pmap();
+    f.innerHTML = '<div class="nd-kl"><div class="nd-kl-z kopf"><span></span><i>Legendär</i><i>Selten</i><i>Gewöhnlich</i></div>'
+      + ids.map(i => '<div class="nd-kl-z"><span>' + esc(pm[i].name) + '</span><b>12</b><b>104</b><b>1230</b></div>').join('') + '</div>';
+    const z = [...f.querySelectorAll('.nd-kl-z:not(.kopf)')].map(e => Math.round(e.getBoundingClientRect().height));
+    const ueber = [...f.querySelectorAll('.nd-kl-z > *')].some(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline');
+    const s = allPastSeasons().slice(0, 3).map(x => x.id || x);
+    f.innerHTML = _faktBild({dataRef:{bild:{f:'chronik', p:ids[0], z:[[s[0], null], [s[1] || s[0], 'selten', 'trophy', 'Wechsel', 0], [s[2] || s[0], 0]]}}}, true);
+    const m = [...f.querySelectorAll('.ff-cr-c small')].map(e => Math.round(e.getBoundingClientRect().top)), n = f.querySelectorAll('.ff-cr .n').length;
+    f.remove(); alt.forEach((n, i) => { players[i].name = n; }); invalidateCache();
+    return JSON.stringify({z, ueber, m, n});
+  })()`));
+  ok(new Set(reihen.z).size === 1 && !reihen.ueber && new Set(reihen.m).size === 1 && reihen.m.length === 3 && !reihen.n,
+    'Die Zeilen der Klassen sind gleich hoch, die Monate einer Chronik-Reihe stehen auf einer Linie', JSON.stringify(reihen));
   await page.setViewportSize({width:430, height:932});
 
   console.log('\n' + '═'.repeat(60));

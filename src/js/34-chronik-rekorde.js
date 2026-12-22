@@ -1320,7 +1320,7 @@ function playerTitleBadge(pid){
     const r = rows[i], t = r.title;
     if(!t || chronikStufe(t.titleId) === 'schatten') continue;
     return {kind:'season', name:chronBeiname(t), titel:t.name, titleId:t.titleId,
-            ic:t.ic, tone:t.tone, sub:r.label + (r.live ? ' · läuft' : ''), live:r.live,
+            ic:t.ic, tone:t.tone, monat:r.label, live:r.live,
             sid:r.sid, ev:t.ev};
   }
   return null;

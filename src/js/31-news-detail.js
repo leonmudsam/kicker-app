@@ -1865,8 +1865,10 @@ function _ndFaktBlatt(s){
   const bild = d.leiter ? '' : _faktBild(s, true);
   // Eine Zeile der Zahlen: was gezählt ist, und der Wert. Mit `pid` führt
   // sie ins Profil, wie jede Zeile mit einem Namen.
-  const zeile = (l, w, id) => `<div class="nd-stat-row"${id && pm[id] ? ` data-pid="${esc(id)}" style="cursor:pointer"` : ''}>`
-    + `<div class="nd-stat-label">${esc(l)}</div><div class="nd-stat-val">${esc(w)}</div></div>`;
+  // Ein Zusatz steht klein unter der Bezeichnung: hinter dem Wert schob er
+  // ihn in eine zweite Zeile, und die Zeilen einer Liste sahen verschieden aus.
+  const zeile = (l, w, id, zusatz) => `<div class="nd-stat-row"${id && pm[id] ? ` data-pid="${esc(id)}" style="cursor:pointer"` : ''}>`
+    + `<div class="nd-stat-label">${esc(l)}${zusatz ? `<small>${esc(zusatz)}</small>` : ''}</div><div class="nd-stat-val">${esc(w)}</div></div>`;
   const vz = n => _spVz(n);
   const profil = id => pm[id] ? {label:'Zum Profil', ic:'user', attr:`data-pid="${esc(id)}"`} : null;
   // Die Wege weiter stehen im Fuß der Story, nicht in der Mitte
@@ -1920,7 +1922,7 @@ function _ndFaktBlatt(s){
         : [prim(profil(b.p)), {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(b.p)}"`}]),
     chronik:(b, ab) => ab('Monat für Monat', (b.z || []).map(c => zeile(String(seasonLabel(c[0])),
         c[1] == null ? 'nicht gewertet' : !c[1] ? 'ohne Eintrag'
-          : (c[3] || '') + ', ' + (CHRONIK_KLASSE_NAME[c[1]] || '') + (c[4] ? ', läuft noch' : ''))).join(''))
+          : (c[3] || '') + ', ' + (CHRONIK_KLASSE_NAME[c[1]] || ''), null, c[4] ? 'läuft noch' : '')).join(''))
       + fuss([{label:'Zur Chronik', ic:'verlauf', attr:'data-ffziel="chronik"', prim:true}, profil(b.p)]),
     // Die Siege und ihre Erwartung stehen hier als Zahl; auf der Karte nur
     // als Bahn, weil der Titel ihren Abstand nennt.
@@ -1989,16 +1991,24 @@ function _ndFaktBlatt(s){
         zeile(pm[x[0]].name, `${_spZahl(x[2])} → ${_spZahl(x[1])}`, x[0])).join(''))
       + fuss([prim(profil(b.hl)), {label:'Zur Ewigen Tafel', ic:'tafelStein', attr:'data-ffziel="ranking:gesamt"'}]),
     meister:(b, ab) => { const m = (b.m || []).filter(x => pm[x[1]]), letzt = m[m.length - 1];
-      return ab('Monat für Monat', m.map(x => zeile(String(seasonLabel(x[0])), `${pm[x[1]].name}, ${x[2]} Elo`
-          + (x[3] && pm[x[3]] ? `, vor ${pm[x[3]].name} mit ${x[4]}` : ''), x[1])).join(''))
+      return ab('Monat für Monat', m.map(x => zeile(String(seasonLabel(x[0])), `${pm[x[1]].name}, ${x[2]} Elo`, x[1],
+          x[3] && pm[x[3]] ? `vor ${pm[x[3]].name} mit ${x[4]}` : '')).join(''))
         + fuss([letzt ? {label:'Zum Saison-Rückblick', ic:'calendar', attr:`data-ffziel="saison:${esc(letzt[0])}"`, prim:true} : null, profil(b.hl)]); },
     leiter:(b, ab) => { const id = (b.hl || [])[b.hl && b.hl.length > 1 ? 1 : 0];
       return (Array.isArray(b.pl) && pm[b.pl[0]] ? ab(b.seit ? 'Seit dem ' + b.seit : 'In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
         + ab('Der Stand am Zeichen', pm[id] ? _newsInsigniumBlock(id) : '')
         + fuss([pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`, prim:true} : null, profil(id)]); },
-    ausbeute:(b, ab) => ab('Nach Klassen', (b.z || []).filter(x => pm[x[0]]).map(x => zeile(pm[x[0]].name,
-        [[x[2], 'legendär'], [x[3], 'selten'], [x[4], 'gewöhnlich']].filter(q => q[0] > 0).map(q => q[0] + ' ' + q[1]).join(', '), x[0])).join(''))
-      + fuss([prim(profil(b.hl)), {label:'Zu den Awards', ic:'medal', attr:'data-ffziel="awards"'}]),
+    // Drei Zahlen je Spieler sind eine Tabelle: als Satz („1 legendär, 5
+    // selten, 29 gewöhnlich") brach die längste Zeile um, die beiden
+    // darunter nicht, und keine Zahl stand unter der, mit der man sie
+    // vergleicht.
+    ausbeute:(b, ab) => { const z = (b.z || []).filter(x => pm[x[0]]);
+      return ab('Nach Klassen', z.length ? `<div class="nd-kl">
+        <div class="nd-kl-z kopf"><span></span>${['legendary', 'rare', 'common'].map(k => `<i class="${k}">${RARITY_META[k].label}</i>`).join('')}</div>
+        ${z.map(x => `<div class="nd-kl-z" data-pid="${esc(x[0])}"><span>${esc(pm[x[0]].name)}</span>${[x[2], x[3], x[4]].map(n =>
+          `<b class="num${n > 0 ? '' : ' leer'}">${n | 0}</b>`).join('')}</div>`).join('')}
+      </div>` : '')
+      + fuss([prim(profil(b.hl)), {label:'Zu den Awards', ic:'medal', attr:'data-ffziel="awards"'}]); },
     serie:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     gipfel:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     // Die Monate stehen unter `mo` (30c `saisons`); hier stand `r`, und die

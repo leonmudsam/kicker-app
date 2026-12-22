@@ -922,6 +922,7 @@ const rankProgHtml = rInfo ? `
   if(tt) tt.onclick=()=>{ sheetNav(()=>showPlayerSeasons(id)); };
   const profil = document.getElementById('sheet');
   _avRingBinden(profil);
+  _bandBinden(profil);
   profil.querySelectorAll('.pp-trophies .pp-tr').forEach(el=>{
     el.onclick=()=>{ sheetNav(()=>showPlayerSeasons(id)); };
   });

@@ -113,9 +113,9 @@
   /* Bei 320 px blieben der Mitte einer Zeile der Ewigen Tafel 71 Pixel,
      Bilanz, Balken und Quote brauchten 120, und die Quote lag unter
      „EINSTEIGER“. Der Balken zeigt dieselbe Zahl wie die Quote daneben; bei
-     so schmalem Bildschirm fällt er weg, in jeder Zeile, damit die Liste
+     so schmalem Bildschirm (und bei 360 px neben „VOLUTENKRANZ“) fällt er weg, in jeder Zeile, damit die Liste
      einheitlich bleibt. */
-  @media (max-width:359px){ .rmeta .wbar{display:none} }
+  @media (max-width:374px){ .rmeta .wbar{display:none} }
   .rval{text-align:right;flex-shrink:0}
   /* Die Elo war in jeder Zeile grün — dieselbe Farbe, die daneben „Sieg"
      heißt. Gold gehört Platz 1, alles andere ist Tinte; die Richtung sagt

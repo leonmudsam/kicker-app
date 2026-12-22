@@ -214,7 +214,7 @@
   .blatt-abschn .ic{font-size:13px;color:var(--faint)}
   /* Der Titel bricht nicht: neben einer langen Zahl stand „Die
      Tafel" in zwei Zeilen. */
-  .blatt-abschn > span{white-space:nowrap}
+  .blatt-abschn > span{min-width:0;text-wrap:balance}
 
   /* ============ [§C12] BOTTOM NAV ============ */
   .botnav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;
@@ -319,9 +319,12 @@
   .blatt-kopf h3{font-size:20px;line-height:1.12}
   .blatt-kopf-t{min-width:0}
   .blatt-kopf .sheet-sub{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-top:5px}
-  .blatt-fuss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
-  .blatt-fuss.eins{grid-template-columns:minmax(0,1fr)}
-  .blatt-fuss .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
+  /* Zwei Knöpfe teilen sich die Zeile; ein langer nimmt sich, was er
+     braucht, und passen beide nicht, steht der zweite darunter. In zwei
+     gleichen Hälften brach „Zum Saison-Rückblick" um, sein Zeichen klebte
+     am Rand, und „Zum Positionsverlauf" lief aus dem Knopf. */
+  .blatt-fuss{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .blatt-fuss .btn{flex:1 1 0;min-width:max-content;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
     font-size:13px;border-radius:12px}
   .blatt-fuss .btn .ic{font-size:15px}
   .buehne{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;

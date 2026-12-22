@@ -893,6 +893,13 @@
 /* Die Revanche: der Stand von damals, der Pfeil, der von heute. */
 .sp-rv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
 .sp-rv-c.re{opacity:.55}
+/* Bei 360 px lagen die Gesichter unter den beiden Ständen und „nach
+   7 Minuten" zwischen ihnen: dort stehen die Paare übereinander. */
+@media (max-width:374px){
+  .sp-rv{gap:4px}
+  .sp-rv .sp-chips{flex-direction:column;gap:2px}
+  .sp-rv .sp-chips > * + *{margin-left:0}
+}
 .sp-rv-m{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:2px}
 .sp-rv-t{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
 .sp-rv-t > i{font:600 8px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
@@ -1935,6 +1942,21 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .nd-ff-mitte .nd-stat-label{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
   .nd-ff-mitte .nd-stat-val{flex:0 0 auto;max-width:100%;margin-left:auto;text-align:right;overflow-wrap:anywhere}
   .ff-zw-m small b{color:var(--ink);font-weight:600}
+  /* Auszeichnungen je Klasse: der Name nimmt, was übrig bleibt, die drei
+     Zahlen stehen in festen Spalten unter ihrer Klasse. */
+  .nd-kl{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 13px}
+  .nd-kl-z{display:grid;grid-template-columns:minmax(0,1fr) 50px 42px 60px;align-items:center;min-height:40px;
+    border-top:1px solid var(--line);font-size:13px}
+  .nd-kl-z:first-child{border-top:0}
+  @media (max-width:340px){ .nd-kl{padding:0 10px} .nd-kl-z{grid-template-columns:minmax(0,1fr) 45px 36px 56px} .nd-kl-z i{font-size:9px} }
+  .nd-kl-z.kopf{min-height:30px}
+  .nd-kl-z[data-pid]{cursor:pointer}
+  .nd-kl-z span{min-width:0;overflow-wrap:anywhere;color:var(--ink2);font-weight:600}
+  .nd-kl-z i{font-style:normal;font-size:9.5px;font-weight:700;text-align:right;color:var(--muted)}
+  .nd-kl-z i.legendary{color:var(--gold)}
+  .nd-kl-z i.rare{color:var(--purple)}
+  .nd-kl-z b{font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--ink);text-align:right}
+  .nd-kl-z b.leer{color:var(--faint)}
 
   .nd-ff-erkl{margin:0 0 12px;font-size:13px}
 
@@ -2028,12 +2050,12 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-cr-c{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
   .ff-cr-c small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
   .ff-cr .lc-cell{width:100%;max-width:64px;cursor:inherit;padding:7px 2px}
-  /* Auf der Karte trägt die Zelle nur ihr Zeichen: der Kurzname stand in
-     8 px und passte bei acht Monaten auf 288 px nicht in 9 px. Das Blatt
-     zeigt ihn, und die Zeilen darunter nennen den ganzen Namen [§C33]. */
-  .ff-cr .lc-cell .n{font-size:9px}
-  .ff:not(.gross) .ff-cr .lc-cell .n{display:none}
-  .ff-cr-leer{display:grid;place-items:center;width:100%;max-width:64px;height:47px;border-radius:11px;
+  /* Die Zelle trägt nur ihr Zeichen, auch im Blatt: der Kurzname stand in
+     der schmalen Zelle als „Wec…". Die Zeilen darunter nennen den ganzen
+     Namen [§C33]. Jede Zelle ist gleich hoch, sonst rutscht der Monat unter
+     einer leeren aus der Reihe. */
+  .ff-cr .lc-cell,.ff-cr-leer{height:40px}
+  .ff-cr-leer{display:grid;place-items:center;width:100%;max-width:64px;border-radius:11px;
     box-shadow:inset 0 0 0 1px var(--line);opacity:.6}
   .ff-cr-leer.gewertet{opacity:1;background:var(--surface2);box-shadow:none}
 
@@ -2708,7 +2730,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 /* Getrennt nach Silben, wo der Browser sie kennt: bei 320 px stand
    „Überholmanö" über „ver". */
 .eh-g-t > b{font-size:11.5px;font-weight:700;line-height:1.2;color:var(--ink);overflow-wrap:break-word;
-  -webkit-hyphens:auto;hyphens:auto}
+  -webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:auto 4 4}
 .eh-g-t > small{font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
 .eh-g-t .eh-q-m{position:absolute;left:0;right:0;bottom:0;height:2px;margin:0;border-radius:0}
 .eh-zeit{margin:8px 2px 2px}

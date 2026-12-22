@@ -279,7 +279,7 @@
     display:flex;gap:8px;align-items:center}
   .rmeta .wbar{flex:0 0 44px;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden}
   .rmeta .wbar i{display:block;height:100%;background:var(--acid)}
-  @media (max-width:359px){ .rmeta .wbar{display:none} }
+  @media (max-width:374px){ .rmeta .wbar{display:none} }
   .rval{text-align:right;flex-shrink:0}
   .rval .big{font-family:'Archivo Black',sans-serif;font-size:19px;color:var(--ink);line-height:1}
   .rval .small{font-size:10px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.08em}
@@ -652,13 +652,18 @@
     font-size:9.5px;font-weight:700;color:var(--ink2);background:var(--surface2);
     border:1px solid rgba(var(--awc-rgb),.35);border-radius:7px;padding:1px 6px;white-space:nowrap;line-height:1.4}
 
-  .aw-t-held{display:flex;align-items:center;gap:9px;min-height:52px;min-width:0}
+  .aw-t-held{display:flex;align-items:center;gap:8px;min-height:52px;min-width:0}
   .aw-t-held > .rav, .aw-t-held > .av, .aw-t-held > .aw-t-paar, .aw-t-held > .aw-t-vier,
   .aw-t-held > .aw-t-leer{flex-shrink:0}
   .aw-t-held > .av{--av:40px}
   .aw-t-wer{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
-  .aw-t-name{font-size:13px;font-weight:700;color:var(--ink);line-height:1.2;overflow-wrap:break-word;hyphens:auto}
-  .aw-t-beleg{font-size:10.5px;color:var(--muted);line-height:1.3;overflow-wrap:break-word;hyphens:auto}
+  .aw-t-name{font-size:13px;font-weight:700;color:var(--ink);line-height:1.2;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4}
+  .aw-t-beleg{font-size:10.5px;color:var(--muted);line-height:1.3;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4;text-wrap:pretty}
+  @media (max-width:374px){
+    .aw-trophy:not(.gross) .aw-t-held{gap:6px}
+    .aw-trophy:not(.gross) .aw-t-held > .rav{--rav:46px}
+    .aw-trophy:not(.gross) .aw-t-name{font-size:12px;letter-spacing:-.01em}
+  }
   .aw-t-leer{width:40px;height:40px;border-radius:50%;
     border:1px dashed var(--line2);display:grid;place-items:center;
     color:var(--faint);font-family:'Sometype Mono',monospace;font-size:15px}
@@ -783,6 +788,7 @@
   .rek-kammern button{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;
     padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
     font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}
+  @media (max-width:340px){ .rek-kammern button{padding:9px 8px;gap:4px;font-size:12px} }
   .rek-kammern button.on{color:var(--ink);background:var(--surface2);border-color:var(--line2);
     box-shadow:inset 0 -2px 0 var(--acid)}
   .rek-kammern button .n{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--faint)}
@@ -842,7 +848,7 @@
     min-width:0;text-align:right;text-wrap:balance}
   .rek.offen .rek-hn{font-style:italic;color:var(--faint)}
   .rek-wz{display:flex;align-items:baseline;gap:8px;margin-top:4px;min-width:0}
-  .rek-ev{font-size:11.5px;color:var(--muted);line-height:1.4;min-width:0}
+  .rek-ev{text-wrap:pretty;font-size:11.5px;color:var(--muted);line-height:1.4;min-width:0}
   .rek-w{flex:0 0 auto;font-family:'Archivo Black',sans-serif;font-size:19px;line-height:1;
     color:var(--gold);text-shadow:0 0 14px rgba(247,207,74,.28);letter-spacing:-.01em}
   .rek.fuegung .rek-w{color:var(--silber);text-shadow:none}
@@ -868,7 +874,8 @@
   .rek-zw{font-size:10.5px;color:var(--muted);white-space:nowrap;max-width:46vw;
     overflow:hidden;text-overflow:ellipsis}
   .rek-zw b{color:var(--ink2);font-weight:700}
-  .rek-meta{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px}
+  .rek-meta{margin-top:6px;font-size:9.5px;line-height:1.5}
+  .rek-p:not(:last-child){margin-right:10px}
   .rek-p{font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
     letter-spacing:.05em;color:var(--faint);line-height:1.45;max-width:100%}
   .rek-p.zeit{color:var(--ink2)}
@@ -1014,7 +1021,7 @@
     font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.14em;
     text-transform:uppercase;color:var(--muted)}
   .blatt-abschn .ic{font-size:13px;color:var(--faint)}
-  .blatt-abschn > span{white-space:nowrap}
+  .blatt-abschn > span{min-width:0;text-wrap:balance}
 
   .botnav{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:520px;margin:0 auto;
     padding:8px 10px calc(8px + var(--safe-bot));
@@ -1098,9 +1105,8 @@
   .blatt-kopf h3{font-size:20px;line-height:1.12}
   .blatt-kopf-t{min-width:0}
   .blatt-kopf .sheet-sub{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-top:5px}
-  .blatt-fuss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:18px}
-  .blatt-fuss.eins{grid-template-columns:minmax(0,1fr)}
-  .blatt-fuss .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
+  .blatt-fuss{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .blatt-fuss .btn{flex:1 1 0;min-width:max-content;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 10px;
     font-size:13px;border-radius:12px}
   .blatt-fuss .btn .ic{font-size:15px}
   .buehne{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;
@@ -2594,7 +2600,7 @@
   .nw-ic{flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;
     color:var(--muted)}
   .nw-ic svg{width:15px;height:15px;display:block}
-  .nw-label{flex:1 1 auto;min-width:0;font-family:'Archivo Black',sans-serif;
+  .nw-label{text-wrap:pretty;flex:1 1 auto;min-width:0;font-family:'Archivo Black',sans-serif;
     font-size:12px;letter-spacing:-.01em;color:var(--ink);line-height:1.25}
   .nw-kl{flex:0 0 auto;padding:1px 6px;border-radius:5px;
     background:rgba(167,139,250,.14);border:1px solid rgba(167,139,250,.38);
@@ -2605,7 +2611,7 @@
     letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
   .nw-wert{margin-left:auto;font-family:'Sometype Mono',monospace;font-size:12px;
     color:var(--gold);white-space:nowrap}
-  .nw-satz{font-size:11.5px;line-height:1.45;color:var(--ink2);margin-top:5px}
+  .nw-satz{text-wrap:pretty;font-size:11.5px;line-height:1.45;color:var(--ink2);margin-top:5px}
 
   .nd-held{display:flex;align-items:center;gap:13px;padding:2px 0 4px;cursor:pointer}
   .nd-held-duo{cursor:default}
@@ -2757,12 +2763,12 @@
   .nd-title-wrap{flex:1;min-width:0}
   .nd-cat{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;
     font-family:'Sometype Mono',monospace;color:var(--story,var(--muted));margin-bottom:3px}
-  .nd-title{font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1.2;letter-spacing:-.01em}
+  .nd-title{text-wrap:balance;font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1.2;letter-spacing:-.01em}
   .nd-when{color:var(--muted);font-size:9.5px;font-family:'Sometype Mono',monospace;
     margin-top:5px;letter-spacing:.04em}
-  .nd-desc{color:var(--ink2);font-size:12.5px;line-height:1.5;
+  .nd-desc{text-wrap:pretty;color:var(--ink2);font-size:12.5px;line-height:1.5;
     background:var(--surface);border-radius:10px;padding:11px 13px;margin-bottom:12px}
-  .nd-section{font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;
+  .nd-section{text-wrap:balance;font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;
     color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace;margin:14px 0 8px}
   .nd-stat-row{display:flex;align-items:center;justify-content:space-between;
     padding:9px 12px;background:var(--surface);border:1px solid var(--line);
@@ -2868,6 +2874,7 @@
     background:var(--line2);z-index:1}
   .nd-chance-z{display:flex;justify-content:space-between;gap:10px;margin-top:8px;
     font-family:'Sometype Mono',monospace;font-size:10px;color:var(--muted)}
+  .nd-chance-z span+span{white-space:nowrap}
   .nd-chance-z b{font-family:'Archivo Black',sans-serif;font-size:12px;color:var(--ink)}
   .nd-elo{display:flex;align-items:center;gap:9px;padding:8px 12px;
     background:var(--surface);border:1px solid var(--line);
@@ -4131,8 +4138,9 @@
     font-family:'Sometype Mono',monospace}
   .tun .w b{color:var(--ink2);font-weight:700}
 
-  .pp-title-row{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+  .pp-title-row{display:flex;flex-direction:column;align-items:center;margin-top:10px;padding-bottom:5px}
   .pp-banner{position:relative;display:inline-flex;isolation:isolate;padding:0 11px}
+  button.pp-banner{border:0;background:none;font:inherit;color:inherit;cursor:default;-webkit-tap-highlight-color:transparent}
   .pp-banner::before,.pp-banner::after{content:"";position:absolute;top:4px;bottom:-4px;width:24px;z-index:-1;
     box-shadow:inset 0 1px 0 rgba(var(--ttr,247,207,74),.45),inset 0 -1px 0 rgba(var(--ttr,247,207,74),.2)}
   .pp-banner::before{left:0;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,7px 50%);
@@ -4167,6 +4175,15 @@
   @media (prefers-reduced-motion:reduce){.pp-title-pill::after{animation:none;opacity:0}}
   .pp-title-pill .i{display:flex}
   .pp-title-pill .i svg{width:14px;height:14px}
+  .pp-title-auf{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden}
+  .pp-title-auf>div{min-height:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+  .pp-title-auf .pp-title-sub{padding-top:10px}
+  .pp-title-row.open .pp-title-auf{grid-template-rows:1fr;opacity:1;visibility:visible}
+  .pp-title-quelle{font-size:12.5px;line-height:1.35;color:var(--ink2);padding-bottom:2px}
+  @media (prefers-reduced-motion:no-preference){
+    .pp-title-auf{transition:grid-template-rows .28s cubic-bezier(.2,.8,.3,1),opacity .22s ease,visibility 0s .28s}
+    .pp-title-row.open .pp-title-auf{transition-delay:0s}
+  }
   .pp-title-sub{display:flex;align-items:center;gap:7px;font-size:9.5px;letter-spacing:.12em;
     text-transform:uppercase;color:var(--muted)}
   .pp-title-sub::before,.pp-title-sub::after{content:"";width:16px;height:1px;
@@ -5629,6 +5646,11 @@
 
 .sp-rv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
 .sp-rv-c.re{opacity:.55}
+@media (max-width:374px){
+  .sp-rv{gap:4px}
+  .sp-rv .sp-chips{flex-direction:column;gap:2px}
+  .sp-rv .sp-chips > * + *{margin-left:0}
+}
 .sp-rv-m{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;align-items:center;gap:2px}
 .sp-rv-t{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
 .sp-rv-t > i{font:600 8px 'Sometype Mono',monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
@@ -6520,6 +6542,19 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .nd-ff-mitte .nd-stat-label{flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
   .nd-ff-mitte .nd-stat-val{flex:0 0 auto;max-width:100%;margin-left:auto;text-align:right;overflow-wrap:anywhere}
   .ff-zw-m small b{color:var(--ink);font-weight:600}
+  .nd-kl{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 13px}
+  .nd-kl-z{display:grid;grid-template-columns:minmax(0,1fr) 50px 42px 60px;align-items:center;min-height:40px;
+    border-top:1px solid var(--line);font-size:13px}
+  .nd-kl-z:first-child{border-top:0}
+  @media (max-width:340px){ .nd-kl{padding:0 10px} .nd-kl-z{grid-template-columns:minmax(0,1fr) 45px 36px 56px} .nd-kl-z i{font-size:9px} }
+  .nd-kl-z.kopf{min-height:30px}
+  .nd-kl-z[data-pid]{cursor:pointer}
+  .nd-kl-z span{min-width:0;overflow-wrap:anywhere;color:var(--ink2);font-weight:600}
+  .nd-kl-z i{font-style:normal;font-size:9.5px;font-weight:700;text-align:right;color:var(--muted)}
+  .nd-kl-z i.legendary{color:var(--gold)}
+  .nd-kl-z i.rare{color:var(--purple)}
+  .nd-kl-z b{font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--ink);text-align:right}
+  .nd-kl-z b.leer{color:var(--faint)}
 
   .nd-ff-erkl{margin:0 0 12px;font-size:13px}
 
@@ -6599,9 +6634,8 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-cr-c{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
   .ff-cr-c small{font-size:9px;letter-spacing:.06em;text-transform:uppercase}
   .ff-cr .lc-cell{width:100%;max-width:64px;cursor:inherit;padding:7px 2px}
-  .ff-cr .lc-cell .n{font-size:9px}
-  .ff:not(.gross) .ff-cr .lc-cell .n{display:none}
-  .ff-cr-leer{display:grid;place-items:center;width:100%;max-width:64px;height:47px;border-radius:11px;
+  .ff-cr .lc-cell,.ff-cr-leer{height:40px}
+  .ff-cr-leer{display:grid;place-items:center;width:100%;max-width:64px;border-radius:11px;
     box-shadow:inset 0 0 0 1px var(--line);opacity:.6}
   .ff-cr-leer.gewertet{opacity:1;background:var(--surface2);box-shadow:none}
 
@@ -7173,7 +7207,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
 .eh-g-o{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px}
 .eh-g-o em{font-style:normal;font-family:'Sometype Mono',monospace;font-size:11.5px;font-weight:700;color:var(--gold)}
 .eh-g-t > b{font-size:11.5px;font-weight:700;line-height:1.2;color:var(--ink);overflow-wrap:break-word;
-  -webkit-hyphens:auto;hyphens:auto}
+  -webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:auto 4 4}
 .eh-g-t > small{font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted)}
 .eh-g-t .eh-q-m{position:absolute;left:0;right:0;bottom:0;height:2px;margin:0;border-radius:0}
 .eh-zeit{margin:8px 2px 2px}
@@ -7539,7 +7573,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.22.2cf928ed';
+const BUILD_VERSION='2026.12.22.2f101b8f';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -14906,11 +14940,11 @@ const AW_WERT = {
   giantSlayer: {l:R=>R.giantSlayerList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'Siegquote gegen Stärkere', b:x=>x.wins+' von '+x.games+' Partien gewonnen', f:x=>x.v},
   favoritenschreck:{l:R=>R.favoritenschreckList, s:x=>x.v, z:x=>x.v, e:()=>'Elo überwunden', b:x=>standFuer(x.m)+' am '+datumFmt(x.m.created_at, 'tmx')},
   rivalry:     {l:R=>R.rivalryList, ids:x=>[...x.idsA, ...x.idsB], s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Duelle', f:x=>x.pct},
-  scorer:      {l:R=>R.scorer, s:x=>Math.round(x.avg*10), z:x=>'Ø '+komma(x.avg,1), e:()=>'Tore je Partie', b:x=>'aus '+x.g+' Sturmpartien', f:x=>x.avg},
-  wall:        {l:R=>R.wall, s:x=>-Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Abwehrpartien', f:x=>x.v/x.g},
+  scorer:      {l:R=>R.scorer, s:x=>Math.round(x.avg*10), z:x=>'Ø '+komma(x.avg,1), e:()=>'Tore je Partie', b:x=>'aus '+x.g+' Sturm\u00adpartien', f:x=>x.avg},
+  wall:        {l:R=>R.wall, s:x=>-Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Abwehr\u00adpartien', f:x=>x.v/x.g},
   ice:         {l:R=>R.iceList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg zu null','Siege zu null'), b:()=>'in der Abwehr', gilt:x=>x.v>=1},
   plusMinus:   {l:R=>R.plusMinusList, s:x=>Math.round(x.v*10), z:x=>{ const v=Math.round(x.v*10)/10; return 'Ø '+(v>=0?'+':'−')+komma(Math.abs(v), 1); }, e:()=>'Torbilanz je Partie', b:x=>x.gf+':'+x.ga+' aus '+x.g+' Partien', f:x=>x.v},
-  endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Begegnungen', f:x=>x.pct},
+  endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Begeg\u00adnungen', f:x=>x.pct},
   clutch:      {l:R=>R.clutchList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote in engen Partien', b:x=>x.w+' von '+x.g+' engen Partien gewonnen', f:x=>x.wr},
   carryKing:   {l:R=>R.carryList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg mit dem Schwächsten','Siege mit dem Schwächsten'), gilt:x=>x.v>=1},
   solo:        {l:R=>R.soloList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote als Stärkster', b:x=>x.w+' von '+x.g+' Partien gewonnen', f:x=>x.wr},
@@ -14922,8 +14956,8 @@ const AW_WERT = {
   coldStreak:  {l:R=>R.coldStreak, s:x=>x.v, z:x=>x.v, e:()=>'Niederlagen in Folge', b:()=>'läuft noch', lauf:true, gilt:x=>x.v>=2},
   lossStreaks: {l:R=>R.lossStreaks, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Niederlage in Folge','Niederlagen in Folge'), lauf:true},
   formtief:    {l:R=>R.formtief, s:x=>Math.round(x.drop), z:x=>'−'+Math.round(x.drop), e:()=>'Elo unter dem Hoch', b:x=>'Hoch '+mitMinus(x.peak)+', jetzt '+mitMinus(x.cur)},
-  worstAtk:    {l:R=>R.worstAtk, s:x=>-Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Tore je Partie', b:x=>'aus '+x.g+' Sturmpartien', f:x=>x.v/x.g},
-  worstDef:    {l:R=>R.worstDef, s:x=>Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Abwehrpartien', f:x=>x.v/x.g},
+  worstAtk:    {l:R=>R.worstAtk, s:x=>-Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Tore je Partie', b:x=>'aus '+x.g+' Sturm\u00adpartien', f:x=>x.v/x.g},
+  worstDef:    {l:R=>R.worstDef, s:x=>Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Abwehr\u00adpartien', f:x=>x.v/x.g},
   zirkus:      {l:R=>R.zirkusList, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'der Niederlagen hoch', b:x=>x.v+' von '+x.g+' Niederlagen', f:x=>x.pct},
   worstTeam:   {l:R=>R.worstTeam, s:x=>-Math.round(x.w/x.g*100), z:x=>_awPz(x.w/x.g), e:()=>'Siegquote', b:x=>x.w+' von '+x.g+' Partien gewonnen', f:x=>x.w/x.g},
   baustelle:   {l:R=>R.baustelleList, s:x=>x.best, z:x=>x.best, e:x=>_awN(x.best,'Niederlage in Folge','Niederlagen in Folge'), b:x=>x.cur===x.best&&x.cur>0?'läuft noch':'', lauf:true},
@@ -18696,6 +18730,7 @@ const rankProgHtml = rInfo ? `
   if(tt) tt.onclick=()=>{ sheetNav(()=>showPlayerSeasons(id)); };
   const profil = document.getElementById('sheet');
   _avRingBinden(profil);
+  _bandBinden(profil);
   profil.querySelectorAll('.pp-trophies .pp-tr').forEach(el=>{
     el.onclick=()=>{ sheetNav(()=>showPlayerSeasons(id)); };
   });
@@ -24971,15 +25006,13 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const bewegt = x => { const i = r.indexOf(x), nb = [r[i - 1], r[i + 1]].filter(Boolean);
       const vor = rang(r7, x.id);
       return !vor || vor > rang(r, x.id) || nb.some(y => Math.abs(y.n - x.n) <= AUSZ_ENG); };
-    const q = r.filter(x => x.n >= AUSZ_MIN && r.indexOf(x) < 3 && dabei(x.id) && bewegt(x));
+    const q = r.filter(x => x.n >= AUSZ_MIN && x.n === r[0].n && dabei(x.id) && bewegt(x));
     if(!q.length || r.length < VERGLEICH_ANDERE + 1) return null;
     const c = ziehe(q, rng), n = nameOf(c.id), mon = monatVon(sidJetzt);
     const vor = V.find(x => x.pid === c.id), vorN = vor ? zahl(vor) : 0;
-    const allein = c === r[0] && (!r[1] || r[1].n < c.n);
-    const mehr = r.filter(x => x.n > c.n).length, gleich = r.filter(x => x !== c && x.n === c.n).map(x => nameOf(x.id));
-    const title = allein ? `${n} holt im ${mon} die meisten Auszeichnungen`
-      : !mehr ? `${n} holt im ${mon} so viele Auszeichnungen wie ${_namenListe(gleich)}`
-      : `${n} holt im ${mon} die ${mehr === 1 ? 'zweit' : 'dritt'}meisten Auszeichnungen`;
+    const gleich = r.filter(x => x !== c && x.n === c.n).map(x => nameOf(x.id));
+    const title = gleich.length ? `${n} holt im ${mon} so viele Auszeichnungen wie ${_namenListe(gleich)}`
+      : `${n} holt im ${mon} die meisten Auszeichnungen`;
     const vorGespielt = lage().bis.some(m => (seasonOf(m.created_at) || {}).id === vs);
     const desc = `Gezählt ist jede Auszeichnung seit Beginn des ${mon}, so wie im Rückblick des Monats. `
       + `Genannt wird ab ${AUSZ_MIN} Auszeichnungen. `
@@ -25323,13 +25356,12 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       return {id:x.pid, t, d:t[0] + t[1] + t[2]}; })
       .filter(x => x.d > 0).sort((a, b) => b.d - a.d || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     if(r.length < 3) return null;
-    const kand = r.slice(0, 3).filter(x => x.d >= QUELLEN_MIN && dabei(x.id));
+    const kand = r.filter(x => x.d === r[0].d && x.d >= QUELLEN_MIN && dabei(x.id));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id);
-    const mehr = r.filter(x => x.d > c.d).length, gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
-    const title = !mehr && gleich.length ? `${n} holt in vierzehn Tagen so viel Prestige wie ${_namenListe(gleich)}`
-      : !mehr ? `${n} holt in vierzehn Tagen das meiste Prestige`
-      : `${n} holt in vierzehn Tagen das ${mehr === 1 ? 'zweit' : 'dritt'}meiste Prestige`;
+    const gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
+    const title = gleich.length ? `${n} holt in vierzehn Tagen so viel Prestige wie ${_namenListe(gleich)}`
+      : `${n} holt in vierzehn Tagen das meiste Prestige`;
     const plus = c.t.map(v => Math.max(0, v)), summe = plus.reduce((a, v) => a + v, 0), k = plus.indexOf(Math.max(...plus));
     const haupt = summe > 0 && plus[k] / summe >= .6 ? ['auszeichnung', 'monat', 'rekord'][k] : null;
     const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden. Gezählt ist, was seit dem ${seit14} dazukam; `
@@ -25353,15 +25385,14 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       if(N < TEMPO_MIN || s[N - 1][0] < ab14) return;
       const feld = Object.keys(seq).filter(q => seq[q].length >= N).map(q => ({id:q, w:siegeBis(seq[q], N)}));
       if(feld.length < TEMPO_VERGLEICH + 1) return;
-      const mein = feld.find(x => x.id === id), mehr = feld.filter(x => x.w > mein.w).length;
-      if(mehr <= 1) kand.push({id, N, mehr, w:mein.w, feld, t:s[N - 1][0]});
+      const w = feld.find(x => x.id === id).w;
+      if(!feld.some(x => x.w > w)) kand.push({id, N, w, feld, t:s[N - 1][0]});
     });
     if(!kand.length) return null;
-    kand.sort((a, b) => a.mehr - b.mehr || b.N - a.N || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    kand.sort((a, b) => b.N - a.N || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     const c = ziehe(kand, rng), n = nameOf(c.id), N = tausender(String(c.N));
     const gleich = c.feld.filter(x => x.id !== c.id && x.w === c.w).map(x => nameOf(x.id));
-    const title = c.mehr ? `${n} holte in den ersten ${N} Partien die zweitmeisten Siege der Liga`
-      : gleich.length ? `${n} holte in den ersten ${N} Partien so viele Siege wie ${_namenListe(gleich)}`
+    const title = gleich.length ? `${n} holte in den ersten ${N} Partien so viele Siege wie ${_namenListe(gleich)}`
       : `${n} holte in den ersten ${N} Partien mehr Siege als jeder andere`;
     const meiste = Object.keys(seq).sort((a, b) => siegeBis(seq[b], seq[b].length) - siegeBis(seq[a], seq[a].length)
       || nameOf(a).localeCompare(nameOf(b), 'de'))[0];
@@ -25589,6 +25620,7 @@ function _storyAbgemeldet(s){
     const tag = /^ambient_(\d{4}-\d{2}-\d{2})_/.exec(t);
     if(tag && !AMBIENT_TERMIN[sub](tag[1])) return true;
   }
+  if(sub && t.indexOf('ambient_') === 0 && /\b(zweit|dritt)meiste/.test(String(s.title || ''))) return true;
   if(sub && t.indexOf('ambient_') === 0 && _ambientVeraltet(s.dataRef, sub, new Date(s.when).getTime())) return true;
   return !!sub && AMBIENT_ABGEMELDET.indexOf(sub) >= 0;
 }
@@ -30668,13 +30700,13 @@ const _FF_FORM = (() => {
     const z = (b.z || []);
     if(!pm()[b.p] || !z.length) return '';
     const zellen = z.map((c, i) => {
-      const [sid, kl, ic, kurz, offen] = c;
+      const [sid, kl, ic, , offen] = c;
       const mon = `<small>${esc(String(seasonLabel(sid)).split(' ')[0].slice(0, 3))}</small>`;
       if(kl == null) return `<span class="ff-cr-c" style="--k:${i}"><span class="ff-cr-leer"></span>${mon}</span>`;
       if(!kl) return `<span class="ff-cr-c" style="--k:${i}"><span class="ff-cr-leer gewertet"><span class="lc-dash">—</span></span>${mon}</span>`;
       const t = titleTone(CHRONIK_STUFE_TON[kl] || 'silver');
       return `<span class="ff-cr-c" style="--k:${i}"><span class="lc-cell${offen ? ' live' : ''}" data-kl="${esc(kl)}" style="--tt:${t.c};--ttr:${t.rgb};--k:${i}">`
-        + `<span class="i">${svgI(ic || 'trophy')}</span><span class="n">${esc(kurz || '')}</span></span>${mon}</span>`;
+        + `<span class="i">${svgI(ic || 'trophy')}</span></span>${mon}</span>`;
     }).join('');
     return `<div class="ff-cr-k">${chip(b.p)}${_ffNm(b.p)}</div>`
       + `<div class="ff-cr" style="--n:${Math.min(8, z.length)}">${zellen}</div>`;
@@ -30805,7 +30837,7 @@ const _FF_FORM = (() => {
     const davor = a && a[0] > 0 ? `<span>Davor ${a[0] === 1 ? 'ein Monat' : a[0] + ' Monate'}`
       + (wer ? `, ${a[1] ? (a[1] === 1 ? 'ein Titel' : a[1] + ' Titel') : 'kein Titel'} für ${esc(wer)}` : '') + `</span>` : '';
     return `<div class="ff-ms" style="--n:${m.length}">` + m.map((x, i) => `<span class="ff-ms-c${!b.hl || x[1] === b.hl ? ' hl' : ''}" style="--k:${i}">`
-      + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0])}</small>${STERN}${gesicht(x[1], 30)}${_ffNm(x[1])}`
+      + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0].slice(0, 3))}</small>${STERN}${gesicht(x[1], 30)}${_ffNm(x[1])}`
       + `<b class="num">${zahl(x[2])}</b>${x[4] != null ? `<i class="num">+${zahl(x[2] - x[4])}</i>` : ''}</span>`).join('') + `</div>`
       + `<div class="ff-leg"><span>Elo zum Monatsende und Vorsprung</span>${davor}</div>`;
   };
@@ -33255,8 +33287,8 @@ function _ndMarkenBlatt(s){
 function _ndFaktBlatt(s){
   const d = s.dataRef || {}, pm = pmap(), pid = d.ambientPid;
   const bild = d.leiter ? '' : _faktBild(s, true);
-  const zeile = (l, w, id) => `<div class="nd-stat-row"${id && pm[id] ? ` data-pid="${esc(id)}" style="cursor:pointer"` : ''}>`
-    + `<div class="nd-stat-label">${esc(l)}</div><div class="nd-stat-val">${esc(w)}</div></div>`;
+  const zeile = (l, w, id, zusatz) => `<div class="nd-stat-row"${id && pm[id] ? ` data-pid="${esc(id)}" style="cursor:pointer"` : ''}>`
+    + `<div class="nd-stat-label">${esc(l)}${zusatz ? `<small>${esc(zusatz)}</small>` : ''}</div><div class="nd-stat-val">${esc(w)}</div></div>`;
   const vz = n => _spVz(n);
   const profil = id => pm[id] ? {label:'Zum Profil', ic:'user', attr:`data-pid="${esc(id)}"`} : null;
   let wege = null;
@@ -33297,7 +33329,7 @@ function _ndFaktBlatt(s){
         : [prim(profil(b.p)), {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(b.p)}"`}]),
     chronik:(b, ab) => ab('Monat für Monat', (b.z || []).map(c => zeile(String(seasonLabel(c[0])),
         c[1] == null ? 'nicht gewertet' : !c[1] ? 'ohne Eintrag'
-          : (c[3] || '') + ', ' + (CHRONIK_KLASSE_NAME[c[1]] || '') + (c[4] ? ', läuft noch' : ''))).join(''))
+          : (c[3] || '') + ', ' + (CHRONIK_KLASSE_NAME[c[1]] || ''), null, c[4] ? 'läuft noch' : '')).join(''))
       + fuss([{label:'Zur Chronik', ic:'verlauf', attr:'data-ffziel="chronik"', prim:true}, profil(b.p)]),
     chemie:(b, ab) => (b.g > 0 ? ab('Zusammen', zeile('Siege', String(b.w | 0)) + zeile('Nach Elo erwartet', String(Math.round(Number(b.e) || 0)))) : '')
       + ab(pm[b.a] && pm[b.b] ? `Die letzten zehn Partien von ${pm[b.a].name} und ${pm[b.b].name}` : '', duoLauf(b.a, b.b))
@@ -33343,16 +33375,20 @@ function _ndFaktBlatt(s){
         zeile(pm[x[0]].name, `${_spZahl(x[2])} → ${_spZahl(x[1])}`, x[0])).join(''))
       + fuss([prim(profil(b.hl)), {label:'Zur Ewigen Tafel', ic:'tafelStein', attr:'data-ffziel="ranking:gesamt"'}]),
     meister:(b, ab) => { const m = (b.m || []).filter(x => pm[x[1]]), letzt = m[m.length - 1];
-      return ab('Monat für Monat', m.map(x => zeile(String(seasonLabel(x[0])), `${pm[x[1]].name}, ${x[2]} Elo`
-          + (x[3] && pm[x[3]] ? `, vor ${pm[x[3]].name} mit ${x[4]}` : ''), x[1])).join(''))
+      return ab('Monat für Monat', m.map(x => zeile(String(seasonLabel(x[0])), `${pm[x[1]].name}, ${x[2]} Elo`, x[1],
+          x[3] && pm[x[3]] ? `vor ${pm[x[3]].name} mit ${x[4]}` : '')).join(''))
         + fuss([letzt ? {label:'Zum Saison-Rückblick', ic:'calendar', attr:`data-ffziel="saison:${esc(letzt[0])}"`, prim:true} : null, profil(b.hl)]); },
     leiter:(b, ab) => { const id = (b.hl || [])[b.hl && b.hl.length > 1 ? 1 : 0];
       return (Array.isArray(b.pl) && pm[b.pl[0]] ? ab(b.seit ? 'Seit dem ' + b.seit : 'In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
         + ab('Der Stand am Zeichen', pm[id] ? _newsInsigniumBlock(id) : '')
         + fuss([pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`, prim:true} : null, profil(id)]); },
-    ausbeute:(b, ab) => ab('Nach Klassen', (b.z || []).filter(x => pm[x[0]]).map(x => zeile(pm[x[0]].name,
-        [[x[2], 'legendär'], [x[3], 'selten'], [x[4], 'gewöhnlich']].filter(q => q[0] > 0).map(q => q[0] + ' ' + q[1]).join(', '), x[0])).join(''))
-      + fuss([prim(profil(b.hl)), {label:'Zu den Awards', ic:'medal', attr:'data-ffziel="awards"'}]),
+    ausbeute:(b, ab) => { const z = (b.z || []).filter(x => pm[x[0]]);
+      return ab('Nach Klassen', z.length ? `<div class="nd-kl">
+        <div class="nd-kl-z kopf"><span></span>${['legendary', 'rare', 'common'].map(k => `<i class="${k}">${RARITY_META[k].label}</i>`).join('')}</div>
+        ${z.map(x => `<div class="nd-kl-z" data-pid="${esc(x[0])}"><span>${esc(pm[x[0]].name)}</span>${[x[2], x[3], x[4]].map(n =>
+          `<b class="num${n > 0 ? '' : ' leer'}">${n | 0}</b>`).join('')}</div>`).join('')}
+      </div>` : '')
+      + fuss([prim(profil(b.hl)), {label:'Zu den Awards', ic:'medal', attr:'data-ffziel="awards"'}]); },
     serie:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     gipfel:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     saisons:(b, ab) => { const MON = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
@@ -38683,7 +38719,7 @@ function playerTitleBadge(pid){
     const r = rows[i], t = r.title;
     if(!t || chronikStufe(t.titleId) === 'schatten') continue;
     return {kind:'season', name:chronBeiname(t), titel:t.name, titleId:t.titleId,
-            ic:t.ic, tone:t.tone, sub:r.label + (r.live ? ' · läuft' : ''), live:r.live,
+            ic:t.ic, tone:t.tone, monat:r.label, live:r.live,
             sid:r.sid, ev:t.ev};
   }
   return null;
@@ -39093,7 +39129,7 @@ function _rekordMeta(d, h){
   const pillen = [];
   if(h && h.zeit) pillen.push(`<span class="rek-p zeit">${esc(String(h.zeit))}</span>`);
   if(d.zeitraum) pillen.push(`<span class="rek-p">${esc(d.zeitraum)}</span>`);
-  if(d.basis > 0) pillen.push(`<span class="rek-p num">${d.basis} P Basis</span>`);
+  if(d.basis > 0) pillen.push(`<span class="rek-p num">${d.basis}\u00a0P\u00a0Basis</span>`);
   return pillen.length ? `<div class="rek-meta">${pillen.join('')}</div>` : '';
 }
 
@@ -39108,10 +39144,23 @@ function _titlePillHtml(pid){
   if(!b) return '';
   const t = titleTone(b.tone);
   return `<div class="pp-title-row">
-    <span class="pp-banner${b.live ? ' live' : ''}" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="pp-title-pill"><span class="i">${svgI(b.ic)}</span>${esc(b.name)}</span></span>
-    <span class="pp-title-sub num">${esc(b.sub)}</span>
+    <button type="button" class="pp-banner${b.live ? ' live' : ''}" data-band aria-expanded="false" style="--tt:${t.c};--ttr:${t.rgb}">
+      <span class="pp-title-pill"><span class="i">${svgI(b.ic)}</span>${esc(b.name)}</span></button>
+    <div class="pp-title-auf" aria-hidden="true"><div>
+      <span class="pp-title-sub num">Chronik aus ${esc(b.monat)}</span>
+      <span class="pp-title-quelle">„${esc(b.titel)}“${b.live ? ', der Monat läuft noch' : ''}</span>
+    </div></div>
   </div>`;
+}
+function _bandBinden(root){
+  const b = root.querySelector('[data-band]');
+  if(!b) return;
+  b.onclick = e => {
+    e.stopPropagation();
+    const auf = b.parentNode.classList.toggle('open');
+    b.setAttribute('aria-expanded', String(auf));
+    b.nextElementSibling.setAttribute('aria-hidden', String(!auf));
+  };
 }
 
 

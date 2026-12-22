@@ -884,8 +884,8 @@ const _lb = JSON.parse(K.eval(`(function(){
   const seq = id => matches.filter(m => [m.a1, m.a2, m.b1, m.b2].includes(id)).sort((a, b) => mts(a) - mts(b));
   for(let t = new Date(2026, 5, 1, 15, 5).getTime(); t <= new Date(2026, 8, 3, 15, 5).getTime(); t += 864e5){
     const now = new Date(t);
-    _ambientTemplatePool(now, pm, nameOf).filter(x => /^(prestige_quellen|laufbahn_tempo|laufbahn_weg)$/.test(x.key)).forEach(x => {
-      let r = null; try { r = x.make(_ambientRng(1)); } catch(e){ f.push(x.key + ': ' + e.message); return; }
+    _ambientTemplatePool(now, pm, nameOf).filter(x => /^(prestige_quellen|laufbahn_tempo|laufbahn_weg|auszeichnung_monat)$/.test(x.key)).forEach(x => {
+      let r = null; try { r = x.make(_ambientRng(now.getDate())); } catch(e){ f.push(x.key + ': ' + e.message); return; }
       if(!r) return; n[x.key] = (n[x.key] || 0) + 1;
       const b = r.dataRef.bild, tag = x.key + ' ' + now.toISOString().slice(0, 10);
       const s = {id:'t_' + x.key, title:r.title, desc:r.desc, when:now, cat:r.cat, ic:r.ic,
@@ -897,6 +897,7 @@ const _lb = JSON.parse(K.eval(`(function(){
         b.z.forEach(z => { const d = D[z[0]];
           if(z[1] !== z[2] + z[3] + z[4]) f.push(tag + ': Teile ergeben nicht die Summe');
           if(!d || Math.abs(Math.round(d.delta) - z[1]) > 2) f.push(tag + ': ' + nameOf(z[0]) + ' ' + z[1] + ' statt ' + (d && Math.round(d.delta))); });
+        if(b.z.some(z => z[1] > b.z.find(y => y[0] === b.hl)[1])) f.push(tag + ': der Genannte steht nicht vorn');
         if(b.z.find(z => z[0] === b.hl)[1] < 150) f.push(tag + ': unter der Schwelle');
         if(!/rcp-lb/.test(html)) f.push(tag + ': keine Bahn');
       }
@@ -907,8 +908,12 @@ const _lb = JSON.parse(K.eval(`(function(){
           if(k[0] !== 0 || k[k.length - 1] !== z[1] || k.some((v, i) => i && v < k[i - 1])) f.push(tag + ': Kurve passt nicht ' + nameOf(z[0]));
           if(!html.includes('data-pid="' + z[0] + '"')) f.push(tag + ': ' + nameOf(z[0]) + ' fehlt im Bild'); });
         const w0 = b.z.find(z => z[0] === b.hl)[1];
-        if(b.z.filter(z => z[1] > w0).length > 1) f.push(tag + ': der Genannte ist nicht unter den ersten zwei');
+        if(b.z.some(z => z[1] > w0)) f.push(tag + ': der Genannte steht nicht vorn');
       }
+      // „Henry holt im Dezember die zweitmeisten Auszeichnungen" stand über
+      // einem Bild, in dem jemand anderes führte.
+      if(x.key === 'auszeichnung_monat' && (!b.z.some(z => z[0] === b.hl) || b.z.some(z => z[1] > b.z.find(y => y[0] === b.hl)[1])))
+        f.push(tag + ': der Genannte steht nicht vorn');
       if(x.key === 'laufbahn_weg'){
         const P = prestigeOf(b.p, now.getTime());
         if(b.v.length !== 13 || b.v[0] !== 0 || b.v[12] !== Math.round(P.punkte)) f.push(tag + ': Kurve endet nicht beim Prestige von heute');
@@ -919,9 +924,12 @@ const _lb = JSON.parse(K.eval(`(function(){
   }
   return JSON.stringify({f, n});
 })()`));
-ok(_lb.f.length === 0 && _lb.n.prestige_quellen > 0 && _lb.n.laufbahn_tempo > 0 && _lb.n.laufbahn_weg > 0,
-   'Laufbahn und Prestige: Teile, Siege nach N und Weg durch die Leiter passen zu ihrer Quelle',
+ok(_lb.f.length === 0 && _lb.n.auszeichnung_monat > 0 && _lb.n.prestige_quellen > 0 && _lb.n.laufbahn_tempo > 0 && _lb.n.laufbahn_weg > 0,
+   'Laufbahn und Prestige: Teile, Siege nach N und Weg durch die Leiter passen zu ihrer Quelle, und wer genannt ist, steht vorn',
    _lb.f.slice(0, 3).join(' · ') || JSON.stringify(_lb.n));
+const _platzZwei = JSON.parse(K.eval(`JSON.stringify(['Henry holt im Dezember die zweitmeisten Auszeichnungen','Leon holt in vierzehn Tagen das drittmeiste Prestige',
+  'Henry holt im Dezember die meisten Auszeichnungen'].map(title => _storyAbgemeldet({id:'ambient_2026-09-02_15', title, when:new Date(2026, 8, 2, 15), dataRef:{type:'ambient', sub:'auszeichnung_monat'}})))`));
+ok(_platzZwei.join() === 'true,true,false', 'Eine gespeicherte Karte über einen zweiten oder dritten Platz tritt zurück, eine über die Spitze bleibt', _platzZwei.join());
 
 // Die Liga in ihren ersten Tagen, nur mit vier Spielern und groß mit
 // sechsunddreißig: jede Frage läuft ohne Fehler, kein Satz nennt einen Tag

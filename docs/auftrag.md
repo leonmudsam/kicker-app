@@ -83,6 +83,17 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.
+- Formatierung ist sauber auf jeder Breite: keine Zeile einer Liste bricht
+  um, während die übrigen einzeilig sind, kein Name wird getrennt, kein
+  Knopf bricht um; Zahlen, die zusammengehören, stehen in Spalten
+  ([allgemeine Regeln](gesetze/allgemein.md)).
+- Der Beiname im Profilkopf steht allein; woher er kommt, zeigt ein Tippen
+  auf das Band, ohne sichtbaren Hinweis darauf [§C39].
+- Ein Fun Fact über einen Superlativ gehört dem, der vorn steht: keine
+  „zweitmeisten“ oder „drittmeisten“ [§C33].
+- Texte sind einfach: kurze Sätze, die sagen, was gezählt wird und ab wann;
+  keine Floskeln, keine Sprache aus der Entwicklung, fett nur das, worauf
+  es ankommt.
 
 ## Arbeitsweise
 

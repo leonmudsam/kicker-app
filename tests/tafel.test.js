@@ -261,7 +261,7 @@ NAMES.forEach((n, i) => {
 console.log('\n═══ 5. TITEL-ABZEICHEN ═══');
 NAMES.forEach((n, i) => {
   const b = JSON.parse(K.eval(`JSON.stringify(playerTitleBadge(${JSON.stringify(IDS[i])})||null)`));
-  console.log(`  ${n.padEnd(9)} ${b ? (b.name + '  [' + b.kind + ' · ' + b.sub + ']') : '—'}`);
+  console.log(`  ${n.padEnd(9)} ${b ? (b.name + '  [' + b.kind + ' · ' + b.monat + ']') : '—'}`);
 });
 
 console.log('\n═══ 5b. RANGLISTEN-MARKE ═══');

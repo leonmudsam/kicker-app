@@ -1555,7 +1555,10 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // Spieltagen.
   // Wer im Monat vorn liegt, ist ein Stand; erzählt wird er, wenn er in
   // sieben Tagen neu ist (der Platz war vor einer Woche ein anderer) oder
-  // knapp (höchstens AUSZ_ENG Auszeichnungen zum Nachbarn) [§C33].
+  // knapp (höchstens AUSZ_ENG Auszeichnungen zum Nachbarn) [§C33]. Gemeint
+  // ist nur, wer vorn steht: gezogen wurde aus den ersten drei, und „Henry
+  // holt im Dezember die zweitmeisten Auszeichnungen" stand über einem Bild,
+  // in dem jemand anderes mit 35 zu 24 führte.
   const AUSZ_MIN = 8, AUSZ_MIN_TAGE = 5, AUSZ_ENG = 2;
   T.push({ key:'auszeichnung_monat', make: rng => {
     if(!sidJetzt || tagImMonat < 8) return null;
@@ -1576,17 +1579,15 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const bewegt = x => { const i = r.indexOf(x), nb = [r[i - 1], r[i + 1]].filter(Boolean);
       const vor = rang(r7, x.id);
       return !vor || vor > rang(r, x.id) || nb.some(y => Math.abs(y.n - x.n) <= AUSZ_ENG); };
-    const q = r.filter(x => x.n >= AUSZ_MIN && r.indexOf(x) < 3 && dabei(x.id) && bewegt(x));
+    const q = r.filter(x => x.n >= AUSZ_MIN && x.n === r[0].n && dabei(x.id) && bewegt(x));
     if(!q.length || r.length < VERGLEICH_ANDERE + 1) return null;
     const c = ziehe(q, rng), n = nameOf(c.id), mon = monatVon(sidJetzt);
     const vor = V.find(x => x.pid === c.id), vorN = vor ? zahl(vor) : 0;
-    const allein = c === r[0] && (!r[1] || r[1].n < c.n);
-    const mehr = r.filter(x => x.n > c.n).length, gleich = r.filter(x => x !== c && x.n === c.n).map(x => nameOf(x.id));
+    const gleich = r.filter(x => x !== c && x.n === c.n).map(x => nameOf(x.id));
     // Der Titel nennt den Rang, nicht die Zahl: „holt schon 84
     // Auszeichnungen" stand über einer Bahn, an der dieselbe 84 stand.
-    const title = allein ? `${n} holt im ${mon} die meisten Auszeichnungen`
-      : !mehr ? `${n} holt im ${mon} so viele Auszeichnungen wie ${_namenListe(gleich)}`
-      : `${n} holt im ${mon} die ${mehr === 1 ? 'zweit' : 'dritt'}meisten Auszeichnungen`;
+    const title = gleich.length ? `${n} holt im ${mon} so viele Auszeichnungen wie ${_namenListe(gleich)}`
+      : `${n} holt im ${mon} die meisten Auszeichnungen`;
     // Einen Vormonat ohne eine Partie der Liga gibt es nicht: „Im April
     // holte Maxi keine" stand im ersten Monat.
     const vorGespielt = lage().bis.some(m => (seasonOf(m.created_at) || {}).id === vs);
@@ -2048,7 +2049,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // und woher: Auszeichnungen, Monatschroniken, Rekorde. Gerechnet wie die
   // Laufbahn des Rückblicks (`rcpLaufbahnDaten`) und gezeichnet mit ihrer
   // Bahn [§C27]: was dazukam rechts der Null, ein verlorener Rekord links
-  // davon. Genannt werden die ersten drei ab QUELLEN_MIN in den vierzehn
+  // davon. Genannt wird, wer vorn steht, ab QUELLEN_MIN in den vierzehn
   // Tagen: an den echten Partien holte der Beste eines Fensters 120 bis
   // 890, und unter 150 war es ein ruhiges Fenster ohne Geschichte.
   const QUELLEN_MIN = 150;
@@ -2062,14 +2063,13 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       return {id:x.pid, t, d:t[0] + t[1] + t[2]}; })
       .filter(x => x.d > 0).sort((a, b) => b.d - a.d || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     if(r.length < 3) return null;
-    const kand = r.slice(0, 3).filter(x => x.d >= QUELLEN_MIN && dabei(x.id));
+    const kand = r.filter(x => x.d === r[0].d && x.d >= QUELLEN_MIN && dabei(x.id));
     if(!kand.length) return null;
     const c = ziehe(kand, rng), n = nameOf(c.id);
-    const mehr = r.filter(x => x.d > c.d).length, gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
+    const gleich = r.filter(x => x !== c && x.d === c.d).map(x => nameOf(x.id));
     // Der Titel nennt den Rang, die Bahn die Zahl.
-    const title = !mehr && gleich.length ? `${n} holt in vierzehn Tagen so viel Prestige wie ${_namenListe(gleich)}`
-      : !mehr ? `${n} holt in vierzehn Tagen das meiste Prestige`
-      : `${n} holt in vierzehn Tagen das ${mehr === 1 ? 'zweit' : 'dritt'}meiste Prestige`;
+    const title = gleich.length ? `${n} holt in vierzehn Tagen so viel Prestige wie ${_namenListe(gleich)}`
+      : `${n} holt in vierzehn Tagen das meiste Prestige`;
     // Welche Quelle trug: ab drei Fünfteln dessen, was dazukam.
     const plus = c.t.map(v => Math.max(0, v)), summe = plus.reduce((a, v) => a + v, 0), k = plus.indexOf(Math.max(...plus));
     const haupt = summe > 0 && plus[k] / summe >= .6 ? ['auszeichnung', 'monat', 'rekord'][k] : null;
@@ -2086,7 +2086,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // Partien; ob jemand schneller sammelt, sieht man erst nach gleich
   // vielen. Erzählt wird, wenn jemand in den vierzehn Tagen eine runde Zahl
   // von Partien erreichte (je TEMPO_SCHRITT, ab TEMPO_MIN) und nach ihr die
-  // meisten oder zweitmeisten Siege aller hat, die so weit kamen, mit
+  // meisten Siege aller hat, die so weit kamen, mit
   // mindestens TEMPO_VERGLEICH anderen. An den echten Partien lagen nach
   // hundert Partien 25 bis 67 Siege, und vorn stand nicht der mit den
   // meisten Siegen der Liga: Julian holte 67, Leon 62.
@@ -2103,16 +2103,15 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       if(N < TEMPO_MIN || s[N - 1][0] < ab14) return;
       const feld = Object.keys(seq).filter(q => seq[q].length >= N).map(q => ({id:q, w:siegeBis(seq[q], N)}));
       if(feld.length < TEMPO_VERGLEICH + 1) return;
-      const mein = feld.find(x => x.id === id), mehr = feld.filter(x => x.w > mein.w).length;
-      if(mehr <= 1) kand.push({id, N, mehr, w:mein.w, feld, t:s[N - 1][0]});
+      const w = feld.find(x => x.id === id).w;
+      if(!feld.some(x => x.w > w)) kand.push({id, N, w, feld, t:s[N - 1][0]});
     });
     if(!kand.length) return null;
-    kand.sort((a, b) => a.mehr - b.mehr || b.N - a.N || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
+    kand.sort((a, b) => b.N - a.N || nameOf(a.id).localeCompare(nameOf(b.id), 'de'));
     const c = ziehe(kand, rng), n = nameOf(c.id), N = tausender(String(c.N));
     const gleich = c.feld.filter(x => x.id !== c.id && x.w === c.w).map(x => nameOf(x.id));
     // Kein Wert im Titel: die Siege aller stehen an ihren Linien.
-    const title = c.mehr ? `${n} holte in den ersten ${N} Partien die zweitmeisten Siege der Liga`
-      : gleich.length ? `${n} holte in den ersten ${N} Partien so viele Siege wie ${_namenListe(gleich)}`
+    const title = gleich.length ? `${n} holte in den ersten ${N} Partien so viele Siege wie ${_namenListe(gleich)}`
       : `${n} holte in den ersten ${N} Partien mehr Siege als jeder andere`;
     // Wer insgesamt die meisten Siege hat, steht im Satz, wenn es ein
     // anderer ist: daran liegt die Überraschung.
