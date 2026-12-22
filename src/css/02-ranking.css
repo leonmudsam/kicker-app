@@ -183,13 +183,6 @@
   .lauf-z i.v{background:rgba(190,242,100,.2)}
   .lauf-z i.s{background:var(--acid)}
   .lauf-z i.h{box-shadow:0 0 0 1.5px var(--bg),0 0 0 3px var(--acid)}
-  /* Die Spieltage der Woche am Reiter „Woche", solange sie noch nicht zählt:
-     dieselbe Zelle wie im Streifen, eine je nötigem Spieltag. Der
-     Innenrand des Knopfs bleibt: mit einem kleineren wurde er schmaler als
-     die übrigen, und der Schlitten lag neben ihm. */
-  .wo-z{flex:0 0 auto;display:flex;gap:2px}
-  .wo-z i{width:5px;height:9px;border-radius:1.5px;background:var(--line2)}
-  .wo-z i.s{background:var(--acid)}
 
   /* ── Die Nebenwertungen [§C28] ────────────────────────────────────
      Ein Band über der Tabelle, in jedem Zeitraum an derselben Stelle und

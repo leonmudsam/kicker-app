@@ -133,17 +133,14 @@ function _vRankingCore(){
   // Die Woche steht immer da, zwischen Saison und Tag. Eine Zeit lang fehlte
   // sie bis zu ihrem zweiten Spieltag: die Leiste hatte je nach Wochentag
   // drei oder vier Knöpfe, und am Montag suchte man die Woche vergeblich.
-  // Dass sie erst ab `WOCHE_MIN_SPIELTAGE` zählt [§C31], sagen jetzt zwei
-  // Zellen neben dem Wort, eine je nötigem Spieltag, in der Sprache des
-  // Streifens darunter (`.lauf-z`): hell ist gespielt. Zählt die Woche,
-  // fallen sie weg; volle Zellen sagten nichts mehr.
+  // Dass sie erst ab `WOCHE_MIN_SPIELTAGE` zählt [§C31], sagt die Karte des
+  // Player of the Week. Zwei Zellen neben dem Wort „Woche" sagten es ein
+  // zweites Mal, und die Leiste soll nur wählen lassen.
   const wochenTage=_spieltageIn(matchesInPeriod('week')), wocheZaehlt=wochenTage>=WOCHE_MIN_SPIELTAGE;
-  const wochenZellen=wocheZaehlt?'':`<span class="wo-z" role="img" aria-label="${wochenTage} von ${WOCHE_MIN_SPIELTAGE} Spieltagen">${
-    Array.from({length:WOCHE_MIN_SPIELTAGE},(_,i)=>i<wochenTage?'<i class="s"></i>':'<i></i>').join('')}</span>`;
   const periodBar=`
     <div class="ui-switch">
       <button data-period="season" class="${period==='season'?'on':''}">Saison</button>
-      <button data-period="week" class="${period==='week'?'on':''}">Woche${wochenZellen}</button>
+      <button data-period="week" class="${period==='week'?'on':''}">Woche</button>
       <button data-period="day" class="${period==='day'?'on':''}">Tag</button>
       <button data-period="all" class="${period==='all'?'on':''}">Gesamt</button>
     </div>`;
@@ -400,13 +397,17 @@ function _vRankingCore(){
       // Der Recap-Knopf zeigt den ABGESCHLOSSENEN Zeitraum — er gehört
       // deshalb unter die Nebenwertungen des laufenden, nicht darüber.
       const recapPeriod = period==='day' ? 'potd' : 'potw';
-      const showRecap   = recapPeriod==='potd' ? potdHasData() : potwHasData();
+      // Die Woche nennt ihre Nummer: nach einer Pause ist es nicht die
+      // Vorwoche, und „Letzte Woche" allein wäre dann falsch.
+      const recapWoche  = recapPeriod==='potw' ? _potwLetzteWoche() : null;
+      const vorwoche    = recapWoche && _potwKeyOf(recapWoche)===_potwKeyOf(_potwLastWeekRange().start);
+      const showRecap   = recapPeriod==='potd' ? potdHasData() : !!recapWoche;
       if(showRecap){
         nebenHtml+=`
-          <button id="${recapPeriod==='potd'?'potdRecapDayBtn':'potwRecapWeekBtn'}" class="nw-recap">
+          <button id="${recapPeriod==='potd'?'potdRecapDayBtn':'potwRecapWeekBtn'}" class="nw-recap"${recapWoche?` data-woche="${_potwKeyOf(recapWoche)}"`:''}>
             <span class="ic">${svgI(recapPeriod==='potd'?'trophyDay':'weekly')}</span>
-            <span class="tx"><b>${recapPeriod==='potd'?'Letzter Tag':'Letzte Woche'}</b>
-              <i>Rückblick ansehen</i></span>
+            <span class="tx"><b>${recapPeriod==='potd'?'Letzter Tag':vorwoche?'Letzte Woche':'Letzte gewertete Woche'}</b>
+              <i>Rückblick ansehen${recapWoche?` · KW ${isoWeek(recapWoche)}`:''}</i></span>
             <span class="ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
           </button>`;

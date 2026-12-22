@@ -269,7 +269,7 @@ function bind(){
 // POTW Recap Button in Wochenansicht
 const potwRecapWeekBtn = document.getElementById('potwRecapWeekBtn');
 if(potwRecapWeekBtn){
-  potwRecapWeekBtn.onclick = () => showPotwRecap();
+  potwRecapWeekBtn.onclick = () => showPotwRecap({woche:potwRecapWeekBtn.dataset.woche});
 }
 // POTD Recap Button in Tagesansicht — force-Aufruf umgeht localStorage-Check
 const potdRecapDayBtn = document.getElementById('potdRecapDayBtn');

@@ -68,8 +68,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   durch den Player of the Week), steht in der Ehrung dieses Zeitraums unter
   „Am Ende …“, nicht auf einer eigenen Karte; keine Karte sagt, was die
   Karte daneben schon sagt.
-- „Woche“ steht in der Liga immer zur Wahl; dass sie erst ab dem zweiten
-  Spieltag zählt, zeigt ein kleines Zeichen im Reiter selbst [§C28].
+- „Woche“ steht in der Liga immer zur Wahl. Dass sie erst ab dem zweiten
+  Spieltag zählt, sagt die Karte in der Ansicht, nicht die Tab-Leiste; der
+  Knopf zum letzten Wochenrückblick bleibt auch nach einer Pause [§C28].
 - Der Bonus einer Monatschronik zählt nach der Menge, über die er entstand:
   voll ab fünf eigenen Spieltagen im Monat, darunter etwas weniger.
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine

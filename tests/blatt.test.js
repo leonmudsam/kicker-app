@@ -7642,11 +7642,11 @@ return JSON.stringify(funde,null,1);
          `Kein Textfeld unter der Tastatur: auf der Seite ${r.seite.join('–')} px, im Blatt ${r.blatt.join('–')} px, sichtbar bis ${r.vh} px, das Blatt ${r.unten} über dem Rand`);
     }
 
-  // Der Reiter „Woche" steht immer da und trägt, solange die Woche nicht
-  // zählt, eine Zelle je nötigem Spieltag [§C28]. Bei 320 px gemessen: Wort
-  // und Zellen liegen im Knopf, ohne sich zu berühren, der Strich liegt
-  // darunter, und alle Knöpfe sind gleich breit, sonst steht der Schlitten
-  // neben dem gewählten.
+  // Der Reiter „Woche" steht immer da und sieht aus wie die übrigen; nur
+  // die Karte des Player of the Week zählt die Spieltage, solange die Woche
+  // nicht zählt [§C28]. Bei 320 px gemessen: das Wort liegt frei im Knopf,
+  // und alle Knöpfe sind gleich breit, sonst steht der Schlitten neben dem
+  // gewählten.
   await page.setViewportSize({width:320, height:740});
   const wochenReiter = [];
   for(const n of [0, 1, 2]) for(const per of ['season', 'week']) wochenReiter.push(await page.evaluate(([n, per]) => {
@@ -7657,19 +7657,18 @@ return JSON.stringify(funde,null,1);
         neu.push({...m,id:'wr'+i+j,created_at:new Date(d.getTime()+60000*(j+1)).toISOString()});});
       matches=alt.concat(neu);invalidateCache();tab='ranking';ligaSicht='spieler';ligaSeasonId=null;period='${per}';render();})();0`);
     const b = document.querySelector('#main [data-period="week"]'); if(!b) return {n, per, da:false};
-    const z = b.querySelector('.wo-z'), k = b.getBoundingClientRect(), w = document.createRange(); w.selectNode(b.firstChild);
-    const t = w.getBoundingClientRect(), r = z && z.getBoundingClientRect(), s = b.parentElement.getBoundingClientRect();
-    return {n, per, da:true, an:b.classList.contains('on'), name:z ? z.getAttribute('aria-label') : null,
-      zellen:z ? [...z.children].map(i => +i.classList.contains('s')).join('') : '',
+    const k = b.getBoundingClientRect(), w = document.createRange(); w.selectNode(b.firstChild);
+    const t = w.getBoundingClientRect();
+    return {n, per, da:true, an:b.classList.contains('on'), nurWort:b.innerHTML === 'Woche',
       gleich:[...b.parentElement.children].every(x => Math.abs(x.getBoundingClientRect().width - k.width) < .5),
-      innen:t.left >= k.left + 2 && (r ? r.right <= k.right - 2 && r.left >= t.right + 2 && r.bottom <= s.bottom - 9 && r.height > 0 : t.right <= k.right - 2),
+      innen:t.left >= k.left + 2 && t.right <= k.right - 2,
       karte:(document.querySelector('#main .nw-hero:not(.gold)') || {innerText:''}).innerText.replace(/\s+/g, ' ')};
   }, [n, per]));
   await page.evaluate(() => { const K = window.__k.eval.bind(window.__k);
     K('matches=__wr.m;period=__wr.per;tab=__wr.tab;ligaSicht=__wr.sicht;ligaSeasonId=__wr.sid;delete window.__wr;invalidateCache();render();0'); });
-  ok(wochenReiter.every(w => w.da && w.innen && w.gleich && w.an === (w.per === 'week') && w.zellen === ['00', '10', ''][w.n]
-      && w.name === (w.n < 2 ? w.n + ' von 2 Spieltagen' : null) && (w.per !== 'week' || w.n > 1 || w.karte.includes(w.n + ' von 2 Spieltagen'))),
-    'Der Reiter „Woche" steht bei 320 px immer da, mit einer hellen Zelle je gespieltem Spieltag, bis die Woche zählt; Wort, Zellen und Strich liegen frei', JSON.stringify(wochenReiter));
+  ok(wochenReiter.every(w => w.da && w.innen && w.gleich && w.an === (w.per === 'week') && w.nurWort
+    && (w.per !== 'week' || w.karte.includes(w.n + ' von 2 Spieltagen') === w.n < 2)),
+    'Der Reiter „Woche" steht bei 320 px immer da, so breit wie die übrigen und nur als Wort; bis die Woche zählt, nennt die Karte die Spieltage', JSON.stringify(wochenReiter));
 
   await page.setViewportSize({width:430, height:932});
 

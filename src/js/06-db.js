@@ -872,6 +872,22 @@ function potwHasData(){
   const {start,end}=_potwLastWeekRange();
   return _periodeRangliste(_potwMatchesInRange(start,end), 'woche', true).length>0;
 }
+// Der Montag der jüngsten abgeschlossenen Woche mit einem Player of the
+// Week, oder null. Der Knopf der Liga fragte nur die Vorwoche: pausierte die
+// Liga eine Woche oder spielte sie an einem einzigen Tag, war er weg, und
+// der Rückblick davor unerreichbar. „Letzter Tag" geht genauso zurück
+// (`_potdLastDayData`). Von selbst öffnet sich weiter nur die Vorwoche.
+function _potwLetzteWoche(){
+  const bis=_potwLastWeekRange().end.getTime(), wochen=new Map();
+  for(const m of matches){
+    if(mts(m)>bis) continue;
+    const w=wochenBeginn(new Date(mts(m))).getTime();
+    if(!wochen.has(w)) wochen.set(w,[]);
+    wochen.get(w).push(m);
+  }
+  const w=[...wochen.keys()].sort((a,b)=>b-a).find(k=>_periodeRangliste(wochen.get(k),'woche',true).length);
+  return w ? new Date(w) : null;
+}
 
 // Der Verbindungspunkt oben rechts: Text und Farbe des Ladezustands.
 function setConn(t,c){document.getElementById('connText').textContent=t;document.getElementById('connDot').className='dot '+c;

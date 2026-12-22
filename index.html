@@ -329,9 +329,6 @@
   .lauf-z i.v{background:rgba(190,242,100,.2)}
   .lauf-z i.s{background:var(--acid)}
   .lauf-z i.h{box-shadow:0 0 0 1.5px var(--bg),0 0 0 3px var(--acid)}
-  .wo-z{flex:0 0 auto;display:flex;gap:2px}
-  .wo-z i{width:5px;height:9px;border-radius:1.5px;background:var(--line2)}
-  .wo-z i.s{background:var(--acid)}
 
   .nw-hero{position:relative;background:var(--surface);
     border:1px solid var(--line);border-radius:16px;
@@ -7541,7 +7538,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.22.31d73974';
+const BUILD_VERSION='2026.12.22.91de08fe';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -10276,6 +10273,17 @@ function _potwMatchesInRange(start,end){
 function potwHasData(){
   const {start,end}=_potwLastWeekRange();
   return _periodeRangliste(_potwMatchesInRange(start,end), 'woche', true).length>0;
+}
+function _potwLetzteWoche(){
+  const bis=_potwLastWeekRange().end.getTime(), wochen=new Map();
+  for(const m of matches){
+    if(mts(m)>bis) continue;
+    const w=wochenBeginn(new Date(mts(m))).getTime();
+    if(!wochen.has(w)) wochen.set(w,[]);
+    wochen.get(w).push(m);
+  }
+  const w=[...wochen.keys()].sort((a,b)=>b-a).find(k=>_periodeRangliste(wochen.get(k),'woche',true).length);
+  return w ? new Date(w) : null;
 }
 
 function setConn(t,c){document.getElementById('connText').textContent=t;document.getElementById('connDot').className='dot '+c;
@@ -13372,12 +13380,10 @@ function _vRankingCore(){
   const sid = ligaSaisonId(), laeuft = ligaSaisonLaeuft();
   const saisonArg = period==='season' ? sid : undefined;
   const wochenTage=_spieltageIn(matchesInPeriod('week')), wocheZaehlt=wochenTage>=WOCHE_MIN_SPIELTAGE;
-  const wochenZellen=wocheZaehlt?'':`<span class="wo-z" role="img" aria-label="${wochenTage} von ${WOCHE_MIN_SPIELTAGE} Spieltagen">${
-    Array.from({length:WOCHE_MIN_SPIELTAGE},(_,i)=>i<wochenTage?'<i class="s"></i>':'<i></i>').join('')}</span>`;
   const periodBar=`
     <div class="ui-switch">
       <button data-period="season" class="${period==='season'?'on':''}">Saison</button>
-      <button data-period="week" class="${period==='week'?'on':''}">Woche${wochenZellen}</button>
+      <button data-period="week" class="${period==='week'?'on':''}">Woche</button>
       <button data-period="day" class="${period==='day'?'on':''}">Tag</button>
       <button data-period="all" class="${period==='all'?'on':''}">Gesamt</button>
     </div>`;
@@ -13547,13 +13553,15 @@ function _vRankingCore(){
         </div>`;
 
       const recapPeriod = period==='day' ? 'potd' : 'potw';
-      const showRecap   = recapPeriod==='potd' ? potdHasData() : potwHasData();
+      const recapWoche  = recapPeriod==='potw' ? _potwLetzteWoche() : null;
+      const vorwoche    = recapWoche && _potwKeyOf(recapWoche)===_potwKeyOf(_potwLastWeekRange().start);
+      const showRecap   = recapPeriod==='potd' ? potdHasData() : !!recapWoche;
       if(showRecap){
         nebenHtml+=`
-          <button id="${recapPeriod==='potd'?'potdRecapDayBtn':'potwRecapWeekBtn'}" class="nw-recap">
+          <button id="${recapPeriod==='potd'?'potdRecapDayBtn':'potwRecapWeekBtn'}" class="nw-recap"${recapWoche?` data-woche="${_potwKeyOf(recapWoche)}"`:''}>
             <span class="ic">${svgI(recapPeriod==='potd'?'trophyDay':'weekly')}</span>
-            <span class="tx"><b>${recapPeriod==='potd'?'Letzter Tag':'Letzte Woche'}</b>
-              <i>Rückblick ansehen</i></span>
+            <span class="tx"><b>${recapPeriod==='potd'?'Letzter Tag':vorwoche?'Letzte Woche':'Letzte gewertete Woche'}</b>
+              <i>Rückblick ansehen${recapWoche?` · KW ${isoWeek(recapWoche)}`:''}</i></span>
             <span class="ch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></span>
           </button>`;
@@ -19820,7 +19828,7 @@ function bind(){
   });
 const potwRecapWeekBtn = document.getElementById('potwRecapWeekBtn');
 if(potwRecapWeekBtn){
-  potwRecapWeekBtn.onclick = () => showPotwRecap();
+  potwRecapWeekBtn.onclick = () => showPotwRecap({woche:potwRecapWeekBtn.dataset.woche});
 }
 const potdRecapDayBtn = document.getElementById('potdRecapDayBtn');
 if(potdRecapDayBtn){
@@ -20895,7 +20903,7 @@ function erklaerKarte(key, leer){
 
 const HILFE = {
   liga: {titel:'Die Liga', absaetze:[
-    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die laufende Kalenderwoche; sie zählt ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, vorher gibt es keinen Player of the Week. Die Zellen am Reiter zeigen, wie viele Spieltage schon gespielt sind. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.`,
+    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die laufende Kalenderwoche; sie zählt ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, vorher gibt es keinen Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.`,
     'Die <b>Karriere-Elo</b> ist der Schnitt der Elo, mit der jemand jede Saison beendet hat, gewichtet nach den Partien darin: ein Monat mit 30 Partien zählt dreißigmal so viel wie einer mit einer. Die laufende Saison zählt mit dem Stand von heute. Ein Monat mit wenigen Partien verschiebt sie deshalb kaum.',
     'Jede Partie verschiebt die Elo der vier Spieler. Wie viel, hängt von der Elo aller vier ab: ein Sieg gegen Stärkere bringt mehr, eine Niederlage gegen Schwächere kostet mehr.',
     'In <b>Gesamt</b> sortiert die Leiste über der Liste um: Elo, Siegquote, Torbilanz, Prestige, Partien. <b>Spieler</b> und <b>Teams</b> wechseln zwischen Einzelnen und Duos. Ein Tippen auf einen Namen öffnet das Profil.',
