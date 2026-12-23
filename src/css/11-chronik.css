@@ -139,7 +139,9 @@
   .pp-title-sub::after{background:linear-gradient(270deg,transparent,rgba(247,207,74,.55))}
 
   /* Chronik-Streifen */
-  .chron-strip{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;
+  /* Der Rand liegt im Streifen und nicht um ihn: er schneidet beim Wischen
+     ab, und der Schein des laufenden Monats endete links an einer Kante. */
+  .chron-strip{display:flex;gap:7px;overflow-x:auto;margin:-12px 0 -10px -12px;padding:14px 4px 18px 12px;scroll-padding:0 12px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .chron-strip::-webkit-scrollbar{display:none}
   .chron-cell{flex:0 0 auto;width:78px;border:1px solid var(--line);border-radius:13px;
@@ -152,8 +154,7 @@
   .chron-cell .i svg{width:21px;height:21px}
   .chron-cell .n{font-size:9.5px;font-weight:700;line-height:1.35;color:var(--ink2);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .chron-cell{border-color:rgba(var(--ttr),.45);
-    background:linear-gradient(180deg,rgba(var(--ttr),.08),var(--surface))}
+  .chron-cell{border-color:transparent}
   .chron-cell .i,.chron-cell .n{color:var(--tt)}
   /* Der laufende Monat steht vorn im Streifen und soll das auch zeigen:
      breiter, heller, mit einer Marke. Ein gestrichelter Rand allein ging
@@ -169,7 +170,6 @@
     font-family:'Sometype Mono',monospace;font-size:8px;font-weight:700;
     letter-spacing:.08em;text-transform:uppercase;
     color:var(--bg);background:var(--tt)}
-  .chron-strip{padding-bottom:8px}
   .chron-one .n .shared{margin-left:7px;padding:1px 6px;border-radius:6px;
     font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;
     letter-spacing:.04em;text-transform:uppercase;vertical-align:1px;
@@ -196,126 +196,169 @@
      von dem sie sich abhob. */
   /* Ihr eigener Stapel [§C43]: die stehende Namensspalte (z-index 2) gehörte
      sonst dem Stapel des Reiters und läge außerhalb des runden Rands. */
-  .lchron-wrap{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch;
-    background:var(--surface);border:1px solid var(--line);border-radius:16px;isolation:isolate}
-  /* table-layout:fixed — sonst ignoriert der Browser die Spaltenbreiten und
-     die Namensspalte frisst so viel Platz, dass die erste Saison abgeschnitten
-     wird. Mit fester Aufteilung passen vier Saisons ohne Scrollen aufs Handy. */
-  .lchron{border-collapse:collapse;width:100%;table-layout:fixed}
-  .lchron th{font-family:'Sometype Mono',monospace;font-size:9px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--muted);font-weight:500;padding:9px 4px 7px;
-    text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
-  /* Der Monat und darunter, wie viele Einträge er trägt: eine Spalte voller
-     Zellen und eine mit zwei sahen im Kopf gleich aus. */
-  .lchron th .lc-m{display:block}
+  /* Ganze Spalten: die Breite einer Spalte ist der Platz neben den Namen,
+     geteilt durch 3, 4, 5 oder mehr (`--je`, aus der Breite der Karte), und
+     beim Wischen rasten sie an der Namensspalte ein. Mit festen 64 px lag
+     links immer eine halbe Spalte unter den Namen. Gibt es weniger Monate,
+     teilen sie sich den Platz (`--n`). */
+  .lchron-wrap{--nb:114px;--je:3;overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch;
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;isolation:isolate;
+    container-type:inline-size;scroll-snap-type:x proximity;scroll-padding-left:var(--nb);
+    scrollbar-width:none;overscroll-behavior-x:contain}
+  .lchron-wrap::-webkit-scrollbar{display:none}
+  .lchron{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;
+    --sp:max(calc((100cqi - var(--nb))/var(--je)),calc((100cqi - var(--nb))/var(--n)))}
+  @container (min-width:354px){.lchron{--je:4}}
+  @container (min-width:440px){.lchron{--je:5}}
+  @container (min-width:540px){.lchron{--je:6}}
+  @container (min-width:680px){.lchron{--je:8}}
+  .lchron th:not(:first-child),.lchron td:not(.who){width:var(--sp)}
+  .lchron th{font-family:'Sometype Mono',monospace;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink2);font-weight:600;padding:12px 2px 9px;
+    text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom;
+    background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
+  .lchron th[data-season-table]{cursor:pointer;scroll-snap-align:start}
+  /* Der Kopf als Säule: so hoch, wie der Monat Einträge trägt, geteilt nach
+     den Stufen, die Zahl darüber. Vorher stand unter jeder Zahl ein gleich
+     langes Band, und ein Monat mit acht Einträgen sah aus wie einer mit
+     dreißig. */
+  .lc-sl{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:46px;margin-bottom:7px}
+  .lc-z{font-size:12px;line-height:1;font-weight:700;letter-spacing:0;color:var(--ink)}
+  .lc-sl .lc-st{display:flex;flex-direction:column;gap:1.5px;width:14px;flex:none;transform-origin:50% 100%}
+  .lc-st i{display:block;flex:1 1 0;min-height:2px;border-radius:2px;background:var(--kz)}
+  .lc-m{display:block}
   /* Das Jahr steht leise hinter dem Monat, im selben Kopf: eine eigene
      Zeile hätte jede Spalte um eine Zeile höher gemacht, für zwei Ziffern. */
-  .lchron th .lc-j{margin-left:.3em;color:var(--faint);letter-spacing:.04em}
-  .lchron th .lc-z{display:block;margin-top:3px;font-size:13px;font-weight:700;
-    letter-spacing:0;color:var(--ink)}
-  /* Die laufende Spalte ist getönt: ihre Zellen können bis zum Monatsende
-     noch wechseln. Gestrichelt allein war das nur an den gefüllten Zellen zu
+  .lc-j{margin-left:.25em;color:var(--faint);letter-spacing:0;font-weight:500}
+  /* Die laufende Spalte ist getönt: ihre Felder können bis zum Monatsende
+     noch wechseln. Gestrichelt allein war das nur an den gefüllten Feldern zu
      sehen, nicht an der Spalte. */
-  .lchron th.live,.lchron td.live{background:rgba(190,242,100,.045)}
+  .lchron th.live,.lchron td.live{background:rgba(var(--acid-rgb),.045)}
+  .lchron th.live{box-shadow:inset 0 2px 0 rgba(var(--acid-rgb),.7)}
   .lchron th.live .lc-m{color:var(--acid)}
-  .lchron th:first-child{text-align:left;padding-left:10px}
-  .lchron th[data-season-table]{cursor:pointer}
-  .lchron td{padding:4px 3px;text-align:center;border-bottom:1px solid var(--line)}
-  .lchron th:not(:first-child),.lchron td:not(.who){width:64px}
+  .lchron td{padding:3px 2px;text-align:center;border-bottom:1px solid rgba(255,255,255,.045)}
   .lchron tr:last-child td{border-bottom:none}
   /* Namensspalte bleibt stehen, während die Saisons seitlich durchlaufen —
-     ohne das verliert man beim Scrollen die Zeile, zu der eine Zelle gehört. */
-  .lchron th:first-child,.lchron td.who{position:sticky;left:0;z-index:2;
-    background:var(--surface);box-shadow:1px 0 0 var(--line)}
-  /* Namensspalte gedeckelt, damit vier Saisons ohne Seitwärts-Scrollen aufs
-     Handy passen — lange Namen laufen mit Auslassungspunkten aus.
-     Die 10 px links sind kein Geschmack: der Avatar saß vorher auf 2 px und
-     damit bündig auf der Kante des Inhaltsbereichs, während alles andere auf
-     der Seite 16 px Abstand hält. Das sah aus, als wäre die Spalte
-     abgeschnitten. Die Saisonspalten geben die 8 px ab (64 statt 66), damit
-     insgesamt nicht mehr Platz gebraucht wird als vorher. */
-  .lchron th:first-child,.lchron td.who{max-width:112px;width:112px}
-  .lchron td.who{text-align:left;white-space:nowrap;cursor:pointer;padding-left:10px;padding-right:8px}
-  .lchron td.who .w{display:flex;align-items:center;gap:8px;
-    font-size:12.5px;font-weight:700;color:var(--ink)}
-  .lchron td.who .av{--av:24px;font-size:9.5px;border-radius:8px}
-  .lchron td.who .wt{display:flex;flex-direction:column;min-width:0;gap:2px}
-  .lchron td.who .wt > span{overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .lchron td.who .wt small{font-family:'Sometype Mono',monospace;font-size:9.5px;
-    font-weight:500;color:var(--muted)}
-  /* Wie viele Zellen der Zeile golden, lila, metallen und rot sind, je eine
-     Zahl in ihrer Farbe mit einem Punkt davor [§C39]. */
-  .lchron td.who .lc-zahl{display:flex;gap:7px}
-  .lc-zahl b{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--kz)}
-  .lc-zahl b::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--kz)}
-  .lc-zahl b[data-kl="legendaer"]{--kz:var(--gold)}
-  .lc-zahl b[data-kl="selten"]{--kz:var(--purple)}
-  .lc-zahl b[data-kl="besonders"]{--kz:#c3ced9}
-  .lc-zahl b[data-kl="schatten"]{--kz:var(--red)}
-  /* Im Kopf der Spalte, wie sich ihre Einträge auf die Stufen verteilen. */
-  .lchron th .lc-st{display:flex;width:36px;height:3px;margin:5px auto 0;border-radius:2px;overflow:hidden;
-    background:var(--line)}
-  .lc-st i{display:block;height:100%}
-  .lc-st i[data-kl="legendaer"]{background:var(--gold)}
-  .lc-st i[data-kl="selten"]{background:var(--purple)}
-  .lc-st i[data-kl="besonders"]{background:#9aa7b5}
-  .lc-st i[data-kl="schatten"]{background:var(--red)}
+     ohne das verliert man beim Scrollen die Zeile, zu der ein Feld gehört.
+     Liegt etwas unter ihr, wirft ihre Kante einen Schatten. */
+  .lchron th:first-child,.lchron td.who{position:sticky;left:0;z-index:2;width:var(--nb);max-width:var(--nb);
+    background:var(--surface);border-right:1px solid var(--line)}
+  .lchron th:first-child::after,.lchron td.who::after{content:"";position:absolute;left:100%;top:0;bottom:-1px;width:14px;
+    margin-left:1px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.42),transparent);opacity:0;transition:opacity .2s}
+  .lchron-wrap.links .lchron th:first-child::after,.lchron-wrap.links .lchron td.who::after{opacity:1}
+  .lchron th:first-child{text-align:left;padding-left:12px}
+  .lchron th:first-child small{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
+  .lchron td.who{text-align:left;white-space:nowrap;cursor:pointer;padding:0 6px 0 9px}
+  .lchron td.who .w{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
+  .lchron td.who .av{--av:28px;font-size:10.5px;border-radius:9px}
+  .lchron td.who .wt{display:flex;flex-direction:column;min-width:0;flex:1;gap:4px}
+  .lchron td.who .wt > span{overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.15}
+  .lchron td.who .wt small{display:flex;align-items:center;gap:6px;font-family:'Sometype Mono',monospace;
+    font-size:10px;line-height:1;font-weight:700;color:var(--ink2)}
+  .lchron td.who .wt small b{font-weight:700}
+  /* Die Monate der Zeile, einer je Spalte. */
+  .lc-zug{display:flex;gap:1.5px;flex:1;min-width:0;max-width:52px}
+  .lc-zug i{flex:1 1 0;max-width:8px;height:7px;border-radius:2px;background:rgba(255,255,255,.07)}
+  .lc-zug i[data-kl]{background:var(--kz)}
   .lchron tbody tr:active td{background:var(--surface2)}
-  .lc-dash{color:var(--faint);font-family:'Sometype Mono',monospace;font-size:12px}
-  /* Die Legende: dieselben drei Stärken wie die Zellen und die gestrichelte
-     Kante der laufenden Spalte, ohne einen Satz dazu. */
-  .lchron-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 0;
-    font-family:'Sometype Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--muted)}
-  .lchron-lg span{display:inline-flex;align-items:center;gap:6px}
-  .lchron-lg span::before{content:"";width:14px;height:10px;border-radius:4px;
-    background:rgba(var(--kr),.2);box-shadow:inset 0 0 0 1px rgba(var(--kr),.45)}
-  .lchron-lg span b{font-weight:700;color:var(--ink2)}
-  .lchron-lg [data-kl="legendaer"]{--kr:247,207,74}
-  .lchron-lg [data-kl="selten"]{--kr:167,139,250}
-  .lchron-lg [data-kl="besonders"]{--kr:154,167,181}
-  .lchron-lg [data-kl="schatten"]{--kr:240,86,106}
-  .lchron-lg .live::before{background:none;box-shadow:none;outline:1px dashed rgba(190,242,100,.55);outline-offset:-1px}
+  /* Gewertet, ohne Eintrag: ein stiller Platz, kein Loch. */
+  .lc-dash{display:grid;place-items:center;height:48px;width:calc(100% - 2px);max-width:92px;margin:0 auto;border-radius:12px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);color:var(--faint);font-family:'Sometype Mono',monospace;font-size:12px}
   .ruhe-ende .lchron-wrap{margin-top:4px}
-  .lc-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
-    padding:6px 3px;border-radius:11px;background:rgba(var(--ttr),.11);cursor:pointer;
-    width:60px;margin:0 auto;overflow:hidden;isolation:isolate}
-  /* Was derselbe Spieler im selben Monat noch hält: klein in der Ecke. */
-  .lc-mehr{position:absolute;top:3px;right:4px;font-style:normal;font-size:8px;font-weight:700;
-    line-height:1;color:var(--tt);opacity:.85}
-  .lc-cell.live{outline:1px dashed rgba(var(--ttr),.55);outline-offset:-1px}
-  .lc-cell .i{display:flex;color:var(--tt)}
-  .lc-cell .i svg{width:16px;height:16px}
-  .lc-cell .n{font-size:8.5px;font-weight:700;line-height:1.35;color:var(--tt);
-    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  /* Die Stufe als Farbe (`--tt` aus `chronikTon`) und als Gewicht [§C39]:
-     Gold mit Verlauf, Rahmen und Schein, Lila mit Rahmen, Metall flach, Rot
-     mit Rahmen. Vorher trug die Zelle die Farbe ihrer Disziplin und die
-     Klasse nur als Stärke: eine besondere Können-Chronik stand golden neben
-     einer legendären Fügung in Lila. Auch die schwächste bleibt deutlich
-     sichtbar: eine fast leere Zelle liest sich als Fehler. */
-  .lc-cell[data-kl="legendaer"]{background:linear-gradient(160deg,rgba(var(--ttr),.3),rgba(var(--ttr),.12));
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.55),0 0 10px rgba(var(--ttr),.16)}
-  .lc-cell[data-kl="selten"]{background:rgba(var(--ttr),.16);
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.34)}
-  .lc-cell[data-kl="besonders"]{background:rgba(var(--ttr),.1)}
-  .lc-cell[data-kl="schatten"]{background:rgba(var(--ttr),.12);
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.28)}
-  /* Gold glänzt: alle sechs Sekunden zieht ein Lichtband schräg über die
-     Zelle, jede in ihrem eigenen Takt (negative Verzögerung, kein Warten)
+  /* Die Farbe einer Stufe, wo sie als Fläche steht: Säule, Streifen, Zahl. */
+  [data-kl="legendaer"]{--kz:var(--gold)}
+  [data-kl="selten"]{--kz:var(--purple)}
+  [data-kl="besonders"]{--kz:#a9b6c4}
+  [data-kl="schatten"]{--kz:var(--red)}
+
+  /* Die Stufe als Farbe (`--tt` aus `chronikTon`) und als Stoff [§C39]: Gold
+     poliert mit heller Oberkante und Schein, Lila geschliffen mit einer
+     Facette, Metall gebürstet, Rot schraffiert. Alle vier waren dieselbe
+     flache Fläche in einer anderen Farbe, und die Tabelle las sich als
+     Farbfeld. Feld, Streifen im Profil und die Zahlen über der Tabelle
+     tragen denselben Stoff [§C27]. */
+  .lc-cell,.chron-cell,.lc-bilanz button{background:rgba(var(--ttr),.11)}
+  .lc-cell[data-kl="legendaer"],.chron-cell[data-kl="legendaer"],.lc-bilanz [data-kl="legendaer"]{
+    background:linear-gradient(168deg,rgba(var(--schein,255,232,150),.36),rgba(var(--ttr),.19) 38%,rgba(var(--ttr),.09));
+    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.58),inset 0 1.5px 0 rgba(255,244,200,.42),0 3px 12px -3px rgba(var(--ttr),.34)}
+  .lc-cell[data-kl="selten"],.chron-cell[data-kl="selten"],.lc-bilanz [data-kl="selten"]{
+    background:linear-gradient(122deg,rgba(var(--ttr),.34) 0 33%,rgba(var(--ttr),.2) 33.6% 71%,rgba(var(--ttr),.13) 71.6%);
+    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.38)}
+  .lc-cell[data-kl="besonders"],.chron-cell[data-kl="besonders"],.lc-bilanz [data-kl="besonders"]{
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),
+      linear-gradient(180deg,rgba(var(--ttr),.2),rgba(var(--ttr),.08));
+    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.17),inset 0 1px 0 rgba(255,255,255,.1)}
+  .lc-cell[data-kl="schatten"],.chron-cell[data-kl="schatten"],.lc-bilanz [data-kl="schatten"]{
+    background:repeating-linear-gradient(135deg,rgba(var(--ttr),.065) 0 3px,transparent 3px 7px),rgba(var(--ttr),.11);
+    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.3)}
+
+  /* Über der Tabelle: je Stufe, wie viele Felder sie trägt. Legende und
+     Wähler in einem. */
+  .lc-bilanz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+  .lc-bilanz button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;border:0;border-radius:13px;
+    cursor:pointer;transition:opacity .2s;-webkit-tap-highlight-color:transparent}
+  .lc-bilanz [data-kl="legendaer"]{--ttr:var(--gold-rgb)}
+  .lc-bilanz [data-kl="selten"]{--ttr:var(--purple-rgb)}
+  .lc-bilanz [data-kl="besonders"]{--ttr:203,213,225}
+  .lc-bilanz [data-kl="schatten"]{--ttr:var(--red-rgb)}
+  .lc-bilanz b{font-family:'Archivo Black',sans-serif;font-size:19px;line-height:1;font-weight:400;color:var(--kz)}
+  .lc-bilanz span{font-size:clamp(9px,2.65vw,10.5px);line-height:1.1;font-weight:600;color:var(--ink2)}
+  .lc-bilanz button:active{transform:scale(.97)}
+  .lc-bilanz button:disabled{opacity:.4;cursor:default}
+  /* Gewählt ist eine: die anderen treten zurück, hier wie in der Tabelle. */
+  .lc-bilanz:has([aria-pressed="true"]) button[aria-pressed="false"]{opacity:.42}
+  .lc-cell{transition:opacity .2s}
+  .lchron-wrap[data-nur="legendaer"] .lc-cell:not([data-kl="legendaer"]),.lchron-wrap[data-nur="selten"] .lc-cell:not([data-kl="selten"]),
+  .lchron-wrap[data-nur="besonders"] .lc-cell:not([data-kl="besonders"]),.lchron-wrap[data-nur="schatten"] .lc-cell:not([data-kl="schatten"]){opacity:.14}
+  .lchron-wrap[data-nur] .lc-dash{opacity:.3}
+
+  /* Unter der Tabelle: was gestrichelt und was still heißt, rechts, wo man
+     beim Wischen steht. */
+  .lc-fuss{display:flex;align-items:center;gap:14px;margin:9px 4px 0;font-size:10.5px;color:var(--muted)}
+  .lc-fuss span:not(.lc-bahn){display:inline-flex;align-items:center;gap:6px}
+  .lc-fuss .live::before,.lc-fuss .ohne::before{content:"";width:14px;height:11px;border-radius:4px}
+  .lc-fuss .live::before{border:1px dashed rgba(var(--acid-rgb),.6)}
+  .lc-fuss .ohne::before{content:"–";display:grid;place-items:center;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+  .lc-bahn{margin-left:auto;width:84px;height:3px;border-radius:2px;background:rgba(255,255,255,.09);overflow:hidden}
+  .lc-bahn[hidden]{display:none}
+  .lc-bahn i{display:block;height:100%;border-radius:2px;background:var(--acid)}
+
+  .lc-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:48px;
+    border-radius:12px;cursor:pointer;width:calc(100% - 2px);max-width:92px;margin:0 auto;overflow:hidden;isolation:isolate}
+  .lc-cell:active{transform:scale(.95)}
+  /* Was derselbe Spieler im selben Monat noch hält: eine Lasche in der Ecke. */
+  .lc-mehr{position:absolute;top:0;right:0;padding:3px 5px 2.5px 5px;border-radius:0 0 0 7px;background:rgba(var(--ttr),.2);
+    font-style:normal;font-size:8.5px;font-weight:700;line-height:1;color:var(--tt)}
+  /* Läuft noch: gestrichelt statt fest gerahmt. */
+  .lc-cell.live{box-shadow:none;outline:1.2px dashed rgba(var(--ttr),.62);outline-offset:-1.2px}
+  .lc-cell .i{display:flex;color:var(--tt)}
+  .lc-cell .i svg{width:19px;height:19px}
+  .lc-cell .n{font-size:clamp(8.5px,2.35cqi,9.8px);font-weight:700;line-height:1.2;color:var(--tt);
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Gold glänzt: alle sechs Sekunden zieht ein Lichtband schräg über das
+     Feld, jedes in seinem eigenen Takt (negative Verzögerung, kein Warten)
      [§C43]. Nur Verschiebung, auf einem eigenen Element. */
   .lc-cell[data-kl="legendaer"]::after{content:"";position:absolute;inset:-20% auto -20% -60%;width:45%;
     background:linear-gradient(100deg,transparent,rgba(255,236,170,.55),transparent);
     transform:translateX(0) skewX(-18deg);pointer-events:none;
     animation:lcGlanz 6s ease-in-out infinite;animation-delay:calc(var(--k, 0) * -1.3s)}
   @keyframes lcGlanz{0%,72%{transform:translateX(0) skewX(-18deg)}92%,100%{transform:translateX(420%) skewX(-18deg)}}
+  /* Kommt die Tabelle an, wachsen die Säulen, und die Felder setzen sich
+     schräg von oben links nach unten rechts [§C43]. Nur beim Aufbau eines
+     Reiters (`.bau`), nicht bei neuen Daten. */
+  .lchron-wrap.bau .lc-st{animation:lcSaeule .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--s)*30ms)}
+  .lchron-wrap.bau .lc-cell{animation:lcSetzt .36s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(150ms + (var(--s) + var(--z))*20ms)}
+  @keyframes lcSaeule{from{transform:scaleY(0)}}
+  @keyframes lcSetzt{from{opacity:0;transform:scale(.8)}}
   @media (prefers-reduced-motion:reduce){.lc-cell[data-kl="legendaer"]::after{animation:none;display:none}}
-  .chron-cell[data-kl="legendaer"]{border-color:rgba(var(--ttr),.7);
-    background:linear-gradient(180deg,rgba(var(--ttr),.16),var(--surface))}
-  .chron-cell[data-kl="besonders"]{border-color:rgba(var(--ttr),.3);
-    background:linear-gradient(180deg,rgba(var(--ttr),.05),var(--surface))}
-  .chron-cell[data-kl="schatten"]{border-color:rgba(var(--ttr),.4);
-    background:linear-gradient(180deg,rgba(var(--ttr),.08),var(--surface))}
+
+  /* Das Blatt eines Spielers in einem Monat. */
+  .lc-kopf{display:flex;align-items:center;gap:12px;padding-right:44px;margin-bottom:12px}
+  .lc-kopf .av{--av:42px;font-size:15px}
+  .chron-cell.hier{outline:2px solid rgba(var(--ttr),.9);outline-offset:1px}
+  .tplate-p{align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:16px;line-height:1;font-weight:700;color:var(--gold)}
+  .tplate-p small{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;color:var(--muted)}
   .tplate[data-kl="legendaer"]{border-left-width:4px}
   .tplate[data-kl="besonders"]{border-left-width:2px}
   /* Die Klasse in Worten, neben dem Namen. Metall, weil sie niemanden

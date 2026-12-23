@@ -88,6 +88,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Artenvielfalt: Köpfe, Füße, Anlässe und Fun Facts passen zusammen, sehen
   aber nicht gleich aus. Kein Bild beherrscht den Feed, jedes passt zu dem,
   was es zeigt; schick und ruhig, ohne Reizüberflutung [§C27, §C33].
+- Die Chronik bleibt eine Tabelle, die man quer wischt: Spieler links, Monate
+  oben, je Feld ein Eintrag. Aufwerten ja, die Grundidee nicht ersetzen
+  [§C39].
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.

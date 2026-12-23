@@ -3926,7 +3926,7 @@
     background:linear-gradient(90deg,transparent,rgba(247,207,74,.55))}
   .pp-title-sub::after{background:linear-gradient(270deg,transparent,rgba(247,207,74,.55))}
 
-  .chron-strip{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;
+  .chron-strip{display:flex;gap:7px;overflow-x:auto;margin:-12px 0 -10px -12px;padding:14px 4px 18px 12px;scroll-padding:0 12px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .chron-strip::-webkit-scrollbar{display:none}
   .chron-cell{flex:0 0 auto;width:78px;border:1px solid var(--line);border-radius:13px;
@@ -3939,8 +3939,7 @@
   .chron-cell .i svg{width:21px;height:21px}
   .chron-cell .n{font-size:9.5px;font-weight:700;line-height:1.35;color:var(--ink2);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .chron-cell{border-color:rgba(var(--ttr),.45);
-    background:linear-gradient(180deg,rgba(var(--ttr),.08),var(--surface))}
+  .chron-cell{border-color:transparent}
   .chron-cell .i,.chron-cell .n{color:var(--tt)}
   .chron-cell.live{width:92px;border-color:rgba(var(--ttr),.85);
     background:linear-gradient(180deg,rgba(var(--ttr),.20),rgba(var(--ttr),.05));
@@ -3953,7 +3952,6 @@
     font-family:'Sometype Mono',monospace;font-size:8px;font-weight:700;
     letter-spacing:.08em;text-transform:uppercase;
     color:var(--bg);background:var(--tt)}
-  .chron-strip{padding-bottom:8px}
   .chron-one .n .shared{margin-left:7px;padding:1px 6px;border-radius:6px;
     font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;
     letter-spacing:.04em;text-transform:uppercase;vertical-align:1px;
@@ -3970,92 +3968,129 @@
   .chron-more svg{width:14px;height:14px;transition:transform .18s ease}
   .chron-more.open svg{transform:rotate(180deg)}
 
-  .lchron-wrap{overflow-x:auto;margin-top:12px;-webkit-overflow-scrolling:touch;
-    background:var(--surface);border:1px solid var(--line);border-radius:16px;isolation:isolate}
-  .lchron{border-collapse:collapse;width:100%;table-layout:fixed}
-  .lchron th{font-family:'Sometype Mono',monospace;font-size:9px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--muted);font-weight:500;padding:9px 4px 7px;
-    text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
-  .lchron th .lc-m{display:block}
-  .lchron th .lc-j{margin-left:.3em;color:var(--faint);letter-spacing:.04em}
-  .lchron th .lc-z{display:block;margin-top:3px;font-size:13px;font-weight:700;
-    letter-spacing:0;color:var(--ink)}
-  .lchron th.live,.lchron td.live{background:rgba(190,242,100,.045)}
+  .lchron-wrap{--nb:114px;--je:3;overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch;
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;isolation:isolate;
+    container-type:inline-size;scroll-snap-type:x proximity;scroll-padding-left:var(--nb);
+    scrollbar-width:none;overscroll-behavior-x:contain}
+  .lchron-wrap::-webkit-scrollbar{display:none}
+  .lchron{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;
+    --sp:max(calc((100cqi - var(--nb))/var(--je)),calc((100cqi - var(--nb))/var(--n)))}
+  @container (min-width:354px){.lchron{--je:4}}
+  @container (min-width:440px){.lchron{--je:5}}
+  @container (min-width:540px){.lchron{--je:6}}
+  @container (min-width:680px){.lchron{--je:8}}
+  .lchron th:not(:first-child),.lchron td:not(.who){width:var(--sp)}
+  .lchron th{font-family:'Sometype Mono',monospace;font-size:10px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink2);font-weight:600;padding:12px 2px 9px;
+    text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom;
+    background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
+  .lchron th[data-season-table]{cursor:pointer;scroll-snap-align:start}
+  .lc-sl{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:46px;margin-bottom:7px}
+  .lc-z{font-size:12px;line-height:1;font-weight:700;letter-spacing:0;color:var(--ink)}
+  .lc-sl .lc-st{display:flex;flex-direction:column;gap:1.5px;width:14px;flex:none;transform-origin:50% 100%}
+  .lc-st i{display:block;flex:1 1 0;min-height:2px;border-radius:2px;background:var(--kz)}
+  .lc-m{display:block}
+  .lc-j{margin-left:.25em;color:var(--faint);letter-spacing:0;font-weight:500}
+  .lchron th.live,.lchron td.live{background:rgba(var(--acid-rgb),.045)}
+  .lchron th.live{box-shadow:inset 0 2px 0 rgba(var(--acid-rgb),.7)}
   .lchron th.live .lc-m{color:var(--acid)}
-  .lchron th:first-child{text-align:left;padding-left:10px}
-  .lchron th[data-season-table]{cursor:pointer}
-  .lchron td{padding:4px 3px;text-align:center;border-bottom:1px solid var(--line)}
-  .lchron th:not(:first-child),.lchron td:not(.who){width:64px}
+  .lchron td{padding:3px 2px;text-align:center;border-bottom:1px solid rgba(255,255,255,.045)}
   .lchron tr:last-child td{border-bottom:none}
-  .lchron th:first-child,.lchron td.who{position:sticky;left:0;z-index:2;
-    background:var(--surface);box-shadow:1px 0 0 var(--line)}
-  .lchron th:first-child,.lchron td.who{max-width:112px;width:112px}
-  .lchron td.who{text-align:left;white-space:nowrap;cursor:pointer;padding-left:10px;padding-right:8px}
-  .lchron td.who .w{display:flex;align-items:center;gap:8px;
-    font-size:12.5px;font-weight:700;color:var(--ink)}
-  .lchron td.who .av{--av:24px;font-size:9.5px;border-radius:8px}
-  .lchron td.who .wt{display:flex;flex-direction:column;min-width:0;gap:2px}
-  .lchron td.who .wt > span{overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .lchron td.who .wt small{font-family:'Sometype Mono',monospace;font-size:9.5px;
-    font-weight:500;color:var(--muted)}
-  .lchron td.who .lc-zahl{display:flex;gap:7px}
-  .lc-zahl b{display:inline-flex;align-items:center;gap:3px;font-weight:700;color:var(--kz)}
-  .lc-zahl b::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--kz)}
-  .lc-zahl b[data-kl="legendaer"]{--kz:var(--gold)}
-  .lc-zahl b[data-kl="selten"]{--kz:var(--purple)}
-  .lc-zahl b[data-kl="besonders"]{--kz:#c3ced9}
-  .lc-zahl b[data-kl="schatten"]{--kz:var(--red)}
-  .lchron th .lc-st{display:flex;width:36px;height:3px;margin:5px auto 0;border-radius:2px;overflow:hidden;
-    background:var(--line)}
-  .lc-st i{display:block;height:100%}
-  .lc-st i[data-kl="legendaer"]{background:var(--gold)}
-  .lc-st i[data-kl="selten"]{background:var(--purple)}
-  .lc-st i[data-kl="besonders"]{background:#9aa7b5}
-  .lc-st i[data-kl="schatten"]{background:var(--red)}
+  .lchron th:first-child,.lchron td.who{position:sticky;left:0;z-index:2;width:var(--nb);max-width:var(--nb);
+    background:var(--surface);border-right:1px solid var(--line)}
+  .lchron th:first-child::after,.lchron td.who::after{content:"";position:absolute;left:100%;top:0;bottom:-1px;width:14px;
+    margin-left:1px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.42),transparent);opacity:0;transition:opacity .2s}
+  .lchron-wrap.links .lchron th:first-child::after,.lchron-wrap.links .lchron td.who::after{opacity:1}
+  .lchron th:first-child{text-align:left;padding-left:12px}
+  .lchron th:first-child small{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
+  .lchron td.who{text-align:left;white-space:nowrap;cursor:pointer;padding:0 6px 0 9px}
+  .lchron td.who .w{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
+  .lchron td.who .av{--av:28px;font-size:10.5px;border-radius:9px}
+  .lchron td.who .wt{display:flex;flex-direction:column;min-width:0;flex:1;gap:4px}
+  .lchron td.who .wt > span{overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.15}
+  .lchron td.who .wt small{display:flex;align-items:center;gap:6px;font-family:'Sometype Mono',monospace;
+    font-size:10px;line-height:1;font-weight:700;color:var(--ink2)}
+  .lchron td.who .wt small b{font-weight:700}
+  .lc-zug{display:flex;gap:1.5px;flex:1;min-width:0;max-width:52px}
+  .lc-zug i{flex:1 1 0;max-width:8px;height:7px;border-radius:2px;background:rgba(255,255,255,.07)}
+  .lc-zug i[data-kl]{background:var(--kz)}
   .lchron tbody tr:active td{background:var(--surface2)}
-  .lc-dash{color:var(--faint);font-family:'Sometype Mono',monospace;font-size:12px}
-  .lchron-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 2px 0;
-    font-family:'Sometype Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--muted)}
-  .lchron-lg span{display:inline-flex;align-items:center;gap:6px}
-  .lchron-lg span::before{content:"";width:14px;height:10px;border-radius:4px;
-    background:rgba(var(--kr),.2);box-shadow:inset 0 0 0 1px rgba(var(--kr),.45)}
-  .lchron-lg span b{font-weight:700;color:var(--ink2)}
-  .lchron-lg [data-kl="legendaer"]{--kr:247,207,74}
-  .lchron-lg [data-kl="selten"]{--kr:167,139,250}
-  .lchron-lg [data-kl="besonders"]{--kr:154,167,181}
-  .lchron-lg [data-kl="schatten"]{--kr:240,86,106}
-  .lchron-lg .live::before{background:none;box-shadow:none;outline:1px dashed rgba(190,242,100,.55);outline-offset:-1px}
+  .lc-dash{display:grid;place-items:center;height:48px;width:calc(100% - 2px);max-width:92px;margin:0 auto;border-radius:12px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);color:var(--faint);font-family:'Sometype Mono',monospace;font-size:12px}
   .ruhe-ende .lchron-wrap{margin-top:4px}
-  .lc-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;
-    padding:6px 3px;border-radius:11px;background:rgba(var(--ttr),.11);cursor:pointer;
-    width:60px;margin:0 auto;overflow:hidden;isolation:isolate}
-  .lc-mehr{position:absolute;top:3px;right:4px;font-style:normal;font-size:8px;font-weight:700;
-    line-height:1;color:var(--tt);opacity:.85}
-  .lc-cell.live{outline:1px dashed rgba(var(--ttr),.55);outline-offset:-1px}
-  .lc-cell .i{display:flex;color:var(--tt)}
-  .lc-cell .i svg{width:16px;height:16px}
-  .lc-cell .n{font-size:8.5px;font-weight:700;line-height:1.35;color:var(--tt);
-    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-  .lc-cell[data-kl="legendaer"]{background:linear-gradient(160deg,rgba(var(--ttr),.3),rgba(var(--ttr),.12));
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.55),0 0 10px rgba(var(--ttr),.16)}
-  .lc-cell[data-kl="selten"]{background:rgba(var(--ttr),.16);
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.34)}
-  .lc-cell[data-kl="besonders"]{background:rgba(var(--ttr),.1)}
-  .lc-cell[data-kl="schatten"]{background:rgba(var(--ttr),.12);
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.28)}
+  [data-kl="legendaer"]{--kz:var(--gold)}
+  [data-kl="selten"]{--kz:var(--purple)}
+  [data-kl="besonders"]{--kz:#a9b6c4}
+  [data-kl="schatten"]{--kz:var(--red)}
+
+  .lc-cell,.chron-cell,.lc-bilanz button{background:rgba(var(--ttr),.11)}
+  .lc-cell[data-kl="legendaer"],.chron-cell[data-kl="legendaer"],.lc-bilanz [data-kl="legendaer"]{
+    background:linear-gradient(168deg,rgba(var(--schein,255,232,150),.36),rgba(var(--ttr),.19) 38%,rgba(var(--ttr),.09));
+    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.58),inset 0 1.5px 0 rgba(255,244,200,.42),0 3px 12px -3px rgba(var(--ttr),.34)}
+  .lc-cell[data-kl="selten"],.chron-cell[data-kl="selten"],.lc-bilanz [data-kl="selten"]{
+    background:linear-gradient(122deg,rgba(var(--ttr),.34) 0 33%,rgba(var(--ttr),.2) 33.6% 71%,rgba(var(--ttr),.13) 71.6%);
+    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.38)}
+  .lc-cell[data-kl="besonders"],.chron-cell[data-kl="besonders"],.lc-bilanz [data-kl="besonders"]{
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),
+      linear-gradient(180deg,rgba(var(--ttr),.2),rgba(var(--ttr),.08));
+    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.17),inset 0 1px 0 rgba(255,255,255,.1)}
+  .lc-cell[data-kl="schatten"],.chron-cell[data-kl="schatten"],.lc-bilanz [data-kl="schatten"]{
+    background:repeating-linear-gradient(135deg,rgba(var(--ttr),.065) 0 3px,transparent 3px 7px),rgba(var(--ttr),.11);
+    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.3)}
+
+  .lc-bilanz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+  .lc-bilanz button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;border:0;border-radius:13px;
+    cursor:pointer;transition:opacity .2s;-webkit-tap-highlight-color:transparent}
+  .lc-bilanz [data-kl="legendaer"]{--ttr:var(--gold-rgb)}
+  .lc-bilanz [data-kl="selten"]{--ttr:var(--purple-rgb)}
+  .lc-bilanz [data-kl="besonders"]{--ttr:203,213,225}
+  .lc-bilanz [data-kl="schatten"]{--ttr:var(--red-rgb)}
+  .lc-bilanz b{font-family:'Archivo Black',sans-serif;font-size:19px;line-height:1;font-weight:400;color:var(--kz)}
+  .lc-bilanz span{font-size:clamp(9px,2.65vw,10.5px);line-height:1.1;font-weight:600;color:var(--ink2)}
+  .lc-bilanz button:active{transform:scale(.97)}
+  .lc-bilanz button:disabled{opacity:.4;cursor:default}
+  .lc-bilanz:has([aria-pressed="true"]) button[aria-pressed="false"]{opacity:.42}
+  .lc-cell{transition:opacity .2s}
+  .lchron-wrap[data-nur="legendaer"] .lc-cell:not([data-kl="legendaer"]),.lchron-wrap[data-nur="selten"] .lc-cell:not([data-kl="selten"]),
+  .lchron-wrap[data-nur="besonders"] .lc-cell:not([data-kl="besonders"]),.lchron-wrap[data-nur="schatten"] .lc-cell:not([data-kl="schatten"]){opacity:.14}
+  .lchron-wrap[data-nur] .lc-dash{opacity:.3}
+
+  .lc-fuss{display:flex;align-items:center;gap:14px;margin:9px 4px 0;font-size:10.5px;color:var(--muted)}
+  .lc-fuss span:not(.lc-bahn){display:inline-flex;align-items:center;gap:6px}
+  .lc-fuss .live::before,.lc-fuss .ohne::before{content:"";width:14px;height:11px;border-radius:4px}
+  .lc-fuss .live::before{border:1px dashed rgba(var(--acid-rgb),.6)}
+  .lc-fuss .ohne::before{content:"–";display:grid;place-items:center;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+  .lc-bahn{margin-left:auto;width:84px;height:3px;border-radius:2px;background:rgba(255,255,255,.09);overflow:hidden}
+  .lc-bahn[hidden]{display:none}
+  .lc-bahn i{display:block;height:100%;border-radius:2px;background:var(--acid)}
+
+  .lc-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:48px;
+    border-radius:12px;cursor:pointer;width:calc(100% - 2px);max-width:92px;margin:0 auto;overflow:hidden;isolation:isolate}
+  .lc-cell:active{transform:scale(.95)}
+  .lc-mehr{position:absolute;top:0;right:0;padding:3px 5px 2.5px 5px;border-radius:0 0 0 7px;background:rgba(var(--ttr),.2);
+    font-style:normal;font-size:8.5px;font-weight:700;line-height:1;color:var(--tt)}
+  .lc-cell.live{box-shadow:none;outline:1.2px dashed rgba(var(--ttr),.62);outline-offset:-1.2px}
+  .lc-cell .i{display:flex;color:var(--tt)}
+  .lc-cell .i svg{width:19px;height:19px}
+  .lc-cell .n{font-size:clamp(8.5px,2.35cqi,9.8px);font-weight:700;line-height:1.2;color:var(--tt);
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lc-cell[data-kl="legendaer"]::after{content:"";position:absolute;inset:-20% auto -20% -60%;width:45%;
     background:linear-gradient(100deg,transparent,rgba(255,236,170,.55),transparent);
     transform:translateX(0) skewX(-18deg);pointer-events:none;
     animation:lcGlanz 6s ease-in-out infinite;animation-delay:calc(var(--k, 0) * -1.3s)}
   @keyframes lcGlanz{0%,72%{transform:translateX(0) skewX(-18deg)}92%,100%{transform:translateX(420%) skewX(-18deg)}}
+  .lchron-wrap.bau .lc-st{animation:lcSaeule .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--s)*30ms)}
+  .lchron-wrap.bau .lc-cell{animation:lcSetzt .36s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(150ms + (var(--s) + var(--z))*20ms)}
+  @keyframes lcSaeule{from{transform:scaleY(0)}}
+  @keyframes lcSetzt{from{opacity:0;transform:scale(.8)}}
   @media (prefers-reduced-motion:reduce){.lc-cell[data-kl="legendaer"]::after{animation:none;display:none}}
-  .chron-cell[data-kl="legendaer"]{border-color:rgba(var(--ttr),.7);
-    background:linear-gradient(180deg,rgba(var(--ttr),.16),var(--surface))}
-  .chron-cell[data-kl="besonders"]{border-color:rgba(var(--ttr),.3);
-    background:linear-gradient(180deg,rgba(var(--ttr),.05),var(--surface))}
-  .chron-cell[data-kl="schatten"]{border-color:rgba(var(--ttr),.4);
-    background:linear-gradient(180deg,rgba(var(--ttr),.08),var(--surface))}
+
+  .lc-kopf{display:flex;align-items:center;gap:12px;padding-right:44px;margin-bottom:12px}
+  .lc-kopf .av{--av:42px;font-size:15px}
+  .chron-cell.hier{outline:2px solid rgba(var(--ttr),.9);outline-offset:1px}
+  .tplate-p{align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:16px;line-height:1;font-weight:700;color:var(--gold)}
+  .tplate-p small{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;color:var(--muted)}
   .tplate[data-kl="legendaer"]{border-left-width:4px}
   .tplate[data-kl="besonders"]{border-left-width:2px}
   .tplate-kl{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;
@@ -4494,7 +4529,7 @@
   .pp-root .pp-rd.atk{--orange:var(--ak)}
   .pp-root .pp-posprof{--orange:var(--ak)}
 
-  .pp-root .chron-cell{--tt:#8f9a93!important;--ttr:143,154,147!important}
+  .pp-root .chron-cell{--tt:#8f9a93!important;--ttr:143,154,147!important;--schein:200,210,204}
   .pp-root .chron-one.next{--tt:#8f9a93!important;--ttr:143,154,147!important}
   .pp-root .pp-rd.def{--blue:var(--ak)}
   .pp-root .pp-posprof{--blue:var(--ak)}
@@ -7568,7 +7603,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.23.c1fa9a8a';
+const BUILD_VERSION='2026.12.23.1af1a28f';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7692,6 +7727,7 @@ let einblickOffen='';
 let laufbahnOffen='';
 let rekKammer='';
 let chronikJahr='';
+let chronikNur='';
 let awPeriod='season';
 let awSeasonId=null;
 let awWeekStart=null;
@@ -12072,7 +12108,7 @@ function renderNav(){
 }
 function _reiterSetzen(id){
   tab=id;teamSearch='';ligaSeasonId=null;ligaSicht='spieler';
-  awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';chronikJahr='';einblickOffen='';
+  awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';chronikJahr='';chronikNur='';einblickOffen='';
   window.scrollTo(0,0);_renderNachEingabe();
 }
 
@@ -19771,7 +19807,7 @@ function bind(){
 
   main.querySelectorAll('[data-award]').forEach(el=>el.onclick=()=>showAward(el.dataset.award));
   main.querySelectorAll('[data-awperiod]').forEach(b=>b.onclick=()=>{awPeriod=b.dataset.awperiod;if(awPeriod!=='season')awSeasonId=null;if(awPeriod!=='week')awWeekStart=null;_renderNachEingabe();});
-  main.querySelectorAll('[data-awview]').forEach(b=>b.onclick=()=>{awView=b.dataset.awview;rekKammer='';chronikJahr='';_renderNachEingabe();});
+  main.querySelectorAll('[data-awview]').forEach(b=>b.onclick=()=>{awView=b.dataset.awview;rekKammer='';chronikJahr='';chronikNur='';_renderNachEingabe();});
   main.querySelectorAll('[data-rekkammer]').forEach(b=>b.onclick=()=>{rekKammer=b.dataset.rekkammer;_renderNachEingabe();});
   if(awView!=='awards'){
     const c=document.getElementById('main');
@@ -20862,7 +20898,7 @@ document.getElementById('settingsBtn').onclick=()=>{tab='settings';_renderNachEi
   };
   btn.onclick = () => showPositionHistory();
 })();
-document.getElementById('logoHome').onclick=()=>{tab='ranking';period='season';ligaSeasonId=null;ligaSicht='spieler';rekKammer='';chronikJahr='';einblickOffen='';closeSheet(true);_renderNachEingabe();window.scrollTo(0,0);};
+document.getElementById('logoHome').onclick=()=>{tab='ranking';period='season';ligaSeasonId=null;ligaSicht='spieler';rekKammer='';chronikJahr='';chronikNur='';einblickOffen='';closeSheet(true);_renderNachEingabe();window.scrollTo(0,0);};
 document.getElementById('fab').onclick=()=>{tab='match';_renderNachEingabe();window.scrollTo(0,0);};
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -20976,7 +21012,7 @@ const ERKLAERKARTEN = {
   rekorde:   ['rekord', 'Die Liga-Rekorde', () =>
     `Die Bestwerte über alle Saisons. Es gibt sie, sobald die Liga <b>${CHRON_MIN_GAMES} Partien</b> gespielt hat. Ein Tippen zeigt, wie gezählt wird. Wer einen Rekord übertrifft, löst den bisherigen Halter ab.`],
   chronik:   ['scroll', 'Die Chronik', () =>
-    `Was jemand in einem Monat besonders gemacht hat. Dabei ist, wer mindestens <b>${CHRONIK_MIN_SPIELE} Partien im Monat</b> spielt. Ein Tippen öffnet den Monat. Auszeichnungen, Chronik und Rekorde ergeben zusammen das Prestige.`],
+    `Was jemand in einem Monat besonders gemacht hat. Dabei ist, wer mindestens <b>${CHRONIK_MIN_SPIELE} Partien im Monat</b> spielt. Ein Tippen öffnet alles, was der Spieler in dem Monat hält. Der <b>Monat</b> oben zeigt alle Spieler, eine <b>Stufe</b> hebt ihre Felder hervor.`],
   teams:     ['handshake', 'Die Duos der Liga', () =>
     `Die Duos über alle Saisons. Es zählen nur die gemeinsamen Partien. Ein Duo zählt ab <b>${DUOS_AB} gemeinsamen Partien</b>. Ein Tippen öffnet die gemeinsame Bilanz.`],
   verlauf:   ['verlauf', 'Der Verlauf', () =>
@@ -39115,7 +39151,7 @@ function _titlePlateHtml(a, opts){
     <div class="tplate-b">
       <div class="tplate-t">${esc(a.name)}${
         kl ? `<span class="tplate-kl">${esc(CHRONIK_KLASSE_NAME[kl])}</span>` : ''}</div>
-      <div class="tplate-w">${av}<span>${esc(p ? p.name : '?')}</span></div>
+      ${o.ohneName ? '' : `<div class="tplate-w">${av}<span>${esc(p ? p.name : '?')}</span></div>`}
       ${
 
         a.ev ? `<div class="tplate-e num">${esc(zeig ? belegKern(a.ev) : a.ev)}</div>` : ''}
@@ -39123,6 +39159,7 @@ function _titlePlateHtml(a, opts){
 
         o.schatten ? `<div class="tplate-e">überschattet von „${esc(o.schatten.name)}“</div>` : ''}
     </div>
+    ${o.prestige ? `<div class="tplate-p num">+${o.prestige}<small>Prestige</small></div>` : ''}
   </div>`;
 }
 
@@ -39196,6 +39233,24 @@ function _zuMehreren(n){
   return w || `zu ${n}`;
 }
 
+function _chronStreifenHtml(pid, hier){
+  const da = seasonTitleHistory(pid).filter(r => r.title);
+  if(hier && da.length < 2) return '';
+  return `<div class="chron-strip">${(hier ? da : da.slice(-12)).reverse().map(r => {
+    const t = r.title;
+    const kl = chronikZellStufe(seasonTitles(r.sid), pid);
+    const tone = titleTone(CHRONIK_STUFE_TON[kl] || t.tone);
+    const mon = String(r.label).split(' ')[0].slice(0,3);
+    return `<div class="chron-cell${r.live ? ' live' : ''}${r.sid === hier ? ' hier' : ''}"
+      style="--tt:${tone.c};--ttr:${tone.rgb}"${kl ? ` data-kl="${esc(kl)}"` : ''}
+      data-season-table="${esc(r.sid)}" data-lcvon="${esc(pid)}">
+      <div class="m">${esc(mon)}</div>
+      <div class="i">${svgI(t.ic)}</div>
+      <div class="n">${esc(t.short || t.name)}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
 function _chronStripHtml(pid, teil){
   const rows = seasonTitleHistory(pid);
   const c = chronicleOf(pid);
@@ -39261,26 +39316,13 @@ function _chronStripHtml(pid, teil){
   }
 
   const earned = rows.filter(r => r.title);
-  const cells = earned.slice(-12).reverse().map(r => {
-    const t = r.title;
-    const kl = chronikZellStufe(seasonTitles(r.sid), pid);
-    const tone = titleTone(CHRONIK_STUFE_TON[kl] || t.tone);
-    const mon = String(r.label).split(' ')[0].slice(0,3);
-    return `<div class="chron-cell${r.live ? ' live' : ''}"
-      style="--tt:${tone.c};--ttr:${tone.rgb}"${kl ? ` data-kl="${esc(kl)}"` : ''}
-      data-season-table="${esc(r.sid)}">
-      <div class="m">${esc(mon)}</div>
-      <div class="i">${svgI(t.ic)}</div>
-      <div class="n">${esc(t.short || t.name)}</div>
-    </div>`;
-  }).join('');
   const stripBlock = rows.length ? `
     <div class="pp-sec-title" style="margin-top:18px">
       <div class="l"><span class="ic svg-ic">${svgI('scroll')}</span><h4>Chronik</h4></div>
       <div class="m num">${earned.length}</div>
     </div>
     ${earned.length
-      ? `<div class="chron-strip">${cells}</div>`
+      ? _chronStreifenHtml(pid)
       : `<div class="chrows-empty">Noch kein Monat mit Eintrag.</div>`}` : '';
 
   if(teil === 'chronik') return stripBlock;
@@ -39697,20 +39739,29 @@ function ligaChronikMatrixHtml(){
   const rows = _lchronZeilen(cols);
   const aktiv = rows.filter(pid => ligaAktiv(pid));
   const ruhe = rows.length - aktiv.length;
-  return `${_lchronJahreHtml()}${_lchronTabelle(cols, aktiv)}
-    <div class="lchron-lg" aria-hidden="true">${LC_STUFEN.map(st =>
-      `<span data-kl="${st}">${esc(CHRONIK_KLASSE_NAME[st])}</span>`).join('')}<span class="live">läuft noch</span></div>`
+  return `${_lchronJahreHtml()}${_lchronBilanzHtml(cols, aktiv)}${_lchronTabelle(cols, aktiv)}`
     + (ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_chronik', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : '');
+}
+function _lchronBilanzHtml(cols, rows){
+  const je = {};
+  rows.forEach(pid => cols.forEach(T => {
+    const st = chronikEintragVon(T, pid) ? chronikZellStufe(T, pid) : '';
+    if(st) je[st] = (je[st] || 0) + 1;
+  }));
+  return `<div class="lc-bilanz" role="group" aria-label="Stufe hervorheben">${LC_STUFEN.map(st =>
+    `<button type="button" data-kl="${st}" data-lcnur="${st}" aria-pressed="${chronikNur === st}"${je[st] ? '' : ' disabled'}>`
+    + `<b class="num">${je[st] || 0}</b><span>${esc(CHRONIK_KLASSE_NAME[st])}</span></button>`).join('')}</div>`;
+}
+function _lchronPrestige(cols, pid){
+  return cols.reduce((s, T) => {
+    const a = chronikEintragVon(T, pid);
+    return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0);
+  }, 0);
 }
 function _lchronZeilen(cols){
   const seen = {}, wert = {};
-  cols.forEach(T => {
-    T.awarded.forEach(a => { seen[a.pid] = (seen[a.pid] || 0) + 1; });
-    new Set(T.awarded.map(a => a.pid)).forEach(pid => {
-      const a = chronikEintragVon(T, pid);
-      wert[pid] = (wert[pid] || 0) + chronikPunkte(a.titleId, a.wert, a.tage);
-    });
-  });
+  cols.forEach(T => T.awarded.forEach(a => { seen[a.pid] = (seen[a.pid] || 0) + 1; }));
+  Object.keys(seen).forEach(pid => { wert[pid] = _lchronPrestige(cols, pid); });
   return Object.keys(seen)
     .filter(pid => pmap()[pid] && seen[pid] > 0)
     .sort((a,b) => (wert[b] || 0) - (wert[a] || 0)
@@ -39721,49 +39772,49 @@ const LC_STUFEN = ['legendaer', 'selten', 'besonders', 'schatten'];
 function _lchronTabelle(cols, rows){
   if(!rows.length) return '';
   const gewertet = cols.map(T => new Set((T.awarded || []).map(a => a.pid).concat(T.empty || [])));
-  const band = T => {
+  const hoch = Math.max(1, ...cols.map(T => T.awarded.length));
+  const saeule = T => {
     const je = {};
     (T.awarded || []).forEach(a => { const st = chronikStufe(a.titleId); if(st) je[st] = (je[st] || 0) + 1; });
     const n = LC_STUFEN.reduce((x, st) => x + (je[st] || 0), 0);
-    return n ? `<span class="lc-st">${LC_STUFEN.filter(st => je[st]).map(st =>
-      `<i data-kl="${st}" style="width:${(je[st] / n * 100).toFixed(1)}%"></i>`).join('')}</span>` : '';
+    return n ? `<span class="lc-st" style="height:${Math.max(n > 3 ? 14 : 8, Math.round(T.awarded.length / hoch * 30))}px">${LC_STUFEN.filter(st => je[st]).map(st =>
+      `<i data-kl="${st}" style="flex-grow:${je[st]}"></i>`).join('')}</span>` : '';
   };
   let gold = 0;
+  const live = cols.some(T => T.live);
   return `
-    <div class="lchron-wrap">
-      <table class="lchron">
-        <thead><tr><th>Spieler</th>${cols.map(T =>
-          `<th class="${T.live ? 'live' : ''}" data-season-table="${esc(T.sid)}"><span class="lc-m">${esc(String(T.label).split(' ')[0].slice(0,3))}<span class="lc-j">’${esc(String(T.sid).slice(2, 4))}</span></span>`
-          + `<span class="lc-z num">${T.awarded.length}</span>${band(T)}</th>`
+    <div class="lchron-wrap"${chronikNur ? ` data-nur="${esc(chronikNur)}"` : ''}>
+      <table class="lchron" style="--n:${cols.length}">
+        <thead><tr><th>Spieler<small>nach Prestige</small></th>${cols.map((T, k) =>
+          `<th class="${T.live ? 'live' : ''}" data-season-table="${esc(T.sid)}" style="--s:${k}"><span class="lc-sl"><span class="lc-z num">${T.awarded.length}</span>${saeule(T)}</span>`
+          + `<span class="lc-m">${esc(String(T.label).split(' ')[0].slice(0,3))}<span class="lc-j">’${esc(String(T.sid).slice(2, 4))}</span></span></th>`
         ).join('')}</tr></thead>
         <tbody>
-          ${rows.map(pid => {
+          ${rows.map((pid, z) => {
             const bis = Math.max(...cols.filter(T => T.awarded.some(x => x.pid === pid)).map(T => seasonEnd(T.sid).getTime()));
             const zellen = cols.map(T => chronikEintragVon(T, pid));
             const stufen = cols.map((T, k) => zellen[k] ? chronikZellStufe(T, pid) : '');
-            const je = {};
-            stufen.forEach(st => { if(st) je[st] = (je[st] || 0) + 1; });
-            const zahl = LC_STUFEN.filter(st => je[st]).map(st => `<b data-kl="${st}">${je[st]}</b>`).join('');
-            return `<tr${isFinite(bis) ? ` data-bis="${bis}"` : ''}>
+            return `<tr${isFinite(bis) ? ` data-bis="${bis}"` : ''} style="--z:${z}">
             <td class="who" data-tplayer="${esc(pid)}"><div class="w">${avHtml(pmap()[pid])}`
-              + `<span class="wt"><span>${esc(pname(pid))}</span>${zahl ? `<small class="lc-zahl num">${zahl}</small>` : ''}</span></div></td>
+              + `<span class="wt"><span>${esc(pname(pid))}</span><small><b class="num">${_lchronPrestige(cols, pid)}</b><span class="lc-zug" aria-hidden="true">${
+                  stufen.map(st => `<i${st ? ` data-kl="${st}"` : ''}></i>`).join('')}</span></small></span></div></td>
             ${cols.map((T, k) => {
               const a = zellen[k];
-              if(!a) return `<td class="${T.live ? 'live' : ''}">${gewertet[k].has(pid) ? '<span class="lc-dash">—</span>' : ''}</td>`;
+              if(!a) return `<td class="${T.live ? 'live' : ''}">${gewertet[k].has(pid) ? '<span class="lc-dash">–</span>' : ''}</td>`;
               const kl = stufen[k];
               const t = titleTone(CHRONIK_STUFE_TON[kl] || a.tone);
               const mehr = T.awarded.filter(x => x.pid === pid).length - 1;
-              const glanz = kl === 'legendaer' ? ` style="--tt:${t.c};--ttr:${t.rgb};--k:${gold++}"` : ` style="--tt:${t.c};--ttr:${t.rgb}"`;
-              return `<td class="${T.live ? 'live' : ''}"><span class="lc-cell${T.live?' live':''}"${glanz}${
+              return `<td class="${T.live ? 'live' : ''}"><span class="lc-cell${T.live?' live':''}" style="--tt:${t.c};--ttr:${t.rgb};--s:${k}${kl === 'legendaer' ? `;--k:${gold++}` : ''}"${
                 kl ? ` data-kl="${esc(kl)}"` : ''}
-                data-season-table="${esc(T.sid)}">
+                data-season-table="${esc(T.sid)}" data-lcvon="${esc(pid)}">
                 <span class="i">${svgI(a.ic)}</span>
                 <span class="n">${esc(a.short || a.name)}</span>${mehr > 0 ? `<i class="lc-mehr num">+${mehr}</i>` : ''}</span></td>`;
             }).join('')}
           </tr>`; }).join('')}
         </tbody>
       </table>
-    </div>`;
+    </div>
+    <div class="lc-fuss">${live ? '<span class="live">läuft noch</span>' : ''}<span class="ohne">ohne Eintrag</span><span class="lc-bahn" hidden aria-hidden="true"><i></i></span></div>`;
 }
 function ruhestandChronikHtml(){
   const cols = _lchronSpalten();
@@ -39772,8 +39823,46 @@ function ruhestandChronikHtml(){
 
 function chronikMatrixScrollen(root){
   (root || document).querySelectorAll('.lchron-wrap').forEach(lw => {
-    if(!chronikJahr && lw.scrollWidth > lw.clientWidth + 24) lw.scrollLeft = lw.scrollWidth;
+    const bahn = lw.nextElementSibling && lw.nextElementSibling.querySelector('.lc-bahn');
+    const griff = bahn && bahn.firstElementChild;
+    let bild = 0;
+    const stand = () => {
+      bild = 0;
+      const weg = lw.scrollWidth - lw.clientWidth, x = lw.scrollLeft;
+      lw.classList.toggle('links', x > 3);
+      if(!bahn) return;
+      bahn.hidden = weg < 8;
+      const anteil = lw.clientWidth / lw.scrollWidth;
+      griff.style.width = (anteil * 100).toFixed(1) + '%';
+      griff.style.transform = `translateX(${(Math.min(1, Math.max(0, x / Math.max(1, weg))) * (1 / anteil - 1) * 100).toFixed(1)}%)`;
+    };
+    lw.onscroll = () => { if(!bild) bild = requestAnimationFrame(stand); };
+    if(!chronikJahr) lw.scrollLeft = lw.scrollWidth;
+    stand();
   });
+}
+
+function showSpielerMonat(pid, sid){
+  const T = seasonTitles(sid), a = chronikEintragVon(T, pid);
+  if(!a) return showSeasonTable(sid);
+  _sheetSetReopen(()=>showSpielerMonat(pid, sid));
+  const punkte = x => chronikUeberschattet(T, x) ? 0 : chronikPunkte(x.titleId, x.wert, x.tage);
+  const alle = T.awarded.filter(x => x.pid === pid), p = punkte(a);
+  const rest = alle.filter(x => x !== a).sort((x, y) => punkte(y) - punkte(x));
+  const platte = x => _titlePlateHtml(x, {sid, ohneName:true, schatten:chronikUeberschattet(T, x), prestige:x === a ? p : null});
+  openSheet(`
+    <div class="lc-kopf">${avHtml(pmap()[pid])}<div class="blatt-kopf-t"><h3>${esc(pname(pid))}</h3>
+      <div class="sheet-sub">${esc(T.label)} · ${alle.length === 1 ? 'ein Eintrag' : alle.length + ' Einträge'}</div></div></div>
+    ${_chronStreifenHtml(pid, sid)}
+    <div class="tplates">${platte(a)}</div>
+    ${rest.length ? blattAbschnittHtml('', 'Außerdem in diesem Monat') + `<div class="tplates">${rest.map(platte).join('')}</div>` : ''}
+    ${blattFussHtml([{label:'Ganzer Monat', prim:true, attr:`data-season-table="${esc(sid)}"`}, {label:'Schließen', zu:true, attr:'id="lcZu"'}])}
+  `);
+  const sh = document.getElementById('sheet');
+  _bindChronikClicks(sh);
+  document.getElementById('lcZu').onclick = () => closeSheet();
+  const hier = sh.querySelector('.chron-cell.hier'), streifen = hier && hier.parentElement;
+  if(streifen) streifen.scrollLeft = hier.offsetLeft - (streifen.clientWidth - hier.offsetWidth) / 2;
 }
 
 function showLigaChronik(){
@@ -39806,7 +39895,16 @@ function showLigaChronik(){
 function _bindChronikClicks(root){
   if(!root) return;
   root.querySelectorAll('[data-season-table]').forEach(el => {
-    el.onclick = (e) => { e.stopPropagation(); sheetNav(()=>showSeasonTable(el.dataset.seasonTable)); };
+    const von = el.dataset.lcvon, sid = el.dataset.seasonTable;
+    el.onclick = (e) => { e.stopPropagation(); sheetNav(()=> von ? showSpielerMonat(von, sid) : showSeasonTable(sid)); };
+  });
+  root.querySelectorAll('[data-lcnur]').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      chronikNur = chronikNur === el.dataset.lcnur ? '' : el.dataset.lcnur;
+      root.querySelectorAll('[data-lcnur]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lcnur === chronikNur)));
+      root.querySelectorAll('.lchron-wrap').forEach(w => { if(chronikNur) w.dataset.nur = chronikNur; else delete w.dataset.nur; });
+    };
   });
   root.querySelectorAll('[data-chronikjahr]').forEach(el => {
     el.onclick = (e) => {

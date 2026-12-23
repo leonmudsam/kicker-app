@@ -203,7 +203,7 @@ const ERKLAERKARTEN = {
     // leer, und nichts sagte, ab wann sich das ändert.
     `Die Bestwerte über alle Saisons. Es gibt sie, sobald die Liga <b>${CHRON_MIN_GAMES} Partien</b> gespielt hat. Ein Tippen zeigt, wie gezählt wird. Wer einen Rekord übertrifft, löst den bisherigen Halter ab.`],
   chronik:   ['scroll', 'Die Chronik', () =>
-    `Was jemand in einem Monat besonders gemacht hat. Dabei ist, wer mindestens <b>${CHRONIK_MIN_SPIELE} Partien im Monat</b> spielt. Ein Tippen öffnet den Monat. Auszeichnungen, Chronik und Rekorde ergeben zusammen das Prestige.`],
+    `Was jemand in einem Monat besonders gemacht hat. Dabei ist, wer mindestens <b>${CHRONIK_MIN_SPIELE} Partien im Monat</b> spielt. Ein Tippen öffnet alles, was der Spieler in dem Monat hält. Der <b>Monat</b> oben zeigt alle Spieler, eine <b>Stufe</b> hebt ihre Felder hervor.`],
   teams:     ['handshake', 'Die Duos der Liga', () =>
     `Die Duos über alle Saisons. Es zählen nur die gemeinsamen Partien. Ein Duo zählt ab <b>${DUOS_AB} gemeinsamen Partien</b>. Ein Tippen öffnet die gemeinsame Bilanz.`],
   verlauf:   ['verlauf', 'Der Verlauf', () =>

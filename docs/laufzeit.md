@@ -17,7 +17,8 @@ gehören dorthin und nirgendwo anders, und sie brauchen einen Rücksetzpunkt:
 `chronikJahr` nennt das Jahr der Chronik-Tabelle im Awards-Reiter und im
 Blatt der Liga-Chronik; leer zeigt sie die letzten acht Monate. Zurückgesetzt
 wird es wie `rekKammer`: beim Tabwechsel, beim Reiterwechsel und beim Klick
-aufs Logo.
+aufs Logo. `chronikNur` nennt die Stufe, die in der Tabelle hervorgehoben ist,
+leer alle, und wird an denselben Stellen zurückgesetzt.
 
 `rekKammer` gilt **nur** für den Rekorde-Reiter und ist leer für alle fünf
 Kammern (`koennen`, `form`, `mark`, `fuegung`, `shame`). Sie wird beim

@@ -22,7 +22,7 @@ function _titlePlateHtml(a, opts){
     <div class="tplate-b">
       <div class="tplate-t">${esc(a.name)}${
         kl ? `<span class="tplate-kl">${esc(CHRONIK_KLASSE_NAME[kl])}</span>` : ''}</div>
-      <div class="tplate-w">${av}<span>${esc(p ? p.name : '?')}</span></div>
+      ${o.ohneName ? '' : `<div class="tplate-w">${av}<span>${esc(p ? p.name : '?')}</span></div>`}
       ${/* Mit einem Blatt dahinter der Kern des Belegs, das Blatt nennt
             ihn ganz; ohne (im Profil) der ganze [§C45]. */
         a.ev ? `<div class="tplate-e num">${esc(zeig ? belegKern(a.ev) : a.ev)}</div>` : ''}
@@ -30,6 +30,7 @@ function _titlePlateHtml(a, opts){
             ohne diese Zeile sähe sie aus wie eine, die zählt. */
         o.schatten ? `<div class="tplate-e">überschattet von „${esc(o.schatten.name)}“</div>` : ''}
     </div>
+    ${o.prestige ? `<div class="tplate-p num">+${o.prestige}<small>Prestige</small></div>` : ''}
   </div>`;
 }
 
@@ -149,6 +150,33 @@ function _zuMehreren(n){
   return w || `zu ${n}`;
 }
 
+// Die Monate eines Spielers als Streifen: im Profil und über dem Blatt eines
+// Monats, dort mit dem gezeigten hervorgehoben (`hier`). Nur Monate mit
+// Eintrag: ein leeres Kästchen mit Strich sagt nichts, was der Zähler
+// daneben nicht schon sagt — es macht den Streifen nur länger und lenkt vom
+// Erreichten ab.
+function _chronStreifenHtml(pid, hier){
+  const da = seasonTitleHistory(pid).filter(r => r.title);
+  if(hier && da.length < 2) return '';
+  // Neueste Saison links: der Streifen wird von links gelesen, und was gerade
+  // läuft ist interessanter als der erste Monat der Liga-Geschichte.
+  return `<div class="chron-strip">${(hier ? da : da.slice(-12)).reverse().map(r => {
+    const t = r.title;
+    // Dieselbe Farbe wie das Feld der Liga-Chronik: die höchste Klasse des
+    // Monats, nicht die des Eintrags, der zählt [§C39].
+    const kl = chronikZellStufe(seasonTitles(r.sid), pid);
+    const tone = titleTone(CHRONIK_STUFE_TON[kl] || t.tone);
+    const mon = String(r.label).split(' ')[0].slice(0,3);
+    return `<div class="chron-cell${r.live ? ' live' : ''}${r.sid === hier ? ' hier' : ''}"
+      style="--tt:${tone.c};--ttr:${tone.rgb}"${kl ? ` data-kl="${esc(kl)}"` : ''}
+      data-season-table="${esc(r.sid)}" data-lcvon="${esc(pid)}">
+      <div class="m">${esc(mon)}</div>
+      <div class="i">${svgI(t.ic)}</div>
+      <div class="n">${esc(t.short || t.name)}</div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
 // Chronik fürs Profil: EINE Karte. Nicht mehr eine Liste — genau die eine
 // Auszeichnung, die diesen Spieler von allen anderen unterscheidet. Darunter
 // der Saison-Streifen: was er Monat für Monat geholt hat.
@@ -238,34 +266,14 @@ function _chronStripHtml(pid, teil){
     }
   }
 
-  // Nur Monate mit Eintrag. Ein leeres Kästchen mit Strich sagt nichts, was
-  // der Zähler daneben nicht schon sagt — es macht den Streifen nur länger
-  // und lenkt vom Erreichten ab.
   const earned = rows.filter(r => r.title);
-  // Neueste Saison links: der Streifen wird von links gelesen, und was gerade
-  // läuft ist interessanter als der erste Monat der Liga-Geschichte.
-  const cells = earned.slice(-12).reverse().map(r => {
-    const t = r.title;
-    // Dieselbe Farbe wie die Zelle der Liga-Chronik: die höchste Klasse des
-    // Monats, nicht die des Eintrags, der zählt [§C39].
-    const kl = chronikZellStufe(seasonTitles(r.sid), pid);
-    const tone = titleTone(CHRONIK_STUFE_TON[kl] || t.tone);
-    const mon = String(r.label).split(' ')[0].slice(0,3);
-    return `<div class="chron-cell${r.live ? ' live' : ''}"
-      style="--tt:${tone.c};--ttr:${tone.rgb}"${kl ? ` data-kl="${esc(kl)}"` : ''}
-      data-season-table="${esc(r.sid)}">
-      <div class="m">${esc(mon)}</div>
-      <div class="i">${svgI(t.ic)}</div>
-      <div class="n">${esc(t.short || t.name)}</div>
-    </div>`;
-  }).join('');
   const stripBlock = rows.length ? `
     <div class="pp-sec-title" style="margin-top:18px">
       <div class="l"><span class="ic svg-ic">${svgI('scroll')}</span><h4>Chronik</h4></div>
       <div class="m num">${earned.length}</div>
     </div>
     ${earned.length
-      ? `<div class="chron-strip">${cells}</div>`
+      ? _chronStreifenHtml(pid)
       : `<div class="chrows-empty">Noch kein Monat mit Eintrag.</div>`}` : '';
 
   // Im Profil stehen beide Teile an verschiedenen Stellen: die Chronik
@@ -901,13 +909,33 @@ function ligaChronikMatrixHtml(){
   const rows = _lchronZeilen(cols);
   const aktiv = rows.filter(pid => ligaAktiv(pid));
   const ruhe = rows.length - aktiv.length;
-  // Die Legende nennt die Stufen [§C39]. Sie nannte daneben ihren Wert, 150,
-  // 100 und 50; seit jede Chronik außer einer Schattenseite denselben
-  // Grundwert bringt, stünde dreimal dieselbe Zahl da.
-  return `${_lchronJahreHtml()}${_lchronTabelle(cols, aktiv)}
-    <div class="lchron-lg" aria-hidden="true">${LC_STUFEN.map(st =>
-      `<span data-kl="${st}">${esc(CHRONIK_KLASSE_NAME[st])}</span>`).join('')}<span class="live">läuft noch</span></div>`
+  return `${_lchronJahreHtml()}${_lchronBilanzHtml(cols, aktiv)}${_lchronTabelle(cols, aktiv)}`
     + (ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_chronik', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : '');
+}
+// Die vier Stufen über der Tabelle, jede aus demselben Stoff wie ihre Felder,
+// mit der Zahl der Felder, die sie trägt. Sie sind Legende und Wähler in
+// einem: ein Tippen hebt die Felder dieser Stufe hervor, noch einmal zeigt
+// wieder alle. Vorher stand die Legende klein unter der Tabelle, brach auf
+// dem Telefon in zwei Zeilen und erklärte die Farben erst, nachdem man sie
+// gelesen hatte.
+function _lchronBilanzHtml(cols, rows){
+  const je = {};
+  rows.forEach(pid => cols.forEach(T => {
+    const st = chronikEintragVon(T, pid) ? chronikZellStufe(T, pid) : '';
+    if(st) je[st] = (je[st] || 0) + 1;
+  }));
+  return `<div class="lc-bilanz" role="group" aria-label="Stufe hervorheben">${LC_STUFEN.map(st =>
+    `<button type="button" data-kl="${st}" data-lcnur="${st}" aria-pressed="${chronikNur === st}"${je[st] ? '' : ' disabled'}>`
+    + `<b class="num">${je[st] || 0}</b><span>${esc(CHRONIK_KLASSE_NAME[st])}</span></button>`).join('')}</div>`;
+}
+// Was die Felder einer Zeile an Prestige bringen: je Monat der Eintrag, der
+// zählt (`chronikEintragVon`) [§C32]. Danach ist die Tabelle geordnet, und
+// die Zahl steht unter dem Namen.
+function _lchronPrestige(cols, pid){
+  return cols.reduce((s, T) => {
+    const a = chronikEintragVon(T, pid);
+    return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0);
+  }, 0);
 }
 // Die Zeilen der Matrix: alle, die in einer der Spalten einen Eintrag halten.
 // Sortiert nach dem PRESTIGE der Zellen, dann nach der Zahl aller Einträge,
@@ -919,13 +947,8 @@ function ligaChronikMatrixHtml(){
 // einem Monat standen über drei Monaten mit je einem.
 function _lchronZeilen(cols){
   const seen = {}, wert = {};
-  cols.forEach(T => {
-    T.awarded.forEach(a => { seen[a.pid] = (seen[a.pid] || 0) + 1; });
-    new Set(T.awarded.map(a => a.pid)).forEach(pid => {
-      const a = chronikEintragVon(T, pid);
-      wert[pid] = (wert[pid] || 0) + chronikPunkte(a.titleId, a.wert, a.tage);
-    });
-  });
+  cols.forEach(T => T.awarded.forEach(a => { seen[a.pid] = (seen[a.pid] || 0) + 1; }));
+  Object.keys(seen).forEach(pid => { wert[pid] = _lchronPrestige(cols, pid); });
   // Nur wer in einer der Spalten einen Eintrag hält. Wer gewertet wurde und
   // leer ausging, stand als Zeile aus lauter Strichen da — wie in der Leiste
   // der Rekorde zählt nur, wer etwas hält.
@@ -935,78 +958,82 @@ function _lchronZeilen(cols){
                 || seen[b] - seen[a]
                 || pname(a).localeCompare(pname(b)));
 }
-// Die Tabelle selbst. Der Kopf jeder Spalte nennt den Monat, darunter, wie
-// viele Einträge er trägt, und als schmales Band, wie sie sich auf die vier
-// Stufen verteilen; die laufende Spalte ist getönt, weil ihre Zellen bis zum
-// Monatsende noch wechseln können. Eine leere Zelle sagt zweierlei: ein
-// Strich heißt gewertet ohne Eintrag, eine leere Zelle heißt in diesem Monat
-// nicht gewertet — vorher stand in beiden Fällen derselbe Strich, und wer
-// einen Monat ausgesetzt hatte, sah aus wie einer, der leer ausging.
+// Die Tabelle selbst. Der Kopf jeder Spalte ist eine Säule: so hoch, wie der
+// Monat Einträge trägt, geteilt nach den vier Stufen, die Zahl darüber; die
+// Köpfe nebeneinander sind damit ein Diagramm. Die laufende Spalte ist
+// getönt, weil ihre Felder bis zum Monatsende noch wechseln können. Ein
+// leeres Feld sagt zweierlei: ein stiller Platz mit Strich heißt gewertet
+// ohne Eintrag, gar nichts heißt in diesem Monat nicht gewertet — vorher
+// stand in beiden Fällen derselbe Strich, und wer einen Monat ausgesetzt
+// hatte, sah aus wie einer, der leer ausging.
 //
-// Die Zelle trägt die Farbe ihrer Stufe [§C39] und, wenn der Spieler im
-// selben Monat mehr hält, deren Zahl („+2"): die Matrix zeigte je Monat einen
-// Eintrag, und dass Martin im August neun hielt, stand nirgends. Unter dem
-// Namen steht, wie viele Zellen der Zeile golden, lila, metallen und rot
-// sind — „5 Einträge" sagte nicht, welche.
+// Das Feld trägt die Farbe und den Stoff seiner Stufe [§C39] und, wenn der
+// Spieler im selben Monat mehr hält, deren Zahl („+2"). Unter dem Namen
+// steht das Prestige der Zeile, nach dem die Tabelle geordnet ist — vorher
+// war nicht zu sehen, warum jemand vorn steht —, und daneben seine Monate
+// als schmaler Streifen (`.lc-zug`), einer je Spalte in der Farbe seines
+// Felds: die Namen stehen, die Monate laufen durch, und wer nach links
+// wischt, sieht weiter, was rechts liegt.
 const LC_STUFEN = ['legendaer', 'selten', 'besonders', 'schatten'];
 function _lchronTabelle(cols, rows){
   if(!rows.length) return '';
   const gewertet = cols.map(T => new Set((T.awarded || []).map(a => a.pid).concat(T.empty || [])));
-  const band = T => {
+  const hoch = Math.max(1, ...cols.map(T => T.awarded.length));
+  const saeule = T => {
     const je = {};
     (T.awarded || []).forEach(a => { const st = chronikStufe(a.titleId); if(st) je[st] = (je[st] || 0) + 1; });
     const n = LC_STUFEN.reduce((x, st) => x + (je[st] || 0), 0);
-    return n ? `<span class="lc-st">${LC_STUFEN.filter(st => je[st]).map(st =>
-      `<i data-kl="${st}" style="width:${(je[st] / n * 100).toFixed(1)}%"></i>`).join('')}</span>` : '';
+    return n ? `<span class="lc-st" style="height:${Math.max(n > 3 ? 14 : 8, Math.round(T.awarded.length / hoch * 30))}px">${LC_STUFEN.filter(st => je[st]).map(st =>
+      `<i data-kl="${st}" style="flex-grow:${je[st]}"></i>`).join('')}</span>` : '';
   };
   let gold = 0;
+  const live = cols.some(T => T.live);
   return `
-    <div class="lchron-wrap">
-      <table class="lchron">
-        <thead><tr><th>Spieler</th>${cols.map(T =>
+    <div class="lchron-wrap"${chronikNur ? ` data-nur="${esc(chronikNur)}"` : ''}>
+      <table class="lchron" style="--n:${cols.length}">
+        <thead><tr><th>Spieler<small>nach Prestige</small></th>${cols.map((T, k) =>
           // Der Monat trägt sein Jahr: nach dem zweiten Oktober stünden sonst
           // zwei Spalten „OKT" nebeneinander, und welche welche ist, sagte
           // erst ein Tipp auf den Kopf.
-          `<th class="${T.live ? 'live' : ''}" data-season-table="${esc(T.sid)}"><span class="lc-m">${esc(String(T.label).split(' ')[0].slice(0,3))}<span class="lc-j">’${esc(String(T.sid).slice(2, 4))}</span></span>`
-          + `<span class="lc-z num">${T.awarded.length}</span>${band(T)}</th>`
+          `<th class="${T.live ? 'live' : ''}" data-season-table="${esc(T.sid)}" style="--s:${k}"><span class="lc-sl"><span class="lc-z num">${T.awarded.length}</span>${saeule(T)}</span>`
+          + `<span class="lc-m">${esc(String(T.label).split(' ')[0].slice(0,3))}<span class="lc-j">’${esc(String(T.sid).slice(2, 4))}</span></span></th>`
         ).join('')}</tr></thead>
         <tbody>
-          ${rows.map(pid => {
+          ${rows.map((pid, z) => {
             // Die Zeile ist Geschichte bis zum Ende des letzten Monats, in dem
             // sie einen Eintrag trägt (`data-bis`, [§C40]): ein Ruheständler
             // darf in ihr stehen, solange dieser Monat vor seinem
             // Karriereende zu war.
             const bis = Math.max(...cols.filter(T => T.awarded.some(x => x.pid === pid)).map(T => seasonEnd(T.sid).getTime()));
             const zellen = cols.map(T => chronikEintragVon(T, pid));
-            // Die Stufe der ZELLE, nicht die ihres Eintrags [§C39]: die
-            // höchste Klasse, die der Spieler im Monat hält. Die Zahlen unter
-            // dem Namen zählen dieselben Farben, die man in der Zeile sieht.
+            // Die Stufe des FELDS, nicht die seines Eintrags [§C39]: die
+            // höchste Klasse, die der Spieler im Monat hält. Der Streifen
+            // unter dem Namen trägt dieselben Farben, die man in der Zeile
+            // sieht.
             const stufen = cols.map((T, k) => zellen[k] ? chronikZellStufe(T, pid) : '');
-            const je = {};
-            stufen.forEach(st => { if(st) je[st] = (je[st] || 0) + 1; });
-            const zahl = LC_STUFEN.filter(st => je[st]).map(st => `<b data-kl="${st}">${je[st]}</b>`).join('');
-            return `<tr${isFinite(bis) ? ` data-bis="${bis}"` : ''}>
+            return `<tr${isFinite(bis) ? ` data-bis="${bis}"` : ''} style="--z:${z}">
             <td class="who" data-tplayer="${esc(pid)}"><div class="w">${avHtml(pmap()[pid])}`
-              + `<span class="wt"><span>${esc(pname(pid))}</span>${zahl ? `<small class="lc-zahl num">${zahl}</small>` : ''}</span></div></td>
+              + `<span class="wt"><span>${esc(pname(pid))}</span><small><b class="num">${_lchronPrestige(cols, pid)}</b><span class="lc-zug" aria-hidden="true">${
+                  stufen.map(st => `<i${st ? ` data-kl="${st}"` : ''}></i>`).join('')}</span></small></span></div></td>
             ${cols.map((T, k) => {
               const a = zellen[k];
-              if(!a) return `<td class="${T.live ? 'live' : ''}">${gewertet[k].has(pid) ? '<span class="lc-dash">—</span>' : ''}</td>`;
+              if(!a) return `<td class="${T.live ? 'live' : ''}">${gewertet[k].has(pid) ? '<span class="lc-dash">–</span>' : ''}</td>`;
               const kl = stufen[k];
               const t = titleTone(CHRONIK_STUFE_TON[kl] || a.tone);
               const mehr = T.awarded.filter(x => x.pid === pid).length - 1;
-              // Gold glänzt, jede Zelle in ihrem eigenen Takt (`--k`), damit
+              // Gold glänzt, jedes Feld in seinem eigenen Takt (`--k`), damit
               // nicht alle zugleich aufleuchten.
-              const glanz = kl === 'legendaer' ? ` style="--tt:${t.c};--ttr:${t.rgb};--k:${gold++}"` : ` style="--tt:${t.c};--ttr:${t.rgb}"`;
-              return `<td class="${T.live ? 'live' : ''}"><span class="lc-cell${T.live?' live':''}"${glanz}${
+              return `<td class="${T.live ? 'live' : ''}"><span class="lc-cell${T.live?' live':''}" style="--tt:${t.c};--ttr:${t.rgb};--s:${k}${kl === 'legendaer' ? `;--k:${gold++}` : ''}"${
                 kl ? ` data-kl="${esc(kl)}"` : ''}
-                data-season-table="${esc(T.sid)}">
+                data-season-table="${esc(T.sid)}" data-lcvon="${esc(pid)}">
                 <span class="i">${svgI(a.ic)}</span>
                 <span class="n">${esc(a.short || a.name)}</span>${mehr > 0 ? `<i class="lc-mehr num">+${mehr}</i>` : ''}</span></td>`;
             }).join('')}
           </tr>`; }).join('')}
         </tbody>
       </table>
-    </div>`;
+    </div>
+    <div class="lc-fuss">${live ? '<span class="live">läuft noch</span>' : ''}<span class="ohne">ohne Eintrag</span><span class="lc-bahn" hidden aria-hidden="true"><i></i></span></div>`;
 }
 // Die Karte der Ruheständler: dieselben Spalten, nur ihre Zeilen [§C40].
 function ruhestandChronikHtml(){
@@ -1015,14 +1042,63 @@ function ruhestandChronikHtml(){
 }
 
 // Ans rechte Ende scrollen: die jüngste Saison interessiert am meisten,
-// ältere holt man sich durch Wischen nach rechts. Nur bei echtem Überlauf —
-// bei vier Saisons passt alles aufs Handy, und ein halb abgeschnittener
-// erster Monat sähe nach Fehler aus statt nach Absicht. Ein gewähltes Jahr
-// beginnt im Januar: dort will man es von vorn lesen.
+// ältere holt man sich durch Wischen nach rechts. Ein gewähltes Jahr beginnt
+// im Januar: dort will man es von vorn lesen.
+//
+// Die Spalten sind so breit, dass immer ganze ins Bild passen
+// (11-chronik.css), und rasten beim Wischen ein: vorher stand links eine
+// halbe Spalte unter den Namen, mit abgeschnittenen Feldern. Weil damit
+// nichts mehr angeschnitten ist, sagt der Strich unter der Tabelle, dass
+// links oder rechts noch Monate liegen (`.lc-bahn`), und die Kante der
+// Namensspalte wirft einen Schatten, sobald etwas unter ihr liegt.
 function chronikMatrixScrollen(root){
   (root || document).querySelectorAll('.lchron-wrap').forEach(lw => {
-    if(!chronikJahr && lw.scrollWidth > lw.clientWidth + 24) lw.scrollLeft = lw.scrollWidth;
+    const bahn = lw.nextElementSibling && lw.nextElementSibling.querySelector('.lc-bahn');
+    const griff = bahn && bahn.firstElementChild;
+    let bild = 0;
+    // Jedes Mal neu gemessen: wer das Telefon dreht, bekommt andere Spalten.
+    const stand = () => {
+      bild = 0;
+      const weg = lw.scrollWidth - lw.clientWidth, x = lw.scrollLeft;
+      lw.classList.toggle('links', x > 3);
+      if(!bahn) return;
+      bahn.hidden = weg < 8;
+      const anteil = lw.clientWidth / lw.scrollWidth;
+      griff.style.width = (anteil * 100).toFixed(1) + '%';
+      griff.style.transform = `translateX(${(Math.min(1, Math.max(0, x / Math.max(1, weg))) * (1 / anteil - 1) * 100).toFixed(1)}%)`;
+    };
+    lw.onscroll = () => { if(!bild) bild = requestAnimationFrame(stand); };
+    if(!chronikJahr) lw.scrollLeft = lw.scrollWidth;
+    stand();
   });
+}
+
+// Ein Feld der Tabelle: was ein Spieler in einem Monat hält. Oben der
+// Eintrag, der zählt, mit seinem Prestige, darunter die übrigen. Ein Tippen
+// auf ein Feld öffnete den ganzen Monat mit allen Spielern, und was hinter
+// „+9" steckt, musste man sich dort zusammensuchen. Der Streifen oben führt
+// durch seine Monate, der Knopf am Ende zum ganzen Monat.
+function showSpielerMonat(pid, sid){
+  const T = seasonTitles(sid), a = chronikEintragVon(T, pid);
+  if(!a) return showSeasonTable(sid);
+  _sheetSetReopen(()=>showSpielerMonat(pid, sid));
+  const punkte = x => chronikUeberschattet(T, x) ? 0 : chronikPunkte(x.titleId, x.wert, x.tage);
+  const alle = T.awarded.filter(x => x.pid === pid), p = punkte(a);
+  const rest = alle.filter(x => x !== a).sort((x, y) => punkte(y) - punkte(x));
+  const platte = x => _titlePlateHtml(x, {sid, ohneName:true, schatten:chronikUeberschattet(T, x), prestige:x === a ? p : null});
+  openSheet(`
+    <div class="lc-kopf">${avHtml(pmap()[pid])}<div class="blatt-kopf-t"><h3>${esc(pname(pid))}</h3>
+      <div class="sheet-sub">${esc(T.label)} · ${alle.length === 1 ? 'ein Eintrag' : alle.length + ' Einträge'}</div></div></div>
+    ${_chronStreifenHtml(pid, sid)}
+    <div class="tplates">${platte(a)}</div>
+    ${rest.length ? blattAbschnittHtml('', 'Außerdem in diesem Monat') + `<div class="tplates">${rest.map(platte).join('')}</div>` : ''}
+    ${blattFussHtml([{label:'Ganzer Monat', prim:true, attr:`data-season-table="${esc(sid)}"`}, {label:'Schließen', zu:true, attr:'id="lcZu"'}])}
+  `);
+  const sh = document.getElementById('sheet');
+  _bindChronikClicks(sh);
+  document.getElementById('lcZu').onclick = () => closeSheet();
+  const hier = sh.querySelector('.chron-cell.hier'), streifen = hier && hier.parentElement;
+  if(streifen) streifen.scrollLeft = hier.offsetLeft - (streifen.clientWidth - hier.offsetWidth) / 2;
 }
 
 function showLigaChronik(){
@@ -1057,7 +1133,20 @@ function showLigaChronik(){
 function _bindChronikClicks(root){
   if(!root) return;
   root.querySelectorAll('[data-season-table]').forEach(el => {
-    el.onclick = (e) => { e.stopPropagation(); sheetNav(()=>showSeasonTable(el.dataset.seasonTable)); };
+    // Ein Feld gehört einem Spieler und öffnet seinen Monat, der Kopf der
+    // Spalte den ganzen.
+    const von = el.dataset.lcvon, sid = el.dataset.seasonTable;
+    el.onclick = (e) => { e.stopPropagation(); sheetNav(()=> von ? showSpielerMonat(von, sid) : showSeasonTable(sid)); };
+  });
+  // Eine Stufe hervorheben: nur ein Merkmal an der Tabelle, nichts wird neu
+  // gezeichnet, und die Tabelle bleibt, wo man sie hingewischt hat.
+  root.querySelectorAll('[data-lcnur]').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      chronikNur = chronikNur === el.dataset.lcnur ? '' : el.dataset.lcnur;
+      root.querySelectorAll('[data-lcnur]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lcnur === chronikNur)));
+      root.querySelectorAll('.lchron-wrap').forEach(w => { if(chronikNur) w.dataset.nur = chronikNur; else delete w.dataset.nur; });
+    };
   });
   root.querySelectorAll('[data-chronikjahr]').forEach(el => {
     el.onclick = (e) => {

@@ -90,7 +90,7 @@
   /* ── 4 · Alles Übrige ist Metall ──────────────────────────────────
      Der Chronikstreifen wird ruhig — und genau dadurch sticht der
      laufende Monat überhaupt erst heraus. */
-  .pp-root .chron-cell{--tt:#8f9a93!important;--ttr:143,154,147!important}
+  .pp-root .chron-cell{--tt:#8f9a93!important;--ttr:143,154,147!important;--schein:200,210,204}
   /* Ein Rekord, den jemand ANSTREBT, ist keiner, den er hält — er trägt
      deshalb kein Gold, sondern Metall wie alles Unerledigte. */
   .pp-root .chron-one.next{--tt:#8f9a93!important;--ttr:143,154,147!important}

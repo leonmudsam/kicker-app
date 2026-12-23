@@ -180,7 +180,7 @@ function renderNav(){
 }
 function _reiterSetzen(id){
   tab=id;teamSearch='';ligaSeasonId=null;ligaSicht='spieler';
-  awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';chronikJahr='';einblickOffen='';
+  awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';chronikJahr='';chronikNur='';einblickOffen='';
   window.scrollTo(0,0);_renderNachEingabe();
 }
 

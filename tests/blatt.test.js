@@ -3806,7 +3806,7 @@ const ok = (c, msg, det) => {
     let hoeher = 0;
     box.querySelectorAll('.lchron tbody tr').forEach(tr => {
       const pid = tr.querySelector('[data-tplayer]').dataset.tplayer;
-      const je = {};
+      const zug = [];
       tr.querySelectorAll('.lc-cell').forEach(z => {
         const sid = z.dataset.seasonTable;
         const ist = JSON.parse(K(`JSON.stringify((() => { const T = seasonTitles(${JSON.stringify(sid)});
@@ -3825,14 +3825,13 @@ const ok = (c, msg, det) => {
         if(z.querySelector('.n').textContent.trim() !== ist.n
            || (mehr ? mehr.textContent.trim() : '') !== (ist.mehr > 0 ? '+' + ist.mehr : ''))
           falschZelle.push(pid + ' ' + sid + ' ' + z.textContent.trim().replace(/\s+/g, ' ') + ' statt ' + ist.n + ' +' + ist.mehr);
-        je[z.dataset.kl] = (je[z.dataset.kl] || 0) + 1;
       });
-      const zahl = {};
-      tr.querySelectorAll('.lc-zahl b').forEach(b => { zahl[b.dataset.kl] = +b.textContent; });
-      if(JSON.stringify(Object.entries(zahl).sort()) !== JSON.stringify(Object.entries(je).sort()))
-        falschZahl.push(pid + ' ' + JSON.stringify(zahl) + ' statt ' + JSON.stringify(je));
+      // Der Streifen unter dem Namen: ein Glied je Spalte in der Farbe des Felds.
+      tr.querySelectorAll('td:not(.who)').forEach(td => zug.push((td.querySelector('.lc-cell') || {dataset:{}}).dataset.kl || ''));
+      const ist = [...tr.querySelectorAll('.lc-zug i')].map(i => i.dataset.kl || '');
+      if(ist.join() !== zug.join()) falschZahl.push(pid + ' ' + ist.join() + ' statt ' + zug.join());
     });
-    // Das Band im Kopf verteilt die Einträge des Monats auf die Stufen.
+    // Die Säule im Kopf teilt die Einträge des Monats nach Stufen.
     const falschBand = [];
     box.querySelectorAll('.lchron thead th[data-season-table]').forEach(th => {
       const sid = th.dataset.seasonTable;
@@ -3841,10 +3840,12 @@ const ok = (c, msg, det) => {
       const n = Object.values(je).reduce((x, y) => x + y, 0);
       const band = th.querySelector('.lc-st');
       if(!band){ if(n) falschBand.push(sid + ' ohne Band'); return; }
-      const b = band.getBoundingClientRect().width;
-      band.querySelectorAll('i').forEach(i => {
-        const w = i.getBoundingClientRect().width / b, s = (je[i.dataset.kl] || 0) / n;
-        if(Math.abs(w - s) > 0.02) falschBand.push(sid + ' ' + i.dataset.kl + ' ' + w.toFixed(2) + ' statt ' + s.toFixed(2));
+      // Eine Stufe mit einem Eintrag bleibt zwei Pixel hoch; verglichen wird,
+      // was der Browser zeichnet, gegen den Anteil, die Fugen abgezogen.
+      const g = [...band.querySelectorAll('i')], h = g.map(i => i.getBoundingClientRect().height), ges = h.reduce((x, y) => x + y, 0);
+      g.forEach((i, k) => {
+        const w = h[k] / ges, s = (je[i.dataset.kl] || 0) / n;
+        if(Math.abs(w - s) > 0.1) falschBand.push(sid + ' ' + i.dataset.kl + ' ' + w.toFixed(2) + ' statt ' + s.toFixed(2));
       });
     });
     // Jeder Monat trägt sein Jahr, und der Kopf passt in seine Spalte.
@@ -3854,7 +3855,7 @@ const ok = (c, msg, det) => {
       if(!j || j.textContent.trim() !== '’' + sid.slice(2, 4)) falschJahr.push(sid + ' ' + (m ? m.textContent.trim() : '—'));
       else if(m.scrollWidth > th.clientWidth + 0.5) falschJahr.push(sid + ' breiter als die Spalte');
     });
-    const legende = [...box.querySelectorAll('.lchron-lg [data-kl]')].map(e => e.dataset.kl + ' ' + e.textContent.trim());
+    const legende = [...box.querySelectorAll('.lc-bilanz [data-kl]')].map(e => e.dataset.kl + ' ' + e.querySelector('span').textContent.trim());
     const r = {zu, zellen:zellen.length, ohneKlasse, stufen, falschFarbe, glanzFalsch, verz:verz.size,
                falschZelle, falschZahl, falschKl, hoeher, falschBand, falschJahr, legende};
     box.remove();
@@ -3879,7 +3880,7 @@ const ok = (c, msg, det) => {
      matrix.glanzFalsch.slice(0, 4).join(' | ') + ' · ' + matrix.verz + ' Takte');
   ok(matrix.falschZelle.length === 0, 'jede Zelle zeigt den wertvollsten Eintrag und wie viele daneben',
      matrix.falschZelle.slice(0, 3).join(' | '));
-  ok(matrix.falschZahl.length === 0, 'unter dem Namen steht je Stufe, wie viele Zellen der Zeile sie tragen',
+  ok(matrix.falschZahl.length === 0, 'der Streifen unter dem Namen trägt je Monat die Farbe seines Felds',
      matrix.falschZahl.slice(0, 3).join(' | '));
   // Gemessen auch an einem Monat, in dem der wertvollste Eintrag eine
   // niedrigere Klasse trägt als eine andere Chronik desselben Spielers:
@@ -3887,12 +3888,12 @@ const ok = (c, msg, det) => {
   ok(matrix.falschKl.length === 0 && matrix.hoeher > 0,
      'jede Zelle trägt die höchste Klasse, die der Spieler im Monat hält, auch über einem Eintrag niedrigerer Klasse',
      matrix.falschKl.slice(0, 3).join(' | ') || matrix.hoeher + ' solche Zellen');
-  ok(matrix.falschBand.length === 0, 'das Band im Kopf teilt den Monat nach Stufen',
+  ok(matrix.falschBand.length === 0, 'die Säule im Kopf teilt den Monat nach Stufen',
      matrix.falschBand.slice(0, 3).join(' | '));
   // Ohne Wert: seit jede Chronik denselben Grundwert bringt [§C39], stünde
   // dreimal dieselbe Zahl neben drei Farben.
   ok(matrix.legende.join() === 'legendaer legendär,selten selten,besonders besonders,schatten Schattenseite',
-     'die Legende nennt die Stufen und keinen Wert je Stufe', matrix.legende.join(' · '));
+     'über der Tabelle stehen die vier Stufen mit Namen, ohne ihren Wert', matrix.legende.join(' · '));
 
   console.log('\n═══ CHRONIK-PRESTIGE IST NACHVOLLZIEHBAR ═══');
   const chronRechnung = await page.evaluate(async () => {

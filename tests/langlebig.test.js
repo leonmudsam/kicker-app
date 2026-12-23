@@ -69,6 +69,75 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     const weg = await J(`(() => { _reiterSetzen('ranking'); return chronikJahr; })()`);
     ok(weg === '', 'Wer den Reiter wechselt, findet die Tabelle danach wieder bei den letzten Monaten');
 
+    // ── Chronik-Tabelle: ganze Spalten, Stufen, Felder ─────────────────
+    // Links lag immer eine halbe Spalte unter den Namen, mit abgeschnittenen
+    // Feldern: die Spalten waren 64 px breit, gleich wie breit das Telefon ist.
+    const breiten = {};
+    for(const breite of [320, 360, 393, 430]){
+      await page.setViewportSize({width:breite, height:844});
+      await K(`chronikJahr=''; chronikNur=''; tab='awards'; awView='chronik'; render()`);
+      breiten[breite] = await page.evaluate(async () => {
+        const w = document.querySelector('.lchron-wrap'), f = [];
+        const halb = wo => { const l = w.querySelector('th').getBoundingClientRect().right, r = w.getBoundingClientRect().right;
+          const da = [...w.querySelectorAll('th[data-season-table]')].map(e => e.getBoundingClientRect()).filter(q => q.right > l + 2 && q.left < r - 2);
+          if(da.some(q => q.left < l - 2 || q.right > r + 2)) f.push(wo); return da.length; };
+        const n = halb('rechts'); w.scrollLeft = 0; await new Promise(z => setTimeout(z, 120)); halb('links');
+        const b = document.querySelector('.lc-bahn'), g = b.firstElementChild;
+        const lage = () => { const x = b.getBoundingClientRect(), y = g.getBoundingClientRect(); return [y.left - x.left, x.right - y.right].map(Math.round).join(); };
+        const li = lage(); w.scrollLeft = 1e4; await new Promise(z => setTimeout(z, 120));
+        return {n, f, lage:li + ' ' + lage(), bahn:!b.hidden && li.split(',')[0] === '0' && lage().split(',')[1] === '0',
+          zu:[...document.querySelectorAll('.lc-cell .n, .lc-bilanz span')].filter(e => e.scrollWidth > e.clientWidth + .5).map(e => e.textContent)};
+      });
+    }
+    ok(Object.values(breiten).every(s => s.n >= 3 && !s.f.length && s.bahn && !s.zu.length),
+      'Die Chronik-Tabelle zeigt nur ganze Monate, und der Strich darunter sagt, wo man steht', JSON.stringify(breiten));
+    const zeilen = await page.evaluate(() => {
+      const r = [...document.querySelectorAll('.lchron tbody tr')];
+      const h = [...document.querySelectorAll('.lchron th .lc-st')].map(e => [+e.closest('th').querySelector('.lc-z').textContent, e.getBoundingClientRect().height]);
+      return {pid:r.map(z => z.querySelector('.who').dataset.tplayer), p:r.map(z => +z.querySelector('.who small b').textContent),
+        zug:r.every(z => [...z.querySelectorAll('.lc-zug i')].map(i => i.dataset.kl || '').join() === [...z.querySelectorAll('td:not(.who)')].map(t => (t.querySelector('.lc-cell') || {dataset:{}}).dataset.kl || '').join()),
+        hoch:h.length > 2 && h.every(a => h.every(b => a[0] <= b[0] || a[1] >= b[1] - .5)) && new Set(h.map(a => Math.round(a[1]))).size > 1};
+    });
+    const soll2 = await J(`_lchronZeilen(_lchronSpalten()).filter(p => ligaAktiv(p)).map(p => _lchronSpalten().reduce((s, T) => { const a = chronikEintragVon(T, p); return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0); }, 0))`);
+    ok(zeilen.p.length > 5 && zeilen.p.join() === soll2.join() && zeilen.p.every((x, i) => !i || x <= zeilen.p[i - 1]) && zeilen.zug,
+      'Unter dem Namen stehen das Prestige, nach dem die Tabelle geordnet ist, und je Monat die Farbe des Felds', zeilen.p.join(' '));
+    ok(zeilen.hoch, 'Die Säule im Kopf ist umso höher, je mehr Einträge der Monat trägt');
+
+    // Die Stufen über der Tabelle sind Legende und Wähler: ein Tippen dämpft
+    // die übrigen Felder, die Tabelle bleibt, wo man sie hingewischt hat.
+    const stufe = await page.evaluate(async () => {
+      const w = document.querySelector('.lchron-wrap'), warte = () => new Promise(z => setTimeout(z, 320));
+      const feld = [...document.querySelectorAll('.lchron .lc-cell')], je = {};
+      feld.forEach(f => je[f.dataset.kl] = (je[f.dataset.kl] || 0) + 1);
+      const b = [...document.querySelectorAll('.lc-bilanz button')], zahl = b.every(x => +x.querySelector('b').textContent === (je[x.dataset.kl] || 0) && x.disabled === !je[x.dataset.kl]);
+      const eine = b.find(x => x.dataset.kl === 'selten'); w.scrollLeft = 0; await warte(); eine.click(); await warte();
+      const hell = feld.filter(f => +getComputedStyle(f).opacity > .9).map(f => f.dataset.kl), an = eine.getAttribute('aria-pressed'), x = w.scrollLeft;
+      eine.click(); await warte();
+      return {zahl, n:hell.length, soll:je.selten, nur:hell.every(k => k === 'selten'), an, x, zurueck:feld.every(f => +getComputedStyle(f).opacity === 1), aus:eine.getAttribute('aria-pressed')};
+    });
+    ok(stufe.zahl && stufe.n > 0 && stufe.n === stufe.soll && stufe.nur && stufe.an === 'true' && stufe.x === 0 && stufe.zurueck && stufe.aus === 'false',
+      'Die vier Stufen zählen ihre Felder, und ein Tippen hebt eine hervor, ohne die Tabelle zu verschieben', JSON.stringify(stufe));
+
+    // Ein Feld öffnet, was der Spieler in dem Monat hält — alles hinter
+    // „+4" —, der Kopf der Spalte den ganzen Monat.
+    const blatt = await page.evaluate(async () => {
+      const warte = () => new Promise(z => setTimeout(z, 420)), sh = document.getElementById('sheet');
+      const z = [...document.querySelectorAll('.lchron .lc-cell')].find(f => f.querySelector('.lc-mehr') && f.dataset.kl !== 'schatten');
+      const r = {mehr:+z.querySelector('.lc-mehr').textContent, pid:z.dataset.lcvon, sid:z.dataset.seasonTable};
+      z.click(); await warte();
+      r.name = sh.querySelector('h3').textContent; r.n = sh.querySelectorAll('.tplate').length; r.fremd = sh.querySelectorAll('.tplate-w').length;
+      r.p = [...sh.querySelectorAll('.tplate-p')].map(e => parseInt(e.textContent.slice(1), 10)); r.erste = sh.querySelector('.tplate').dataset.tdisz;
+      r.hier = (sh.querySelector('.chron-cell.hier') || {dataset:{}}).dataset.seasonTable;
+      sh.querySelector('.blatt-fuss [data-season-table]').click(); await warte();
+      r.monat = sh.querySelector('h3').textContent; r.alle = sh.querySelectorAll('.tplate').length;
+      return r;
+    });
+    const eintrag = await J(`(() => { const T = seasonTitles('${blatt.sid}'), a = chronikEintragVon(T, '${blatt.pid}'); return {id:a.titleId, p:chronikPunkte(a.titleId, a.wert, a.tage), name:pname('${blatt.pid}'), alle:T.awarded.length}; })()`);
+    ok(blatt.name === eintrag.name && blatt.n === blatt.mehr + 1 && !blatt.fremd && blatt.erste === eintrag.id && blatt.p.join() === String(eintrag.p) && blatt.hier === blatt.sid
+        && blatt.monat !== blatt.name && blatt.alle === eintrag.alle,
+      'Ein Feld öffnet alle Einträge des Spielers in dem Monat, der zählende oben mit seinem Prestige, und von dort geht es zum ganzen Monat', JSON.stringify({...blatt, soll:eintrag}));
+    await K(`closeSheet(true)`); await page.setViewportSize({width:360, height:844});
+
     // ── Positionsverlauf: jedes Gesicht am Ende der Linie frei ─────────
     await K(`showPositionHistory(currentSeason().id)`);
     const verlauf = await page.evaluate(() => {
