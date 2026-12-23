@@ -261,10 +261,12 @@
   .bsh-card-once{font-size:9.5px;font-weight:700;text-transform:uppercase;
     letter-spacing:.12em;font-family:'Sometype Mono',monospace}
 
-  /* Locked: alles farbneutral, winziger Tier-Dot oben links */
-  .bsh-card.locked{opacity:.4;border-color:var(--line)}
+  /* Noch nicht geholt: gestrichelt, das Zeichen in Metall, die Klasse nur
+     als Punkt oben links. Als Ganzes auf 40 % gestellt war die Bedingung,
+     also genau das, was man hier sucht, kaum zu lesen. */
+  .bsh-card.locked{background:transparent;border-style:dashed;border-color:var(--line2)}
   .bsh-card.locked .bsh-card-ic{color:var(--faint)}
-  .bsh-card.locked .bsh-card-name{color:var(--ink2)}
+  .bsh-card.locked .bsh-card-name{color:var(--ink2);font-weight:600}
   .bsh-card.locked .tier-dot{position:absolute;top:8px;left:9px;width:5px;height:5px;
     border-radius:50%;background:currentColor;opacity:.55}
   .bsh-card.locked.legendary{color:var(--gold)}
@@ -323,7 +325,7 @@
   .bp-ic.rare{background:rgba(173,154,243,.12);color:var(--purple)}
   .bp-ic.common{background:rgba(190,242,100,.12);color:var(--acid)}
   .bp-ic.negative{background:rgba(240,86,106,.12);color:var(--red)}
-  .bp-ic.locked{background:var(--surface3);color:var(--muted)}
+  .bp-ic.locked{background:transparent;border:1px dashed var(--line2);color:var(--muted)}
   .bp-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;--strich:1.75;
     stroke-linecap:round;stroke-linejoin:round}
   .bp-title{font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1.1;letter-spacing:-.01em}

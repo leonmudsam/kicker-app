@@ -1251,10 +1251,12 @@ function showPlayerBadges(playerId){
     const unlocked = cnt > 0;
     const isRepeatable = !badgeEinmalig(b.id);
     if(!unlocked){
-      // Locked: neutral grau, Lock-Icon zentral, winziger Tier-Dot oben links
+      // Noch nicht geholt: gestrichelt wie ein offener Rekord, aber mit dem
+      // eigenen Zeichen. Vorher trug jede dasselbe Schloss, und das Blatt
+      // eines Neuen war eine Wand aus vierzig Schlössern.
       return `<div class="bsh-card locked ${r}" data-bid="${esc(b.id)}">
         <span class="tier-dot"></span>
-        <div class="bsh-card-ic">${svgI('lock')}</div>
+        <div class="bsh-card-ic">${badgeIc(b,'30px')}</div>
         <div class="bsh-card-name${nameKl(b.name)}">${esc(b.name)}</div>
         <div class="bsh-card-desc">${esc(b.desc)}</div>
       </div>`;

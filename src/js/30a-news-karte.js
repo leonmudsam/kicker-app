@@ -777,10 +777,15 @@ function _newsErgebnisBand(matchId){
 // Vorher stand beides übereinander in einer Spalte neben dem Text; die
 // Gesichter deckten sich gegenseitig zu, die Schlagzeile brach daneben auf
 // vier Zeilen. Fünf Gesichter passen auch bei 288 px nebeneinander, darüber
-// stehen vier und die Zahl der übrigen, nie „+1".
-function _newsWertKopf(w, ids){
+// stehen vier und die Zahl der übrigen, nie „+1". Die Ewige Tafel trägt an
+// jedem zweiten Spieltag die Steinplatte: die Zahl eingraviert in der Mitte,
+// die Gesichter zu beiden Seiten (`platte`).
+function _newsWertKopf(w, ids, platte){
   if(!w) return '';
   const zeige = ids.length <= 5 ? ids.length : 4;
+  const chips = l => `<span class="sp-chips">${l.map(id => rcpAvHtml(id, 28, {})).join('')}</span>`;
+  if(platte && ids.length > 1 && ids.length <= 6){ const h = Math.ceil(ids.length / 2);
+    return `<div class="sp-fk nf-tk platte">${chips(ids.slice(0, h))}<span class="nf-tk-w"><b class="num">${esc(String(w.v))}</b>${w.l ? `<small>${esc(w.l)}</small>` : ''}</span>${chips(ids.slice(h))}</div>`; }
   return `<div class="sp-fk nf-tk"><span class="nf-tk-w"><b class="num">${esc(String(w.v))}</b>${w.l ? `<small>${esc(w.l)}</small>` : ''}</span>`
     + `<span class="sp-chips">${ids.slice(0, zeige).map(id => rcpAvHtml(id, 28, {})).join('')}`
     + `${ids.length > zeige ? `<span class="nf-tk-m num">+${ids.length - zeige}</span>` : ''}</span></div>`;

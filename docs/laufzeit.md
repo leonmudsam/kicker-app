@@ -135,11 +135,6 @@ zuging (`sheetNav` mit `ueber`): die Story an ihrer Stelle (`nd._sid`,
 `_ndZurueckFn`) und die Auszeichnung (`bp._bid`, `bp._pid`). Geleert wird er
 beim Öffnen ohne offenes Blatt und beim harten Schließen.
 
-Der Knopf zum Eintragen (`09-ui-infra.js`, `_fabWeicht`) hält in `_fabStand`
-die letzte Scrollhöhe, die Stelle der letzten Wende, die Richtung und ob er
-gewichen ist. Zurückgesetzt wird nichts: am Anfang der Seite steht er wieder,
-und dorthin geht jeder Wechsel eines Reiters.
-
 Das Herunterziehen (`09-ui-infra.js`) hält `_ziehScroll` (das letzte
 Scrollen der Seite als `performance.now()`, weil Ruhe eine Dauer ist), im Zug
 selbst Anfang, Richtung und Weg, und ob gerade geholt wird; nichts davon

@@ -253,19 +253,22 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     });
     ok(bedienflaeche.geste==='manipulation'&&bedienflaeche.seite==='auto','Doppeltipp-Geste ist nur auf Knöpfen ausgenommen, Seitenzoom bleibt frei');
     ok(bedienflaeche.fokus,'Tastaturfokus ist an Bedienflächen deutlich sichtbar');
-    // Der Knopf zum Eintragen lag beim Lesen über der Elo der untersten Zeile.
-    // Er geht beim Scrollen nach unten, kommt nach oben und am Ende zurück;
-    // ein kurzes Zittern schaltet ihn nicht um.
-    const fab=JSON.parse(await K(`(()=>{closeSheet(true);tab='ranking';period='all';render();
-      const el=document.scrollingElement,f=document.getElementById('fab'),ab=document.createElement('div');ab.style.height='3000px';document.getElementById('main').append(ab);
-      const da=()=>!f.classList.contains('weg'),geh=y=>{el.scrollTop=y;_fabWeicht();return da();};
-      f.style.transition='none';
-      const r={oben:geh(0),ab:geh(600),zittern:geh(590),weiter:geh(640),knopf:_leiseZiel('knopf')===null};
-      const cs=getComputedStyle(f);r.unsichtbar=cs.opacity==='0'&&cs.pointerEvents==='none';
-      r.auf=geh(560);r.wieder=geh(900);r.ende=geh(el.scrollHeight);r.zurueck=geh(700)&&geh(1000)===false&&geh(0);
-      f.style.transition='';ab.remove();el.scrollTop=0;_fabWeicht();return JSON.stringify(r);})()`));
-    ok(fab.oben&&!fab.ab&&!fab.zittern&&!fab.weiter&&fab.knopf&&fab.unsichtbar&&fab.auf&&!fab.wieder&&fab.ende&&fab.zurueck,
-      'Der Knopf zum Eintragen weicht beim Scrollen nach unten und kommt nach oben, am Anfang und am Ende zurück '+JSON.stringify(fab));
+    // Der Knopf zum Eintragen steht immer da. Er wich beim Scrollen nach unten
+    // aus, und wer eintragen wollte, musste erst zurück. Nur auf der Eingabe
+    // selbst fehlt er, und am Ende jeder Seite liegt nichts unter ihm.
+    const fab=JSON.parse(await K(`(async()=>{closeSheet(true);period='all';const el=document.scrollingElement,f=document.getElementById('fab'),r={weg:[],drunter:[]};
+      const bild=()=>new Promise(z=>window.__echtesRaf(()=>window.__echtesRaf(z)));
+      const da=()=>{const c=getComputedStyle(f),b=f.getBoundingClientRect(),o=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2);
+        return c.display!=='none'&&c.opacity==='1'&&c.pointerEvents!=='none'&&b.bottom<innerHeight&&!!o&&f.contains(o);};
+      for(const t of ['ranking','teams','awards','history','settings','match']){tab=t;render();
+        const hilf=document.createElement('div');hilf.style.height='2400px';document.getElementById('main').append(hilf);
+        for(const y of [0,300,900,400]){el.scrollTop=y;window.dispatchEvent(new Event('scroll'));await bild();if(da()!==(t!=='match'))r.weg.push(t+' bei '+y);}
+        hilf.remove();el.scrollTop=el.scrollHeight;await bild();const b=f.getBoundingClientRect();
+        if(t!=='match')document.querySelectorAll('#main button,#main [data-detail],#main .rank').forEach(x=>{const q=x.getBoundingClientRect();
+          if(q.width&&q.left<b.right&&q.right>b.left&&q.top<b.bottom&&q.bottom>b.top)r.drunter.push(t+': '+x.className);});}
+      el.scrollTop=0;tab='ranking';render();return JSON.stringify(r);})()`));
+    ok(!fab.weg.length&&!fab.drunter.length,
+      'Der Knopf zum Eintragen steht immer da, auch beim Scrollen und in den Einstellungen, nur auf der Eingabe selbst nicht, und am Ende der Seite verdeckt er nichts '+JSON.stringify(fab));
     // Bewegt wird nur, was kein Layout kostet [§C43]: die Balken einer Partie
     // und des Positionsprofils bewegten ihre Breite, der letzte tat wegen
     // eines !important gar nichts.
@@ -318,6 +321,39 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     ok(buehne.n>20&&buehne.gruende.length===1&&!buehne.falsch.length&&!buehne.ohneNamen&&!buehne.motiv&&buehne.blatt==='12px',
       'Jede Zeichnung einer Karte steht auf derselben Bühne, ein Kopf mit seinen Namen an einem Stück, kein Wasserzeichen '+JSON.stringify(buehne));
     ok(!buehne.doppelt&&buehne.kopf.join()==='5,false,4,+3','Der Kopf der Ewigen Tafel zeigt bis fünf Gesichter, darüber vier und die Zahl der übrigen, und keines zweimal '+JSON.stringify(buehne.kopf));
+    // Dieselbe Bühne, ein eigener Grund: vorher lagen alle Köpfe auf
+    // demselben dunklen Kasten und waren beim Überfliegen nicht zu unterscheiden.
+    // Gemessen wird mit dem Ring um das Gesicht: beim Plakat war er vom Rand
+    // der Bühne abgeschnitten, beim Ticket klebte das Ergebnis an ihm.
+    const grund=JSON.parse(await K(`(()=>{const da={},w=document.createElement('div');document.body.append(w);
+      _spBasis().chrono.forEach(m=>{const v=_spScoreSnapshot(m);if(v&&!da[v.key])da[v.key]=[v,m];});
+      const g={},breit=new Set();for(const px of [340,296])Object.keys(da).forEach(k=>{w.style.cssText='position:absolute;left:0;top:0;width:'+px+'px';w.innerHTML='<div class="nf-card" style="content-visibility:visible">'+_spScoreBild(...da[k])+'</div>';
+        document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}});const x=w.querySelector('.sp-kopf'),b=getComputedStyle(x).backgroundImage.split('radial-gradient(75% 120%')[0];if(px===340)(g[b]=g[b]||[]).push(k);
+        const r=x.getBoundingClientRect();if([...x.querySelectorAll('b,em,small,.av')].some(e=>{const q=e.getBoundingClientRect(),z=e.matches('.av')?3:-1;return q.width&&(q.left<r.left+z||q.right>r.right-z);}))breit.add(k+' '+px);
+        const rg=document.createRange(),zahl=[...x.querySelectorAll('.sp-st')].flatMap(e=>{rg.selectNodeContents(e);return [...rg.getClientRects()].filter(q=>q.width>2);});
+        if([...x.querySelectorAll('.av')].some(e=>{const q=e.getBoundingClientRect(),mx=(q.left+q.right)/2,my=(q.top+q.bottom)/2,rad=q.width/2+3;
+          return zahl.some(z=>{const h=(z.bottom-z.top)*.16,dx=Math.max(z.left-mx,0,mx-z.right),dy=Math.max(z.top+h-my,0,my-z.bottom+h);return Math.hypot(dx,dy)<rad;});}))breit.add(k+' '+px+' Zahl am Gesicht');});
+      w.remove();return JSON.stringify({n:Object.keys(da).length,gleich:Object.values(g).filter(l=>l.length>1),breit:[...breit]});})()`));
+    ok(grund.n>=8&&!grund.gleich.length&&!grund.breit.length,'Jeder Kopf hat seinen eigenen Grund, nichts darin steht über die Bühne hinaus, und kein Gesicht berührt den Rand oder das Ergebnis '+JSON.stringify(grund));
+    // Knöpfe erben die Schrift nicht von selbst: die Tableiste stand in Arial.
+    const fremd=JSON.parse(await K(`(()=>{const f={},vor=[tab,period,awView];
+      for(const [t,p,w] of [['ranking','season'],['ranking','week'],['positions','season'],['teams','season'],['awards','season','awards'],['awards','season','rekorde'],['history','season'],['match','season'],['settings','season']]){
+        tab=t;period=p;if(w)awView=w;render();
+        for(const wo of [document.getElementById('main'),document.getElementById('botnav')]) for(const e of wo.querySelectorAll('*')){
+          if(!e.getClientRects().length||![...e.childNodes].some(n=>n.nodeType===3&&/[A-Za-z0-9+]/.test(n.textContent))) continue;
+          const s=getComputedStyle(e).fontFamily; if(!/^.?(Space Grotesk|Sometype Mono|Archivo Black)/.test(s)) f[t+' '+(e.className||e.tagName)+' '+s.slice(0,14)]=1; } }
+      tab='history';render();
+      const balken=[...document.querySelectorAll('.mrow')].slice(0,30).filter(r=>{const m=matches.find(q=>q.id===r.dataset.match),x=r.querySelector('.mscore'),n=+x.style.getPropertyValue('--n');
+        return n!==Math.round(100*m.score_a/(m.score_a+m.score_b))||x.classList.contains('re')!==(m.score_b>m.score_a);}).length;
+      [tab,period,awView]=vor;render();return JSON.stringify({f:Object.keys(f),balken});})()`));
+    ok(!fremd.f.length&&!fremd.balken,'Jeder Text der Ansichten steht in einer Schrift der App, und der Balken unter einem Ergebnis im Verlauf teilt sich wie das Ergebnis '+JSON.stringify(fremd));
+    // Eine Auszeichnung, die noch fehlt, zeigt ihr eigenes Zeichen: vorher trug
+    // jede dasselbe Schloss, und die Bedingung stand auf 40 % verblasst.
+    const offen=JSON.parse(await K(`(()=>{closeSheet(true);showPlayerBadges(players[players.length-1].id);
+      const k=[...document.querySelectorAll('#sheet .bsh-card')],o=k.filter(x=>x.classList.contains('locked'));
+      const r={n:k.length,offen:o.length,bilder:new Set(k.map(x=>x.querySelector('.bsh-card-ic').innerHTML)).size,blass:o.filter(x=>+getComputedStyle(x).opacity<1).length};
+      closeSheet(true);return JSON.stringify(r);})()`));
+    ok(offen.n>=40&&offen.offen>0&&offen.bilder>=offen.n*.85&&!offen.blass,'Jede Auszeichnung zeigt ihr eigenes Zeichen, auch eine offene, und deren Bedingung ist nicht verblasst '+JSON.stringify(offen));
     // Ein Tipp auf ein Gesicht im Netz der Duos hebt seine Duos hervor und
     // nennt jeden Partner mit seinem Wert. Vorher öffnete er das Profil, und
     // welche Linie zu wem gehörte, war bei zwölf Gesichtern nicht zu sehen.

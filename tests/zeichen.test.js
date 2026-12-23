@@ -1365,14 +1365,20 @@ const ok = (c, msg, det) => {
         const paare=(xs,ys,was,id)=>{ for(const x of xs) for(const y of ys) if(x!==y&&ueber(R(x),R(y))) f.push(id+' '+was+' '+x.textContent.trim().slice(0,14)+' / '+y.textContent.trim().slice(0,14)); };
         const zeilen=e=>{ const r=document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size; };
         const f=[], n={leisten:0,baender:0,anzeigen:0,gesichter:0,endspurt:0}, nd=document.getElementById('nd');
-        for(const s of st){ openNewsDetail(s.id);
-          for(const k of nd.querySelectorAll('.sp-kl')){ n.leisten++; const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
-          for(const b of nd.querySelectorAll('.sp-band')){ n.baender++; paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id); }
-          for(const a of nd.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-se .num, .sp-se .av')],[...a.querySelectorAll('.sp-cb, .sp-ag-k')],'Anzeige',s.id);
+        const pruef=(wo,s)=>{
+          for(const k of wo.querySelectorAll('.sp-kl')){ n.leisten++; const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
+          for(const b of wo.querySelectorAll('.sp-band')){ n.baender++; paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id); }
+          for(const a of wo.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-se .num, .sp-se .av')],[...a.querySelectorAll('.sp-cb, .sp-ag-k')],'Anzeige',s.id);
             for(const e of a.querySelectorAll('.sp-se .av')){ n.gesichter++; const r=R(a), q=R(e);
               if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' Gesicht '+e.textContent.trim()); } }
-          for(const e of nd.querySelectorAll('.nd-es-z > b')){ n.endspurt++; if(!/\\s/.test(e.textContent.trim())&&zeilen(e)>1) f.push(s.id+' Name '+e.textContent.trim()); }
-          closeNewsDetail(); }
+          for(const e of wo.querySelectorAll('.nd-es-z > b')){ n.endspurt++; if(!/\\s/.test(e.textContent.trim())&&zeilen(e)>1) f.push(s.id+' Name '+e.textContent.trim()); } };
+        for(const s of st){ openNewsDetail(s.id); pruef(nd,s); closeNewsDetail(); }
+        // Welche Köpfe im Fenster des Feeds stehen, wechselt; jeder, den die
+        // Wahl kennt, wird deshalb einmal in der Breite des Blatts gemessen.
+        const probe=document.createElement('div'), da={}; probe.style.cssText='position:absolute;left:0;top:0;width:296px'; document.body.append(probe);
+        _spBasis().chrono.forEach(m=>{ const v=_spScoreSnapshot(m); if(v&&!da[v.key]) da[v.key]=[v,m]; });
+        for(const k of Object.keys(da)){ probe.innerHTML='<div class="nd-buehne">'+_spScoreBild(...da[k])+'</div>'; document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}}); pruef(probe,{id:'Kopf '+k}); }
+        probe.remove();
         return JSON.stringify({f:[...new Set(f)],n}); })()`));
       ok(schmal.length === 0, 'Bei 320 px passt jede Aufschrift in Profil, Tagesrückblick, Positionen, Tagesrangliste, Chronik, Rekorden, Liga-Chronik, Award-Blatt und Ewiger Tafel in ihren Kasten',
         schmal.join(' | '));

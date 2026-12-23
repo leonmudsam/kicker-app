@@ -576,8 +576,6 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
   const vorn = da.length > EH_KOMPAKT ? da.slice(0, EH_KOMPAKT - 1) : da, rest = da.length - vorn.length;
   const e = EH_ART[d.periode], art = e ? [e[0], e[1].toUpperCase()] : ['medal', 'DIE EHRUNG'];
   const gold = d.periode === 'tag' || d.periode === 'woche' || d.periode === 'monat';
-  const kopf = x => `<span class="eh-kp-s ${_ehrungTon((x.posten[0] || {}).klasse)}">${_spChip(x.pid)}`
-    + `<b class="num">+${_ehZahl(x.summe)}</b><small>${esc(_spName(x.pid))}</small></span>`;
   const g = d.gegenstueck;
   // Nie Breaking als ganze Karte: was ihr Schluss Seltenes brachte, steht
   // hervorgehoben in der Zeile, die es trägt (`_ehrungSchlussZeilen`). Mit dem
@@ -588,7 +586,7 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
       <span class="nf-when">${svgI('clock')}${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${zr ? `<div class="eh-zr"><span class="eh-zr-k">${esc(zr.vor)}</span> <span class="eh-zr-t">${esc(zr.wann)}</span></div>` : ''}</div>
       <span class="nf-chev">${svgI('chevron')}</span></div>
-    <div class="sp-fk eh-kb"><div class="eh-kp">${vorn.map(kopf).join('')}${rest ? `<span class="eh-kp-s eh-kp-rest"><i class="num">+${rest}</i><small>weitere</small></span>` : ''}</div>
+    <div class="sp-fk eh-kb">${_ehrungKompaktBild(vorn, rest, _ehrungNr(d, s.when))}
     ${klassen.length ? `<div class="eh-kp-b">${klassen.map(z => `<i class="${z.id}" style="flex-grow:${z.p}"></i>`).join('')}</div>`
       + `<div class="eh-kp-l">${klassen.map(z => `<span class="eh-k ${z.id}"><i></i><b class="num">${z.n}</b> ${esc(z.wort)}</span>`).join('')}</div>` : ''}</div>
     ${_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {max:3, kopf:EH_ENDE[d.periode] || true})}

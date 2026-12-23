@@ -91,7 +91,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §4.2 AWARD AVATAR HELPER (Hero/Mini/Li)
   - §4.3 NAVIGATION (Tabs/Filter/Zurück-Taste)
     - Die Zurück-Taste
-    - Der Knopf zum Eintragen macht beim Lesen Platz [§C43]
     - Herunterziehen holt die Liga neu
     - Der Schlitten fährt [§C27]
   - §4.4 ZEITRÄUME (Saison/Woche/Gesamt)
@@ -557,6 +556,11 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Am Ende des Tages
     - Ein Zeichen am Ende, groß
     - Das Blatt
+- **30f-news-bilder.js**
+  - §11.6g — Köpfe mit eigenem Aufbau und die zweite Zeichnung der Füße [§C33]
+    - Die zweite Zeichnung eines Fußes
+    - Der Tag: drei Bilder für den Spieler des Tages
+    - Die Ehrung: eine Reihe oder der Erste groß
 - **31-news-detail.js**
   - §11.7 — Story-Detail (dynamisch je Typ)
     - Was unten in Zahlen steht, sagt der Satz oben nicht
@@ -820,6 +824,19 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die vierte Runde [§C33]
     - Die Ehrung [§11.6f]
     - Die Ehrung eines Tages, einer Woche, eines Monats: knapp [§11.6f]
+- **16b-kulissen.css**
+  - [§C33] KULISSEN: jeder Kopf und jeder Fuß hat seinen eigenen Grund
+  - Das Plakat
+  - Das Ticket
+  - Die Tafel mit Kreide
+  - Die Berge
+  - Das Rennen
+  - Klein gegen groß
+  - Die zweite Zeichnung der Füße
+  - Der Tag: Säulen und Ring
+  - Die Ehrung
+  - Die Ewige Tafel: Stein
+  - Fun Facts: je Familie ein Grund
 - **17-bewegung.css**
   - §C43 BEWEGUNG
     - Das Gerüst

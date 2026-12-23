@@ -659,7 +659,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     // Ein Tafel-Bundle zeigt Wert UND Beteiligte: die Zahl allein ließ alle
     // genannten Spieler verschwinden. Beides steht als Bühne über dem Text;
     // nur wo das Ergebnis einer Partie dort steht, bleibt es links daneben.
-    if(!d.matchId || d.bandFremd) kopf = _newsWertKopf(w, _newsPids(s));
+    if(!d.matchId || d.bandFremd) kopf = _newsWertKopf(w, _newsPids(s), _spTagNr(tagKey(s.when)) % 2 === 1);
     if(!kopf) gesicht = `<div class="nf-gr-l">${w ? _newsWertBlock(w.v, w.l, 'ton') : ''}${_newsGesichtHtml(s)}</div>`;
   } else if(sorte === 'ins' && d.type === 'insignium_tag'){
     // Die Leiter des Tages [§C30]: das Besonderste als Bühne, jede übrige

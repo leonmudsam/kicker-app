@@ -64,6 +64,8 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   ein Duo unter der Erwartung), steht sie in beiden Richtungen, mit
   demselben Bild in umgekehrter Logik, sachlich und nie zwei Karten nach
   unten hintereinander.
+- Der Knopf „+“ zum Eintragen verschwindet nie, auch nicht beim Scrollen
+  [§C43].
 - Ein Hinweis lenkt auf sich, ohne zu stören: eine leise Runde Licht und
   ein Ring, nichts liegt über einer Zahl, nichts wiederholt sich [§C43].
 - In jedem Bild eines Fun Facts ist der Gemeinte eindeutig zu erkennen:
@@ -83,6 +85,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   Knopf zum letzten Wochenrückblick bleibt auch nach einer Pause [§C28].
 - Der Bonus einer Monatschronik zählt nach der Menge, über die er entstand:
   voll ab fünf eigenen Spieltagen im Monat, darunter etwas weniger.
+- Artenvielfalt: Köpfe, Füße, Anlässe und Fun Facts passen zusammen, sehen
+  aber nicht gleich aus. Kein Bild beherrscht den Feed, jedes passt zu dem,
+  was es zeigt; schick und ruhig, ohne Reizüberflutung [§C27, §C33].
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.

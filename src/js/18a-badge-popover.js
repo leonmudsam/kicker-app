@@ -476,7 +476,7 @@ function showBadgePopover(badgeId, playerId){
   bp._bid = badgeId; bp._pid = playerId;
   bp.innerHTML = `
     <div class="bp-head">
-      <div class="bp-ic ${unlocked?r:'locked'}">${unlocked ? badgeIc(b, '24px') : svgI('lock')}</div>
+      <div class="bp-ic ${unlocked?r:'locked'}">${badgeIc(b, '24px')}</div>
       <div style="flex:1;min-width:0">
         <div class="bp-title">${esc(b.name)}</div>
         <div class="bp-desc">${esc(b.desc)}</div>

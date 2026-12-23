@@ -1291,7 +1291,7 @@ const AW_LEER = {
   underdog:'Noch zu wenige Partien als Außenseiter', giantSlayer:'Noch zu wenige Partien gegen Stärkere',
   favoriteLoser:'Noch zu wenige Partien als Favorit', clutch:'Noch zu wenige enge Partien',
   pechvogel:'Noch zu wenige enge Partien', luckyCharm:'Noch zu wenige Ein-Tor-Partien',
-  weekKing:'Noch keine Woche abgeschlossen', dayKing:'Noch kein Spieltag abgeschlossen'
+  weekKing:'Noch keine Woche vorbei', dayKing:'Noch kein Spieltag vorbei'
 };
 // Die Lage im Feld: jeder Eintrag der Liste als Punkt auf seiner Skala, die
 // Halter hervorgehoben, die Mitte als Strich. „72 %" sagt allein nicht, ob

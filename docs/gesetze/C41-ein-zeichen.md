@@ -8,7 +8,8 @@
 - Kein Schlüssel steht im Katalog zweimal, keine zwei Schlüssel tragen dieselbe Zeichnung.
 - Jeder Zugriff auf eine Zeichnung geht über `icPfad` (oder `svgI`/`zkHtml`, die ihn rufen). Ein ersetzter Name steht in `ZEICHEN_ALT` und zeigt auf die Zeichnung, die seine Sache jetzt trägt; lebender Code setzt nur heutige Namen.
 - Was der Code wörtlich setzt (Schalter, Kopfzeilen, Rubriken und Filter des Feeds), folgt derselben Regel: der Schalter „Sturm“ zeigt die Position, nicht den Blitz des kompletten Stürmers.
-- Ränge sind eine Leiter aus Winkeln (`rang1` bis `rang5`), Positionen der halbe Tisch von oben mit dem Platz des Spielers (`posSturm` … `posReinAbwehr`).
+- Ränge sind eine Leiter aus Winkeln (`rang1` bis `rang5`), Positionen der halbe Tisch von oben mit dem Platz des Spielers (`posSturm` … `posReinAbwehr`). Die Tableiste zeigt denselben Tisch ganz.
+- Eine Auszeichnung, die noch fehlt, trägt ihr eigenes Zeichen in Metall auf gestricheltem Grund, kein Schloss.
 
 ## Stellen
 
@@ -16,7 +17,7 @@
 
 ## Prüfung
 
-`tests/disziplinen` (kein Zeichen mit zwei Bedeutungen über Award, Badge, Disziplin, News, Rang, Ring, Position, Spieltag und Rubrik; jede Familie hat mindestens zwei Träger; jeder Träger nennt ein Zeichen, das es gibt; keine doppelte Zeichnung, kein doppelter Schlüssel; jeder alte Name zeigt auf eine bestehende Zeichnung; jedes wörtlich gesetzte Zeichen steht unter seinem heutigen Namen im Katalog; jede Disziplin hat ihr eigenes Zeichen), `tests/tafel` (kein Zeichen ohne Aufrufer).
+`tests/disziplinen` (kein Zeichen mit zwei Bedeutungen über Award, Badge, Disziplin, News, Rang, Ring, Position, Spieltag und Rubrik; jede Familie hat mindestens zwei Träger; jeder Träger nennt ein Zeichen, das es gibt; keine doppelte Zeichnung, kein doppelter Schlüssel; jeder alte Name zeigt auf eine bestehende Zeichnung; jedes wörtlich gesetzte Zeichen steht unter seinem heutigen Namen im Katalog; jede Disziplin hat ihr eigenes Zeichen), `tests/tafel` (kein Zeichen ohne Aufrufer), `tests/bewegung` (jede Auszeichnung mit eigenem Zeichen, auch eine offene).
 
 ## Herleitung
 

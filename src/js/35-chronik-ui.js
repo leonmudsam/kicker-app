@@ -234,8 +234,7 @@ function _chronStripHtml(pid, teil){
     <div class="pp-sec-title">
       <div class="l"><span class="ic svg-ic">${svgI('rekord')}</span><h4>Liga-Rekord</h4></div>
     </div>
-    <div class="chrows-empty">Noch keiner. Jeder Rekord gehört dem, der ihn
-      wirklich hält — und je Spieler steht der wertvollste.</div>`;
+    <div class="chrows-empty">Noch keinen Rekord gehalten.</div>`;
     }
   }
 
@@ -267,8 +266,7 @@ function _chronStripHtml(pid, teil){
     </div>
     ${earned.length
       ? `<div class="chron-strip">${cells}</div>`
-      : `<div class="chrows-empty">Noch kein Monat mit Eintrag. Jede Saison
-          fängt bei null an — die Chronik auch.</div>`}` : '';
+      : `<div class="chrows-empty">Noch kein Monat mit Eintrag.</div>`}` : '';
 
   // Im Profil stehen beide Teile an verschiedenen Stellen: die Chronik
   // unter dem Kopf (jeden Monat neu erreichbar, das ist das Spannende), die
@@ -715,7 +713,9 @@ function ligaRekordeHtml(weit){
     // Der Beleg beginnt fast immer mit seiner Zahl. Sie ist die Aussage der
     // Karte und stand bisher klein und grau unter dem Namen — als Letztes,
     // was man liest. Jetzt trägt sie die Karte, der Rest bleibt Metall.
-    const ev = String(h.ev || '');
+    // Die Zahl und ihr Prozentzeichen bleiben zusammen: „47 statt 10“ stand
+    // am Ende der Zeile und „% sonst“ allein in der nächsten.
+    const ev = String(h.ev || '').replace(/(\d) %/g, '$1\u00a0%');
     const m = ev.match(/^([+\u2212-]?\d[^\s]*(?:\s?%)?)\s+(.*)$/);
     // Der Wert steht groß und links, der Rest des Belegs daneben: „6 %"
     // war fett in 13 px und damit nicht größer als der Name darüber.
@@ -823,17 +823,49 @@ function ligaRekordeHtml(weit){
 // der Halter groß am rechten Ende —, daneben der Erste, der ihn nicht hält,
 // mit seinem Wert. Gelesen wird dieselbe Reihenfolge, aus der Podest und
 // Verfolger des Blatts kommen (`chronicleRang`); keine zweite Rechnung.
+//
+// Drei Belege haben ein eigenes Bild, weil sie etwas anderes erzählen
+// (`_rekBildHtml`); für alle übrigen bleibt der Streifen. Vorher trug jede
+// der rund sechzig Karten denselben Streifen, und beim Durchscrollen war ein
+// Lauf von dreizehn Siegen nicht von einer Quote zu unterscheiden.
+function _rekBildHtml(ev, zweiter){
+  const t = String(ev || ''), zahl = s => {
+    const m = String(s || '').match(/^[+\u2212-]?(\d+(?:,\d+)?)/);
+    return m ? parseFloat(m[1].replace(',', '.')) : null; };
+  const w = zahl(t), z = zahl(zweiter);
+  // Ein Lauf: so viele Glieder wie er lang ist. Matt, was der Zweite auch
+  // geschafft hat, hell der Vorsprung. Über dreißig wären sie Striche.
+  if(/ in Folge| im ständigen Wechsel/.test(t) && w >= 2 && w <= 30)
+    return `<div class="rek-kette" aria-hidden="true">${Array.from({length:w}, (_, i) =>
+      `<i${z != null && i < z && z < w ? ' class="z"' : ''}></i>`).join('')}</div>`;
+  // Ein Unterschied: von dem Wert, der sonst gilt, zu dem dieses Rekords.
+  // Alle auf derselben Strecke von 0 bis 100 %, sonst sähen acht Punkte
+  // so weit aus wie dreiunddreißig.
+  const st = t.match(/(\d+)(?:\s?%)?[^·,%\d]*(?:\d+ )?statt (\d+)\s?%/) || t.match(/(\d+) % in [^·,]*, sonst (\d+) %/);
+  const vl = t.match(/(\d+) von (\d+) gewonnen, sonst (\d+) %/);
+  const paar = vl ? [Math.round(100 * vl[1] / vl[2]), +vl[3]] : st ? [+st[1], +st[2]] : null;
+  if(paar && paar[0] !== paar[1]){
+    const [x, y] = paar;
+    return `<div class="rek-weg" aria-hidden="true" style="--a:${Math.min(x, y)};--b:${Math.max(x, y)};--v:${y};--n:${x}">`
+      + `<span class="rek-weg-b${x < y ? ' ab' : ''}"></span><span class="rek-weg-v"></span><i></i></div>`;
+  }
+  // Ein Anteil: ein Balken bis 100 %, der Strich ist der Zweite.
+  if(/^\d+ %(?!-)/.test(t))
+    return `<div class="rek-anteil" aria-hidden="true" style="--n:${w}"><i></i>${
+      z != null && /^\d+ %(?!-)/.test(String(zweiter)) ? `<span class="rek-anteil-z" style="--v:${z}"></span>` : ''}</div>`;
+  return '';
+}
 function _rekFeldHtml(d, h){
   try {
-    const rang = chronicleRang(d.id);
-    if(!Array.isArray(rang) || rang.length < 3) return '';
-    const halter = new Set(h.pids || [h.pid]);
-    const feld = belegFeldHtml(rang.map(r => ({v:r.wert, t:'', er:halter.has(r.pid)})));
+    const rang = chronicleRang(d.id) || [];
+    const wer = new Set(h.pids || [h.pid]), nach = Array.isArray(rang) && rang.find(r => !wer.has(r.pid));
+    const bild = _rekBildHtml(h.ev, nach && nach.ev);
+    if(!bild && (!Array.isArray(rang) || rang.length < 3)) return '';
+    const feld = bild || belegFeldHtml(rang.map(r => ({v:r.wert, t:'', er:wer.has(r.pid)})));
     if(!feld) return '';
-    const z = rang.find(r => !halter.has(r.pid));
-    const p = z && pmap()[z.pid];
+    const p = nach && pmap()[nach.pid];
     return `<div class="rek-feld">${feld}${p
-      ? `<span class="rek-zw">vor ${esc(p.name)} <b class="num">${esc(_chronKurz(z.ev))}</b></span>` : ''}</div>`;
+      ? `<span class="rek-zw">vor ${esc(p.name)} <b class="num">${esc(_chronKurz(nach.ev))}</b></span>` : ''}</div>`;
   } catch(e){ return ''; }
 }
 

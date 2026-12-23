@@ -3905,10 +3905,10 @@ const _tagSchluss = _schlussAm(FIXED, `
     potd:q.some(y => y.id === 'potd' && y.p > 0),
     gewoehnlich:roh.filter(x => (x.dataRef||{}).type === 'ehrung' && x.dataRef.periode === 'tag')
       .some(x => (x.dataRef.spieler || []).some(y => y.posten.some(z => z.klasse === 'common'))),
-    karte:/nf-ehrung-kp nf-ehrung-zr zr-tag/.test(html) && /EHRUNG DES TAGES/.test(html) && /class="eh-kp"/.test(html),
+    karte:/nf-ehrung-kp nf-ehrung-zr zr-tag/.test(html) && /EHRUNG DES TAGES/.test(html) && /class="eh-kp( eins)?"/.test(html),
     blatt:/Wer was geholt hat/.test(blatt) && /class="eh-p"/.test(blatt),
     // Der Spieler des Tages zeigt seinen Tag und nicht die Auszeichnungen.
-    ohne:!!p && !p.dataRef.ehrung && !/class="eh-kp"|Auszeichnungen für|class="eh-p"/.test(pk + pb),
+    ohne:!!p && !p.dataRef.ehrung && !/class="eh-kp( eins)?"|Auszeichnungen für|class="eh-p"/.test(pk + pb),
     // Alles, was der Tag vergab: dieselbe Zahl wie der Unterschied der
     // Laufbahn an den Grenzen des Tages.
     zahl:d.zahl,
@@ -3990,7 +3990,7 @@ const _tagAlt = _schlussAm(FIXED, `
       mit:((k.dataRef || {}).memberIds || []).includes(alt.id), eine:st.filter(x => x.id === e.id).length === 1,
       darunter:ids.indexOf(e.id) === ids.indexOf(p.id) + 1,
       schluss:JSON.stringify((k.dataRef || {}).tagesschluss || []) === JSON.stringify(e.dataRef.tagesschluss || []) && !(q.dataRef || {}).tagesschluss,
-      potdOhne:!!q.id && !(q.dataRef || {}).ehrung && !/class="eh-kp"/.test(_newsCardHtmlM2(q, false, false, '')),
+      potdOhne:!!q.id && !(q.dataRef || {}).ehrung && !/class="eh-kp( eins)?"/.test(_newsCardHtmlM2(q, false, false, '')),
       karte:k.id ? /nf-ehrung-kp/.test(_newsCardHtmlM2(k, false, false, '')) : false};
   };
   return {alt:sicht([alt, e, p]), gespeichert:sicht([gespeichert]), beide:sicht([gespeichert, e])};`);
@@ -4296,7 +4296,7 @@ const _monatSchluss = _schlussAm(new RealDate(2026, 7, 1, 12, 0, 0).getTime(), `
     zahl:d.zahl, rck, zr:z.vor + ' ' + z.wann,
     gleich:!!e && !!m && new Date(e.when).getTime() === new Date(m.when).getTime(),
     darunter:!!e && !!m && folgen.every(f => f.indexOf(e.id) === f.indexOf(m.id) + 1),
-    karte:/nf-ehrung-zr zr-monat/.test(html) && /EHRUNG DES MONATS/.test(html) && /class="eh-kp"/.test(html) && /class="eh-kp-b"/.test(html)
+    karte:/nf-ehrung-zr zr-monat/.test(html) && /EHRUNG DES MONATS/.test(html) && /class="eh-kp( eins)?"/.test(html) && /class="eh-kp-b"/.test(html)
       && !/class="eh-s"/.test(html),
     brk:!!e && _isBreaking(e), recapOhne:!!m && !m.dataRef.abschluss && !/nf-abs/.test(_newsCardHtmlM2(m, false, false, ''))};`);
 ok(_monatSchluss.untouchable === [_L, _M].sort().join(',') && _monatSchluss.meister && _monatSchluss.vize && _monatSchluss.team === 2,
@@ -4354,7 +4354,7 @@ const _groesserMonat = _schlussAm(new RealDate(2026, 6, 1, 12, 0, 0).getTime(), 
   const tag = _ehrungDesTages(new Date(2026, 5, 30, 23, 59).getTime());
   const im = (pid, id) => (((e ? e.dataRef.spieler : []).find(x => x.pid === pid) || {}).posten || []).find(q => q.id === id);
   return {potd:!!p, leer:!!p && !p.dataRef.ehrung, wo:p && p.dataRef.ehrungIn,
-    brk:!!p && _isBreaking(p), karte:p ? /class="eh-kp"|EHRUNG DES TAGES/.test(_newsCardHtmlM2(p, false, false, '')) : true,
+    brk:!!p && _isBreaking(p), karte:p ? /class="eh-kp( eins)?"|EHRUNG DES TAGES/.test(_newsCardHtmlM2(p, false, false, '')) : true,
     blatt:p ? /Die Ehrung des Tages|Wer was geholt hat/.test(String((_ndPotdBlatt(p) || {}).mitte || '')) : true,
     tag:tag.reduce((n, x) => n + x.posten.length, 0), monat:!!e,
     fehlt:tag.flatMap(x => x.posten.filter(q => { const m = im(x.pid, q.id); return !m || m.mal < q.mal; }).map(q => pname(x.pid) + ' ' + q.id)),
@@ -4480,7 +4480,7 @@ const _tagOhne = _schlussAm(new RealDate(2026, 5, 16, 8, 0, 0).getTime(), `
   const tagIds = st.filter(x => tagKey(x.when) === tg && ((x.dataRef||{}).type === 'ehrung' || (x.dataRef||{}).type === 'elo_swing')).map(x => x.id);
   return {eine:tagIds.length === 1 && tagIds[0] === karte.id, ids:tagIds, gegen:!!k.dataRef.gegenstueck && /class="nf-gegen"/.test(html) && /Der härteste Tag/.test(blatt),
     mit:['ehrung_alt_runde', swing.id].every(id => (k.dataRef.memberIds || []).includes(id)),
-    rubrik:/EHRUNG DES TAGES/.test(html) && /class="eh-kp"/.test(html), brk:_isBreaking(k)};`);
+    rubrik:/EHRUNG DES TAGES/.test(html) && /class="eh-kp( eins)?"/.test(html), brk:_isBreaking(k)};`);
 ok(_tagOhne.eine && _tagOhne.gegen && _tagOhne.mit && _tagOhne.rubrik && !_tagOhne.brk,
    'ein Tag ohne Spieler des Tages hat eine Karte: die Ehrung des Tages mit dem härtesten Tag und den Ehrungen seiner Runden', JSON.stringify(_tagOhne));
 
@@ -9346,7 +9346,10 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
   const FORMKL = {mosaik:'sp-mo', tacho:'sp-ta', streu:'sp-sd', transfer:'sp-et', chemie:'sp-ch', gegner:'sp-gg',
     revanche:'sp-rv', gipfel:'sp-gp', rueckkehr:'sp-zu', gefaelle:'sp-gf', tagesring:'sp-tr', zaehlwerk:'sp-zw', feld:'sp-feld',
     tauziehen:'sp-tz', muenze:'sp-mz', weste:'sp-ws', uhr:'sp-uh', ueberholt:'sp-uo', duoserie:'sp-ds', hoch:'sp-ho',
-    tafel:'sp-ag', pucks:'sp-pu', balken:'sp-lb', strom:'sp-pg', herz:'sp-hz', zunull:'sp-zn'};
+    tafel:'sp-ag', pucks:'sp-pu', balken:'sp-lb', strom:'sp-pg', herz:'sp-hz', zunull:'sp-zn',
+    plakat:'sp-pl', ticket:'sp-ti', kreide:'sp-kr', berge:'sp-be', rennen:'sp-rn', riese:'sp-ri'};
+  // Die weitere Zeichnung eines Anlasses, wenn die Karte eine trägt (data.art).
+  const ARTKL = {podest:'sp-po', treppe:'sp-tr2', kette:'sp-ke', domino:'sp-do', anteil:'sp-an', lorbeer:'sp-lo', meilenstein:'sp-me', sonnenlauf:'sp-so'};
   karten.forEach(s => {
     const d = s.dataRef, m = matches.find(x => x.id === d.matchId);
     if(!m) return;
@@ -9363,8 +9366,9 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
     if(visual.version !== 2 || !kl
        || html.indexOf('class="' + kl) < 0 && html.indexOf('class="sp-fk ' + kl) < 0){
       falsch.push(s.id + ' ohne gespeicherte Scoregrafik ' + scoreKey); return; }
-    if(occ && OCCKL[occ] && html.indexOf('class="' + OCCKL[occ]) < 0
-       && html.indexOf('class="sp-fk ' + OCCKL[occ]) < 0){
+    const art = occ && (visual.occasion.data || {}).art, okl = ARTKL[art] || OCCKL[occ];
+    if(occ && okl && html.indexOf('class="' + okl) < 0
+       && html.indexOf('class="sp-fk ' + okl) < 0){
       falsch.push(s.id + ' ohne gespeicherte Anlassgrafik ' + occ); return; }
     if(occ && ['chemie','gegner','revanche','rueckkehr','tagesring','zaehlwerk','marken'].includes(occ)){
       const oh = _spOccasionBild(visual.occasion);
@@ -9639,8 +9643,8 @@ const _scoreWahl = JSON.parse(K.eval(`JSON.stringify((function(){
     const vor = reihe.slice(Math.max(0, i - 30), i).findIndex((y, j) => spur[Math.max(0, i - 30) + j] === 'gefaelle'
       && _spSieger(y).slice().sort().join() === duo);
     if(vor >= 0) welten.push(m.id + ' ' + duo.split(',').map(pname).join(' und ')); });
-  const GRUND = ['tafel', 'strom', 'balken', 'feld'];
-  const SPEZIAL = ['herz', 'deutlich', 'aussenseiter', 'zunull'];
+  const GRUND = ['plakat', 'tafel', 'strom', 'balken', 'ticket', 'feld', 'tauziehen', 'kreide'];
+  const SPEZIAL = ['herz', 'rennen', 'deutlich', 'berge', 'aussenseiter', 'riese', 'zunull'];
   const grund = GRUND.map(k => zahl[k] || 0);
   const gewoehnlich = Object.keys(zahl).filter(k => !SPEZIAL.includes(k)).map(k => [k, zahl[k]])
     .sort((a, b) => b[1] - a[1])[0];

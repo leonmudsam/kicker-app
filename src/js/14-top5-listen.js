@@ -135,7 +135,7 @@ function openTopList(kind){
 
 // Ein Award ohne Träger sagt im Blatt dasselbe wie auf seiner Kachel
 // (`AW_LEER`) [§C27]. Hier stand „Keine Daten": die Kachel des Wochenkönigs
-// sagte „Noch keine Woche abgeschlossen", sein Blatt klang nach einem Fehler.
+// sagte „Noch keine Woche vorbei", sein Blatt klang nach einem Fehler.
 function _awLeerHtml(key){
   return `<div class="leerstand" style="margin-top:24px">${esc(AW_LEER[key] || 'Noch nicht vergeben')}</div>`;
 }

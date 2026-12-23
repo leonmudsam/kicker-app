@@ -444,7 +444,7 @@ function showMatchDetail(mid){
   // Überschrift und darunter zwei graue Kästen „Team A" und „Team B".
   openSheet(`${blattKopfHtml({ic:'ball', titel:'Partie', unter:dateStr(m.created_at)})}
     ${buehneHtml(m, {zeile: sieger.map(pname).join(' und ') + ' gewinnen'
-      + (chance != null ? ' · Siegchance vorher ' + chance + ' %' : '')})}
+      + (chance != null ? ' · Siegchance vorher ' + chance + '\u00a0%' : '')})}
     <div class="preview" style="margin-top:16px"><div class="delta-list">
       ${line(m.a1,m.a1_pos)}${line(m.a2,m.a2_pos)}<div class="delta-div"></div>${line(m.b1,m.b1_pos)}${line(m.b2,m.b2_pos)}
     </div></div>

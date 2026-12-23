@@ -41,12 +41,14 @@ function showH2H(idA, idB){
   const oppWr   = d.asOppForA.g ? Math.round(d.asOppForA.w / d.asOppForA.g * 100) : 0;
   const teamGdRaw  = d.asTeam.gf - d.asTeam.ga;
   const oppGdRaw   = d.asOppForA.gf - d.asOppForA.ga;
-  const teamGd  = (teamGdRaw>=0?'+':'−')+Math.abs(teamGdRaw);
-  const oppGd   = (oppGdRaw>=0?'+':'−')+Math.abs(oppGdRaw);
+  // Gleichstand ist ±0 wie im Reiter Teams, nicht „+0“.
+  const vz = v => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '±0';
+  const teamGd  = vz(teamGdRaw);
+  const oppGd   = vz(oppGdRaw);
   const teamElo = Math.round(d.asTeam.eloDelta);
   const oppElo  = Math.round(d.asOppForA.eloDelta);
-  const teamEloStr = (teamElo>=0?'+':'−')+Math.abs(teamElo);
-  const oppEloStr  = (oppElo>=0?'+':'−')+Math.abs(oppElo);
+  const teamEloStr = vz(teamElo);
+  const oppEloStr  = vz(oppElo);
   const teamEloCol = teamElo>=0 ? 'var(--acid)' : 'var(--red)';
   const oppEloCol  = oppElo>=0  ? 'var(--acid)' : 'var(--red)';
 

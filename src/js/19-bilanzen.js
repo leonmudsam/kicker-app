@@ -103,7 +103,7 @@ function showPlayerSeasons(playerId){
   openSheet(`
     ${blattKopfHtml({ic:'crown', ton:'gold', titel:'Saison-Titel',
       unter:p.name + ' · ' + (()=>{let n=0;sa.forEach(s=>{if(s.player_id===playerId)n++;if(s.team_p1===playerId||s.team_p2===playerId)n++;});return n;})() + ' Titel'})}
-    <div class="rlist" style="margin-top:16px">${rows}</div>
+    ${rows ? `<div class="rlist" style="margin-top:16px">${rows}</div>` : '<div class="leerstand" style="margin-top:24px">Noch kein Titel</div>'}
   `);
 }
 

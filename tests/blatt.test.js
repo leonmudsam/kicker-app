@@ -1706,10 +1706,14 @@ const ok = (c, msg, det) => {
       // Ehrung selbst: die Untouchable des Monats schoben sie sonst über
       // die Grenze, die für die Gesichter und Klassen gilt.
       const ts = k.querySelector('.eh-ts');
-      return {h:Math.round(r.height - (ts ? ts.getBoundingClientRect().height : 0)), ts:ts ? ts.querySelectorAll('.nf-sam-z').length : 0,
+      return {eins:!!k.querySelector('.eh-kp.eins'), h:Math.round(r.height - (ts ? ts.getBoundingClientRect().height : 0)), ts:ts ? ts.querySelectorAll('.nf-sam-z').length : 0,
         reihe:new Set(s.map(q => Math.round(q.top))).size, n:s.length,
         drin:[...k.querySelectorAll('.eh-kp-s, .eh-kp-l > *, .eh-kp-b')].every(x => { const q = x.getBoundingClientRect();
-          return q.left >= r.left - .5 && q.right <= r.right + .5; })};
+          return q.left >= r.left - .5 && q.right <= r.right + .5; })
+          // Und keine Zahl liegt auf dem Gesicht daneben.
+          && [...k.querySelectorAll('.eh-kp-s b')].every(b => { const g = document.createRange(); g.selectNodeContents(b); const z = g.getBoundingClientRect();
+            return [...k.querySelectorAll('.eh-kp .av, .eh-kp-rest i')].every(v => { const q = v.getBoundingClientRect();
+              return z.right <= q.left + .5 || z.left >= q.right - .5 || z.bottom <= q.top + 1 || z.top >= q.bottom - 1; }); })};
     };
     const out = [];
     [287, 247].forEach(b => { out.push({art:'woche', b, n:roh.ne, karte:miss(roh.e, b), ueber:miss(roh.w, b)});
@@ -1717,10 +1721,10 @@ const ok = (c, msg, det) => {
     host.remove();
     return out;
   });
-  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.reihe === 1 && x.karte.drin && x.karte.h <= (x.b === 287 ? 212 : 246) && x.karte.ts <= 3)
+  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.reihe <= (x.karte.eins ? 3 : 1) && x.karte.drin && x.karte.h <= (x.b === 287 ? 220 : 256) && x.karte.ts <= 3)
        && knapp.filter(x => x.art === 'woche').every(x => x.ueber && x.karte.h <= x.ueber.h / 2)
        && knapp.some(x => x.n > 5),
-     'die Ehrung der Woche und des Monats steht knapp: Gesichter in einer Reihe, nichts über den Rand, darunter höchstens drei Zeilen ihres Endes, ohne sie bei 360 px höchstens 212 px und die Hälfte der Wochenkarte, bei 320 px höchstens 246 px',
+     'die Ehrung der Woche und des Monats steht knapp: Gesichter in einer Reihe oder der Erste groß neben den übrigen, nichts über den Rand, darunter höchstens drei Zeilen ihres Endes, ohne sie bei 360 px höchstens 220 px und die Hälfte der Wochenkarte, bei 320 px höchstens 256 px',
      JSON.stringify(knapp.map(x => [x.art, x.b, x.n, x.karte && x.karte.h, x.karte && x.karte.reihe, x.ueber && x.ueber.h])));
   // ── Eine Auszeichnung im Blatt öffnet ihre Detailansicht [§8.5] ──────
   //    Wer in der Ehrung der Woche „Player of the Week" antippte, landete im
@@ -5471,7 +5475,7 @@ const ok = (c, msg, det) => {
         return {namen:(m.winner==='A'?[m.a1,m.a2]:[m.b1,m.b2]).map(pname),
           pct:Math.max(1,Math.round((m.winner==='A'?e:1-e)*100))}; })()`);
       // Sieger und Siegchance stehen unter dem Stand auf der Bühne [§C27].
-      const sub = (document.querySelector('#sheet .buehne-zeile') || {}).textContent || '';
+      const sub = ((document.querySelector('#sheet .buehne-zeile') || {}).textContent || '').replace(/\u00a0/g, ' ');
       if(/Team [AB]/.test(sub) || !soll.namen.every(n => sub.includes(n)) || !sub.includes(soll.pct + ' %'))
         fehler.push(sub + ' / ' + soll.pct);
       const zeilen = [...document.querySelectorAll('#sheet .rrow .rname')].map(e => e.textContent.trim());
@@ -7624,16 +7628,16 @@ return JSON.stringify(funde,null,1);
          `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon (${e.betont})`);
     }
 
-    // In den Einstellungen liegt kein FAB über „Neu laden", und die Leiste oben
-    // ist deckend: vorher schien im unteren Sechstel der Inhalt durch, und beim
+    // In den Einstellungen steht der Knopf zum Eintragen wie überall, und die
+    // Leiste oben ist deckend: vorher schien im unteren Sechstel der Inhalt durch, und beim
     // Scrollen stand „Alle Partien neu berechnen" lesbar hinter dem Logo.
     {
       const r = JSON.parse(await K(`(()=>{ closeSheet(true); settingsUnlocked=false; tab='settings'; render();
         const fab=getComputedStyle(document.getElementById('fab')).display, cs=getComputedStyle(document.querySelector('.appbar'));
         const a=(cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/)||[,''])[1].split(',').map(Number);
         tab='ranking'; render(); return JSON.stringify({fab, bild:cs.backgroundImage, deckend:a.length===3||a[3]===1}); })()`));
-      ok(r.fab === 'none' && r.bild === 'none' && r.deckend,
-         'In den Einstellungen kein FAB, und die Leiste oben ist deckend', JSON.stringify(r));
+      ok(r.fab !== 'none' && r.bild === 'none' && r.deckend,
+         'In den Einstellungen steht der Knopf zum Eintragen, und die Leiste oben ist deckend', JSON.stringify(r));
     }
 
     // Kein Textfeld unter der Tastatur [§C27]. Die Tastatur ist hier ein

@@ -25,7 +25,6 @@
    EINE BEWEGUNG: Linien ziehen sich von links, Balken wachsen aus ihrer
    Achse, Kästchen kommen der Reihe nach, das Letzte zuletzt [§C43]. */
 .sp-fk{--muted:#87958c;position:relative;margin:10px 10px 0;padding:12px;border-radius:14px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01) 60%),var(--buehne);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.075)}
 .sp-fk .av,.sp-nz .av{--av:22px;width:22px;height:22px;font-size:8.5px;box-shadow:0 0 0 2px var(--buehne);flex:0 0 auto}
 .sp-k{font:600 9.5px/1.4 'Sometype Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -64,9 +63,7 @@
 .nf-card > .eh-kb + .eh-ts{margin-top:10px}
 
 /* Der Kopf einer Tafel-Karte (`_newsWertKopf`): die Zahl, wer beteiligt ist. */
-.nf-tk{display:flex;align-items:center;justify-content:space-between;gap:12px;
-  background:radial-gradient(75% 120% at 0% 0%,rgba(var(--story-rgb),.16),transparent 72%),
-    linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01) 60%),var(--buehne)}
+.nf-tk{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .nf-tk-w{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;min-width:0}
 .nf-tk-w b{font:400 30px/1 'Archivo Black',sans-serif;letter-spacing:-.03em;color:var(--story,var(--ink))}
 .nf-tk-w small{font-size:11px;color:var(--muted)}
@@ -75,11 +72,7 @@
 .nf-tk-m{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:10.5px;font-weight:700;color:var(--ink2);background:rgba(255,255,255,.09)}
 
 /* ── Der Kopf und seine Namen ── */
-.sp-kopf{border-radius:14px 14px 0 0;
-  background:radial-gradient(75% 120% at 0% 0%,rgba(var(--acid-rgb),.13),transparent 72%),
-    linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01) 60%),var(--buehne)}
-.sp-kopf.sp-re{background:radial-gradient(75% 120% at 100% 0%,rgba(var(--acid-rgb),.13),transparent 72%),
-    linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01) 60%),var(--buehne)}
+.sp-kopf{border-radius:14px 14px 0 0}
 .sp-nz{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;margin:8px 10px 0;font-size:11.5px;line-height:1.35;color:var(--muted)}
 .sp-kopf + .sp-nz{margin-top:-1px;padding:9px 12px;border-radius:0 0 14px 14px;background:rgba(255,255,255,.025);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.075)}
@@ -234,7 +227,7 @@
    dieser Partie trägt den Stand. */
 .sp-mo-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 .sp-mo-k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:42px;padding:4px 0;border-radius:8px;
-  background:rgba(194,201,208,calc(.03 + var(--a) * .13))}
+  background:rgba(96,160,226,calc(.05 + var(--a) * .30))}
 .sp-mo-k > b{font:700 11.5px/1 'Sometype Mono',monospace;color:var(--ink2)}
 .sp-mo-k > span{font:500 10px/1 'Sometype Mono',monospace;color:var(--muted)}
 .sp-mo-k.jetzt{background:rgba(var(--acid-rgb),.16);box-shadow:inset 0 0 0 1.5px var(--acid)}
@@ -316,19 +309,19 @@
 /* Das Spielfeld: vier Spalten, eine je Stange. Linien und Tore liegen
    dahinter und tragen keine Schrift. */
 .sp-feld{padding:12px 16px 12px}
-.sp-f-tor{position:absolute;top:50%;width:6px;height:46px;margin-top:-23px;border:1.5px solid rgba(255,255,255,.2)}
+.sp-f-tor{position:absolute;top:calc(50% + 33px);width:7px;height:52px;margin-top:-26px;border:1.5px solid rgba(255,255,255,.42);background:rgba(0,0,0,.35)}
 .sp-f-tor.l{left:0;border-left:0;border-radius:0 5px 5px 0}
 .sp-f-tor.r{right:0;border-right:0;border-radius:5px 0 0 5px}
-.sp-f-mitte{position:absolute;left:50%;top:58px;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.12) 20%)}
-.sp-f-stange{position:absolute;top:58px;bottom:0;width:1px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.08) 20%)}
+.sp-f-mitte{position:absolute;left:50%;top:66px;bottom:0;width:1.5px;margin-left:-.75px;background:rgba(255,255,255,.20)}
+.sp-f-stange{position:absolute;top:66px;bottom:0;width:4px;margin-left:-2px;border-radius:2px 2px 0 0;background:linear-gradient(90deg,#5b646a,#dfe6ea 45%,#7b858b)}
 .sp-f-sc{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px}
 .sp-f-sc span{font-size:10.5px;line-height:1.3;color:var(--muted);text-align:center}
-.sp-f-reihe{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px}
+.sp-f-reihe{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:20px -16px 0}
 .sp-f-sp{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .sp-f-sp:not(.w) .rav{opacity:.62}
-.sp-f-rolle{font:600 9px/1.2 'Sometype Mono',monospace;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.sp-f-rolle{font:600 9px/1.2 'Sometype Mono',monospace;letter-spacing:.04em;color:#dbe6df;text-transform:uppercase;padding:2.5px 5px;border-radius:5px;background:#12452e}
 .sp-f-n{font-size:11px;line-height:1.25;font-weight:600;color:var(--ink);text-align:center;overflow-wrap:break-word;max-width:100%}
-.sp-f-sp em{font:600 11px/1 'Sometype Mono',monospace;font-style:normal}
+.sp-f-sp em{font:600 11px/1 'Sometype Mono',monospace;font-style:normal;padding:3px 5px;border-radius:5px;background:#0e2b1d}
 .sp-aufst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 13px 0;font-size:11px;line-height:1.4;color:var(--muted)}
 .sp-aufst > div{display:flex;flex-direction:column;min-width:0}
 .sp-aufst .re{text-align:right}
@@ -977,12 +970,13 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:var(--red)}
 .nd-buehne{position:relative;margin:4px 0 16px;padding:12px;border-radius:18px;overflow:hidden;
   background:radial-gradient(90% 80% at 50% 0%,rgba(var(--story-rgb,190,242,100),.12),transparent 70%),var(--surface);
   box-shadow:inset 0 0 0 1px rgba(var(--story-rgb,190,242,100),.18),0 18px 40px -24px rgba(var(--story-rgb,190,242,100),.6)}
-.nd-buehne > .sp-fk{margin:0;padding:0;background:none;box-shadow:none;overflow:visible}
+.nd-buehne > .sp-fk{margin:0 -12px;border-radius:0;box-shadow:none}
+.nd-buehne > .sp-fk:first-child{margin-top:-12px}
+.nd-buehne > .sp-fk:last-child{margin-bottom:-12px}
 /* Kopf, Namen und Fuß stehen im Blatt auf einer Fläche; die Namen teilen
    sie, statt einen eigenen Kasten darin zu bilden. */
-.nd-buehne > .sp-kopf + .sp-nz{margin:12px -12px 0;border-radius:0;background:rgba(255,255,255,.025);box-shadow:inset 0 1px 0 rgba(255,255,255,.075),inset 0 -1px 0 rgba(255,255,255,.075)}
+.nd-buehne > .sp-kopf + .sp-nz{margin:0 -12px;border-radius:0;background:rgba(255,255,255,.025);box-shadow:inset 0 1px 0 rgba(255,255,255,.075),inset 0 -1px 0 rgba(255,255,255,.075)}
 .nd-buehne > .sp-nz:last-child{margin-bottom:-12px}
-.nd-buehne > :is(.sp-fk,.sp-nz) + .sp-fk{margin-top:14px}
 .nd-feld{margin-bottom:6px}
 /* Der Stand steht auf der Bühne darüber; hier zählt nur die Aufstellung. */
 .nd-feld .sp-f-sc{display:none}
@@ -1584,7 +1578,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:var(--red)}
      vorher bis an beide Kartenränder. Aufschriften stehen in der Schrift der
      Sätze, Schreibmaschine tragen nur Zahlen. */
   .ff{--muted:#87958c;--faint:#87958c;position:relative;margin:10px 10px 0;padding:12px;border-radius:14px;
-    background:radial-gradient(75% 120% at 0% 0%,rgba(var(--story-rgb),.1),transparent 72%),
+    background:var(--kul,none),radial-gradient(75% 120% at 0% 0%,rgba(var(--story-rgb),.13),transparent 72%),
       linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01) 60%),var(--buehne);
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.075)}
   .ff.gross{padding:2px;margin:0;background:none;box-shadow:none}
@@ -2747,8 +2741,7 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:var(--red)}
    Reihe Gesichter. */
 .nf-ehrung-kp .eh-zr{margin-top:4px}
 .nf-ehrung-kp .eh-zr-k,.nf-ehrung-kp .eh-zr-t{display:inline}
-.eh-kb{padding:9px 12px 8px;background:radial-gradient(75% 120% at 0% 0%,rgba(var(--story-rgb),.1),transparent 72%),
-    linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01) 60%),var(--buehne)}
+.eh-kb{padding:9px 12px 8px}
 .eh-kp{display:flex;justify-content:space-around;gap:4px;min-width:0}
 .eh-kp-s{flex:0 1 56px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px}
 .sp-fk .eh-kp-s .av{--av:26px;width:26px;height:26px;font-size:9.5px;margin-bottom:3px}

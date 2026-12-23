@@ -321,10 +321,10 @@
   .rek{display:grid;grid-template-columns:34px 1fr;gap:11px;
     background:var(--surface);border:1px solid var(--line);
     border-left:2px solid var(--gold);border-radius:var(--r-sm);padding:11px 12px;
-    cursor:pointer;transition:transform .12s,border-color .12s}
+    cursor:pointer;transition:transform .12s,border-color .12s;--rt:var(--gold)}
   .rek:active{transform:scale(.99);border-color:var(--line2)}
-  .rek.fuegung{border-left-color:var(--silber)}
-  .rek.schatten{border-left-color:var(--red)}
+  .rek.fuegung{border-left-color:var(--silber);--rt:var(--silber)}
+  .rek.schatten{border-left-color:var(--red);--rt:var(--red)}
   /* Ein Rekord, den noch niemand geholt hat, wird gestrichelt gezeigt und
      nicht weggelassen — dieselbe Regel wie bei nicht vergebenen
      Auszeichnungen. */
@@ -398,6 +398,23 @@
   .rek-feld .bl-feld i.er{top:2px;width:10px;height:10px;margin-left:-5px}
   .rek.fuegung .bl-feld i.er{background:var(--silber);box-shadow:none}
   .rek.schatten .bl-feld i.er{background:var(--red);box-shadow:none}
+  /* Ein Lauf, ein Unterschied, ein Anteil: drei Belege, drei Bilder, alle
+     so hoch wie der Streifen und in der Farbe ihrer Kammer. */
+  .rek-kette{display:flex;align-items:center;gap:2px;height:16px}
+  .rek-kette i{flex:1 1 0;max-width:12px;height:9px;border-radius:3px;background:var(--rt)}
+  .rek-kette i.z{opacity:.36}
+  .rek-weg,.rek-anteil{position:relative;height:16px}
+  .rek-weg::before{content:"";position:absolute;inset:7px 0;height:2px;border-radius:1px;background:var(--line)}
+  .rek-weg-b{position:absolute;top:5px;height:6px;border-radius:3px;left:calc(var(--a)*1%);width:calc((var(--b) - var(--a))*1%);
+    background:linear-gradient(90deg,transparent,var(--rt));opacity:.75}
+  .rek-weg-b.ab{background:linear-gradient(270deg,transparent,var(--rt))}
+  .rek-weg-v,.rek-weg i{position:absolute;border-radius:50%;transform:translateX(-50%)}
+  .rek-weg-v{top:4px;width:8px;height:8px;left:clamp(4px,calc(var(--v)*1%),calc(100% - 4px));background:var(--surface);border:1.5px solid var(--muted)}
+  .rek-weg i{top:2px;width:12px;height:12px;left:clamp(6px,calc(var(--n)*1%),calc(100% - 6px));background:var(--rt);box-shadow:0 0 0 2.5px var(--surface)}
+  .rek-anteil::before{content:"";position:absolute;inset:5px 0;border-radius:3px;background:var(--surface3)}
+  .rek-anteil i{position:absolute;left:0;top:5px;height:6px;width:calc(var(--n)*1%);min-width:6px;border-radius:3px;background:var(--rt)}
+  .rek-anteil-z{position:absolute;top:2px;width:2px;height:12px;border-radius:1px;transform:translateX(-50%);
+    left:calc(var(--v)*1%);background:var(--ink);box-shadow:0 0 0 1.5px var(--surface)}
   .rek-zw{font-size:10.5px;color:var(--muted);white-space:nowrap;max-width:46vw;
     overflow:hidden;text-overflow:ellipsis}
   .rek-zw b{color:var(--ink2);font-weight:700}

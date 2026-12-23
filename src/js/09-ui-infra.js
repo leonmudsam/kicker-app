@@ -137,7 +137,9 @@ function awHeroPair(p1,p2){
 // Verlauf lief bis an den Rand der Fläche.
 const NAV=[
   ['ranking','Liga',`<path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/>`],
-  ['positions','Positionen',`<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-6 7-6s6.2 2.2 7 6"/>`],
+  // Der Tisch von oben mit zwei Stangen: eine Person hieß im Reiter darüber
+  // schon „Spieler" [§C41].
+  ['positions','Positionen',`<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M3 9h18M3 15h18"/><circle cx="12" cy="9" r="1.6"/><circle cx="9" cy="15" r="1.6"/><circle cx="15" cy="15" r="1.6"/>`],
   ['awards','Awards',`<path d="M8 4h8v5.5a4 4 0 01-8 0z"/><path d="M8 6H5.5a.5.5 0 00-.5.5V8a3 3 0 003 3M16 6h2.5a.5.5 0 01.5.5V8a3 3 0 01-3 3"/><path d="M12 13.5V17M8.5 20h7M10 17h4"/>`],
   ['teams','Teams',`<circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.2c.5-.1 1-.2 1.5-.2 2.3 0 4.2 1.6 4.8 4.5"/>`],
   ['history','Verlauf',`<path d="M4 12a8 8 0 102.3-5.6"/><path d="M4 5v3.5h3.5"/><path d="M12 8v4l2.5 2"/>`]
@@ -169,11 +171,10 @@ function renderNav(){
     b.classList.toggle('on',aktiv);
     if(aktiv)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
-  // FAB nur außerhalb des Match-Tabs sinnvoll: dort führt er auf die Seite,
-  // auf der man schon ist, und lag über dem Knopf „Mischen".
-  // In den Einstellungen ebenso nicht: dort lag er über dem Knopf „Neu
-  // laden", und eine Partie trägt dort niemand ein.
-  document.getElementById('fab').style.display = tab==='match' || tab==='settings' ? 'none' : 'grid';
+  // „Eintragen" steht immer da, auch beim Scrollen und in den Einstellungen.
+  // Nur auf der Eingabe selbst nicht: dort führt er auf die Seite, auf der
+  // man schon ist, und lag über dem Knopf „Mischen".
+  document.getElementById('fab').style.display = tab==='match' ? 'none' : 'grid';
   _navSchlitten();
   _zurueckAbgleichen();
 }
@@ -275,26 +276,6 @@ function _ligaAktualisieren(){
   return a.fertig;
 }
 
-// ── Der Knopf zum Eintragen macht beim Lesen Platz [§C43] ───────────
-// Er lag fest über der rechten Spalte und damit über der Elo der Zeile unter
-// ihm; gelesen wurde sie erst nach dem Weiterscrollen. Beim Scrollen nach
-// unten geht er, nach oben kommt er zurück, und am Anfang und am Ende der
-// Seite steht er immer: dort ist unter ihm frei (`.content` lässt den Platz).
-// Erst nach `FAB_WEG` px in eine Richtung, damit ein zitternder Daumen ihn
-// nicht flackern lässt.
-const FAB_WEG = 28;
-let _fabStand = {y:0, wende:0, ab:false, weg:false};
-function _fabWeicht(){
-  const w = document.scrollingElement || document.documentElement, f = _fabStand;
-  const ende = w.scrollHeight - window.innerHeight, y = Math.min(Math.max(0, w.scrollTop), Math.max(0, ende));
-  if(y !== f.y && (y > f.y) !== f.ab){ f.ab = y > f.y; f.wende = f.y; }
-  f.y = y;
-  const weg = y < 80 || y > ende - 40 ? false : Math.abs(y - f.wende) > FAB_WEG ? f.ab : f.weg;
-  if(weg === f.weg) return;
-  f.weg = weg;
-  document.getElementById('fab').classList.toggle('weg', weg);
-}
-window.addEventListener('scroll', _fabWeicht, {passive:true});
 // ── Herunterziehen holt die Liga neu ────────────────────────────────
 // Die App holt neue Partien von selbst; die Geste ist da, weil man sie auf
 // jedem Telefon erwartet. Auslösen darf sie nur, wer sie meint. Wer eine

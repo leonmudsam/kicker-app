@@ -11,7 +11,12 @@
   .mteam-av .av+.av{margin-left:-6px}
   .mteam.lost .mteam-av{opacity:.55}
   .mscore{font-family:'Archivo Black',sans-serif;font-size:18px;background:var(--bg2);
-    padding:5px 12px;border-radius:10px;flex-shrink:0;color:var(--faint);border:1px solid var(--line)}
+    padding:4px 12px 8px;position:relative;border-radius:10px;flex-shrink:0;color:var(--faint);border:1px solid var(--line)}
+  /* Wie sich das Ergebnis teilt: hell der Anteil des Siegers. Ein knappes
+     und ein klares Ergebnis sahen in der Liste gleich aus. */
+  .mscore::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2.5px;border-radius:2px;
+    background:linear-gradient(90deg,var(--acid) calc(var(--n)*1% - 1px),transparent 0 calc(var(--n)*1% + 1px),var(--line2) 0)}
+  .mscore.re::after{background:linear-gradient(90deg,var(--line2) calc(var(--n)*1% - 1px),transparent 0 calc(var(--n)*1% + 1px),var(--acid) 0)}
   .mscore em{font-style:normal}.mscore em.w{color:var(--acid)}.mscore i{font-style:normal;margin:0 1px;font-size:14px;vertical-align:2px}
   .mtag{display:flex;align-items:baseline;gap:8px;padding:12px 2px 2px;font-size:12px}
   .mtag:first-child{padding-top:0}
@@ -245,11 +250,8 @@
     bottom:calc(86px + var(--safe-bot));width:58px;height:58px;border-radius:19px;
     background:linear-gradient(135deg,var(--acid),var(--acid2));border:none;cursor:pointer;
     display:grid;place-items:center;box-shadow:var(--shadow-acid),0 0 0 5px rgba(190,242,100,.08);
-    transition:transform .26s cubic-bezier(.3,0,.2,1),opacity .2s;color:var(--acid-deep)}
+    transition:transform .26s cubic-bezier(.3,0,.2,1);color:var(--acid-deep)}
   .fab:active{transform:scale(.9) rotate(90deg)}
-  /* Beim Scrollen nach unten weicht er (`_fabWeicht`); mit der Tastatur
-     erreicht, steht er trotzdem da. */
-  .fab.weg:not(:focus-visible){transform:translateY(84px) scale(.7);opacity:0;pointer-events:none}
   @media(prefers-reduced-motion:reduce){.fab{transition:none}}
 
   /* ============ [§C14] TOAST ============ */
@@ -338,7 +340,7 @@
   .buehne-n{font-size:12px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
   .buehne-stand{font-family:'Archivo Black',sans-serif;font-size:38px;line-height:1;letter-spacing:-.03em;white-space:nowrap}
   .buehne-stand i{font-style:normal;color:var(--faint);margin:0 1px}
-  .buehne-zeile{grid-column:1 / -1;text-align:center;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .buehne-zeile{grid-column:1 / -1;text-align:center;text-wrap:balance;font-size:10.5px;color:var(--muted);margin-top:4px}
   /* Fließtext eines Abschnitts, etwa „So wird gewertet". */
   .blatt-text{font-size:13px;color:var(--ink2);line-height:1.55;padding:0 2px}
   /* Die Regel auf Abruf [§C45]: eine Zeile am Ende des Blatts, die
