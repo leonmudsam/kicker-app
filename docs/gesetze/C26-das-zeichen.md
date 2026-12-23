@@ -2,7 +2,7 @@
 
 ## Regel
 
-- Sterne zählen Ligatitel: bis fünf ein Stern je Titel, ab sechs die Zahl zwischen zwei Sternen — unter dem Avatar in der Liste (`_znSterneSvg`) wie über dem Zeichen mit Band (`_insSterne`). Jeder Stern ist facettiert, eine helle und eine dunkle Hälfte je Zacke (`_znSternHell`). Mit Band liegen sie auf einem festen Radius um die Reifmitte.
+- Sterne zählen Ligatitel: fünf Plätze in einem Bogen um die Reifmitte, der mittlere am größten. Bis fünf Titel ein Stern je Titel, ab sechs steht auf dem mittleren Platz die Zahl und daneben bleiben vier Sterne. Eine Anordnung (`_titelPlaetze`) für die Liste (`_znSterneSvg`, Bogen unten) und das Zeichen mit Band (`_insSterne`, Bogen oben). Jeder Stern ist facettiert, eine helle und eine dunkle Hälfte je Zacke (`_znSternHell`), und eine dunkle Kante löst Sterne und Zahl vom Untergrund, auch von der Aura.
 - Feuer hinter dem Avatar heißt laufende Siegesserie in drei Stufen (3–4, 5–6, ab 7), Stop-Motion ohne JS-Timer, und nur dort. Neben dem Namen steht allein die Niederlagenserie (`lossStreakInline`, Tropfen bei 3, 5, 7).
 - Das Feuer trägt überall die Rangfarbe (`insAvWrap` setzt `--zn-c`), mit demselben hellen Kern wie im Profilkopf. Wie weit eine Stufe schlagen darf, sagt `spitze`, je Stufe überschreibbar.
 - Der Profilkopf rückt nur für brennende Stufen nach unten (`--feuerluft`). In den Formpunkten brennt die Serie als zwei Pseudo-Elemente (`.dot.glut`), nicht als SVG.
@@ -20,17 +20,22 @@
 
 Wie es dazu kam und was vorher falsch war — der Grund jeder Regel oben.
 
-Sterne = Ligatitel. **Bis fünf ein Stern je Titel, ab sechs die Zahl
-zwischen zwei Sternen** — in beiden Formen gleich: unter dem Avatar in der
-Liste (`_znSterneSvg`, CSS), über dem Zeichen mit Band (`_insSterne`, im
-SVG). Zwei Formen für dieselbe Zahl wären eine zu viel [§C27]; die Stelle
-ist verschieden, weil mit Band der Fuß der Raute gehört [§C30]. Ab sechs
-standen fünf Sterne und dahinter die Ziffer: „★★★★★25" lief breiter als der
+Sterne = Ligatitel. **Fünf Plätze in einem Bogen um die Reifmitte** — in
+beiden Formen gleich: unter dem Avatar in der Liste (`_znSterneSvg`), über
+dem Zeichen mit Band (`_insSterne`). Zwei Formen für dieselbe Zahl wären
+eine zu viel [§C27]; die Stelle ist verschieden, weil mit Band der Fuß der
+Raute gehört [§C30]. Es ging in drei Schritten hierher. Zuerst standen ab
+sechs fünf Sterne und dahinter die Ziffer: „★★★★★25" lief breiter als der
 Reif, und die Ziffer am Ende las sich neben dem Avatar wie ein Platz in der
-Liste. Zwischen zwei Sternen ist die Zahl die Zahl der Sterne, sie steht so
-hoch wie ein Stern und nicht höher, und das Band bleibt schmaler als fünf
-Sterne. Flach gefüllt war ein Stern bei acht Pixeln ein gelber Fleck; mit
-einer hellen und einer dunklen Hälfte je Zacke liest er sich als Metall.
+Liste. Dann stand die Zahl zwischen zwei Sternen: schmal genug, aber der
+sechste Titel nahm drei Sterne weg, und „★ 6 ★" sah nach weniger aus als
+fünf. Dazu lagen vier und fünf Sterne in einer geraden Reihe, breiter als
+der Reif, und über dem Zeichen verschwanden sie ab etwa sieben Titeln in der
+Aura, Gold auf goldenem Licht. Im Bogen passen fünf Plätze unter den Reif,
+ab sechs trägt der mittlere die Zahl, und eine dunkle Kante löst alles vom
+Licht. Der mittlere Stern steht bei jeder Titelzahl an derselben Stelle.
+Flach gefüllt war ein Stern bei acht Pixeln ein gelber Fleck; mit einer
+hellen und einer dunklen Hälfte je Zacke liest er sich als Metall.
 Mit Band liegen sie auf einem **festen Radius** um die Reifmitte, nicht auf
 dem Zeichen und nicht je Stufe woanders. Sie standen im verkleinerten
 Kasten der früheren Schwinge und landeten damit auf dem Kopf des Insigniums — Gold

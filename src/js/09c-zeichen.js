@@ -222,32 +222,52 @@ function _znSternHell(cx, cy, r, f){
   return d;
 }
 
-// Das Titelband [§C26]: bis fünf Titel ein Stern je Titel, ab sechs die
-// Zahl zwischen zwei Sternen. Vorher standen ab sechs fünf Sterne und
-// dahinter die Ziffer: „★★★★★25" lief breiter als der Reif, und die
-// Ziffer am Ende las sich wie ein Platz. Zwischen zwei Sternen ist die
-// Zahl die Zahl der Sterne, und das Band bleibt so schmal wie drei Sterne.
+// ─── Der Bogen der Titelsterne [§C26] ───────────────────────────────
+// Eine Anordnung für beide Stellen: unter dem Avatar in der Liste
+// (`_znSterneSvg`) und über dem Zeichen mit Band (`_insSterne`). Die Sterne
+// liegen auf einem Kreis um die Mitte des Reifs, der mittlere ist der
+// größte. Es gibt fünf Plätze: bis fünf Titel steht auf jedem ein Stern, ab
+// sechs trägt der mittlere die Zahl, und die vier daneben bleiben stehen.
+// Vorher lagen fünf in einer geraden Reihe, breiter als der Reif, und der
+// sechste Titel nahm drei davon weg: „★ 6 ★" sah nach weniger aus als fünf.
+//   gr      halber Durchmesser des mittleren Sterns
+//   R       Radius des Bogens um die Reifmitte
+//   ziffer  Breite einer Ziffer, gemessen in gr (die Schrift ist je Stelle
+//           verschieden groß)
+// Zurück kommen je Stern der Winkel zur Achse und seine Größe als Anteil.
+function _titelPlaetze(n, gr, R, ziffer){
+  const mitZahl = n > 5, sterne = mitZahl ? 4 : n, mitte = (sterne - 1) / 2;
+  // Der innere Stern steht neben der Zahl, aber nie näher als neben einem
+  // Stern: mit einer Ziffer sind es genau die fünf Plätze von vorher.
+  const innen = Math.max(2.3, String(n).length * ziffer / 2 + 1.2);
+  return Array.from({length:sterne}, (_, i) => {
+    const s = i - mitte, platz = Math.abs(s) + (mitZahl ? .5 : 0);
+    // Ein Bogenschritt, kein Winkelschritt: so haben zwei Sterne denselben
+    // Abstand, egal wie weit außen der Bogen liegt.
+    const weg = mitZahl ? Math.sign(s) * gr * (innen + 2.2 * (platz - 1)) : s * gr * 2.3;
+    return {w:weg / R, f:sterne < 3 ? 1 : 1 - .1 * platz};
+  });
+}
+
+// Das Titelband in der Liste. Der mittlere Stern liegt immer in der Mitte
+// der zehn Einheiten hohen Fläche, die äußeren steigen über sie hinaus
+// (`overflow:visible`): wüchse die Fläche mit dem Bogen, rutschte das Band
+// mit jedem Titel ein Stück nach unten.
+const ZN_TI_R = 26, ZN_TI_GR = 3.9;
 const _ZN_STERNE_CACHE = {};
 function _znSterneSvg(n){
   if(n <= 0) return '';
   if(_ZN_STERNE_CACHE[n]) return _ZN_STERNE_CACHE[n];
-  const h = 10;
-  let d = '', hell = '', breite, zahl = '';
-  const stern = (cx, r) => { d += _znStern(cx, h/2, r); hell += _znSternHell(cx, h/2, r); };
-  if(n <= 5){
-    const w = 9, r = 3.7;
-    for(let i=0;i<n;i++) stern(w/2 + i*w, r);
-    breite = n*w;
-  } else {
-    // Die Zahl steht so hoch wie ein Stern, nicht höher: größer war sie die
-    // Hauptsache des Bandes und nicht mehr die Zahl seiner Sterne.
-    const w = 8, r = 3.3, zw = String(n).length*5.4 + 2.4;
-    stern(w/2, r); stern(w + zw + w/2, r);
-    breite = w + zw + w;
-    zahl = `<text x="${_znF(breite/2)}" y="${h/2+3}" text-anchor="middle" class="zn-ti-n">${n}</text>`;
-  }
-  const svg = `<span class="zn-ti" aria-hidden="true"><svg viewBox="0 0 ${_znF(breite)} ${h}"
-    width="${_znF(breite)}" height="${h}" focusable="false"><path class="zs-k" d="${d}"/>
+  const R = ZN_TI_R, h = 10, P = _titelPlaetze(n, ZN_TI_GR, R, 1.55);
+  const halb = Math.max(...P.map(p => Math.sin(Math.abs(p.w)) * R + ZN_TI_GR * p.f)) + .5;
+  let d = '', hell = '';
+  P.forEach(p => {
+    const x = halb + Math.sin(p.w) * R, y = h/2 - R * (1 - Math.cos(p.w)), r = ZN_TI_GR * p.f;
+    d += _znStern(x, y, r); hell += _znSternHell(x, y, r);
+  });
+  const zahl = n > 5 ? `<text x="${_znF(halb)}" y="${_znF(h/2 + 3.2)}" text-anchor="middle" class="zn-ti-n">${n}</text>` : '';
+  const svg = `<span class="zn-ti" aria-hidden="true"><svg viewBox="0 0 ${_znF(2*halb)} ${h}"
+    width="${_znF(2*halb)}" height="${h}" focusable="false"><path class="zs-k" d="${d}"/>
     <path class="zs" d="${d}"/><path class="zs-h" d="${hell}"/>${zahl}</svg></span>`;
   _ZN_STERNE_CACHE[n] = svg;
   return svg;

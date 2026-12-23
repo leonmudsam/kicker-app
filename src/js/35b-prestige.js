@@ -782,7 +782,6 @@ function rangTon(pid){
   return titleTone(RANG_TON[(getPlayerRank(pid) || {}).label] || 'blue');
 }
 
-const INS_GOLD_TIEF = '#6E4A0E';     // die Trennkante zwischen zwei Blättern
 
 // Der Farbsatz eines Zeichens: die Rangfarbe und der dunkle Grund, auf dem
 // das Zeichen liegt. Mehr hängt am Rang nicht mehr — Metall,
@@ -933,10 +932,10 @@ function _insFuss(pos){
 
 // Die Titel als Sterne über dem Reif — die Aura zeigt, DASS da etwas
 // ist, die Sterne sagen, wie viel. Sie hören nicht auf zu zählen, auch wenn
-// die Aura bei zehn Titeln stehen bleibt: ab sechs steht die Zahl zwischen
-// zwei Sternen [§C26]. Zwölf nebeneinander sind keine Zahl mehr, die man
-// auf einen Blick liest. Die Form ist die der Liste (`_znStern`,
-// `_znSternHell`), im Maß des Zeichens.
+// die Aura bei zehn Titeln stehen bleibt: ab sechs trägt der mittlere Platz
+// die Zahl [§C26]. Zwölf nebeneinander sind keine Zahl mehr, die man auf
+// einen Blick liest. Anordnung und Form sind die der Liste (`_titelPlaetze`,
+// `_znStern`, `_znSternHell`), im Maß des Zeichens.
 // ─── Die Titelsterne über dem Zeichen [§C26] ──────────────────────
 // Sie stehen in einem eigenen Streifen ÜBER dem ganzen Zeichen, auf einem
 // festen Radius um die Reifmitte — und ausdrücklich nicht im verkleinerten
@@ -948,46 +947,31 @@ function _insFuss(pos){
 // Der Radius ist FEST und nicht je Stufe verschieden: die Sterne sagen in
 // jedem Zeichen dasselbe, also stehen sie in jedem Zeichen an derselben
 // Stelle [§C27]. Er liegt über dem höchsten Zeichen: der Kristall auf der
-// Krone des Ordenssterns reicht 72,3 Einheiten über die Reifmitte, ein Stern
-// auf 72 lag mit seiner unteren Spitze darin.
-const INS_STERN_R = 78;
-const INS_STERN_GR = 3.8;
+// Krone des Ordenssterns reicht 72,3 Einheiten über die Reifmitte, die Box
+// 83. Größer als 4,5 passt ein Stern samt Kante nicht dazwischen.
+const INS_STERN_R = 77.5;
+const INS_STERN_GR = 4.5;
+// Die dunkle Kante löst Sterne und Zahl von der Aura. Mit der dünnen
+// goldenen verschwanden sie ab etwa sieben Titeln: Gold auf goldenem Licht,
+// ausgerechnet bei denen, die am meisten zu zählen haben.
+const INS_STERN_KANTE = '#0a0c0b';
 function _insSterne(n, id){
   if(n <= 0) return '';
-  // Bis fünf Sterne, dann die Zahl zwischen zwei Sternen — genau wie unter
-  // dem Avatar in der Liste (`_znSterneSvg`). Es waren zwei Bögen ab sechs
-  // und drei ab dreizehn, danach fünf Sterne und die Ziffer daneben; damit
-  // sagte dieselbe Zahl in der Zeile und im Profil zweierlei, und die
-  // Ziffer am Ende des Bogens las sich wie ein Platz.
   const gr = INS_STERN_GR, R = INS_STERN_R;
-  // Ein BOGENschritt, kein Winkelschritt: so haben zwei Sterne denselben
-  // Abstand, egal wie weit außen der Bogen liegt.
-  const schritt = 2.5 * gr / R;
-  const mit = n > 5;
-  // Mit Zahl stehen die Sterne um die Zahl, ihr Abstand wächst mit den
-  // Ziffern; ohne Zahl stehen sie mittig um die Achse.
-  const zahlHalb = String(n).length * gr * .78 + gr * .55;
-  const winkel = mit
-    ? [-(zahlHalb + gr * 1.1) / R, (zahlHalb + gr * 1.1) / R]
-    : Array.from({length:n}, (_, i) => (i - (n - 1) / 2) * schritt);
-  const r = mit ? gr * .9 : gr;
   let d = '', hell = '';
-  winkel.forEach(w => {
-    const x = 50 + Math.sin(w)*R, y = 50 - Math.cos(w)*R;
-    d += _znStern(x, y, r); hell += _znSternHell(x, y, r, _n);
+  _titelPlaetze(n, gr, R, 1.75).forEach(p => {
+    const x = 50 + Math.sin(p.w)*R, y = 50 - Math.cos(p.w)*R;
+    d += _znStern(x, y, gr * p.f); hell += _znSternHell(x, y, gr * p.f, _n);
   });
-  let s = `<path d="${d}" fill="${ZN_STERN_TIEF}"/><path d="${hell}" fill="${ZN_STERN_HELL}"/>
-    <path d="${d}" fill="none" stroke="${INS_GOLD_TIEF}" stroke-width=".55" stroke-linejoin="round"/>`;
-  if(mit){
-    // Die Zahl steht so hoch wie die Sterne neben ihr und nicht höher: mit
-    // der Schrift der Raute in voller Größe ragte sie oben aus der Bandbox.
-    s += `<text x="50" y="${_n(50 - R + gr*1.05)}"
+  // Die Zahl steht so hoch wie der Stern, dessen Platz sie nimmt, und nicht
+  // höher: mit der Schrift der Raute ragte sie oben aus der Bandbox.
+  return `<g><path d="${d}" fill="none" stroke="${INS_STERN_KANTE}" stroke-width="2" stroke-linejoin="round" opacity=".8"/>
+    <path d="${d}" fill="${ZN_STERN_TIEF}"/><path d="${hell}" fill="${ZN_STERN_HELL}"/>`
+    + (n > 5 ? `<text x="50" y="${_n(50 - R + gr*.83)}"
       text-anchor="middle" font-size="${_n(gr*2.2)}"
       font-family="'Archivo Black',sans-serif" font-weight="700"
-      fill="${ZN_STERN_HELL}" stroke="${INS_GOLD_TIEF}" stroke-width=".5"
-      paint-order="stroke">${n}</text>`;
-  }
-  return s;
+      fill="${ZN_STERN_HELL}" stroke="${INS_STERN_KANTE}" stroke-width="2"
+      stroke-linejoin="round" paint-order="stroke">${n}</text>` : '') + '</g>';
 }
 
 // Die Zeichenfläche ohne Band ist QUADRATISCH und auf den
@@ -1045,7 +1029,7 @@ function insigniumSvg(pid, opt){
   const pos = band ? (opt.pos !== undefined ? opt.pos : ligaPosition(pid)) : 0;
   // Die Sterne tragen den vollen Goldglanz, sobald es Titel gibt. Er stieg
   // mit dem Rang der Schwinge; ein Verlaufssatz je Stufe hätte zehn Sätze
-  // im Topf bedeutet für dieselben fünf Sterne.
+  // im Topf bedeutet für dieselben Sterne.
   const glanz = aura ? 1 : .3;
   // Der Schlüssel nennt alles, was die Zeichnung bestimmt, und sonst nichts.
   // Ohne Größe ist das Zeichen groß (Profilkopf) und wird Vektor.

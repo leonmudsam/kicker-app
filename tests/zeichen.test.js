@@ -413,40 +413,49 @@ const ok = (c, msg, det) => {
   console.log('\n═══ 4. DAS TITELBAND ═══');
   ok(mass[0].sterne === 1 && mass[1].sterne === 2 && mass[2].sterne === 3,
      'ein Stern je Titel', JSON.stringify(mass.map(x => x.sterne)));
-  // Bis fünf Titel ein Stern je Titel, ab sechs die Zahl zwischen zwei
-  // Sternen [§C26]. Es standen fünf Sterne und dahinter die Ziffer:
-  // „★★★★★25" lief breiter als der Reif, und die Ziffer am Ende las sich
-  // wie ein Platz. Gemessen wird am Markup: wie viele Sterne, ob die Zahl
-  // genau zwischen ihnen steht und ob das Band schmaler bleibt als fünf.
-  const band = await K(`[1,5,6,9,12,25].map(n => {
+  // Fünf Plätze in einem Bogen [§C26]: bis fünf Titel ein Stern je Titel, ab
+  // sechs die Zahl auf dem mittleren Platz und vier Sterne daneben. Zuerst
+  // standen fünf Sterne und dahinter die Ziffer, breiter als der Reif, danach
+  // die Zahl zwischen zwei Sternen: mit dem sechsten Titel fielen drei Sterne
+  // weg, und sechs sahen nach weniger aus als fünf.
+  const band = await K(`[1,2,3,4,5,6,9,12,25,48].map(n => {
     const s = _znSterneSvg(n);
-    const sterne = (s.split('class="zs" d="')[1]||'').split('"')[0].split('M').length - 1;
-    const facetten = (s.split('class="zs-h" d="')[1]||'').split('"')[0].split('M').length - 1;
-    const breite = +((s.match(/width="([0-9.]+)"/)||[])[1] || 0);
+    const pfad = k => (s.split('class="' + k + '" d="')[1]||'').split('"')[0];
     const t = s.match(/<text x="([0-9.]+)"[^>]*>([0-9]+)<[/]text>/);
-    return {n, sterne, facetten, breite, zahl: t ? +t[2] : null, mitte: t ? +t[1] : null};
+    const P = _titelPlaetze(n, ZN_TI_GR, ZN_TI_R, 1.55);
+    return {n, sterne: pfad('zs').split('M').length - 1, facetten: pfad('zs-h').split('M').length - 1,
+      breite: +((s.match(/width="([0-9.]+)"/)||[])[1] || 0), hoehe: +((s.match(/height="([0-9.]+)"/)||[])[1] || 0),
+      zahl: t ? +t[2] : null, mitte: t ? +t[1] : null,
+      gespiegelt: P.every((p, i) => Math.abs(p.w + P[P.length-1-i].w) < 1e-9 && p.f === P[P.length-1-i].f),
+      luecke: P.slice(1).map((p, i) => (p.w - P[i].w) * ZN_TI_R - (p.f + P[i].f) * ZN_TI_GR * .8),
+      aussen: P.length ? P[0].f : 0, innen: P.length ? P[(P.length - 1) >> 1].f : 0};
   })`);
   ok(band.filter(b => b.n <= 5).every(b => b.sterne === b.n && b.zahl === null),
-     'bis fünf Titel ein Stern je Titel und keine Zahl', JSON.stringify(band.slice(0, 2)));
-  ok(band.filter(b => b.n > 5).every(b => b.sterne === 2 && b.zahl === b.n
+     'bis fünf Titel ein Stern je Titel und keine Zahl', JSON.stringify(band.slice(0, 5).map(b => b.sterne)));
+  ok(band.filter(b => b.n > 5).every(b => b.sterne === 4 && b.zahl === b.n
        && Math.abs(b.mitte - b.breite / 2) < .2),
-     'ab sechs Titeln die Zahl mittig zwischen zwei Sternen', JSON.stringify(band.slice(2)));
-  const fuenf = band.find(b => b.n === 5).breite;
-  ok(band.filter(b => b.n > 5).every(b => b.breite < fuenf),
-     'mit Zahl ist das Band schmaler als fünf Sterne', JSON.stringify(band.map(b => b.n + ':' + b.breite)));
+     'ab sechs Titeln die Zahl in der Mitte und vier Sterne daneben', JSON.stringify(band.slice(5).map(b => [b.sterne, b.zahl])));
+  ok(band.every(b => b.breite <= 43 && b.hoehe === 10) && band.find(b => b.n === 6).breite > band.find(b => b.n === 5).breite * .95,
+     'das Band bleibt im Bogen schmal, sitzt bei jeder Titelzahl gleich hoch und schrumpft beim sechsten Titel nicht',
+     JSON.stringify(band.map(b => b.n + ':' + b.breite)));
+  ok(band.every(b => b.gespiegelt && b.luecke.every(l => l > .5) && b.innen >= b.aussen),
+     'die Sterne stehen gespiegelt, berühren sich nicht und werden nach außen nicht größer',
+     JSON.stringify(band.map(b => b.n + ':' + b.luecke.map(l => l.toFixed(1)))));
   ok(band.every(b => b.facetten === 5 * b.sterne),
      'jeder Stern trägt fünf helle Facetten', JSON.stringify(band.map(b => b.n + ':' + b.facetten)));
   // Dieselbe Form über dem Zeichen (`_insSterne`), sonst sagte die Zahl in
-  // Zeile und Profil zweierlei [§C27].
+  // Zeile und Profil zweierlei [§C27]. Und mit dunkler Kante: ab etwa sieben
+  // Titeln stand dort Gold auf dem goldenen Licht der Aura.
   const bogen = await K(`[3,8,25].map(n => {
     const s = _insSterne(n, 'b_');
     const d = (s.match(/<path d="([^"]*)"/)||[])[1] || '';
     const t = s.match(/<text x="([0-9.]+)"[^>]*>\\s*([0-9]+)<[/]text>/);
-    return {n, sterne: d.split('M').length - 1, zahl: t ? +t[2] : null, x: t ? +t[1] : null};
+    return {n, sterne: d.split('M').length - 1, zahl: t ? +t[2] : null, x: t ? +t[1] : null,
+      kante: s.split('stroke="' + INS_STERN_KANTE + '"').length - 1};
   })`);
-  ok(bogen[0].sterne === 3 && bogen[0].zahl === null
-       && bogen.slice(1).every(b => b.sterne === 2 && b.zahl === b.n && b.x === 50),
-     'über dem Zeichen dieselbe Form: ab sechs die Zahl mittig zwischen zwei Sternen',
+  ok(bogen[0].sterne === 3 && bogen[0].zahl === null && bogen[0].kante === 1
+       && bogen.slice(1).every(b => b.sterne === 4 && b.zahl === b.n && b.x === 50 && b.kante === 2),
+     'über dem Zeichen dieselbe Form, Sterne und Zahl mit dunkler Kante gegen die Aura',
      JSON.stringify(bogen));
   ok(await K(`_znSterneSvg(0) === ''`), 'ohne Titel kein Band');
 
@@ -985,8 +994,15 @@ const ok = (c, msg, det) => {
       h.innerHTML = '<svg viewBox="' + vb.join(' ') + '" width="400">' + defs
         + '<g id="S">' + K('_insSterne(' + t + ', "' + id + '")') + '</g></svg>';
       const b = h.querySelector('#S').getBBox();
-      luft = Math.min(luft, +(b.y - vb[1]).toFixed(1));
-      if(b.y < vb[1] || b.x < vb[0] || b.x + b.width > vb[0] + vb[2]) raus.push(String(t));
+      // Oben zählt, was gezeichnet ist: bei der Zahl misst getBBox die ganze
+      // Zeilenhöhe der Schrift, und die beginnt weit über der Ziffer.
+      const stift = document.createElement('canvas').getContext('2d');
+      const oben = Math.min(...[...h.querySelectorAll('#S path')].map(x => x.getBBox().y),
+        ...[...h.querySelectorAll('#S text')].map(x => { const c = getComputedStyle(x);
+          stift.font = c.fontWeight + ' 100px ' + c.fontFamily;
+          return +x.getAttribute('y') - stift.measureText(x.textContent).actualBoundingBoxAscent / 100 * parseFloat(x.getAttribute('font-size')); }));
+      luft = Math.min(luft, +(oben - vb[1]).toFixed(1));
+      if(oben < vb[1] || b.x < vb[0] || b.x + b.width > vb[0] + vb[2]) raus.push(String(t));
     });
     // Und zuletzt: sitzen sie im ZUSAMMENGESETZTEN Zeichen dort, wo sie
     // einzeln sitzen? Genau hier lag der Fehler — die Sterne standen im

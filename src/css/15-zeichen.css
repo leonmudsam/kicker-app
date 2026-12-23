@@ -106,13 +106,14 @@
   .zn-ti .zs-k{fill:none;stroke:var(--bg);stroke-width:3.2;stroke-linejoin:round}
   .zn-ti .zs{fill:#cf961a}
   .zn-ti .zs-h{fill:#ffe39a}
-  /* Die Zahl ab sechs Titeln steht zwischen zwei Sternen, im hellen Gold
-     der Facetten und mit derselben dunklen Kontur. Sie trägt die Schrift
-     der Zahl im Zeichen, nicht die Maschinenschrift der Werte: in der
-     Zeile stehen daneben Siege und Elo, und die Titel sollen nicht wie
-     ein weiterer Wert aussehen. */
+  .zn-ti svg{overflow:visible}
+  /* Ab sechs Titeln steht die Zahl auf dem mittleren Platz, zwischen vier
+     Sternen, im hellen Gold der Facetten und mit derselben dunklen Kontur.
+     Sie trägt die Schrift der Zahl im Zeichen, nicht die Maschinenschrift
+     der Werte: in der Zeile stehen daneben Siege und Elo, und die Titel
+     sollen nicht wie ein weiterer Wert aussehen. */
   .zn-ti .zn-ti-n{fill:#ffe39a;font-family:'Archivo Black',sans-serif;
-    font-size:8.5px;font-weight:700;stroke:var(--bg);stroke-width:2.4px;
+    font-size:9px;font-weight:700;stroke:var(--bg);stroke-width:2.6px;
     stroke-linejoin:round;paint-order:stroke}
 
   /* ── Im Profil trägt das Feuer die Rangfarbe ──────────────────────
