@@ -810,7 +810,8 @@ function _buildStories(){
       if(_nemOpp){
         // Der Name der Auszeichnung steht schon in der Schlagzeile; er stand
         // hier ein zweites Mal, gleich darunter.
-        _bdesc = `5 Pleiten in Folge gegen ${nameOf(_nemOpp)}.`;
+        // Bei jeder vollen Strecke die ganze Länge: die zweite kommt mit der zehnten.
+        _bdesc = `${ev.meta.n || 5} Pleiten in Folge gegen ${nameOf(_nemOpp)}.`;
       } else if(ev.badge.id === 'games250'){
         _bdesc = `${nameOf(ev.playerId)} hat ${_spEigene(ev.playerId, badgeMatches.get(ev.matchId)).length} Partien am Kicker gespielt.`;
       } else if(ev.badge.id === 'wins200'){

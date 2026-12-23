@@ -91,6 +91,10 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   auf das Band, ohne sichtbaren Hinweis darauf [§C39].
 - Ein Fun Fact über einen Superlativ gehört dem, der vorn steht: keine
   „zweitmeisten“ oder „drittmeisten“ [§C33].
+- Jede volle Strecke zählt: wer sechs Saisons in Folge unter den Top 3
+  steht, bekommt Untouchable zweimal. Das gilt für jede Serie, jeden Zähler
+  einer Saison und die Wochentage von Allwetter
+  ([Erweitern](erweitern.md), §10.1).
 - Texte sind einfach: kurze Sätze, die sagen, was gezählt wird und ab wann;
   keine Floskeln, keine Sprache aus der Entwicklung, fett nur das, worauf
   es ankommt.

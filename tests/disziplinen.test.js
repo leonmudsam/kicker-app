@@ -3160,12 +3160,13 @@ ok(_ms.length > 0 && _ms.every(x => x.badge === x.titel && x.punkte > 0),
 //    und damit jede Auszeichnung, die an der Elo haengt. Gegen 50:50
 //    gemessen hielt Henry 131, gegen die eigene Aufteilung 146, seit der
 //    Ausschlag der Klarheit folgt und die staerkere Seite einen Daempfer
-//    traegt, 141.
+//    traegt, 141. Seit jede volle Strecke zaehlt [§7.3], 143: zwei lange
+//    Reihen gegen denselben Gegner sind je zweimal der Angstgegner.
 const _bz = K.eval(`players.map(p => {
   const b = getCachedBadges(p.id) || [];
   return p.name + ':' + b.length + '/' + b.reduce((n, x) => n + (x.count || 0), 0);
 }).join(' ')`);
-const _bzSoll = 'Alex:18/35 Anton:7/7 Henry:29/141 Jane:26/133 Jannik:22/83 Johannes:24/70 Julian:33/230 Leo:31/236 Leon:39/429 Martin:36/323 Maxi:33/388 Stefan:21/58';
+const _bzSoll = 'Alex:18/35 Anton:7/7 Henry:29/143 Jane:26/133 Jannik:22/83 Johannes:24/72 Julian:33/232 Leo:31/240 Leon:39/430 Martin:36/324 Maxi:33/389 Stefan:21/63';
 ok(_bz === _bzSoll, 'jeder Spieler haelt dieselben Auszeichnungen wie gemessen', _bz);
 
 // ══════════════════════════════════════════════════════════════════════
@@ -3892,12 +3893,13 @@ const _potdEin = JSON.parse(K.eval(`JSON.stringify((function(){
   const tage = Object.keys(proTag).filter(d => d !== heute).sort();
   const abweichung = [], popAbw = [];
   players.forEach(p => {
-    // Allwetter: fuenf verschiedene Wochentage als SIEGER.
-    const wt = new Set();
+    // Allwetter: fuenf verschiedene Wochentage als SIEGER; danach beginnt
+    // die naechste Runde mit leeren Tagen [§7.3].
+    let wt = new Set(), sollAll = 0;
     tage.forEach(t => { if(sieger[t] !== p.id) return;
       const [y,mo,d] = t.split('-').map(Number);
-      wt.add(new Date(y, mo-1, d).getDay()); });
-    const sollAll = wt.size >= 5 ? 1 : 0;
+      wt.add(new Date(y, mo-1, d).getDay());
+      if(wt.size >= 5){ sollAll++; wt = new Set(); } });
     // Tag der Goetter: drei eigene Spieltage in Folge als SIEGER.
     let cur = 0, sollGod = 0;
     tage.forEach(t => {

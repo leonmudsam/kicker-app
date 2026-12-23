@@ -342,6 +342,62 @@ ok(pleiteMittag.zusammenbruch===0&&pleiteMittag.comeback===0&&pleiteMittag.ev===
 ok(pleite.unschlagbar===0&&pleite.schwarz===0&&pleite.zusammenbruch===1&&pleite.comeback===1
   &&pleite.ev==='t0:crash_day@t4/2026-10-19 t1:crash_day@t4/2026-10-19 t2:comeback_day@t4/2026-10-19 t3:comeback_day@t4/2026-10-19',
   'Mit der Niederlage am Abend ist der Tag nicht unschlagbar, sondern ein Zusammenbruch, und für die Gegner ein Comeback-Tag: '+JSON.stringify(pleite));
+// ── Jede volle Strecke zählt [§7.3] ──────────────────────────────────
+// Wer sechs Saisons in Folge unter den Top 3 steht, holt Untouchable
+// zweimal; das galt nur für einen Teil der Serien. Zehn Siege in Folge waren
+// eine 5er Serie, zehn Niederlagen gegen denselben Gegner ein Angstgegner,
+// und das Blatt zählte über das Ziel hinaus („10 · erreicht"). Der Zähler
+// im Profil und der Auslöser je Partie geben überall dieselbe Zahl.
+setNow(Date.UTC(2026,8,28,20,0));
+const strecken=K(`(() => {
+  const _m=matches,_p=players,_s=seasons,_r=getSeasonRankingsCache,_d=countDayWins,_w=countPeriodWins;
+  const ids=['streak5','streak10','streak15','streak20','losing5','krimi','krimi_loser','nerves_of_steel','repeat_score','mr_perfect','mr_disaster','nemesis'];
+  players=Array.from({length:5},(_,i)=>({id:'t'+i,name:'Serie '+i,hidden:false,elo:0,atk:.5}));
+  const ungleich=[];
+  const spiel=folge=>{
+    matches=folge.map((f,i)=>({...window.__partie,id:'s'+i,a1:f[2]||'t0',a2:f[3]||'t1',b1:'t2',b2:'t3',created_at:f[4]||new Date(Date.UTC(2026,8,1+Math.floor(i/4),10,i%4*10)).toISOString(),winner:f[0]>f[1]?'A':'B',score_a:f[0],score_b:f[1],deltas:{}}));
+    seasons=[];invalidateCache();
+    const ev={};Object.values(getBadgeEarnedCache()).flat().forEach(e=>{const s=e.playerId+' '+e.badge.id;ev[s]=(ev[s]||0)+1;});
+    const n=(pid,id)=>BADGES.find(b=>b.id===id).count(pid,matches);
+    ids.forEach(id=>players.forEach(p=>{if(n(p.id,id)!==(ev[p.id+' '+id]||0)) ungleich.push(folge.length+'× '+folge[0].slice(0,2).join(':')+' '+p.id+' '+id+' '+n(p.id,id)+'≠'+(ev[p.id+' '+id]||0));}));
+    return n;
+  };
+  const oft=(f,n)=>Array.from({length:n},()=>f);
+  const blatt=(id,pid)=>_badgeStreakSectionHtml(id,pid,'rare').replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').trim();
+  const out={};
+  try {
+    let n=spiel(oft([10,5],10));
+    out.zehn=['streak5','streak10','streak15'].map(id=>n('t0',id)).concat(n('t2','losing5'),n('t2','nemesis'));
+    out.zehnBlatt=blatt('streak5','t0');
+    out.gegner=Object.values(getBadgeEarnedCache()).flat().filter(e=>e.badge.id==='nemesis'&&e.playerId==='t2').map(e=>(e.meta||{}).n);
+    n=spiel([...oft([10,5],7),[9,10],...oft([10,5],5)]);
+    out.bruch=['streak5','streak10'].map(id=>n('t0',id));
+    n=spiel(oft([10,5],7));out.siebenBlatt=blatt('streak5','t0');out.angstBlatt=blatt('nemesis','t2');
+    n=spiel(oft([9,10],6));out.knapp=n('t0','krimi_loser');
+    n=spiel(oft([10,0],6));out.null=[n('t0','mr_perfect'),n('t2','mr_disaster')];
+    n=spiel(oft([10,0],7));out.nullBlatt=blatt('mr_perfect','t0');
+    // Zehn Spieltage, an jedem gewinnt t0 vier Partien, eine davon mit t4: kein Gleichstand.
+    n=spiel(Array.from({length:10},(_,t)=>[0,1,2,3].map(j=>[...[10,5],'t0',j===3?'t4':'t1',new Date(Date.UTC(2026,8,7+t,10,j*10)).toISOString()])).flat());
+    out.tage=[n('t0','allwetter'),n('t0','godly_streak'),_badgeStreakState('allwetter','t0').weekdays.size,_badgeStreakState('godly_streak','t0').cur,badgeEinmalig('allwetter')];
+    const top=folge=>{getSeasonRankingsCache=()=>Object.fromEntries([...folge].map((x,i)=>['2025-'+String(i+1).padStart(2,'0'),{top3:new Set(x==='x'?['t0']:[])}]));
+      return [countUntouchable('t0'),_badgeStreakState('untouchable','t0').cur];};
+    out.top3=['xx','xxx','xxxxxx','xxxxxxxx','xxxx-xx'].map(top);
+    getSeasonRankingsCache=_r;
+    const sammler=(d,w)=>{countDayWins=()=>d;countPeriodWins=()=>w;return countAwardCollector('t0',matches);};
+    out.sammler=[[10,4],[10,3],[14,9],[4,9]].map(x=>sammler(...x));
+  } finally { getSeasonRankingsCache=_r;countDayWins=_d;countPeriodWins=_w;matches=_m;players=_p;seasons=_s;invalidateCache(); }
+  out.ungleich=ungleich;
+  return out;
+})()`);
+ok(strecken.zehn.join()==='2,1,0,2,2'&&strecken.bruch.join()==='2,0'&&strecken.knapp===2&&strecken.null.join()==='2,2',
+  'Zehn Siege in Folge sind zweimal die 5er Serie, einmal die 10er, für die Gegner zweimal Talfahrt und Angstgegner; sechs knappe Niederlagen und sechs 10:0 zählen zweimal: '+JSON.stringify([strecken.zehn,strecken.bruch,strecken.knapp,strecken.null]));
+ok(!strecken.ungleich.length&&strecken.gegner.join()==='5,10',
+  'Jede Vergabe im Verlauf steht auch im Profil, und der Angstgegner nennt die ganze Reihe: '+(strecken.ungleich.slice(0,4).join(' · ')||strecken.gegner.join(', ')));
+ok(strecken.top3.map(x=>x.join('/')).join(' ')==='0/2 1/0 2/0 2/2 1/2'&&strecken.sammler.join()==='2,1,2,0'&&strecken.tage.join()==='2,3,0,1,false',
+  'Sechs Saisons in Folge unter den Top 3 sind zweimal Untouchable, zehn Tage und vier Wochen zweimal Award-Sammler, eine zweite Runde Wochentage ein zweites Allwetter: '+JSON.stringify([strecken.top3,strecken.sammler,strecken.tage]));
+ok(/ 0 \/ 5 .*Die Serie steht bei 10, alle sind schon gezählt\./.test(strecken.zehnBlatt)&&/ 2 \/ 5 .*Die Serie steht bei 7, 5 davon sind schon gezählt\./.test(strecken.siebenBlatt)
+  &&/Niederlagen in Folge gegen Serie [01] /.test(strecken.angstBlatt)&&/^Aktuelle Saison .*In dieser Saison sind es 7, 6 davon sind schon gezählt\./.test(strecken.nullBlatt),
+  'Das Blatt beginnt nach jeder vollen Strecke neu und sagt, was schon gezählt ist: '+strecken.siebenBlatt+' | '+strecken.nullBlatt);
 // Dieselbe Regel in Liga-Rekorden und Monatschronik: „Der makellose Tag",
 // „Der Tagesabschluss", „Der Schlussstrich" und die Tagesquoten fragen nach
 // dem ganzen Tag. Ein Vortag mit 22 Partien im Wechsel, dann acht Siege bis

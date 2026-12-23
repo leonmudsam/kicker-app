@@ -3614,15 +3614,16 @@ ok(_einzelRest.hilfe.join() === '2,1,2'
    'nie ein Rest von eins: Sammelband, Ende des Tages, Säulen der Halter, Aufklappen und Serienlauf zeigen den einen mit, ab zwei zählt die Zeile',
    JSON.stringify(_einzelRest));
 // ── Eine einmalige Auszeichnung wird freigeschaltet ──────────────
-// Die Ehrung schrieb für „Allwetter" „holt ‚Allwetter‘ zum ersten Mal",
-// als gäbe es ein zweites [allgemein].
+// Die Ehrung schrieb für eine Laufbahn-Auszeichnung „holt ‚Urgestein‘ zum
+// ersten Mal", als gäbe es ein zweites [allgemein]. „Allwetter" zählt seine
+// Runden und gehört nicht mehr dazu.
 const _freiEh = JSON.parse(K.eval(`JSON.stringify((function(){
-  const pid = players[0].id, nm = pname(pid);
+  const pid = players[0].id, nm = pname(pid), _eB = BADGES.find(b => b.id === 'games250');
   const mk = (id, name, bis) => (_ehrungKarte([{pid, summe:5, posten:[{id, name, ic:'medal', klasse:'legendary', mal:1, bis, p:5}]}],
     'probe_' + id, Date.now(), {}) || {}).desc;
-  return {nm, frei:mk('allwetter', 'Allwetter', 1), erst:mk('potd', 'Player of the Day', 1), dritt:mk('potd', 'Player of the Day', 3)};
+  return {nm, frei:mk('games250', _eB.name, 1), einmal:badgeEinmalig('games250') && !badgeEinmalig('allwetter'), frName:_eB.name, erst:mk('potd', 'Player of the Day', 1), dritt:mk('potd', 'Player of the Day', 3)};
 })())`));
-ok(_freiEh.frei === _freiEh.nm + ' schaltet „Allwetter“ frei.' && _freiEh.erst === _freiEh.nm + ' holt „Player of the Day“ zum ersten Mal.'
+ok(_freiEh.einmal && _freiEh.frei === _freiEh.nm + ' schaltet „' + _freiEh.frName + '“ frei.' && _freiEh.erst === _freiEh.nm + ' holt „Player of the Day“ zum ersten Mal.'
    && _freiEh.dritt === _freiEh.nm + ' holt „Player of the Day“ zum 3. Mal.',
    'die Ehrung schaltet eine einmalige Auszeichnung frei und zählt nur, was sich wiederholt', JSON.stringify(_freiEh));
 
@@ -3744,7 +3745,7 @@ ok(_reihe.potd && _reihe.woche && _reihe.monat
 // sie eine Stufe weiter stand, stand in keinem Vergleich: der Stand eine
 // Millisekunde vor dem Wochenschluss trug den Spieler der Woche schon, sobald
 // die Woche nach der Uhr vorbei war (`_periodeOffen`). Gemessen an den
-// echten Partien: der Wochenschluss am 29.06. hob Leon um einen Grad, der
+// echten Partien: der Wochenschluss am 10.08. hob Leon auf die nächste Stufe, der
 // am 03.08. brachte Julian den Award-Sammler, der Monatsschluss im Juli Leon
 // und Martin Untouchable.
 const _schlussAm = (ms, code) => _amErsten(ms, `
@@ -3765,17 +3766,17 @@ const _grenzen = JSON.parse(K.eval(`JSON.stringify((function(){
   // weil er der letzte Tag seines Monats ist.
   const pkt = (pid, t) => prestigeOf(pid, t).punkte;
   const juni30 = _storyTagGrenzen(new Date(2026, 5, 30, 12).getTime());
-  const juni29 = _storyTagGrenzen(new Date(2026, 5, 29, 12).getTime());
-  const woche = new Date(2026, 5, 29).getTime();
+  const montag = _storyTagGrenzen(new Date(2026, 7, 10, 12).getTime());
+  const woche = new Date(2026, 7, 10).getTime();
   return {
     monat: pkt('${_M}', juni30.nachMs) < pkt('${_M}', seasonEnd('2026-06').getTime()),
     monatText: Math.round(pkt('${_M}', juni30.nachMs)) + ' -> ' + Math.round(pkt('${_M}', seasonEnd('2026-06').getTime())),
-    woche: pos('${_L}', juni29.vorMs) === pos('${_L}', woche) && pos('${_L}', woche) > pos('${_L}', woche - 1),
-    wocheText: pos('${_L}', woche - 1) + ' -> ' + pos('${_L}', juni29.vorMs)
+    woche: pos('${_L}', montag.vorMs) === pos('${_L}', woche) && pos('${_L}', woche) > pos('${_L}', woche - 1),
+    wocheText: pos('${_L}', woche - 1) + ' -> ' + pos('${_L}', montag.vorMs)
   };
 })())`));
 ok(_grenzen.monat, 'der letzte Tag des Monats endet vor dessen Schluss: Martins Prestige aus dem Vize-Titel steht nicht in der Karte des 30.06.', _grenzen.monatText);
-ok(_grenzen.woche, 'ein Montag beginnt nach dem Schluss der Woche: Leons Grad aus dem Spieler der Woche steht nicht in der Karte des 29.06.', _grenzen.wocheText);
+ok(_grenzen.woche, 'ein Montag beginnt nach dem Schluss der Woche: Leons Stufe aus dem Spieler der Woche steht nicht in der Karte des 10.08.', _grenzen.wocheText);
 
 // Der Tag: was er vergab, steht in der Ehrung des Tages [§11.6f], alles,
 // aus den Partien und mit seinem Schluss, mit allen Klassen und dem Spieler
@@ -3901,14 +3902,13 @@ ok(_tagAlt.beide.eine && _tagAlt.beide.potdOhne && _tagAlt.beide.schluss,
 // Zeichen-Karte des Schlusses. Ob der Schluss vom 03.08. Julian neben dem
 // Award-Sammler auch einen Grad gibt, hängt an der Elo der Partien und
 // wechselte mit jeder Fassung des Positionsbonus [§C44]. Die Zeichen-Karte
-// wird deshalb am Schluss vom 29.06. gemessen, der Leon allein mit dem
-// Spieler der Woche einen Grad gibt: dort steht genau ein Grund. Bis jede
-// Chronik den Grundwert und ihren Bonus brachte [§C39], war es der Schluss
-// vom 15.06. mit Julian, danach der vom 27.07. mit Jannik; seit die Liga die
-// Schwellen von sechsundzwanzig Chroniken selbst setzte und eine
-// Schattenseite eine besondere Chronik überschattet, steht Jannik dort schon
-// vorher auf dem Grad. Gemessen heben in den Fixture-Monaten nur die
-// Wochenschlüsse vom 29.06. und 10.08. jemanden, beide Leon.
+// wird deshalb am Schluss vom 08.06. gemessen, der Martin allein mit dem
+// Spieler der Woche einen Grad gibt: dort steht genau ein Grund. Welcher
+// Schluss das leistet, wechselt mit jeder Wertung, die Prestige verschiebt:
+// es war der vom 15.06. mit Julian, der vom 27.07. mit Jannik und der vom
+// 29.06. mit Leon, bis jede volle Strecke einer Serie zählte. Fällt der
+// Test wieder, ist ein Montag zu suchen, an dem ein Grad allein mit dem
+// Schluss der Woche kommt.
 // Die Ehrung der Woche nennt alle Auszeichnungen der Woche, wie die Saeulen
 // ihres Rueckblicks, und steht direkt unter der Wochenkarte: zur selben Zeit
 // und, weil sie weniger wichtig ist, darunter (`_storyFolge`).
@@ -4089,29 +4089,29 @@ ok(_wocheSchluss.runden === 0, 'eine Ehrung je Runde entsteht nicht mehr: der Ta
 // die stand eine Minute ueber der Wochenkarte und nannte als Grund den
 // Spieler der Woche, den die Wochenkarte schon als Schlagzeile trug. Auch
 // der Satz der Ehrung nennt ihn nicht noch einmal.
-const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(), `
+const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 8, 8, 0, 0).getTime(), `
   const z = roh.find(x => /^instag_woche_/.test(x.id) || (x.dataRef||{}).schluss === 'woche');
-  const e = roh.find(x => x.id === 'ehrung_der_woche_2026-06-22');
+  const e = roh.find(x => x.id === 'ehrung_der_woche_2026-06-01');
   const d = (e && e.dataRef) || {};
   const karte = e ? _newsCardHtmlM2(e, false, false, '') : '';
   const blatt = e ? (_ndEhrungBlatt(e) || {}).mitte || '' : '';
-  const l = (d.wochenschluss || []).find(x => x.wer[0] === '${_L}') || {};
+  const l = (d.wochenschluss || []).find(x => x.wer[0] === '${_M}') || {};
   return {zeichen:!!z, zeile:l.art + ':' + l.fall, text:l.text || '',
-    karte:/Am Ende der Woche[\\s\\S]*nf-sam-insignium[\\s\\S]*Leon<\\/b> steigt auf/.test(karte),
-    weg:/eh-ins"><span class="rcp-av[\\s\\S]*?Leon<\\/b> steigt auf[\\s\\S]*?ni-z-z alt[\\s\\S]*?ni-z-pf[\\s\\S]*?class="ni-z-z"/.test(karte),
-    blatt:/Am Ende der Woche[\\s\\S]*Leon steigt auf/.test(blatt),
-    gross:/Am Ende der Woche<\\/div><div class="eh-zb"><div class="ni-b ni-grad"[\\s\\S]*?ni-sz[\\s\\S]*?ni-spur[\\s\\S]*?Leon steigt auf[\\s\\S]*?Prestige<\\/span><\\/div><div class="nd-is-g"/.test(blatt)
+    karte:/Am Ende der Woche[\\s\\S]*nf-sam-insignium[\\s\\S]*Martin<\\/b> steigt auf/.test(karte),
+    weg:/eh-ins"><span class="rcp-av[\\s\\S]*?Martin<\\/b> steigt auf[\\s\\S]*?ni-z-z alt[\\s\\S]*?ni-z-pf[\\s\\S]*?class="ni-z-z"/.test(karte),
+    blatt:/Am Ende der Woche[\\s\\S]*Martin steigt auf/.test(blatt),
+    gross:/Am Ende der Woche<\\/div><div class="eh-zb"><div class="ni-b ni-grad"[\\s\\S]*?ni-sz[\\s\\S]*?ni-spur[\\s\\S]*?Martin steigt auf[\\s\\S]*?Prestige<\\/span><\\/div><div class="nd-is-g"/.test(blatt)
       && !/BREAKING/.test(blatt) && blatt.indexOf('Am Ende der Woche') > blatt.indexOf('Wer was geholt hat'),
     brk:(() => { if(!e) return false;
       const e2 = Object.assign({}, e, {dataRef:JSON.parse(JSON.stringify(d))});
-      const q = e2.dataRef.wochenschluss.find(x => x.wer[0] === '${_L}');
-      q.fall = 'auf'; delete q.wieder; q.nach.stufe += 1; q.nach.grad = 0; q.text = 'Leon erreicht den ' + INSIGNIEN[q.nach.stufe].name;
+      const q = e2.dataRef.wochenschluss.find(x => x.wer[0] === '${_M}');
+      q.fall = 'auf'; delete q.wieder; q.nach.stufe += 1; q.nach.grad = 0; q.text = 'Martin erreicht den ' + INSIGNIEN[q.nach.stufe].name;
       const b = (_ndEhrungBlatt(e2) || {}).mitte || '';
       return /^<div class="nd-section">Am Ende der Woche<\\/div><div class="eh-zb brk"><div class="nf-brk-band">[\\s\\S]*?BREAKING[\\s\\S]*?ni-b ni-auf/.test(b)
         && b.indexOf('Wer was geholt hat') > b.indexOf('eh-zb brk') && !_isBreaking(e2) && !/nf-brk/.test(_newsCardHtmlM2(e2, false, false, '')); })(),
     desc:e ? e.desc : '', potw:(d.spieler || []).some(x => x.posten.some(q => q.id === 'potw'))};`);
-ok(!_zeichenSchluss.zeichen && _zeichenSchluss.zeile === 'insignium:grad' && /^Leon steigt auf /.test(_zeichenSchluss.text),
-   'Leons neuer Grad aus dem Schluss der Woche steht als Zeile in der Ehrung der Woche, ohne eigene Zeichen-Karte', JSON.stringify(_zeichenSchluss));
+ok(!_zeichenSchluss.zeichen && _zeichenSchluss.zeile === 'insignium:grad' && /^Martin steigt auf /.test(_zeichenSchluss.text),
+   'Martins neuer Grad aus dem Schluss der Woche steht als Zeile in der Ehrung der Woche, ohne eigene Zeichen-Karte', JSON.stringify(_zeichenSchluss));
 ok(_zeichenSchluss.karte && _zeichenSchluss.blatt,
    'die Zeile steht auf der Karte und im Blatt der Ehrung unter „Am Ende der Woche", im Blatt mit dem Zeichen', JSON.stringify(_zeichenSchluss));
 // Wie im Rueckblick des Monats: links das Gesicht, rechts das alte und das
@@ -4131,12 +4131,12 @@ ok(_zeichenSchluss.potw && _zeichenSchluss.desc && !/Player of the Week/.test(_z
 
 // Eine gespeicherte Zeichen-Karte eines Wochenschlusses geht beim Anzeigen
 // in die Ehrung ihrer Woche auf; ohne Ehrung bleibt sie stehen.
-const _zeichenAlt = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(), `
-  const e = roh.find(x => x.id === 'ehrung_der_woche_2026-06-22');
+const _zeichenAlt = _schlussAm(new RealDate(2026, 5, 8, 8, 0, 0).getTime(), `
+  const e = roh.find(x => x.id === 'ehrung_der_woche_2026-06-01');
   const ohne = Object.assign({}, e, {dataRef:Object.assign({}, e.dataRef)}); delete ohne.dataRef.wochenschluss;
-  const alt = {id:'instag_woche_2026-06-29', cat:'tafel', ic:'award', title:'Leon steigt auf X', desc:'',
-    when:new Date(2026, 5, 29), prio:58, dataRef:{type:'insignium_tag', schluss:'woche', tag:'2026-06-29',
-      zuege:[{pid:'${_L}', art:'grad', vor:{stufe:2, grad:0, punkte:300}, nach:{stufe:2, grad:1, punkte:330}}], playerIds:['${_L}']}};
+  const alt = {id:'instag_woche_2026-06-08', cat:'tafel', ic:'award', title:'Martin steigt auf X', desc:'',
+    when:new Date(2026, 5, 8), prio:58, dataRef:{type:'insignium_tag', schluss:'woche', tag:'2026-06-08',
+      zuege:[{pid:'${_M}', art:'grad', vor:{stufe:2, grad:0, punkte:300}, nach:{stufe:2, grad:1, punkte:330}}], playerIds:['${_M}']}};
   _cache.version++;
   const mit = _consolidateStories([ohne, alt]);
   _cache.version++;
@@ -4144,7 +4144,7 @@ const _zeichenAlt = _schlussAm(new RealDate(2026, 5, 29, 8, 0, 0).getTime(), `
   const em = mit.find(x => x.id === e.id) || {};
   return {weg:!mit.some(x => x.id === alt.id), zeile:((em.dataRef||{}).wochenschluss || []).map(x => x.text).join('|'),
     glieder:((em.dataRef||{}).memberIds || []).includes(alt.id), bleibt:allein.some(x => x.id === alt.id)};`);
-ok(_zeichenAlt.weg && /^Leon steigt auf /.test(_zeichenAlt.zeile) && _zeichenAlt.glieder && _zeichenAlt.bleibt,
+ok(_zeichenAlt.weg && /^Martin steigt auf /.test(_zeichenAlt.zeile) && _zeichenAlt.glieder && _zeichenAlt.bleibt,
    'eine gespeicherte Zeichen-Karte des Wochenschlusses steht als Zeile in der Ehrung ihrer Woche, ohne sie bleibt sie', JSON.stringify(_zeichenAlt));
 
 // Faellt der Schluss der Woche auf den des Monats (31.05., ein Sonntag),

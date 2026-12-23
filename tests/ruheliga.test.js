@@ -252,14 +252,15 @@ const ZUSTAND = ['period','ligaSeasonId','ligaSicht','awView','awPeriod','awSeas
      'der Fingerabdruck eines Aktiven misst ihn nur an der aktiven Liga', 'Feld ' + feld.n + ', gemessen: ' + [...new Set(feld.von)].join('/'));
   ok(feld.er === feld.n + 1, 'sein eigener Abdruck misst ihn an der aktiven Liga und an ihm selbst', feld.er + ' im Feld');
   // Die Reihe gegen denselben Gegner (Auszeichnung „Angstgegner"): gegen
-  // einen Ruheständler läuft sie nie weiter und reißt nie.
+  // einen Ruheständler läuft sie nie weiter und reißt nie. Nach fünf
+  // beginnt der Balken neu.
   const reihe = await K(`players.filter(p => ligaAktiv(p)).map(p => {
     const vs = {};
     matches.filter(m => matchOf(p.id, m)).sort((a, b) => mts(a) - mts(b)).forEach(m => {
       const onA = m.a1 === p.id || m.a2 === p.id, w = (m.winner === 'A') === onA;
       (onA ? [m.b1, m.b2] : [m.a1, m.a2]).filter(o => ligaAktiv(o)).forEach(o => { vs[o] = w ? 0 : (vs[o] || 0) + 1; });
     });
-    return [p.name, Math.max(0, ...Object.values(vs)), (_badgeStreakState('nemesis', p.id) || {}).cur];
+    return [p.name, Math.max(0, ...Object.values(vs).map(n => n % 5)), (_badgeStreakState('nemesis', p.id) || {}).cur];
   }).filter(r => r[1] !== r[2])`);
   ok(!reihe.length, 'die laufende Reihe gegen denselben Gegner zählt nur Gegner, die noch spielen',
      reihe.length ? reihe.map(r => r[0] + ' ' + r[2] + ' statt ' + r[1]).join(', ') : aktive.length + ' Spieler');
