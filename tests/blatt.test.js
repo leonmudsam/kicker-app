@@ -320,6 +320,9 @@ const ok = (c, msg, det) => {
   const teile = await page.evaluate(async () => {
     const K = window.__k.eval.bind(window.__k);
     const warte = ms => new Promise(r => setTimeout(r, ms));
+    // Bis das Blatt gewechselt hat, höchstens sechs Sekunden: eine feste
+    // halbe ist neben drei anderen Suiten zu kurz.
+    const bis = async f => { for(let i = 0; i < 60 && !f(); i++) await warte(100); await warte(200); };
     const zeile = k => document.querySelector('#sheet [data-lbteil="' + k + '"]');
     const stand = () => ['stufen', 'aura'].map(k => { const z = zeile(k);
       return z ? (z.classList.contains('auf') ? 'auf' : 'zu') + ':' + z.querySelector('.einblick-i').children.length : 'fehlt'; }).join(' ');
@@ -327,8 +330,8 @@ const ok = (c, msg, det) => {
     const _kaura = zeile('aura'); if(_kaura) _kaura.querySelector('.einblick-k').click();
     out.aura = stand();
     const r = document.querySelector('#sheet [data-prestige-regeln]');
-    if(r){ r.click(); await warte(500); out.oben = !document.querySelector('#sheet [data-lbteil]');
-      K('closeSheet()'); await warte(900); out.zurueck = stand(); }
+    if(r){ r.click(); await bis(() => !zeile('stufen')); out.oben = !zeile('stufen');
+      K('closeSheet()'); await bis(() => zeile('stufen')); out.zurueck = stand(); }
     const _kstufen = zeile('stufen'); if(_kstufen) _kstufen.querySelector('.einblick-k').click();
     out.beide = stand();
     return out;

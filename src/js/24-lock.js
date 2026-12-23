@@ -93,6 +93,6 @@ document.getElementById('settingsBtn').onclick=()=>{tab='settings';_renderNachEi
   };
   btn.onclick = () => showPositionHistory();
 })();
-document.getElementById('logoHome').onclick=()=>{tab='ranking';period='season';ligaSeasonId=null;ligaSicht='spieler';rekKammer='';einblickOffen='';closeSheet(true);_renderNachEingabe();window.scrollTo(0,0);};
+document.getElementById('logoHome').onclick=()=>{tab='ranking';period='season';ligaSeasonId=null;ligaSicht='spieler';rekKammer='';chronikJahr='';einblickOffen='';closeSheet(true);_renderNachEingabe();window.scrollTo(0,0);};
 document.getElementById('fab').onclick=()=>{tab='match';_renderNachEingabe();window.scrollTo(0,0);};
 

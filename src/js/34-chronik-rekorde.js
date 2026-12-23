@@ -524,6 +524,8 @@ function _chronicleCtx(bisMs){
     return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length);
   };
   const _mit = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const _siege = {};
+  const siegeVon = id => _siege[id] != null ? _siege[id] : (_siege[id] = roh[id].filter(x => x.w).length);
   Object.keys(P).forEach(id => {
     const p = P[id], r = roh[id] || [];
     // Das feste Endfenster. Es MUSS mitwandern: „in den ersten 25 Partien"
@@ -739,9 +741,12 @@ function _chronicleCtx(bisMs){
     if(nutz.length >= 3){
       let summe = 0, gew = 0;
       nutz.forEach(m => {
-        const mit = mates[m].filter(x => x.w).length / mates[m].length;
-        const ohne = roh[m].filter(x => x.mate !== id);
-        const q = ohne.length ? ohne.filter(x => x.w).length / ohne.length : mit;
+        // Ohne diese Seite: alle Partien des Partners minus die gemeinsamen,
+        // sie stehen auf beiden Seiten mit demselben Ergebnis. Vorher las
+        // jedes Paar die ganze Laufbahn des Partners noch einmal.
+        const mitW = mates[m].filter(x => x.w).length, mit = mitW / mates[m].length;
+        const ohneN = roh[m].length - mates[m].length;
+        const q = ohneN ? (siegeVon(m) - mitW) / ohneN : mit;
         summe += (mit - q) * mates[m].length; gew += mates[m].length;
       });
       p.einflussN = nutz.length;

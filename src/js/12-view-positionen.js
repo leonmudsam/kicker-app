@@ -76,7 +76,7 @@ function vPositions(){
   // Die Unterzeile nennt Zeitraum und Zahl wie in der Ewigen Tafel; „Sturm
   // und Abwehr" stand darunter noch einmal als Titel der Erklärkarte.
   return `
-    <div class="view-head"><h2>Positionen ${hilfeKnopf('positionen')}</h2><p>Über alle Saisons · ${matches.length} Partien</p></div>
+    <div class="view-head"><h2>Positionen ${hilfeKnopf('positionen')}</h2><p>Über alle Saisons · ${tausender(matches.length)} Partien</p></div>
     ${erklaerKarte('positionen')}
     ${einblickHtml('rollen')}
     <div class="ui-switch">

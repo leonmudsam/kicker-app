@@ -163,7 +163,7 @@ const PODEST_PAUSE_MS = 45000;
 const _podestZuletzt = new Map();
 function _ansichtSchluessel(reiter){
   const wahl = {ranking:[period, ligaSicht, ligaSeasonId], positions:[rankMetric, posSort],
-    awards:[awView, awPeriod, awSeasonId, awWeekStart, rekKammer], teams:[teamView, teamSort]}[reiter];
+    awards:[awView, awPeriod, awSeasonId, awWeekStart, rekKammer, chronikJahr], teams:[teamView, teamSort]}[reiter];
   return reiter + '|' + (wahl || []).join('|');
 }
 // Die Diagonale einer Karte, für den Kegel — geschätzt aus der Breite des

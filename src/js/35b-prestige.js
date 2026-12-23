@@ -1285,6 +1285,13 @@ function showPrestigeRegeln(pid){
   </div>`);
 }
 
+// Eine Zahl des Prestiges: eine Nachkommastelle, aber ohne die überflüssige
+// Null, denn die Posten müssen sichtbar zur Summe passen. Mit Tausenderpunkt:
+// in der Laufbahn stand „19503" über einer Gesamtsumme von „23.818".
+function _prestigeZahl(v){
+  const r = Math.round((Number(v) || 0) * 10) / 10;
+  return tausender((Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ','));
+}
 // Das Sheet. Aufgerufen vom Avatar im Profilkopf.
 // ─── Warum ein Posten so viel wiegt [§C34] ───────────────────────────
 // Der Satz stand als Closure im Laufbahnblatt, und das Blatt einer
@@ -1299,12 +1306,7 @@ function showPrestigeRegeln(pid){
 // Rekord-Blatt steht sie zwei Zeilen darueber als Untertitel, und dieselbe
 // Angabe zweimal liest man zweimal und erfaehrt nichts [§C33].
 function _prestigeQuellSatz(q, ohneKopf){
-  // Eine Nachkommastelle, aber ohne die überflüssige Null: die Posten müssen
-  // sichtbar zur Summe passen, sonst ist es keine Aufschlüsselung.
-  const zahl = v => {
-    const r = Math.round((Number(v) || 0) * 10) / 10;
-    return (Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ',');
-  };
+  const zahl = _prestigeZahl;
   const teile = [];
   if(q.q === 'rekord'){
     // Die KAMMER und nicht die Art der Disziplin: seit der Grundwert am
@@ -1485,13 +1487,7 @@ function showLaufbahn(pid){
   const summen = gruppen.map(g => P.teile[g.q]);
   const werte  = posten.map((qs, i) => _prestigeRunden(qs.map(q => q.p), summen[i], 0.1));
 
-  // Zahlen mit einer Nachkommastelle, aber ohne die überflüssige Null:
-  // die Posten müssen sichtbar zur Summe passen, sonst ist es keine
-  // Aufschlüsselung, sondern nur eine zweite Liste.
-  const zahl = v => {
-    const r = Math.round(v * 10) / 10;
-    return (Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ',');
-  };
+  const zahl = _prestigeZahl;
 
 
   // ── Der Fingerabdruck [§13.11] ─────────────────────────────────────

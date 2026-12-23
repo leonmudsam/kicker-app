@@ -658,11 +658,16 @@
   .aw-t-held > .av{--av:40px}
   .aw-t-wer{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
   .aw-t-name{font-size:13px;font-weight:700;color:var(--ink);line-height:1.2;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4}
+  .aw-trophy:not(.gross) .aw-t-name.lang{font-size:12px;letter-spacing:-.02em}
+  .aw-trophy:not(.gross) .aw-t-name.sehrlang{font-size:11px;letter-spacing:-.025em}
   .aw-t-beleg{font-size:10.5px;color:var(--muted);line-height:1.3;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4;text-wrap:pretty}
   @media (max-width:374px){
-    .aw-trophy:not(.gross) .aw-t-held{gap:6px}
+    .aw-trophy:not(.gross) .aw-t-held{gap:4px}
     .aw-trophy:not(.gross) .aw-t-held > .rav{--rav:46px}
     .aw-trophy:not(.gross) .aw-t-name{font-size:12px;letter-spacing:-.01em}
+    .aw-trophy:not(.gross) .aw-t-name.mittel{font-size:11.5px;letter-spacing:-.025em}
+    .aw-trophy:not(.gross) .aw-t-name.lang{font-size:10.5px}
+    .aw-trophy:not(.gross) .aw-t-name.sehrlang{font-size:9.5px;letter-spacing:-.04em}
   }
   .aw-t-leer{width:40px;height:40px;border-radius:50%;
     border:1px dashed var(--line2);display:grid;place-items:center;
@@ -1622,7 +1627,7 @@
   .einblick-i{display:none;padding:2px 12px 12px}
   .einblick.auf .einblick-i{display:block}
   .einblick-leer{margin:4px 0 2px;font-size:12px;color:var(--muted)}
-  .rk{position:relative;aspect-ratio:300/280;margin-top:4px}
+  .rk{position:relative;aspect-ratio:300/var(--h,280);margin-top:4px}
   .rk svg{position:absolute;inset:0;width:100%;height:100%}
   .rk-q{fill:rgba(190,242,100,.055)}
   .rk-b{fill:rgba(185,196,189,.045)}
@@ -1639,6 +1644,7 @@
     text-shadow:0 0 3px var(--surface),0 0 2px var(--surface),0 0 1px var(--surface)}
   .rk-ax{display:flex;justify-content:space-between;font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--muted);margin-top:4px}
   .rk-l{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:11.5px;line-height:1.4;color:var(--muted)}
+  .rk-n{margin-top:8px;font-size:11px;line-height:1.4;color:var(--faint)}
   .rk-l i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;background:var(--line2)}
   .rk-l i.f-pv,.rk-l i.f-ph{background:rgba(190,242,100,.5)}
   .rk-l i.f-b{background:rgba(185,196,189,.18)}
@@ -7576,7 +7582,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.23.d62d0d2b';
+const BUILD_VERSION='2026.12.23.f8c55cc1';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7699,6 +7705,7 @@ let awView='awards';
 let einblickOffen='';
 let laufbahnOffen='';
 let rekKammer='';
+let chronikJahr='';
 let awPeriod='season';
 let awSeasonId=null;
 let awWeekStart=null;
@@ -9897,7 +9904,7 @@ async function _loadAllDurchlauf(){
     const _fp = JSON.stringify([p.data, m.data, c.data, se.data]);
     const _today = _standTag();
     if(_fp === _lastLoadFingerprint && _today === _lastLoadDay){
-      setConn(activePlayers().length+' Spieler · '+matches.length+' Partien','ok');
+      setConn(activePlayers().length+' Spieler · '+tausender(matches.length)+' Partien','ok');
       return;
     }
     const geladen = _lastLoadFingerprint !== null;
@@ -9917,7 +9924,7 @@ async function _loadAllDurchlauf(){
     }
     _overridesVerwerfen();
     const active=activePlayers();
-    setConn(active.length+' Spieler · '+matches.length+' Partien','ok');
+    setConn(active.length+' Spieler · '+tausender(matches.length)+' Partien','ok');
     if(!bestaetigt && !gleich) neuZeichnen();
     const vorArchiv=_cache.version;
     await autoArchiveSeasons();
@@ -10786,11 +10793,11 @@ function _posvJetzt(data, pid){
 }
 
 function _buildPositionChartSvg(data){
-  const VB_W = 360, VB_H = 280;
+  const N = data.activeIds.length;
   const ML = 24, MR = 62, MT = 12, MB = 34;
+  const VB_W = 360, VB_H = Math.max(280, MT + MB + (N - 1) * 22);
   const PW = VB_W - ML - MR;
   const PH = VB_H - MT - MB;
-  const N = data.activeIds.length;
   const D = data.lastDay;
   const xOf = day => ML + (D <= 1 ? PW/2 : (day-1)/(D-1) * PW);
   const yOf = pos => MT + (N <= 1 ? PH/2 : (pos-1)/(N-1) * PH);
@@ -12084,7 +12091,7 @@ function renderNav(){
 }
 function _reiterSetzen(id){
   tab=id;teamSearch='';ligaSeasonId=null;ligaSicht='spieler';
-  awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';einblickOffen='';
+  awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';chronikJahr='';einblickOffen='';
   window.scrollTo(0,0);_renderNachEingabe();
 }
 
@@ -12347,8 +12354,19 @@ function saisonWaehlerHtml(id, gewaehlt, opts){
   const attr=opts.attr||'saisonwahl';
   const cur=currentSeason().id;
   const sel=gewaehlt||cur;
+  const jahr=sid=>String(sid).slice(0,4), je={};
+  liste.forEach(sid=>{ je[jahr(sid)]=(je[jahr(sid)]||0)+1; });
+  const offen=j=>j===jahr(sel)||+j>=+jahr(cur)-1||je[j]===1;
+  let zu='';
   return `<div class="saisonwahl" id="${id}" role="tablist" aria-label="Saison wählen">${
     liste.map(sid=>{
+      const j=jahr(sid);
+      if(!offen(j)){
+        if(j===zu) return '';
+        zu=j;
+        return `<button type="button" class="jahr" role="tab" aria-selected="false" data-${attr}="${esc(sid)}"
+          title="Saisons ${esc(j)}">${esc(j)}</button>`;
+      }
       const teil=String(seasonLabel(sid)).split(' ');
       const kurz=teil[0].slice(0,3)+' '+String(teil[1]||'').slice(-2);
       return `<button type="button" class="${sid===sel?'on':''}" role="tab"
@@ -12680,7 +12698,7 @@ const PODEST_PAUSE_MS = 45000;
 const _podestZuletzt = new Map();
 function _ansichtSchluessel(reiter){
   const wahl = {ranking:[period, ligaSicht, ligaSeasonId], positions:[rankMetric, posSort],
-    awards:[awView, awPeriod, awSeasonId, awWeekStart, rekKammer], teams:[teamView, teamSort]}[reiter];
+    awards:[awView, awPeriod, awSeasonId, awWeekStart, rekKammer, chronikJahr], teams:[teamView, teamSort]}[reiter];
   return reiter + '|' + (wahl || []).join('|');
 }
 function _diagonale(art){
@@ -13821,7 +13839,7 @@ function _vRankingCore(){
       };
       return `
         <div class="view-head"><h2>Liga ${hilfeKnopf('liga')}</h2><p>${periodLabel(period, saisonArg)} · ${
-          duos.length} Duo${duos.length===1?'':'s'} · ${totalMatches} Partien</p></div>
+          duos.length} Duo${duos.length===1?'':'s'} · ${tausender(totalMatches)} Partien</p></div>
         ${erklaerKarte('ligaDuos')}
         ${periodBar}
         ${kontextHtml}
@@ -13833,7 +13851,7 @@ function _vRankingCore(){
     }
 
     return `
-      <div class="view-head"><h2>Liga ${hilfeKnopf('liga')}</h2><p>${periodLabel(period, saisonArg)} · ${ps.length} aktiv · ${totalMatches} Partien</p></div>
+      <div class="view-head"><h2>Liga ${hilfeKnopf('liga')}</h2><p>${periodLabel(period, saisonArg)} · ${ps.length} aktiv · ${tausender(totalMatches)} Partien</p></div>
       ${erklaerKarte('liga')}
       ${periodBar}
       ${kontextHtml}
@@ -13911,12 +13929,12 @@ function _vRankingCore(){
 
   return `
     <div class="view-head"><h2>Ewige Tafel ${hilfeKnopf('liga')}</h2><p>Karriere-Elo über ${
-      seasons.length} Saison${seasons.length===1?'':'s'} · ${matches.length} Partien</p></div>
+      seasons.length} Saison${seasons.length===1?'':'s'} · ${tausender(matches.length)} Partien</p></div>
     ${erklaerKarte('tafel')}
     ${periodBar}
     ${hofHtml || `<div class="stat-strip">
       <div class="s"><div class="v num">${activePlayers().length}</div><div class="l">Spieler</div></div>
-      <div class="s"><div class="v num">${matches.length}</div><div class="l">Partien</div></div>
+      <div class="s"><div class="v num">${tausender(matches.length)}</div><div class="l">Partien</div></div>
       <div class="s"><div class="v num">${top||'–'}</div><div class="l">Top-Elo</div></div>
     </div>`}
     ${hofPodsHtml}
@@ -13942,7 +13960,7 @@ function rrow(p, s, i, metric, globalElo, letzte){
   }
   else if(metric==='prestige'){
     const pr=prestigeOf(p.id);
-    big=pr.punkte;
+    big=tausender(pr.punkte);
     small=pr.insignie.name;
   }
   else{big=s.games; small='Partien';}
@@ -14023,7 +14041,7 @@ function vPositions(){
   const arr = positionsListe(which);
   const ruhe = positionsListe(which, ruhestandSpieler()).length;
   return `
-    <div class="view-head"><h2>Positionen ${hilfeKnopf('positionen')}</h2><p>Über alle Saisons · ${matches.length} Partien</p></div>
+    <div class="view-head"><h2>Positionen ${hilfeKnopf('positionen')}</h2><p>Über alle Saisons · ${tausender(matches.length)} Partien</p></div>
     ${erklaerKarte('positionen')}
     ${einblickHtml('rollen')}
     <div class="ui-switch">
@@ -15024,6 +15042,10 @@ function awLaufHtml(n){
   const k = Math.max(0, Math.min(12, n | 0));
   return k ? `<div class="aw-lauf">${'<i></i>'.repeat(k)}</div>` : '';
 }
+function _awNameLang(name){
+  const n = Math.max(0, ...String(name || '').split(/[\s-]+/).map(w => w.length));
+  return n >= 12 ? ' sehrlang' : n >= 11 ? ' lang' : n >= 9 ? ' mittel' : '';
+}
 function _awNameVon(key, x){
   return key === 'rivalry'
     ? pname(x.idsA[0])+' & '+pname(x.idsA[1])+' vs '+pname(x.idsB[0])+' & '+pname(x.idsB[1])
@@ -15071,7 +15093,7 @@ function awKachelHtml(key, top, o){
   const marke = o.rang ? `<span class="aw-t-gleich">Platz ${o.rang + 1}</span>`
     : mehr > 0 ? `<span class="aw-t-gleich" title="gleichauf">+${mehr}</span>` : '';
   const held = `<div class="aw-t-held">${traeger}<div class="aw-t-wer">`
-    + `<span class="aw-t-name">${esc(_awNameVon(key, x))}</span>`
+    + `<span class="aw-t-name${_awNameLang(_awNameVon(key, x))}">${esc(_awNameVon(key, x))}</span>`
     + (t.b ? `<span class="aw-t-beleg">${esc(t.b)}</span>` : '') + `</div></div>`;
   const val = `<div class="aw-t-val"><b>${esc(t.z)}</b>${t.e ? `<span>${esc(t.e)}</span>` : ''}</div>`;
   const bild = w.lauf ? awLaufHtml(w.s(x)) : awFeldHtml(key, o.liste, top, gross);
@@ -15656,7 +15678,7 @@ function vHistory(){
   ` : '';
 
   return `
-    <div class="view-head"><h2>Verlauf ${hilfeKnopf('verlauf')}</h2><p>${list.length} Partien</p></div>
+    <div class="view-head"><h2>Verlauf ${hilfeKnopf('verlauf')}</h2><p>${tausender(list.length)} Partien</p></div>
     ${erklaerKarte('verlauf')}
     <div class="search" style="margin-bottom:14px">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z"/></svg>
@@ -15741,7 +15763,7 @@ function vSettings(){
         <button class="btn ghost sm" id="expCsvBtn" style="width:100%;font-size:11px">Stattdessen als CSV</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:12px">
-        <b style="color:var(--acid)">Excel</b> enthält alle ${matches.length} Partien mit Namen, Positionen und Ergebnissen,
+        <b style="color:var(--acid)">Excel</b> enthält alle ${tausender(matches.length)} Partien mit Namen, Positionen und Ergebnissen,
         dazu Spieler und Saisons, zum Anschauen und Weitergeben.<br>
         Die <b style="color:var(--acid)">Sicherung</b> ist die vollständige Kopie mit Elo und Einstellungen.
         Mit ihr lässt sich die Liga im Ernstfall wieder aufbauen.
@@ -16092,40 +16114,83 @@ function bindDetailLinks(el){
 }
 
 
+const EINBLICK_KOEPFE = 14;
+function _einblickKoepfe(){
+  const da = activePlayers();
+  if(da.length <= EINBLICK_KOEPFE) return da;
+  const n = p => matchesOfPlayer(p.id, matches).length;
+  const oben = new Set(da.slice().sort((a, b) => n(b) - n(a)).slice(0, EINBLICK_KOEPFE).map(p => p.id));
+  return da.filter(p => oben.has(p.id));
+}
+function _einblickNur(){
+  return activePlayers().length > EINBLICK_KOEPFE
+    ? `<p class="rk-n">Im Bild stehen die ${EINBLICK_KOEPFE} Spieler mit den meisten Partien.</p>` : '';
+}
+
+function _einblickReihen(liste, halb){
+  const summe = r => liste.filter(x => x.rechts === r).reduce((a, x) => a + x.b, 0);
+  return Math.ceil(Math.max(summe(true), summe(false)) / halb);
+}
+function _einblickSchieben(lage, ueber){
+  const halten = p => { p.x = Math.max(p.x0, Math.min(p.x1, p.x)); p.y = Math.max(p.y0, Math.min(p.y1, p.y)); };
+  lage.forEach(halten);
+  for(let n = 0; n < 160; n++){
+    let bewegt = false;
+    for(let i = 0; i < lage.length; i++) for(let j = i + 1; j < lage.length; j++){
+      const p = lage[i], q = lage[j];
+      let {ox, oy} = ueber(p, q);
+      if(ox <= .5 || oy <= .5) continue;
+      bewegt = true;
+      const schieben = (achse, um) => {
+        const s = (q[achse] - p[achse] || (j - i)) > 0 ? 1 : -1, vor = Math.abs(q[achse] - p[achse]);
+        p[achse] -= s * um / 2; q[achse] += s * um / 2; halten(p); halten(q);
+        for(const [x, v] of [[q, s], [p, -s]]){
+          const rest = um - Math.abs(Math.abs(q[achse] - p[achse]) - vor);
+          if(rest > .01){ x[achse] += v * rest; halten(x); }
+        }
+      };
+      schieben(oy < ox ? 'y' : 'x', Math.min(ox, oy));
+      ({ox, oy} = ueber(p, q));
+      if(ox > 0 && oy > 0) schieben(oy < ox ? 'x' : 'y', oy < ox ? ox : oy);
+    }
+    if(!bewegt) return true;
+  }
+  return false;
+}
+function _einblickLage(pkt, mehr){
+  const W = 300, H = 280 + mehr * 50, ZEILE = 24, NAME = 12, MX = W / 2, MY = H / 2;
+  const skala = Math.max(.10, ...pkt.map(p => Math.abs(p.d)));
+  const halb = MY - ZEILE - 16 - NAME;
+  const reihen = st => _einblickReihen(pkt.filter(p => p.st === st).map(p => ({rechts:p.a >= .5, b:Math.max(30, pname(p.id).length * 6 + 4) + 3})), MX);
+  const eng = reihen('beide'), gleich = eng + (eng >= Math.max(reihen('atk'), reihen('def')) ? mehr : 0);
+  const band = Math.max(.03 / skala * halb, Math.min(halb * .75, gleich * (30 + NAME) / 2));
+  const X = a => 26 + a * (W - 52), Y = d => MY - (Math.abs(d) <= .03 ? d / .03 * band
+    : Math.sign(d) * (band + (Math.abs(d) - .03) / (skala - .03) * (halb - band)));
+  const o = MY - band, u = MY + band;
+  let stift = null;
+  try { stift = document.createElement('canvas').getContext('2d'); stift.font = `600 10px ${getComputedStyle(document.body).fontFamily}`; } catch(e){ stift = null; }
+  const breite = t => Math.ceil((stift ? stift.measureText(t).width : t.length * 6.2) * 1.08) + 4;
+  const lage = pkt.map((p, i) => {
+    const px = Math.round(22 + 8 * Math.min(1, Math.sqrt(p.g / 200)));
+    const r = px / 2, hw = Math.max(r, breite(pname(p.id)) / 2), rechts = p.a >= .5;
+    const oben = ZEILE + r + 2, unten = H - ZEILE - NAME - r - 2;
+    return {id:p.id, px, r, hw, x:X(p.a), y:Y(p.d), i, a:p.a, st:p.st,
+      x0:rechts ? Math.max(MX + 2, hw + 1) : hw + 1, x1:rechts ? W - hw - 1 : Math.min(MX - 2, W - hw - 1),
+      y0:p.st === 'atk' ? oben : p.st === 'def' ? u + 2 : o, y1:p.st === 'atk' ? o - 2 : p.st === 'def' ? unten : u};
+  });
+  const ueber = (p, q) => ({ox:p.hw + q.hw + 2 - Math.abs(q.x - p.x),
+    oy:Math.min(p.y + p.r + NAME, q.y + q.r + NAME) - Math.max(p.y - p.r, q.y - q.r) + 2});
+  return {frei:_einblickSchieben(lage, ueber), W, H, MX, MY, o, u, lage};
+}
 function _einblickRollen(){
-  const pkt = activePlayers().map(p => {
+  const pkt = _einblickKoepfe().map(p => {
     const L = positionsLage(posPerfFrom(p.id, matches));
     return {id:p.id, g:L.aG + L.dG, a:L.anteil, d:L.rA - L.rD, st:L.staerker};
   }).filter(p => p.g > 0).sort((p, q) => q.g - p.g);
   if(!pkt.length) return `<p class="einblick-leer">Die Landkarte füllt sich mit der ersten Partie</p>`;
-  const W = 300, H = 280, ZEILE = 24, NAME = 12, MX = W / 2, MY = H / 2;
-  const skala = Math.max(.10, ...pkt.map(p => Math.abs(p.d)));
-  const halb = MY - ZEILE - 16 - NAME;
-  const band = .03 / skala * halb;
-  const X = a => 26 + a * (W - 52), Y = d => MY - d / skala * halb;
-  const o = MY - band, u = MY + band;
-  const lage = pkt.map((p, i) => {
-    const px = Math.round(22 + 8 * Math.min(1, Math.sqrt(p.g / 200)));
-    const r = px / 2, hw = Math.max(r, pname(p.id).length * 3 + 2);
-    return {id:p.id, px, r, hw, x:X(p.a), y:Y(p.d), i, a:p.a, st:p.st};
-  });
-  const grenzen = p => {
-    p.x = Math.max(p.hw + 1, Math.min(W - p.hw - 1, p.x));
-    p.x = p.a >= .5 ? Math.max(MX + 2, p.x) : Math.min(MX - 2, p.x);
-    p.y = Math.max(ZEILE + p.r + 2, Math.min(H - ZEILE - NAME - p.r - 2, p.y));
-    p.y = p.st === 'atk' ? Math.min(o - 2, p.y) : p.st === 'def' ? Math.max(u + 2, p.y) : Math.max(o, Math.min(u, p.y));
-  };
-  for(let n = 0; n < 80; n++){
-    for(let i = 0; i < lage.length; i++) for(let j = i + 1; j < lage.length; j++){
-      const p = lage[i], q = lage[j];
-      const ox = p.hw + q.hw + 3 - Math.abs(q.x - p.x);
-      const oy = Math.min(p.y + p.r + NAME, q.y + q.r + NAME) - Math.max(p.y - p.r, q.y - q.r) + 3;
-      if(ox <= 0 || oy <= 0) continue;
-      if(ox < oy){ const s = (q.x >= p.x ? 1 : -1) * ox / 2; p.x -= s; q.x += s; }
-      else { const s = (q.y >= p.y ? 1 : -1) * oy / 2; p.y -= s; q.y += s; }
-    }
-    lage.forEach(grenzen);
-  }
+  let bild;
+  for(let mehr = 0; mehr <= 4; mehr++){ bild = _einblickLage(pkt, mehr); if(bild.frei) break; }
+  const {W, H, MX, MY, o, u, lage} = bild;
   const feld = p => p.st === 'beide' ? 'b' : p.st === 'atk' ? (p.a >= .5 ? 'pv' : 'sv') : (p.a < .5 ? 'ph' : 'sh');
   const gruppen = {pv:[], ph:[], sv:[], sh:[], b:[]};
   pkt.forEach(p => gruppen[feld(p)].push(pname(p.id)));
@@ -16140,7 +16205,7 @@ function _einblickRollen(){
   };
   const liste = ['pv', 'ph', 'sv', 'sh', 'b'].filter(k => gruppen[k].length)
     .map(k => `<span><i class="f-${k}"></i>${esc(satz(k, gruppen[k]))}</span>`).join('');
-  return `<div class="rk"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+  return `<div class="rk" style="--h:${H}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <rect class="rk-q" x="${MX}" y="0" width="${MX}" height="${o.toFixed(1)}"/>
       <rect class="rk-q" x="0" y="${u.toFixed(1)}" width="${MX}" height="${(H - u).toFixed(1)}"/>
       <rect class="rk-b" x="0" y="${o.toFixed(1)}" width="${W}" height="${(u - o).toFixed(1)}"/>
@@ -16152,11 +16217,11 @@ function _einblickRollen(){
     <span class="rk-f u l pass">meist auf der<br>stärkeren Position</span><span class="rk-f u m">in der Abwehr<br>stärker ↓</span><span class="rk-f u r">meist auf der<br>schwächeren Position</span>
     ${lage.map(p => `<span class="rk-p" data-detail="${esc(p.id)}" style="left:${(p.x / W * 100).toFixed(2)}%;top:${(p.y / H * 100).toFixed(2)}%;--r:${p.r}px;--i:${p.i}">${rcpAvHtml(p.id, p.px, {})}<b>${esc(pname(p.id))}</b></span>`).join('')}</div>
     <div class="rk-ax"><span>← meist in der Abwehr</span><span>meist im Sturm →</span></div>
-    <div class="rk-l">${liste}</div>`;
+    <div class="rk-l">${liste}</div>${_einblickNur()}`;
 }
 
 function _einblickNetz(){
-  const ids = activePlayers().map(p => p.id);
+  const ids = _einblickKoepfe().map(p => p.id);
   const leer = `<p class="einblick-leer">Ein Duo erscheint hier ab ${DUOS_AB} gemeinsamen Partien</p>`;
   if(ids.length < 2) return leer;
   const dabei = new Set(ids), spiele = {}, duo = {};
@@ -16202,7 +16267,7 @@ function _einblickNetz(){
   const treffer = ks.map(k => `<path class="netz-t" data-team="${esc(k)}" d="${bogen(k)}"/>`).join('');
   const gesichter = ring.map(id => `<span class="netz-p${lage[id][2] ? ' oben' : ''}${mitLinie.has(id) ? '' : ' still'}" data-detail="${esc(id)}" style="left:${(lage[id][0] / W * 100).toFixed(2)}%;top:${(lage[id][1] / H * 100).toFixed(2)}%">${rcpAvHtml(id, 28, {})}<b>${esc(pname(id))}</b></span>`).join('');
   return `<div class="netz"><svg viewBox="0 0 ${W} ${H}">${linien}${treffer}</svg>${gesichter}</div>
-    <div class="netz-leg"><span class="w">besser als erwartet</span><span class="m">wie erwartet</span><span class="l">schlechter als erwartet</span><span class="d">je dicker, desto öfter zusammen</span></div>`;
+    <div class="netz-leg"><span class="w">besser als erwartet</span><span class="m">wie erwartet</span><span class="l">schlechter als erwartet</span><span class="d">je dicker, desto öfter zusammen</span></div>${_einblickNur()}`;
 }
 let _sheetStack = [];
 let _sheetReopen = null;
@@ -19926,7 +19991,7 @@ function bind(){
 
   main.querySelectorAll('[data-award]').forEach(el=>el.onclick=()=>showAward(el.dataset.award));
   main.querySelectorAll('[data-awperiod]').forEach(b=>b.onclick=()=>{awPeriod=b.dataset.awperiod;if(awPeriod!=='season')awSeasonId=null;if(awPeriod!=='week')awWeekStart=null;_renderNachEingabe();});
-  main.querySelectorAll('[data-awview]').forEach(b=>b.onclick=()=>{awView=b.dataset.awview;rekKammer='';_renderNachEingabe();});
+  main.querySelectorAll('[data-awview]').forEach(b=>b.onclick=()=>{awView=b.dataset.awview;rekKammer='';chronikJahr='';_renderNachEingabe();});
   main.querySelectorAll('[data-rekkammer]').forEach(b=>b.onclick=()=>{rekKammer=b.dataset.rekkammer;_renderNachEingabe();});
   if(awView!=='awards'){
     const c=document.getElementById('main');
@@ -21012,7 +21077,7 @@ document.getElementById('settingsBtn').onclick=()=>{tab='settings';_renderNachEi
   };
   btn.onclick = () => showPositionHistory();
 })();
-document.getElementById('logoHome').onclick=()=>{tab='ranking';period='season';ligaSeasonId=null;ligaSicht='spieler';rekKammer='';einblickOffen='';closeSheet(true);_renderNachEingabe();window.scrollTo(0,0);};
+document.getElementById('logoHome').onclick=()=>{tab='ranking';period='season';ligaSeasonId=null;ligaSicht='spieler';rekKammer='';chronikJahr='';einblickOffen='';closeSheet(true);_renderNachEingabe();window.scrollTo(0,0);};
 document.getElementById('fab').onclick=()=>{tab='match';_renderNachEingabe();window.scrollTo(0,0);};
 
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -38209,6 +38274,8 @@ function _chronicleCtx(bisMs){
     return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length);
   };
   const _mit = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const _siege = {};
+  const siegeVon = id => _siege[id] != null ? _siege[id] : (_siege[id] = roh[id].filter(x => x.w).length);
   Object.keys(P).forEach(id => {
     const p = P[id], r = roh[id] || [];
     if(r.length >= 40){
@@ -38334,9 +38401,9 @@ function _chronicleCtx(bisMs){
     if(nutz.length >= 3){
       let summe = 0, gew = 0;
       nutz.forEach(m => {
-        const mit = mates[m].filter(x => x.w).length / mates[m].length;
-        const ohne = roh[m].filter(x => x.mate !== id);
-        const q = ohne.length ? ohne.filter(x => x.w).length / ohne.length : mit;
+        const mitW = mates[m].filter(x => x.w).length, mit = mitW / mates[m].length;
+        const ohneN = roh[m].length - mates[m].length;
+        const q = ohneN ? (siegeVon(m) - mitW) / ohneN : mit;
         summe += (mit - q) * mates[m].length; gew += mates[m].length;
       });
       p.einflussN = nutz.length;
@@ -39312,14 +39379,27 @@ function _rekFeldHtml(d, h){
   } catch(e){ return ''; }
 }
 
-function ligaChronikMatrixHtml(){
+const LCHRON_SPALTEN = 8;
+function _lchronSpalten(){
   const all = allSeasonTitles();
-  const cols = all.slice(0, 8).reverse();
+  const imJahr = chronikJahr ? all.filter(T => String(T.sid).slice(0, 4) === chronikJahr) : [];
+  return (imJahr.length ? imJahr : all.slice(0, LCHRON_SPALTEN)).reverse();
+}
+function _lchronJahreHtml(){
+  const all = allSeasonTitles();
+  if(all.length <= LCHRON_SPALTEN) return '';
+  const jahre = [...new Set(all.map(T => String(T.sid).slice(0, 4)))];
+  const wahl = jahre.includes(chronikJahr) ? chronikJahr : '';
+  return `<div class="saisonwahl" role="tablist" aria-label="Jahr der Chronik wählen">${[''].concat(jahre).map(j =>
+    `<button type="button" role="tab" class="${j === wahl ? 'on' : ''}" aria-selected="${j === wahl}" data-chronikjahr="${esc(j)}">${esc(j || 'Zuletzt')}</button>`).join('')}</div>`;
+}
+function ligaChronikMatrixHtml(){
+  const cols = _lchronSpalten();
   if(!cols.length) return '';
   const rows = _lchronZeilen(cols);
   const aktiv = rows.filter(pid => ligaAktiv(pid));
   const ruhe = rows.length - aktiv.length;
-  return `${_lchronTabelle(cols, aktiv)}
+  return `${_lchronJahreHtml()}${_lchronTabelle(cols, aktiv)}
     <div class="lchron-lg" aria-hidden="true">${LC_STUFEN.map(st =>
       `<span data-kl="${st}">${esc(CHRONIK_KLASSE_NAME[st])}</span>`).join('')}<span class="live">läuft noch</span></div>`
     + (ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_chronik', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : '');
@@ -39388,20 +39468,19 @@ function _lchronTabelle(cols, rows){
     </div>`;
 }
 function ruhestandChronikHtml(){
-  const cols = allSeasonTitles().slice(0, 8).reverse();
+  const cols = _lchronSpalten();
   return _lchronTabelle(cols, _lchronZeilen(cols).filter(pid => !ligaAktiv(pid)));
 }
 
 function chronikMatrixScrollen(root){
   (root || document).querySelectorAll('.lchron-wrap').forEach(lw => {
-    if(lw.scrollWidth > lw.clientWidth + 24) lw.scrollLeft = lw.scrollWidth;
+    if(!chronikJahr && lw.scrollWidth > lw.clientWidth + 24) lw.scrollLeft = lw.scrollWidth;
   });
 }
 
 function showLigaChronik(){
   _sheetSetReopen(()=>showLigaChronik());
-  const all = allSeasonTitles();
-  const cols = all.slice(0, 8);
+  const cols = _lchronSpalten();
   const holders = chronicleHolders();
   const recs = CHRONICLES.filter(d => holders[d.id]);
   const recHtml = ligaRekordeHtml(false);
@@ -39430,6 +39509,14 @@ function _bindChronikClicks(root){
   if(!root) return;
   root.querySelectorAll('[data-season-table]').forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); sheetNav(()=>showSeasonTable(el.dataset.seasonTable)); };
+  });
+  root.querySelectorAll('[data-chronikjahr]').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      if(el.dataset.chronikjahr === chronikJahr) return;
+      chronikJahr = el.dataset.chronikjahr;
+      if(root.id === 'sheet') showLigaChronik(); else _renderNachEingabe();
+    };
   });
   root.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); sheetNav(()=>showPlayer(el.dataset.tplayer)); };
@@ -41116,11 +41203,12 @@ function showPrestigeRegeln(pid){
   </div>`);
 }
 
+function _prestigeZahl(v){
+  const r = Math.round((Number(v) || 0) * 10) / 10;
+  return tausender((Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ','));
+}
 function _prestigeQuellSatz(q, ohneKopf){
-  const zahl = v => {
-    const r = Math.round((Number(v) || 0) * 10) / 10;
-    return (Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ',');
-  };
+  const zahl = _prestigeZahl;
   const teile = [];
   if(q.q === 'rekord'){
     if(!ohneKopf) teile.push((CHRON_KINDS[q.kind] || {}).label
@@ -41230,10 +41318,7 @@ function showLaufbahn(pid){
   const summen = gruppen.map(g => P.teile[g.q]);
   const werte  = posten.map((qs, i) => _prestigeRunden(qs.map(q => q.p), summen[i], 0.1));
 
-  const zahl = v => {
-    const r = Math.round(v * 10) / 10;
-    return (Number.isInteger(r) ? String(r) : r.toFixed(1)).replace('.', ',');
-  };
+  const zahl = _prestigeZahl;
 
 
   const _fa = fingerabdruck(pid);

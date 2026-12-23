@@ -14,6 +14,11 @@ gehören dorthin und nirgendwo anders, und sie brauchen einen Rücksetzpunkt:
 `09-ui-infra.js` (Tabwechsel), `20-bind.js` (Zeitraumwechsel) und
 `24-lock.js` (Klick aufs Logo) setzen zurück.
 
+`chronikJahr` nennt das Jahr der Chronik-Tabelle im Awards-Reiter und im
+Blatt der Liga-Chronik; leer zeigt sie die letzten acht Monate. Zurückgesetzt
+wird es wie `rekKammer`: beim Tabwechsel, beim Reiterwechsel und beim Klick
+aufs Logo.
+
 `rekKammer` gilt **nur** für den Rekorde-Reiter und ist leer für alle fünf
 Kammern (`koennen`, `form`, `mark`, `fuegung`, `shame`). Sie wird beim
 Tabwechsel UND beim Reiterwechsel geleert: wer den Tab verlässt, will beim

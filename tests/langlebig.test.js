@@ -1,0 +1,131 @@
+// Hält die App viele Jahre aus? Die Liga wird größer, und jede Ansicht muss
+// lesbar bleiben: Saisonleiste, Chronik-Tabelle, Positionsverlauf, Rollen-
+// Landkarte, Netz der Duos, Namen in den Award-Karten und die Zahlen in den
+// Köpfen. Gebaut wird sie aus der Testliga: vierundzwanzig Spieler, die Hälfte
+// mit langen Namen, und Partien aus sieben Jahren.
+if(!require('./browser.js').ladeChromium()){
+  console.log('ÜBERSPRUNGEN — kein Chromium verfügbar.');
+  process.exit(2);
+}
+const {createHarness} = require('../tools/performance.cjs');
+let checks = 0, fails = 0;
+const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok  ' : '  ✗   ') + msg + (mehr ? ': ' + mehr : '')); };
+(async () => {
+  const {browser, page, K, errors} = await createHarness({kontext:{viewport:{width:360, height:844}}});
+  try {
+    // Jede zweite Kopie spielen die zwölf Neuen, die übrigen die Alten. Die
+    // jüngste Saison spielen alle, damit ihr Verlauf voll besetzt ist.
+    await K(`(() => {
+      const lang = ['Christopher','Gwendolyn','Maximiliane','Bartholomäus','Anna-Katharina','Friederike','Konstantin','Magdalena','Emanuel','Theodora','Valentin','Philippa'];
+      const alt = players.slice(), neu = {};
+      const da = matches.slice(), n0 = alt.length;
+      for(let i = n0; i < 24; i++) { const v = alt[i % n0]; players.push({...v, id:'00000000-0000-4000-9000-' + String(i).padStart(12, '0'), name:lang[(i - n0) % 12] + (i - n0 >= 12 ? ' ' + 'ABC'[(i - n0) - 12] : '')}); }
+      const ids = players.map(p => p.id), um = d => id => ids[(ids.indexOf(id) + d) % 24];
+      const kopie = (m, j, d) => { const t = new Date(m.created_at); t.setFullYear(t.getFullYear() - j);
+        const f = um(d); return {...m, id:m.id + '_' + j + '_' + d, a1:f(m.a1), a2:f(m.a2), b1:f(m.b1), b2:f(m.b2), deltas:{}, created_at:t.toISOString()}; };
+      let out = da.map(m => ({...m, deltas:{}})).concat(da.filter((m, i) => i % 2 === 0).map(m => kopie(m, 0, 12)));
+      for(let j = 1; j <= 6; j++) out = out.concat(da.filter((m, i) => i % 6 === j % 6).map(m => kopie(m, j, j % 2 ? 12 : 0)));
+      matches = out.sort((a, b) => a.created_at < b.created_at ? -1 : 1);
+      invalidateCache();
+      const delta = new Map(simulateEloWithSliders(matches).history.map(h => [h.matchId, h.deltas]));
+      matches.forEach(m => m.deltas = delta.get(m.id) || {});
+      // Die Tabelle fragt die Monate; was sie enthalten, prüfen andere Suiten.
+      invalidateCache();
+      closeSheet(true);
+    })()`);
+    const J = async s => JSON.parse(await K(`JSON.stringify(${s})`));
+    const wort = await J(`{sp:activePlayers().length, jahre:[...new Set(availableSeasons().map(s => s.slice(0, 4)))].length, monate:availableSeasons().length}`);
+    ok(wort.sp === 24 && wort.jahre === 7 && wort.monate > 14, 'Die Liga im Test hat 24 Spieler und Saisons aus sieben Jahren', JSON.stringify(wort));
+
+    // ── Saisonleiste: ein altes Jahr ist ein Knopf ─────────────────────
+    const leiste = await J(`(() => {
+      const les = h => [...h.matchAll(/<button type="button" class="([^"]*)"[^>]*data-saisonwahl="([^"]+)"[^>]*>([\\s\\S]*?)<\\/button>/g)].map(m => ({k:m[1], sid:m[2], t:m[3].replace(/<[^>]*>/g, '').trim()}));
+      const alle = availableSeasons(), cur = currentSeason().id.slice(0, 4), alt = String(+cur - 4);
+      const zu = les(saisonWaehlerHtml('x', '')), auf = les(saisonWaehlerHtml('x', alle.filter(s => s.slice(0, 4) === alt)[0]));
+      const jahre = zu.filter(b => b.k === 'jahr');
+      return {alle:alle.length, zu:zu.length, jahre:jahre.map(b => b.t), jung:jahre.every(b => b.sid === alle.filter(s => s.slice(0, 4) === b.t).sort().pop()),
+        aufN:auf.filter(b => b.sid.slice(0, 4) === alt).length, altN:alle.filter(s => s.slice(0, 4) === alt).length, on:auf.filter(b => b.k === 'on').length,
+        offen:zu.filter(b => b.k !== 'jahr' && +b.sid.slice(0, 4) >= +cur - 1).length, offenSoll:alle.filter(s => +s.slice(0, 4) >= +cur - 1).length};
+    })()`);
+    ok(leiste.jahre.length === 5 && leiste.zu < leiste.alle && leiste.offen === leiste.offenSoll,
+      'In der Saisonleiste steht jedes Jahr vor dem letzten als ein Knopf, das laufende und das davor Monat für Monat', JSON.stringify(leiste));
+    ok(leiste.jung && leiste.aufN === leiste.altN && leiste.on === 1,
+      'Der Knopf eines Jahres wählt dessen jüngste Saison, und ein gewähltes Jahr zeigt alle seine Monate');
+
+    // ── Chronik-Tabelle: jeder Monat ist zu finden ─────────────────────
+    const chronik = async wahl => {
+      await K(`chronikJahr='${wahl}'; tab='awards'; awView='chronik'; render()`);
+      return page.evaluate(() => ({knoepfe:[...document.querySelectorAll('#main [data-chronikjahr]')].map(b => b.textContent),
+        an:[...document.querySelectorAll('#main [data-chronikjahr].on')].map(b => b.textContent).join()}));
+    };
+    const cz = await chronik(''), spZ = await J(`_lchronSpalten().map(T => T.sid)`);
+    const altJahr = cz.knoepfe[cz.knoepfe.length - 1];
+    await page.evaluate(() => { const b = [...document.querySelectorAll('#main [data-chronikjahr]')]; b[b.length - 1].click(); });
+    const spA = await J(`_lchronSpalten().map(T => T.sid)`), soll = await J(`allSeasonTitles().map(T => T.sid).filter(s => s.slice(0, 4) === '${altJahr}').sort()`);
+    ok(cz.knoepfe[0] === 'Zuletzt' && cz.an === 'Zuletzt' && spZ.length === 8 && cz.knoepfe.length >= 4,
+      'Die Chronik-Tabelle zeigt die letzten acht Monate und darüber die Jahre zur Wahl', JSON.stringify(cz.knoepfe));
+    ok(spA.length > 0 && spA.join() === soll.join() && !spA.some(s => spZ.includes(s)),
+      'Ein gewähltes Jahr zeigt alle seine Monate, Januar links', altJahr + ' ' + spA.join(' '));
+    const weg = await J(`(() => { _reiterSetzen('ranking'); return chronikJahr; })()`);
+    ok(weg === '', 'Wer den Reiter wechselt, findet die Tabelle danach wieder bei den letzten Monaten');
+
+    // ── Positionsverlauf: jedes Gesicht am Ende der Linie frei ─────────
+    await K(`showPositionHistory(currentSeason().id)`);
+    const verlauf = await page.evaluate(() => {
+      const g = [...document.querySelectorAll('#sheet .posv-svg > g:last-of-type > g')].map(e => e.getBoundingClientRect());
+      const m = g.map(r => r.top + r.height / 2).sort((a, b) => a - b), h = g.length ? g[0].height : 0;
+      return {n:g.length, h, eng:Math.min(...m.slice(1).map((y, i) => y - m[i]))};
+    });
+    ok(verlauf.n >= 20 && verlauf.eng >= verlauf.h * .85, 'Im Positionsverlauf decken sich bei über zwanzig Spielern keine zwei Gesichter', JSON.stringify(verlauf));
+    await K(`closeSheet(true)`);
+
+    // ── Landkarte und Netz: vierzehn Köpfe, keiner auf dem anderen ─────
+    await K(`tab='positions'; einblickOffen='rollen netz'; render()`);
+    const karte = await page.evaluate(() => {
+      const b = [...document.querySelectorAll('.rk-p')].map(e => ({n:e.textContent.trim(), k:[(e.querySelector('.rav') || e.firstElementChild).getBoundingClientRect(), e.querySelector('b').getBoundingClientRect()]}));
+      const ue = (p, q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1.5 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1.5, r = [];
+      b.forEach((x, i) => b.slice(i + 1).forEach(y => { if(x.k.some(p => y.k.some(q => ue(p, q)))) r.push(x.n + '/' + y.n); }));
+      return {n:b.length, r, satz:(document.querySelector('.rk-n') || {textContent:''}).textContent};
+    });
+    ok(karte.n === 14 && /14 Spieler mit den meisten Partien/.test(karte.satz), 'Die Rollen-Landkarte zeigt die vierzehn mit den meisten Partien und sagt es darunter', karte.n + ' · ' + karte.satz);
+    ok(karte.r.length === 0, 'Auf der Landkarte liegt kein Gesicht und kein Name auf einem anderen', karte.r.join(' ; ') || 'alle frei');
+    const netz = await J(`(() => { const h = _einblickNetz(); return new Set([...h.matchAll(/data-detail="([^"]+)"/g)].map(m => m[1])).size; })()`);
+    ok(netz <= 14, 'Das Netz der Duos zeigt dieselben höchstens vierzehn', String(netz));
+
+    // ── Lange Namen in den Award-Karten ────────────────────────────────
+    await K(`tab='awards'; awView='awards'; awPeriod='season'; render()`);
+    await page.waitForTimeout(300);
+    const namen = await page.evaluate(() => {
+      const m = document.createElement('span'); document.body.append(m); const o = []; let n = 0;
+      document.querySelectorAll('.aw-trophy:not(.gross) .aw-t-name').forEach(e => { const c = getComputedStyle(e); n++;
+        m.style.cssText = 'position:absolute;white-space:nowrap;visibility:hidden;font:' + c.font + ';letter-spacing:' + c.letterSpacing;
+        e.textContent.split(/[\s\u00AD-]+/).forEach(w => { m.textContent = w; const b = m.getBoundingClientRect().width; if(b > e.parentElement.clientWidth + .5) o.push(w + ' ' + b.toFixed(0) + '>' + e.parentElement.clientWidth); }); });
+      m.remove(); return {n, lang:[...document.querySelectorAll('.aw-t-name.lang,.aw-t-name.sehrlang,.aw-t-name.mittel')].length, o};
+    });
+    ok(namen.n > 8 && namen.lang > 0 && namen.o.length === 0, 'Auch lange Namen passen auf 360 Pixeln in ihre Award-Karte, ohne im Wort zu brechen', JSON.stringify(namen));
+
+    // ── Große Zahlen in den Köpfen ─────────────────────────────────────
+    const koepfe = await J(`(() => { const t = tausender; const o = {};
+      tausender = v => '«' + v + '»';
+      try { for(const [n, s] of [['Liga', "tab='ranking';period='season';ligaSicht='spieler'"], ['Gesamt', "tab='ranking';period='all'"], ['Verlauf', "tab='history'"], ['Einstellungen', "tab='settings'"]]) {
+        eval(s); render(); o[n] = /«\\d+»/.test(document.getElementById('main').textContent); } } finally { tausender = t; }
+      return {o, prestige:_prestigeZahl(19503.4), klein:_prestigeZahl(950), text:tausender(13800)}; })()`);
+    ok(Object.values(koepfe.o).every(Boolean) && koepfe.prestige === '19.503,4' && koepfe.klein === '950' && koepfe.text === '13.800',
+      'Ab fünf Stellen steht ein Tausenderpunkt, in den Köpfen der Ansichten wie im Prestige', JSON.stringify(koepfe));
+
+    // ── Nichts läuft aus dem Bild ──────────────────────────────────────
+    const breit = {};
+    for(const [n, s] of [['Liga', "tab='ranking';period='season'"], ['Gesamt', "tab='ranking';period='all'"], ['Positionen', "tab='positions'"], ['Chronik', "tab='awards';awView='chronik'"], ['Rekorde', "tab='awards';awView='rekorde'"], ['Teams', "tab='teams'"], ['Verlauf', "tab='history'"]]){
+      await K(s + ';render()');
+      const u = await page.evaluate(() => { const w = document.documentElement.clientWidth, o = [];
+        document.querySelectorAll('#main *').forEach(e => { const r = e.getBoundingClientRect(); if(!r.width || e.closest('svg') || r.right <= w + 1) return;
+          for(let p = e.parentElement; p && p.id !== 'main'; p = p.parentElement) if(getComputedStyle(p).overflowX !== 'visible') return;
+          o.push(e.className + ' ' + Math.round(r.right - w)); }); return o; });
+      if(u.length) breit[n] = u.slice(0, 3);
+    }
+    ok(Object.keys(breit).length === 0, 'Keine Ansicht läuft auf 360 Pixeln rechts aus dem Bild', JSON.stringify(breit));
+    ok(errors.length === 0, 'Keine Ansicht wirft einen Fehler', errors.slice(0, 2).join(' · '));
+  } finally { await browser.close(); }
+  console.log(fails ? `${fails} von ${checks} CHECKS FEHLGESCHLAGEN` : `ALLE ${checks} CHECKS BESTANDEN`);
+  process.exitCode = fails ? 1 : 0;
+})();

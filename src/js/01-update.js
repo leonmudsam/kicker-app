@@ -208,6 +208,9 @@ let laufbahnOffen='';
 // zum Reiter und nicht zur App: wer den Tab wechselt, will beim Zurückkommen
 // die ganze Tafel sehen und nicht den Ausschnitt von vorhin.
 let rekKammer='';          // '' | record | mark | fuegung | shame
+// Welches Jahr die Chronik-Tabelle zeigt. Leer heißt: die letzten Monate.
+// Wie die Kammer der Rekorde gehört es zum Reiter und nicht zur App.
+let chronikJahr='';        // '' | 2026 | …
 // Der Awards-Tab kennt nur noch Saison und Woche. „Gesamt" war per
 // Definition allzeit und sagte damit dasselbe wie der Rekorde-Reiter
 // daneben — sechs Kacheln standen dort wörtlich doppelt. Als WERT gibt

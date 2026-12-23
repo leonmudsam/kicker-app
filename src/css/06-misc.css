@@ -598,7 +598,7 @@
   /* Die Rollen-Landkarte. Die Gesichter und ihre Namen sind HTML über der
      Zeichnung, damit sie bei jeder Breite rund und scharf bleiben; die
      Zeichnung dehnt sich mit dem Kasten. */
-  .rk{position:relative;aspect-ratio:300/280;margin-top:4px}
+  .rk{position:relative;aspect-ratio:300/var(--h,280);margin-top:4px}
   .rk svg{position:absolute;inset:0;width:100%;height:100%}
   .rk-q{fill:rgba(190,242,100,.055)}
   .rk-b{fill:rgba(185,196,189,.045)}
@@ -617,6 +617,7 @@
     text-shadow:0 0 3px var(--surface),0 0 2px var(--surface),0 0 1px var(--surface)}
   .rk-ax{display:flex;justify-content:space-between;font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--muted);margin-top:4px}
   .rk-l{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:11.5px;line-height:1.4;color:var(--muted)}
+  .rk-n{margin-top:8px;font-size:11px;line-height:1.4;color:var(--faint)}
   .rk-l i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;background:var(--line2)}
   .rk-l i.f-pv,.rk-l i.f-ph{background:rgba(190,242,100,.5)}
   .rk-l i.f-b{background:rgba(185,196,189,.18)}

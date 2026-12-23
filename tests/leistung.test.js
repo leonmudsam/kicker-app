@@ -102,8 +102,8 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     })()`);
     ok(version.neu && version.alle,'Datenversionswechsel verhindert Nachreichen aus dem alten Stand');
     await K('window.__idle=window.requestIdleCallback;window.requestIdleCallback=undefined;openNewsFeed()');
-    await page.waitForTimeout(1800);
-    ok(await K('document.querySelectorAll("#sheet .nf-card").length===window.__gesamt.length'),'Auch ohne Idle-API wird der Feed vollständig nachgereicht');
+    for(let t = 0; t < 60 && !(await voll()); t++) await page.waitForTimeout(100);
+    ok(await voll(),'Auch ohne Idle-API wird der Feed vollständig nachgereicht');
     await K('window.requestIdleCallback=window.__idle');
     await K('closeSheet(true);_newsCardHtmlM2=window.__cardFn');
 

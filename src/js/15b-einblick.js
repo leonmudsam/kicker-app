@@ -112,43 +112,112 @@ function bindDetailLinks(el){
 // und Leon, Jane und Jannik). Zwei Gesichter samt Namen, die aufeinander
 // fielen, werden auseinandergeschoben, und nie in die Zeilen der
 // Feldnamen oben und unten.
+// Wer im Bild steht: die ganze Liga, solange sie hineinpasst, sonst die
+// vierzehn mit den meisten Partien. Mit neunundzwanzig Spielern lagen
+// Gesichter und Namen auf dem Kreis und in der Landkarte übereinander, und
+// zu lesen war keiner. Die Rangliste darunter nennt weiter alle.
+const EINBLICK_KOEPFE = 14;
+function _einblickKoepfe(){
+  const da = activePlayers();
+  if(da.length <= EINBLICK_KOEPFE) return da;
+  const n = p => matchesOfPlayer(p.id, matches).length;
+  const oben = new Set(da.slice().sort((a, b) => n(b) - n(a)).slice(0, EINBLICK_KOEPFE).map(p => p.id));
+  return da.filter(p => oben.has(p.id));
+}
+function _einblickNur(){
+  return activePlayers().length > EINBLICK_KOEPFE
+    ? `<p class="rk-n">Im Bild stehen die ${EINBLICK_KOEPFE} Spieler mit den meisten Partien.</p>` : '';
+}
+
+// Wie viele Reihen die Gesichter eines Bands brauchen: je Hälfte die Summe
+// ihrer Breiten durch die Breite der Hälfte.
+function _einblickReihen(liste, halb){
+  const summe = r => liste.filter(x => x.rechts === r).reduce((a, x) => a + x.b, 0);
+  return Math.ceil(Math.max(summe(true), summe(false)) / halb);
+}
+// Schiebt Gesichter mit Namen auseinander, die übereinander liegen. Jedes
+// bleibt in seinem Kasten (`x0`, `x1`, `y0`, `y1`). `ueber` sagt, wie weit
+// zwei sich überdecken. Zuerst die kürzere Richtung; hält der Kasten dort
+// dagegen, dann die andere. Auf genau demselben Punkt entscheidet die
+// Reihenfolge, sonst gab es keine Richtung. Steht einer am Rand, nimmt der
+// andere den ganzen Weg: sonst ging es quer weiter, in den nächsten
+// Nachbarn, und zurück. Die Antwort sagt, ob am Ende alle frei stehen; ein
+// halbes Pixel zählt nicht, sonst galt eine Karte, die längst passte, als voll.
+function _einblickSchieben(lage, ueber){
+  const halten = p => { p.x = Math.max(p.x0, Math.min(p.x1, p.x)); p.y = Math.max(p.y0, Math.min(p.y1, p.y)); };
+  lage.forEach(halten);
+  for(let n = 0; n < 160; n++){
+    let bewegt = false;
+    for(let i = 0; i < lage.length; i++) for(let j = i + 1; j < lage.length; j++){
+      const p = lage[i], q = lage[j];
+      let {ox, oy} = ueber(p, q);
+      if(ox <= .5 || oy <= .5) continue;
+      bewegt = true;
+      const schieben = (achse, um) => {
+        const s = (q[achse] - p[achse] || (j - i)) > 0 ? 1 : -1, vor = Math.abs(q[achse] - p[achse]);
+        p[achse] -= s * um / 2; q[achse] += s * um / 2; halten(p); halten(q);
+        for(const [x, v] of [[q, s], [p, -s]]){
+          const rest = um - Math.abs(Math.abs(q[achse] - p[achse]) - vor);
+          if(rest > .01){ x[achse] += v * rest; halten(x); }
+        }
+      };
+      schieben(oy < ox ? 'y' : 'x', Math.min(ox, oy));
+      ({ox, oy} = ueber(p, q));
+      if(ox > 0 && oy > 0) schieben(oy < ox ? 'x' : 'y', oy < ox ? ox : oy);
+    }
+    if(!bewegt) return true;
+  }
+  return false;
+}
+// Wo jeder auf der Karte steht. `mehr` macht sie um so viele Reihen höher;
+// der Platz geht dorthin, wo die meisten Reihen stehen: in das Band der
+// Gleichstarken oder in die Felder darüber und darunter.
+function _einblickLage(pkt, mehr){
+  const W = 300, H = 280 + mehr * 50, ZEILE = 24, NAME = 12, MX = W / 2, MY = H / 2;
+  const skala = Math.max(.10, ...pkt.map(p => Math.abs(p.d)));
+  const halb = MY - ZEILE - 16 - NAME;
+  // Das Band der Gleichstarken ist so hoch, wie seine Gesichter Reihen
+  // brauchen, je Hälfte gezählt: mit den Jahren gleichen sich Sturm und
+  // Abwehr an, und dann lagen dort zehn Namen in einer Zeile übereinander.
+  // Darüber und darunter teilt sich der Rest der Skala den übrigen Platz.
+  const reihen = st => _einblickReihen(pkt.filter(p => p.st === st).map(p => ({rechts:p.a >= .5, b:Math.max(30, pname(p.id).length * 6 + 4) + 3})), MX);
+  const eng = reihen('beide'), gleich = eng + (eng >= Math.max(reihen('atk'), reihen('def')) ? mehr : 0);
+  const band = Math.max(.03 / skala * halb, Math.min(halb * .75, gleich * (30 + NAME) / 2));
+  const X = a => 26 + a * (W - 52), Y = d => MY - (Math.abs(d) <= .03 ? d / .03 * band
+    : Math.sign(d) * (band + (Math.abs(d) - .03) / (skala - .03) * (halb - band)));
+  const o = MY - band, u = MY + band;
+  // Die Breite des Namens aus der Schrift, die ihn zeichnet; ohne Leinwand
+  // (Rechentests ohne Browser) geschätzt.
+  let stift = null;
+  try { stift = document.createElement('canvas').getContext('2d'); stift.font = `600 10px ${getComputedStyle(document.body).fontFamily}`; } catch(e){ stift = null; }
+  const breite = t => Math.ceil((stift ? stift.measureText(t).width : t.length * 6.2) * 1.08) + 4;
+  // Das eigene Feld als Kasten: rechts oder links der Mitte, über, in oder
+  // unter dem Band. Johannes, knapp unter dem Band, rutschte beim Schieben
+  // sonst auf die Nulllinie und las sich als „gleichauf", während die Liste
+  // darunter ihn in der Abwehr stärker nannte.
+  const lage = pkt.map((p, i) => {
+    const px = Math.round(22 + 8 * Math.min(1, Math.sqrt(p.g / 200)));
+    const r = px / 2, hw = Math.max(r, breite(pname(p.id)) / 2), rechts = p.a >= .5;
+    const oben = ZEILE + r + 2, unten = H - ZEILE - NAME - r - 2;
+    return {id:p.id, px, r, hw, x:X(p.a), y:Y(p.d), i, a:p.a, st:p.st,
+      x0:rechts ? Math.max(MX + 2, hw + 1) : hw + 1, x1:rechts ? W - hw - 1 : Math.min(MX - 2, W - hw - 1),
+      y0:p.st === 'atk' ? oben : p.st === 'def' ? u + 2 : o, y1:p.st === 'atk' ? o - 2 : p.st === 'def' ? unten : u};
+  });
+  const ueber = (p, q) => ({ox:p.hw + q.hw + 2 - Math.abs(q.x - p.x),
+    oy:Math.min(p.y + p.r + NAME, q.y + q.r + NAME) - Math.max(p.y - p.r, q.y - q.r) + 2});
+  return {frei:_einblickSchieben(lage, ueber), W, H, MX, MY, o, u, lage};
+}
 function _einblickRollen(){
-  const pkt = activePlayers().map(p => {
+  const pkt = _einblickKoepfe().map(p => {
     const L = positionsLage(posPerfFrom(p.id, matches));
     return {id:p.id, g:L.aG + L.dG, a:L.anteil, d:L.rA - L.rD, st:L.staerker};
   }).filter(p => p.g > 0).sort((p, q) => q.g - p.g);
   if(!pkt.length) return `<p class="einblick-leer">Die Landkarte füllt sich mit der ersten Partie</p>`;
-  const W = 300, H = 280, ZEILE = 24, NAME = 12, MX = W / 2, MY = H / 2;
-  const skala = Math.max(.10, ...pkt.map(p => Math.abs(p.d)));
-  const halb = MY - ZEILE - 16 - NAME;
-  const band = .03 / skala * halb;
-  const X = a => 26 + a * (W - 52), Y = d => MY - d / skala * halb;
-  const o = MY - band, u = MY + band;
-  const lage = pkt.map((p, i) => {
-    const px = Math.round(22 + 8 * Math.min(1, Math.sqrt(p.g / 200)));
-    const r = px / 2, hw = Math.max(r, pname(p.id).length * 3 + 2);
-    return {id:p.id, px, r, hw, x:X(p.a), y:Y(p.d), i, a:p.a, st:p.st};
-  });
-  // Das Schieben verlässt das eigene Feld nicht: Johannes, knapp unter dem
-  // Band, rutschte sonst auf die Nulllinie und las sich als „gleichauf",
-  // während die Liste darunter ihn in der Abwehr stärker nannte.
-  const grenzen = p => {
-    p.x = Math.max(p.hw + 1, Math.min(W - p.hw - 1, p.x));
-    p.x = p.a >= .5 ? Math.max(MX + 2, p.x) : Math.min(MX - 2, p.x);
-    p.y = Math.max(ZEILE + p.r + 2, Math.min(H - ZEILE - NAME - p.r - 2, p.y));
-    p.y = p.st === 'atk' ? Math.min(o - 2, p.y) : p.st === 'def' ? Math.max(u + 2, p.y) : Math.max(o, Math.min(u, p.y));
-  };
-  for(let n = 0; n < 80; n++){
-    for(let i = 0; i < lage.length; i++) for(let j = i + 1; j < lage.length; j++){
-      const p = lage[i], q = lage[j];
-      const ox = p.hw + q.hw + 3 - Math.abs(q.x - p.x);
-      const oy = Math.min(p.y + p.r + NAME, q.y + q.r + NAME) - Math.max(p.y - p.r, q.y - q.r) + 3;
-      if(ox <= 0 || oy <= 0) continue;
-      if(ox < oy){ const s = (q.x >= p.x ? 1 : -1) * ox / 2; p.x -= s; q.x += s; }
-      else { const s = (q.y >= p.y ? 1 : -1) * oy / 2; p.y -= s; q.y += s; }
-    }
-    lage.forEach(grenzen);
-  }
+  // Passen nicht alle nebeneinander, wird die Karte höher: vierzehn lange
+  // Namen in derselben Hälfte haben in der flachen keinen Platz.
+  let bild;
+  for(let mehr = 0; mehr <= 4; mehr++){ bild = _einblickLage(pkt, mehr); if(bild.frei) break; }
+  const {W, H, MX, MY, o, u, lage} = bild;
   // Die Felder: oben rechts und unten links spielt jemand meist dort, wo er
   // besser ist; diese beiden sind getönt. Die Liste darunter sagt es in
   // Sätzen statt als Etikett mit Doppelpunkt.
@@ -166,7 +235,7 @@ function _einblickRollen(){
   };
   const liste = ['pv', 'ph', 'sv', 'sh', 'b'].filter(k => gruppen[k].length)
     .map(k => `<span><i class="f-${k}"></i>${esc(satz(k, gruppen[k]))}</span>`).join('');
-  return `<div class="rk"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+  return `<div class="rk" style="--h:${H}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <rect class="rk-q" x="${MX}" y="0" width="${MX}" height="${o.toFixed(1)}"/>
       <rect class="rk-q" x="0" y="${u.toFixed(1)}" width="${MX}" height="${(H - u).toFixed(1)}"/>
       <rect class="rk-b" x="0" y="${o.toFixed(1)}" width="${W}" height="${(u - o).toFixed(1)}"/>
@@ -178,7 +247,7 @@ function _einblickRollen(){
     <span class="rk-f u l pass">meist auf der<br>stärkeren Position</span><span class="rk-f u m">in der Abwehr<br>stärker ↓</span><span class="rk-f u r">meist auf der<br>schwächeren Position</span>
     ${lage.map(p => `<span class="rk-p" data-detail="${esc(p.id)}" style="left:${(p.x / W * 100).toFixed(2)}%;top:${(p.y / H * 100).toFixed(2)}%;--r:${p.r}px;--i:${p.i}">${rcpAvHtml(p.id, p.px, {})}<b>${esc(pname(p.id))}</b></span>`).join('')}</div>
     <div class="rk-ax"><span>← meist in der Abwehr</span><span>meist im Sturm →</span></div>
-    <div class="rk-l">${liste}</div>`;
+    <div class="rk-l">${liste}</div>${_einblickNur()}`;
 }
 
 // Das Netz der Duos: jede Linie ein Duo ab `DUOS_AB` Partien, so dick, wie
@@ -206,7 +275,7 @@ function _einblickRollen(){
 // gleichen Initialen nicht zuzuordnen. Ein Tippen auf eine Linie öffnet das
 // Duo, auf ein Gesicht das Profil.
 function _einblickNetz(){
-  const ids = activePlayers().map(p => p.id);
+  const ids = _einblickKoepfe().map(p => p.id);
   const leer = `<p class="einblick-leer">Ein Duo erscheint hier ab ${DUOS_AB} gemeinsamen Partien</p>`;
   if(ids.length < 2) return leer;
   const dabei = new Set(ids), spiele = {}, duo = {};
@@ -258,5 +327,5 @@ function _einblickNetz(){
   const treffer = ks.map(k => `<path class="netz-t" data-team="${esc(k)}" d="${bogen(k)}"/>`).join('');
   const gesichter = ring.map(id => `<span class="netz-p${lage[id][2] ? ' oben' : ''}${mitLinie.has(id) ? '' : ' still'}" data-detail="${esc(id)}" style="left:${(lage[id][0] / W * 100).toFixed(2)}%;top:${(lage[id][1] / H * 100).toFixed(2)}%">${rcpAvHtml(id, 28, {})}<b>${esc(pname(id))}</b></span>`).join('');
   return `<div class="netz"><svg viewBox="0 0 ${W} ${H}">${linien}${treffer}</svg>${gesichter}</div>
-    <div class="netz-leg"><span class="w">besser als erwartet</span><span class="m">wie erwartet</span><span class="l">schlechter als erwartet</span><span class="d">je dicker, desto öfter zusammen</span></div>`;
+    <div class="netz-leg"><span class="w">besser als erwartet</span><span class="m">wie erwartet</span><span class="l">schlechter als erwartet</span><span class="d">je dicker, desto öfter zusammen</span></div>${_einblickNur()}`;
 }

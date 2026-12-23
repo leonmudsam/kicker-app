@@ -1313,6 +1313,14 @@ function awLaufHtml(n){
   const k = Math.max(0, Math.min(12, n | 0));
   return k ? `<div class="aw-lauf">${'<i></i>'.repeat(k)}</div>` : '';
 }
+// Ein langer Name steht kleiner, statt mitten im Wort zu brechen: neben zwei
+// Gesichtern sind siebzig Pixel frei, und aus „Christopher" wurde
+// „Christophe" und darunter „r". Gezählt wird das längste Wort; an
+// Leerzeichen und Bindestrich darf die Zeile umbrechen.
+function _awNameLang(name){
+  const n = Math.max(0, ...String(name || '').split(/[\s-]+/).map(w => w.length));
+  return n >= 12 ? ' sehrlang' : n >= 11 ? ' lang' : n >= 9 ? ' mittel' : '';
+}
 function _awNameVon(key, x){
   return key === 'rivalry'
     ? pname(x.idsA[0])+' & '+pname(x.idsA[1])+' vs '+pname(x.idsB[0])+' & '+pname(x.idsB[1])
@@ -1381,7 +1389,7 @@ function awKachelHtml(key, top, o){
   const marke = o.rang ? `<span class="aw-t-gleich">Platz ${o.rang + 1}</span>`
     : mehr > 0 ? `<span class="aw-t-gleich" title="gleichauf">+${mehr}</span>` : '';
   const held = `<div class="aw-t-held">${traeger}<div class="aw-t-wer">`
-    + `<span class="aw-t-name">${esc(_awNameVon(key, x))}</span>`
+    + `<span class="aw-t-name${_awNameLang(_awNameVon(key, x))}">${esc(_awNameVon(key, x))}</span>`
     + (t.b ? `<span class="aw-t-beleg">${esc(t.b)}</span>` : '') + `</div></div>`;
   const val = `<div class="aw-t-val"><b>${esc(t.z)}</b>${t.e ? `<span>${esc(t.e)}</span>` : ''}</div>`;
   const bild = w.lauf ? awLaufHtml(w.s(x)) : awFeldHtml(key, o.liste, top, gross);

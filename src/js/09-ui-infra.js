@@ -179,7 +179,7 @@ function renderNav(){
 }
 function _reiterSetzen(id){
   tab=id;teamSearch='';ligaSeasonId=null;ligaSicht='spieler';
-  awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';einblickOffen='';
+  awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';chronikJahr='';einblickOffen='';
   window.scrollTo(0,0);_renderNachEingabe();
 }
 
@@ -553,6 +553,12 @@ function periodLabel(period, seasonId){
 //               abgeschlossene Monate; der laufende hat keinen).
 // opts.attr   — anderer Datenname, damit die Bindung im Liga-Tab nicht auch
 //               den Wähler in einem offenen Blatt umschaltet.
+//
+// Ein Jahr, das länger zurückliegt, ist EIN Knopf: nach acht Jahren standen
+// sechsundneunzig Monate in einer Reihe, und bis 2027 waren es zwanzig
+// Wischer. Offen sind das laufende Jahr, das davor und das der gewählten
+// Saison. Der Knopf eines Jahres wählt dessen jüngsten Monat, damit klappt
+// es von selbst auf; einen eigenen Zustand braucht das nicht.
 function saisonWaehlerHtml(id, gewaehlt, opts){
   opts=opts||{};
   const liste=opts.liste||availableSeasons();
@@ -560,8 +566,19 @@ function saisonWaehlerHtml(id, gewaehlt, opts){
   const attr=opts.attr||'saisonwahl';
   const cur=currentSeason().id;
   const sel=gewaehlt||cur;
+  const jahr=sid=>String(sid).slice(0,4), je={};
+  liste.forEach(sid=>{ je[jahr(sid)]=(je[jahr(sid)]||0)+1; });
+  const offen=j=>j===jahr(sel)||+j>=+jahr(cur)-1||je[j]===1;
+  let zu='';
   return `<div class="saisonwahl" id="${id}" role="tablist" aria-label="Saison wählen">${
     liste.map(sid=>{
+      const j=jahr(sid);
+      if(!offen(j)){
+        if(j===zu) return '';
+        zu=j;
+        return `<button type="button" class="jahr" role="tab" aria-selected="false" data-${attr}="${esc(sid)}"
+          title="Saisons ${esc(j)}">${esc(j)}</button>`;
+      }
       // „September 2026" → „Sep 26": in einem Segment ist Platz für einen
       // Monat, nicht für einen Satz. Der volle Name steht im title.
       const teil=String(seasonLabel(sid)).split(' ');

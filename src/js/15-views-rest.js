@@ -251,7 +251,7 @@ function vHistory(){
   ` : '';
 
   return `
-    <div class="view-head"><h2>Verlauf ${hilfeKnopf('verlauf')}</h2><p>${list.length} Partien</p></div>
+    <div class="view-head"><h2>Verlauf ${hilfeKnopf('verlauf')}</h2><p>${tausender(list.length)} Partien</p></div>
     ${erklaerKarte('verlauf')}
     <div class="search" style="margin-bottom:14px">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 3H2l8 9.5V19l4 2v-8.5L22 3z"/></svg>
@@ -356,7 +356,7 @@ function vSettings(){
         <button class="btn ghost sm" id="expCsvBtn" style="width:100%;font-size:11px">Stattdessen als CSV</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:12px">
-        <b style="color:var(--acid)">Excel</b> enthält alle ${matches.length} Partien mit Namen, Positionen und Ergebnissen,
+        <b style="color:var(--acid)">Excel</b> enthält alle ${tausender(matches.length)} Partien mit Namen, Positionen und Ergebnissen,
         dazu Spieler und Saisons, zum Anschauen und Weitergeben.<br>
         Die <b style="color:var(--acid)">Sicherung</b> ist die vollständige Kopie mit Elo und Einstellungen.
         Mit ihr lässt sich die Liga im Ernstfall wieder aufbauen.

@@ -170,6 +170,8 @@
   .aw-t-held > .av{--av:40px}
   .aw-t-wer{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
   .aw-t-name{font-size:13px;font-weight:700;color:var(--ink);line-height:1.2;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4}
+  .aw-trophy:not(.gross) .aw-t-name.lang{font-size:12px;letter-spacing:-.02em}
+  .aw-trophy:not(.gross) .aw-t-name.sehrlang{font-size:11px;letter-spacing:-.025em}
   /* Trennbar wie der Name: neben zwei Gesichtern ist die Spalte schmal,
      und ein langes Wort des Belegs liefe ungetrennt über den Rand der
      Karte. */
@@ -178,9 +180,12 @@
      wird erst ab zehn Buchstaben. „Johan-nes" und „Par-tien" standen
      getrennt da, obwohl die Zeile gereicht hätte. */
   @media (max-width:374px){
-    .aw-trophy:not(.gross) .aw-t-held{gap:6px}
+    .aw-trophy:not(.gross) .aw-t-held{gap:4px}
     .aw-trophy:not(.gross) .aw-t-held > .rav{--rav:46px}
     .aw-trophy:not(.gross) .aw-t-name{font-size:12px;letter-spacing:-.01em}
+    .aw-trophy:not(.gross) .aw-t-name.mittel{font-size:11.5px;letter-spacing:-.025em}
+    .aw-trophy:not(.gross) .aw-t-name.lang{font-size:10.5px}
+    .aw-trophy:not(.gross) .aw-t-name.sehrlang{font-size:9.5px;letter-spacing:-.04em}
   }
   .aw-t-leer{width:40px;height:40px;border-radius:50%;
     border:1px dashed var(--line2);display:grid;place-items:center;

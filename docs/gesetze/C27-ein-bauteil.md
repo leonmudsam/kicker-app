@@ -700,6 +700,11 @@ Saison ins Bild (`saisonWaehlerZeigen`): bei dreißig Saisons stand sie
 sonst hinter dem rechten Rand. Mittig steht er nur über die Ränder des
 ersten und letzten Knopfs, nie über `justify-content` — eine mittige Leiste,
 die überläuft, ragt links hinaus, wohin kein Wischen reicht.
+Ein Jahr vor dem letzten ist EIN Knopf, der dessen jüngste Saison wählt und
+damit aufklappt: nach acht Jahren standen sechsundneunzig Monate in einer
+Reihe. Die Chronik-Tabelle wählt ihr Jahr mit derselben Leiste
+(`_lchronJahreHtml`); sie endete beim achten Monat, und ein älterer war in
+ihr nicht mehr zu finden.
 Im Positionsverlauf ist die Karte der Saison ein Knopf, der ihn aufklappt
 (`.posv-info-pill.wahl`); eine andere Saison zeichnet das Blatt an
 derselben Stelle neu, mit offenem Wähler, und auch eine Saison ohne

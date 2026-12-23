@@ -59,11 +59,13 @@ function _posvJetzt(data, pid){
 // Partie tragen eine Marke auf der Achse: ohne sie sah ein Tag ohne Spiel
 // aus wie einer, an dem sich nichts bewegt hat.
 function _buildPositionChartSvg(data){
-  const VB_W = 360, VB_H = 280;
+  const N = data.activeIds.length;
   const ML = 24, MR = 62, MT = 12, MB = 34;
+  // Zweiundzwanzig Einheiten je Platz sind das Gesicht am Ende der Linie. In
+  // einer festen Höhe lagen bei einundzwanzig Spielern alle übereinander.
+  const VB_W = 360, VB_H = Math.max(280, MT + MB + (N - 1) * 22);
   const PW = VB_W - ML - MR;
   const PH = VB_H - MT - MB;
-  const N = data.activeIds.length;
   const D = data.lastDay;
   const xOf = day => ML + (D <= 1 ? PW/2 : (day-1)/(D-1) * PW);
   const yOf = pos => MT + (N <= 1 ? PH/2 : (pos-1)/(N-1) * PH);

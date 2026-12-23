@@ -238,7 +238,7 @@ async function _loadAllDurchlauf(){
     const _today = _standTag();
     if(_fp === _lastLoadFingerprint && _today === _lastLoadDay){
       // Nichts geändert seit dem letzten Tick → UI in Ruhe lassen.
-      setConn(activePlayers().length+' Spieler · '+matches.length+' Partien','ok');
+      setConn(activePlayers().length+' Spieler · '+tausender(matches.length)+' Partien','ok');
       return;
     }
     // Nur ein Speicher, den schon ein Abruf gefüllt hat, kann ihm gleichen:
@@ -269,7 +269,7 @@ async function _loadAllDurchlauf(){
     _overridesVerwerfen();
     // Nur aktive Spieler zählen für Anzeige
     const active=activePlayers();
-    setConn(active.length+' Spieler · '+matches.length+' Partien','ok');
+    setConn(active.length+' Spieler · '+tausender(matches.length)+' Partien','ok');
     // Erst zeichnen, dann archivieren: `autoArchiveSeasons` wartet je
     // abgeschlossenem Monat auf einen Upsert, und am ersten Tag eines Monats
     // stand die Rangliste so lange leer. Ändert das Archiv etwas, wird neu

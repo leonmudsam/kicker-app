@@ -846,9 +846,28 @@ function _rekFeldHtml(d, h){
 // [§C40] — dieselbe Tabelle, nur mit seinen Zeilen. In der Matrix der
 // aktiven Liga stand er sonst zwischen denen, die um die nächste Chronik
 // spielen, und konnte nie mehr eine Zelle dazubekommen.
-function ligaChronikMatrixHtml(){
+// Die Spalten: die letzten acht Monate oder alle Monate des gewählten Jahres
+// (`chronikJahr`), älteste links, wie eine Zeitleiste. Vorher endete die
+// Tabelle beim achten Monat zurück, und ein älterer war in ihr nicht mehr zu
+// finden: nach neun Monaten fehlte der erste, nach zwei Jahren sechzehn.
+const LCHRON_SPALTEN = 8;
+function _lchronSpalten(){
   const all = allSeasonTitles();           // neueste zuerst
-  const cols = all.slice(0, 8).reverse();  // älteste links, wie eine Zeitleiste
+  const imJahr = chronikJahr ? all.filter(T => String(T.sid).slice(0, 4) === chronikJahr) : [];
+  return (imJahr.length ? imJahr : all.slice(0, LCHRON_SPALTEN)).reverse();
+}
+// Die Wahl steht erst da, wenn es mehr Monate gibt, als die Tabelle zeigt.
+// Sie sieht aus wie die Saisonleiste, denn sie tut dasselbe [§C27].
+function _lchronJahreHtml(){
+  const all = allSeasonTitles();
+  if(all.length <= LCHRON_SPALTEN) return '';
+  const jahre = [...new Set(all.map(T => String(T.sid).slice(0, 4)))];
+  const wahl = jahre.includes(chronikJahr) ? chronikJahr : '';
+  return `<div class="saisonwahl" role="tablist" aria-label="Jahr der Chronik wählen">${[''].concat(jahre).map(j =>
+    `<button type="button" role="tab" class="${j === wahl ? 'on' : ''}" aria-selected="${j === wahl}" data-chronikjahr="${esc(j)}">${esc(j || 'Zuletzt')}</button>`).join('')}</div>`;
+}
+function ligaChronikMatrixHtml(){
+  const cols = _lchronSpalten();
   if(!cols.length) return '';
   const rows = _lchronZeilen(cols);
   const aktiv = rows.filter(pid => ligaAktiv(pid));
@@ -856,7 +875,7 @@ function ligaChronikMatrixHtml(){
   // Die Legende nennt die Stufen [§C39]. Sie nannte daneben ihren Wert, 150,
   // 100 und 50; seit jede Chronik außer einer Schattenseite denselben
   // Grundwert bringt, stünde dreimal dieselbe Zahl da.
-  return `${_lchronTabelle(cols, aktiv)}
+  return `${_lchronJahreHtml()}${_lchronTabelle(cols, aktiv)}
     <div class="lchron-lg" aria-hidden="true">${LC_STUFEN.map(st =>
       `<span data-kl="${st}">${esc(CHRONIK_KLASSE_NAME[st])}</span>`).join('')}<span class="live">läuft noch</span></div>`
     + (ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_chronik', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : '');
@@ -962,24 +981,24 @@ function _lchronTabelle(cols, rows){
 }
 // Die Karte der Ruheständler: dieselben Spalten, nur ihre Zeilen [§C40].
 function ruhestandChronikHtml(){
-  const cols = allSeasonTitles().slice(0, 8).reverse();
+  const cols = _lchronSpalten();
   return _lchronTabelle(cols, _lchronZeilen(cols).filter(pid => !ligaAktiv(pid)));
 }
 
 // Ans rechte Ende scrollen: die jüngste Saison interessiert am meisten,
 // ältere holt man sich durch Wischen nach rechts. Nur bei echtem Überlauf —
 // bei vier Saisons passt alles aufs Handy, und ein halb abgeschnittener
-// erster Monat sähe nach Fehler aus statt nach Absicht.
+// erster Monat sähe nach Fehler aus statt nach Absicht. Ein gewähltes Jahr
+// beginnt im Januar: dort will man es von vorn lesen.
 function chronikMatrixScrollen(root){
   (root || document).querySelectorAll('.lchron-wrap').forEach(lw => {
-    if(lw.scrollWidth > lw.clientWidth + 24) lw.scrollLeft = lw.scrollWidth;
+    if(!chronikJahr && lw.scrollWidth > lw.clientWidth + 24) lw.scrollLeft = lw.scrollWidth;
   });
 }
 
 function showLigaChronik(){
   _sheetSetReopen(()=>showLigaChronik());
-  const all = allSeasonTitles();
-  const cols = all.slice(0, 8);
+  const cols = _lchronSpalten();
   const holders = chronicleHolders();
   const recs = CHRONICLES.filter(d => holders[d.id]);
   const recHtml = ligaRekordeHtml(false);
@@ -1010,6 +1029,14 @@ function _bindChronikClicks(root){
   if(!root) return;
   root.querySelectorAll('[data-season-table]').forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); sheetNav(()=>showSeasonTable(el.dataset.seasonTable)); };
+  });
+  root.querySelectorAll('[data-chronikjahr]').forEach(el => {
+    el.onclick = (e) => {
+      e.stopPropagation();
+      if(el.dataset.chronikjahr === chronikJahr) return;
+      chronikJahr = el.dataset.chronikjahr;
+      if(root.id === 'sheet') showLigaChronik(); else _renderNachEingabe();
+    };
   });
   root.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = (e) => { e.stopPropagation(); sheetNav(()=>showPlayer(el.dataset.tplayer)); };
