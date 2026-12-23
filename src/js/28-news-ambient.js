@@ -727,10 +727,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         // 287 Elo" sagte nicht, ob das viel ist. Das Plus steht im Bild.
         title:neg ? `${nameOf(pid)} verliert in 14 Tagen mehr Elo als in sechs Wochen davor`
           : `${nameOf(pid)} holt in 14 Tagen mehr Elo als in sechs Wochen davor`,
-        desc:`Gezählt sind die Elo-Punkte aller Partien seit dem ${seit14}, über die Grenze des Monats hinweg. `
-          + `Zum Vergleich stehen die sechs Wochen davor. `
-          + (neg ? `Genannt wird, wer mindestens ${AUFWIND_MIN_ELO} Elo verliert und mehr als in diesen sechs Wochen.`
-            : `Ein Aufwind braucht mindestens ${AUFWIND_MIN_ELO} Elo und mehr als in diesen sechs Wochen.`),
+        desc:`Es zählt die Elo aus allen Partien seit dem ${seit14}, auch über einen Monatswechsel hinweg. `
+          + `Dabei ist, wer mindestens ${AUFWIND_MIN_ELO} Elo ${neg ? 'verliert' : 'holt'} und mehr als in den sechs Wochen davor.`,
         vv:(neg ? '−' : '+') + Math.abs(plus), vl:'Elo in 14 Tagen',
         dataRef:{ ambientPid:pid, bild:{f:'aufwind', p:pid, v, k, d:plus, vor, g:x.g14, w:x.w14,
           x:[datumFmt(new Date(ab56), 'tm'), datumFmt(now, 'tm')], nb:zweiter, tg} } };
@@ -763,10 +761,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         return {p:y.id, w:z.w14, g:z.g14, e:+z.e14.toFixed(1), hell:y === c ? 1 : 0}; });
       return { cat:'personal', ic:neg ? 'sollMinus' : 'sollPlus', prio:5, anlass:zuletzt(pid),
         title:`${nameOf(pid)} gewinnt ${Math.round(c.v)} Partien ${neg ? 'weniger' : 'mehr'} als erwartet`,
-        desc:`Vor jeder Partie gibt die Elo der Spieler beider Teams jedem Team eine Siegchance. `
-          + `Zusammengezählt ergeben die Chancen der Partien seit dem ${seit14} die erwarteten Siege. `
-          + (neg ? `Genannt wird, wer gegen Schwächere verliert, nicht wer mit Schwachen spielt.`
-            : `Vorn steht, wer gegen Stärkere gewinnt, nicht wer mit Starken spielt.`),
+        desc:`Die Siegchance vor jeder Partie kommt aus der Elo der vier Spieler. `
+          + `Zusammengezählt ergeben die Chancen seit dem ${seit14} die erwarteten Siege.`,
         vv:(neg ? '−' : '+') + Math.round(c.v), vl:neg ? 'Siege weniger als erwartet' : 'Siege mehr als erwartet',
         dataRef:{ ambientPid:pid, bild:{f:'erwartung', z:zeilen,
           fav:[x.fav[0], x.fav[1], +x.fav[2].toFixed(1)], aus:[x.aus[0], x.aus[1], +x.aus[2].toFixed(1)]} } };
@@ -796,9 +792,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         // Quoten als Punkte und nur den Abstand als Zahl.
         title:neg ? `${nameOf(pid)} gewinnt zuletzt ${jetztQ}\u00a0% der Partien statt ${sonst}\u00a0%`
           : `${nameOf(pid)} gewinnt zuletzt ${jetztQ}\u00a0% der Partien`,
-        desc:`Verglichen ist die Siegquote der Partien seit dem ${seit14} mit der ganzen Laufbahn davor. `
-          + `Genannt wird, wer zuletzt ${FORM_MIN_PARTIEN} und davor ${FORM_MIN_LAUFBAHN} Partien gespielt hat, `
-          + (neg ? `unter denen, die nachlassen.` : `unter denen, die zulegen.`),
+        desc:`Die Siegquote seit dem ${seit14} im Vergleich mit der ganzen Laufbahn davor. `
+          + `Dabei ist, wer zuletzt mindestens ${FORM_MIN_PARTIEN} und davor ${FORM_MIN_LAUFBAHN} Partien gespielt hat.`,
         vv:jetztQ + '\u00a0%', vl:'Siegquote in 14 Tagen',
         dataRef:{ ambientPid:pid, bild:{f:'steigung', z:zeilen} } };
     };
@@ -827,8 +822,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const pid = ziehe(r, rng).id, x = von(pid);
       return { cat:'personal', ic:neg ? 'sollMinus' : 'target', prio:4, anlass:neg ? x.klLetzt : x.knLetzt,
         title:`${nameOf(pid)} gewinnt knappe Partien ${neg ? 'seltener' : 'öfter'} als die übrigen`,
-        desc:`Knapp ist eine Partie mit einem Tor Unterschied, also 10:9 oder 9:10. `
-          + `Verglichen wird mit allen übrigen Partien der Laufbahn, ab ${KNAPP_MIN} knappen Partien.`,
+        desc:`Knapp ist eine Partie mit nur einem Tor Unterschied, also 10:9 oder 9:10. `
+          + `Dabei ist, wer mindestens ${KNAPP_MIN} solche Partien gespielt hat.`,
         vv:pct(x.kw / x.kn) + '\u00a0%', vl:'Siegquote in knappen Partien',
         dataRef:{ ambientPid:pid, bild:{f:'anzeige', p:pid, kn:x.kn, kw:x.kw, on:x.on, ow:x.ow} } };
     };
@@ -867,7 +862,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const zahlwort = wort(k);
       return { cat:'personal', ic:neg ? 'sollMinus' : 'target', prio:4, anlass:kn[kn.length - 1][0],
         title:`${zahlwort[0].toUpperCase() + zahlwort.slice(1)} der ${wort(n)} ${W} von ${N} in 30 Tagen waren knapp`,
-        desc:`Knapp ist eine Partie mit einem Tor Unterschied, also 10:9 oder 9:10. `
+        desc:`Knapp ist eine Partie mit nur einem Tor Unterschied, also 10:9 oder 9:10. `
           + `In der ganzen Liga endet etwa ${ordinal(Math.round(1 / ligaQ))} Partie so.`,
         vv:pct(k / n) + ' %', vl:neg ? 'knappe Niederlagen in 30 Tagen' : 'knappe Siege in 30 Tagen',
         dataRef:{ ambientPid:pid, bild:{f:'knappreihe', p:pid, neg:neg ? 1 : 0, n, k, liga:pct(ligaQ),
@@ -951,18 +946,18 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       : `${n} steht zum ersten Mal in der Chronik`;
     const ohne = c.z.filter(y => !y[4] && y[1] !== null).length - 1;
     const desc = c.art === 'erstgold'
-      ? `Legendär ist die höchste Stufe eines Eintrags der Chronik. Im ${monat(letzterT.sid)} kam „${e.name || 'der Eintrag'}“ dazu, `
+      ? `Legendär ist die höchste Stufe der Chronik. Im ${monat(letzterT.sid)} kam „${e.name || 'der Eintrag'}“ dazu, `
         + `nach ${ohne === 1 ? 'einem gewerteten Monat' : wort(ohne) + ' gewerteten Monaten'} ohne legendären Eintrag.`
       : c.art === 'neu'
-      ? `Jeder Monat vergibt die Einträge der Chronik neu. Im ${monat(letzterT.sid)} kam „${e.name || 'der erste Eintrag'}“ dazu, `
+      ? `Die Einträge der Chronik werden jeden Monat neu vergeben. Im ${monat(letzterT.sid)} kam „${e.name || 'der erste Eintrag'}“ dazu, `
         + `nach ${ohne === 1 ? 'einem gewerteten Monat' : wort(ohne) + ' gewerteten Monaten'} ohne.`
-      : (c.art === 'gold' ? `Legendär ist die höchste Stufe eines Eintrags der Chronik. ` : `Jeder Monat vergibt die Einträge der Chronik neu. `)
-        + `Gezählt sind abgeschlossene Monate, der laufende kann bis zum Monatsende noch wechseln. `
+      : (c.art === 'gold' ? `Legendär ist die höchste Stufe der Chronik. ` : `Die Einträge der Chronik werden jeden Monat neu vergeben. `)
+        + `Es zählen nur abgeschlossene Monate. `
         // Verglichen ist mit den Reihen, die gerade laufen: „schaffte das
         // sonst keiner" hieß über Jahre auch alle Reihen davor, und die
         // wurden nie gezählt.
-        + (andere > 0 ? (andere === 1 ? `Gerade steht sonst nur einer so lange in Folge darin.` : `Gerade stehen sonst nur ${wort(andere)} so lange in Folge darin.`)
-          : `Gerade steht sonst keiner so lange in Folge darin.`);
+        + (andere > 0 ? (andere === 1 ? `So lange schafft das gerade sonst nur einer.` : `So lange schaffen das gerade sonst nur ${wort(andere)}.`)
+          : `So lange schafft das gerade sonst niemand.`);
     return { cat:'history', ic:'verlauf', prio:4, title, desc, anlass:schluss,
       vv:String(c.lauf), vl:c.art === 'neu' ? 'erster Eintrag' : c.art === 'erstgold' ? 'erste legendäre' : 'Monate in Folge',
       // So viele Zeilen zu acht Monaten, dass der Monat aus dem Titel im
@@ -1022,8 +1017,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         title:mehr >= 2 ? `${nn} gewinnen ${wort(mehr)} Partien ${wie} als erwartet` : `${nn} gewinnen zusammen ${wie} als erwartet`,
         // Der Satz sagt, woher die Erwartung kommt. „Die Elo der vier ließ
         // 43,7 erwarten" warf die Frage auf, was die Gegner damit zu tun haben.
-        desc:`Vor jeder gemeinsamen Partie gibt die Elo beider Duos eine Siegchance; zusammengezählt sind das die erwarteten Siege. `
-          + `Genannt wird ein Duo ab ${CHEMIE_MIN_PARTIEN} gemeinsamen Partien, das seit dem ${seit14} zusammen spielte.`,
+        desc:`Die Siegchancen vor allen gemeinsamen Partien ergeben zusammen die erwarteten Siege. `
+          + `Dabei sind Duos ab ${CHEMIE_MIN_PARTIEN} gemeinsamen Partien.`,
         vv:(neg ? '−' : '+') + mehr, vl:neg ? 'Siege weniger als erwartet' : 'Siege mehr als erwartet',
         // Ohne zweites Duo im Bild: eine Karte über ein Duo zeigte zwei, und
         // „Julian und Henry · 18 Partien" hatte mit der Aussage nichts zu tun.
@@ -1080,8 +1075,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       const st = L[id].staerker;
       return { cat:'personal', ic:'sideSwap', prio:5, anlass:zuletzt(id),
         title:`${nameOf(id)} steht zuletzt meist ${wo}`,
-        desc:`Verglichen ist, wo ${nameOf(id)} in den Partien seit dem ${seit14} stand, mit allen Partien davor. `
-          + `Stärker heißt: auf dieser Position gewinnt jemand über die ganze Laufbahn gegen die Erwartung mehr als im eigenen Schnitt.`,
+        desc:`Die Partien seit dem ${seit14} im Vergleich mit allen davor. `
+          + `„Stärker“ steht an der Position, auf der ${nameOf(id)} über die ganze Laufbahn besser spielt.`,
         vv:pct(jetztN / x.g14) + '\u00a0%', vl:wo,
         dataRef:{ ambientPid:id, bild:bild(id, 'wechsel', x.aG14 / x.g14, x.aGV / x.gV) } };
     }
@@ -1128,9 +1123,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       // Was gemessen ist und wie das Bild zu lesen ist; die Partie, die die
       // Marke riss, setzt das Blatt aus `mid` dazu, auch unter gespeicherten
       // Karten. Keine Zahl des Bilds: der Schritt steht in dessen Legende.
-      desc: (hit.art === 'partien' ? 'Gezählt ist jede Partie' : 'Gezählt sind die Tore beider Teams')
-        + ` seit dem ersten Spieltag am ${datumFmt(bis[0].created_at, 'tmj')}. Jeder Punkt der Leiste ist eine runde Marke`
-        + ` an dem Tag, an dem sie fiel. Stehen die Punkte enger, kam die Liga schneller voran.`,
+      desc: (hit.art === 'partien' ? 'Es zählt jede Partie' : 'Es zählen die Tore beider Teams')
+        + ` seit dem ersten Spieltag am ${datumFmt(bis[0].created_at, 'tmj')}. Jeder Punkt der Leiste ist eine runde Zahl`
+        + ` an dem Tag, an dem sie erreicht war.`,
       vv:String(hit.n), vl:hit.art === 'partien' ? 'Partien' : 'Tore',
       dataRef:{ bild:{f:'liga', art:hit.art, n:hit.n, mid:hit.m.id, mk, s:_markenSchritt(hit.n, LIGA_MARKE_BASIS[hit.art]),
         summe:[bis.length, tore, new Set(bis.map(m => tagKey(m.created_at))).size]} } };
@@ -1163,7 +1158,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       title:hoeher ? `Im ${M} spielt die Liga mehr Partien je Spieltag als zuletzt`
         : `Im ${M} spielt die Liga so viele Partien je Spieltag wie nie`,
       desc:`Ein Spieltag ist jeder Tag mit mindestens einer Partie. `
-        + (hoeher ? `Mehr waren es zuletzt im ${wort(hoeher)}.` : `Verglichen wird mit jedem Monat davor.`),
+        + (hoeher ? `Mehr waren es zuletzt im ${wort(hoeher)}.` : `Kein Monat davor hatte so viele Partien je Spieltag.`),
       dataRef:{ ambientPids:[], bild:{f:'tempo', mon:zeig.map(k => [k, Math.round(q(k) * 10)]), hl:zeig.length - 1} } };
   }});
 
@@ -1360,8 +1355,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         : c.platz === 2 ? `${nameOf(c.vor)} führt im ${mon} mit ${um} vor ${n}`
         : `${nameOf(c.vor)} liegt im ${mon} ${um} vor ${n} auf Platz 2`;
     }
-    const desc = `Die Tabelle des ${mon} ordnet nach der Elo, die jeden Monat neu beginnt. `
-      + `Verglichen ist mit dem Stand der Vorwoche; genannt wird ab ${SPITZE_MIN_PARTIEN} Partien im Monat.`;
+    const desc = `Die Elo beginnt jeden Monat neu. `
+      + `Verglichen wird mit dem Stand vor einer Woche, ab ${SPITZE_MIN_PARTIEN} Partien im Monat.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
     return { cat:'season', ic:'chartBar', prio:5, title, desc, anlass:zuletzt(c.id),
       vv:String(x.elo), vl:'Elo im ' + mon,
@@ -1405,10 +1400,10 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       : c.art === 'auf' ? `${n} rückt ${nameOf(c.vor)} auf der Ewigen Tafel um ${c.d} Elo näher`
       : c.d === 0 ? `${nameOf(c.vor)} und ${n} stehen auf der Ewigen Tafel gleichauf`
       : `${nameOf(c.vor)} liegt auf der Ewigen Tafel ${c.d} Elo vor ${n}`;
-    const desc = `Die Karriere-Elo ist der Schnitt der Elo am Ende jedes Monats, gewichtet nach den Partien darin. `
+    const desc = `Die Karriere-Elo ist der Schnitt der Elo am Ende jedes Monats. `
       // Der Tag des Vergleichs steht unter dem Podest (`seit`), nicht noch
       // einmal hier.
-      + `Genannt wird ab ${TAFEL_MIN_PARTIEN} Partien der Laufbahn.`;
+      + `Dabei ist, wer mindestens ${TAFEL_MIN_PARTIEN} Partien gespielt hat.`;
     const pids = c.art === 'eng' || c.art === 'auf' ? [c.vor, c.id] : [c.id];
     return { cat:'history', ic:'tafelStein', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(x.elo), vl:'Karriere-Elo',
       dataRef:{ ambientPids:pids, bild:{f:'karriere', hl:pids, seit:datumFmt(new Date(abT), 'tm'),
@@ -1454,8 +1449,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const wortE = {siege:['Siegen', 'Siege', 'Sieg'], partien:['Partien', 'Partien', 'Partie'], tore:['Toren', 'Tore', 'Tor']}[c.art];
     const title = c.an === 'vorbei' ? `${n} überholt ${o} bei den ${wortE[0]} der Laufbahn`
       : `${n} liegt bei den ${wortE[0]} der Laufbahn nur noch ${tausender(String(c.jetztAb))} hinter ${o}`;
-    const desc = `Gezählt ist die ganze Laufbahn. Ein Rennen steht hier, wenn der Zweite seit dem ${datumFmt(new Date(ab30), 'tm')} `
-      + `vorbeizog oder fast ein Drittel des Abstands aufholte.`;
+    const desc = `Es zählt die ganze Laufbahn. Verglichen wird mit dem Stand vom ${datumFmt(new Date(ab30), 'tm')}`;
     const fuehrt = c.an === 'vorbei' ? c.p : c.q, folgt = c.an === 'vorbei' ? c.q : c.p;
     return { cat:'personal', ic:'trendUp', prio:5, title, desc, anlass:zuletzt(c.p), vv:tausender(String(A[c.p][c.art])), vl:wortE[1],
       dataRef:{ ambientPid:c.p, bild:{f:'strecke', art:c.art, an:c.an,
@@ -1493,8 +1487,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const title = alleVerschieden ? `Jeder der ${wort(N)} Monate hatte einen anderen Meister`
       : k === N ? `${nameOf(eins)} holte alle ${wort(N)} Meistertitel der Liga`
       : `${nameOf(eins)} holte ${wort(k)} der ${wort(N)} Meistertitel der Liga`;
-    const desc = `Meister ist, wer einen abgeschlossenen Monat an der Spitze der Elo beendet. `
-      + `Der Vorsprung ist der Abstand zum Zweiten am letzten Tag des Monats.`;
+    const desc = `Meister wird, wer am Ende eines Monats die höchste Elo hat. `
+      + `Der Vorsprung ist der Abstand zum Zweiten am letzten Tag.`;
     return { cat:'history', ic:'trophy', prio:4, title, desc:desc.trim(), anlass:schluss, vv:String(alleVerschieden ? N : k), vl:'Meistertitel',
       // Gezeigt sind die letzten sechs Monate; was davor liegt, fasst `alt`
       // zusammen (Monate davor, davon Titel des Genannten). Nach vierzig
@@ -1530,9 +1524,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const title = c.art === 'spitze' ? (c.ueber ? `${n} überholt ${nameOf(c.ueber)} im Prestige` : `${n} führt im Prestige`)
       : c.art === 'podest' ? `${n} steht im Prestige neu auf Platz ${c.platz}`
       : `${nameOf(c.vor)} liegt im Prestige ${c.d} Punkte vor ${n}`;
-    const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden, und die Leiter des Insigniums teilt es in Stufen. `
+    const desc = `Prestige gibt es für Auszeichnungen, Monatschroniken und Rekorde. `
       // Der Tag des Vergleichs steht im Blatt über dem, was seitdem dazukam.
-      + `Genannt wird ab ${PRESTIGE_MIN} Prestige.`;
+      + `Dabei ist, wer mindestens ${PRESTIGE_MIN} Prestige hat.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
     const stufen = INSIGNIEN.map(s => [s.key, s.min, s.name]);
     return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(x.p)), vl:'Prestige',
@@ -1591,8 +1585,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     // Einen Vormonat ohne eine Partie der Liga gibt es nicht: „Im April
     // holte Maxi keine" stand im ersten Monat.
     const vorGespielt = lage().bis.some(m => (seasonOf(m.created_at) || {}).id === vs);
-    const desc = `Gezählt ist jede Auszeichnung seit Beginn des ${mon}, so wie im Rückblick des Monats. `
-      + `Genannt wird ab ${AUSZ_MIN} Auszeichnungen. `
+    const desc = `Es zählt jede Auszeichnung seit Beginn des ${mon}. `
+      + `Dabei ist, wer mindestens ${AUSZ_MIN} geholt hat. `
       + (vorN ? `Im ganzen ${monatVon(vs)} holte ${n} ${vorN}.` : vorGespielt ? `Im ${monatVon(vs)} holte ${n} keine.` : '');
     // Je Zeile die Felder ihrer Klassen: legendär, selten, gewöhnlich.
     const klassen = x => ['legendary', 'rare', 'common'].map(k => x.posten.filter(p => p.klasse === k).reduce((s, p) => s + p.mal, 0));
@@ -1627,8 +1621,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       : z.serie >= eigen ? `${n} gewinnt ${z.serie} Partien in Folge, so viele wie nie zuvor`
       : null;
     if(!title) return null;
-    const desc = `Gezählt sind Siege in Folge bis zur Karte, mit jedem Partner. `
-      + `Verglichen wird mit der eigenen besten Serie und der längsten eines anderen Spielers der Liga.`;
+    const desc = `Es zählen Siege in Folge, mit jedem Partner. `
+      + `Zum Vergleich stehen die eigene beste Serie und die längste eines anderen Spielers.`;
     return { cat:'personal', ic:'flame', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(z.serie), vl:'Siege in Folge',
       dataRef:{ ambientPid:c.id, bild:{f:'serie', p:c.id, n:z.serie, best:eigen, liga:isFinite(liga) ? liga : null, seit:ab} } };
   }});
@@ -1673,9 +1667,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     if(!vorher) return null;
     const neu = true;
     const title = c.elo >= c.peak ? `${n} steht mit ${c.elo} Elo so hoch wie nie` : `${n} erreichte im ${mon} den eigenen Höchststand`;
-    const desc = `Die Elo beginnt jeden Monat neu. `
-      + `Verglichen ist der Verlauf des ${mon} mit dem höchsten Stand, den ${n} in einem Monat davor erreichte. `
-      + `Genannt wird ab ${GIPFEL_MIN_PARTIEN} Partien im Monat und einem Höchststand von ${GIPFEL_MIN_ELO} Elo.`;
+    const desc = `Verglichen wird mit dem höchsten Stand aus allen Monaten davor. `
+      + `Dabei ist, wer im Monat mindestens ${GIPFEL_MIN_PARTIEN} Partien gespielt und ${GIPFEL_MIN_ELO} Elo erreicht hat.`;
     const tg = tage;
     // Der höchste Stand jedes Monats als Berg, der laufende zuletzt: so hoch
     // wie in keinem Monat zuvor heißt, sein Berg ist der höchste [30c `berge`].
@@ -1725,8 +1718,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const qj = pct(c.x.w / c.x.g), qv = pct(c.y.w / c.y.g);
     return { cat:'season', ic:'steigerung', prio:5, anlass:zuletzt(c.x.id),
       title:`${n} springt von Platz ${pv} im ${monatVon(vs)} auf Platz ${c.i + 1}`,
-      desc:`Verglichen ist der Platz in der Tabelle des ${mon} mit dem Endstand des ${monatVon(vs)}. `
-        + `Die Tabelle ordnet nach der Elo, die jeden Monat neu beginnt; genannt wird ab ${VERGLEICH_MIN_PARTIEN} Partien in beiden Monaten.`,
+      desc:`Der Platz im ${mon} im Vergleich mit dem Endstand des ${monatVon(vs)}. `
+        + `Dabei ist, wer in beiden Monaten mindestens ${VERGLEICH_MIN_PARTIEN} Partien gespielt hat.`,
       vv:'Platz ' + (c.i + 1), vl:'im ' + mon,
       // `q`: die Siegquote beider Monate und die Elo von jetzt, Zeilen im Blatt.
       dataRef:{ ambientPid:c.x.id, bild:{f:'saisons', p:c.x.id, mo:reihe.map(x => [monatVon(x[0]).slice(0, 3), x[1], x[2]]),
@@ -1757,7 +1750,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       : oben.length === 3 ? `Das Podest des ${mv} steht auch im ${mon} vorn`
       : `Vom Podest des ${mv} ${oben.length === 1 ? 'ist' : 'sind'} im ${mon} nur ${_namenListe(oben.map(x => nameOf(x.id)))} vorn`;
     const team2 = team && pm[team[0]] && pm[team[1]] ? `${nameOf(team[0])} und ${nameOf(team[1])}` : '';
-    const desc = `Das Podest ist der Endstand des ${mv}, die Tabelle des ${mon} beginnt wieder bei null. `
+    const desc = `Das Podest zeigt den Endstand des ${mv}. Im ${mon} beginnt die Elo wieder von vorn. `
       + (team2 ? `Team der Saison wurden ${team2}. ` : '') + (meisterVorn ? '' : `Im ${mon} führt ${nameOf(l[0].id)}.`);
     // Der große Wert wechselt mit dem Titel: der Platz des Meisters von
     // jetzt. Die Elo des Vormonats stand über allen Titeln gleich, die Zahl
@@ -1825,9 +1818,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       : `${nameOf(c.vor)} liegt ${wo} knapp vor ${n}`;
     // Der Wert der Rangliste verbindet drei Dinge; „einen Punkt" war ein
     // Wert, den die Karte nicht erklärt. Das Blatt sagt, woraus er besteht.
-    const desc = `Der Wert der Positions-Rangliste verbindet die Siegquote ${wo}, die Leistung gegen die Erwartung und `
-      + `${c.pos === 'atk' ? 'die geschossenen Tore' : 'wenige Gegentore'}, gewogen mit der Erfahrung dort. `
-      + `Verglichen ist mit dem Stand vom ${datumFmt(new Date(abS), 'tm')}; genannt wird ab ${POSITION_MIN} Partien auf der Position.`;
+    const desc = `In den Wert zählen die Siegquote ${wo}, ${c.pos === 'atk' ? 'die eigenen Tore' : 'die Gegentore'}, die Stärke von Partner und Gegnern `
+      + `und wie oft jemand dort spielt. `
+      + `Verglichen wird mit dem Stand vom ${datumFmt(new Date(abS), 'tm')}, ab ${POSITION_MIN} Partien auf der Position.`;
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
     return { cat:'personal', ic:c.pos === 'atk' ? 'bolt' : 'shield', prio:5, title, desc, anlass:zuletzt(c.id), vv:String(x.wert), vl:'Wert ' + wo,
       dataRef:{ ambientPids:pids, bild:{f:'stange', pos:c.pos, hl:pids,
@@ -1868,9 +1861,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const title = c.art === 'voll' ? `${n} spielte jetzt mit jedem der Liga im Duo`
       : `${n} spielte noch nie mit ${_namenListe(c.fehlt.map(nameOf))} im Duo`;
     const desc = c.art === 'voll'
-      ? `Gezählt sind alle Partien als Duo seit der ersten Partie der Liga. Zuletzt kam ${nameOf(c.letzter)} dazu.`
-      : `Gezählt sind alle Partien als Duo, mit jedem, der selbst ${NETZ_MIN_PARTNER} Partien gespielt hat. `
-        + `Wer fehlt, spielte seit dem ${seit14} selbst, das Duo ist also möglich.`;
+      ? `Es zählen alle Partien seit Beginn der Liga. Zuletzt kam ${nameOf(c.letzter)} dazu.`
+      : `Als Partner zählt, wer selbst mindestens ${NETZ_MIN_PARTNER} Partien gespielt hat. `
+        + `Wer noch fehlt, hat seit dem ${seit14} gespielt, das Duo ist also möglich.`;
     return { cat:'personal', ic:'users', prio:4, title, desc, anlass:c.art === 'voll' ? z.mitAb.get(c.letzter) : zuletzt(c.id),
       vv:String(c.n - (c.fehlt || []).length), vl:'von ' + c.n + ' Partnern',
       dataRef:{ ambientPid:c.id, bild:{f:'partnernetz', p:c.id, fehlt:c.fehlt || [], neu:c.letzter || null,
@@ -1899,7 +1892,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const c = ziehe(kand, rng), x = l[c.platz - 1], [a, b] = c.id.split('|');
     const nn = `${nameOf(a)} und ${nameOf(b)}`;
     const title = c.art === 'spitze' ? `${nn} führen die Rangliste der Duos an` : `${nn} stehen bei den Duos neu auf Platz ${c.platz}`;
-    const desc = `Die Rangliste der Duos ordnet nach der Siegquote, dann nach der Torbilanz, ab ${DUOS_AB} gemeinsamen Partien. `
+    const desc = `Vorn steht die beste Siegquote, ab ${DUOS_AB} gemeinsamen Partien. `
       + (c.vorher ? `Am ${seitD} standen die beiden auf Platz ${c.vorher}.` : `Am ${seitD} standen die beiden noch nicht in der Liste.`);
     return { cat:'team', ic:'duo', prio:5, title, desc, anlass:verlauf().duo[c.id].t, vv:pct(x.w / x.g) + '\u00a0%', vl:'Siegquote zusammen',
       dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duoringe', hl:c.id,
@@ -1925,8 +1918,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const liga = Math.max(d.best, ...andere.map(q => D[q].best));
     if(!(d.serie >= liga && andere.length >= VERGLEICH_ANDERE)) return null;
     const title = `${nn} halten mit ${d.serie} Siegen den Rekord der Duos`;
-    const desc = `Gezählt sind die gemeinsamen Siege der beiden in Folge, bis zur Karte. `
-      + `Verglichen wird mit der besten Serie der beiden und der längsten eines anderen Duos.`;
+    const desc = `Es zählen die gemeinsamen Siege in Folge. `
+      + `Zum Vergleich stehen die beste Serie der beiden und die längste eines anderen Duos.`;
     return { cat:'team', ic:'duo', prio:5, title, desc, anlass:d.t, vv:String(d.serie), vl:'Siege in Folge',
       dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'kette', a, b, n:d.serie, best:d.best, liga, w:d.w, g:d.g, seit:datumFmt(new Date((d.l[d.l.length - d.serie] || [d.t])[0]), 'tm')} } };
   }});
@@ -1955,7 +1948,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       .sort((p, q) => q[1] - p[1] || (p[0] < q[0] ? -1 : 1)).slice(0, 3);
     const wochen = Array.from({length:10}, (_, i) => o.l.filter(x => x[0] <= jetzt - (9 - i) * 7 * TAG && x[0] > jetzt - (10 - i) * 7 * TAG).length);
     return { cat:'team', ic:'duo', prio:5, title:`${nn} bilden ein neues Duo`,
-      desc:`Als neu gilt ein Duo, das in den letzten 14 Tagen an mehreren Spieltagen zusammen stand. `
+      desc:`Neu ist ein Duo, das erst in den letzten 14 Tagen an mehreren Spieltagen zusammen gespielt hat. `
         + (o.vor ? 'Davor spielten sie eine einzige Partie zusammen.' : 'Davor spielten sie nie zusammen.'),
       anlass:o.neu[o.neu.length - 1][0], vv:String(o.neu.length), vl:'Partien zusammen',
       dataRef:{ ambientPids:[a, b], pairKind:'team', bild:{f:'duonetz', a, b, v:wochen, n:o.neu.length,
@@ -1990,8 +1983,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const neben = i === 0 ? ks[1] : ks[0], ne = Math.round(D[neben].se[sidJetzt]), [c1, c2] = neben.split('|');
     const title = i === 0 ? `${nn} führen im Rennen um das Team der Saison`
       : `${nn} liegen ${ne - e} Elo hinter ${nameOf(c1)} und ${nameOf(c2)}`;
-    const desc = `Team der Saison wird das Duo, das im ${mon} zusammen die meisten Elo holt, gezählt aus den gemeinsamen Partien. `
-      + `Im Rennen ist ein Duo ab ${DUOSAISON_MIN} gemeinsamen Partien im Monat.`;
+    const desc = `Team der Saison wird das Duo, das im ${mon} zusammen die meiste Elo holt. `
+      + `Dabei sind Duos ab ${DUOSAISON_MIN} gemeinsamen Partien im Monat.`;
     // Je Duo der Verlauf des Monats: die Summe nach jedem Spieltag, an dem
     // es spielte, als Tag des Monats und Elo [30c `teamrennen`].
     const verlaufVon = y => { let sum = 0; const o = new Map();
@@ -2035,10 +2028,10 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const ws = s === c.a ? c.wa : c.wb, wo = s === c.a ? c.wb : c.wa;
     // Die Bilanz steht im Bild; der Satz sagt, was ein Duell ist und was
     // die Zahl im Titel bedeutet.
-    const desc = `Ein Duell ist jede Partie, in der die beiden gegeneinander standen, mit welchem Partner auch immer. `
+    const desc = `Ein Duell ist jede Partie, in der die beiden gegeneinander spielen, egal mit welchem Partner. `
       + (c.art === 'knapp' ? `Das letzte ging an ${nameOf(c.l[c.l.length - 1][1])}.`
         : c.art === 'wende' ? (wo > ws ? `Über alle Duelle liegt ${no} trotzdem noch vorn.` : `Über alle Duelle liegt ${ns} vorn.`)
-        : `Die Serie läuft bis zur jüngsten Begegnung.`);
+        : `Die Serie läuft noch.`);
     return { cat:'rivalry', ic:'crossedSwords', prio:5, title, desc, anlass:c.l[c.l.length - 1][0], vv:String(c.n), vl:c.art === 'knapp' ? 'Duelle' : 'Siege',
       dataRef:{ ambientPids:[c.a, c.b], pairKind:'duell', bild:{f:'rivale', a:c.a, b:c.b, wa:c.wa, wb:c.wb, art:c.art, h:s === c.b ? 'b' : 'a',
         z:c.l.slice(-12).map(e => e[1] === c.a ? 'a' : 'b').join('')} } };
@@ -2073,8 +2066,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     // Welche Quelle trug: ab drei Fünfteln dessen, was dazukam.
     const plus = c.t.map(v => Math.max(0, v)), summe = plus.reduce((a, v) => a + v, 0), k = plus.indexOf(Math.max(...plus));
     const haupt = summe > 0 && plus[k] / summe >= .6 ? ['auszeichnung', 'monat', 'rekord'][k] : null;
-    const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden. Gezählt ist, was seit dem ${seit14} dazukam; `
-      + `ein verlorener Rekord zieht ab. Genannt wird ab ${QUELLEN_MIN} Prestige.`
+    const desc = `Es zählt das Prestige seit dem ${seit14}, und ein verlorener Rekord zieht ab. `
+      + `Dabei ist, wer mindestens ${QUELLEN_MIN} geholt hat.`
       + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
     const zeilen = r.slice(0, 3);
     return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(c.d)), vl:'Prestige',
@@ -2117,8 +2110,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     // anderer ist: daran liegt die Überraschung.
     const meiste = Object.keys(seq).sort((a, b) => siegeBis(seq[b], seq[b].length) - siegeBis(seq[a], seq[a].length)
       || nameOf(a).localeCompare(nameOf(b), 'de'))[0];
-    const desc = `Verglichen ist jeder, der so viele Partien gespielt hat, nach genau dieser Zahl. Gezählt wird ab ${TEMPO_MIN} Partien `
-      + `in Schritten von ${TEMPO_SCHRITT}.` + (meiste && meiste !== c.id ? ` Die meisten Siege der Laufbahn hat ${nameOf(meiste)}.` : '');
+    const desc = `Verglichen werden alle, die mindestens ${N} Partien gespielt haben, nach ihren ersten ${N}.` + (meiste && meiste !== c.id ? ` Die meisten Siege der Laufbahn hat ${nameOf(meiste)}.` : '');
     // Der Genannte und die zwei Besten außer ihm, je mit seiner Kurve der
     // Siege über die ersten N Partien in TEMPO_PUNKTE Schritten.
     const andere = c.feld.filter(x => x.id !== c.id).sort((a, b) => b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de')).slice(0, 2);
@@ -2165,7 +2157,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       v.push(q);
     }
     const title = `${n} steigt in ${c.mk[1]} bis zum ${P.insignie.name} auf`;
-    const desc = `Prestige kommt aus Auszeichnungen, Monatschroniken und Rekorden, und die Leiter des Insigniums teilt es in Stufen. `
+    const desc = `Prestige gibt es für Auszeichnungen, Monatschroniken und Rekorde. `
       // Was bis zur nächsten Stufe fehlt, steht im Blatt darunter am
       // Zeichen, mit dem Stand von heute; im Satz stand der Rest vom Tag der
       // Ziehung, und beide Zahlen lagen auseinander.
@@ -2237,7 +2229,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         // Satz standen dieselben Quoten wie im Bild darunter.
         desc: (fuehrend ? `Zur Halbzeit führt ${nameOf(fuehrend.pid)} die Tabelle des Monats an. ` : '')
           + (sturm.length && abwehr.length
-            ? `Gemessen ist je Position die Siegquote im Monat bis heute, ab ${HALBZEIT_MIN_PARTIEN} Partien dort.`
+            ? `Je Position steht vorn, wer dort in diesem Monat die beste Siegquote hat, ab ${HALBZEIT_MIN_PARTIEN} Partien.`
             : `Die Monatschroniken bleiben bis zum Ende des Monats offen.`),
         vv:String(offen), vl:'noch offen',
         dataRef:{ ambientPid: fuehrend ? fuehrend.pid : null, seasonTable:sid,

@@ -186,32 +186,32 @@ const ERKLAERKARTEN = {
   // Unterschied, den es nicht gab. Die Chronik-Karte versprach, ein Tippen
   // öffne den Eintrag; es öffnet den Monat.
   liga:      ['chartBar', 'Die Liga', () =>
-    `Die Rangliste der Saison, der Woche, des Spieltags oder der ganzen Laufbahn. Ein Tippen öffnet das Profil. Jede Partie verschiebt die Elo der vier Spieler nach Ausgang und der Stärke von Partner und Gegnern; jede Saison beginnt bei der Start-Elo.`],
+    `Die Rangliste der Saison, der Woche, des Spieltags oder der ganzen Laufbahn. Ein Tippen öffnet das Profil. Jede Partie verändert die Elo der vier Spieler. Ein Sieg gegen Stärkere bringt mehr als einer gegen Schwächere. Mit jedem Monat beginnt die Elo neu.`],
   ligaDuos:  ['handshake', 'Die Duos der Saison', () =>
-    `Die Duos der Saison, geordnet nach der Elo, die beide zusammen gewonnen oder verloren haben. Ein Duo zählt ab <b>${DUOS_SAISON_AB} gemeinsamen Partien</b>. Ein Tippen öffnet die gemeinsame Bilanz.`],
+    `Die Duos der Saison, geordnet nach der Elo aus ihren gemeinsamen Partien. Ein Duo zählt ab <b>${DUOS_SAISON_AB} gemeinsamen Partien</b>. Ein Tippen öffnet die gemeinsame Bilanz.`],
   tafel:     ['temple', 'Die Ewige Tafel', () =>
-    `Die Karriere-Elo über alle Saisons, der gewichtete Schnitt der Saisonenden. Ein Tippen öffnet das Profil. Darüber stehen die Titel und Bestwerte der Liga.`],
+    `Die Liga über alle Saisons, geordnet nach der <b>Karriere-Elo</b>. Sie ist der Schnitt der Elo am Ende jeder Saison. Ein Tippen öffnet das Profil. Darüber stehen die Titel und Bestwerte der Liga.`],
   positionen:['posSturm', 'Sturm und Abwehr', () =>
-    `Wer auf welcher Position der Stärkste der Liga ist. Ein Tippen öffnet das Profil. Der Wert verbindet die Siegquote dort, die Leistung gegen die Erwartung, die Tore und wie oft jemand dort stand.`],
+    `Wer im Sturm und wer in der Abwehr am stärksten ist. Ein Tippen öffnet das Profil. In den Wert zählen die Siegquote auf der Position, die Tore, die Stärke von Partner und Gegnern und wie oft jemand dort spielt.`],
   // „Awards" und nicht „Auszeichnungen": Auszeichnungen heißen in Profil
   // und Prestige die Abzeichen des Katalogs, Awards die Wertungen eines
   // Zeitraums. Die Karte nannte die Awards „Auszeichnungen".
   awards:    ['trophy', 'Die Awards', () =>
-    `Die Awards des gewählten Zeitraums: jede Kachel stellt eine Frage an die Partien dieser Saison oder Woche. Ein Tippen zeigt die ersten drei und den Verlauf. Darunter stehen die Wertungen, die niemand gern hält.`],
+    `Wer in der gewählten Saison oder Woche in einer Wertung vorn liegt. Ein Tippen zeigt die ersten drei und den Verlauf. Weiter unten stehen die Wertungen, die niemand gern gewinnt.`],
   rekorde:   ['rekord', 'Die Liga-Rekorde', () =>
     // Das Tor der Liga steht im Satz: in einer neuen Liga war der Reiter
     // leer, und nichts sagte, ab wann sich das ändert.
-    `Bestwerte über alle Saisons. Vergeben werden sie ab <b>${CHRON_MIN_GAMES} Partien</b> der Liga; danach zählt die Bedingung der Karte. Ein Tippen zeigt, wie gezählt wird. Wer einen Rekord übertrifft, nimmt ihn dem bisherigen Halter ab.`],
+    `Die Bestwerte über alle Saisons. Es gibt sie, sobald die Liga <b>${CHRON_MIN_GAMES} Partien</b> gespielt hat. Ein Tippen zeigt, wie gezählt wird. Wer einen Rekord übertrifft, löst den bisherigen Halter ab.`],
   chronik:   ['scroll', 'Die Chronik', () =>
-    `Jeder Monat schreibt Einträge für das, worin jemand besonders war. Ein Eintrag zählt ab <b>${CHRONIK_MIN_SPIELE} Partien im Monat</b>. Ein Tippen öffnet den Monat. Auszeichnungen, Chronik-Einträge und Rekorde ergeben zusammen das Prestige.`],
+    `Was jemand in einem Monat besonders gemacht hat. Dabei ist, wer mindestens <b>${CHRONIK_MIN_SPIELE} Partien im Monat</b> spielt. Ein Tippen öffnet den Monat. Auszeichnungen, Chronik und Rekorde ergeben zusammen das Prestige.`],
   teams:     ['handshake', 'Die Duos der Liga', () =>
-    `Jedes Duo über alle Saisons, gezählt nur aus den Partien, die beide zusammen gespielt haben. Ein Duo zählt ab <b>${DUOS_AB} gemeinsamen Partien</b>. Ein Tippen öffnet die gemeinsame Bilanz.`],
+    `Die Duos über alle Saisons. Es zählen nur die gemeinsamen Partien. Ein Duo zählt ab <b>${DUOS_AB} gemeinsamen Partien</b>. Ein Tippen öffnet die gemeinsame Bilanz.`],
   verlauf:   ['verlauf', 'Der Verlauf', () =>
-    `Jede Partie der Liga, die neueste zuerst. Ein Tippen zeigt, wie sich die Elo der vier Spieler verändert hat und warum.`],
+    `Alle Partien der Liga, die neueste zuerst. Ein Tippen zeigt, wie sich die Elo der vier Spieler verändert hat und warum.`],
   eingabe:   ['edit', 'Eine Partie eintragen', () =>
-    `Vier Spieler mit ihrer Position und die Tore beider Teams. Gespeichert verschiebt die Partie die Elo und steht im Verlauf und in den News.`],
+    `Vier Spieler, ihre Positionen und die Tore beider Teams. Nach dem Speichern steht die Partie im Verlauf und in den News, und die Elo ist neu.`],
   formel:    ['neuRechnen', 'Die Elo-Formel', () =>
-    `Die Regler bestimmen, wie stark eine Partie die Elo bewegt. Eine Änderung gilt für neue Partien, bis alle neu berechnet werden.`],
+    `Die Regler bestimmen, wie stark eine Partie die Elo verändert. Eine Änderung gilt nur für <b>neue Partien</b>.`],
 };
 // Die Karte eines Reiters. Mit `leer` ist sie der einzige Inhalt einer
 // leeren Ansicht und lässt nach dem Schließen die Zeile `leer` stehen; der
@@ -233,46 +233,46 @@ function erklaerKarte(key, leer){
 // Dieselbe Schwelle steht hier wie dort fett und aus derselben Konstante.
 const HILFE = {
   liga: {titel:'Die Liga', absaetze:[
-    () => `<b>Saison</b> ist der laufende Monat; jeder beginnt ihn mit der Start-Elo. <b>Woche</b> ist die laufende Kalenderwoche; sie zählt ab ihrem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>, vorher gibt es keinen Player of the Week. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Ewige Tafel mit der Karriere-Elo über alle Saisons.`,
+    () => `<b>Saison</b> ist der laufende Monat. Zu Beginn starten alle mit derselben Elo. <b>Woche</b> geht von Montag bis Sonntag. Einen Player of the Week gibt es ab dem <b>${WOCHE_MIN_SPIELTAGE}. Spieltag</b>. <b>Tag</b> zeigt den Spieltag, <b>Gesamt</b> die Ewige Tafel über alle Saisons.`,
     // Die Karriere-Elo stand nur als Name in der Hilfe; wie sie entsteht,
     // stand allein im Kommentar der Engine (_eloErgebnis), und die Tafel
     // las sich wie die Elo von heute.
-    'Die <b>Karriere-Elo</b> ist der Schnitt der Elo, mit der jemand jede Saison beendet hat, gewichtet nach den Partien darin: ein Monat mit 30 Partien zählt dreißigmal so viel wie einer mit einer. Die laufende Saison zählt mit dem Stand von heute. Ein Monat mit wenigen Partien verschiebt sie deshalb kaum.',
-    'Jede Partie verschiebt die Elo der vier Spieler. Wie viel, hängt von der Elo aller vier ab: ein Sieg gegen Stärkere bringt mehr, eine Niederlage gegen Schwächere kostet mehr.',
+    'Die <b>Karriere-Elo</b> ist der Schnitt der Elo am Ende jeder Saison. Ein Monat mit vielen Partien zählt dabei mehr als einer mit wenigen. Die laufende Saison zählt mit dem Stand von heute.',
+    'Jede Partie verändert die Elo der vier Spieler. Ein Sieg gegen Stärkere bringt mehr, eine Niederlage gegen Schwächere kostet mehr.',
     // Die Leiste steht nur in Gesamt (metrikLeisteHtml); der Satz klang,
     // als sortiere sie auch Saison, Woche und Tag.
-    'In <b>Gesamt</b> sortiert die Leiste über der Liste um: Elo, Siegquote, Torbilanz, Prestige, Partien. <b>Spieler</b> und <b>Teams</b> wechseln zwischen Einzelnen und Duos. Ein Tippen auf einen Namen öffnet das Profil.',
-    'Partien trägt das Plus unten rechts ein.']},
+    '<b>Spieler</b> und <b>Teams</b> wechseln zwischen Einzelnen und Duos. In <b>Gesamt</b> lässt sich die Liste auch nach Siegquote, Torbilanz, Prestige und Partien ordnen. Ein Tippen auf einen Namen öffnet das Profil.',
+    'Eine neue Partie kommt über das Plus unten rechts dazu.']},
   positionen: {titel:'Sturm und Abwehr', absaetze:[
-    'Wer auf welcher Position der Stärkste der Liga ist, getrennt nach Sturm und Abwehr. Die Position kommt aus der Aufstellung jeder Partie.',
-    'Der Wert verbindet vier Dinge: die Siegquote auf dieser Position, die Leistung gegen die Erwartung, gemessen an Partner und Gegnern, die Tore, vorne die eigenen und hinten die zugelassenen, und die Erfahrung, also wie oft jemand dort gespielt hat.',
-    '<b>▲</b> heißt über, <b>▼</b> unter der Erwartung. Gerechnet wird über alle Partien.',
+    'Zwei Ranglisten über alle Saisons: wer im Sturm und wer in der Abwehr am stärksten ist.',
+    'In den Wert zählen die <b>Siegquote</b> auf der Position, die <b>Tore</b> (im Sturm die eigenen, in der Abwehr die Gegentore), die <b>Stärke</b> von Partner und Gegnern und wie <b>oft</b> jemand dort spielt.',
+    '<b>▲</b> heißt: gewinnt dort mehr, als die Elo erwarten lässt. <b>▼</b> heißt: weniger.',
     // Die Rollen-Landkarte rechnet seit dem Positionsprofil [§C44] nicht mehr
     // mit diesem Wert; der Absatz nannte nur das Profil und ließ glauben, die
     // Landkarte darüber kreuze die beiden Ranglisten.
-    'Der Wert vergleicht die Liga auf einer Position. Auf welcher Position jemand selbst stärker ist, sagen das Positions-Profil im Profil und die Rollen-Landkarte über der Liste. Die Landkarte stellt jeden danach auf, wie oft er im Sturm steht und wo er, gemessen am eigenen Schnitt, besser spielt.']},
+    'Auf welcher Position jemand selbst besser ist, zeigen das Profil und die Rollen-Landkarte über der Liste.']},
   awards: {titel:'Awards, Rekorde, Chronik', absaetze:[
-    '<b>Awards</b> gelten einem Zeitraum, der Saison oder der Woche. Jede Kachel stellt eine Frage. Ein Tippen zeigt die ersten drei und den Verlauf.',
-    () => `<b>Rekorde</b> sind Bestwerte über alle Saisons, vergeben ab <b>${CHRON_MIN_GAMES} Partien</b> der Liga. Wer einen übertrifft, nimmt ihn dem bisherigen Halter ab. Ein Tippen zeigt, wie gezählt wird.`,
+    '<b>Awards</b> gelten für eine Saison oder eine Woche. Ein Tippen zeigt die ersten drei und den Verlauf.',
+    () => `<b>Rekorde</b> sind die Bestwerte über alle Saisons. Es gibt sie, sobald die Liga <b>${CHRON_MIN_GAMES} Partien</b> gespielt hat. Wer einen Rekord übertrifft, löst den bisherigen Halter ab.`,
     // Kein Etikett mit Doppelpunkt: „Chronik: jeder Monat …" war der
     // einzige Absatz, der so anfing.
-    () => `Die <b>Chronik</b> schreibt jeden Monat Einträge für das, worin jemand besonders war; ein Eintrag zählt ab <b>${CHRONIK_MIN_SPIELE} Partien im Monat</b>. Ein Tippen öffnet den Monat.`,
-    'Auszeichnungen, Chronik-Einträge und Rekorde ergeben zusammen das Prestige und damit das Insignium am Wappen.']},
+    () => `Die <b>Chronik</b> hält fest, was jemand in einem Monat besonders gemacht hat. Dabei ist, wer mindestens <b>${CHRONIK_MIN_SPIELE} Partien im Monat</b> spielt.`,
+    'Auszeichnungen, Chronik und Rekorde bringen <b>Prestige</b>. Mit dem Prestige steigt das <b>Insignium</b>, das Zeichen am Profilbild.']},
   teams: {titel:'Die Duos der Liga', absaetze:[
-    () => `Jedes Duo ab <b>${DUOS_AB} gemeinsamen Partien</b>, sortiert nach Siegquote, Torbilanz oder Elo-Zuwachs; <b>Schlechteste</b> dreht die Reihenfolge um.`,
+    () => `Alle Duos ab <b>${DUOS_AB} gemeinsamen Partien</b>, geordnet nach Siegquote, Torbilanz oder Elo. <b>Schlechteste</b> dreht die Reihenfolge um.`,
     // Das Netz färbt nach der Leistung gegen die Erwartung, nicht nach der
     // Siegquote; der Satz sagte nur „wie oft", und Grün und Rot blieben
     // ohne Erklärung.
-    'Ein Tippen auf ein Duo öffnet die gemeinsame Bilanz: Partien, Elo und welche Aufstellung besser läuft. Das Netz der Duos zeigt, wer mit wem wie oft spielt und ob ein Duo zusammen besser oder schlechter spielt, als die Elo aller vier erwarten lässt.']},
+    'Ein Tippen auf ein Duo öffnet die gemeinsame Bilanz mit Partien, Elo und der besseren Aufstellung. Das Netz der Duos zeigt, wer wie oft zusammen spielt. Grün heißt besser, Rot schlechter, als die Elo erwarten lässt.']},
   verlauf: {titel:'Der Verlauf', absaetze:[
-    'Jede Partie, die neueste zuerst; oben lässt sich nach einem Spieler filtern.',
-    'Ein Tippen auf eine Partie zeigt, wie sich die Elo der vier Spieler verändert hat und warum. Dort lässt sie sich bearbeiten oder löschen; die Liga rechnet danach neu.']},
+    'Alle Partien, die neueste zuerst. Oben lässt sich ein Spieler auswählen.',
+    'Ein Tippen auf eine Partie zeigt, wie sich die Elo der vier Spieler verändert hat und warum. Dort lässt sie sich auch bearbeiten oder löschen.']},
   eingabe: {titel:'Eine Partie eintragen', absaetze:[
-    'Vier Spieler wählen, je Team zwei, und für jeden die Position: Sturm oder Abwehr.',
-    'Die Tore beider Teams eintragen. Vor dem Speichern zeigt die Vorschau, wie viel Elo die Partie bringt und kostet.']},
+    'Vier Spieler wählen, zwei je Team, einer im Sturm und einer in der Abwehr.',
+    'Dann die Tore beider Teams eintragen. Die Vorschau zeigt schon vor dem Speichern, wie sich die Elo ändert.']},
   formel: {titel:'Die Elo-Formel', absaetze:[
-    'Die Regler bestimmen, wie stark eine Partie die Elo bewegt; unter „So wirken die Regler" steht jeder einzeln.',
-    'Eine Änderung gilt für neue Partien. „Alle Partien neu berechnen" wendet sie auf die ganze Liga an.',
+    'Die Regler bestimmen, wie stark eine Partie die Elo verändert. Was jeder tut, steht unter „So wirken die Regler".',
+    'Eine Änderung gilt nur für <b>neue Partien</b>. „Alle Partien neu berechnen" ändert auch die alten.',
     'Sicherung und Export speichern eine Kopie der Liga als Datei.']},
 };
 function hilfeKnopf(key){

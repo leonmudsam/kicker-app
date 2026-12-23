@@ -1412,7 +1412,7 @@ function _spTachoBild(d){
       <path class="sp-ta-g" d="M10 50A40 40 0 0 1 90 50"/><path class="sp-ta-f" d="M10 50A40 40 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}"/>
       <g class="sp-ta-t">${ticks}</g><g class="sp-ta-n" style="--w:${(d.pct / 100 * 180 - 90).toFixed(1)}deg"><line x1="50" y1="50" x2="50" y2="17"/><circle cx="50" cy="50" r="3.2"/></g></svg>
       <b class="num">${_spZahl(d.pct)} %</b><span>Siegchance vorher</span></div>
-    <div class="sp-ta-r">${_spChips(d.W)}${_spSt(d)}<em>${d.klar ? 'so klar wie erwartet' : 'knapper als die Rechnung'}</em></div></div>`
+    <div class="sp-ta-r">${_spChips(d.W)}${_spSt(d)}<em>${d.klar ? 'so klar wie erwartet' : 'knapper als erwartet'}</em></div></div>`
     + _spNz(d.W, d.L);
 }
 function _spStreuBild(d){

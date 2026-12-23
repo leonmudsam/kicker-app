@@ -393,7 +393,7 @@ function showDisziplin(tid, sid){
     saetze:[def.wie ? esc(def.wie) : '',
       wenigTage ? `Der Bonus zählt voll ab ${_zahlwortDe(CHRONIK_VOLL_TAGE)} eigenen Spieltagen im Monat. `
         + `${esc(pname(eigene[0].pid))} hat ${wenigTage === 1 ? 'einen' : _zahlwortDe(wenigTage)}, darum zählt er zu ${Math.round(100 * Math.sqrt(wenigTage / CHRONIK_VOLL_TAGE))}\u00a0%.` : '',
-      schattenM ? `„${esc(schattenM.name)}“ wiegt in diesem Monat schwerer. Diese Chronik bleibt in der Tafel, bringt aber kein Prestige.` : '',
+      schattenM ? `„${esc(schattenM.name)}“ zählt in diesem Monat stärker. Diese Chronik bleibt stehen, bringt aber kein Prestige.` : '',
       loescht.length ? `Wiegt in diesem Monat schwerer als ${esc(_namenListe(loescht.map(a => '„' + a.name + '“')))}. ${
         loescht.length === 1 ? 'Sie bleibt' : loescht.length === 2 ? 'Beide bleiben' : 'Alle bleiben'} in der Tafel, ${esc(pname(eigene[0].pid))} bekommt dafür aber kein Prestige.` : ''],
     zeilen:[klasse ? ['Klasse', esc(klasse)] : null,
@@ -409,10 +409,8 @@ function showDisziplin(tid, sid){
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:monatSchatten ? 'rot' : 'gold', titel:def.name,
       unter:'Monatschronik · ' + seasonLabel(sid) + (T.live ? ' · läuft noch' : '')})}
-    ${/* Das Prozentzeichen bleibt an seiner Zahl: „mindestens 75" stand am
-         Zeilenende und „%" allein am Anfang der nächsten. */''}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
+      <span class="c">${bedingungHtml(def.cond)}</span>
       ${/* Der Beiname gehört zur Wertung und nicht zu ihren Zahlen [§C39]:
             er steht bei der Bedingung. Er heißt nie wie die Wertung. */
         def.beiname ? `<span class="chron-kose"><i>Beiname im Profil</i>`
@@ -460,7 +458,7 @@ function showChronicle(cid){
   // Rekord eines Spielers, kleiner gestaffelt. Steht dort weniger als der
   // Grundwert, sagt die Zeile darunter, warum.
   const q = h ? rekordQuelleVon(h.pid, cid) : null;
-  const prestige = def.basis <= 0 ? 'Keins. Eine Schattenseite zählt nichts und zieht nichts ab.'
+  const prestige = def.basis <= 0 ? 'Keins. Eine Schattenseite bringt nichts und zieht nichts ab.'
     : !q ? `<b class="num">${def.basis}</b> für den, der ihn aufstellt`
     : (() => {
         const n = esc(pname(h.pid)), warum = [];
@@ -516,14 +514,14 @@ function showChronicle(cid){
   // „noch niemand", und woran es lag, stand nirgends.
   const tor = rekordTor();
   const leer = tor.offen ? 'Diesen Rekord hat noch niemand erreicht'
-    : `Die Rekorde werden vergeben, sobald die Liga ${CHRON_MIN_GAMES} Partien gespielt hat. Bisher sind es ${tor.n}.`;
+    : `Rekorde gibt es, sobald die Liga ${CHRON_MIN_GAMES} Partien gespielt hat. Bisher sind es ${tor.n}.`;
   // Die Frage, dann die Antwort als Podest, darunter der Beleg des Halters
   // und wer dahinter liegt [§C45]. Die Überschrift „Die Tafel" mit „11 von
   // 11 in der Wertung" fällt weg: das Podest ist die Tafel.
   openSheet(`
     ${blattKopfHtml({ic:def.ic, ton:rekTon, titel:def.name, unter:'Liga-Rekord · ' + CHRON_KINDS[def.kind].label})}
     <div class="chron-hero" style="--tt:${t.c};--ttr:${t.rgb}">
-      <span class="c">${esc(def.cond).replace(/ %/g, '\u00A0%')}</span>
+      <span class="c">${bedingungHtml(def.cond)}</span>
     </div>
     ${rang.length
       ? _chronPodestHtml(rang.map(r => ({pid:r.pid, wert:_chronKurz(r.ev), zeit:r.zeit, v:r.wert})))

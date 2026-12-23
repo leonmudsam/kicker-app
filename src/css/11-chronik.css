@@ -40,6 +40,7 @@
      `text-size-adjust:100%` vergrößert sie nichts mehr. */
   .tnote{font-size:13px;color:var(--muted);border-left:2px solid var(--line2);
     padding:2px 0 2px 10px;margin:10px 0;line-height:1.5}
+  .tnote b{color:var(--ink2);font-weight:700}
   .tempty{background:var(--surface);border:1px solid var(--line);border-radius:12px;
     padding:11px 13px;font-size:13px;color:var(--ink2);margin-top:8px}
   .tempty span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;
@@ -461,7 +462,8 @@
      Antwort. Das Zeichen trägt der Kopf (blattKopfHtml). */
   .chron-hero{display:flex;align-items:center;gap:12px;margin:14px 0 16px;
     border-left:2px solid rgba(var(--ttr),.6);padding:2px 0 2px 12px}
-  .chron-hero .c{font-size:14px;color:var(--ink);line-height:1.5}
+  .chron-hero .c{font-size:14px;color:var(--ink2);line-height:1.5}
+  .chron-hero .c b{color:var(--ink);font-weight:700}
 
   /* ── Avatar-Status-Ring (§13.7) ───────────────────────────────────── */
   /* Nur im Spielerprofil. In der Rangliste stünde er doppelt: Team of the

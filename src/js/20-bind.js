@@ -238,7 +238,7 @@ function bind(){
   if(recalcBtn) recalcBtn.onclick=async()=>{
     if(!(await bestaetigen({ic:'alert', gefahr:true, ja:'Neu berechnen',
       titel:'Alle Partien neu berechnen?',
-      text:'Die gespeicherte Elo jeder Partie wird mit den aktuellen Reglern überschrieben. Vergangene Saisons und Auszeichnungen können sich dadurch ändern. Das lässt sich nicht rückgängig machen.'}))) return;
+      text:'Die Elo jeder Partie wird mit den aktuellen Reglern neu berechnet. Alte Saisons und Auszeichnungen können sich dadurch ändern. Das lässt sich nicht rückgängig machen.'}))) return;
     toast('Alle Partien werden neu berechnet …');
     await persistRecalc(matches);
     toast('Neuberechnung abgeschlossen','ok');
@@ -394,7 +394,7 @@ function bindSlider(id,key,toState,toLabel){
       // Regler und Anzeige zurück auf den Wert, der in der Liga gilt: die
       // Einstellungen zeichnen sich aus `cfg`, und das ist unverändert.
       if(tab==='settings') render();
-      toast('Nicht gespeichert','err',{sub:'Die Einstellung konnte nicht in die Liga geschrieben werden und gilt deshalb nirgends.'});
+      toast('Nicht gespeichert','err',{sub:'Die Einstellung konnte nicht gespeichert werden. Es gilt weiter der alte Wert.'});
       return;
     }
     cfg[key]=newVal;

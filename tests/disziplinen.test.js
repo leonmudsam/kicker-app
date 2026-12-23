@@ -1310,6 +1310,34 @@ const _torText = JSON.parse(K.eval(`JSON.stringify(SEASON_TITLES.filter(t => {
     && !/^ (je|in jede[mr]|in dieser|an diesem|am Tag|an beiden Tagen|als |im Vormonat)/.test(m[2] || '')) falsch = true; }
   return falsch; }).map(t => t.id + ': ' + t.cond))`));
 ok(_torText.length === 0, 'keine Bedingung nennt fuer den Monat weniger als fuenfzehn Partien', _torText.join(' · '));
+// ── Die Texte sind einfach, und die Bedingung zeigt ihre Zahl ─────────
+// Der Katalog erklärte sich in Sätzen wie „Zwei aufeinanderfolgende eigene
+// Spieltage nebeneinander. Gesucht ist der größte Sprung nach oben", die
+// Hilfe mit „gewichtet nach den … darin" und „die Leistung gegen die
+// Erwartung". Und im Blatt stand die Zahl, an der eine Bedingung hängt,
+// so leise wie jedes andere Wort darin.
+const _einfach = JSON.parse(K.eval(`JSON.stringify((function(){
+  const steif = /Gefragt ist|Gesucht ist|Gewertet wird|Genannt wird|Gezählt sind|Rechnung|gewichtet|gewogen|gemittelt|Mitspieler|Pleite|nebeneinander|Leistung gegen die Erwartung|verschiebt|verbindet/;
+  const f = [], bed = [];
+  const satz = t => String(t).replace(/<[^>]*>/g, '').split(/(?<=[.:]) (?=[A-ZÄÖÜ„▲▼])/);
+  const pruef = (wo, t, zeichen) => { const m = String(t).match(steif); if(m) f.push(wo + ' „' + m[0] + '“');
+    satz(t).forEach(z => { if(z.length > zeichen) f.push(wo + ' Satz mit ' + z.length + ' Zeichen: ' + z); }); };
+  DISZIPLINEN.forEach(d => [d.monat, d.allzeit].filter(Boolean).forEach(x => {
+    if(x.wie){ pruef(d.id + '.wie', x.wie, 140); if(x.wie.length > 210) f.push(d.id + '.wie hat ' + x.wie.length + ' Zeichen'); }
+    if(!x.cond) return;
+    pruef(d.id + '.cond', x.cond, 210);
+    const h = bedingungHtml(x.cond), n = (h.match(/<b>/g) || []).length;
+    if(h.replace(/<\\/?b>/g, '') !== esc(x.cond).replace(/ %/g, '\\u00A0%')) bed.push(d.id + ' ändert den Text');
+    if(n > 1 || (n === 0 && /\\d/.test(x.cond))) bed.push(d.id + ' ' + n + ' fette Stellen: ' + x.cond);
+    if(/(mindestens|höchstens) \\d/i.test(x.cond) && !/(mindestens|höchstens) <b>/i.test(h)) bed.push(d.id + ' fett an der falschen Stelle: ' + h);
+  }));
+  Object.keys(HILFE).forEach(k => HILFE[k].absaetze.forEach((a, i) => pruef('Hilfe ' + k + ' ' + (i + 1), typeof a === 'function' ? a() : a, 180)));
+  Object.keys(ERKLAERKARTEN).forEach(k => pruef('Karte ' + k, ERKLAERKARTEN[k][2](), 180));
+  return {f, bed, bsp:bedingungHtml('Siegquote mindestens 20 Prozentpunkte unter der des Vormonats, ab 8 am Tag')};
+})())`));
+ok(!_einfach.f.length, 'Katalog, Hilfe und Erklärkarten sprechen in kurzen Sätzen ohne steife Wendungen', _einfach.f.slice(0, 5).join(' · '));
+ok(!_einfach.bed.length && /mindestens <b>20 Prozentpunkte<\/b> unter/.test(_einfach.bsp),
+  'eine Bedingung trägt genau ihre wichtigste Zahl fett und bleibt sonst wörtlich', _einfach.bed.slice(0, 4).join(' · ') || _einfach.bsp);
 
 // Fuenf echte Monate statt drei: alle Partien der Liga bis Ende Oktober
 // (`fixtures/oktober.txt`), in einer zweiten Laufzeit. An drei Monaten liess

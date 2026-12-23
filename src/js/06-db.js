@@ -413,7 +413,7 @@ function imHintergrund(auftrag, nachholen){
   }, e => {
     _schreibFehler = true;
     console.warn('Nachschreiben:', e);
-    toast('Nicht alles gespeichert', 'err', {sub:'Die Partie steht. Die Elo der Liga wird beim nächsten Laden nachgetragen.'});
+    toast('Nicht alles gespeichert', 'err', {sub:'Die Partie ist gespeichert. Die Elo folgt beim nächsten Laden.'});
   }).finally(() => { _schreibOffen--; });
   return _schreibKette;
 }

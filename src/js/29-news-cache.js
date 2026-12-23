@@ -1453,7 +1453,7 @@ function _consolidateStoriesLegacy(list){
     let neuTitel = '', neuText = '';
     if(art === 'spieler'){
       neuTitel = _spielerTitel(nameOf(g.pid), teile);
-      neuText = `Für ${nameOf(g.pid)} ändert sich die Laufbahn an ${_zahlwortDe(teile.length)} Stellen.`;
+      neuText = `${_zahlwortDe(teile.length, true)} Neuigkeiten für ${nameOf(g.pid)}.`;
     } else if(art === 'erfolg'){
       const cfg = SAMMEL_ERFOLG[(kopf.dataRef || {}).type] || {};
       const namen = pids.map(nameOf);
@@ -1708,8 +1708,8 @@ function _consolidateStoriesLegacy(list){
       const ds = (spTeil || {}).dataRef || {};
       const nf = Math.max(1, teile.length - (spTeil ? 1 : 0));
       const folge = nf === 1
-        ? 'Eine Meldung hängt daran'
-        : `${_zahlwortDe(nf, true)} Meldungen hängen daran`;
+        ? 'Eine Meldung aus dieser Partie'
+        : `${_zahlwortDe(nf, true)} Meldungen aus dieser Partie`;
       // Trägt die Karte einer Partie einen Hauptanlass, erklärt ihr Satz
       // ihn. Unter „Stefan holt die seltene Auszeichnung ‚Nerven aus Stahl‘"
       // stand „Nur 1 Tor trennt beide Teams" — der Satz der Partie, den ihr
@@ -1721,9 +1721,9 @@ function _consolidateStoriesLegacy(list){
       } else if(ds.quote != null){
         neuText = spTeil.desc || '';
       } else if(brkBundle){
-        neuText = `${folge}, und jede davon kommt nur wenige Male je Saison.`;
+        neuText = `${folge}, und jede davon ist selten.`;
       } else {
-        neuText = `${folge}. Für ${wer} wirkt der Schlusspfiff damit über die Partie hinaus.`;
+        neuText = `${folge} für ${wer}.`;
       }
     }
     gesammelt.push({

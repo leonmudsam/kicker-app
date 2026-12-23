@@ -73,7 +73,7 @@ const CHRON_KINDS = {
   koennen: {label:'Können',        pl:'Können',         kurz:'Können',   ic:'trophyStar', ord:1,
             satz:'Schnitt und Quote über die ganze Laufbahn'},
   form:    {label:'Aktuelle Form', pl:'Form',           kurz:'Form',     ic:'trendUp',    ord:2,
-            satz:'Gerechnet über die letzten eigenen Partien'},
+            satz:'Es zählen die letzten eigenen Partien'},
   fuegung: {label:'Fügung',        pl:'Fügungen',       kurz:'Fügungen', ic:'weatherMix', ord:3,
             satz:'Was Auslosung und letzter Ball entscheiden'},
   shame:   {label:'Schattenseite', pl:'Schatten',       kurz:'Schatten', ic:'ghost',      ord:4,

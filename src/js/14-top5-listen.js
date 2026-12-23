@@ -103,13 +103,13 @@ function openTopList(kind){
   if(kind==='periodTeam'){
     return showTopList({title:'Bestes Team', sub:periodLabel(period),
       ic:AW_IC.mvt, cls:'blue', rows:_teamEloRanking(matchesInPeriod(period),1).filter(t=>t.elo>0).map(teamRow),
-      why:'Das Duo mit dem höchsten gemeinsamen Elo-Zuwachs in diesem Zeitraum.'});
+      why:'Das Duo, das in diesem Zeitraum zusammen am meisten Elo geholt hat.'});
   }
   if(kind==='periodStreak'){
     return showTopList({title:AWARD_META.streaks.title, sub:periodLabel(period),
       ic:AW_IC.streaks, cls:'acid',
       rows:longestStreaks(matchesInPeriod(period)).map(s=>({ids:[s.id], name:pname(s.id), val:s.v+'×', detail:'Siege in Folge'})),
-      why:'Die längste Siegesserie innerhalb dieses Zeitraums, ab 2 Siegen in Folge.'});
+      why:'Die längste Siegesserie in diesem Zeitraum, ab 2 Siegen in Folge.'});
   }
   if(kind==='periodUpset'){
     return showTopList({title:'Größte Überraschung', sub:periodLabel(period),
@@ -129,8 +129,8 @@ function openTopList(kind){
       rows:list.map(k=>({ids:[k.id], name:pname(k.id), val:Math.round(k.q*100)+' %',
         detail:`${k.v} von ${k.n} ${isWeek?'Wochen':'Spieltagen'}`})),
       why:isWeek
-        ? `Der Anteil der eigenen abgeschlossenen Wochen mit mindestens ${WOCHE_MIN_SPIELTAGE} Spieltagen, die ein Spieler als Bester beendet hat (mit mindestens ${PERIODE_MIN_SIEGE.woche} Siegen).`
-        : `Der Anteil der eigenen Spieltage, die ein Spieler als Bester beendet hat (mit mindestens ${PERIODE_MIN_SIEGE.tag} Siegen).`});
+        ? `Wie oft ein Spieler eine gespielte Woche als Player of the Week beendet hat. Es zählen Wochen ab ${WOCHE_MIN_SPIELTAGE} Spieltagen, für den Titel braucht es ${PERIODE_MIN_SIEGE.woche} Siege.`
+        : `Wie oft ein Spieler einen eigenen Spieltag als Player of the Day beendet hat. Für den Titel braucht es ${PERIODE_MIN_SIEGE.tag} Siege.`});
   }
 }
 

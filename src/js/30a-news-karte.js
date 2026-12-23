@@ -357,14 +357,14 @@ function _newsSpielSatz(desc, zeigt){
   const chance = !!(zeigt && zeigt.chance), elo = !!(zeigt && zeigt.elo);
   if(!chance && !elo) return t;
   return t.split(/(?<=\.)\s+/).map(x => {
-    const z = x.match(/^Die Siegchance lag vor dem Anstoß bei (\d+) %(?:, für (.+) bringt der Sieg (\+\d+) Elo)?\.$/);
+    const z = x.match(/^Die Siegchance lag vor dem An(?:stoß|pfiff) bei (\d+) %(?:, für (.+) bringt der Sieg (\+\d+) Elo)?\.$/);
     if(z){
       if(chance && (elo || !z[2])) return '';
       if(chance) return `Für ${z[2]} bringt der Sieg ${z[3]} Elo.`;
-      if(elo && z[2]) return `Die Siegchance lag vor dem Anstoß bei ${z[1]} %.`;
+      if(elo && z[2]) return `Die Siegchance lag vor dem Anpfiff bei ${z[1]} %.`;
       return x;
     }
-    if(chance && /^Vor dem Anstoß lag die Siegchance bei \d+ %\.$/.test(x)) return '';
+    if(chance && /^Vor dem An(?:stoß|pfiff) lag die Siegchance bei \d+ %\.$/.test(x)) return '';
     if(elo && /^Für .+ bringt der Sieg \+\d+ Elo\.$/.test(x)) return '';
     return x;
   }).filter(Boolean).join(' ');

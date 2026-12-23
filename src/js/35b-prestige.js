@@ -1292,12 +1292,12 @@ function showPrestigeRegeln(pid){
   const bsp3 = Math.round(auszeichnungsTeilwert('dominator_400', 3) * 10) / 10;
   openSheet(`<div class="pp-root lb-regelblatt">
     ${blattKopfHtml({ic:'info', titel:'Wert der Auszeichnungen',
-      unter:((p && p.name) || '') + ' · dieselbe Auszeichnung wächst immer weiter'})}
-    <p class="lb-regel-intro">Jede Auszeichnung beginnt mit ihrem Startwert. Die ersten beiden Male zählen voll, danach sinkt ihr Wert paarweise, aber nie auf null. Je seltener die Leistung, desto langsamer sinkt er.</p>
+      unter:((p && p.name) || '') + ' · mehrfach geholt zählt mehrfach'})}
+    <p class="lb-regel-intro">Jede Auszeichnung hat einen Startwert. Das <b>erste und zweite Mal</b> zählen voll. Danach sinkt der Wert nach je zwei weiteren Malen ein wenig, aber nie auf null. Bei seltenen Auszeichnungen sinkt er langsamer.</p>
     ${_prestigeRegelKarten()}
     <div class="pp-sec-title"><div class="l"><h4>Eigener Startwert</h4></div><div class="m">nach Gewicht</div></div>
     <div class="lb-regel-liste">${_prestigeRegelListe()}</div>
-    <div class="tnote lb-regel-note">Beispiel: Dominator bringt beim ersten und zweiten Mal je ${bsp.basis} Punkte. Das dritte und vierte Mal zählen je ${Number.isInteger(bsp3) ? bsp3 : komma(bsp3)}.</div>
+    <div class="tnote lb-regel-note">Beispiel: Dominator bringt beim ersten und zweiten Mal je ${bsp.basis} Punkte, beim dritten und vierten je ${Number.isInteger(bsp3) ? bsp3 : komma(bsp3)}.</div>
   </div>`);
 }
 

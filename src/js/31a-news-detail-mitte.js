@@ -147,7 +147,7 @@ function _ndMitteRoh(s){
                             laufbahn.modus, d.titleId)
           : '';
         return (def ? _chronFaktenHtml(def, halterWert, null, _ndChronikTage(d)) : '')
-          + (cond ? `<div class="tnote">${esc(cond)}</div>` : '')
+          + (cond ? `<div class="tnote">${bedingungHtml(cond)}</div>` : '')
           + (podest ? `<div class="nd-section">Dieser Monat</div>${podest}` : '')
           + (erfuellt > 1 ? `<div class="tnote">${erfuellt} erfüllen die Bedingung in diesem Monat.</div>` : '')
           + beitrag

@@ -541,7 +541,7 @@ const neueLiga=JSON.parse(K(`(()=>{const alt=matches,altP=players;
   const r={karte:ERKLAERKARTEN.rekorde[2](),tor:rekordTor(),halter:Object.keys(chronicleHolders()).length,
     reiter:ligaRekordeHtml(true)};
   matches=alt;players=altP;invalidateCache();return JSON.stringify(r);})()`));
-ok(/ab <b>40 Partien<\/b> der Liga/.test(neueLiga.karte)&&neueLiga.tor.n===12&&neueLiga.tor.offen===false&&neueLiga.halter===0
+ok(/sobald die Liga <b>40 Partien<\/b> gespielt hat/.test(neueLiga.karte)&&neueLiga.tor.n===12&&neueLiga.tor.offen===false&&neueLiga.halter===0
   &&/Wer die Tafel hält/.test(neueLiga.reiter)&&/<b>12<\/b> gespielt/.test(neueLiga.reiter)&&/noch 28/.test(neueLiga.reiter),
   'Eine neue Liga liest, ab wie vielen Partien der Liga es Rekorde gibt und wie weit sie ist (12 von 40, keine vergeben)');
 // Die Rekorde sind eröffnet: am Tag, an dem das Tor aufging, stand eine
@@ -1047,12 +1047,12 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
       const res=_newsPeriodWinner(matches.filter(m=>tagKey(m.created_at)===x.dataRef.dayKey),'tag');
       return {desc:x.desc, n:res.winners.length, gleich:(res.gleich||[]).map(pname)};}))`));
     const falsch=r.filter(x=>x.n>1 ? !/ gewinnen je \d+ Partien und holen gleich viel Elo\. /.test(x.desc)
-      : x.gleich.length ? !(/, so viele wie /.test(x.desc)&&x.gleich.every(g=>x.desc.indexOf(g)>=0)&&/ Den Ausschlag gibt die Elo des Tages\.$/.test(x.desc))
+      : x.gleich.length ? !(/, so viele wie /.test(x.desc)&&x.gleich.every(g=>x.desc.indexOf(g)>=0)&&/ Die Elo des Tages entscheidet\.$/.test(x.desc))
       : !/ Niemand sonst gewinnt an diesem Tag so viele\.$/.test(x.desc));
     const satz=K(`_potdSatz(['Leon'], {wins:4, losses:1}, ['Maxi', 'Julian'])`);
     const geteilt=K(`_potdSatz(['Leon', 'Maxi'], {wins:5, losses:1}, ['Julian'])`);
     ok(r.length>0&&!falsch.length&&r.some(x=>x.gleich.length)&&!r.some(x=>/Mehr Siege|niemand mehr|das sind/.test(x.desc))
-      &&satz==='Leon gewinnt 4 von 5 Partien, so viele wie Maxi und Julian. Den Ausschlag gibt die Elo des Tages.'
+      &&satz==='Leon gewinnt 4 von 5 Partien, so viele wie Maxi und Julian. Die Elo des Tages entscheidet.'
       &&geteilt==='Leon und Maxi gewinnen je 5 Partien und holen gleich viel Elo. Julian gewinnt ebenso viele, mit weniger Elo.',
       'Unter dem Player of the Day steht, wer ebenso viele Partien gewonnen hat und was entschied: '+(falsch[0]||r[0]||{}).desc+' / '+geteilt);
   }

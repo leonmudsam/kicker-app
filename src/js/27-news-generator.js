@@ -1251,7 +1251,7 @@ function _buildStories(){
       });
       if(tagFakt && tagFakt.art === 'plus') neuSt.push({id:'tagplus_' + tagFakt.id + '_' + m.id, cat:'personal', ic:'comeback',
         title:`${nameOf(tagFakt.id)} dreht den Tag ins Plus, nach ${vz(tagFakt.tief)} Elo`,
-        desc:`Nach ${tagFakt.n} Partien des Tages stehen ${vz(tagFakt.elo)} Elo zu Buche.`,
+        desc:`Nach ${tagFakt.n} Partien an diesem Tag sind es ${vz(tagFakt.elo)} Elo.`,
         when:zeit, prio:STORY_PRIO.tag_plus,
         dataRef:{type:'tag_plus', pid:tagFakt.id, tief:Math.round(tagFakt.tief), elo:Math.round(tagFakt.elo), n:tagFakt.n,
           matchId:m.id, playerIds:[tagFakt.id]}});
@@ -1893,7 +1893,7 @@ function _buildStories(){
           cat: 'highlight', ic: 'crownFlame',
           // „Serien-Rekord: Leon" war ein Etikett; der Satz nennt, wer es tut.
           title: `${nameOf(pid)} stellt den Serien-Rekord auf`,
-          desc: `${rec.streakRec.val} Siege am Stück. Die längste Siegesserie, die die Liga je gesehen hat.`,
+          desc: `${rec.streakRec.val} Siege in Folge. Keine Serie der Liga war je länger.`,
           when: new Date(rec.streakRec.when), prio: STORY_PRIO.streak_record,
           dataRef: {type:'streak_record', pid, streak: rec.streakRec.val, matchId: rec.streakRec.matchId}
         });
@@ -1944,8 +1944,8 @@ function _buildStories(){
           // lauter [§C33]. Die Schlagzeile nennt jetzt beide Seiten, der Satz
           // die Siegchance und das Ergebnis.
           title: `${wNames} stürzen ${lNames}`,
-          desc: `Nur ${pct} % Siegchance vor dem Anstoß, und am Ende steht ein `
-              + `${tore}. Gerechnet war mit einem klaren Sieg für ${lNames}.`,
+          desc: `Nur ${pct} % Siegchance vor dem Anpfiff, und am Ende steht ein `
+              + `${tore}. Erwartet war ein klarer Sieg für ${lNames}.`,
           when: new Date(gs.m.created_at), prio: STORY_PRIO.giant_slayer,
           dataRef: {type:'giant_slayer', matchId: gs.m.id, winners: gs.winners, losers: gs.losers, chance: gs.chance}
         });
@@ -2002,11 +2002,11 @@ function _buildStories(){
       if(hoch === 10 && tief === 0){
         art = 'zu_null'; rang = 10; ic = 'hundred';
         title = `${wn} gewinnen ohne Gegentor`;
-        desc = `Ein makelloses 10:0 gegen ${ln}. Auf der anderen Seite fällt kein einziger Treffer.`;
+        desc = `10:0 gegen ${ln}. Kein einziger Ball geht auf der anderen Seite rein.`;
       } else if(chance >= CHANCE_SENSATION && chance < CHANCE_UPSET){
         art = 'upset'; rang = 8; ic = 'giantSlayer';
         title = `${wn} stürzen die Favoriten`;
-        desc = `Nur ${pct} % Siegchance vor dem Anstoß. Trotzdem geht die Partie gegen ${ln} an die Außenseiter.`;
+        desc = `Nur ${pct} % Siegchance vor dem Anpfiff, und trotzdem gewinnen die Außenseiter gegen ${ln}.`;
       } else if(diff === 1 && tief >= 8){
         art = 'krimi'; rang = 6; ic = 'thriller';
         title = `${wn} retten ein ${hoch}:${tief} ins Ziel`;
@@ -2014,17 +2014,17 @@ function _buildStories(){
       } else if(diff >= 7){
         art = 'kanter'; rang = 4; ic = 'thumbsUp';
         title = `${wn} setzen ein klares Zeichen`;
-        desc = `${hoch}:${tief} gegen ${ln}. Mit ${diff} Toren Abstand ist das eine klare Angelegenheit.`;
+        desc = `${hoch}:${tief} gegen ${ln}. Mit ${diff} Toren Abstand ist das ein klarer Sieg.`;
       } else if(diff === 2 && tief >= 8){
         art = 'eng'; rang = 2; ic = 'thriller';
         title = `${wn} entscheiden eine enge Partie`;
-        desc = `${ln} halten die Partie bis in die Schlussphase offen. Am Ende steht ein ${hoch}:${tief}.`;
+        desc = `${ln} halten lange mit. Am Ende steht es ${hoch}:${tief}.`;
       } else {
         // Eine Partie ohne Muster hat trotzdem zwei Zahlen, die jede hat.
         // Das Ergebnis selbst steht im Band darueber und gehoert nicht in
         // den Satz [§C33].
         title = `${wn} setzen sich gegen ${ln} durch`;
-        desc = `Vor dem Anstoß lag die Siegchance bei ${pct} %.`
+        desc = `Vor dem Anpfiff lag die Siegchance bei ${pct} %.`
              + (plus ? ` Für ${nameOf(_best.id)} bringt der Sieg +${plus} Elo.` : '');
       }
       // ── Die gewöhnliche Partie erzählt ihre Form [§C33] ────────────
@@ -2266,8 +2266,8 @@ function _buildStories(){
         title: `${nameOf(e.pid)} knackt ${e.mark} Elo`,
         // „X knackt 300 Elo" und darunter „300 Elo zum ersten Mal
         // ueberschritten" ist dieselbe Zeile zweimal.
-        desc: `Der Sprung liegt ${e.mark - (cfg.start_elo ?? 1000)} Elo über dem `
-            + `Startwert und markiert den höchsten Stand der ganzen Laufbahn.`,
+        desc: `Das sind ${e.mark - (cfg.start_elo ?? 1000)} Elo mehr als am Anfang der Saison `
+            + `und der höchste Stand der ganzen Laufbahn.`,
         when: new Date(e.when),
         prio: STORY_PRIO.milestone_elo + (e.mark >= (cfg.start_elo ?? 1000) + 500 ? 4 : 0),
         dataRef: {type:'milestone_elo', pid: e.pid, milestone: e.mark+' Elo', mark: e.mark, matchId: e.matchId}
@@ -3120,7 +3120,7 @@ function _buildStories(){
           // „zählt der Wechsel wirklich" stand auch unter einer Chronik,
           // die vorher niemand hielt: es gab keinen Wechsel, und „wirklich"
           // antwortete auf eine Frage, die keiner gestellt hatte.
-          prestigeSatz = ` Das bringt Prestige für die Laufbahn: ${_namenListe(teile)}.`;
+          prestigeSatz = ` Das bringt Prestige: ${_namenListe(teile)}.`;
         } else if(ohnePlus.length){
           const istSelbst = ohnePlus.some(pid => titelJeSpieler[pid] === t.name);
           const staerker = [...new Set(ohnePlus.map(pid => titelJeSpieler[pid]).filter(Boolean))];
@@ -3130,7 +3130,7 @@ function _buildStories(){
           // sie wiegt schwerer.
           const schattenTitel = ohnePlus.length === 1 && (x => x && chronikStufe(x.titleId) === 'schatten' ? x : null)(_monatTitel(ohnePlus[0]));
           prestigeSatz = schattenTitel
-            ? ` „${schattenTitel.name}“ überschattet sie in diesem Monat, also kommt für die Laufbahn kein Prestige hinzu.`
+            ? ` „${schattenTitel.name}“ zählt in diesem Monat mehr, darum gibt es dafür kein Prestige.`
             : istSelbst
             // Ohne den Namen: `_zeigtSatz` sagt eine Zeile darueber schon
             // „Steht jetzt in der Chronik", und mit dem Namen stand da
@@ -3138,7 +3138,7 @@ function _buildStories(){
             // Monatschronik, am gerundeten Prestige-Stand aendert sich
             // diesmal nichts" — dieselbe Aussage zweimal, der Name aus der
             // eigenen Schlagzeile dazu ein drittes Mal [§C33 `_ndNeu`].
-            ? ' Am gerundeten Prestige-Stand ändert sich damit nichts.'
+            ? ' Das Prestige bleibt gleich.'
             // Der staerkere Eintrag gehoert EINEM Spieler, also wird er nur
             // genannt, wenn es auch um einen geht. Bei zwei neuen Haltern
             // sammelte der Satz beide Eintraege ein und behauptete sie fuer
@@ -3147,9 +3147,9 @@ function _buildStories(){
             // die Frage „welche steht in der Tafel" schon zieht [§C32].
             : (staerker.length === 1 && ohnePlus.length === 1)
             // Kein Semikolon mitten im Satz: die Karte spricht in Saetzen.
-            ? ` In der Chronik bleibt „${staerker[0]}“ stärker,`
-              + ` also kommt für die Laufbahn kein Prestige hinzu.`
-            : ' Für die Laufbahn kommt dadurch kein Prestige hinzu.';
+            ? ` „${staerker[0]}“ zählt in diesem Monat mehr,`
+              + ` darum gibt es dafür kein Prestige.`
+            : ' Prestige gibt es dafür nicht.';
         } else {
           // Wer nur allein uebrig bleibt, gewinnt keinen Eintrag dazu. „Die
           // Halterlage ändert sich, der Prestige-Stand nicht" erklaerte die
@@ -3462,6 +3462,6 @@ function _potdSatz(names, main, gleich){
     ? `${names[0]} gewinnt ${main.wins === 2 ? 'beide' : 'alle ' + main.wins} Partien`
     : `${names[0]} gewinnt ${main.wins} von ${main.wins + main.losses} Partien`;
   if(!gleich.length) return `${geholt}. Niemand sonst gewinnt an diesem Tag so viele.`;
-  return `${geholt}, so viele wie ${andere}. Den Ausschlag gibt die Elo des Tages.`;
+  return `${geholt}, so viele wie ${andere}. Die Elo des Tages entscheidet.`;
 }
 

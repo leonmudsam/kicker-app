@@ -253,7 +253,7 @@ function _badgeStreakState(badgeId, playerId){
     // beginnt der nächste" angehängt wird.
     const platz = _bpSaisonPlatz(playerId);
     return {cur:_untouchableLauf(playerId).lauf, tgt:3, label:'Saisons in Folge in den Top 3',
-      hint:'Gezählt wird jede abgeschlossene Saison, eine außerhalb der Top 3 setzt zurück'
+      hint:'Es zählt jede abgeschlossene Saison. Eine außerhalb der Top 3 setzt auf null'
         + (platz ? `. In der laufenden steht ${pname(playerId)} gerade auf Platz ${platz}.` : '.')};
   }
   if(badgeId === 'godly_streak'){

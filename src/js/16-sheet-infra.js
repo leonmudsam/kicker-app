@@ -218,6 +218,26 @@ function regelFaltHtml(o){
       ? `<dl>${zeilen.map(([l, v]) => `<dt>${esc(l)}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}</div></details>`;
 }
 
+// ── Die Bedingung mit ihrer Zahl [§C45] ──────────────────────────────
+// Die Bedingung steht groß im Blatt, und die eine Zahl, an der sie hängt,
+// ging im Satz unter: „Siegquote mindestens 20 Prozentpunkte unter der des
+// Vormonats, ab 8 Partien im Vormonat" las man zweimal, um zu sehen, dass
+// die 20 zählt und die 8 nur die Teilnahme ist. Fett ist genau eine Stelle,
+// die nach „mindestens" oder „höchstens", sonst die erste Zahl; ein Rekord
+// ohne Zahl („Längste Siegesserie …") bleibt, wie er ist. Der Katalog trägt
+// keine Auszeichnung im Text: er steht auch in Listen und wird maskiert.
+// Das Prozentzeichen bleibt an seiner Zahl: „mindestens 75" stand am
+// Zeilenende und „%" allein am Anfang der nächsten.
+function bedingungHtml(cond){
+  const zahl = '(?:\\d[\\d.,:]*|(?:zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)(?:mal)?(?![a-zäöüß]))'
+    + '(?:\u00A0%|(?: [a-zäöü]+en)? [A-ZÄÖÜ][\\wäöüß]*)?';
+  const s = esc(cond || '').replace(/ %/g, '\u00A0%');
+  const m = s.match(new RegExp('((?:[Mm]indestens|[Hh]öchstens) )(' + zahl + ')')) || s.match(new RegExp('()((?=\\d)' + zahl + ')'));
+  if(!m) return s;
+  const i = m.index + m[1].length;
+  return s.slice(0, i) + '<b>' + m[2] + '</b>' + s.slice(i + m[2].length);
+}
+
 // Der Kopf eines Blatts [§C27]: die Zeichenkachel in der Farbe der Rolle,
 // der Titel, darunter Zeitraum und Art. Blätter hatten fünf Köpfe — ein
 // leuchtender Kreis über der Mitte im Award-Blatt, ein nackter Titel im

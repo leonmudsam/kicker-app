@@ -73,18 +73,19 @@ function zeigeProfilPosInfo(id){
     ? 'In der Elo zählen beide Positionen gleich.'
     : `In der Elo bringt ein Sieg ${plus[0]} ${proz(plus[1])} % mehr, und eine Niederlage dort kostet ${proz(plus[1])} % weniger. `
       + `${gross(minus[0])} ist es umgekehrt, ${proz(minus[1])} %.`
-      + ` Je klarer die Einstufung, desto mehr: auf der schwächeren Seite höchstens ${grenze} %, auf der stärkeren höchstens ${daempfer} %.`;
+      + ` Mehr als ${grenze} % auf der schwächeren und ${daempfer} % auf der stärkeren Position sind es nie.`;
   openSheet(blattKopfHtml({ic:'info', titel:'So entsteht die Einstufung', unter:pname(id)})
     + `<div class="pos-info">
       <div class="pos-info-tab">${zeile('', '<b>Sturm</b>', '<b>Abwehr</b>')}${
         zeile('Partien', t.aG, t.dG)}${zeile('Siegquote', quote(t.aWr), quote(t.dWr))}${
         zeile('Gegner, Elo-Abstand', elo(t.aGegAvg), elo(t.dGegAvg))}${
-        zeile('Mitspieler, Elo-Abstand', elo(t.aMitAvg), elo(t.dMitAvg))}${
+        zeile('Partner, Elo-Abstand', elo(t.aMitAvg), elo(t.dMitAvg))}${
         zeile('Siege gegen die Erwartung, %-Punkte', pp(t.aPerfAvg), pp(t.dPerfAvg))}${
         zeile('Tore gegen die Erwartung, %-Punkte', pp(t.aTorAvg), pp(t.dTorAvg))}${
         zeile('Leistung gegen den eigenen Schnitt', pp(lage.rA), pp(lage.rD))}</div>
-      <p>Die Erwartung jeder Partie kommt aus der Elo aller vier: gegen stärkere Gegner liegt sie niedriger, mit einem stärkeren Mitspieler höher. Der Elo-Abstand zeigt, wie viel stärker (+) oder schwächer (−) Gegner und Mitspieler im Schnitt waren. Gegen die Erwartung zählen Sieg und Torverhältnis je zur Hälfte.</p>
-      <p>Die Einstufung rückt zu der Seite, auf der die Leistung besser ist. Wo jemand spielt, zählt vor allem, solange eine Seite wenige Partien hat; dort sagt die Leistung noch wenig.</p>
+      <p><b>Elo-Abstand:</b> wie viel stärker (+) oder schwächer (−) Gegner und Partner im Schnitt waren.</p>
+      <p><b>Erwartung:</b> was die Elo aller vier vor der Partie erwarten ließ. Gegen starke Gegner ist das weniger, mit einem starken Partner mehr. Siege und Tore zählen dabei gleich viel.</p>
+      <p><b>Einstufung:</b> sie richtet sich danach, auf welcher Position jemand besser spielt. Bei wenigen Partien zählt vor allem, wo jemand meist steht.</p>
       <p>${wirkung}</p>
       <p><b>${pct(lage.wert)} % Sturm</b> · eingestuft als <b>${esc(posClassify(lage.wert).label)}</b></p></div>`);
 }
@@ -965,7 +966,7 @@ const rankProgHtml = rInfo ? `
     const folge = karriereWirkungText(karriereWirkung(id, beenden), id, beenden);
     const ja = await bestaetigen(beenden
       ? {ic:'hourglass', ja:'Karriere beenden', nein:'Abbrechen', titel:p.name + ' beendet die Karriere',
-         text:'Jede Partie bleibt und mit ihr jeder Tag, jede Woche und jeder Monat, in dem ' + p.name + ' gespielt hat, samt Auszeichnungen und Titeln. Ewige Tafel und Rekorde vergleichen ab jetzt ohne ' + p.name + '. ' + (folge ? folge + ' ' : '') + 'Das Profil bleibt stehen, sobald diese Woche und dieser Monat vorbei sind.'}
+         text:'Alle Partien, Auszeichnungen und Titel bleiben. In Ewiger Tafel und Rekorden steht ' + p.name + ' ab jetzt nicht mehr. ' + (folge ? folge + ' ' : '') + 'Das Profil ändert sich nicht mehr, sobald diese Woche und dieser Monat vorbei sind.'}
       : {ic:'hourglass', ja:'Karriere fortsetzen', nein:'Abbrechen', titel:p.name + ' kehrt zurück',
          text:p.name + ' steht danach wieder in Ewiger Tafel, Rekorden und Rangliste. Liegt eine volle Saison dazwischen, nennt das Profil die Pause.' + (folge ? ' ' + folge : '')});
     if(!ja) return;
@@ -975,7 +976,7 @@ const rankProgHtml = rInfo ? `
       if(rp) rp.disabled = false;
       toast('Nicht gespeichert', 'err', {sub: r.fehlt
         ? 'In der Datenbank fehlt die Spalte für das Karriereende (datenbank/karriereende.sql).'
-        : 'Die Verbindung zur Datenbank ist fehlgeschlagen.'});
+        : 'Es gibt gerade keine Verbindung zur Liga.'});
       return;
     }
     toast(beenden ? p.name + ' beendet die Karriere' : p.name + ' ist zurück', 'ok');
@@ -994,12 +995,12 @@ const rankProgHtml = rInfo ? `
   if(dp) dp.onclick=async()=>{
     if(!_hatPartien){
       if(!(await bestaetigen({ic:'trash', gefahr:true, ja:'Löschen', nein:'Behalten',
-        titel:p.name+' löschen?', text:'Ohne Partie bleibt nichts zurück: Name und Bild werden endgültig gelöscht.'}))) return;
+        titel:p.name+' löschen?', text:'Name und Bild werden endgültig gelöscht.'}))) return;
       const r = await spielerLoeschen(id);
       if(!r.ok){
         toast('Nicht gelöscht', 'err', {sub: r.grund === 'partien'
-          ? p.name + ' hat ' + r.zahl + (r.zahl === 1 ? ' Partie' : ' Partien') + ' in der Datenbank.'
-          : 'Die Verbindung zur Datenbank ist fehlgeschlagen.'});
+          ? p.name + ' hat ' + r.zahl + (r.zahl === 1 ? ' Partie' : ' Partien') + ' gespielt.'
+          : 'Es gibt gerade keine Verbindung zur Liga.'});
         return;
       }
       // textContent, nicht HTML: esc() stand hier und zeigte „&amp;".
@@ -1013,13 +1014,13 @@ const rankProgHtml = rInfo ? `
       <div class="pp-weg">
         ${ruhe ? '' : `<button class="btn ghost" id="retirePlayerBtn" type="button">
           <b>Karriere beenden</b>
-          <span>Profil, Titel und Auszeichnungen bleiben. Ewige Tafel, Rekorde und der laufende Monat vergleichen ohne ${esc(p.name)}.</span>
+          <span>Partien, Titel und Auszeichnungen bleiben. In Ewiger Tafel und Rekorden steht ${esc(p.name)} nicht mehr.</span>
         </button>`}
         <button class="btn ghost" id="hidePlayerBtn" type="button">
           <b>Ausblenden</b>
-          <span>Für einen versehentlich angelegten Spieler. Der Name fällt aus jeder Rechnung, auch aus abgeschlossenen Monaten; die Partien bleiben gespeichert.</span>
+          <span>Für Spieler, die aus Versehen angelegt wurden. Der Name verschwindet überall, auch aus alten Monaten. Die Partien bleiben gespeichert.</span>
         </button>
-        <p class="pp-weg-n">Löschen lässt sich nur ein Spieler ohne Partie: jede Partie von ${esc(p.name)} gehört auch drei anderen.</p>
+        <p class="pp-weg-n">Löschen lassen sich nur Spieler ohne Partie. Sonst würde die Partie auch den drei anderen fehlen.</p>
         <button class="btn ghost sm" id="cancelDelBtn" type="button">Abbrechen</button>
       </div>
     `);
@@ -1027,7 +1028,7 @@ const rankProgHtml = rInfo ? `
     if(rb) rb.onclick=()=>karriere(true);
     document.getElementById('hidePlayerBtn').onclick=async()=>{
       const {error} = await sb.from('players').update({hidden:true}).eq('id',id);
-      if(error){ toast('Nicht gespeichert', 'err', {sub:'Die Verbindung zur Datenbank ist fehlgeschlagen.'}); return; }
+      if(error){ toast('Nicht gespeichert', 'err', {sub:'Es gibt gerade keine Verbindung zur Liga.'}); return; }
       closeSheet(true); toast(p.name+' ausgeblendet','ok'); await loadAll();
     };
     document.getElementById('cancelDelBtn').onclick=()=>{
@@ -1089,7 +1090,7 @@ function showEditPlayer(id){
     const {error} = await sb.from('players').update(updates).eq('id',id);
     if(error){
       console.warn('Profilbild nicht gespeichert:', error.message);
-      toast('Nicht gespeichert', 'err', {sub:'Das Profilbild konnte nicht in die Liga geschrieben werden.'});
+      toast('Nicht gespeichert', 'err', {sub:'Das Profilbild konnte nicht für die Liga gespeichert werden.'});
       return;
     }
     p.avatar_id = updates.avatar_id;

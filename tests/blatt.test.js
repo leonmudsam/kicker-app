@@ -4098,7 +4098,7 @@ const ok = (c, msg, det) => {
       // je Zeile die Beschriftung, dann Sturm, dann Abwehr: dieselben Zahlen
       // in vertauschten Spalten sagten das Gegenteil
       soll:[['Partien', String(t.aG), String(t.dG)], ['Siegquote', Math.round(t.aWr * 100) + ' %', Math.round(t.dWr * 100) + ' %'],
-        ['Gegner, Elo-Abstand', elo(t.aGegAvg), elo(t.dGegAvg)], ['Mitspieler, Elo-Abstand', elo(t.aMitAvg), elo(t.dMitAvg)],
+        ['Gegner, Elo-Abstand', elo(t.aGegAvg), elo(t.dGegAvg)], ['Partner, Elo-Abstand', elo(t.aMitAvg), elo(t.dMitAvg)],
         ['Siege gegen die Erwartung, %-Punkte'], ['Tore gegen die Erwartung, %-Punkte'], ['Leistung gegen den eigenen Schnitt']],
       wirkung:'Sieg im Sturm ' + proz(f[0]) + ' % mehr', wirkungDa:text.includes('Sieg im Sturm ' + proz(f[0]) + ' % mehr')
         && text.includes('In der Abwehr ist es umgekehrt, ' + proz(f[1]) + ' %'),
@@ -4106,7 +4106,7 @@ const ok = (c, msg, det) => {
   });
   const _reiheDa = r => { const i = einstufung.zellen.indexOf(r[0]); return i >= 0 && r.every((z, k) => einstufung.zellen[i + k] === z); };
   ok(einstufung.offen && einstufung.soll.every(_reiheDa) && einstufung.klImBlatt,
-     'der Knopf im Positions-Profil öffnet die Einstufung mit Partien, Siegquote, Elo-Abstand zu Gegnern und Mitspieler und der Leistung gegen die Erwartung je Position, Sturm links, Abwehr rechts',
+     'der Knopf im Positions-Profil öffnet die Einstufung mit Partien, Siegquote, Elo-Abstand zu Gegnern und Partner und der Leistung gegen die Erwartung je Position, Sturm links, Abwehr rechts',
      einstufung.soll.filter(r => !_reiheDa(r)).map(r => r.join(' ')).join(' | ') + ' fehlt · ' + einstufung.zellen.join(' | ') + ' · ' + einstufung.kl);
   ok(einstufung.wirkungDa && einstufung.f[0] > 1.05 && Math.abs((1 - einstufung.f[1]) - (einstufung.f[0] - 1) / 2) < 1e-12,
      'das Blatt nennt die Wirkung in der Elo: für Henry bringt ein Sieg im Sturm klar mehr, die Abwehr dämpft halb so viel',

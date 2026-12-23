@@ -595,7 +595,7 @@ function showMatchDetail(mid){
 async function partieLoeschen(mid){
   toast('Lösche…');
   const {error} = await sb.from('matches').delete().eq('id', mid);
-  if(error){ toast('Nicht gelöscht', 'err', {sub:'Die Verbindung zur Datenbank ist fehlgeschlagen.'}); return; }
+  if(error){ toast('Nicht gelöscht', 'err', {sub:'Es gibt gerade keine Verbindung zur Liga.'}); return; }
   const weg = matches.find(x => x.id === mid);
   const r = ligaNeuRechnen(matches.filter(x => x.id !== mid));
   neuZeichnen();

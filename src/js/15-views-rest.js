@@ -388,7 +388,7 @@ function vSettings(){
         <button class="btn ghost sm" id="forceReloadBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Neu laden</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:10px">
-        Fehlt etwas Neues, hält das Telefon noch den alten Stand. Der Knopf lädt ihn neu; sonst meldet sich ein neuer Stand von selbst.
+        Neue Fassungen kommen von selbst. Fehlt etwas, hilft „Neu laden".
       </p>
     </div>
 `;
@@ -447,11 +447,11 @@ function vSettings(){
       <div class="mini-label">So wirken die Regler</div>${/* Ein Regler auf 0 wirkt nicht: dort stand „bis zu 0 %", als gäbe es
            den Schutz, nur klein. */''}
       <div class="cfg-satz" style="line-height:1.8">
-        <b style="color:var(--acid)">Tempo</b> — Wie stark eine einzelne Partie die Elo verändert. Hoch heißt schnelle Ausschläge, niedrig ruhige Werte.<br>
+        <b style="color:var(--acid)">Tempo</b> — Wie stark eine einzelne Partie die Elo verändert. Hoch heißt große Sprünge, niedrig kleine.<br>
         <b style="color:var(--acid)">Start-Elo</b> — Mit diesem Wert beginnt jeder Spieler eine Saison.<br>
         <b style="color:var(--acid)">Last des schwächeren Partners</b> — ${c.risk > 0 ? `Ist ein Partner 400 Elo oder mehr schwächer, bewegt sich die Elo des Stärkeren um ${c.risk} % weniger und die des Schwächeren um ${c.risk} % mehr, nach Sieg wie nach Niederlage.` : 'Steht auf 0 und wirkt nicht.'}<br>
-        <b style="color:var(--acid)">Ausgleich der Position</b> — Auf der schwächeren Position bringt ein Sieg mehr und kostet eine Niederlage weniger, höchstens ${Math.round(POS_GRENZE*100)} %. Auf der stärkeren ist es umgekehrt, höchstens ${Math.round(POS_DAEMPFER*100)} %. Welche Position die schwächere ist, zeigt das Positionsprofil im Profil; der Regler bestimmt, wie schnell die Grenze erreicht ist.<br>
-        <b style="color:var(--acid)">Mehr für Siege</b> — Ein Sieg bringt ${c.winBoost-100} % mehr, als eine Niederlage kostet. So steigt die Elo über die Zeit.<br>
+        <b style="color:var(--acid)">Ausgleich der Position</b> — Auf der schwächeren Position bringt ein Sieg mehr und kostet eine Niederlage weniger, höchstens ${Math.round(POS_GRENZE*100)} %. Auf der stärkeren ist es umgekehrt, höchstens ${Math.round(POS_DAEMPFER*100)} %. Welche Position die schwächere ist, steht im Profil. Je höher der Regler, desto schneller ist die Grenze erreicht.<br>
+        <b style="color:var(--acid)">Mehr für Siege</b> — Ein Sieg bringt ${c.winBoost-100} % mehr, als eine Niederlage kostet. So steigt die Elo mit der Zeit.<br>
         <b style="color:var(--acid)">Tordifferenz bei Niederlagen</b> — Sie zählt bei einer Niederlage nur zu ${c.movDamp} %. Ein 0:10 kostet so nicht dreimal so viel wie ein 5:10.<br>
         <b style="color:var(--acid)">Zuschlag für Kantersiege</b> — ${c.movMax > 0 ? `Ein 10:0 zählt bis zu ${100+c.movMax} % einer gewöhnlichen Partie.` : 'Steht auf 0 und wirkt nicht.'}<br>
         <b style="color:var(--acid)">Schutz für Schwächere</b> — ${c.lowDamp > 0 ? `Wer unter dem Elo-Schnitt der Partie liegt, verliert bei einer Niederlage weniger: je weiter darunter, desto weniger, bis zu ${c.lowDamp} %.` : 'Steht auf 0 und wirkt nicht.'}<br>
@@ -461,18 +461,18 @@ function vSettings(){
         <b style="color:var(--acid)">Aufhol-Zuschlag</b> — ${c.udGames > 0 ? `Wer weniger Partien hat als die Gegner, bekommt bis zu ${c.udGames} % mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
         <b style="color:var(--acid)">Neulinge und Anfänger</b> — In den ersten 5 Partien einer Saison wirkt das Tempo zu ${c.npMult} %, bis zur 14. Partie zu ${c.npMidMult} %.<br>
         <b style="color:var(--acid)">Spitze</b> — Wer mehr als 400 Elo über dem Start steht, bewegt sich nur mit ${c.vetDamp} % des Tempos.<br>
-        <b style="color:var(--acid)">Saison</b> — Mit jedem Monat beginnt die Elo neu beim Startwert. Die Karriere-Elo ist der gewichtete Schnitt der Saisonenden.
+        <b style="color:var(--acid)">Saison</b> — Mit jedem Monat beginnt die Elo neu beim Startwert. Die Karriere-Elo ist der Schnitt der Elo am Ende jeder Saison.
       </div>
     </div>
     <div class="card" style="margin-top:14px;border:1px solid rgba(190,242,100,.18);background:linear-gradient(155deg,rgba(190,242,100,.06),var(--surface) 80%)">
       <div class="mini-label" style="color:var(--acid);display:flex;align-items:center;gap:6px">${svgI('info')}Wirkung der Regler</div>
       <p class="cfg-satz" style="margin-top:8px">
         Änderungen an den Reglern wirken <b style="color:var(--acid)">nur auf neue Partien</b>.
-        Vergangene Partien behalten ihre Elo, abgeschlossene Saisons und Auszeichnungen bleiben, wie sie sind.
+        Alte Partien, Saisons und Auszeichnungen bleiben, wie sie sind.
       </p>
       <p class="cfg-satz" style="margin-top:6px">
-        Sollen die Regler auch rückwirkend gelten, lassen sich alle Partien neu berechnen.
-        <b style="color:var(--red)">Dabei wird die gespeicherte Elo jeder Partie überschrieben.</b>
+        Sollen sie auch für alte Partien gelten, lassen sich alle neu berechnen.
+        <b style="color:var(--red)">Dabei ändert sich die Elo jeder Partie.</b>
       </p>
       <button class="btn" id="recalcBtn" style="margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('neuRechnen')} Alle Partien neu berechnen</button>
     </div>

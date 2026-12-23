@@ -83,7 +83,7 @@ function vPositions(){
       <button data-postoggle="atk" class="${which==='atk'?'on':''}"><span class="pos-chip atk">${svgI('posSturm')}Sturm</span></button>
       <button data-postoggle="def" class="${which==='def'?'on':''}"><span class="pos-chip def">${svgI('posAbwehr')}Abwehr</span></button>
     </div>
-    <div class="mini-label legende">▲ über · ▼ unter der Erwartung, gemessen an Partner und Gegnern</div>
+    <div class="mini-label legende">▲ besser · ▼ schlechter, als die Elo von Partner und Gegnern erwarten lässt</div>
     ${positionsBlockHtml(arr, which)}
     ${ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_pos', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : ''}`;
 }

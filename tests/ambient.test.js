@@ -825,7 +825,7 @@ FF_FRAGEN.forEach(k => (gebaut.out[k] ? gebaut.out[k].texte : []).forEach(t =>
   ok(!/undefined|NaN|\[object|: /.test(t.split(' | ')[0]) && /[.]$/.test(t.split(' | ')[1].trim()),
      k + ' spricht in ganzen Sätzen ohne Etikett', t)));
 // Ein Fun Fact liest sich beim ersten Mal: der Titel ein einfacher
-// Hauptsatz bis zwölf Wörter, im Blatt höchstens vier Sätze, Alltagswörter.
+// Hauptsatz bis zwölf Wörter, im Blatt höchstens drei Sätze, Alltagswörter.
 // „Kein Duo spielt deutlicher über der Erwartung als Leon und Maxi" mit „die
 // Elo der vier ließ 43,7 erwarten" darunter musste man zweimal lesen.
 const _ffSprache = [];
@@ -835,9 +835,10 @@ FF_POOL.forEach(k => (gebaut.out[k] ? gebaut.out[k].texte : []).forEach(t => {
   if(/über der Erwartung|ließ[^.]*erwarten|Prozentpunkt|Überleistung/.test(t)) _ffSprache.push(k + ' Rechenwort: ' + t);
   if(/\d,\d+ (zu )?erwart/.test(de)) _ffSprache.push(k + ' erwartete Siege mit Komma: ' + de);
   if(ti.split(/\s+/).length > 12) _ffSprache.push(k + ' Titel zu lang: ' + ti);
-  if((de.replace(/\d\.\d|\d{2}\.\d{2}\.(\d{2,4}\.?)?/g, '').match(/[.]( |$)/g) || []).length > 4) _ffSprache.push(k + ' mehr als vier Sätze: ' + de);
+  if((de.replace(/\d\.\d|\d{2}\.\d{2}\.(\d{2,4}\.?)?/g, '').match(/[.]( |$)/g) || []).length > 3) _ffSprache.push(k + ' mehr als drei Sätze: ' + de);
+  if(/Verglichen ist|Gezählt sind|Gezählt ist|Genannt wird|gewichtet|gewogen|verbindet|teilt es in Stufen/.test(de)) _ffSprache.push(k + ' steife Wendung: ' + de);
 }));
-ok(_ffSprache.length === 0, 'jeder Fun Fact in einfachen Sätzen: Hauptsatz als Titel, im Blatt höchstens vier Sätze, keine Rechenwörter',
+ok(_ffSprache.length === 0, 'jeder Fun Fact in einfachen Sätzen: Hauptsatz als Titel, im Blatt höchstens drei Sätze, keine Rechenwörter',
    _ffSprache.slice(0, 4).join(' · ') || 'alle');
 
 // Ein Aufholen auf der Ewigen Tafel nennt, um wie viel der Abstand kleiner
@@ -2870,7 +2871,7 @@ ok(_lstr.n > 0 && _lstr.falsch.length === 0,
 const _chrPr = JSON.parse(K.eval(`JSON.stringify((function(){
   const texte = _buildStories().filter(s => /^chronik/.test((s.dataRef||{}).type || '')).map(s => s.desc);
   const pb = (s, n, allg) => _storyWiderrufen({dataRef:{type:'partner_best', s, n, allg}});
-  return {plus:texte.filter(t => /Das bringt Prestige für die Laufbahn: .+ \\+\\d+\\.$/.test(t)).length,
+  return {plus:texte.filter(t => /Das bringt Prestige: .+ \\+\\d+\\.$/.test(t)).length,
     alt:texte.filter(t => /wirklich|durch diesen Wechsel/.test(t)).slice(0, 2),
     widerruf:[pb(7, 16, 47), pb(8, 16, 50), pb(41, 64, 43)].join(',')};
 })())`));
@@ -5416,7 +5417,7 @@ ok(_achsen.g[0] && _achsen.g[0].ti
        + _achsen.n0 + ' und ' + _achsen.n1,
    'verknuepfte Spielstories nennen ihre Anlaesse in der Schlagzeile',
    (_achsen.g[0]||{}).ti);
-ok(_achsen.g[0] && /Meldungen hängen daran|Siegchance lag vor dem Anstoß/.test(_achsen.g[0].tx)
+ok(_achsen.g[0] && /Meldungen aus dieser Partie|Siegchance lag vor dem Anpfiff/.test(_achsen.g[0].tx)
    && !/Geschichten wachsen|wachsen \\d/.test(_achsen.g[0].tx),
    'ihr Teaser erzaehlt die Partie statt die Kartenstruktur',
    (_achsen.g[0]||{}).tx);
