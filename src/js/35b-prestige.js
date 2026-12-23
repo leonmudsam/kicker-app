@@ -932,10 +932,9 @@ function _insFuss(pos){
 
 // Die Titel als Sterne über dem Reif — die Aura zeigt, DASS da etwas
 // ist, die Sterne sagen, wie viel. Sie hören nicht auf zu zählen, auch wenn
-// die Aura bei zehn Titeln stehen bleibt: ab sechs trägt der mittlere Platz
-// die Zahl [§C26]. Zwölf nebeneinander sind keine Zahl mehr, die man auf
-// einen Blick liest. Anordnung und Form sind die der Liste (`_titelPlaetze`,
-// `_znStern`, `_znSternHell`), im Maß des Zeichens.
+// die Aura bei zehn Titeln stehen bleibt [§C26]. Anordnung und Form sind die
+// der Liste (`_titelPlaetze`, `_znStern`, `_znSternHell`), im Maß des
+// Zeichens; nur der Profilkopf hat Platz für zwei Reihen (`_sternReihen`).
 // ─── Die Titelsterne über dem Zeichen [§C26] ──────────────────────
 // Sie stehen in einem eigenen Streifen ÜBER dem ganzen Zeichen, auf einem
 // festen Radius um die Reifmitte — und ausdrücklich nicht im verkleinerten
@@ -955,19 +954,35 @@ const INS_STERN_GR = 4.5;
 // goldenen verschwanden sie ab etwa sieben Titeln: Gold auf goldenem Licht,
 // ausgerechnet bei denen, die am meisten zu zählen haben.
 const INS_STERN_KANTE = '#0a0c0b';
-function _insSterne(n, id){
+// Im Profilkopf steht jeder Titel als eigener Stern, bis zwanzig: ab sechs in
+// zwei Reihen, die obere länger, 4 und 2, 4 und 3, 5 und 3 bis 11 und 9. Ab
+// einundzwanzig zählt niemand mehr nach: fünf Sterne und darunter die Zahl
+// zwischen zweien. Nur dort: unter dem Avatar einer Zeile stieß die zweite
+// Reihe an die Zahl der Award-Karte, und auf dem Podest sind die Sterne
+// fünf Pixel groß.
+const INS_STERN_EINZELN = 20;
+const INS_STERN_REIHE = 9.6;   // Abstand der beiden Reihen
+function _sternReihen(n, profil){
+  const gr = INS_STERN_GR, R = INS_STERN_R, breit = String(n).length * 1.75 / 2;
+  const reihe = (r, plaetze) => plaetze.map(p => ({w:p.w, f:p.f, r}));
+  if(!profil || n <= 5) return reihe(R, _titelPlaetze(n, gr, R, 1.75));
+  const viele = n > INS_STERN_EINZELN, oben = viele ? 5 : (n >> 1) + 1, R2 = R + INS_STERN_REIHE;
+  return reihe(R2, _sternBogen(oben, gr, R2, 0))
+    .concat(reihe(R, viele ? _sternBogen(2, gr, R, breit) : _sternBogen(n - oben, gr, R, 0)));
+}
+function _insSterne(n, id, profil){
   if(n <= 0) return '';
   const gr = INS_STERN_GR, R = INS_STERN_R;
   let d = '', hell = '';
-  _titelPlaetze(n, gr, R, 1.75).forEach(p => {
-    const x = 50 + Math.sin(p.w)*R, y = 50 - Math.cos(p.w)*R;
+  _sternReihen(n, profil).forEach(p => {
+    const x = 50 + Math.sin(p.w)*p.r, y = 50 - Math.cos(p.w)*p.r;
     d += _znStern(x, y, gr * p.f); hell += _znSternHell(x, y, gr * p.f, _n);
   });
   // Die Zahl steht so hoch wie der Stern, dessen Platz sie nimmt, und nicht
   // höher: mit der Schrift der Raute ragte sie oben aus der Bandbox.
   return `<g><path d="${d}" fill="none" stroke="${INS_STERN_KANTE}" stroke-width="2" stroke-linejoin="round" opacity=".8"/>
     <path d="${d}" fill="${ZN_STERN_TIEF}"/><path d="${hell}" fill="${ZN_STERN_HELL}"/>`
-    + (n > 5 ? `<text x="50" y="${_n(50 - R + gr*.83)}"
+    + (n > (profil ? INS_STERN_EINZELN : 5) ? `<text x="50" y="${_n(50 - R + gr*.83)}"
       text-anchor="middle" font-size="${_n(gr*2.2)}"
       font-family="'Archivo Black',sans-serif" font-weight="700"
       fill="${ZN_STERN_HELL}" stroke="${INS_STERN_KANTE}" stroke-width="2"
@@ -1035,7 +1050,7 @@ function insigniumSvg(pid, opt){
   // Ohne Größe ist das Zeichen groß (Profilkopf) und wird Vektor.
   const bild = opt.px != null && opt.px < INS_VEKTOR_PX;
   const schl = [rangLabel, P.insignie.key, P.grad, band ? 1 : 0,
-                titel, pos, bild ? 1 : 0, auraHier ? 1 : 0].join('|');
+                titel, pos, bild ? 1 : 0, opt.lebendig ? 1 : 0].join('|');
   const fertig = _INS_MEMO.get(schl);
   if(fertig !== undefined) return fertig;
   const ref = _insDefsRef(rangLabel, glanz);
@@ -1054,7 +1069,7 @@ function insigniumSvg(pid, opt){
        stroke="#000000" stroke-width="2.4" opacity=".38"/>`
     + _insStufe(P.insignie.key, c, id, P.grad, ref.inline, bild)
     + (band ? _insFuss(pos) : '')
-    + (band ? _insSterne(titel, id) : '')
+    + (band ? _insSterne(titel, id, opt.lebendig) : '')
     + `</svg>`;
   // Gemerkt wird nur, was der Topf trägt: eine Zeichnung mit eigenen Verläufen
   // hätte in jeder Kopie dieselben IDs, und dann gälte das erste <defs> für alle.

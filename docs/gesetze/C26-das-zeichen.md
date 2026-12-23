@@ -2,7 +2,7 @@
 
 ## Regel
 
-- Sterne zählen Ligatitel: fünf Plätze in einem Bogen um die Reifmitte, der mittlere am größten. Bis fünf Titel ein Stern je Titel, ab sechs steht auf dem mittleren Platz die Zahl und daneben bleiben vier Sterne. Eine Anordnung (`_titelPlaetze`) für die Liste (`_znSterneSvg`, Bogen unten) und das Zeichen mit Band (`_insSterne`, Bogen oben). Jeder Stern ist facettiert, eine helle und eine dunkle Hälfte je Zacke (`_znSternHell`), und eine dunkle Kante löst Sterne und Zahl vom Untergrund, auch von der Aura.
+- Sterne zählen Ligatitel: fünf Plätze in einem Bogen um die Reifmitte, der mittlere am größten. Bis fünf Titel ein Stern je Titel, ab sechs steht auf dem mittleren Platz die Zahl und daneben bleiben vier Sterne. Nur im Profilkopf steht bis zwanzig jeder Titel als eigener Stern, ab sechs in zwei Reihen (4 und 2, 4 und 3, 5 und 3 … 11 und 9), ab einundzwanzig fünf Sterne und darunter die Zahl zwischen zweien (`_sternReihen`). Eine Anordnung (`_titelPlaetze`) für die Liste (`_znSterneSvg`, Bogen unten) und das Zeichen mit Band (`_insSterne`, Bogen oben). Jeder Stern ist facettiert, eine helle und eine dunkle Hälfte je Zacke (`_znSternHell`), und eine dunkle Kante löst Sterne und Zahl vom Untergrund, auch von der Aura.
 - Feuer hinter dem Avatar heißt laufende Siegesserie in drei Stufen (3–4, 5–6, ab 7), Stop-Motion ohne JS-Timer, und nur dort. Neben dem Namen steht allein die Niederlagenserie (`lossStreakInline`, Tropfen bei 3, 5, 7).
 - Das Feuer trägt überall die Rangfarbe (`insAvWrap` setzt `--zn-c`), mit demselben hellen Kern wie im Profilkopf. Wie weit eine Stufe schlagen darf, sagt `spitze`, je Stufe überschreibbar.
 - Der Profilkopf rückt nur für brennende Stufen nach unten (`--feuerluft`). In den Formpunkten brennt die Serie als zwei Pseudo-Elemente (`.dot.glut`), nicht als SVG.
@@ -10,11 +10,11 @@
 
 ## Stellen
 
-`09c-zeichen.js` (`znWrap`, `znFeuer`), `35b-prestige.js` (`_insSterne`), `35-chronik-ui.js` (`avatarRings`, `avRingeOf`, `_avRingMarkenHtml`, `_avRingChipHtml`), `18-profil.js`, `src/css/15-zeichen.css`, `src/css/11-chronik.css` (`.pp-av-mark`, `.pp-ringe`).
+`09c-zeichen.js` (`znWrap`, `znFeuer`), `35b-prestige.js` (`_insSterne`, `_sternReihen`), `35-chronik-ui.js` (`avatarRings`, `avRingeOf`, `_avRingMarkenHtml`, `_avRingChipHtml`), `18-profil.js`, `src/css/15-zeichen.css`, `src/css/11-chronik.css` (`.pp-av-mark`, `.pp-ringe`).
 
 ## Prüfung
 
-`tests/zeichen` misst Feuer, Sterne und die Füllung des Feuers in Zeile und Profil am Knoten; `tests/blatt` misst die Zeichen am Ring mit zwei bis fünf Zuständen und klappt die Zeile auf; `tests/rechnen` rechnet Woche und Tag des Rings, auch für den, der danach nicht mehr spielte, und für den, der seinen letzten Zeitraum nicht gewann.
+`tests/zeichen` misst Feuer, Sterne und die Füllung des Feuers in Zeile und Profil am Knoten; `tests/blatt` misst die Zeichen am Ring mit zwei bis fünf Zuständen und klappt die Zeile auf; `tests/rechnen` rechnet Woche und Tag des Rings, auch für den, der danach nicht mehr spielte, und für den, der seinen letzten Zeitraum nicht gewann. `tests/langlebig` zählt die Reihen des Profilkopfs von einem bis dreißig Titeln und misst sie im Kopf auf 360 Pixeln, auch über dem größten Feuer.
 
 ## Herleitung
 
@@ -34,6 +34,11 @@ der Reif, und über dem Zeichen verschwanden sie ab etwa sieben Titeln in der
 Aura, Gold auf goldenem Licht. Im Bogen passen fünf Plätze unter den Reif,
 ab sechs trägt der mittlere die Zahl, und eine dunkle Kante löst alles vom
 Licht. Der mittlere Stern steht bei jeder Titelzahl an derselben Stelle.
+Zwei Reihen wurden für alle Stellen verglichen und gelten nur im
+Profilkopf: unter dem Avatar einer Award-Karte stieß die zweite Reihe an
+deren große Zahl, in der Rangliste hing sie auf dem Rand der Zeile, und auf
+dem Podest sind die Sterne fünf Pixel groß. Der Profilkopf hat den Platz und
+ist die Stelle, an der jemand seine Titel nachzählt.
 Flach gefüllt war ein Stern bei acht Pixeln ein gelber Fleck; mit einer
 hellen und einer dunklen Hälfte je Zacke liest er sich als Metall.
 Mit Band liegen sie auf einem **festen Radius** um die Reifmitte, nicht auf

@@ -970,13 +970,16 @@ const ok = (c, msg, det) => {
     const sterne = {};
     for(const t of [1, 3, 5, 8, 12, 20])
       sterne[t] = await raster(K('_insSterne(' + t + ', "' + id + '")'));
+    // Und die zwei Reihen des Profilkopfs: bis zwanzig einzeln, danach die Zahl.
+    for(const t of [6, 13, 20, 21])
+      sterne['Profil ' + t] = await raster(K('_insSterne(' + t + ', "' + id + '", true)'));
     const treffer = [], leer = [];
     for(const k of stufen) for(const g of [0,1,2]){
       const z = await raster(
         K('_insStufe("' + k + '", __c, "' + id + '", ' + g + ', true)')
             .replace(/<circle data-schein[^>]*\/>/g, '')
         + K('_insFuss(3)'));
-      for(const t of [1, 3, 5, 8, 12, 20]){
+      for(const t of Object.keys(sterne)){
         let n = 0, sn = 0;
         for(let i = 0; i < z.length; i++){ if(sterne[t][i]){ sn++; if(z[i]) n++; } }
         if(!sn) leer.push(k + ' ' + (g+1) + ' / ' + t);
@@ -1036,7 +1039,7 @@ const ok = (c, msg, det) => {
   ok(sternMess.treffer.length === 0,
      'Sterne: kein Zeichen liegt unter ihnen',
      sternMess.treffer.slice(0, 4).join(' · ')
-     || '21 Zeichnungen × 6 Titelstände, keine Überdeckung');
+     || '21 Zeichnungen × 10 Titelstände, keine Überdeckung');
 
   // 2. Und gezeichnet werden sie überhaupt. Ohne diese Zeile wäre die erste
   //    Zusicherung auch dann grün, wenn gar keine Sterne mehr kämen.

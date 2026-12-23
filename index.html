@@ -7582,7 +7582,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.23.aa8c9cb1';
+const BUILD_VERSION='2026.12.23.f8c4e84b';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -12507,14 +12507,18 @@ function _znSternHell(cx, cy, r, f){
   return d;
 }
 
-function _titelPlaetze(n, gr, R, ziffer){
-  const mitZahl = n > 5, sterne = mitZahl ? 4 : n, mitte = (sterne - 1) / 2;
-  const innen = Math.max(2.3, String(n).length * ziffer / 2 + 1.2);
-  return Array.from({length:sterne}, (_, i) => {
-    const s = i - mitte, platz = Math.abs(s) + (mitZahl ? .5 : 0);
-    const weg = mitZahl ? Math.sign(s) * gr * (innen + 2.2 * (platz - 1)) : s * gr * 2.3;
-    return {w:weg / R, f:sterne < 3 ? 1 : 1 - .1 * platz};
+function _sternBogen(m, gr, R, frei){
+  const mitte = (m - 1) / 2;
+  const innen = Math.max(2.3, frei + 1.2);
+  const ab = Math.min(.1, .2 / (mitte || 1));
+  return Array.from({length:m}, (_, i) => {
+    const s = i - mitte, platz = Math.abs(s) + (frei ? .5 : 0);
+    const weg = frei ? Math.sign(s) * gr * (innen + 2.2 * (platz - 1)) : s * gr * 2.3;
+    return {w:weg / R, f:m < 3 && !frei ? 1 : 1 - ab * platz};
   });
+}
+function _titelPlaetze(n, gr, R, ziffer){
+  return n > 5 ? _sternBogen(4, gr, R, String(n).length * ziffer / 2) : _sternBogen(n, gr, R, 0);
 }
 
 const ZN_TI_R = 26, ZN_TI_GR = 3.9;
@@ -40796,17 +40800,27 @@ function _insFuss(pos){
 const INS_STERN_R = 77.5;
 const INS_STERN_GR = 4.5;
 const INS_STERN_KANTE = '#0a0c0b';
-function _insSterne(n, id){
+const INS_STERN_EINZELN = 20;
+const INS_STERN_REIHE = 9.6;
+function _sternReihen(n, profil){
+  const gr = INS_STERN_GR, R = INS_STERN_R, breit = String(n).length * 1.75 / 2;
+  const reihe = (r, plaetze) => plaetze.map(p => ({w:p.w, f:p.f, r}));
+  if(!profil || n <= 5) return reihe(R, _titelPlaetze(n, gr, R, 1.75));
+  const viele = n > INS_STERN_EINZELN, oben = viele ? 5 : (n >> 1) + 1, R2 = R + INS_STERN_REIHE;
+  return reihe(R2, _sternBogen(oben, gr, R2, 0))
+    .concat(reihe(R, viele ? _sternBogen(2, gr, R, breit) : _sternBogen(n - oben, gr, R, 0)));
+}
+function _insSterne(n, id, profil){
   if(n <= 0) return '';
   const gr = INS_STERN_GR, R = INS_STERN_R;
   let d = '', hell = '';
-  _titelPlaetze(n, gr, R, 1.75).forEach(p => {
-    const x = 50 + Math.sin(p.w)*R, y = 50 - Math.cos(p.w)*R;
+  _sternReihen(n, profil).forEach(p => {
+    const x = 50 + Math.sin(p.w)*p.r, y = 50 - Math.cos(p.w)*p.r;
     d += _znStern(x, y, gr * p.f); hell += _znSternHell(x, y, gr * p.f, _n);
   });
   return `<g><path d="${d}" fill="none" stroke="${INS_STERN_KANTE}" stroke-width="2" stroke-linejoin="round" opacity=".8"/>
     <path d="${d}" fill="${ZN_STERN_TIEF}"/><path d="${hell}" fill="${ZN_STERN_HELL}"/>`
-    + (n > 5 ? `<text x="50" y="${_n(50 - R + gr*.83)}"
+    + (n > (profil ? INS_STERN_EINZELN : 5) ? `<text x="50" y="${_n(50 - R + gr*.83)}"
       text-anchor="middle" font-size="${_n(gr*2.2)}"
       font-family="'Archivo Black',sans-serif" font-weight="700"
       fill="${ZN_STERN_HELL}" stroke="${INS_STERN_KANTE}" stroke-width="2"
@@ -40833,7 +40847,7 @@ function insigniumSvg(pid, opt){
   const glanz = aura ? 1 : .3;
   const bild = opt.px != null && opt.px < INS_VEKTOR_PX;
   const schl = [rangLabel, P.insignie.key, P.grad, band ? 1 : 0,
-                titel, pos, bild ? 1 : 0, auraHier ? 1 : 0].join('|');
+                titel, pos, bild ? 1 : 0, opt.lebendig ? 1 : 0].join('|');
   const fertig = _INS_MEMO.get(schl);
   if(fertig !== undefined) return fertig;
   const ref = _insDefsRef(rangLabel, glanz);
@@ -40847,7 +40861,7 @@ function insigniumSvg(pid, opt){
        stroke="#000000" stroke-width="2.4" opacity=".38"/>`
     + _insStufe(P.insignie.key, c, id, P.grad, ref.inline, bild)
     + (band ? _insFuss(pos) : '')
-    + (band ? _insSterne(titel, id) : '')
+    + (band ? _insSterne(titel, id, opt.lebendig) : '')
     + `</svg>`;
   if(!ref.inline) _INS_MEMO.set(schl, s);
   return s;

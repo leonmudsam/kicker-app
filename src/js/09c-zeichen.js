@@ -226,27 +226,36 @@ function _znSternHell(cx, cy, r, f){
 // Eine Anordnung für beide Stellen: unter dem Avatar in der Liste
 // (`_znSterneSvg`) und über dem Zeichen mit Band (`_insSterne`). Die Sterne
 // liegen auf einem Kreis um die Mitte des Reifs, der mittlere ist der
-// größte. Es gibt fünf Plätze: bis fünf Titel steht auf jedem ein Stern, ab
-// sechs trägt der mittlere die Zahl, und die vier daneben bleiben stehen.
-// Vorher lagen fünf in einer geraden Reihe, breiter als der Reif, und der
-// sechste Titel nahm drei davon weg: „★ 6 ★" sah nach weniger aus als fünf.
+// größte. In der Liste gibt es fünf Plätze: bis fünf Titel steht auf jedem
+// ein Stern, ab sechs trägt der mittlere die Zahl, und die vier daneben
+// bleiben stehen. Vorher lagen fünf in einer geraden Reihe, breiter als der
+// Reif, und der sechste Titel nahm drei davon weg: „★ 6 ★" sah nach weniger
+// aus als fünf.
+//   m       Sterne in dieser Reihe
 //   gr      halber Durchmesser des mittleren Sterns
 //   R       Radius des Bogens um die Reifmitte
-//   ziffer  Breite einer Ziffer, gemessen in gr (die Schrift ist je Stelle
-//           verschieden groß)
+//   frei    halbe Breite der Zahl in der Mitte, gemessen in gr; 0 ohne Zahl
 // Zurück kommen je Stern der Winkel zur Achse und seine Größe als Anteil.
-function _titelPlaetze(n, gr, R, ziffer){
-  const mitZahl = n > 5, sterne = mitZahl ? 4 : n, mitte = (sterne - 1) / 2;
+function _sternBogen(m, gr, R, frei){
+  const mitte = (m - 1) / 2;
   // Der innere Stern steht neben der Zahl, aber nie näher als neben einem
   // Stern: mit einer Ziffer sind es genau die fünf Plätze von vorher.
-  const innen = Math.max(2.3, String(n).length * ziffer / 2 + 1.2);
-  return Array.from({length:sterne}, (_, i) => {
-    const s = i - mitte, platz = Math.abs(s) + (mitZahl ? .5 : 0);
+  const innen = Math.max(2.3, frei + 1.2);
+  // Nach außen kleiner, aber der letzte nie unter vier Fünftel: elf in einer
+  // Reihe endeten sonst bei der Hälfte.
+  const ab = Math.min(.1, .2 / (mitte || 1));
+  return Array.from({length:m}, (_, i) => {
+    const s = i - mitte, platz = Math.abs(s) + (frei ? .5 : 0);
     // Ein Bogenschritt, kein Winkelschritt: so haben zwei Sterne denselben
     // Abstand, egal wie weit außen der Bogen liegt.
-    const weg = mitZahl ? Math.sign(s) * gr * (innen + 2.2 * (platz - 1)) : s * gr * 2.3;
-    return {w:weg / R, f:sterne < 3 ? 1 : 1 - .1 * platz};
+    const weg = frei ? Math.sign(s) * gr * (innen + 2.2 * (platz - 1)) : s * gr * 2.3;
+    return {w:weg / R, f:m < 3 && !frei ? 1 : 1 - ab * platz};
   });
+}
+// Die fünf Plätze der Liste. `ziffer` ist die Breite einer Ziffer in gr (die
+// Schrift ist je Stelle verschieden groß).
+function _titelPlaetze(n, gr, R, ziffer){
+  return n > 5 ? _sternBogen(4, gr, R, String(n).length * ziffer / 2) : _sternBogen(n, gr, R, 0);
 }
 
 // Das Titelband in der Liste. Der mittlere Stern liegt immer in der Mitte

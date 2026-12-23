@@ -104,6 +104,31 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     });
     ok(namen.n > 8 && namen.lang > 0 && namen.o.length === 0, 'Auch lange Namen passen auf 360 Pixeln in ihre Award-Karte, ohne im Wort zu brechen', JSON.stringify(namen));
 
+    // ── Viele Titel: jeder Stern einzeln im Profil, die Zahl erst ab 21 ─
+    const reihen = await J(`Array.from({length:30}, (_, i) => { const n = i + 1, P = _sternReihen(n, true), ab = [];
+      const xy = P.map(p => [Math.sin(p.w) * p.r, Math.cos(p.w) * p.r, p.f * INS_STERN_GR]);
+      xy.forEach((p, i) => xy.slice(i + 1).forEach(q => ab.push(Math.hypot(p[0] - q[0], p[1] - q[1]) - (p[2] + q[2]) * .9)));
+      const t = _insSterne(n, 'l_', true), oben = P.filter(p => p.r > INS_STERN_R).length;
+      return {n, oben, unten:P.length - oben, zahl:(t.match(/>([0-9]+)<[/]text>/) || [])[1] || '', eng:Math.min(99, ...ab),
+        gleich:Math.abs(xy.reduce((a, p) => a + p[0], 0)) < 1e-6, liste:_sternReihen(n, false).length}; })`);
+    const wie = n => { const r = reihen[n - 1]; return r.oben + '+' + r.unten + r.zahl; };
+    ok(reihen.every(r => r.n > 20 ? r.oben === 5 && r.unten === 2 && r.zahl === String(r.n) : r.oben + r.unten === r.n && !r.zahl)
+       && [5, 6, 7, 8, 9, 20, 21].map(wie).join(' ') === '0+5 4+2 4+3 5+3 5+4 11+9 5+221' && reihen.every(r => r.liste === Math.min(r.n, r.n > 5 ? 4 : 5)),
+      'Im Profil steht bis zwanzig jeder Titel als eigener Stern, ab sechs in zwei Reihen, danach die Zahl; im Bogen der übrigen Ansichten ab sechs', [5, 6, 7, 8, 9, 20, 21].map(wie).join(' '));
+    ok(reihen.every(r => r.eng > 0 && r.gleich), 'Kein Stern berührt einen anderen, und jede Reihe steht mittig', reihen.map(r => r.eng.toFixed(1)).join(' '));
+    const kopf = [];
+    for(const n of [6, 13, 20, 48]) for(const feuer of [0, 3]){
+      await K(`(() => { window.__t = [meisterTitel, znFeuer]; meisterTitel = () => ${n}; znFeuer = () => ${feuer};
+        try { closeSheet(true); showPlayer(prestigeTabelle().rang[0]); } finally { [meisterTitel, znFeuer] = window.__t; } })()`);
+      kopf.push(await page.evaluate(n => { const k = document.querySelector('#sheet .pp-header').getBoundingClientRect();
+        const st = [...document.querySelectorAll('#sheet .pp-av-wrap svg.ins > g:last-child path')].map(e => e.getBoundingClientRect());
+        const zu = [...document.querySelectorAll('#sheet .pp-av-mark')].map(e => e.getBoundingClientRect());
+        return {n, da:st.length, luft:Math.round(Math.min(...st.map(r => r.top)) - k.top), seite:Math.round(Math.min(...st.map(r => Math.min(r.left - k.left, k.right - r.right)))),
+          marke:zu.filter(z => st.some(r => z.left < r.right && z.right > r.left && z.top < r.bottom && z.bottom > r.top)).length}; }, n));
+    }
+    await K(`closeSheet(true)`);
+    ok(kopf.every(k => k.da >= 3 && k.luft >= 6 && k.seite >= 20 && !k.marke), 'Beide Reihen bleiben auf 360 Pixeln im Profilkopf und frei von den Marken am Ring, auch über dem größten Feuer', JSON.stringify(kopf));
+
     // ── Große Zahlen in den Köpfen ─────────────────────────────────────
     const koepfe = await J(`(() => { const t = tausender; const o = {};
       tausender = v => '«' + v + '»';
