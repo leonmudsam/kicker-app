@@ -82,15 +82,20 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
           const da = [...w.querySelectorAll('th[data-season-table]')].map(e => e.getBoundingClientRect()).filter(q => q.right > l + 2 && q.left < r - 2);
           if(da.some(q => q.left < l - 2 || q.right > r + 2)) f.push(wo); return da.length; };
         const n = halb('rechts'); w.scrollLeft = 0; await new Promise(z => setTimeout(z, 120)); halb('links');
-        const b = document.querySelector('.lc-bahn'), g = b.firstElementChild;
-        const lage = () => { const x = b.getBoundingClientRect(), y = g.getBoundingClientRect(); return [y.left - x.left, x.right - y.right].map(Math.round).join(); };
-        const li = lage(); w.scrollLeft = 1e4; await new Promise(z => setTimeout(z, 120));
-        return {n, f, lage:li + ' ' + lage(), bahn:!b.hidden && li.split(',')[0] === '0' && lage().split(',')[1] === '0',
+        // Die Leiste der Monate: ihr Fenster steht, wo die Tabelle steht, und
+        // ein Tippen auf einen Monat holt ihn ins Bild.
+        const b = document.querySelector('.lc-leiste'), g = b.firstElementChild, monat = [...b.querySelectorAll('button')], warte = ms => new Promise(z => setTimeout(z, ms));
+        const lage = () => { const x = b.getBoundingClientRect(), y = g.getBoundingClientRect(); return [y.left - x.left, x.right - y.right].map(Math.round); };
+        const li = lage(); w.scrollLeft = 1e4; await warte(120); const re = lage();
+        monat[0].click(); let vor = -1; for(let i = 0; i < 20 && vor !== w.scrollLeft; i++){ vor = w.scrollLeft; await warte(90); }
+        const erster = w.querySelector('th[data-season-table]').getBoundingClientRect(), nb = w.querySelector('th').getBoundingClientRect().right;
+        return {n, f, lage:li + ' ' + re, bahn:!b.hidden && li[0] <= 1 && li[1] > 8 && re[1] <= 1 && re[0] > 8 && monat.length === w.querySelectorAll('th[data-season-table]').length,
+          sprung:erster.left >= nb - 2 && monat[0].classList.contains('on') && !monat[monat.length - 1].classList.contains('on'),
           zu:[...document.querySelectorAll('.lc-cell .n, .lc-bilanz span')].filter(e => e.scrollWidth > e.clientWidth + .5).map(e => e.textContent)};
       });
     }
-    ok(Object.values(breiten).every(s => s.n >= 3 && !s.f.length && s.bahn && !s.zu.length),
-      'Die Chronik-Tabelle zeigt nur ganze Monate, und der Strich darunter sagt, wo man steht', JSON.stringify(breiten));
+    ok(Object.values(breiten).every(s => s.n >= 3 && !s.f.length && s.bahn && s.sprung && !s.zu.length),
+      'Die Chronik-Tabelle zeigt nur ganze Monate, die Leiste darüber sagt, wo man steht, und ein Tippen holt einen Monat ins Bild', JSON.stringify(breiten));
     const zeilen = await page.evaluate(() => {
       const r = [...document.querySelectorAll('.lchron tbody tr')];
       const h = [...document.querySelectorAll('.lchron th .lc-st')].map(e => [+e.closest('th').querySelector('.lc-z').textContent, e.getBoundingClientRect().height]);

@@ -1,30 +1,16 @@
 // ─── §11.7 — Story-Detail (dynamisch je Typ) ─────────────────────────
 // Detail-Popover (z-index 140) — kann ÜBER dem Sheet (100)
 // liegen und ist unabhängig schließbar.
-// ── Was unten in Zahlen steht, sagt der Satz oben nicht ────────────
-// Der Satz der Tafel-Karte zaehlt auf, was passiert ist („Eine Bestmarke,
-// ein Ausbau, zwei Monatschroniken und ein neues Insignium: …") — im FEED
-// ist das die ganze Aussage. Im Blatt steht direkt darunter die Zahlenreihe
-// mit denselben vier Angaben, und damit dieselbe Information zweimal in
-// sechs Zeilen [§C27]. Der Kopf laesst die Aufzaehlung dort weg; was danach
-// kommt — der Zuwachs fuer die Laufbahn — bleibt, denn das zaehlt die Reihe
-// nicht auf [§C33 `_ndNeu`].
+// ── Was das Blatt zeigt, zählt der Satz oben nicht ────────────────
+// „Dazu kommen acht weitere Einträge für Anton und Leon." ist auf der Karte
+// die halbe Aussage. Im Blatt steht jeder dieser Einträge nach Spielern
+// darunter (`nd-tsp`), und der Satz zählte sie ein zweites Mal [§C27].
 //
 // Eine eigene Funktion, weil die Regel sonst nur im Zeichnen des Blatts
-// stuende und damit nur mit einem Dokument zu messen waere.
-//
-// Dasselbe gilt für den Zuwachs: „Für die Laufbahn bleiben 279 Prestige."
-// stand über der Reihe, deren vierte Zelle „+279 Prestige" ist.
-// Steht die Tafel nach Spielern darunter (`nd-tsp`), fällt der Satz ganz weg:
-// die Bühne zählt die Einträge nach Art, und jede Gruppe nennt ihr Prestige.
+// stünde und damit nur mit einem Dokument zu messen wäre.
 function _ndLead(desc, body){
   const lead = String(desc || '');
-  if(String(body || '').indexOf('class="nd-tsp"') >= 0
-    && /^[^:]+:\s+(für die Laufbahn bleiben \d+ Prestige|der Spieltag ordnet die Ewige Tafel neu)\.$/i.test(lead)) return '';
-  if(String(body || '').indexOf('rcp-z') < 0 || !/^[^:]+:\s+\S/.test(lead)) return lead;
-  const rest = lead.replace(/^[^:]+:\s+/, '');
-  if(/^für die Laufbahn bleiben \d+ Prestige\.$/i.test(rest) && /rcp-z-l">Prestige</.test(body)) return '';
-  return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : lead;
+  return String(body || '').indexOf('class="nd-tsp"') >= 0 && /^Dazu komm(t|en) /.test(lead) ? '' : lead;
 }
 
 function openNewsDetail(sid){
@@ -418,13 +404,25 @@ function _ndBuehne(s){
 function _ndDuelle(m, nur){
   const F = _spFakten(m), l = F.gegner.filter(g => !nur || nur(g));
   if(!l.length) return '';
-  return `<div class="nd-dd">${l.sort((a, b) => b.n - a.n).map((g, k) => {
+  return `<div class="nd-gr nd-dd">${l.sort((a, b) => b.n - a.n).map((g, k) => {
     const f = g.folge.slice(-12);
     return `<div class="nd-dd-z" data-pid="${esc(g.w)}" style="--k:${k}">${_spChip(g.w)}`
       + `<span class="nd-dd-n">${esc(_spName(g.w))}<i>gegen</i>${esc(_spName(g.l))}</span>`
       + `<b class="num">${_spZahl(g.s)}:${_spZahl(g.n - g.s)}</b>`
       + `<span class="nd-lf">${f.map((w, j) => `<i class="${w ? 'w' : 'l'}${j === f.length - 1 ? ' dies' : ''}"></i>`).join('')}</span></div>`;
   }).join('')}</div>`;
+}
+// ── Die Aufstellung ──────────────────────────────────────────────────
+// Zwei Hälften des Tischs, in jeder das Paar mit Name und Position: hinten
+// die Abwehr, zur Mitte hin der Sturm. Hier stand das Bild des
+// Kartenkopfs samt Stand ein drittes Mal; wer wer war, musste man an den
+// Kürzeln erraten.
+function _ndAufstellung(m){
+  const d = _spFeldDaten({m, c:null}), s = d.slots;
+  if(!s || s.length < 4 || s.some(x => !x.id)) return '';
+  const paar = [[s[0], s[2]], [s[1], s[3]]];
+  return `<div class="nd-auf">${paar.map(l => `<div class="nd-auf-h${l[0].w ? ' w' : ''}">${l.map(x =>
+    `<span data-pid="${esc(x.id)}">${_spChip(x.id)}<b>${esc(_spName(x.id))}</b><small>${esc(x.r)}</small></span>`).join('')}</div>`).join('')}</div>`;
 }
 // Der Tag als Leiste: jede Partie mit ihrem Stand, in der Reihenfolge des
 // Tages, diese gerahmt. Unter jedem Stand stand die Uhrzeit: zehn Partien,
@@ -440,10 +438,10 @@ function _ndTagLeiste(m){
 // Abstand, diese hell und mit ihrem Anteil.
 function _ndVerteilung(m){
   const F = _spFakten(m), v = F.vert.slice(1), sum = v.reduce((a, b) => a + b, 0) || 1, max = Math.max(1, ...v);
-  return `<div class="nd-vt">${v.map((n, k) => `<span class="${k + 1 === F.diff ? 'dies' : ''}" style="--k:${k}">`
+  return `<div class="nd-gr nd-vw"><div class="nd-vt">${v.map((n, k) => `<span class="${k + 1 === F.diff ? 'dies' : ''}" style="--k:${k}">`
     + (k + 1 === F.diff ? `<em class="num">${_spZahl(Math.round(n / sum * 100))} %</em>` : '')
     + `<i style="height:${Math.max(3, Math.round(n / max * 100))}%"></i><b class="num">${k + 1}</b></span>`).join('')}</div>`
-    + `<div class="nd-vt-l"><span>1 Tor Abstand</span><span>10 Tore</span></div>`;
+    + `<div class="nd-vt-l"><span>1 Tor Abstand</span><span>10 Tore</span></div></div>`;
 }
 
 // Das Ergebnis der Partie, aus der die Story stammt. Vorher stand es je nach
@@ -726,10 +724,10 @@ function _ndTagesbahn(pid, liste, nurBahn){
           esc(geg.map(nm).join(' & '))}</span>
       </div>`;
     }).join('');
-    // Der Rückblick des Tages zeigt nur die Bahn: die Partien stehen dort
-    // schon in den Höhepunkten.
-    if(nurBahn) return `<div class="nd-bahn">${felder}</div>`;
-    return `<div class="nd-bahn">${felder}</div><div class="nd-tml">${zeilen}</div>`;
+    // Der Rückblick des Tages zeigt nur die Leiste, das Blatt nur die Liste:
+    // dieselben Ergebnisse standen dort zweimal untereinander, erst als
+    // Kacheln und dann als Zeilen.
+    return nurBahn ? `<div class="nd-bahn">${felder}</div>` : `<div class="nd-gr nd-tml">${zeilen}</div>`;
   } catch(e){ return ''; }
 }
 
@@ -915,52 +913,48 @@ function _ndWirkungsGruende(teile){
   return out;
 }
 
-// ── Die Siegchance als Skala ─────────────────────────────────────────
-// „57 %" ist eine Zahl, die man erst lesen und dann einordnen muss: war das
-// ein Pflichtsieg oder eine Sensation? Die Elo-Rechnung hat dafuer vier
-// Linien [§5.2], und sie stehen an EINER Stelle. Der Balken zeigt, wo die
-// Partie darin lag, und die Aufschrift nennt das Wort dazu.
-function _ndChanceSkala(chance){
+// ── Die Siegchance, geteilt zwischen den Paaren ─────────────────────
+// Links die Sieger, rechts die Verlierer, dazwischen ein Balken, der sich
+// nach ihrer Chance teilt; in der Mitte das Wort der Elo-Rechnung [§5.2].
+// Vorher stand ein einzelner Balken mit drei Strichen da: 49 % sahen aus wie
+// halb voll, und wessen Chance das war, sagte niemand.
+function _ndChanceSkala(chance, m){
   const c = Number(chance);
   if(!isFinite(c) || c <= 0 || c >= 1) return '';
-  const pct = Math.max(1, Math.round(c * 100));
-  const wort = chanceWort(c);
-  // Rot nur, wo die Rechnung dagegenstand: Gruen und Rot sind die Richtung
-  // [§C25], Metall ist alles Uebrige.
+  const pct = Math.max(1, Math.min(99, Math.round(c * 100)));
+  // Rot nur, wo die Rechnung dagegenstand, Grün nur beim Favoriten [§C25].
   const ton = c < CHANCE_UPSET ? ' r' : (c >= CHANCE_FAVORIT ? ' g' : '');
-  const linien = [CHANCE_SENSATION, CHANCE_UPSET, CHANCE_FAVORIT]
-    .map(x => `<u style="left:${Math.round(x * 100)}%"></u>`).join('');
-  return `<div class="nd-chance${ton}">
-    <div class="nd-chance-b">${linien}<i style="width:${pct}%"></i></div>
-    <div class="nd-chance-z"><span>Siegchance vor dem Anpfiff</span>
-      <span><b>${pct} %</b> · ${esc(wort)}</span></div>
+  const paar = l => m ? `<span class="nd-chance-p">${l.map(id => _spChip(id)).join('')}</span>` : '';
+  return `<div class="nd-gr nd-chance${ton}">
+    <div class="nd-chance-z">${m ? paar(_spSieger(m)) : ''}<b class="num">${pct} %</b><span>${esc(chanceWort(c))}</span><b class="num v">${100 - pct} %</b>${m ? paar(_spVerlierer(m)) : ''}</div>
+    <div class="nd-chance-b"><i style="width:${pct}%"></i></div>
   </div>`;
 }
 
 // ── Die Elo-Wirkung je Spieler ───────────────────────────────────────
-// Vier Zahlen untereinander sagen nicht, wer am meisten gewonnen und wer am
-// meisten verloren hat. Der Balken zeigt den Ausschlag, die Mitte ist die
-// Null, und der Rang dahinter sagt, was die Partie in der Tabelle bewegt hat.
+// Eine Fläche, eine Zeile je Spieler: Gesicht, Name, der Ausschlag um eine
+// gemeinsame Null in der Mitte, die Zahl. Gewinn geht nach rechts, Verlust
+// nach links; vorher wuchsen beide nach rechts, und vier einzelne Kästen
+// untereinander sahen aus wie vier Dinge. Der Platz in der Tabelle steht
+// unter dem Namen: neben der Zahl schob er den Balken in jeder Zeile
+// woandershin.
 function _ndEloWirkung(matchId, pids){
   try {
     const liste = (pids || []).map(pid => ({pid, d: _newsEloDelta(pid, matchId)}))
       .filter(x => x.d != null);
     if(!liste.length) return '';
     const max = Math.max.apply(null, liste.map(x => Math.abs(x.d))) || 1;
-    const pm = pmap();
-    return liste.sort((a, b) => b.d - a.d).map(x => {
+    return `<div class="nd-gr">${liste.sort((a, b) => b.d - a.d).map((x, k) => {
       const breit = Math.max(4, Math.round(Math.abs(x.d) / max * 50));
       const rk = _newsRankChange(x.pid, matchId);
       // Nur ein WECHSEL ist eine Aussage. „6 → 6" ist keine.
       const rang = (rk && rk.pre !== rk.post)
         ? `<em>Rang ${rk.pre} → ${rk.post}</em>` : '';
-      return `<div class="nd-elo" data-pid="${esc(x.pid)}" style="cursor:pointer">
-        <span class="nd-elo-n">${esc((pm[x.pid] && pm[x.pid].name) || '?')}</span>
-        <span class="nd-elo-b"><i class="${x.d >= 0 ? 'p' : 'n'}" style="width:${breit}%"></i></span>
-        <span class="nd-elo-v ${x.d >= 0 ? 'g' : 'r'}">${x.d>=0?'+':'−'}${Math.abs(x.d)}</span>
-        ${rang}
-      </div>`;
-    }).join('');
+      return `<div class="nd-elo" data-pid="${esc(x.pid)}" style="--k:${k}">${_spChip(x.pid)}`
+        + `<span class="nd-elo-n">${esc(_spName(x.pid))}${rang}</span>`
+        + `<span class="nd-elo-b"><i class="${x.d >= 0 ? 'p' : 'n'}" style="width:${breit}%"></i></span>`
+        + `<span class="nd-elo-v ${x.d >= 0 ? 'g' : 'r'}">${x.d>=0?'+':'−'}${Math.abs(x.d)}</span></div>`;
+    }).join('')}</div>`;
   } catch(e){ return ''; }
 }
 
@@ -1028,7 +1022,7 @@ function _ndZusammenGetrennt(a, b, bis){
 function _ndWieWeiter(pid, partner, m){
   const l = matchesOfPlayer(pid, matches);
   const nach = l.slice(l.indexOf(m) + 1).find(y => !partner || ([y.a1, y.a2, y.b1, y.b2].includes(partner) && _spSeite(y, pid) === _spSeite(y, partner)));
-  return nach ? _ndPartieZeile(nach, pid) : '';
+  return nach ? `<div class="nd-pzl">${_ndPartieZeile(nach, pid)}</div>` : '';
 }
 function _ndSerieBlatt(s){
   const d = s.dataRef || {}, t = d.type;
@@ -1037,7 +1031,7 @@ function _ndSerieBlatt(s){
   const ab = (ti, html) => html ? `<div class="nd-section">${esc(ti)}</div>${html}` : '';
   if(t === 'streak_killer'){
     const lauf = _ndLauf(d.victimPid, null, m, d.streak + 1);
-    return {kopf:`<div class="nd-buehne">${_spRissBild(_spRissDaten({m, x:{victimPid:d.victimPid, streak:d.streak}}))}</div>`,
+    return {kopf:`<div class="nd-buehne">${_szRiss(_spRissDaten({m, x:{victimPid:d.victimPid, streak:d.streak}}))}</div>`,
       mitte:ab('Die Serie, die riss', _ndPartieListe(lauf, d.victimPid))
         + ab('Die Brecher gegen ' + _spName(d.victimPid), _ndDuelle(m, g => g.l === d.victimPid))};
   }
@@ -1047,12 +1041,24 @@ function _ndSerieBlatt(s){
   if(!pid || !d.streak) return null;
   const lauf = _ndLauf(pid, partner, m, d.streak);
   let marken = '';
-  if(t === 'win_streak'){ try { marken = _spSerieBild(_spSerieDaten({m:lauf[0], x:{pid, streak:d.streak}})); } catch(e){} }
+  if(t === 'win_streak'){ try { marken = _szKomet(_spSerieDaten({m:lauf[0], x:{pid, streak:d.streak}})); } catch(e){} }
   return {kopf:_ndSerieBuehne(duo ? [d.a, d.b] : [pid], d.streak, neg, lauf, duo),
     mitte:ab('Gegen die Bestmarken', marken)
       + ab(neg ? 'Niederlage für Niederlage' : 'Sieg für Sieg', _ndPartieListe(lauf, pid))
       + (duo ? ab('Zusammen und getrennt', _ndZusammenGetrennt(d.a, d.b, m)) : ab('Mit wem', _ndPartnerBalken(pid, lauf)))
       + ab('Die nächste Partie', _ndWieWeiter(pid, partner, m))};
+}
+
+// ── Eine Linie mit einer Marke [§C27] ───────────────────────────────
+// Wer wann vorn lag, der Abstand Tag für Tag, die Elo bis zu einer runden
+// Zahl: eine Kurve, die Marke gestrichelt, die Namen darüber und darunter.
+// Sie standen in der Zeichnung und lagen auf der gestrichelten Linie,
+// sobald einer von Anfang an führte.
+function _ndLinie(v, marke, oben, unten){
+  const lo = Math.min(...v, marke), hi = Math.max(...v, marke), W = 300, H = 92, x1 = W - 5;
+  const X = i => 5 + i / Math.max(1, v.length - 1) * (W - 10), Y = x => 5 + (hi - x) / Math.max(1, hi - lo) * (H - 10), y0 = Y(marke).toFixed(1);
+  return `<div class="nd-li"><span>${esc(oben)}</span><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="nd-li-0" x1="0" x2="${W}" y1="${y0}" y2="${y0}"/>`
+    + `<path class="nd-li-l" d="${glattPfad(v.map((x, i) => [X(i), Y(x)]))}"/><circle cx="${x1}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="3.5"/></svg>${unten ? `<span>${esc(unten)}</span>` : ''}</div>`;
 }
 
 // ── Das Blatt einer Rivalität [§C33] ────────────────────────────────
@@ -1075,12 +1081,7 @@ function _ndRivalBlatt(s){
   // Der Verlauf: jede Begegnung schiebt die Linie, über der Null führt a.
   let k = 0;
   const v = [0].concat(f.map(w => (k += w ? 1 : -1)));
-  const lo = Math.min(...v, 0), hi = Math.max(...v, 0), W = 300, H = 96;
-  const X = i => 4 + i / Math.max(1, v.length - 1) * (W - 8), Y = x => 8 + (1 - (x - lo) / Math.max(1, hi - lo)) * (H - 16);
-  const linie = `<div class="nd-li"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="nd-li-0" x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`
-    + `<path class="nd-li-l" d="${glattPfad(v.map((x, i) => [X(i), Y(x)]))}"/>`
-    + `<circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="3.5"/></svg>`
-    + `<span class="nd-li-o">${esc(_spName(a))} vorn</span><span class="nd-li-u">${esc(_spName(b))} vorn</span></div>`;
+  const linie = _ndLinie(v, 0, _spName(a) + ' vorn', _spName(b) + ' vorn');
   const letzte = f.slice(-30);
   const lauf = `<div class="nd-lf gross">${letzte.map((w, j) => `<i class="${w ? 'w' : 'l'}${j === letzte.length - 1 && m ? ' dies' : ''}"></i>`).join('')}</div>`;
   const deutlich = w => l.filter(y => _spGew(y, a) === w).sort((p, q) => Math.abs(q.score_a - q.score_b) - Math.abs(p.score_a - p.score_b))[0];
@@ -1181,10 +1182,13 @@ function _ndPotdBlatt(s){
   const pid = pids[0];
   let kurve = '';
   try { kurve = _spTagBild(_spTagDaten(Object.assign({}, s, {dataRef:Object.assign({}, d, {playerId:pid})}))); } catch(e){}
-  const kopf = `<div class="nd-buehne nd-pt"><div class="nd-pt-k"><span class="nd-pt-kr">${svgI('crown')}</span>`
-    // Bei Gleichstand jeder, der den Tag teilt, nicht die ersten drei.
-    + pids.map(id => `<span data-pid="${esc(id)}">${avHtml(pm[id], '', {ins:true, px:pids.length > 3 ? 56 : 72, feuer:0})}</span>`).join('')
-    + `</div><b class="nd-pt-n">${esc(_namenListe(pids.map(_spName)))}</b>${kurve}</div>`;
+  // Oben steht das Bild der Karte. Eine kleine Krone über dem Wappen und der
+  // Name darunter standen hier als zweite Fassung desselben Bilds; geteilt
+  // wird der Tag selten, dann stehen alle mit ihrem Zeichen da.
+  const kopf = kurve && pids.length === 1 ? `<div class="nd-buehne">${kurve}</div>`
+    : `<div class="nd-buehne nd-pt"><div class="nd-pt-k">${pids.map(id =>
+      `<span data-pid="${esc(id)}">${avHtml(pm[id], '', {ins:true, px:pids.length > 3 ? 56 : 72, feuer:0})}</span>`).join('')}</div>`
+      + `<b class="nd-pt-n">${esc(_namenListe(pids.map(_spName)))}</b></div>`;
   const tag = (_spFormBasis().tage.get(d.dayKey) || []);
   const feld = {};
   tag.forEach(y => [y.a1, y.a2, y.b1, y.b2].forEach(id => { if(!pm[id]) return; feld[id] = feld[id] || {s:0, n:0}; feld[id].n++; if(_spGew(y, id)) feld[id].s++; }));
@@ -1231,13 +1235,7 @@ function _ndEndspurtBlatt(s){
   try {
     const ea = (h.eloByDay || {})[a.pid] || [], eb = (h.eloByDay || {})[b.pid] || [];
     const v = ea.map((x, i) => x != null && eb[i] != null ? x - eb[i] : null).filter(x => x != null);
-    if(v.length >= 3){
-      const lo = Math.min(...v, 0), hi = Math.max(...v, 0), W = 300, H = 90;
-      const X = i => 4 + i / Math.max(1, v.length - 1) * (W - 8), Y = x => 8 + (1 - (x - lo) / Math.max(1, hi - lo)) * (H - 16);
-      linie = `<div class="nd-li"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="nd-li-0" x1="0" x2="${W}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>`
-        + `<path class="nd-li-l" d="${glattPfad(v.map((x, i) => [X(i), Y(x)]))}"/><circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v[v.length - 1]).toFixed(1)}" r="3.5"/></svg>`
-        + `<span class="nd-li-o">${esc(_spName(a.pid))} vorn</span><span class="nd-li-u">${esc(_spName(b.pid))} vorn</span></div>`;
-    }
+    if(v.length >= 3) linie = _ndLinie(v, 0, _spName(a.pid) + ' vorn', _spName(b.pid) + ' vorn');
   } catch(e){}
   return {kopf, mitte:linie ? `<div class="nd-section">Der Abstand Tag für Tag</div>${linie}` : ''};
 }
@@ -1765,13 +1763,7 @@ function _ndEloLinie(pid, bisId, marke){
       if(h.matchId === bisId) break;
     }
   } catch(e){ pkt = []; }
-  if(pkt.length < 3) return '';
-  const lo = Math.min(...pkt, marke), hi = Math.max(...pkt, marke), W = 300, H = 90;
-  const X = i => 4 + i / (pkt.length - 1) * (W - 8), Y = v => 6 + (hi - v) / Math.max(1, hi - lo) * (H - 12);
-  return `<div class="nd-li nd-el"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line class="nd-li-0" x1="0" x2="${W}" y1="${Y(marke).toFixed(1)}" y2="${Y(marke).toFixed(1)}"/>`
-    + `<path class="nd-li-l" d="${glattPfad(pkt.map((v, i) => [X(i), Y(v)]))}"/>`
-    + `<circle cx="${X(pkt.length - 1).toFixed(1)}" cy="${Y(pkt[pkt.length - 1]).toFixed(1)}" r="3.5"/></svg>`
-    + `<span class="nd-li-o num">${_spZahl(marke)}</span></div>`;
+  return pkt.length < 3 ? '' : _ndLinie(pkt, marke, _spZahl(marke));
 }
 // Einheit, erste Marke, Schritt und ob auch jede fünfzigste zählt, je Art
 // der runden Zahl — für das Blatt und den Meilenstein im Fuß einer Partie.
@@ -2256,16 +2248,7 @@ function _ndPartieAbschnitte(s){
   if(!m) return '';
   let bild = '';
   try { bild = _spBild(s).kopf || ''; } catch(e){ bild = ''; }
-  // Eine Klasse zählt an jeder Stelle der Liste: ein Kopf, der die Bühne
-  // hervorhebt, trägt `sp-b` davor, und der Abgleich auf den Anfang übersah
-  // ihn.
-  const zeigt = kl => new RegExp('class="([^"]* )?' + kl + '[ "]').test(bild);
   const beteiligt = _spSieger(m).concat(_spVerlierer(m));
-  // Steht das Spielfeld schon auf der Bühne, trägt es Siegchance und Elo
-  // je Spieler; die Abschnitte darunter nennen dann nur noch, was es nicht
-  // zeigt — wer in der Tabelle den Platz gewechselt hat. Steht es als
-  // Abschnitt, zeigt es nur die Aufstellung.
-  const buehneFeld = zeigt('sp-feld');
   // Trägt die Bühne die Elo jedes Spielers, stand dieselbe Wirkung darunter
   // noch einmal als Abschnitt, vier Zahlen, die eine Handbreit höher schon
   // standen [§C45]; dann bleibt nur, wer in der Tabelle den Platz gewechselt
@@ -2273,21 +2256,20 @@ function _ndPartieAbschnitte(s){
   // Klassen: die Liste vergaß Köpfe, die die Elo tragen, und jeder neue
   // Kopf hätte sie wieder vergessen.
   const steht = t => new RegExp('(^|[^\\d])' + t.replace(/\+/g, '\\+') + '(?!\\d)').test(bild);
-  const eloOben = buehneFeld || beteiligt.every(pid => steht(_spVz(_newsEloDelta(pid, m.id) || 0)));
-  // Die Siegchance steht auf vielen Köpfen als Zahl mit ihrem Wort („Chance
-  // vorher", „Siegchance", „% Chance"), auch beim Münzwurf; die Skala
-  // darunter wiederholte sie.
-  const chanceOben = buehneFeld || zeigt('sp-ta') || zeigt('sp-sd') || zeigt('sp-wp') || /Chance vorher|Siegchance|% Chance/.test(bild);
+  const eloOben = beteiligt.every(pid => steht(_spVz(_newsEloDelta(pid, m.id) || 0)));
+  // Trägt der Kopf die Siegchance als Zahl (Wippe, Riese, Münze), wiederholte
+  // die Skala darunter sie. Erkannt wird das an der Zahl im Bild.
+  const chanceOben = /\d %</.test(bild);
   const c = d.chance != null ? d.chance : (d.quote != null ? d.quote / 100 : _spChance(m));
-  const skala = chanceOben ? '' : _ndChanceSkala(c);
+  const skala = chanceOben ? '' : _ndChanceSkala(c, m);
   const mitRang = eloOben ? beteiligt.filter(pid => { const r = _newsRankChange(pid, m.id); return r && r.pre !== r.post; }) : beteiligt;
   const elo = mitRang.length ? _ndEloWirkung(m.id, mitRang) : '';
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   let feld = '', duelle = '', tag = '', vert = '';
-  try { feld = buehneFeld ? '' : `<div class="nd-feld">${_spFeldBild(Object.assign(_spFeldDaten({m, c:null}), {ohneElo:true}))}</div>`; } catch(e){}
+  try { feld = _ndAufstellung(m); } catch(e){}
   try { duelle = _ndDuelle(m); } catch(e){}
   try { tag = _ndTagLeiste(m); } catch(e){}
-  try { vert = zeigt('sp-mo') || zeigt('sp-vt') ? '' : _ndVerteilung(m); } catch(e){}
+  try { vert = _ndVerteilung(m); } catch(e){}
   return ab('Wer wo stand', feld) + ab('Wie erwartbar war das', skala)
     + ab(eloOben ? 'In der Tabelle' : 'Was die Partie bewegt hat', elo)
     + ab('Die direkten Duelle', duelle) + ab('Der Tag', tag) + ab('Wie oft es so ausgeht', vert);

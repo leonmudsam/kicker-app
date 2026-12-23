@@ -1,6 +1,5 @@
   /* ============ [§C8] AWARDS ============ */
 
-
   /* ─── Section label ─── */
   .aw-sect{display:flex;align-items:center;gap:8px;margin:24px 4px 12px;letter-spacing:.18em;
     text-transform:uppercase;font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
@@ -51,8 +50,7 @@
      Mit einer Null als Mindestbreite kürzt der Text, statt zu schieben. */
   .aw-vitrine{--awc:var(--gold); --awc-rgb:247,207,74;
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;
-    background:linear-gradient(180deg,rgba(255,255,255,.02),var(--surface2));
-    border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+    margin-bottom:14px}
   .aw-vitrine.gold  {--awc:var(--gold);  --awc-rgb:247,207,74}
   .aw-vitrine.blue  {--awc:var(--blue);  --awc-rgb:86,180,232}
   .aw-vitrine.orange{--awc:var(--orange);--awc-rgb:255,120,73}
@@ -74,17 +72,10 @@
      Stichprobe in der Mitte; ob 72 % aus fünf oder aus fünfzig Partien
      kamen, stand erst im Blatt. Der Träger trägt dasselbe Wappen wie in der
      Ranglistenzeile [§C27], die Kachel misst am Reif (52 px). */
-  .aw-trophy{background-color:var(--bg2);
-    background-image:radial-gradient(120% 80% at 0% 0%,rgba(var(--awc-rgb),.10),transparent 60%);
-    border:1px solid rgba(var(--awc-rgb),.20);border-radius:16px;padding:11px 11px 12px;
+  .aw-trophy{border-radius:16px;padding:11px 11px 12px;
     position:relative;cursor:pointer;transition:transform .15s;min-width:0;
     display:flex;flex-direction:column;gap:9px;text-align:left}
   .aw-trophy:active{transform:translateY(-2px)}
-  /* Die Kante oben nennt die Rolle, dort fängt das Auge an. */
-  .aw-trophy::before{content:"";position:absolute;left:14px;right:14px;top:0;height:2px;
-    border-radius:0 0 2px 2px;
-    background:linear-gradient(90deg,transparent,rgba(var(--awc-rgb),.75),transparent)}
-
   /* Kopf: Zeichenkachel und Name. Der Name bricht um statt abzubrechen —
      „Längste Siegesser…" stand gekürzt da. */
   .aw-t-kopf{display:flex;align-items:center;gap:8px;min-width:0}
@@ -142,13 +133,12 @@
      Reihe auf einer Linie liegen, egal wie lang die Namen darüber sind. */
   .aw-t-val{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin-top:auto}
   .aw-t-val b{font-family:'Archivo Black',sans-serif;font-size:22px;font-weight:400;line-height:1;
-    color:var(--awc);text-shadow:0 0 14px rgba(var(--awc-rgb),.35);letter-spacing:-.02em;white-space:nowrap}
+    color:var(--awc);letter-spacing:-.02em;white-space:nowrap}
   .aw-t-val span{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.25}
 
   /* Der Aufmacher: quer über beide Spalten, der Träger links, die Zahl
      rechts, darunter die Lage im Feld mit ihrer Skala. */
-  .aw-trophy.gross{grid-column:1 / -1;padding:13px 14px;
-    background-image:radial-gradient(90% 120% at 0% 0%,rgba(var(--awc-rgb),.15),transparent 62%)}
+  .aw-trophy.gross{grid-column:1 / -1;padding:13px 14px}
   .aw-t-zeile{display:flex;align-items:center;gap:12px;min-width:0}
   .aw-t-zeile .aw-t-held{flex:1}
   .aw-trophy.gross .aw-t-name{font-size:15px}
@@ -158,15 +148,11 @@
   /* Eine ungerade Kachel nimmt die ganze Reihe, statt unten rechts ein Loch
      zu lassen — ein leeres Feld liest sich als Fehler, nicht als Ende. */
   .aw-trophy.allein{grid-column:1 / -1}
-  /* Im Blatt ist das Blatt der Behälter: ein zweiter Kasten darin nahm
-     jeder Kachel 28 px Breite, und die Namen brachen einmal mehr um. */
-  #sheet .aw-vitrine{background:none;border:0;padding:0;gap:12px 8px}
+  #sheet .aw-vitrine{gap:12px 8px}
 
   /* Nicht vergeben: gestrichelt, nicht halbdurchsichtig, und mit einem
      Satz, was noch fehlt. Eine blasse Kachel liest sich als Ladefehler. */
-  .aw-trophy.empty{background-image:none;background-color:transparent;
-    border-style:dashed;border-color:var(--line2)}
-  .aw-trophy.empty::before{background:none}
+  .aw-trophy.empty{background:none;border-style:dashed;border-color:var(--line2)}
   .aw-trophy.empty .aw-t-lbl{color:var(--muted)}
   .aw-trophy.empty .aw-t-beleg{font-style:italic;color:var(--faint);font-size:11px}
 
@@ -186,7 +172,6 @@
   /* ============ [§C9] AWARDS V2 — DETAIL SHEET ============
      Kopf, Bühne und Fuß des Award-Blatts sind die gemeinsamen Bauteile des
      Blatts (05-nav-sheet); hier steht nur, was das Award-Blatt allein hat. */
-
 
   /* Die Reiter des Awards-Tabs benutzen .ui-switch und .ui-tabs aus
      01-shell — das Muster gilt app-weit, nicht nur hier. */
@@ -248,21 +233,12 @@
 
   /* ── Die Eröffnung der Rekorde im Feed und im Blatt [§C35] ──
      Dieselbe Leiste wie oben, voll, und darüber die Zahl, um die es geht.
-     Gold, weil Rekorde Gold sind [§C25]. Hinter der Zahl ein Strahlenkranz
-     wie bei der Meisterbühne: Licht, keine Form, bei Bewegungsruhe still.
-     Die Zellen leuchten einmal der Reihe nach auf und stehen dann [§C43]. */
+     Gold, weil Rekorde Gold sind [§C25]. Die Zellen leuchten einmal der Reihe nach auf und stehen dann [§C43]. */
   .nf-tor{position:relative;isolation:isolate;overflow:hidden;margin:2px 0 10px;padding:12px 12px 9px;
     border:1px solid rgba(247,207,74,.32);border-radius:var(--r-sm);
     background:linear-gradient(160deg,rgba(247,207,74,.10),var(--surface) 72%)}
-  .nf-tor-strahl{position:absolute;left:18%;top:30%;width:220px;height:220px;margin:-110px 0 0 -110px;
-    z-index:-1;pointer-events:none;border-radius:50%;
-    background:repeating-conic-gradient(from 0deg,rgba(247,207,74,.16) 0 5deg,transparent 5deg 15deg);
-    -webkit-mask:radial-gradient(circle,#000 0 14%,transparent 62%);
-            mask:radial-gradient(circle,#000 0 14%,transparent 62%);
-    animation:msDreh 48s linear infinite}
   .nf-tor-z{display:flex;align-items:baseline;gap:9px}
-  .nf-tor-z b{font-family:'Archivo Black',sans-serif;font-size:38px;line-height:1;color:var(--gold);
-    text-shadow:0 0 18px rgba(247,207,74,.35)}
+  .nf-tor-z b{font-family:'Archivo Black',sans-serif;font-size:38px;line-height:1;color:var(--gold)}
   .nf-tor-z span{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
     letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
   .nf-tor .rek-tor-zellen{height:14px;margin:11px 0 6px}
@@ -273,23 +249,23 @@
   .nf-tor.gross .rek-tor-zellen{height:18px}
   .nd-tor-s{margin:0 0 6px}
   @media (prefers-reduced-motion:reduce){
-    .nf-tor-strahl,.nf-tor .rek-tor-zellen i.an{animation:none}
+    .nf-tor .rek-tor-zellen i.an{animation:none}
   }
 
   /* Der Kammerfilter: sechs Felder in zwei Reihen. Als waagerecht
      scrollende Reiterleiste standen sechs Wörter in 11,5 px eng aneinander,
      und die letzten beiden lagen hinter dem Rand. */
-  .rek-kammern{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 4px}
-  .rek-kammern button{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;
+  :is(.rek-kammern,.lc-bilanz){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 4px}
+  :is(.rek-kammern,.lc-bilanz) button{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;
     padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
     font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}
-  @media (max-width:340px){ .rek-kammern button{padding:9px 8px;gap:4px;font-size:12px} }
-  .rek-kammern button.on{color:var(--ink);background:var(--surface2);border-color:var(--line2);
+  @media (max-width:340px){ :is(.rek-kammern,.lc-bilanz) button{padding:9px 8px;gap:4px;font-size:12px} }
+  :is(.rek-kammern button.on,.lc-bilanz button[aria-pressed="true"]){color:var(--ink);background:var(--surface2);border-color:var(--line2);
     box-shadow:inset 0 -2px 0 var(--acid)}
   /* Die Zahl sagt, wie viele Rekorde in der Kammer stehen. Ohne sie war
      nicht zu sehen, ob eine Kammer gefuellt ist. */
-  .rek-kammern button .n{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--faint)}
-  .rek-kammern button.on .n{color:var(--ink2)}
+  :is(.rek-kammern .n,.lc-bilanz b){font-family:'Sometype Mono',monospace;font-size:11px;color:var(--faint)}
+  :is(.rek-kammern .on .n,.lc-bilanz [aria-pressed="true"] b){color:var(--ink2)}
 
   .rek-gruppe{display:flex;align-items:center;gap:8px;color:var(--gold);
     margin:22px 4px 10px;font-family:'Sometype Mono',monospace;
@@ -319,12 +295,11 @@
 
   .rek-liste{display:flex;flex-direction:column;gap:8px}
   .rek{display:grid;grid-template-columns:34px 1fr;gap:11px;
-    background:var(--surface);border:1px solid var(--line);
-    border-left:2px solid var(--gold);border-radius:var(--r-sm);padding:11px 12px;
+    border-radius:16px;padding:12px 13px;--ttr:247,207,74;
     cursor:pointer;transition:transform .12s,border-color .12s;--rt:var(--gold)}
   .rek:active{transform:scale(.99);border-color:var(--line2)}
-  .rek.fuegung{border-left-color:var(--silber);--rt:var(--silber)}
-  .rek.schatten{border-left-color:var(--red);--rt:var(--red)}
+  .rek.fuegung{--ttr:194,201,208;--rt:var(--silber)}
+  .rek.schatten{--ttr:240,86,106;--rt:var(--red)}
   /* Ein Rekord, den noch niemand geholt hat, wird gestrichelt gezeigt und
      nicht weggelassen — dieselbe Regel wie bei nicht vergebenen
      Auszeichnungen. */
@@ -371,9 +346,9 @@
   .rek-wz{display:flex;align-items:baseline;gap:8px;margin-top:4px;min-width:0}
   .rek-ev{text-wrap:pretty;font-size:11.5px;color:var(--muted);line-height:1.4;min-width:0}
   .rek-w{flex:0 0 auto;font-family:'Archivo Black',sans-serif;font-size:19px;line-height:1;
-    color:var(--gold);text-shadow:0 0 14px rgba(247,207,74,.28);letter-spacing:-.01em}
-  .rek.fuegung .rek-w{color:var(--silber);text-shadow:none}
-  .rek.schatten .rek-w{color:var(--red);text-shadow:none}
+    color:var(--gold);letter-spacing:-.01em}
+  .rek.fuegung .rek-w{color:var(--silber)}
+  .rek.schatten .rek-w{color:var(--red)}
   .rek.offen .rek-ev{font-style:italic;margin-top:3px}
   /* Der Beleg des Halters unter dem Podest [§C45]: je Halter eine Zeile mit
      Name, Satz und dem, was er an Prestige bringt. Gesicht und Zahl trägt

@@ -278,15 +278,14 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
       else if(x.cssRules)lauf(x.cssRules);}};
       for(const b of document.styleSheets)lauf(b.cssRules);return weg;});
     ok(!kf.length,'Kein Keyframe bewegt Breite, Höhe oder Lage '+kf.join(' · '));
-    const balken=JSON.parse(await K(`(()=>{const h=document.createElement('div');h.className='nf-card';h.style.width='330px';
-      h.innerHTML='<div class="sp-fk sp-lb">'+[['w',60],['re',30]].map(([k,r])=>'<div class="sp-lb-s '+k+'"><span class="sp-lb-b"><i style="--r:'+r+'%"></i></span></div>').join('<span class="sp-lb-m"></span>')+'</div>'
-        +'<div class="pp-root"><div class="pp-posprof" style="--strahl:70%"><div class="pp-slider"><div class="pp-fill"></div></div></div></div>';
+    const balken=JSON.parse(await K(`(()=>{const h=document.createElement('div');h.style.width='330px';
+      h.innerHTML='<div class="pp-root"><div class="pp-posprof" style="--strahl:70%"><div class="pp-slider"><div class="pp-fill"></div></div></div></div>';
       document.body.append(h);const an=t=>h.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=t;});
-      const teil=()=>[...h.querySelectorAll('.sp-lb-b,.pp-slider')].map(b=>{const i=b.firstElementChild.getBoundingClientRect(),r=b.getBoundingClientRect();
-        return Math.round((Math.min(i.right,r.right)-Math.max(i.left,r.left))/r.width*100);});
+      const teil=()=>{const b=h.querySelector('.pp-slider'),i=b.firstElementChild.getBoundingClientRect(),r=b.getBoundingClientRect();
+        return Math.round((Math.min(i.right,r.right)-Math.max(i.left,r.left))/r.width*100);};
       an(0);const vor=teil();an(9999);const nach=teil();h.remove();return JSON.stringify({vor,nach});})()`));
-    ok(balken.nach.join()==='60,30,70'&&balken.vor.every((v,i)=>v===0||v===100)&&balken.vor[2]===0,
-      'Die Balken einer Partie und des Positionsprofils wachsen und enden bei ihrem Anteil '+JSON.stringify(balken));
+    ok(balken.nach===70&&balken.vor===0,
+      'Der Balken des Positionsprofils wächst und endet bei seinem Anteil '+JSON.stringify(balken));
     // Die Form der linken Spalte einer Karte steht als Klasse am Teil. Über
     // :has() gefragt rechnete jede nachgereichte Karte den ganzen Feed neu.
     const spalten=JSON.parse(await K(`(()=>{_cache._stories=_buildStories();_cache._consolFrom=null;_cache._frischVon=null;openNewsFeed();_newsFeedRest(true);
@@ -299,42 +298,62 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     const stapel=String(await K(`_newsSpalte('<div class="nf-gr-l"><div class="nf-wert"></div><div class="nf-face"></div></div>')`));
     ok(spalten.gesamt>0&&/class="[^"]*gr-stapel/.test(stapel)&&!spalten.falsch.length&&!(await page.content()).includes('.nf-gr-l:has('),
       'Die linke Spalte jeder Karte trägt ihre Form als Klasse '+JSON.stringify(spalten));
-    // Jede Zeichnung einer Karte steht auf derselben Bühne: gleiche Rundung,
-    // gleicher Grund, gleicher Rand, der Kopf mit den Namen an einem Stück.
-    // Vorher trug jede Form ihren eigenen Kasten (mal Rahmen, mal keiner,
-    // mal bis an die Kante), und der Feed sah aus wie aus zehn Apps.
+    // Keine Karte auf der Karte: jede Zeichnung liegt auf der Fläche der Karte
+    // und reicht bis an ihre Kanten. Vorher stand in jeder zweiten Karte ein
+    // zweiter Kasten mit eigenem Grund, Rand und eigener Rundung.
     const buehne=JSON.parse(await K(`(()=>{_cache._stories=_buildStories();_cache._consolFrom=null;_cache._frischVon=null;openNewsFeed();_newsFeedRest(true);
-      const RAHMEN='.sp-fk,.ff,.ni-b,.eh-buehne',z={n:0,gruende:new Set(),falsch:[],ohneNamen:0,motiv:document.querySelectorAll('.nf-motiv,.nd-motiv').length,doppelt:0};
+      const RAHMEN='.sz,.nf-tk,.ff,.ni-b,.sp-rq',z={n:0,falsch:[],ohneNamen:0,motiv:document.querySelectorAll('.nf-motiv,.nd-motiv').length,doppelt:0};
       document.querySelectorAll('#sheet .nf-card').forEach(c=>{c.style.contentVisibility='visible';const k=c.getBoundingClientRect();
-        [...c.querySelectorAll(RAHMEN)].filter(x=>!x.parentElement.closest(RAHMEN)).forEach(x=>{const s=getComputedStyle(x),r=x.getBoundingClientRect();z.n++;z.gruende.add(s.backgroundColor);
-          const kopf=x.classList.contains('sp-kopf');
-          if(kopf&&!(x.nextElementSibling&&x.nextElementSibling.classList.contains('sp-nz')))z.ohneNamen++;
-          if(s.borderTopLeftRadius!=='14px'||s.borderBottomLeftRadius!==(kopf?'0px':'14px')||Math.abs(r.left-k.left-12)>1.5||Math.abs(k.right-r.right-12)>1.5)z.falsch.push(x.className);});
+        [...c.querySelectorAll(RAHMEN)].filter(x=>!x.parentElement.closest(RAHMEN)).forEach(x=>{const s=getComputedStyle(x),r=x.getBoundingClientRect();z.n++;
+          if(x.classList.contains('sp-kopf')&&/^spiel_/.test(c.dataset.storyId||c.dataset.id||'')&&!(x.nextElementSibling&&x.nextElementSibling.classList.contains('sp-nz')))z.ohneNamen++;
+          if(s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.boxShadow!=='none'||parseFloat(s.borderLeftWidth)||parseFloat(s.borderRightWidth)||parseFloat(s.borderTopLeftRadius)||Math.abs(r.left-k.left)>2||Math.abs(k.right-r.right)>2)z.falsch.push(x.className);});
         // Wer im Kopf der Ewigen Tafel steht, steht nicht noch einmal daneben.
-        if(c.querySelector('.nf-tk .av')&&c.querySelector('.nf-gr-l .av,.nf-face .av'))z.doppelt++;});
+        if(c.querySelector('.nf-tk .av,.sz.sp-kopf .av')&&c.querySelector('.nf-gr-l .av,.nf-face .av'))z.doppelt++;});
+      // Die Karte selbst hat eine Kante rundum, keinen Balken an einer Seite.
+      z.balken=[...document.querySelectorAll('#sheet .nf-card')].filter(c=>{const s=getComputedStyle(c);return s.borderLeftWidth!==s.borderRightWidth||s.borderLeftColor!==s.borderRightColor;}).length;
       closeSheet(true);const p=players.map(x=>x.id),koepfe=h=>(h.match(/class="av/g)||[]).length;
       const fuenf=_newsWertKopf({v:12,l:'Wechsel'},p.slice(0,5)),sieben=_newsWertKopf({v:12,l:'Wechsel'},p.slice(0,7));
       z.kopf=[koepfe(fuenf),/nf-tk-m/.test(fuenf),koepfe(sieben),(sieben.match(/nf-tk-m num">([^<]*)</)||[])[1]];
-      // Im Blatt trägt die Bühne den Rand, das Bild darin keinen eigenen.
-      const b=document.createElement('div');b.className='nd-buehne nd-ff';b.innerHTML='<div class="ff gross">x</div>';document.body.append(b);z.blatt=getComputedStyle(b).padding;b.remove();
-      z.gruende=[...z.gruende];return JSON.stringify(z);})()`));
-    ok(buehne.n>20&&buehne.gruende.length===1&&!buehne.falsch.length&&!buehne.ohneNamen&&!buehne.motiv&&buehne.blatt==='12px',
-      'Jede Zeichnung einer Karte steht auf derselben Bühne, ein Kopf mit seinen Namen an einem Stück, kein Wasserzeichen '+JSON.stringify(buehne));
-    ok(!buehne.doppelt&&buehne.kopf.join()==='5,false,4,+3','Der Kopf der Ewigen Tafel zeigt bis fünf Gesichter, darüber vier und die Zahl der übrigen, und keines zweimal '+JSON.stringify(buehne.kopf));
-    // Dieselbe Bühne, ein eigener Grund: vorher lagen alle Köpfe auf
-    // demselben dunklen Kasten und waren beim Überfliegen nicht zu unterscheiden.
-    // Gemessen wird mit dem Ring um das Gesicht: beim Plakat war er vom Rand
-    // der Bühne abgeschnitten, beim Ticket klebte das Ergebnis an ihm.
-    const grund=JSON.parse(await K(`(()=>{const da={},w=document.createElement('div');document.body.append(w);
-      _spBasis().chrono.forEach(m=>{const v=_spScoreSnapshot(m);if(v&&!da[v.key])da[v.key]=[v,m];});
-      const g={},breit=new Set();for(const px of [340,296])Object.keys(da).forEach(k=>{w.style.cssText='position:absolute;left:0;top:0;width:'+px+'px';w.innerHTML='<div class="nf-card" style="content-visibility:visible">'+_spScoreBild(...da[k])+'</div>';
-        document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}});const x=w.querySelector('.sp-kopf'),b=getComputedStyle(x).backgroundImage.split('radial-gradient(75% 120%')[0];if(px===340)(g[b]=g[b]||[]).push(k);
-        const r=x.getBoundingClientRect();if([...x.querySelectorAll('b,em,small,.av')].some(e=>{const q=e.getBoundingClientRect(),z=e.matches('.av')?3:-1;return q.width&&(q.left<r.left+z||q.right>r.right-z);}))breit.add(k+' '+px);
-        const rg=document.createRange(),zahl=[...x.querySelectorAll('.sp-st')].flatMap(e=>{rg.selectNodeContents(e);return [...rg.getClientRects()].filter(q=>q.width>2);});
-        if([...x.querySelectorAll('.av')].some(e=>{const q=e.getBoundingClientRect(),mx=(q.left+q.right)/2,my=(q.top+q.bottom)/2,rad=q.width/2+3;
-          return zahl.some(z=>{const h=(z.bottom-z.top)*.16,dx=Math.max(z.left-mx,0,mx-z.right),dy=Math.max(z.top+h-my,0,my-z.bottom+h);return Math.hypot(dx,dy)<rad;});}))breit.add(k+' '+px+' Zahl am Gesicht');});
-      w.remove();return JSON.stringify({n:Object.keys(da).length,gleich:Object.values(g).filter(l=>l.length>1),breit:[...breit]});})()`));
-    ok(grund.n>=8&&!grund.gleich.length&&!grund.breit.length,'Jeder Kopf hat seinen eigenen Grund, nichts darin steht über die Bühne hinaus, und kein Gesicht berührt den Rand oder das Ergebnis '+JSON.stringify(grund));
+      return JSON.stringify(z);})()`));
+    ok(buehne.n>20&&!buehne.falsch.length&&!buehne.ohneNamen&&!buehne.motiv&&!buehne.balken,
+      'Keine Karte auf der Karte: jede Zeichnung liegt randlos auf ihrer Karte, ohne Kasten, und die Karte trägt rundum dieselbe Kante '+JSON.stringify(buehne));
+    ok(!buehne.doppelt&&buehne.kopf.join()==='5,false,4,+3','Der Kopf mit einem Wert zeigt bis fünf Gesichter, darüber vier und die Zahl der übrigen, und keines zweimal '+JSON.stringify(buehne.kopf));
+    // Jeder Kopf ist eine eigene Zeichnung, und in keiner Szene liegt etwas
+    // auf etwas anderem: kein Gesicht auf einem Gesicht, keine Zahl unter
+    // einem Gesicht oder einer zweiten Zahl, nichts über den Rand hinaus.
+    // Unter der „10“ eines Tauziehens lief das Seil durch die Ziffern.
+    const szene=JSON.parse(await K(`(async()=>{const da={},w=document.createElement('div');document.body.append(w);
+      const nimm=h=>{const k=(String(h||'').match(/szk-([\\w-]+)/)||[])[1];if(k&&(da[k]=da[k]||[]).length<3)da[k].push(h);return k;};
+      const kopf={};_spBasis().chrono.forEach(m=>{const v=_spScoreSnapshot(m);if(v){const k=nimm(_spScoreBild(v,m));(kopf[k]=kopf[k]||new Set()).add(v.key);}});
+      _buildStories().forEach(s=>{const v=(s.dataRef||{}).visual,o=v&&v.occasion;if(o){nimm(_spOccasionBild(o));Object.keys(SP_FUSS_ART).filter(a=>SP_FUSS_ART[a].key===o.key).forEach(a=>nimm(SP_FUSS_ART[a].bild(o.data)));}
+        if((s.dataRef||{}).type==='potd')SP_TAG_ART.forEach(f=>{const d=_spTagDaten(s);if(d&&d.partien.length)nimm(f(d));});});
+      _consolidateStories(_buildStories()).forEach(s=>{const d=s.dataRef||{};if(_newsSorte(s)==='tafel'){nimm(_tafelKopf(s));nimm(_tafelBilanz(s));
+          for(let i=1;i<3;i++)nimm(_tafelKopf({...s,when:new Date(+new Date(s.when)-i*864e5).toISOString()}));}
+        if(d.spieler&&d.spieler.length&&d.spieler[0].posten)[1,2].forEach(n=>nimm(_ehrungKompaktBild(d.spieler.slice(0,5),Math.max(0,d.spieler.length-5),n)));});
+      await document.fonts.ready;const aus=new Set();
+      for(const px of [360,296]){w.style.cssText='position:absolute;left:0;top:0;width:'+px+'px';
+        for(const n in da)da[n].forEach(h=>{w.innerHTML='<div class="nf-card" style="content-visibility:visible;border:0">'+h+'</div>';const s=w.querySelector('.sz');s.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(e){}});
+          const b=s.getBoundingClientRect(),k=360/b.width,F=[...s.querySelectorAll('.sz-g,.sz-w')].map(e=>{const r=(e.querySelector('.insig-av,.av')||e).getBoundingClientRect();return{x:(r.left+r.width/2-b.left)*k,y:(r.top+r.height/2-b.top)*k,r:r.width/2*k};});
+          const T=[...s.querySelectorAll('svg text')].filter(t=>!t.closest('.sz-g,.sz-w')).map(t=>{const r=t.getBoundingClientRect(),q=parseFloat(t.getAttribute('font-size'))||12,u=(r.bottom-b.top)*k-q*.24;return{t:t.textContent,x0:(r.left-b.left)*k,x1:(r.right-b.left)*k,y1:u,y0:u-q*.72};});
+          F.forEach((f,i)=>{F.slice(i+1).forEach(g=>{if(Math.hypot(f.x-g.x,f.y-g.y)-f.r-g.r<-1)aus.add(n+' '+px+': Gesicht auf Gesicht');});
+            if(f.y-f.r<-1||f.y+f.r>b.height*k+1||f.x-f.r<-1||f.x+f.r>361)aus.add(n+' '+px+': Gesicht am Rand');
+            T.forEach(t=>{if(Math.hypot(Math.max(t.x0-f.x,0,f.x-t.x1),Math.max(t.y0-f.y,0,f.y-t.y1))<f.r-1)aus.add(n+' '+px+': „'+t.t+'“ unter einem Gesicht');});});
+          T.forEach((t,i)=>{if(t.x0<1||t.x1>359||t.y0<1||t.y1>b.height*k)aus.add(n+' '+px+': „'+t.t+'“ am Rand');T.slice(i+1).forEach(u=>{if(t.t!==u.t&&Math.min(t.x1,u.x1)-Math.max(t.x0,u.x0)>1&&Math.min(t.y1,u.y1)-Math.max(t.y0,u.y0)>1)aus.add(n+' '+px+': „'+t.t+'“ auf „'+u.t+'“');});});});}
+      w.remove();return JSON.stringify({koepfe:Object.keys(kopf).length,gleich:Object.entries(kopf).filter(([k,v])=>v.size>1).map(([k,v])=>k+': '+[...v]),szenen:Object.keys(da).length,aus:[...aus]});})()`));
+    ok(szene.koepfe>=12&&!szene.gleich.length&&szene.szenen>=30&&!szene.aus.length,'Jeder Kopf ist eine eigene Zeichnung, und in keiner Szene liegt etwas aufeinander oder über den Rand hinaus '+JSON.stringify(szene));
+    // Wer wann vorn lag: die Namen lagen auf der gestrichelten Linie, wenn
+    // einer von Anfang an führte. Beide Richtungen, breit und schmal.
+    const vorn=JSON.parse(await K(`(async()=>{const w=document.createElement('div'),z={},aus=[];let n=0;document.body.append(w);
+      matches.forEach(m=>[m.a1,m.a2].forEach(a=>[m.b1,m.b2].forEach(b=>{const k=[a,b].sort().join('|');z[k]=(z[k]||0)+1;})));
+      const paare=Object.keys(z).sort((x,y)=>z[y]-z[x]).slice(0,6).map(k=>k.split('|'));await document.fonts.ready;
+      for(const px of [360,296])for(const [a,b] of paare)for(const [p,q] of [[a,b],[b,a]]){w.style.cssText='position:absolute;left:0;top:0;width:'+px+'px';
+        w.innerHTML='<div class="nd">'+_ndRivalBlatt({dataRef:{a:p,b:q}}).mitte+'</div>';const l=w.querySelector('.nd-li'),k=l.getBoundingClientRect();
+        const bild=[...l.querySelectorAll('line,path,circle')].map(e=>e.getBoundingClientRect());
+        l.querySelectorAll('span').forEach(s=>{n++;const g=document.createRange();g.selectNodeContents(s);const r=g.getBoundingClientRect();
+          if(r.left<k.left+4||r.right>k.right-4||r.top<k.top+4||r.bottom>k.bottom-4)aus.push(s.textContent+' am Rand');
+          if(bild.some(e=>Math.min(r.right,e.right)-Math.max(r.left,e.left)>0&&Math.min(r.bottom,e.bottom)-Math.max(r.top,e.top)>-1))aus.push(s.textContent+' auf der Linie');});}
+      w.remove();return JSON.stringify({n,aus:[...new Set(aus)]});})()`));
+    ok(vorn.n===48&&!vorn.aus.length,'Im Blatt eines Duells stehen die Namen neben dem Verlauf, nie auf seiner Linie '+JSON.stringify(vorn));
     // Knöpfe erben die Schrift nicht von selbst: die Tableiste stand in Arial.
     const fremd=JSON.parse(await K(`(()=>{const f={},vor=[tab,period,awView];
       for(const [t,p,w] of [['ranking','season'],['ranking','week'],['positions','season'],['teams','season'],['awards','season','awards'],['awards','season','rekorde'],['history','season'],['match','season'],['settings','season']]){

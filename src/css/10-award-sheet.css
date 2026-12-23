@@ -13,9 +13,7 @@
   .aw-li.top{border-color:rgba(247,207,74,.28);
     background:linear-gradient(180deg,rgba(247,207,74,.05),transparent 70%),var(--surface)}
   .aw-li.top .aw-li-rank{color:var(--gold)}
-  /* Der rote Rand der Schandtafel als innerer Schatten: er folgt der
-     Rundung selbst und braucht keinen Zuschnitt der Zeile. */
-  .aw-li.shame{box-shadow:inset 2px 0 0 rgba(240,86,106,.45)}
+  .aw-li.shame{border-color:rgba(var(--red-rgb),.22)}
   .aw-li .aw-li-rank{font-family:'Archivo Black',sans-serif;font-size:14px;width:22px;
     text-align:center;color:var(--muted);flex-shrink:0}
   .aw-li.shame .aw-li-rank{color:var(--red);opacity:.65}
@@ -66,7 +64,6 @@
   .aw-li-tie-badge{display:inline-flex;align-items:center;font-family:'Sometype Mono',monospace;
     font-size:9px;font-weight:700;color:var(--muted);background:var(--surface3);
     padding:2px 7px;border-radius:6px;letter-spacing:.08em;text-transform:uppercase;margin-top:2px;align-self:flex-start}
-
 
   /* ═══ AWARD-HERO (Platz 1 als großer Hero, ersetzt Podium) ═══
      Farbe wird per inline-style --c="R,G,B" gesetzt (aus meta.cls). */
@@ -148,7 +145,6 @@
     flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
   .aw-winner.shame .aw-winner-tied-entry{background:rgba(220,38,38,.05);border-color:rgba(220,38,38,.2)}
   .aw-winner.shame .aw-winner-tied-entry:active{background:rgba(220,38,38,.10)}
-
 
   /* ============ [§C21] SAISON-POSITIONSVERLAUF ============ */
   /* Bottom-Sheet mit Liniendiagramm: Tabellenposition jedes Saison-Spielers

@@ -117,9 +117,9 @@ function vTeams(nurErgebnis=false){
     const isTop=showBest&&i<3&&!_tq&&!ohneRang;
     const top=isTop?TOP[i]:null;
     const borderColor=top?top.border:'var(--line)';
-    const rankBlock=ohneRang?'':top
-      ? `<div style="width:24px;height:24px;border-radius:8px;background:${top.bg};color:${top.fg};display:grid;place-items:center;font-family:'Archivo Black',sans-serif;font-size:12px;flex-shrink:0">${i+1}</div>`
-      : `<div style="width:24px;text-align:center;font-family:'Archivo Black',sans-serif;font-size:14px;color:var(--faint);flex-shrink:0">${i+1}</div>`;
+    // Der Platz als Zahl in Gold, Silber und Bronze, wie in der Liga [§C27];
+    // hier stand er in einer gefüllten Kachel.
+    const rankBlock=ohneRang?'':`<div style="width:24px;text-align:center;font-family:'Archivo Black',sans-serif;font-size:${top?17:14}px;color:${top?top.bg:'var(--faint)'};flex-shrink:0">${i+1}</div>`;
     
     // Die Bilanz als Balken: Siege links in Grün, Niederlagen rechts in Rot
     // [§C25]. Die Zeile nannte „26–4" als Zahl, und ob ein Duo knapp oder
@@ -489,7 +489,7 @@ function vSettings(){
         ${players.filter(p=>p.hidden).map(p=>`
           <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">
             <div style="display:flex;align-items:center;gap:10px">
-              ${avHtml(p,'width:32px;height:32px;border-radius:9px;font-size:11px')}
+              ${avHtml(p,'width:32px;height:32px;font-size:11px')}
               <span style="font-weight:600">${esc(p.name)}</span>
             </div>
             <button data-unhide="${p.id}" class="btn ghost sm" style="width:auto;padding:7px 12px;font-size:11px">Einblenden</button>

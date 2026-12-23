@@ -46,7 +46,6 @@
      gehört seit [§C26] der Siegesserie. */
   .pos-chip.atk,.pos-chip.def{color:inherit}
 
-
   /* Lock/Settings-Button – Inhalt jetzt SVG */
   .lock-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;
     --strich:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -55,7 +54,6 @@
   .ee.svg-ic{display:grid;place-items:center;color:var(--faint)}
   .ee.svg-ic svg{width:48px;height:48px;stroke:currentColor;fill:none;
     --strich:1.75;stroke-linecap:round;stroke-linejoin:round}
-
 
   /* Trophäen-Karten im Profil – kleinere SVGs statt 34px Emoji */
   /* Der Schein ist ein Lichthof hinter dem Zeichen, kein `filter`. */
@@ -78,12 +76,10 @@
   .pp-sec-title .l .ic.svg-ic svg{width:14px;height:14px;stroke:currentColor;fill:none;
     stroke-linecap:round;stroke-linejoin:round}
 
-
   /* Inline-Position-Tag */
   .lf .ic.svg-ic, .rt .ic.svg-ic{display:inline-grid;place-items:center;width:11px;height:11px;vertical-align:-1px}
   .lf .ic.svg-ic svg, .rt .ic.svg-ic svg{width:11px;height:11px;stroke:currentColor;fill:none;
     stroke-linecap:round;stroke-linejoin:round}
-
 
   /* ════════════════════════════════════════════════════════════
      ─── PLAYER PROFILE — V3 OVERHAUL ───
@@ -171,7 +167,7 @@
   /* minmax(0,…): `1fr` wächst mit dem längsten Wort, und „Schwächster
      Partner" schob die rechte Spalte aus dem Blatt. */
   .pp-rel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .pp-rel-grid > .pp-r-rich{display:flex;align-items:center;gap:10px;border-radius:14px;border-left-width:1px;border-left-style:solid}
+  .pp-rel-grid > .pp-r-rich{display:flex;align-items:center;gap:10px;border-radius:14px}
 
   /* Auszeichnungs-Strip (Übersicht im Profil) — vereinfacht */
   .pp-badges-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;
@@ -567,8 +563,8 @@
       radial-gradient(190px 120px at 4% 0%,var(--tint),transparent 72%),
       radial-gradient(240px 120px at 98% -12%,rgba(var(--story-rgb,185,196,189),.035),transparent 72%),
       var(--surface);
-    border:1px solid var(--line);border-left:2px solid var(--story,var(--line2));
-    border-radius:4px 14px 14px 4px;padding:12px;cursor:pointer;transition:.15s}
+    border:1px solid rgba(var(--story-rgb,185,196,189),.18);
+    border-radius:16px;padding:12px;cursor:pointer;transition:.15s}
   .nf-card:active{transform:scale(.992)}
   /* Der Feed hat rund siebzig Karten und 4600 Knoten, und das Layout kostete
      bei jedem Öffnen und bei jedem Zurück aus einem Story-Blatt gemessen
@@ -605,8 +601,7 @@
   .nf-brk.nf-s-ins,.nd-brk.nd-s-ins,.nf-brk-hof-ins,.eh-zb.brk{--brk:var(--purple);
     --brk-rgb:167,139,250;--brk-hell-rgb:196,178,255;--brk-blass:#ece6ff;
     --brk-pille:#d6cbff;--brk-fett:#e4dcff}
-  .nf-brk{border:1.5px solid rgba(var(--brk-rgb),.55);border-left-width:1.5px;
-    border-radius:14px;position:relative;
+  .nf-brk{border:1.5px solid rgba(var(--brk-rgb),.55);border-radius:16px;position:relative;
     background:
       radial-gradient(220px 130px at 8% 112%,rgba(var(--brk-rgb),.16),transparent 68%),
       linear-gradient(168deg,rgba(var(--brk-rgb),.09),var(--surface) 46%);
@@ -685,7 +680,6 @@
     border-radius:50%;background:radial-gradient(closest-side,rgba(247,207,74,.32),transparent)}
   .nf-gross .nf-h{font-size:19px;line-height:1.1;-webkit-line-clamp:5}
   .nf-gross .nf-d{font-size:12.5px;-webkit-line-clamp:6}
-  .nf-gross .nf-erg-sc{font-size:28px}
   .nf-gross .nf-wert b{font-size:34px}
   .nf-gross .nf-zb b{font-size:17px}
   /* Die Karte des Tages trägt Gold nicht nur im Band, sondern als echten
@@ -835,27 +829,6 @@
     display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 
   /* Sorte 1 Spieltag: das Ergebnis oben, vier Wappen und der Endstand. */
-  /* Das Ergebnisband steht UEBER dem Rubrikband und braucht deshalb keine
-     eigene Unterkante: sonst stehen dort zwei Striche uebereinander. */
-  .nf-erg{display:flex;align-items:center;gap:10px;padding:11px 13px 10px;
-    background:linear-gradient(96deg,rgba(190,242,100,.07),transparent 72%)}
-  .nf-erg-s{display:flex;flex-direction:column;align-items:flex-start;gap:4px;
-    flex:1;min-width:0}
-  .nf-erg-s.re{align-items:flex-end;text-align:right}
-  .nf-erg-avs{display:flex;align-items:center;min-height:48px}
-  .nf-erg-avs .rav+.rav{margin-left:-11px}
-  .nf-erg-team{display:flex;flex-direction:column;width:100%;font-family:'Sometype Mono',monospace;
-    font-size:10.5px;font-weight:650;line-height:1.25;color:var(--muted);overflow-wrap:break-word}
-  .nf-erg-s.w .nf-erg-team{color:var(--ink)}
-  /* Die Sieger hell, die Verlierer leise: vorher trugen beide Seiten
-     dieselbe Deckkraft, und wer gewonnen hat, stand nur in der Farbe der
-     Zahl. Gedaempft wird das Gesicht, der Name bleibt lesbar. */
-  .nf-erg-s:not(.w) .nf-erg-avs{opacity:.55}
-  .nf-erg-sc{flex:0 0 auto;font-family:'Archivo Black',sans-serif;font-size:21px;
-    letter-spacing:-.03em;display:flex;align-items:baseline;gap:1px}
-  .nf-erg-sc b.w{color:var(--ink)} .nf-erg-sc b.v{color:var(--faint)}
-  .nf-erg-sc i{font-style:normal;color:var(--faint);font-size:15px}
-
   /* Sorte 2 Tafel: der Wert ist die Hauptsache, nicht der Satz darueber. */
   .nf-wert{display:flex;flex-direction:column;align-items:flex-start;min-width:62px}
   /* Ein langer Wert wird kleiner, nicht zweizeilig. „+10 %" brach zu „+10"
@@ -976,26 +949,6 @@
      grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel. Er
      steht oben an seiner Seite, auch wenn die Chips in mehrere Reihen
      umbrechen. */
-  .nf-verlust{display:flex;flex-direction:column;gap:5px;padding:7px 13px 8px;min-width:0;
-    border-top:1px solid var(--line)}
-  .nf-pb-z{display:flex;align-items:flex-start;gap:8px;min-width:0}
-  .nf-pb-r{flex:0 0 22px;width:22px;height:22px;margin-top:1px;border-radius:50%;display:flex;align-items:center;
-    justify-content:center;background:color-mix(in srgb,var(--gold) 12%,transparent);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent);color:var(--gold)}
-  .nf-pb-r.ab{background:color-mix(in srgb,var(--red) 12%,transparent);
-    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 34%,transparent);color:var(--red)}
-  .nf-pb-r svg{width:13px;height:13px;display:block}
-  .nf-pb-r path{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-  .nf-verlust-w{display:flex;flex-wrap:wrap;gap:4px;min-width:0}
-  .nf-vl{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;
-    padding:2px 8px 2px 2px;border-radius:999px;background:rgba(240,86,106,.08);
-    border:1px solid rgba(240,86,106,.16);font-size:11px;font-weight:600;
-    color:var(--ink2);white-space:nowrap}
-  .nf-vl .rcp-av{flex:0 0 auto}
-  .nf-vl i{font-style:normal}
-  .nf-vl em{font-style:normal;color:var(--red);font-weight:700}
-  .nf-vl.plus{background:rgba(247,207,74,.07);border-color:rgba(247,207,74,.2)}
-  .nf-vl.plus em{color:var(--gold)}
   .nf-sam-z{display:flex;align-items:center;gap:9px;padding:7px 13px;
     border-bottom:1px solid var(--line);font-size:11px;color:var(--ink2);
     min-width:0}
@@ -1037,17 +990,15 @@
   /* Und die Zeile selbst traegt die Kante. Die Marke am rechten Rand war zu
      leise: die Karte hatte einen vollen roten Rahmen, einen pulsierenden
      Punkt und einen Schein hinter der Flaeche und nannte ihren Grund in
-     derselben grauen Zeile wie fuenf andere. Rote Kante links, eine ganz
-     schwache Flaeche und das Zeichen in Rot [§C25] — damit ist der Anlass
+     derselben grauen Zeile wie fuenf andere. Eine schwache rote
+     Flaeche und das Zeichen in Rot [§C25] — damit ist der Anlass
      zu sehen, bevor ein Wort gelesen ist. */
-  .nf-sam-z.brk{color:var(--ink);background:rgba(240,86,106,.07);
-    box-shadow:inset 3px 0 0 var(--red)}
+  .nf-sam-z.brk{color:var(--ink);background:rgba(240,86,106,.07)}
   .nf-sam-z.brk .nf-sam-i{color:var(--red);background:rgba(240,86,106,.12);
     border-color:rgba(240,86,106,.4)}
   /* Eine negative Meldung ist kein Grund fuer eine zweite Matchkarte. Ihre
      Richtung bleibt in der gemeinsamen Zeile trotzdem eindeutig. */
-  .nf-sam-z.neg:not(.brk){color:var(--ink2);background:rgba(240,86,106,.045);
-    box-shadow:inset 2px 0 0 rgba(240,86,106,.58)}
+  .nf-sam-z.neg:not(.brk){color:var(--ink2);background:rgba(240,86,106,.045)}
   .nf-sam-z.neg:not(.brk) .nf-sam-i{color:var(--red);
     background:rgba(240,86,106,.09);border-color:rgba(240,86,106,.28)}
   .nf-s-tafel .nf-sam-z.brk{--zeile-rgb:240,86,106}
@@ -1067,9 +1018,7 @@
      jede Zeile trägt den dezenten Farbton ihres Inhalts. */
   /* Dieselben Zeilen unter der Ehrung des Tages (`.eh-ts`): was der Schluss
      um 23:59 an der Tafel änderte [§C27]. */
-  .nf-s-tafel .nf-sam-z,.eh-ts .nf-sam-z{--zeile-rgb:135,168,178;border-left:2px solid
-    rgba(var(--zeile-rgb),.24);padding-left:11px;
-    background:linear-gradient(90deg,rgba(var(--zeile-rgb),.045),transparent 58%)}
+  .nf-s-tafel .nf-sam-z,.eh-ts .nf-sam-z{--zeile-rgb:135,168,178}
   .nf-s-tafel .nf-sam-rekord,.eh-ts .nf-sam-rekord{--zeile-rgb:105,169,196}
   .nf-s-tafel .nf-sam-marke,.eh-ts .nf-sam-marke{--zeile-rgb:167,184,117}
   .nf-s-tafel .nf-sam-chronik,.eh-ts .nf-sam-chronik{--zeile-rgb:154,134,189}
@@ -1079,24 +1028,21 @@
   .eh-ts .nf-sam-legendaer{--zeile-rgb:247,207,74}
   /* Was am Ende eines Zeitraums hervorsticht, eine legendäre Auszeichnung
      (Gold) und eine erste volle Insignium-Stufe (Violett) [§C25], trägt die
-     Zeile selbst: eine volle Kante, eine deutlichere Fläche und ein Licht,
+     Zeile selbst: eine deutlichere Fläche und ein Licht,
      das über sie läuft. Vorher machte es die ganze Ehrung zum Breaking, rot,
      und eine erste Stufe las sich wie ein Rückfall; eine Stufe vom Ende des
      Tages stand dagegen grau zwischen den anderen Zeilen. Das Licht bewegt
      nur `transform` [§C43] und steht im Feed still, wo die Karte nicht im
      Bild ist. */
   .eh-ts .nf-sam-z.hoch{position:relative;overflow:hidden;color:var(--ink);
-    border-left-color:rgb(var(--zeile-rgb));
     background:linear-gradient(90deg,rgba(var(--zeile-rgb),.15),rgba(var(--zeile-rgb),.03) 72%)}
   .eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{content:'';position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.13) 50%,transparent 64%);
     transform:translateX(-100%);animation:nfSweep 5s ease-in-out infinite}
   .eh-ts .nf-sam-legendaer b.nf-sam-kl{background:rgba(247,207,74,.12);border-color:rgba(247,207,74,.4);color:var(--gold)}
-  .eh-ts-b .nw-tz.hoch{position:relative;overflow:hidden;--zeile-rgb:164,138,196;
-    box-shadow:inset 2px 0 0 rgb(var(--zeile-rgb));
-    background:linear-gradient(90deg,rgba(var(--zeile-rgb),.13),transparent 72%)}
+  .eh-ts-b .nw-tz.hoch{position:relative;overflow:hidden;--zeile-rgb:164,138,196}
+  .eh-ts-b .nw-tz.hoch .nw-ic{color:rgb(var(--zeile-rgb));background:rgba(var(--zeile-rgb),.14)}
   .eh-ts-b .nw-tz.hoch.gold{--zeile-rgb:247,207,74}
-  .eh-ts-b .nw-tz.hoch.gold .nw-ic{color:rgb(var(--zeile-rgb))}
   @media(prefers-reduced-motion:reduce){.eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{animation:none;opacity:0}}
   .nf-s-tafel .nf-sam-z .nf-sam-i,.eh-ts .nf-sam-z .nf-sam-i{color:rgb(var(--zeile-rgb));
     border-color:rgba(var(--zeile-rgb),.22);background:rgba(var(--zeile-rgb),.075);
@@ -1144,24 +1090,23 @@
   .nf-card.nf-neg{--tint:rgba(240,86,106,.07)}
   .nf-card.read{--tint:rgba(var(--story-rgb,185,196,189),.035)}
 
-  /* Der Rand sagt das Gewicht, die Farbe sagt die Familie. Nur die beiden
-     echten Siegerkarten bekommen drei Pixel. Alle übrigen Geschichten
-     bleiben auf einer ruhigen Kante; Wichtigkeit kommt als Schein hinzu und
-     färbt nicht den kompletten Rahmen gold. */
-  .nf-card{--kante:2px;--rahmen:rgba(var(--story-rgb,185,196,189),.13)}
-  .nf-s-held,.nf-s-woche{--kante:3px;--rahmen:rgba(247,207,74,.25)}
+  /* Eine dünne Kante rundum im Ton der Familie [§C25]. Der Balken links, je
+     Bau zwei oder drei Pixel, stand allein im Feed: keine andere Fläche der
+     App trägt einen. */
+  .nf-card{--rahmen:rgba(var(--story-rgb,185,196,189),.13)}
+  .nf-s-held,.nf-s-woche{--rahmen:rgba(247,207,74,.25)}
   .nf-s-tafel{--rahmen:rgba(var(--story-rgb),.27)}
   .nf-s-ins,.nf-s-badge,.nf-s-spieler,.nf-s-erfolg{
     --rahmen:rgba(var(--story-rgb),.18)}
   .nf-s-spiel,.nf-s-duell,.nf-s-serie{--rahmen:rgba(var(--story-rgb),.16)}
   .nf-card.nf-neg{--rahmen:rgba(240,86,106,.24)}
-  /* Der Fun Fact bleibt der leiseste Bau. Sein dünnster Rand folgt nun aber
-     seiner Ambient-Rubrik, statt jede Karte wieder auf Grau zu ziehen. */
-  .nf-s-fakt{--kante:2px;--rahmen:rgba(var(--story-rgb),.1)}
-  .nf-card{border-color:var(--rahmen);border-left-width:var(--kante)}
+  /* Der Fun Fact bleibt der leiseste Bau. Sein dünnster Rand folgt
+     seiner Ambient-Rubrik. */
+  .nf-s-fakt{--rahmen:rgba(var(--story-rgb),.1)}
+  .nf-card{border-color:var(--rahmen)}
   /* Gelesen faellt alles auf das leiseste Mass zurueck: der Feed soll zeigen,
      was noch offen ist, nicht was schon abgehakt wurde. */
-  .nf-card.read{--kante:2px;--rahmen:rgba(var(--story-rgb,185,196,189),.1)}
+  .nf-card.read{--rahmen:rgba(var(--story-rgb,185,196,189),.1)}
   /* Sorte 7 Auszeichnung: das Zeichen der Auszeichnung mit ihrer Klasse. */
   .nf-bd{display:flex;align-items:center;gap:10px;padding:10px 12px}
   .nf-bd-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:0 0 auto;
@@ -1344,19 +1289,18 @@
   /* ── Das Blatt: die Zeilen der Wochen- und Sammelkarte ────────────
      Der Kopf fasst zusammen; alle Einzelereignisse stehen gleichrangig
      darunter. */
-  .nw-liste{display:flex;flex-direction:column;gap:1px;background:var(--line);
-    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:10px}
-  .nw-zeile{background:var(--bg2);padding:10px 13px}
-  .nw-zeile.neg{background:linear-gradient(90deg,rgba(240,86,106,.065),var(--bg2) 62%);
-    box-shadow:inset 2px 0 0 rgba(240,86,106,.58)}
-  .nw-zeile.neg .nw-ic{color:var(--red)}
-  .nw-zeile .nw-zeile-kopf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-  /* Das Zeichen der Zeile. In einer Liste von zweiundzwanzig Eintraegen ist es
-     das Erste, was man sieht: es sagt vor dem ersten Wort, ob dort eine
-     Bestmarke, eine Chronik oder ein Insignium steht [§C27]. */
-  .nw-ic{flex:0 0 18px;width:18px;height:18px;display:grid;place-items:center;
-    color:var(--muted)}
-  .nw-ic svg{width:15px;height:15px;display:block}
+  .nw-liste{margin-top:10px}
+  .nw-zeile{padding:11px 13px}
+  .nw-zeile:not(.nw-tz){display:flex;align-items:flex-start;gap:11px}
+  .nw-zt{flex:1 1 auto;min-width:0}
+  .nw-zeile .nw-zeile-kopf{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+  /* Das Zeichen der Zeile, in derselben Kachel wie an der Tafel und in den
+     Awards. Es stand als kleines graues Bild im Fluss des Titels: brach der
+     um, blieb es allein in seiner Zeile darüber. */
+  .nw-ic{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;
+    color:var(--story,var(--ink2));background:rgba(var(--story-rgb,185,196,189),.1)}
+  .nw-ic svg{width:17px;height:17px;display:block}
+  .nw-zeile.neg .nw-ic{color:var(--red);background:rgba(var(--red-rgb),.12)}
   .nw-label{text-wrap:pretty;flex:1 1 auto;min-width:0;font-family:'Archivo Black',sans-serif;
     font-size:12px;letter-spacing:-.01em;color:var(--ink);line-height:1.25}
   /* Die Klasse einer seltenen Auszeichnung und die Marke der Chronik: beide
@@ -1561,13 +1505,14 @@
   .nd-title{text-wrap:balance;font-family:'Archivo Black',sans-serif;font-size:17px;line-height:1.2;letter-spacing:-.01em}
   .nd-when{color:var(--muted);font-size:9.5px;font-family:'Sometype Mono',monospace;
     margin-top:5px;letter-spacing:.04em}
-  .nd-desc{text-wrap:pretty;color:var(--ink2);font-size:12.5px;line-height:1.5;
-    background:var(--surface);border-radius:10px;padding:11px 13px;margin-bottom:12px}
+  .nd-desc{text-wrap:pretty;color:var(--ink2);font-size:13px;line-height:1.5;margin:0 0 14px}
   .nd-section{text-wrap:balance;font-size:9.5px;text-transform:uppercase;letter-spacing:.14em;
-    color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace;margin:14px 0 8px}
-  .nd-stat-row{display:flex;align-items:center;justify-content:space-between;
-    padding:9px 12px;background:var(--surface);border:1px solid var(--line);
-    border-radius:10px;margin-bottom:6px}
+    color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace;margin:20px 0 8px}
+  .nd-stat-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:10px 13px;background:var(--bg2);border:1px solid var(--line);border-radius:14px}
+  /* Zeilen untereinander sind eine Fläche, nicht ein Kasten je Zahl [§C27]. */
+  .nd-stat-row:has(+ .nd-stat-row){border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
+  .nd-stat-row + .nd-stat-row{border-top-left-radius:0;border-top-right-radius:0}
   .nd-stat-label{font-size:11px;color:var(--ink2);font-family:'Sometype Mono',monospace}
   .nd-stat-label small{display:block;margin-top:2px;font-size:8.5px;line-height:1.3;
     color:var(--muted)}
@@ -1617,9 +1562,7 @@
     color:var(--red)}
   /* Und darunter jede Partie kurz: Uhrzeit, Stand, Gegner. Das ist der Beleg
      zur Bahn, ohne vier Wappen je Zeile. */
-  .nd-tml{display:flex;flex-direction:column;gap:1px;background:var(--line);
-    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:9px}
-  .nd-tm{display:flex;align-items:baseline;gap:9px;padding:8px 12px;background:var(--bg2);
+  .nd-tm{display:flex;align-items:baseline;gap:9px;padding:9px 13px;
     cursor:pointer}
   .nd-tm-u{flex:0 0 auto;font-family:'Sometype Mono',monospace;font-size:9.5px;
     color:var(--muted);letter-spacing:.04em}
@@ -1635,9 +1578,9 @@
   /* Wappen und Zahl stehen oben, beim Namen: mittig hingen sie bei einer
      Karte mit drei Quellen und vier Gründen in halber Höhe neben Zeilen, zu
      denen sie nicht gehören. */
-  .nd-wk{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;
-    background:var(--surface);border:1px solid var(--line);
-    border-radius:10px;margin-bottom:6px}
+  .nd-wk{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;
+    background:var(--bg2);border:1px solid var(--line);
+    border-radius:14px;margin-bottom:8px}
   /* 48 px ist die Untergrenze fuer ein Wappen [§6]: bei 34 blieb vom Zeichen
      ein dunkler Fleck, und auf dem Telefon war es von einem Kratzer nicht zu
      unterscheiden. */
@@ -1672,8 +1615,6 @@
      das verlorene Stück im Balken (gestreift, damit es auch ohne Farbe als
      „weg" lesbar ist), die Marke „fällt auf …" und der Pfeil am Zeichen. */
   .nd-wk-d.r{color:var(--red)}
-  .nd-wk.neg{border-color:rgba(240,86,106,.28);
-    background:linear-gradient(90deg,rgba(240,86,106,.07),transparent 60%),var(--surface)}
   .nd-wk-b u{display:block;height:100%;text-decoration:none;
     background:repeating-linear-gradient(135deg,rgba(240,86,106,.85) 0 3px,rgba(240,86,106,.38) 3px 6px)}
   .nd-wk-n em.r{color:var(--red)}
@@ -1701,42 +1642,32 @@
   .nd-wk-g b{font-weight:600;color:var(--ink)}
   .nd-wk-g.r{color:var(--red);border-color:rgba(240,86,106,.3);background:rgba(240,86,106,.07)}
   .nd-wk-g.g{border-color:rgba(247,207,74,.28)}
-  /* ── Die Siegchance als Skala ───────────────────────────────────────
-     „57 %" ist eine Zahl, die man erst einordnen muss. Der Balken zeigt, wo
-     die Partie zwischen Sensation und Pflichtsieg lag; die drei Striche sind
-     die Linien der Elo-Rechnung [§5.2]. */
-  .nd-chance{background:var(--surface);border:1px solid var(--line);
-    border-radius:10px;padding:11px 13px 12px;margin-bottom:6px}
-  .nd-chance-b{position:relative;height:8px;border-radius:999px;overflow:hidden;isolation:isolate;
-    background:var(--surface3);border:1px solid var(--line)}
-  .nd-chance-b i{display:block;height:100%;border-radius:999px;
-    background:linear-gradient(90deg,rgba(194,201,208,.35),var(--silber))}
-  .nd-chance.g .nd-chance-b i{background:linear-gradient(90deg,rgba(190,242,100,.35),var(--acid))}
-  .nd-chance.r .nd-chance-b i{background:linear-gradient(90deg,rgba(240,86,106,.35),var(--red))}
-  .nd-chance-b u{position:absolute;top:0;bottom:0;width:1px;
-    background:var(--line2);z-index:1}
-  .nd-chance-z{display:flex;justify-content:space-between;gap:10px;margin-top:8px;
-    font-family:'Sometype Mono',monospace;font-size:10px;color:var(--muted)}
-  .nd-chance-z span+span{white-space:nowrap}
-  .nd-chance-z b{font-family:'Archivo Black',sans-serif;font-size:12px;color:var(--ink)}
-  /* ── Die Elo-Wirkung je Spieler ─────────────────────────────────────
-     Vier Zahlen untereinander sagen nicht, wer am meisten gewonnen hat. Der
-     Balken zeigt den Ausschlag, der Rang dahinter, was er bewegt hat. */
-  .nd-elo{display:flex;align-items:center;gap:9px;padding:8px 12px;
-    background:var(--surface);border:1px solid var(--line);
-    border-radius:10px;margin-bottom:6px}
-  .nd-elo-n{flex:0 0 74px;font-family:'Archivo Black',sans-serif;font-size:12px;
-    color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .nd-elo-b{flex:1 1 auto;min-width:0;height:6px;border-radius:999px;
-    background:var(--surface3);overflow:hidden}
-  .nd-elo-b i{display:block;height:100%;border-radius:999px}
-  .nd-elo-b i.p{background:var(--acid)}
-  .nd-elo-b i.n{background:var(--red)}
-  .nd-elo-v{flex:0 0 auto;font-family:'Archivo Black',sans-serif;font-size:12px}
+  /* ── Die Siegchance: ein Balken, zwei Paare ───────────────────────── */
+  .nd-chance{padding:12px 13px 13px}
+  .nd-chance-z{display:flex;align-items:center;gap:7px;margin-bottom:9px}
+  .nd-chance-z > span:not(.nd-chance-p){flex:1 1 auto;text-align:center;font-size:11.5px;color:var(--muted)}
+  .nd-chance-z b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:15px;color:var(--ink);white-space:nowrap}
+  .nd-chance-z b.v{color:var(--muted)}
+  .nd-chance-p{display:flex}
+  .nd-chance-p .av + .av{margin-left:-7px}
+  .nd-chance-p:last-child{opacity:.6}
+  .nd-chance-b{height:8px;border-radius:4px;overflow:hidden;background:var(--surface3)}
+  .nd-chance-b i{display:block;height:100%;border-right:2px solid var(--bg2);background:var(--silber)}
+  .nd-chance.g .nd-chance-b i{background:var(--acid)}
+  .nd-chance.r .nd-chance-b i{background:var(--red)}
+  /* ── Die Elo-Wirkung je Spieler, um eine gemeinsame Null ──────────── */
+  .nd-elo{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.15fr) 40px;align-items:center;gap:10px;
+    padding:9px 13px;cursor:pointer}
+  .nd-elo-n{min-width:0;font-size:12.5px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
+  .nd-elo-n em{display:block;font-style:normal;font-weight:400;font-size:10.5px;color:var(--muted);white-space:nowrap}
+  .nd-elo-b{position:relative;height:8px;border-radius:4px;background:var(--surface3)}
+  .nd-elo-b::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;margin-left:-.75px;background:var(--line2)}
+  .nd-elo-b i{position:absolute;top:0;bottom:0}
+  .nd-elo-b i.p{left:50%;border-radius:0 4px 4px 0;background:var(--acid)}
+  .nd-elo-b i.n{right:50%;border-radius:4px 0 0 4px;background:var(--red)}
+  .nd-elo-v{text-align:right;font-family:'Archivo Black',sans-serif;font-size:13px}
   .nd-elo-v.g{color:var(--acid)}
   .nd-elo-v.r{color:var(--red)}
-  .nd-elo em{flex:0 0 auto;font-family:'Sometype Mono',monospace;font-size:9px;
-    color:var(--muted);font-style:normal;letter-spacing:.04em}
   /* Versus-Block (für Rivalität/Endspurt-Stories) */
   .nd-vs{display:flex;align-items:center;gap:12px;background:var(--surface);
     border:1px solid var(--line);border-radius:12px;padding:14px 12px;margin-bottom:10px}
@@ -1876,7 +1807,6 @@
     stroke-linecap:round;stroke-linejoin:round}
   /* ─── ENDE PLAYER PROFILE V3 OVERHAUL ─── */
 
-
   /* ─── Das Karriereende [§C40] ───────────────────────────────────────
      Metall und keine Rangfarbe: es zeichnet niemanden aus und ist keine
      Richtung [§C25]. Die Zeilen sind die der Listen darüber, nur ohne
@@ -1950,9 +1880,9 @@
     background:linear-gradient(90deg,var(--bez) calc(var(--q,0) * 100%),var(--surface3) 0)}
   .pp-root .pp-r-rich.good,.pp-root .pp-r-rich.fav{--bez:var(--acid)}
   .pp-root .pp-r-rich.bad,.pp-root .pp-r-rich.nem{--bez:var(--red)}
-  /* Die laufende Serie trägt die Kante ihrer Richtung, wie die Beziehungen. */
-  .pp-root .pp-st.lauf-sieg{border-left:2px solid var(--acid)}
-  .pp-root .pp-st.lauf-pleite{border-left:2px solid var(--red)}
+  /* Die laufende Serie trägt den Ton ihrer Richtung, wie die Beziehungen. */
+  .pp-root .pp-st.lauf-sieg{--ttr:var(--acid-rgb)}
+  .pp-root .pp-st.lauf-pleite{--ttr:var(--red-rgb)}
 
   /* Das Lauflicht über dem Gewonnenen: Titel, gehaltene Rekorde, Platz 1
      einer Saison und die legendären Auszeichnungen tragen die Bahn

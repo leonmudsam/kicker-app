@@ -3,7 +3,7 @@
 // Überraschung wechseln zwischen ihren zwei Köpfen; ein Fuß mit mehreren
 // Zeichnungen nimmt reihum die nächste, und was er zeigt, steht in der
 // gespeicherten Karte; der Spieler des Tages, die Ehrung und die Ewige Tafel
-// tragen am nächsten Spieltag ein anderes Bild, Karte und Blatt dasselbe.
+// tragen am nächsten Spieltag ein anderes Bild.
 //
 // Rechnet ohne Browser (tests/runtime.js) mit den echten Partien (tests/fixture.js).
 const {K, setNow} = require('./runtime.js').createRuntime();
@@ -41,18 +41,19 @@ const koepfe = J(`_spBasis().chrono.slice(-280).map(m => _spScoreWahl(m).key)`);
     _spBasis().chrono.forEach(m => { const v = _spScoreSnapshot(m); if(v && !da[v.key]) da[v.key] = [v, m]; });
     Object.keys(da).forEach(k => { const [v, m] = da[k], h = _spScoreBild(v, m), t = h.replace(/<[^>]+>/g, ' ');
       if(!/sp-kopf/.test(h.slice(0, 60)) || !/\\d/.test(t)) leer.push(k); });
-    return {n:Object.keys(da).length, leer, fehlt:SP_KOPF_GRUND.concat(Object.values(SP_KOPF_PAAR)).filter(k => !SP_FORM_BILD[k])}; })()`);
+    return {n:Object.keys(da).length, leer, fehlt:SP_KOPF_GRUND.concat(Object.values(SP_KOPF_PAAR)).filter(k => !SK_BILD[k])}; })()`);
   ok(r.n >= 13 && !r.leer.length && !r.fehlt.length, `Jeder gewählte Kopf hat eine Zeichnung mit einem Stand (${JSON.stringify(r)})`);
 }
 
 // ── Die Füße ───────────────────────────────────────────────────────────
 const fuesse = J(`(()=>{ window.__roh=_buildStories();
   return __roh.filter(s => s.dataRef && s.dataRef.visual && s.dataRef.visual.score).sort((a, b) => +new Date(a.when) - +new Date(b.when))
-    .map(s => { const o = s.dataRef.visual.occasion; return o ? {k:o.key, a:(o.data && o.data.art) || null,
+    .map(s => { const o = s.dataRef.visual.occasion; return o ? {k:o.key, z:(String(_spOccasionBild(o) || '').match(/szk-([\\w-]+)/) || [])[1], a:(o.data && o.data.art) || null,
       kann:Object.keys(SP_FUSS_ART).filter(x => SP_FUSS_ART[x].key === o.key && SP_FUSS_ART[x].bild(o.data))} : {k:null}; }); })()`);
 {
   const da = (fuesse.filter ? fuesse : []).filter(f => f.k), zahl = {}, falsch = [], letzte = {};
-  da.forEach(f => { const z = f.k + (f.a ? ' ' + f.a : ''); zahl[z] = (zahl[z] || 0) + 1;
+  // Gezählt wird, was man sieht: die Szene, nicht der Schlüssel des Anlasses.
+  da.forEach(f => { const z = f.k + (f.a ? ' ' + f.a : ''); zahl[f.z] = (zahl[f.z] || 0) + 1;
     const arten = [null].concat(f.kann);
     if(f.a && !f.kann.includes(f.a)) falsch.push(z + ' passt nicht');
     if(letzte[f.k] !== undefined && f.a !== arten[(arten.indexOf(letzte[f.k]) + 1) % arten.length]) falsch.push(z + ' nach ' + letzte[f.k]);
@@ -66,32 +67,33 @@ const fuesse = J(`(()=>{ window.__roh=_buildStories();
 // es nicht gibt, bleibt es bei der ersten.
 {
   const r = J(`(()=>{ const p = players[0].id, d = {liste:[{pid:p, wert:250, label:'Sieg'}]};
-    const h = x => (_spOccasionBild({key:"marken", data:x}) || '').slice(0, 40);
-    return {erste:h(d), stein:h({...d, art:'meilenstein'}), lorbeer:h({...d, art:'lorbeer'}), fremd:h({...d, art:'gibtsnicht'}),
-      zwei:h({liste:[d.liste[0], {pid:players[1].id, wert:100, label:'Sieg'}], art:'lorbeer'})}; })()`);
-  ok(/sp-zm/.test(r.erste) && /sp-me/.test(r.stein) && /sp-lo/.test(r.lorbeer) && /sp-zm/.test(r.fremd) && /sp-zm/.test(r.zwei),
+    const h = x => ((_spOccasionBild({key:"marken", data:x}) || '').match(/szk-([\\w-]+)/) || [])[1];
+    return {erste:h(d), stein:h({...d, art:'meilenstein'}), lorbeer:h({...d, art:'lorbeer'}), fremd:h({...d, art:'gibtsnicht'})}; })()`);
+  ok(r.erste === 'zaehler' && r.stein === 'stein' && r.lorbeer === 'skala' && r.fremd === 'zaehler',
     `Eine Karte zeigt die Zeichnung, die sie gespeichert hat, sonst die erste ihres Anlasses (${JSON.stringify(r)})`);
 }
 
 // ── Was an jedem Spieltag kommt ────────────────────────────────────────
 {
-  const r = J(`(()=>{ const tage = [..._spFormBasis().tage.entries()].slice(-3), art = h => (/sp-ts/.test(h) ? 'saeulen' : /sp-tr3/.test(h) ? 'ring' : /sp-tg-l/.test(h) ? 'kurve' : 'leer');
+  const r = J(`(()=>{ const tage = [..._spFormBasis().tage.entries()].slice(-3), art = h => (String(h).match(/szk-([\\w-]+)/) || [])[1] || 'leer';
     const bild = ([k, ms]) => { const m = ms[ms.length - 1], pid = m.winner === 'A' ? m.a1 : m.b1, s = {when:m.created_at, dataRef:{playerId:pid}};
-      return {art:art(_spTagBild(_spTagDaten(s))), noch:art(_spTagBild(_spTagDaten(s))), fest:art(_spTagBild(_spTagDaten(s, true))), nr:_ehrungNr({periode:'tag'}, m.created_at)}; };
-    const b = tage.map(bild), sp = players.slice(0, 5).map((p, i) => ({pid:p.id, summe:20 - i, posten:[{klasse:'rare'}]}));
-    const eh = nr => _ehrungKompaktBild(sp, 0, nr), ids = players.slice(0, 5).map(p => p.id), n = h => (h.match(/class="av/g) || []).length;
-    return {arten:b.map(x => x.art), gleich:b.every(x => x.art === x.noch), fest:b.every(x => x.fest === 'kurve'), nr:b.map(x => x.nr),
-      ehrung:[/eins/.test(eh(1)), /eins/.test(eh(2)), /eins/.test(_ehrungKompaktBild(sp.slice(0, 1), 0, 1)), n(eh(1)), n(eh(2))],
-      tafel:[/platte/.test(_newsWertKopf({v:8, l:'Wechsel'}, ids, true)), /platte/.test(_newsWertKopf({v:8, l:'Wechsel'}, ids, false)), /platte/.test(_newsWertKopf({v:8, l:'Wechsel'}, ids.slice(0, 1), true)), n(_newsWertKopf({v:8, l:'Wechsel'}, ids, true))]}; })()`);
-  ok(r.arten && new Set(r.arten).size === 3 && !r.arten.includes('leer') && r.gleich && r.fest && r.nr[1] === r.nr[0] + 1,
+      return {art:art(_spTagBild(_spTagDaten(s))), noch:art(_spTagBild(_spTagDaten(s))), nr:_ehrungNr({periode:'tag'}, m.created_at)}; };
+    const b = tage.map(bild), p = players.map(x => x.id), sp = p.slice(0, 5).map((x, i) => ({pid:x, summe:20 - i, posten:[{klasse:'rare'}]}));
+    const n = h => (h.match(/class="av/g) || []).length, w = h => (h.match(/class="sz-w/g) || []).length, eh = nr => _ehrungKompaktBild(sp, 0, nr);
+    const tag = i => new Date(+new Date(liste_letzte) - i * 864e5).toISOString(), teil = (i, wer, vorher) => ({typ:'rekord_geholt', kammer:'koennen', ic:'crown', pids:[wer], halter:[wer], vorher:vorher ? [vorher] : []});
+    const tafel = (teile, i) => art(_tafelKopf({when:tag(i), dataRef:{type:'sammel', teile}}));
+    const viele = [teil(0, p[0], p[1]), teil(1, p[2], p[3]), teil(2, p[4], p[0])];
+    return {arten:b.map(x => x.art), gleich:b.every(x => x.art === x.noch), nr:b.map(x => x.nr),
+      ehrung:[art(eh(1)), art(eh(2)), art(_ehrungKompaktBild(sp.slice(0, 1), 0, 1)), n(eh(1)), n(eh(2)), w(eh(1)), w(eh(2))],
+      tafel:[...new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => tafel(viele, i)))].sort(), einer:tafel(viele.map(x => ({...x, pids:[p[0]], halter:[p[0]]})), 0), eine:tafel(viele.slice(0, 1), 0)}; })()`.replace('liste_letzte', JSON.stringify(liste[liste.length - 1].created_at)));
+  ok(r.arten && new Set(r.arten).size === 3 && !r.arten.includes('leer') && r.gleich && r.nr[1] === r.nr[0] + 1,
     `Der Spieler des Tages trägt an drei Spieltagen in Folge drei Bilder, für denselben Tag immer dasselbe (${JSON.stringify(r.fehler || r.arten)})`);
-  ok(r.ehrung && r.ehrung.join() === 'true,false,false,5,5' && r.tafel.join() === 'true,false,false,5',
-    `Ehrung und Ewige Tafel wechseln von Spieltag zu Spieltag zwischen zwei Bildern und zeigen dieselben Gesichter (${JSON.stringify([r.ehrung, r.tafel])})`);
-}
-// ── Die Fun Facts ──────────────────────────────────────────────────────
-{
-  const r = J(`(()=>{ const f = Object.keys(FF_FAMILIE); return {ohne:f.filter(x => !_ffKulisse(x)), g:[...new Set(f.map(_ffKulisse))].length}; })()`);
-  ok(r.g >= 4 && r.ohne && !r.ohne.length, `Jede Bildfamilie der Fun Facts hat ihren Grund, und es sind mindestens vier verschiedene (${JSON.stringify(r)})`);
+  ok(r.ehrung && r.ehrung.join() === 'ehvorn,stapel,stapel,5,5,5,5',
+    `Die Ehrung wechselt von Spieltag zu Spieltag zwischen zwei Bildern, und jeder Geehrte trägt sein Insignium (${JSON.stringify(r.ehrung)})`);
+  // Die Karte kommt an jedem Spieltag. Mit einem einzigen Kopf und anderen
+  // Zahlen darin sah sie jedes Mal gleich aus.
+  ok(r.tafel && r.tafel.join() === 'gabe,tafelzahl,wand' && r.einer === 'tafeleiner' && r.eine === 'gabe',
+    `Die Ewige Tafel hat vier Köpfe: drei wechseln reihum, holt einer alles, ist es seine Karte (${JSON.stringify([r.tafel, r.einer, r.eine])})`);
 }
 
 // ── Die Rekorde ────────────────────────────────────────────────────────

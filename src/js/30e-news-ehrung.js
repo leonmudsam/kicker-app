@@ -553,15 +553,16 @@ function _newsEhrungHtml(s, isRead){
 
 // ── Die Karte eines Tages, einer Woche, eines Monats: knapp ─────────────
 // Sie steht direkt unter der Karte ihres Zeitraums und ist ein Teil von
-// ihr: Schlagzeile und Zeitraum, eine Reihe Gesichter mit ihrem Prestige,
-// die vorderen fünf, mehr als Zahl, und ein Balken, was jede Klasse
-// brachte. Säulen, Namen und jede einzelne Auszeichnung stehen im Blatt.
-// Mit den Säulen und Namen aller Geehrten war die Ehrung der Woche höher
-// als ein Bildschirm (61 Auszeichnungen für sieben Spieler: zwei Reihen
-// Wappen, darunter zwei Zeilen Klassen) und überschattete die Wochenkarte
-// darüber. Tag, Woche und Monat in Gold wie die Karte über ihnen; der Tag
-// ohne Spieler des Tages mit dem härtesten Tag darunter wie auf der Karte
-// des Spielers des Tages [§C27].
+// ihr: eine Szene mit den vorderen fünf und ihrem Prestige (`30h`), mehr als
+// Zahl, darunter Schlagzeile und Zeitraum. Säulen, Namen, Klassen und jede
+// einzelne Auszeichnung stehen im Blatt. Mit den Säulen und Namen aller
+// Geehrten war die Ehrung der Woche höher als ein Bildschirm (61
+// Auszeichnungen für sieben Spieler: zwei Reihen Wappen, darunter zwei
+// Zeilen Klassen) und überschattete die Wochenkarte darüber; danach stand
+// die Zeichnung als Kasten in der Karte, mit Balken und Legende darunter.
+// Tag, Woche und Monat in Gold wie die Karte über ihnen; der Tag ohne
+// Spieler des Tages mit dem härtesten Tag darunter wie auf der Karte des
+// Spielers des Tages [§C27].
 const EH_KOMPAKT = 5;
 // Wie die Ehrung eines Zeitraums heißt, mit ihrem Zeichen: auf der Karte
 // und über ihrem Blatt derselbe Name [§C27].
@@ -570,7 +571,7 @@ const EH_ART = {monat:['crown', 'Ehrung des Monats'], woche:['weekKing', 'Ehrung
 // der Karte und im Blatt: „Am Ende", nie „mit dem Schluss".
 const EH_ENDE = {tag:'Am Ende des Tages', woche:'Am Ende der Woche', monat:'Am Ende des Monats'};
 function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
-  const pm = pmap(), klassen = _ehrungKlassen(sp);
+  const pm = pmap();
   const da = sp.filter(x => x && pm[x.pid] && x.summe > 0);
   // Nie „+1": wer als Einziger übrig bliebe, steht mit Gesicht da [§C33].
   const vorn = da.length > EH_KOMPAKT ? da.slice(0, EH_KOMPAKT - 1) : da, rest = da.length - vorn.length;
@@ -584,11 +585,9 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
   return `<div class="nf-card nf-s-badge nf-ehrung nf-ehrung-kp${gold ? ' nf-ehrung-zr zr-' + d.periode : ''} nfc-badge${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
     <div class="nf-top"><span class="nf-rub"><i>${svgI(art[0])}</i><b>${art[1]}</b></span>
       <span class="nf-when">${svgI('clock')}${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
+    ${_ehrungKompaktBild(vorn, rest, _ehrungNr(d, s.when))}
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${zr ? `<div class="eh-zr"><span class="eh-zr-k">${esc(zr.vor)}</span> <span class="eh-zr-t">${esc(zr.wann)}</span></div>` : ''}</div>
       <span class="nf-chev">${svgI('chevron')}</span></div>
-    <div class="sp-fk eh-kb">${_ehrungKompaktBild(vorn, rest, _ehrungNr(d, s.when))}
-    ${klassen.length ? `<div class="eh-kp-b">${klassen.map(z => `<i class="${z.id}" style="flex-grow:${z.p}"></i>`).join('')}</div>`
-      + `<div class="eh-kp-l">${klassen.map(z => `<span class="eh-k ${z.id}"><i></i><b class="num">${z.n}</b> ${esc(z.wort)}</span>`).join('')}</div>` : ''}</div>
     ${_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {max:3, kopf:EH_ENDE[d.periode] || true})}
     ${g && pm[g.pid] ? _spGegenHtml(g) : ''}</div>`;
 }
@@ -733,12 +732,7 @@ function _ehrungZeichenBuehnen(z){
 // ── Das Blatt ───────────────────────────────────────────────────────
 // Oben dieselben Säulen groß, mit Namen. Darunter die Summe der Runde und,
 // was jede Klasse dazu beitrug, als geteilter Balken; dann je Spieler jede
-// Auszeichnung mit dem wievielten Mal und ihrem Wert. Unter jeder ein
-// Strich, wie viel vom vollen Wert sie beim wievielten Mal noch bringt. Der
-// Satz, der ihn erklärt, steht unter der Überschrift der Kacheln: am Ende
-// des Blatts, unter dem Ende des Tages, stand er weit weg von dem, was er
-// erklärt, und mit „wie viel ihres vollen Werts sie diesmal brachte" in
-// einem Deutsch, das man zweimal lesen musste.
+// Auszeichnung mit dem wievielten Mal und ihrem Wert.
 //
 // Seltene und legendäre stehen als eigene Zeile, die gewöhnlichen als
 // Kacheln in zwei Spalten. Je eine Zeile für jede machte das Blatt einer
@@ -772,11 +766,11 @@ function _ndEhrungBlatt(s){
   return {kopf, mitte: (vorn ? ende : '') + anteil + (zeit ? `<div class="nw-hinweis eh-zeit">${esc(zeit.vor + ' ' + zeit.wann)}${/\.$/.test(zeit.wann) ? '' : '.'}</div>` : '')
     + `<div class="nd-section">Wer was geholt hat</div>${_ehrungBloeckeHtml(sp)}`
     + (vorn ? '' : ende) + gegen
-    // Der Satz zum Strich steht auf Abruf am Ende [§C45]: unter „Wer was
-    // geholt hat" stand er vor jeder Kachel, auch für den, der ihn schon
-    // kannte, und schob die Namen eine Zeile tiefer.
-    + regelFaltHtml({saetze:['Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt. '
-      + 'Die ersten zwei Male zählen voll, danach immer weniger.']})};
+    // Wie der Wert sinkt, steht auf Abruf am Ende [§C45]. Unter jeder
+    // Auszeichnung zeigte es zusätzlich ein farbiger Strich, den ohne diesen
+    // Satz niemand deuten konnte; der Wert steht als Zahl daneben, und die
+    // Detailansicht der Auszeichnung erklärt ihn.
+    + regelFaltHtml({saetze:['Die ersten zwei Male zählt eine Auszeichnung voll, danach immer weniger.']})};
 }
 // Je Spieler sein Kasten, im Blatt einer Ehrung und unter dem Spieler des
 // Tages derselbe [§C27].
@@ -788,12 +782,6 @@ function _ehrungBloeckeHtml(sp){
   // allein in der zweiten Zeile. Das „Mal" hängt fest an seiner Zahl.
   const mal = q => q.mal === 1 ? (q.bis === 1 ? 'Erstes Mal' : `${q.bis}.\u00a0Mal`)
     : q.mal === 2 ? `${q.bis - 1}. und ${q.bis}.\u00a0Mal` : `${q.bis - q.mal + 1}. bis ${q.bis}.\u00a0Mal`;
-  // Der volle Wert ist, was dieselbe Auszeichnung beim ersten Mal bringt,
-  // so oft genommen, wie sie diesmal kam.
-  const voll = q => auszeichnungsTeilwert(q.id, 1) * q.mal;
-  const rest = q => { const v = voll(q); return v > 0 ? Math.min(1, q.p / v) : 1; };
-  const strich = q => `<span class="eh-q-m" role="img" aria-label="${Math.round(rest(q) * 100)} % des vollen Werts">`
-    + `<i style="width:${(rest(q) * 100).toFixed(1)}%"></i></span>`;
   let gold = 0;
   // Jede Zeile und jede Kachel öffnet ihre Auszeichnung für diesen Spieler
   // (`_bpBinden`): das wievielte Mal und den Wert erklärt erst sie.
@@ -802,7 +790,7 @@ function _ehrungBloeckeHtml(sp){
   // Breite: neben Zeichen und Wert brach „Pflichterfüller" mitten im Wort.
   const kachel = (q, pid) => `<div class="eh-g-t ${esc(q.klasse)}"${bp(q, pid)}>`
     + `<span class="eh-g-o">${_ehrungKachel(q, () => gold++)}<em class="num">+${_ehZahl(q.p)}</em></span>`
-    + `<b>${esc(q.name)}</b><small>${esc(mal(q))}</small>${strich(q)}</div>`;
+    + `<b>${esc(q.name)}</b><small>${esc(mal(q))}</small></div>`;
   // Jede Auszeichnung ist dieselbe Kachel, zwei je Zeile, die seltensten
   // zuerst (`posten` ist so geordnet); die Klasse sagt die Farbe [§C25].
   // Eine seltene und eine legendäre standen vorher als eigene Zeile über

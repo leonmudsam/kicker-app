@@ -58,14 +58,6 @@ function _spVz(v){
 function _spName(id){ const p = pmap()[id]; return (p && p.name) || '?'; }
 // Ein Name im Satz einer Textstelle, fett wie im Kartentext [§C33].
 function _spNb(id){ return `<b>${esc(_spName(id))}</b>`; }
-function _spUnd(ids){
-  return ids.length > 1
-    ? ids.slice(0, -1).map(_spNb).join(', ') + ' und ' + _spNb(ids[ids.length - 1])
-    : _spNb(ids[0]);
-}
-// Untereinander statt mit „und": jeder Name eine eigene Zeile.
-function _spStapel(ids){ return ids.map(id => `<span>${_spNb(id)}</span>`).join(''); }
-function _spUnter(html){ return `<div class="sp-lg">${html}</div>`; }
 // Passt ein Name in eine Spalte, die n Zeichen fasst? Umbrechen darf er an
 // Leerzeichen und Bindestrich, also zählt das längste Wort. Gerechnet für
 // das schmalste Telefon (320 px), damit es auf jedem passt.
@@ -77,60 +69,11 @@ function _spPasst(ids, n, ganz){
 }
 function _spChip(id){ const p = pmap()[id]; return p ? avHtml(p, '', {}) : ''; }
 function _spChips(ids){ return `<span class="sp-chips">${ids.map(_spChip).join('')}</span>`; }
-function _spWappen(id, px){ const p = pmap()[id]; return p ? avHtml(p, '', {ins:true, px:px || 48, feuer:0}) : ''; }
 // ── Das Muster jeder Zeichnung ───────────────────────────────────────
-// Kopf und Fuß jeder Karte stehen auf derselben Bühne (`.sp-fk`), und was
-// mehrere von ihnen zeigen, ist ein Bauteil [§C27]: eine Seite mit ihren
-// Gesichtern (`_spSeiteBild`), der dreiteilige Kopf (`_spKopfBild`), die
-// Kopfzeile eines Fußes (`_spFussKopf`), die Reihe aus Sieg und Niederlage
-// (`_spZellen`), die Leiste aus Zahlen (`_spLeiste`) und die Siegchance als
-// Strich (`_spChanceBild`). Vorher zeichnete jede ihr eigenes: neun Größen
-// für ein Gesicht, sieben Arten von Kästchen, mal mit Rahmen und mal ohne.
-// Je Spieler das Gesicht und darunter, was die Partie ihm brachte. Die
-// Sieger tragen einen Ring, die Verlierer treten zurück.
-function _spSeiteBild(d, ids, w){
-  const dl = d.delta || {};
-  return `<span class="sp-se${w ? ' w' : ''}">${ids.map(id => `<span class="sp-se-p">${_spChip(id)}`
-    + (dl[id] == null ? '' : `<em class="num ${dl[id] >= 0 ? 'g' : 'r'}">${_spVz(dl[id])}</em>`) + `</span>`).join('')}</span>`;
-}
-// Sieger, Mitte, Verlierer, darunter eine Zeile. Gewann B, spiegelt das CSS
-// die Spalten (`sp-b`).
-function _spKopfBild(cls, d, mitte, unten){
-  return `<div class="sp-fk sp-ko ${cls}">${_spSeiteBild(d, d.W, true)}<span class="sp-ko-m">${mitte}</span>${_spSeiteBild(d, d.L, false)}`
-    + (unten ? `<span class="sp-ko-u">${unten}</span>` : '') + `</div>`;
-}
-// Gesichter, Zahl mit ihrem Wort, rechts was dazugehört.
-function _spFussKopf(o){
-  return `<div class="sp-fh">${o.vorn || ''}${o.ids ? _spChips(o.ids) : ''}${o.zahl != null ? `<b class="num">${o.zahl}</b>` : ''}`
-    + `<span class="sp-fh-t">${o.wort ? `<em>${o.wort}</em>` : ''}${o.klein ? `<small>${o.klein}</small>` : ''}</span>`
-    + (o.rechts ? `<span class="sp-fh-r">${o.rechts}</span>` : '') + `</div>`;
-}
-// Eine Reihe aus Sieg und Niederlage: `w` gewonnen, `l` verloren, `x` der
-// Bruch, sonst offen. Das letzte Kästchen ist diese Partie und trägt einen
-// Ring (`jetzt`).
-function _spZellen(liste, jetzt){
-  return `<span class="sp-ze${liste.length > 16 ? ' eng' : ''}">${liste.map((k, i) =>
-    `<i class="${k}${jetzt && i === liste.length - 1 ? ' jetzt' : ''}" style="--i:${i}"></i>`).join('')}</span>`;
-}
-// Bis zu drei Zahlen mit ihrem Wort: [Zahl, Wort, Ton].
-function _spLeiste(felder){
-  return `<div class="sp-kl">${felder.filter(Boolean).map(f =>
-    `<span${f[2] ? ` class="${f[2]}"` : ''}><b class="num">${esc(f[0])}</b><small>${f[1]}</small></span>`).join('')}</div>`;
-}
 // Der Verlauf unter einer Kurve: oben ihre Farbe, unten nichts. Eine
 // gleichmäßige Fläche las sich als Kasten unter der Linie.
 function _spVerlaufGrad(id, um){
   return `<defs><linearGradient id="${id}" class="sp-vg" x1="0" y1="${um ? 1 : 0}" x2="0" y2="${um ? 0 : 1}"><stop offset="0"/><stop offset="1"/></linearGradient></defs>`;
-}
-// Die Siegchance vor dem Anstoß als Strich: der helle Teil gehört den
-// Siegern und liegt auf ihrer Seite.
-function _spChanceBild(pct){
-  return pct == null ? '' : `<span class="sp-cb"><i style="--p:${pct}%"></i></span><small class="sp-ag-c num">Chance vorher ${_spZahl(pct)} %</small>`;
-}
-// Klappziffern: der Stand der Anzeigetafel. Der Sieger zuerst; gewann B,
-// dreht `sp-b` die Ziffern mit den Spalten.
-function _spKlappBild(hoch, tief){
-  return `<span class="sp-ag-z"><span class="sp-ag-k w"><b>${_spZahl(hoch)}</b></span><i></i><span class="sp-ag-k"><b>${_spZahl(tief)}</b></span></span>`;
 }
 function _spSeite(m, id){ return (m.a1 === id || m.a2 === id) ? 'A' : 'B'; }
 function _spGew(m, id){ return _spSeite(m, id) === m.winner; }
@@ -291,30 +234,6 @@ const SP_ANLASS = {
 function _spZeileDaten(m){
   return {A:_spTeam(m, 'A'), B:_spTeam(m, 'B'), sa:m.score_a, sb:m.score_b, aw:m.winner === 'A'};
 }
-function _spZeileBild(d){
-  const s = (ids, w) => _spSeiteBild(d, ids, w);
-  return `<div class="sp-fk sp-ko sp-zeile">${s(d.A, d.aw)}<span class="sp-ko-m"><b class="sp-st gross num">${_spStand(d)}</b></span>${s(d.B, !d.aw)}</div>`
-    + (d.tz ? '' : _spTeamNamen(d.A, d.B, d.aw));
-}
-// Die Namen beider Seiten, wo keine Teamzeile darunter steht.
-function _spTeamNamen(A, B, aw){
-  return `<div class="sp-nz"><span class="${aw ? 'w' : 'l'}">${_spStapel(A)}</span><span class="sp-nz-gg">gegen</span>`
-    + `<span class="re ${aw ? 'l' : 'w'}">${_spStapel(B)}</span></div>`;
-}
-// Das Band des klaren Siegs: die vier Wappen und in der Mitte der Abstand,
-// denn um ihn geht es: der Stand groß, darunter je Tor des Siegers ein Feld
-// — so viele, wie die Gegenseite auch geschossen hat, leise, der Abstand
-// hell.
-function _spBandBild(d){
-  const s = (ids, w, re) => `<div class="sp-band-s${w ? ' w' : ''}${re ? ' re' : ''}"><span class="sp-band-avs">`
-    + `${ids.map(id => _spWappen(id, 48)).join('')}</span></div>`;
-  const hoch = Math.max(d.sa, d.sb), tief = Math.min(d.sa, d.sb);
-  const felder = hoch <= 20 ? Array.from({length:hoch}, (_, i) => `<i class="${i < tief ? '' : 'a'}" style="--i:${i}"></i>`).join('') : '';
-  return `<div class="sp-fk sp-band">${s(d.A, d.aw)}<div class="sp-band-m"><div class="sp-band-sc sp-st gross num">${_spStand(d)}</div>`
-    + (felder ? `<span class="sp-band-g">${felder}</span>` : '')
-    + `<span class="sp-band-d num">+${_spZahl(hoch - tief)}</span></div>${s(d.B, !d.aw, true)}</div>`
-    + (d.tz ? '' : _spTeamNamen(d.A, d.B, d.aw));
-}
 
 // ── Das Spielfeld: die gewöhnliche Partie ────────────────────────────
 // Die Karte zeigte nie, wer wo stand — die Rolle ist aber die halbe
@@ -330,37 +249,8 @@ function _spFeldDaten(a){
   return {slots:[slot(def('A'), 'Abwehr'), slot(atk('B'), 'Sturm'), slot(atk('A'), 'Sturm'), slot(def('B'), 'Abwehr')],
     sa:m.score_a, sb:m.score_b, aw:m.winner === 'A', c:a.c};
 }
-// Das Feld ist ein Fluss und keine Fläche mit festen Plätzen: der Stand
-// oben, darunter vier Spalten, eine je Stange, und jede wächst mit ihrem
-// Namen. Stangen und Mittellinie liegen dahinter und tragen keine Schrift.
-// Passen die Namen nicht unter ihre Stange, steht die Aufstellung darunter
-// in zwei Spalten, eine je Team.
-function _spFeldBild(d){
-  const innen = !d.tz && _spPasst(d.slots.map(s => s.id), 9);
-  const aufst = w => d.slots.filter(s => s.w === w).sort((a, b) => (a.r === 'Abwehr') - (b.r === 'Abwehr'))
-    .map(s => `<span><i>${s.r}</i>${_spNb(s.id)}</span>`).join('');
-  return `<div class="sp-fk sp-feld">
-    <span class="sp-f-tor l"></span><span class="sp-f-tor r"></span><span class="sp-f-mitte"></span>
-    ${[12.5, 37.5, 62.5, 87.5].map(x => `<i class="sp-f-stange" style="left:${x}%"></i>`).join('')}
-    <div class="sp-f-sc"><b class="sp-st gross num">${_spStand(d)}</b>${d.c != null ? `<span class="num">${Math.round(d.c * 100)} % Chance vorher</span>` : ''}</div>
-    <div class="sp-f-reihe">${d.slots.map((s, i) => `<div class="sp-f-sp${s.w ? ' w' : ''}" style="--i:${i}">`
-      + `<span class="sp-f-rolle">${s.r}</span>${_spWappen(s.id, 48)}`
-      + (innen ? `<span class="sp-f-n">${esc(_spName(s.id))}</span>` : '')
-      + (d.ohneElo ? '' : `<em class="${(s.d || 0) >= 0 ? 'g' : 'r'} num">${_spVz(s.d)}</em>`) + `</div>`).join('')}</div>
-  </div>${innen || d.tz ? '' : `<div class="sp-aufst"><div class="w">${aufst(true)}</div><div class="re">${aufst(false)}</div></div>`}`;
-}
 
 // ── Die Anzeigetafel: der Ein-Tor-Krimi ──────────────────────────────
-function _spTafelDaten(a){
-  return {A:_spTeam(a.m, 'A'), B:_spTeam(a.m, 'B'), sa:a.m.score_a, sb:a.m.score_b, aw:a.m.winner === 'A', c:a.c};
-}
-function _spTafelBild(d){
-  const pa = d.c == null ? null : Math.round((d.aw ? d.c : 1 - d.c) * 100);
-  const [W, L] = d.aw ? [d.A, d.B] : [d.B, d.A];
-  const h = _spKopfBild('sp-ag', Object.assign({}, d, {W, L}),
-    `<small class="sp-ag-t">Ein Tor</small>` + _spKlappBild(Math.max(d.sa, d.sb), Math.min(d.sa, d.sb)) + _spChanceBild(pa));
-  return (d.aw ? h : h.replace(/^<div class="/, '<div class="sp-b ')) + (d.tz ? '' : _spTeamNamen(d.A, d.B, d.aw));
-}
 // Wer gewinnt die engen Partien? Je Sieger die letzten acht mit einem Tor
 // Unterschied bis zu dieser, und die Bilanz aller.
 function _spNervenDaten(a){
@@ -370,15 +260,6 @@ function _spNervenDaten(a){
     const w = eng.filter(x => _spGew(x, pid)).length;
     return {id:pid, w, l:eng.length - w, zellen:eng.slice(-8).map(x => _spGew(x, pid) ? (x === m ? 'W' : 'w') : 'l')};
   })};
-}
-// Der Name steht über seinen Zellen und hat die ganze Zeile: neben den
-// Zellen blieben ihm sechzig Pixel. Die Bilanz steht in einer Spalte so
-// breit wie sie selbst; die Zellen nehmen, was übrig ist.
-function _spNervenBild(d){
-  const z = d.zeilen.map(r => `<div class="sp-nv-z">${_spChip(r.id)}<span class="sp-nv-n">${_spNb(r.id)}</span>`
-    + `<em class="num">${_spZahl(r.w)}:${_spZahl(r.l)}</em>`
-    + _spZellen(r.zellen.map(c => c === 'l' ? 'l' : 'w'), r.zellen[r.zellen.length - 1] === 'W') + `</div>`).join('');
-  return `<div class="sp-fk sp-nv"><div class="sp-k">Enge Partien bis zu dieser</div>${z}</div>`;
 }
 
 // ── Die Verteilung: der klare Sieg ───────────────────────────────────
@@ -398,21 +279,6 @@ function _spVerteilungDaten(a){
   }
   return {n, diff, gesamt:i, so, zuletzt};
 }
-function _spVerteilungBild(d){
-  const max = Math.max(1, ...d.n.slice(1));
-  const saeulen = [];
-  for(let k = 1; k <= 10; k++){
-    saeulen.push(`<span class="sp-vt-s${k === d.diff ? ' jetzt' : k > d.diff ? ' mehr' : ''}" style="--i:${k}">`
-      + (k === d.diff ? `<b class="num">${_spZahl(d.n[k])}</b>` : '')
-      + `<i style="height:${(d.n[k] / max * 78).toFixed(0)}%"></i><em class="num">${10 - k}</em></span>`);
-  }
-  return `<div class="sp-fk sp-vt"><div class="sp-k">Alle ${_spZahl(d.gesamt)} Partien nach Gegentoren</div>
-    <div class="sp-vt-g">${saeulen.join('')}</div>`
-    // Auf der Karte steht der Satz als Zeile über dem Fuß („96 von 626
-    // Partien der Liga endeten so deutlich"), darunter stand er ein zweites Mal.
-    + (d.nurAnlass ? '' : `<div class="sp-vt-f"><b class="num">${_spZahl(d.so)}</b> von ${_spZahl(d.gesamt)} Partien so deutlich oder deutlicher`
-      + `${d.zuletzt ? `, zuletzt am ${datumFmt(d.zuletzt, 'tmx')}` : ''}</div>`) + `</div>`;
-}
 
 // ── Die Wippe: der Außenseitersieg ───────────────────────────────────
 // Das Gewicht ist die Elo vor dem Anstoß. Der Favorit sitzt unten, wie es
@@ -424,40 +290,6 @@ function _spWippeDaten(a){
   const elo = ids => Math.round(ids.reduce((s, id) => s + ((h.eloBefore || {})[id] || 0), 0) / ids.length);
   return {fav:_spVerlierer(m), dog:_spSieger(m), eloFav:elo(_spVerlierer(m)), eloDog:elo(_spSieger(m)),
     pct:Math.max(1, Math.round(a.c * 100)), sa:m.score_a, sb:m.score_b, aw:m.winner === 'A'};
-}
-// Gezeichnet in Einheiten von 300 × 96: der Drehpunkt in der Mitte, die
-// Neigung wächst mit dem Unterschied und bleibt unter dreizehn Grad. Die
-// Paare stehen auf den Enden des Balkens, darunter die Leiste mit Chance
-// und Schnitt beider Seiten und dem Gefälle dazwischen.
-function _spWippeBild(d){
-  const gap = Math.max(0, d.eloFav - d.eloDog);
-  const th = Math.min(12, 5 + gap / 25) * Math.PI / 180;
-  const px = 150, py = 66, r = 100;
-  // Die Sieger waren leichter und sitzen oben, auf ihrer Seite des Tischs:
-  // Team A links, Team B rechts [§C33]. Gewann B, kippt die Wippe zur
-  // anderen Seite.
-  const re = d.aw === false, dx = r * Math.cos(th), dy = r * Math.sin(th);
-  const lx = re ? px + dx : px - dx, ly = py - dy;
-  const rx = re ? px - dx : px + dx, ry = py + dy;
-  const P = (x, y) => `left:${(x / 300 * 100).toFixed(1)}%;top:${(y / 96 * 100).toFixed(1)}%`;
-  // Jedes Gesicht steht für sich auf dem Balken: als Paar gesetzt, lief der
-  // Balken auf der schweren Seite durch das innere.
-  const steht = (ids, sx, sy, kl) => ids.map((id, i) => { const a = r - 2 - (sx > 0 ? ids.length - 1 - i : i) * 46;
-    return `<div class="sp-wp-t${kl}" style="${P(px + sx * a * Math.cos(th), py + sy * a * Math.sin(th) - (kl ? 7.5 : 4))}">${_spChip(id)}</div>`; }).join('');
-  const minus = v => (v < 0 ? '−' : '') + _spZahl(v);
-  const dog = [_spZahl(d.pct) + ' %', `Ø ${minus(d.eloDog)} Elo`, 'g'], fav = [_spZahl(100 - d.pct) + ' %', `Ø ${minus(d.eloFav)} Elo`];
-  const mitte = [_spZahl(gap), 'Elo Gefälle'];
-  return `<div class="sp-fk sp-wp">${d.nurAnlass ? '' : `<b class="sp-st gross num">${_spStand(d)}</b>`}
-    <div class="sp-wp-bahn">
-      <svg viewBox="0 0 300 96" aria-hidden="true">
-        <path class="sp-wp-dr" d="M${px} ${py}L${px - 15} ${py + 27}H${px + 15}Z"/>
-        <line class="sp-wp-bk" x1="${lx.toFixed(1)}" y1="${ly.toFixed(1)}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}"/>
-        <circle class="sp-wp-ax" cx="${px}" cy="${py}" r="4"/>
-      </svg>
-      ${steht(d.dog, re ? 1 : -1, -1, ' w')}${steht(d.fav, re ? -1 : 1, 1, '')}
-    </div>
-    ${_spLeiste(re ? [fav, mitte, dog] : [dog, mitte, fav])}
-  </div>${d.tz || d.nurAnlass ? '' : _spTeamNamen(re ? d.fav : d.dog, re ? d.dog : d.fav, !re)}`;
 }
 
 // ── Die Tabelle vorher und nachher: Spitzenwechsel und Rangsprung ────
@@ -482,43 +314,6 @@ function _spTabelleDaten(a, spitze){
     });
   return {zeilen, von, bis, spitze};
 }
-// Die Monatstabelle als Kette: jeder Platz ein Feld, das Gesicht auf seinem
-// Platz nach der Partie. Wer stieg, gleitet von seinem alten Feld herüber,
-// dort bleibt ein Umriss, und ein Bogen zeigt den Sprung; wer fiel, trägt
-// einen roten Rand, die neue Spitze Gold [§C25]. Vorher standen neun Zeilen
-// mit Linien von „vorher" nach „danach" da, die höchste Zeichnung aller
-// Füße, und wer sich nicht bewegte, nahm so viel Platz ein wie der Sprung.
-// Die Kette endet am letzten besetzten Platz: in einer Liga mit fünf
-// Spielern standen sonst vier leere Felder da. Die Daten sind dieselben wie
-// vorher, gespeicherte Karten zeichnen also auch die Kette.
-function _spTabelleBild(d){
-  if(!d || !d.zeilen || !d.zeilen.length) return '';
-  const bis = Math.min(d.bis, Math.max(...d.zeilen.map(z => Math.max(z.p, z.q))));
-  const n = bis - d.von + 1, nach = {};
-  d.zeilen.forEach(z => { nach[z.q] = z; });
-  const mitte = r => (r - d.von + .5) / n * 100;
-  const steiger = d.zeilen.filter(z => z.k === 'g');
-  // Ein Bogen je Aufsteiger, so hoch wie der Sprung weit; ohne Punkt am
-  // Ende, weil die Zeichnung in der Breite gestreckt wird und ein Kreis
-  // darin zur Linse wurde.
-  const boegen = steiger.map(z => { const a = mitte(z.p), c = mitte(z.q), h = Math.min(15, 6 + Math.abs(z.p - z.q) * 2.5);
-    return `<path class="sp-tk-b" d="M${a.toFixed(1)} 17Q${((a + c) / 2).toFixed(1)} ${(17 - h).toFixed(1)} ${c.toFixed(1)} 17"/>`; }).join('');
-  const felder = Array.from({length:n}, (_, i) => { const r = d.von + i, z = nach[r];
-    const k = (z && z.k !== 'm' ? ' ' + z.k : '') + (d.spitze && r === 1 ? ' eins' : '');
-    return `<span class="sp-tk-f${k}">${z ? `<span class="sp-tk-w" style="--d:${z.p - z.q}">${_spChip(z.id)}</span>` : '<span class="sp-tk-w"></span>'}`
-      + `<small class="num">${_spZahl(r)}</small></span>`; }).join('');
-  const geister = steiger.map(z => `<u class="sp-tk-g" style="left:${mitte(z.p).toFixed(1)}%"></u>`).join('');
-  // Im Satz höchstens zwei: beim Spitzenwechsel die beiden an der Spitze,
-  // sonst die größten Sprünge. Mit allen, die sich bewegt hatten, brach er
-  // auf dem schmalsten Telefon in drei Zeilen um.
-  const wer = (d.spitze ? d.zeilen.filter(z => z.k !== 'm' && (z.q === 1 || z.p === 1)).sort((u, v) => u.q - v.q)
-    : d.zeilen.filter(z => z.k !== 'm').sort((u, v) => Math.abs(v.p - v.q) - Math.abs(u.p - u.q) || u.q - v.q)).slice(0, 2);
-  const satz = wer.map(l => `${_spNb(l.id)} ${l.k === 'g' ? 'steigt' : 'fällt'} von ${_spZahl(l.p)} auf ${_spZahl(l.q)}`
-    + (d.spitze && l.q === 1 ? ' und führt' : '')).join(', ');
-  return `<div class="sp-fk sp-tk" style="--n:${n}"><div class="sp-k">Monatstabelle${d.von > 1 ? `, ab Platz ${_spZahl(d.von)}` : ''}</div>`
-    + `<svg class="sp-tk-s" viewBox="0 0 100 18" preserveAspectRatio="none" aria-hidden="true">${boegen}</svg>`
-    + `<div class="sp-tk-r">${geister}${felder}</div></div>${satz ? _spUnter(satz + '.') : ''}`;
-}
 
 // ── Der Lauf gegen den eigenen Bestwert und die Liga: die Serie ──────
 // „3 Siege nacheinander · Marke 5" sagte, wie weit es zur nächsten runden
@@ -529,21 +324,6 @@ function _spTabelleBild(d){
 function _spSerieDaten(a){
   const v = _spBasis().vor.get(a.m.id), pid = a.x.pid;
   return {pid, laenge:a.x.streak, eig:v.best[pid] || 0, liga:v.liga, ligaWer:v.ligaWer};
-}
-function _spSerieBild(d){
-  const max = Math.max(d.laenge, d.eig, d.liga, 1);
-  const zellen = max <= 16;
-  const pos = k => (k / max * 100).toFixed(2);
-  const bahn = zellen
-    ? Array.from({length:max}, (_, i) => `<i class="${i < d.laenge ? 'w' : ''}" style="--i:${i}"></i>`).join('')
-    : `<i class="sp-sl-voll" style="width:${pos(d.laenge)}%"></i>`;
-  const strich = (k, cls) => k ? `<u class="${cls}" style="left:${pos(k)}%"></u>` : '';
-  const selbst = d.ligaWer === d.pid && d.liga === d.eig;
-  const legende = (d.eig ? `<span class="eig">eigener Bestwert ${_spZahl(d.eig)}${selbst ? ', zugleich Liga-Rekord' : ''}</span>` : '')
-    + (!selbst && d.liga ? `<span class="liga">Liga-Rekord ${_spZahl(d.liga)}${d.ligaWer ? ` von ${_spNb(d.ligaWer)}` : ''}</span>` : '');
-  return `<div class="sp-fk sp-sl">${_spFussKopf({ids:[d.pid], zahl:_spZahl(d.laenge), wort:'in Folge', klein:d.nurAnlass ? '' : _spNb(d.pid)})}
-    <div class="sp-sl-r${zellen ? '' : ' balken'}">${bahn}${strich(d.eig, 'eig')}${selbst ? '' : strich(d.liga, 'liga')}</div>
-    <div class="sp-sl-ms">${legende}</div></div>`;
 }
 
 // ── Der gerissene Lauf: der Serienbruch ──────────────────────────────
@@ -558,18 +338,6 @@ function _spSerieBild(d){
 function _spRissDaten(a){
   const v = _spBasis().vor.get(a.m.id) || {best:{}};
   return {opfer:a.x.victimPid, laenge:a.x.streak, brecher:_spSieger(a.m), eig:v.best[a.x.victimPid] || 0};
-}
-function _spRissBild(d){
-  const n = Math.max(1, d.laenge), einzeln = n <= 20;
-  const lauf = einzeln
-    ? Array.from({length:n}, (_, i) => `<i class="w" style="--i:${i}"></i>`).join('')
-    : `<i class="w sp-rk-voll" style="--i:0"></i>`;
-  const best = d.eig > n ? `eigener Bestwert ${_spZahl(d.eig)}` : d.eig === n ? 'der eigene Bestwert' : '';
-  return `<div class="sp-fk sp-rk">`
-    + _spFussKopf({ids:[d.opfer], vorn:'', zahl:`${_spZahl(n)}<s></s>`, wort:'Siege in Folge', klein:best,
-      rechts:`<small>beendet</small>${_spChips(d.brecher)}`})
-    + `<div class="sp-rk-r${einzeln ? '' : ' balken'}" style="--n:${einzeln ? n : 1}">${lauf}<i class="x" style="--i:${einzeln ? n : 1}">${svgI('x')}</i></div>`
-    + _spUnter(`${_spZahl(n)} Siege in Folge von ${_spNb(d.opfer)}, beendet von ${_spUnd(d.brecher)}.`) + `</div>`;
 }
 
 // ── Die Premiere: zwei, die zum ersten Mal zusammen gewinnen ─────────
@@ -587,17 +355,6 @@ function _spPremiereDaten(m){
   if(zusammen.some(x => _spGew(x, A))) return null;
   if(zusammen.length && zusammen.length < 2) return null;
   return {A, B, versuch:zusammen.length + 1};
-}
-function _spPremiereBild(d){
-  const n = d.versuch;
-  const lauf = n <= 20 ? _spZellen(Array.from({length:n}, (_, i) => i < n - 1 ? 'l' : 'w'), true)
-    : _spZellen(['l voll', 'w'], true);
-  return `<div class="sp-fk sp-pm">`
-    + _spFussKopf({vorn:`<span class="sp-pm-d">${_spChip(d.A)}<i>${svgI('handshake')}</i>${_spChip(d.B)}</span>`, zahl:`${_spZahl(n)}.`,
-      wort:n === 1 ? 'gemeinsame Partie' : 'Versuch', klein:n === 1 ? 'und gleich gewonnen' : 'der erste gemeinsame Sieg'})
-    + (n > 1 ? lauf : '')
-    + _spUnter(n === 1 ? `${_spUnd([d.A, d.B])} spielen zum ersten Mal zusammen.`
-      : `${_spUnd([d.A, d.B])} gewinnen zum ersten Mal zusammen, nach ${_spZahl(n - 1)} Niederlagen zu zweit.`) + `</div>`;
 }
 
 // ── Der Rollentausch: ein Sieg auf der ungewohnten Seite ──────────────
@@ -621,18 +378,6 @@ function _spRolleDaten(m){
   });
   return best;
 }
-function _spRolleBild(d){
-  const sturm = d.r === 'atk' ? d.anteil : 1 - d.anteil;
-  const pct = v => Math.round(v * 100);
-  const name = d.r === 'atk' ? 'Sturm' : 'Abwehr';
-  return `<div class="sp-fk sp-ro">`
-    + _spFussKopf({ids:[d.pid], wort:`heute im ${name}`, klein:`${_spZahl(d.dort)} von ${_spZahl(d.alle)} Partien vorher dort`,
-      rechts:`<b class="num">${_spZahl(pct(d.anteil))} %</b>`})
-    + `<div class="sp-ro-s"><i class="atk${d.r === 'atk' ? ' heute' : ''}" style="width:${(sturm * 100).toFixed(1)}%"></i>`
-    + `<i class="def${d.r === 'def' ? ' heute' : ''}"></i></div>`
-    + `<div class="sp-ro-l"><span>Sturm ${_spZahl(pct(sturm))} %</span><span>Abwehr ${_spZahl(100 - pct(sturm))} %</span></div>`
-    + _spUnter(`${_spNb(d.pid)} steht sonst selten im ${name} und gewinnt dort. Bilanz dort vorher ${_spZahl(d.w)}:${_spZahl(d.dort - d.w)}.`) + `</div>`;
-}
 
 // ── Das Duo: der Lauf zu zweit und die gemeinsame Bilanz als Ring ─────
 // Im Ring steht die Siegquote — drei Zeichen, egal wie viele Partien es
@@ -642,16 +387,6 @@ function _spDuoDaten(a){
   const zusammen = _spEigene(A, m).filter(x => [x.a1, x.a2, x.b1, x.b2].includes(B) && _spSeite(x, A) === _spSeite(x, B));
   const w = zusammen.filter(x => _spGew(x, A)).length;
   return {A, B, laenge:a.x.streak, w, l:zusammen.length - w};
-}
-function _spDuoBild(d){
-  const anteil = d.w / Math.max(1, d.w + d.l), U = 2 * Math.PI * 24;
-  return `<div class="sp-fk sp-duo"><span class="sp-duo-g"><svg viewBox="0 0 56 56" aria-hidden="true">
-      <circle class="sp-duo-b" cx="28" cy="28" r="24"/>
-      <circle class="sp-duo-w" cx="28" cy="28" r="24" stroke-dasharray="${(anteil * U).toFixed(1)} ${U.toFixed(1)}" transform="rotate(-90 28 28)"/></svg>
-      <b class="num">${Math.round(anteil * 100)} %</b></span>
-    <div class="sp-duo-r">${_spFussKopf({ids:[d.A, d.B], zahl:_spZahl(d.laenge), wort:'in Folge',
-      klein:`${_spZahl(d.w)}:${_spZahl(d.l)} zusammen`})}${_spZellen(d.laenge <= 16 ? Array(d.laenge).fill('w') : ['w voll'])}</div></div>`
-    + _spUnter(`${d.nurAnlass ? 'Gemeinsam' : _spUnd([d.A, d.B]) + ' zusammen'}: ${_spZahl(d.w)} ${d.w === 1 ? 'Sieg' : 'Siege'}, ${_spZahl(d.l)} ${d.l === 1 ? 'Niederlage' : 'Niederlagen'}.`);
 }
 
 // ── Die Elo-Kurve: die Wende ─────────────────────────────────────────
@@ -663,18 +398,6 @@ function _spKurveDaten(a){
   const werte = _spEigene(pid, m).slice(-12).map(x => ({v:(s += (_newsEloDelta(pid, x.id) || 0)), w:_spGew(x, pid), jetzt:x === m}));
   return {pid, werte, n:a.x.n, d:_newsEloDelta(pid, m.id)};
 }
-function _spKurveBild(d){
-  const pkt = [{v:0}].concat(d.werte);
-  const lo = Math.min(...pkt.map(p => p.v)), hi = Math.max(...pkt.map(p => p.v));
-  const X = i => 8 + i * (284 / Math.max(1, pkt.length - 1)), Y = v => 10 + (hi - v) / Math.max(1, hi - lo) * 54;
-  const pfad = glattPfad(pkt.map((p, i) => [X(i), Y(p.v)]));
-  const punkte = pkt.slice(1).map((p, i) => `<circle class="${p.w ? 'w' : 'l'}${p.jetzt ? ' jetzt' : ''}" style="--i:${i}" cx="${X(i + 1).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${p.jetzt ? 5.5 : 3.4}"/>`).join('');
-  return `<div class="sp-fk sp-ku">`
-    + _spFussKopf({ids:[d.pid], zahl:_spZahl(d.n), wort:'Pleiten in Folge', klein:'dann dieser Sieg', rechts:`<b class="num g">${_spVz(d.d)}</b>`})
-    + `<svg viewBox="0 0 300 74" aria-hidden="true"><line class="sp-ku-0" x1="4" x2="296" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}"/>
-    <path class="sp-ku-l" pathLength="1" d="${pfad}"/>${punkte}</svg>
-    ${_spUnter(`Elo von ${_spNb(d.pid)} über die letzten ${_spZahl(d.werte.length)} Partien.`)}</div>`;
-}
 
 // ── Jede Begegnung: die Rivalität ────────────────────────────────────
 // Gezeigt werden die letzten dreißig; die Bilanz darüber zählt alle, bis zu
@@ -684,19 +407,6 @@ function _spDuellDaten(a){
   const alle = _spEigene(A, m).filter(x => [x.a1, x.a2, x.b1, x.b2].includes(B) && _spSeite(x, A) !== _spSeite(x, B));
   return {A, B, gesamt:alle.length, aw:alle.filter(x => _spGew(x, A)).length,
     spiele:alle.slice(-30).map(x => ({a:_spGew(x, A), diff:Math.abs(x.score_a - x.score_b), jetzt:x === m}))};
-}
-function _spDuellBild(d){
-  const gapx = 300 / Math.max(d.spiele.length, 12), br = Math.min(16, gapx - 2.4), rand = (300 - gapx * d.spiele.length) / 2;
-  const balken = d.spiele.map((x, i) => {
-    const h = 5 + x.diff * 2.4;
-    return `<rect class="${x.a ? 'a' : 'b'}${x.jetzt ? ' jetzt' : ''}" x="${(rand + i * gapx + (gapx - br) / 2).toFixed(1)}" y="${x.a ? (33 - h).toFixed(1) : 37}" width="${Math.max(1, br).toFixed(1)}" height="${h.toFixed(1)}" rx="2" style="--i:${i}"/>`;
-  }).join('');
-  const mehr = d.gesamt > d.spiele.length ? `, davon die letzten ${_spZahl(d.spiele.length)}` : '';
-  const b = d.gesamt - d.aw, vorn = d.aw >= b;
-  return `<div class="sp-fk sp-bg"><div class="sp-bg-k"><span${vorn ? ' class="v"' : ''}>${_spChip(d.A)}<em class="num">${_spZahl(d.aw)}</em></span>`
-    + `<span class="sp-k">Siege</span><span class="re${vorn ? '' : ' v'}"><em class="num">${_spZahl(b)}</em>${_spChip(d.B)}</span></div>
-    <svg viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><line class="sp-bg-0" x1="0" x2="300" y1="35" y2="35"/>${balken}</svg>
-    ${_spUnter(`${_spNb(d.A)} oben, ${_spNb(d.B)} unten: ${_spZahl(d.gesamt)} ${d.gesamt === 1 ? 'Begegnung' : 'Begegnungen'}${mehr}.`)}</div>`;
 }
 
 // ── Die Medaille: die Auszeichnung und wer sie in der Liga trägt ─────
@@ -769,48 +479,6 @@ function _spMedailleDaten(a){
   return {id:b.id, name:b.name, ic:b.ic, klasse:rarityOf(b.id), wer:a.x.pid, rang, ids, traeger, alle,
     wiederholung:rang > 1, marken:erreicht.concat(_badgeNaechsteMarke(rang))};
 }
-// Geprägt in der Farbe ihrer Klasse, mit dem Zeichen der Auszeichnung, am
-// Band; daneben jeder, der sie hier holte, mit dem wievielten Mal, darunter
-// die Liga als Punkte: hell, wer sie trägt, leuchtend, wer sie hier holte.
-// Vorher gab es zwei Zeichnungen, eine für das erste Mal mit Plätzen und
-// eine für die Wiederholung mit Marken, und beide nannten nur einen. Alte
-// Daten ohne `alle` zeigen ihren einen, mit dem Rang, den sie trugen.
-function _spMedailleBild(d){
-  if(!d) return '';
-  const gold = d.klasse === 'legendary', ton = gold ? 'gold' : 'viol';
-  const alle = (Array.isArray(d.alle) && d.alle.length ? d.alle
-    : d.wer ? [{pid:d.wer, rang:d.rang, naechste:(d.marken || []).find(n => n > d.rang)}] : []).filter(x => pmap()[x.pid]);
-  const hier = new Set(alle.map(x => x.pid)), tr = new Set(d.traeger || []);
-  // Eine einmalige Auszeichnung ist freigeschaltet, nicht „zum ersten Mal"
-  // geholt: die Siegermaschine kommt kein zweites Mal.
-  const einmal = badgeEinmalig(d.id || (BADGES.find(x => x.name === d.name) || {}).id);
-  // Der Name bricht um statt abzuschneiden; das Mal steht ungeteilt dahinter.
-  const wer = alle.map(x => `<div class="sp-md-w">${_spChip(x.pid)}<span><b>${esc(_spName(x.pid))}</b> `
-    + `<em class="sp-md-zahl num">${einmal ? 'freigeschaltet' : x.rang > 1 ? `<b>${_spZahl(x.rang)}.</b> Mal` : 'zum ersten Mal'}</em></span></div>`).join('');
-  // Keine nächste Marke: unter „3. Mal" stand „noch 2 bis zur 5.", und wer
-  // es zum dritten Mal holt, weiß, dass zwei weitere Male das fünfte sind.
-  const id = 'spm' + _spVisualHash(d.name + '|' + alle.map(x => x.pid + ':' + x.rang).join());
-  const punkte = Array.from({length:24}, (_, k) => { const w = k * 15 * Math.PI / 180;
-    return `<circle class="sp-md-pkt" cx="${(32 + 22.3 * Math.cos(w)).toFixed(1)}" cy="${(46 + 22.3 * Math.sin(w)).toFixed(1)}" r=".9"/>`; }).join('');
-  // Ein Name mit einem langen Wort steht über der ganzen Breite: neben der
-  // Medaille bleiben auf dem schmalsten Telefon 140 px, und
-  // „Wiederholungstäter" brach dort mitten im Wort um.
-  const name = `<div class="sp-md-n">${esc(d.name)}</div>`;
-  const breit = String(d.name || '').split(/[\s-]+/).some(w => w.length > 11);
-  const titel = `<div class="sp-k">${gold ? 'Legendäre' : 'Seltene'} Auszeichnung</div>`;
-  return `<div class="sp-fk sp-md ${ton}${d.wiederholung && d.rang > 1 ? ' sp-md-wieder' : ''}">`
-    + `${breit ? titel + name : ''}<div class="sp-md-g">`
-    + `<span class="sp-md-m"><svg viewBox="0 0 64 74" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">`
-    + `<stop offset="0" class="s1"/><stop offset=".5" class="s2"/><stop offset="1" class="s3"/></linearGradient></defs>`
-    + `<path class="sp-md-band" d="M18 0h11l7 22-9 4zM46 0H35l-7 22 9 4z"/><circle cx="32" cy="46" r="25" fill="url(#${id})"/>`
-    + `<circle class="sp-md-in" cx="32" cy="46" r="19.5"/>${punkte}</svg>`
-    + `<span class="sp-md-ic">${zkHtml(d.ic, '', ton)}</span><b class="sp-md-glanz"></b></span>`
-    + `<div class="sp-md-r">${breit ? '' : titel + name}${wer}`
-    + `</div></div>`
-    + (d.ids && d.ids.length ? `<div class="sp-md-l"><span>${d.ids.map(p => `<i class="${hier.has(p) ? 'neu' : tr.has(p) ? 'hat' : ''}"></i>`).join('')}</span>`
-      + `<small class="num">${_spZahl(tr.size)} von ${_spZahl(d.ids.length)} tragen sie</small></div>` : '')
-    + `</div>`;
-}
 
 // ── Der Spieler des Tages: die Tagesbahn und die Elo über den Tag ────
 // Die Karte nannte Siegquote, Bilanz und Platz als drei Zahlen — dass der
@@ -826,27 +494,6 @@ function _spTagDaten(s, fest){
   let e = 0;
   return {pid, nr:fest ? 0 : _spTagNr(tag), partien:ms.map(x => { const w = _spGew(x, pid), dl = _newsEloDelta(pid, x.id) || 0;
     return {w, d:dl, e:(e += dl), st:standFuer(x, w), mit:_spMitspieler(x, pid)}; }), elo:e};
-}
-// Die Elo des Tages Partie für Partie: die Kurve in Gold, darunter je Partie
-// ein Kästchen genau unter ihrem Stück der Kurve. Vorher standen die
-// Kästchen links beisammen, und welche Partie zu welchem Knick gehörte, war
-// zu raten.
-function _spTagKurve(d){
-  const pkt = [{e:0}].concat(d.partien), n = pkt.length;
-  const lo = Math.min(...pkt.map(p => p.e)), hi = Math.max(...pkt.map(p => p.e));
-  const X = i => i * (300 / Math.max(1, n - 1)), Y = v => 8 + (hi - v) / Math.max(1, hi - lo) * 40;
-  const linie = glattPfad(pkt.map((p, i) => [X(i), Y(p.e)])), id = 'spt' + _spVisualHash(d.pid + '|' + d.partien.map(p => p.e).join());
-  return `<div class="sp-fk sp-tg">${_spTagZeile(d)}`
-    + `<div class="sp-tg-g"><svg viewBox="0 0 300 56" preserveAspectRatio="none" aria-hidden="true">${_spVerlaufGrad(id)}`
-    + `<path class="sp-tg-f" fill="url(#${id})" d="${linie}L300 56L0 56Z"/><path class="sp-tg-l" d="${linie}"/></svg>`
-    + `<i class="sp-tg-p" style="top:${(Y(pkt[n - 1].e) / 56 * 100).toFixed(1)}%"></i></div>`
-    + `<div class="sp-tg-b${d.partien.length > 24 ? ' eng' : ''}">${d.partien.map((p, i) => `<i class="${p.w ? 'w' : 'l'}" style="--i:${i}"></i>`).join('')}</div></div>`;
-}
-// Der Spieler des Tages kommt an jedem Spieltag, und jeden Tag war es
-// dieselbe Kurve. Drei Bilder lösen sich ab (Kurve, Säulen, Ring), je
-// Spieltag das nächste; Karte und Blatt zeigen dasselbe [§C27].
-function _spTagBild(d){
-  return d && d.partien.length ? SP_TAG_ART[(d.nr || 0) % SP_TAG_ART.length](d) : '';
 }
 
 // ── Die gewöhnliche Partie hat dreizehn Gesichter [§C33] ─────────────
@@ -871,35 +518,7 @@ function _spTagBild(d){
 // dasteht, bleibt stehen [§C33]. Deshalb entscheidet sie der Generator und
 // nicht die Anzeige: Kopf, Schlagzeile und Satz kommen aus derselben Wahl.
 
-// Der Stand gehört dem Sieger: seine Zahl zuerst und hell [§C33].
-// Der Stand in der Reihenfolge der Seiten, A zuerst, der Sieger hell. Ohne
-// `aw` (gespeicherte Daten) die Siegerzahl zuerst.
-function _spSt(d){
-  return d.aw === false ? `<b class="sp-st num">${_spZahl(d.tief)}:<em>${_spZahl(d.hoch)}</em></b>`
-    : `<b class="sp-st num"><em>${_spZahl(d.hoch)}</em>:${_spZahl(d.tief)}</b>`;
-}
-// Die Namen beider Teams als Textstelle unter der Zeichnung, je einer in
-// seiner Zeile [§11.6c]. Die Sieger stehen vorn, und das Wort dazwischen
-// sagt, wie es ausging: mit „gegen" las man den Sieger nur an der
-// Helligkeit der Namen ab.
-function _spNz(W, L, wort){
-  return `<div class="sp-nz"><span class="w">${_spStapel(W)}</span><span class="sp-nz-gg">${wort || 'schlagen'}</span>`
-    + `<span class="re">${_spStapel(L)}</span></div>`;
-}
 // ── Die Teamzeile unter dem Kopf: Team A links, Team B rechts ──────────
-// Wie am Tisch und bei der Eingabe. Die Sieger standen immer links, und
-// spielten dieselben vier mehrmals hintereinander, wechselten die Namen bei
-// jedem Sieg der anderen Seite die Seite. Der Sieger trägt den grünen
-// Strich, der Verlierer den roten [§C25]; dazwischen steht „gegen", denn
-// „schlagen" stimmt nur, wenn der Sieger links steht.
-// Je Paar die Abwehr zuerst, wie die Gesichter im Kopf (`_spKopfDaten`):
-// unter Julian über Leon stand sonst „Leon, Julian".
-function _spTeamZeile(m){
-  const aw = m.winner === 'A';
-  const rolle = id => m[(m.a1 === id ? 'a1' : m.a2 === id ? 'a2' : m.b1 === id ? 'b1' : 'b2') + '_pos'];
-  const ord = s => _spTeam(m, s).slice().sort((a, b) => (rolle(a) === 'def' ? 0 : 1) - (rolle(b) === 'def' ? 0 : 1));
-  return _spTeamNamen(ord('A'), ord('B'), aw);
-}
 // Wie lange etwas her ist, in der Einheit, die man sagen würde: `e` nach
 // „vor" und „nach", `nom` vor „her". Nach den Wochen kamen keine Einheiten
 // mehr, und mit einer Liga, die Jahre alt ist, stand eine Revanche „nach
@@ -1471,156 +1090,11 @@ function _spScoreText(m){
 function _spFormBild(m){
   const w = _spForm(m), f = SP_FORM[w.key];
   return {key:w.key, glanz:w.key === 'zaehlwerk' || w.key === 'rueckkehr' || w.key === 'transfer' || (w.key === 'gegner' && w.x.fluch),
-    html:SP_FORM_BILD[w.key](f.daten(_spFakten(m), w.x))};
+    ...(SK_BILD[w.key] ? {html:_spScoreBild({key:w.key, data:f.daten(_spFakten(m), w.x)}, m), fuss:''}
+      : {html:_spKopfAlt(m, 'zeile'), fuss:_spFussBild(w.key, f.daten(_spFakten(m), w.x))})};
 }
-
-// ── Die Bilder der Formen ────────────────────────────────────────────
-// Jedes zeichnet nur, was `daten` ihm gibt [§11.6c].
-function _spMosaikBild(d){
-  const sum = d.n.reduce((s, v) => s + v, 0) || 1, max = Math.max(1, ...d.n.slice(1));
-  const feld = k => `<div class="sp-mo-k${k === d.diff ? ' jetzt' : ''}" style="--a:${(d.n[k] / max).toFixed(2)};--i:${10 - k}">`
-    + (k === d.diff ? _spSt(d) : `<b class="num">10:${10 - k}</b>`) + `<span class="num">${_spZahl(Math.round(d.n[k] / sum * 100))} %</span></div>`;
-  const label = d.grund === 'selten' ? 'SELTENER AUSGANG'
-    : (d.grund === 'haeufig' ? 'HÄUFIGSTER AUSGANG' : 'RUNDE ZAHL');
-  const beleg = d.grund === 'marke'
-    ? `${_spZahl(d.mal)}. Partie mit diesem Ergebnis`
-    : `${_spZahl(d.mal)} von ${_spZahl(d.gesamt || sum)} Partien`;
-  return `<div class="sp-fk sp-mo"><div class="sp-mo-g">${Array.from({length:10}, (_, i) => feld(10 - i)).join('')}</div>`
-    + (d.grund ? `<div class="sp-mo-a"><b>${label}</b><span>${beleg}</span></div>` : '')
-    + _spNz(d.W, d.L) + `</div>`;
-}
-// Der Bogen über dem Stand ist die Siegchance von 0 bis 100 Prozent, der
-// Punkt an seinem Ende die der Sieger. Vorher stand links ein Tacho und
-// rechts daneben der Stand, und die halbe Karte blieb leer.
-function _spTachoBild(d){
-  const P = p => { const w = Math.PI * (1 - p / 100); return [60 + 50 * Math.cos(w), 58 - 50 * Math.sin(w)]; };
-  const [x, y] = P(Math.max(1, Math.min(99, d.pct)));
-  const teile = [25, 50, 75].map(t => { const w = Math.PI * (1 - t / 100);
-    return `<line x1="${(60 + 41 * Math.cos(w)).toFixed(1)}" y1="${(58 - 41 * Math.sin(w)).toFixed(1)}" x2="${(60 + 37 * Math.cos(w)).toFixed(1)}" y2="${(58 - 37 * Math.sin(w)).toFixed(1)}"/>`; }).join('');
-  return _spKopfBild('sp-ta', d, `<span class="sp-ta-u"><svg viewBox="0 0 120 64" aria-hidden="true">`
-      + `<path class="sp-ta-g" d="M10 58A50 50 0 0 1 110 58"/><path class="sp-ta-f" pathLength="1" d="M10 58A50 50 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}"/>`
-      + `<g class="sp-ta-t">${teile}</g><circle class="sp-ta-p" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/></svg>${_spSt(d)}</span>`,
-    `<b class="num">${_spZahl(d.pct)} %</b> Siegchance vorher, ${d.klar ? 'so klar wie erwartet' : 'knapper als erwartet'}`)
-    + _spNz(d.W, d.L);
-}
-function _spStreuBild(d){
-  const X = c => 5 + c * 92, Y = v => 60 - Math.min(10, v) * 5.4;
-  const max = Math.max(1, ...d.bins.map(b => b.n));
-  const wolke = d.bins.map(b => `<circle cx="${X(b.c).toFixed(1)}" cy="${Y(b.d).toFixed(1)}" r="${(0.9 + Math.sqrt(b.n / max) * 1.5).toFixed(2)}" style="opacity:${(0.18 + b.n / max * 0.45).toFixed(2)}"/>`).join('');
-  const erw = d.erw.length > 1 ? glattPfad(d.erw.map(p => [X(p[0]), Y(p[1])])) : '';
-  return `<div class="sp-fk sp-sd"><div class="sp-sd-g"><svg viewBox="0 0 100 64" aria-hidden="true">
-      <line class="sp-sd-ax" x1="4" y1="63" x2="98" y2="63"/><line class="sp-sd-ax" x1="4" y1="3" x2="4" y2="63"/>
-      <g class="sp-sd-w">${wolke}</g>${erw ? `<path class="sp-sd-e" d="${erw}"/>` : ''}
-      <circle class="sp-sd-r" cx="${X(d.c).toFixed(1)}" cy="${Y(d.diff).toFixed(1)}" r="4.6"/><circle class="sp-sd-p" cx="${X(d.c).toFixed(1)}" cy="${Y(d.diff).toFixed(1)}" r="2.6"/></svg>
-      <div class="sp-sd-a"><span>↑ Abstand</span><span>Chance →</span></div></div>
-    <div class="sp-sd-t">${_spSt(d)}<em>${d.knapp ? 'knapper als erwartet' : 'deutlicher als erwartet'}</em>
-      <span>bei <b class="num">${_spZahl(Math.round(d.c * 100))} %</b> Siegchance so ${d.knapp ? 'eng' : 'klar'} nur <b class="num">${_spZahl(d.so)}</b> von <b class="num">${_spZahl(d.gesamt)}</b></span></div></div>`
-    + _spNz(d.W, d.L);
-}
-function _spTransferBild(d){
-  const seite = (ids, w) => `<div class="sp-et-s${w ? ' w' : ''}">${ids.map(id => `<div class="sp-et-p">${_spWappen(id, 48)}`
-    + `<em class="num ${d.delta[id] >= 0 ? 'g' : 'r'}">${_spVz(d.delta[id])}</em></div>`).join('')}</div>`;
-  const punkte = Array.from({length:12}, (_, k) => `<i style="--i:${k};top:${(8 + (k * 37) % 84)}%"></i>`).join('');
-  return `<div class="sp-fk sp-et">${seite(d.L, false)}<div class="sp-et-m">${punkte}`
-    + `<b class="num">${_spVz(d.gewinn)}</b><span>Elo</span>${_spSt(d)}</div>${seite(d.W, true)}</div>`
-    + _spNz(d.L, d.W, 'an');
-}
-function _spChemieBild(d){
-  const n = d.folge.length, r = 21, U = 2 * Math.PI * r, l = U / Math.max(1, n);
-  const seg = d.folge.map((w, k) => `<circle r="${r}" cx="28" cy="28" class="${w ? 'w' : 'l'}${k === n - 1 ? ' jetzt' : ''}" `
-    + `style="stroke-dasharray:${Math.max(0.5, l - 1.2).toFixed(2)} ${(U - l + 1.2).toFixed(2)};stroke-dashoffset:${(-l * k).toFixed(2)};--i:${k}"/>`).join('');
-  return `<div class="sp-fk sp-ch"><div class="sp-ch-d">${_spWappen(d.A, 48)}<div class="sp-ch-r"><svg viewBox="0 0 56 56" aria-hidden="true">${seg}</svg>`
-    + `<span><b class="num">${_spZahl(d.s)}.</b><i>DUO-SIEG</i></span></div>${_spWappen(d.B, 48)}</div>`
-    // Auf der Karte zählt der Ring selbst: „18. Duo-Sieg" in einem Ring aus
-    // allen gemeinsamen Partien. Der Satz darunter wiederholte die 18.
-    + (d.nurAnlass ? '' : `<div class="sp-ch-u">${_spSt(d)}<span><b class="num">${_spZahl(d.s)}</b> von <b class="num">${_spZahl(d.p)}</b> zusammen gewonnen</span></div>`) + `</div>`
-    + (d.nurAnlass ? '' : _spNz([d.A, d.B], d.L));
-}
-function _spGegnerBild(d){
-  return `<div class="sp-fk sp-gg"><div class="sp-gg-p w">${_spWappen(d.w, 48)}</div>
-    <div class="sp-gg-m"><em>${d.fluch ? 'Fluch gebrochen' : 'Lieblingsgegner'}</em>
-      <span class="sp-st gross num${d.n > 9999 ? ' lang' : ''}">${d.ab ? `${_spZahl(d.n - d.s)}:<em>${_spZahl(d.s)}</em>` : `<em>${_spZahl(d.s)}</em>:${_spZahl(d.n - d.s)}`}</span>
-      ${_spZellen(d.folge.map(w => w ? 'w' : 'l'), true)}
-      ${d.nurAnlass ? '' : `<span class="sp-gg-h">heute ${_spSt(d)}</span>`}</div>
-    <div class="sp-gg-p">${_spWappen(d.l, 48)}</div></div>`
-    + (d.nurAnlass ? '' : _spNz(d.W, d.L));
-}
-function _spRevancheBild(d){
-  return `<div class="sp-fk sp-rv">${_spSeiteBild({}, d.W, true)}
-    <div class="sp-rv-m"><span class="sp-rv-t alt"><i>vorher</i><b class="num">${d.ab ? _spZahl(d.vHoch) + ':' + _spZahl(d.vTief) : _spZahl(d.vTief) + ':' + _spZahl(d.vHoch)}</b></span>
-      <span class="sp-rv-p"><svg viewBox="0 0 60 18" aria-hidden="true"><path pathLength="1" d="M3 14C18 2 42 2 55 11"/><path class="k" d="M49 11.500L56 12L54 5"/></svg>
-        <i>nach ${_spZahl(d.seit.n)} ${d.seit.e}</i></span>
-      <span class="sp-rv-t neu"><i>jetzt</i>${_spSt(d)}</span></div>
-    ${_spSeiteBild({}, d.L, false)}</div>`
-    + (d.nurAnlass ? '' : _spNz(d.W, d.L));
-}
-function _spGipfelBild(d){
-  return `<div class="sp-fk sp-gp"><div class="sp-gp-f"><span class="sp-k">Platz 1 und 2 am Tisch</span>${d.nurAnlass ? '' : _spSt(d)}</div>${d.zeilen.map((z, k) => `<div class="sp-gp-z${z.w ? ' w' : ''}" style="--i:${k}">`
-    + `<span class="num">${z.pre ? _spZahl(z.pre) + '.' : '–'}</span>${_spChip(z.id)}<span class="sp-gp-n">${esc(_spName(z.id))}</span>`
-    + `<em class="num ${z.post && z.pre && z.post < z.pre ? 'g' : z.post && z.pre && z.post > z.pre ? 'r' : ''}">${z.post && z.post !== z.pre ? '→ ' + _spZahl(z.post) + '.' : 'bleibt'}</em></div>`).join('')}</div>`;
-}
-function _spRueckkehrBild(d){
-  const n = Math.min(28, d.tage + 1);
-  return `<div class="sp-fk sp-zu">${_spWappen(d.id, 48)}<div class="sp-zu-m">
-      <span class="sp-zu-z"><b class="num">${_spZahl(d.tage)}</b> ${d.nurAnlass ? 'Tage' : 'Tage ohne Partie'}</span>
-      <span class="sp-zu-k">${Array.from({length:n}, (_, k) => `<i class="${k === 0 ? 'alt' : ''}" style="--i:${k}"></i>`).join('')}${d.nurAnlass ? '' : _spSt(d)}</span></div></div>`
-    + (d.nurAnlass ? '' : _spUnter(`${_spNb(d.id)} mit ${_spNb(d.mit)} gegen ${_spUnd(d.L)}.`));
-}
-// Zwei Welten: je Team zwei Gesichter auf einer gemeinsamen Höhe aus Elo,
-// verbunden durch ihr Gefälle, der Abstand als Zahl darunter. Vorher
-// standen hier vier Säulen, die am schwächsten der vier begannen statt bei
-// null: −128 Elo zeigte nach oben wie 124, nur kürzer.
-function _spGefaelleBild(d){
-  const ids = d.W.concat(d.L), lo = Math.min(...ids.map(id => d.elo[id])), hi = Math.max(...ids.map(id => d.elo[id]));
-  const top = id => (hi - d.elo[id]) / Math.max(1, hi - lo) * 100;
-  const team = (t, w) => { const [a, b] = t, ya = top(a), yb = top(b);
-    const p = (id, k) => `<span class="sp-gf-p" style="--y:${(top(id) / 100).toFixed(3)};--i:${k}">${_spChip(id)}<b class="num">${(d.elo[id] < 0 ? '−' : '') + _spZahl(d.elo[id])}</b></span>`;
-    return `<div class="sp-gf-t${w ? ' w' : ''}"><div class="sp-gf-ss"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
-      + `<path class="sp-gf-l" d="M25 ${ya.toFixed(1)}C55 ${ya.toFixed(1)} 45 ${yb.toFixed(1)} 75 ${yb.toFixed(1)}"/></svg>${p(a, 0)}${p(b, 1)}</div>`
-      + `<small class="num"><b>${_spZahl(Math.abs(d.elo[a] - d.elo[b]))}</b> Elo Abstand</small></div>`; };
-  return `<div class="sp-fk sp-gf">${team(d.W, true)}<span class="sp-gf-m">${_spSt(d)}</span>${team(d.L, false)}</div>` + _spNz(d.W, d.L);
-}
-function _spTagesringBild(d){
-  const n = d.folge.length, r = 33, U = 2 * Math.PI * r, l = U / n, s = d.folge.filter(Boolean).length;
-  const seg = d.folge.map((w, k) => `<circle r="${r}" cx="38" cy="38" class="${w ? 'w' : 'l'}${k === n - 1 ? ' jetzt' : ''}" `
-    + `style="stroke-dasharray:${Math.max(0.5, l - 3).toFixed(2)} ${(U - l + 3).toFixed(2)};stroke-dashoffset:${(-l * k).toFixed(2)};--i:${k}"/>`).join('');
-  return `<div class="sp-fk sp-tr"><div class="sp-tr-r"><svg viewBox="0 0 76 76" aria-hidden="true">${seg}</svg><span>${_spChip(d.id)}</span></div>
-    <div class="sp-tr-t"><em>heute</em><span class="sp-tr-z"><b class="num">${_spZahl(s)}</b> von ${_spZahl(n)} gewonnen</span>
-      ${d.nurAnlass ? '' : `<span class="sp-tr-j">Partie ${_spZahl(n)} ${_spSt(d)}</span>`}</div></div>`
-    + (d.nurAnlass ? '' : _spUnter(`${_spNb(d.id)} mit ${_spNb(d.mit)} gegen ${_spUnd(d.L)}.`));
-}
-function _spZaehlwerkBild(d){
-  const z = String(d.wert).padStart(3, '0').split('');
-  const einheit = d.label || (d.wer ? (d.sieg ? 'Sieg' : 'Partie') : 'Partie der Liga');
-  // Die Ziffer steht als Text da, das Rollband ist ein Pseudo-Element: ein Band aus
-  // zehn Ziffern hinter overflow:hidden ist für jede Messung abgeschnittener Text,
-  // und ohne Bewegung braucht es niemand.
-  const rolle = c => `<span class="sp-zw-r" style="--z:${c}"><b>${c}</b></span>`;
-  return `<div class="sp-fk sp-zw">${d.wer ? _spWappen(d.wer, 48) : `<span class="sp-zw-l">${svgI('ball')}</span>`}
-    <div class="sp-zw-m"><span class="sp-zw-w num">${z.map(rolle).join('')}</span>
-      <span class="sp-zw-u">${(SP_MEHRZAHL[einheit] || einheit) + (!d.nurAnlass && d.wer && _spPasst([d.wer], 12, true) ? ` von ${esc(_spName(d.wer))}` : '')}</span></div>
-    ${d.nurAnlass ? '' : `<div class="sp-zw-s">${_spSt(d)}</div>`}</div>`
-    + (d.nurAnlass ? '' : _spNz(d.W, d.L));
-}
-// Runde Zahlen: jeder, der in dieser Partie eine erreicht, mit seiner Zahl
-// auf Klappziffern und dem, was gezählt wird. Der Name bricht um statt
-// abzuschneiden, und wird die Zahl so lang, dass er keinen Platz mehr
-// hätte, rückt sie mit ihrer Einheit in die Zeile darunter. Höchstens vier,
-// die schwersten zuerst: vier Zeilen sind schon die Höhe eines Kopfs, und
-// jede steht ohnehin als Zeile der Karte oder ihres Blatts.
 // Ein Zähler zeigt eine Menge, keine Ordnungszahl: „450 Partien der Liga".
 const SP_MEHRZAHL = {Sieg:'Siege', Partie:'Partien', Tor:'Tore', 'Partie der Liga':'Partien der Liga'};
-function _spMarkenBild(d){
-  const l = ((d && d.liste) || []).filter(x => pmap()[x.pid]).slice(0, 4);
-  if(!l.length) return '';
-  // Ohne Ordnungspunkt und mit der Einheit in der Mehrzahl: „150 Siege".
-  // Der Punkt stand nach den Klappziffern allein auf der Grundlinie und las
-  // sich als „1 5 0 ." [§C33].
-  const ziffern = x => _spZahl(x.wert).split('').map(c => /\d/.test(c) ? `<i>${c}</i>` : `<s>${c}</s>`).join('');
-  return `<div class="sp-fk sp-zm${l.length > 1 ? '' : ' eins'}"><div class="sp-k">${l.length > 1 ? 'Runde Zahlen in dieser Partie' : 'Runde Zahl'}</div>`
-    + l.map(x => `<div class="sp-zm-z">${_spChip(x.pid)}<b>${esc(_spName(x.pid))}</b>`
-      + `<span class="sp-zm-n"><span class="sp-zm-d num">${ziffern(x)}</span><em>${esc(SP_MEHRZAHL[x.label] || x.label)}</em></span></div>`).join('') + `</div>`;
-}
 // ── Ein Liniendiagramm und eine kleine Rangliste ────────────────────
 // Für die Fakten des Katalogs [§C33]. Links die Achse mit runden Werten,
 // unten Anfang und Ende, eine Bezugslinie mit ihrem Wert, am Ende Punkt und
@@ -1709,13 +1183,6 @@ function _spKipptDaten(a){
   const ab = Math.max(0, voll.length - 61);
   return duelle.length ? {w, l, s:duelle.filter(x => _spGew(x, w)).length, n:duelle.length, ab, verlauf:voll.slice(ab)} : null;
 }
-function _spKipptBild(d){
-  if(!d || !d.verlauf || d.verlauf.length < 3) return '';
-  return `<div class="sp-fk sp-ln"><div class="sp-k">Bilanz, Duell für Duell</div>`
-    + `<div class="sp-ln-lg"><span>${_spChip(d.w)}darüber ${esc(_spName(d.w))} vorn</span><span>${_spChip(d.l)}darunter ${esc(_spName(d.l))}</span></div>`
-    + _spLinie(d.verlauf, {ref:0, zwei:true, fmt:_spVz, letzt:true, ende:`${_spZahl(d.s)}:${_spZahl(d.n - d.s)}`,
-      x:[d.ab ? `${_spZahl(d.ab)}. Duell` : 'Beginn', `${_spZahl(d.n)}. Duell`]}) + `</div>`;
-}
 function _spWocheDaten(a){
   const B = _spBasis(), i = B.idx.get(a.m.id), wk = _wochenKey(a.m.created_at), je = {};
   for(let j = i; j != null && j >= 0 && _wochenKey(B.chrono[j].created_at) === wk; j--){
@@ -1732,25 +1199,11 @@ function _spWocheDaten(a){
     .sort((p, q) => q.s / q.n - p.s / p.n || q.s - p.s).slice(0, 3);
   return liste.length >= 2 ? {pid:a.x.pid, liste} : null;
 }
-// Auch eine gespeicherte Zeichnung aus der Zeit davor zeigt höchstens drei
-// und keine mit nur einem.
-function _spWocheBild(d){
-  if(!d || !d.liste || d.liste.length < 2) return '';
-  return `<div class="sp-fk sp-ln"><div class="sp-k">Siegquote der Woche, ab ${PERIODE_MIN_SIEGE.woche} Siegen</div>`
-    + _spRangliste(d.liste.slice(0, 3).map(q => ({id:q.id, wert:q.q, zahl:_spZahl(q.q) + ' %', neben:`${_spZahl(q.s)}/${_spZahl(q.n)}`})),
-      {hervor:d.pid, max:100, kopf:['Quote', 'Siege']}) + `</div>`;
-}
 function _spTagEloDaten(a, ref){
   const pid = a.x.pid, tag = tagKey(a.m.created_at);
   let e = 0;
   const verlauf = [0].concat(_spEigene(pid, a.m).filter(x => tagKey(x.created_at) === tag).map(x => (e += _newsEloDelta(pid, x.id) || 0)));
   return verlauf.length >= 2 ? {pid, ref, verlauf} : null;
-}
-function _spTagEloBild(d){
-  if(!d || !d.verlauf) return '';
-  const n = d.verlauf.length - 1, hoehe = d.ref > 0, x = ['Beginn', `${_spZahl(n)}. Partie`];
-  return `<div class="sp-fk sp-ln"><div class="sp-k">Elo des Tages, ${esc(_spName(d.pid))}</div>`
-    + _spLinie(d.verlauf, hoehe ? {ref:d.ref, lo:0, fmt:_spVz, x, fahne:true} : {ref:0, zwei:true, fmt:_spVz, x}) + `</div>`;
 }
 function _spMonatEloDaten(a){
   const pid = a.x.pid, sid = seasonOf(a.m.created_at).id, H = getHistoryByMatchId();
@@ -1758,25 +1211,12 @@ function _spMonatEloDaten(a){
     .map(x => Math.round(((H.get(x.id) || {}).eloAfter || {})[pid] || 0));
   return verlauf.length >= 2 ? {pid, sid, verlauf} : null;
 }
-// Der Schritt dieser Partie hebt sich ab, in der Richtung, die er hat.
-function _spMonatEloBild(d){
-  if(!d || !d.verlauf) return '';
-  const n = d.verlauf.length;
-  return `<div class="sp-fk sp-ln metall"><div class="sp-k">Elo im ${esc(seasonLabel(d.sid).split(' ')[0])}, ${esc(_spName(d.pid))}</div>`
-    + _spLinie(d.verlauf, {letzt:true, x:['1. Partie', `${_spZahl(n)}. Partie`]}) + `</div>`;
-}
 function _spMonatQuoteDaten(a){
   const pid = a.x.pid, sid = seasonOf(a.m.created_at).id;
   let s = 0;
   const verlauf = _spEigene(pid, a.m).filter(x => seasonOf(x.created_at).id === sid)
     .map((x, i) => Math.round(100 * (s += _spGew(x, pid) ? 1 : 0) / (i + 1)));
   return verlauf.length >= 2 ? {pid, sid, verlauf} : null;
-}
-function _spMonatQuoteBild(d){
-  if(!d || !d.verlauf) return '';
-  const n = d.verlauf.length;
-  return `<div class="sp-fk sp-ln"><div class="sp-k">Siegquote im ${esc(seasonLabel(d.sid).split(' ')[0])}, ${esc(_spName(d.pid))}</div>`
-    + _spLinie(d.verlauf, {ref:50, zwei:true, lo:0, hi:100, fmt:y => _spZahl(y) + ' %', x:['1. Partie', `${_spZahl(n)}. Partie`]}) + `</div>`;
 }
 function _spPartnerDaten(a){
   const pid = a.x.pid, je = {};
@@ -1792,13 +1232,6 @@ function _spPartnerDaten(a){
     .sort((p, q) => q.s / q.n - p.s / p.n || q.n - p.n).slice(0, 5);
   return liste.length ? {pid, mit:a.x.mit, liste, allg:Math.round(100 * s / Math.max(1, n))} : null;
 }
-function _spPartnerBild(d){
-  if(!d || !d.liste) return '';
-  return `<div class="sp-fk sp-ln metall"><div class="sp-k">Siegquote je Partner, ${esc(_spName(d.pid))}</div>`
-    + _spRangliste(d.liste.map(q => ({id:q.id, wert:q.q, zahl:_spZahl(q.q) + ' %', neben:_spZahl(q.n)})),
-      {hervor:d.mit, max:100, schnitt:d.allg, kopf:['Quote', 'Partien']})
-    + `<div class="sp-rl-lg"><i></i>${_spZahl(d.allg)} % mit allen</div></div>`;
-}
 // Welcher Fuß welchen Fakt zeichnet und woraus; das Blatt eines einzeln
 // geöffneten Fakts zeichnet denselben (`_spFaktBild`).
 const SP_FAKT_FUSS = {duell_kippt:'kippt', woche_spitze:'woche', tag_plus:'plus', tag_hoehe:'hoehe',
@@ -1809,82 +1242,6 @@ function _spFaktBild(d){
   const m = d && d.matchId && _spMatch(d.matchId), key = d && SP_FAKT_FUSS[d.type];
   if(!m || !key) return '';
   return _spOccasionBild({key, data:SP_FAKT_DATEN[key]({key, m, x:d})});
-}
-function _spTauziehenBild(d){
-  // Der Knoten: so weit auf der Seite der Sieger, wie ihr Anteil an den Toren.
-  const anteil = d.hoch / Math.max(1, d.hoch + d.tief);
-  const pos = Math.round((d.aw ? 1 - anteil : anteil) * 100);
-  return `<div class="sp-fk sp-ko sp-tz">${_spSeiteBild(d, d.A, d.aw)}<div class="sp-tz-s">`
-    + `<span class="sp-tz-zug" style="${d.aw ? `left:0;right:${100 - pos}%` : `left:${pos}%;right:0`}"></span>`
-    + `<span class="sp-tz-mitte"></span><span class="sp-tz-k" style="left:${pos}%;--zug:${d.aw ? 1 : -1}">${_spSt(d)}</span></div>${_spSeiteBild(d, d.B, !d.aw)}</div>`
-    + _spNz(d.W, d.L);
-}
-// Die Münze wird geworfen, dreht sich und landet mit dem Stand nach oben.
-// Ihr Rand ist die Siegchance vorher: der helle Teil gehört den Siegern.
-function _spMuenzeBild(d){
-  const p = Math.max(1, Math.min(99, d.pct));
-  return _spKopfBild('sp-mz', d, `<span class="sp-mz-c"><svg viewBox="0 0 92 92" aria-hidden="true">`
-      + `<circle class="sp-mz-l" cx="46" cy="46" r="42"/><circle class="sp-mz-w" cx="46" cy="46" r="42" pathLength="100" stroke-dasharray="${p - 1.5} 100"/>`
-      + `<circle class="sp-mz-r" cx="46" cy="46" r="36"/><circle class="sp-mz-i" cx="46" cy="46" r="32.5"/></svg>${_spSt(d)}</span>`,
-    `Münzwurf, <b class="num">${_spZahl(d.pct)} : ${_spZahl(100 - d.pct)}</b> Chance vorher`)
-    + _spNz(d.W, d.L);
-}
-function _spWesteBild(d){
-  return `<div class="sp-fk sp-ws"><div class="sp-ws-s"><svg viewBox="0 0 60 70" aria-hidden="true">`
-    + `<path d="M30 3L55 12V33C55 50 44 61 30 67C16 61 5 50 5 33V12Z"/></svg>${_spSt(d)}</div>`
-    + `<div class="sp-ws-t"><em>Weiße Weste</em>${_spChips(d.W)}`
-    + `<span class="sp-ws-u">${d.n === 1 ? 'das erste Zu-null der Liga' : `das <b class="num">${_spZahl(d.n)}.</b> Zu-null der Liga`}</span>`
-    + (d.zuletzt ? `<span class="sp-ws-u">zuletzt am <b class="num">${datumFmt(d.zuletzt, 'tmx')}</b></span>` : '') + `</div></div>`
-    + _spNz(d.W, d.L);
-}
-function _spUhrBild(d){
-  const pt = (mi, r) => { const a = ((mi % 720) / 720 * 360 - 90) * Math.PI / 180;
-    return [(50 + r * Math.cos(a)).toFixed(1), (50 + r * Math.sin(a)).toFixed(1)]; };
-  const zeit = mi => String(Math.floor(mi / 60)).padStart(2, '0') + ':' + String(mi % 60).padStart(2, '0');
-  const n = d.zeiten.length, jetzt = d.zeiten[n - 1];
-  const marken = Array.from({length:12}, (_, k) => { const [a, b] = pt(k * 60, 44), [c, e] = pt(k * 60, 47);
-    return `<line x1="${a}" y1="${b}" x2="${c}" y2="${e}"/>`; }).join('');
-  const striche = d.zeiten.map((mi, k) => { const [a, b] = pt(mi, 29), [c, e] = pt(mi, 40);
-    return `<line class="${k === n - 1 ? 'jetzt' : ''}" style="--i:${k}" x1="${a}" y1="${b}" x2="${c}" y2="${e}"/>`; }).join('');
-  const [zx, zy] = pt(jetzt, 24);
-  return `<div class="sp-fk sp-uh"><div class="sp-uh-b"><svg viewBox="0 0 100 100" aria-hidden="true">`
-    + `<circle class="sp-uh-r" cx="50" cy="50" r="47"/><g class="sp-uh-h">${marken}</g><g class="sp-uh-s">${striche}</g>`
-    + `<line class="sp-uh-z" x1="50" y1="50" x2="${zx}" y2="${zy}"/><circle class="sp-uh-n" cx="50" cy="50" r="2.6"/></svg></div>`
-    + `<div class="sp-uh-t"><em>Dauerbetrieb</em><span class="sp-uh-g"><b class="num">${_spZahl(d.n)}.</b> Partie des Tages</span>`
-    + `<span class="sp-uh-u">seit <b class="num">${zeit(d.zeiten[0])}</b> Uhr, diese um <b class="num">${zeit(jetzt)}</b></span>`
-    + `<span class="sp-uh-e">${_spChips(d.W)}${d.nurAnlass ? '' : _spSt(d)}</span></div></div>`
-    + (d.nurAnlass ? '' : _spNz(d.W, d.L));
-}
-function _spUeberholtBild(d){
-  const ps = [d.wPre, d.wPost, d.lPre, d.lPost], lo = Math.min(...ps), hi = Math.max(...ps);
-  const y = p => (10 + (p - lo) / Math.max(1, hi - lo) * 38).toFixed(1);
-  const platz = (x, p, cls) => `<text class="${cls}" x="${x}" y="${(+y(p) + 3.5).toFixed(1)}">${_spZahl(p)}.</text>`;
-  const bahn = (p, q, cls) => `<path class="${cls}" pathLength="1" d="M26 ${y(p)}C62 ${y(p)} 78 ${y(q)} 114 ${y(q)}"/>`;
-  return `<div class="sp-fk sp-uo"><div class="sp-uo-g"><svg viewBox="0 0 140 58" aria-hidden="true">`
-    + bahn(d.lPre, d.lPost, 'sp-uo-l') + bahn(d.wPre, d.wPost, 'sp-uo-w')
-    + `<circle class="sp-uo-l" cx="26" cy="${y(d.lPre)}" r="3"/><circle class="sp-uo-w" cx="26" cy="${y(d.wPre)}" r="3"/>`
-    + `<circle class="sp-uo-l" cx="114" cy="${y(d.lPost)}" r="4"/><circle class="sp-uo-w" cx="114" cy="${y(d.wPost)}" r="5"/>`
-    + platz(18, d.wPre, 'w vor') + platz(18, d.lPre, 'l vor') + platz(123, d.wPost, 'w') + platz(123, d.lPost, 'l')
-    + `</svg><div class="sp-uo-a"><span>vorher</span><span>nachher</span></div></div>`
-    // Auf der Karte sagt die Zeile darüber „Johannes zieht an Maxi vorbei";
-    // daneben stehen nur die beiden Gesichter in der Farbe ihrer Linie, wer
-    // jetzt vorn liegt, oben.
-    + (d.nurAnlass ? `<div class="sp-uo-t"><span class="sp-uo-p w">${_spChip(d.w)}${esc(_spName(d.w))}</span>`
-        + `<span class="sp-uo-p l">${_spChip(d.l)}${esc(_spName(d.l))}</span></div></div>`
-      : `<div class="sp-uo-t"><em>Überholt</em><span class="sp-uo-p">${_spChip(d.w)}<i>zieht vorbei an</i>${_spChip(d.l)}</span>`
-        + `<span class="sp-uo-u">Platz <b class="num">${_spZahl(d.wPost)}</b> statt <b class="num">${_spZahl(d.wPre)}</b></span></div></div>`)
-    + (d.nurAnlass ? '' : _spNz(d.W, d.L));
-}
-function _spDuoserieBild(d){
-  return `<div class="sp-fk sp-ds">${_spSeiteBild({}, d.W, true)}<div class="sp-ds-m"><em>Duo gegen Duo</em>`
-    + `<span class="sp-ds-k"><b class="num">${_spZahl(d.k)}</b> in Folge</span>`
-    + _spZellen(d.folge.map(w => w ? 'w' : 'l'), true)
-    // Die Bilanz aller Duelle nur, wenn sie mehr sagt als die Serie: unter
-    // „7 in Folge" stand „7:0 in 7 Duellen".
-    + (d.s === d.k && d.n === d.k ? '' : `<span class="sp-ds-u">${d.ab ? `${_spZahl(d.n - d.s)}:<b class="num">${_spZahl(d.s)}</b>`
-      : `<b class="num">${_spZahl(d.s)}</b>:${_spZahl(d.n - d.s)}`} in ${_spZahl(d.n)} Duellen</span>`) + `</div>`
-    + `${_spSeiteBild({}, d.L, false)}</div>`
-    + (d.nurAnlass ? '' : _spNz(d.W, d.L));
 }
 // Der Elo-Höchststand: die Kurve des laufenden Monats, die alte Bestmarke
 // als gestrichelte Linie und der neue Punkt darüber. Eine Zahl allein sagte
@@ -1906,143 +1263,18 @@ function _spHochDaten(pid, m, x){
   const monat = x && x.vorherSid && x.vorherSid !== sid ? seasonLabel(x.vorherSid) : '';
   return {pid, kurve, elo, alt, seit, monat};
 }
-function _spHochBild(d){
-  const lo = Math.min(d.alt, ...d.kurve), hi = Math.max(d.alt, ...d.kurve), n = d.kurve.length;
-  const X = i => 2 + i * (290 / Math.max(1, n - 1)), Y = v => 8 + (hi - v) / Math.max(1, hi - lo) * 40;
-  const pfad = glattPfad(d.kurve.map((v, i) => [X(i), Y(v)])), id = 'sph' + _spVisualHash(d.pid + '|' + d.kurve.join());
-  const seit = d.seit ? `, vor ${d.seit === 1 ? 'einer Partie' : `<b class="num">${_spZahl(d.seit)}</b> Partien`}` : '';
-  return `<div class="sp-fk sp-ho">` + _spFussKopf({ids:[d.pid], zahl:_spZahl(d.elo), wort:'Elo-Höchststand',
-      klein:`bisher <b class="num">${_spZahl(d.alt)}</b>${d.monat ? ` im ${esc(d.monat)}` : ''}${seit}`})
-    + `<svg viewBox="0 0 300 58" aria-hidden="true">${_spVerlaufGrad(id)}<path class="sp-ho-f" fill="url(#${id})" d="${pfad}L${X(n - 1).toFixed(1)} 58L${X(0).toFixed(1)} 58Z"/>`
-    + `<line class="sp-ho-alt" x1="2" x2="298" y1="${Y(d.alt).toFixed(1)}" y2="${Y(d.alt).toFixed(1)}"/>`
-    + `<path class="sp-ho-l" pathLength="1" d="${pfad}"/><circle class="sp-ho-p" cx="${X(n - 1).toFixed(1)}" cy="${Y(d.elo).toFixed(1)}" r="5"/></svg></div>`;
-}
-// ── Die Köpfe des Katalogs ──────────────────────────────────────────
-// Jeder zeigt den Endstand und alle vier Gesichter, die Sieger links, und
-// endet mit der Namenszeile (`_spNz`). Der Stand ist `_spSt`, wo er neben
-// der Zeichnung steht; bei Klapptafel, Pucks und Tor ist er die Zeichnung
-// selbst, die Siegerzahl zuerst. Ein eigener Stand für Strom und Herzschlag
-// sah fast aus wie `_spSt` und war doch ein zweites Bauteil [§C27]. Sie nehmen nur die Daten aus
-// `_spKopfDaten` und zeichnen ohne Rechnung.
-const _spKopfElo = (d, ids) => ids.map(id => _spVz((d.delta || {})[id] || 0)).join(' ');
-function _spAnzeigeBild(d){
-  return _spKopfBild('sp-ag', d, _spKlappBild(d.hoch, d.tief) + _spChanceBild(d.pct)) + _spNz(d.W, d.L);
-}
-function _spPucksBild(d){
-  // Bis zehn Tore ein Puck je Tor; darüber hinaus (eine Verlängerung, ein
-  // anderes Ziel) zählt die Zahl allein.
-  const n = Math.max(10, d.hoch);
-  const reihe = (k, w) => k > 10 ? '' : Array.from({length:10}, (_, i) => `<i class="${i < k ? (w ? 'w' : 'l') : ''}"></i>`).join('');
-  const z = (ids, k, w) => `<div class="sp-pu-z${w ? ' w' : ''}">${_spSeiteBild({}, ids, w)}<span class="sp-pu-r">${reihe(k, w)}`
-    + (!w && n === 10 ? `<u style="--von:${k}"></u>` : '') + `</span><b class="num">${_spZahl(k)}</b></div>`;
-  return `<div class="sp-fk sp-pu">${z(d.W, d.hoch, true)}${z(d.L, d.tief, false)}</div>` + _spNz(d.W, d.L);
-}
-// ── Der Elo-Pegel ───────────────────────────────────────────────────────
-// Eine Nulllinie durch die Gesichter und den Stand, über ihr
-// die Säulen der Sieger, unter ihr die der Verlierer, je Spieler so lang wie
-// seine Punkte, die Zahl an der Spitze. Team A steht links. Vorher
-// lief hier ein Strom aus vier Bändern von den Verlierern zu den Siegern:
-// die Bänder trafen sich hinter dem Stand, ihre Breite las niemand als
-// Zahl, und die Punkte standen klein neben dem Gesicht. Der Pegel sagt
-// dasselbe auf einen Blick: wer gewann, wer verlor, und wie viel.
-function _spStromBild(d){
-  const aw = d.aw !== false, dl = d.delta || {};
-  const A = aw ? d.W : d.L, B = aw ? d.L : d.W;
-  const alle = d.W.concat(d.L), mx = Math.max(1, ...alle.map(id => Math.abs(dl[id] || 0)));
-  // Die längste Säule misst 22 px; jede andere steht im Verhältnis dazu,
-  // mindestens 5 px, damit auch ein Punkt sichtbar bleibt.
-  const saeule = (id, sieg) => `<span class="sp-pg-s ${sieg ? 'w' : 'l'}" style="--h:${Math.round(5 + 17 * Math.abs(dl[id] || 0) / mx)}px">`
-    + `<i></i><b class="num">${_spVz(dl[id] || 0)}</b>${_spChip(id)}</span>`;
-  const team = (ids, sieg) => `<span class="sp-pg-t">${ids.map(id => saeule(id, sieg)).join('')}</span>`;
-  return `<div class="sp-fk sp-pg">${team(A, aw)}<span class="sp-pg-m">${_spSt(d)}</span>${team(B, !aw)}</div>`
-    + _spNz(d.W, d.L);
-}
-function _spHerzBild(d){
-  // Der Herzschlag der Sieger steigt bis zum letzten Tor, der der Verlierer
-  // zuckt noch einmal und läuft flach aus. Über die Kurve der Sieger läuft
-  // ein Lichtpunkt wie auf einem Monitor — auf der Kurve selbst (`lauf`):
-  // vorher lief er waagerecht durch die Spalte und kreuzte die Zacken.
-  const SW = 'M0 25H10l3-5 3 5h3l2 6 4-27 4 33 3-14h4q4-8 8 0H60';
-  const SL = 'M0 25h9l2-6 2 9 2-4h4l1 2 1-1H60';
-  const paar = (ids, w) => `<span class="sp-hz-p${w ? ' w' : ''}">${ids.map(_spChip).join('')}</span>`;
-  const kurve = (p, w) => `<span class="sp-hz-k${w ? ' w' : ''}"><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true">`
-    + `<path class="sp-hz-b" pathLength="100" d="${p}"/>${w ? `<path class="sp-hz-lauf" pathLength="100" d="${p}"/>` : ''}</svg></span>`;
-  return `<div class="sp-fk sp-hz"><div class="sp-hz-g">${paar(d.W, true)}${kurve(SW, true)}`
-    + `<span class="sp-hz-m"><small>Ein Tor</small>${_spSt(d)}</span>${kurve(SL, false)}${paar(d.L, false)}</div>`
-    + _spLeiste([d.pct != null && [_spZahl(d.pct) + ' %', 'Chance vorher'],
-      [_spKopfElo(d, d.W), 'Elo der Sieger'], d.nr && [_spZahl(d.nr) + '.', 'im Monat']]) + `</div>`
-    + _spNz(d.W, d.L);
-}
-// ── Die Lebensbalken: wie viel jedem Team am Ende blieb ───────────────
-// Jedes Team beginnt mit vollem Balken, und jedes Gegentor nimmt ein
-// Zehntel. Der Verlierer endet leer, der Sieger mit dem, was ihm blieb:
-// ein 10:9 lässt ein Zehntel, ein 10:2 fast alles. Statt der Pucks, die
-// die Tore zweimal zählten — als Kugeln und als Zahl daneben —, zeigt der
-// Balken den Abstand, den die Zahlen nicht auf einen Blick sagen. Team A
-// links, die Balken laufen von außen zur Mitte, die Elo jedes Spielers
-// außen.
-function _spBalkenBild(d){
-  const aw = d.aw !== false;
-  const A = aw ? d.W : d.L, B = aw ? d.L : d.W;
-  const rest = (gegen) => Math.max(0, Math.min(100, 100 - gegen * 10));
-  const sa = aw ? d.hoch : d.tief, sb = aw ? d.tief : d.hoch;
-  const seite = (ids, sieg, links, gegen) => `<div class="sp-lb-s${sieg ? ' w' : ''}${links ? '' : ' re'}">${_spSeiteBild(d, ids, sieg)}`
-    + `<span class="sp-lb-b"><i style="--r:${rest(gegen) || -3}%"></i>${sieg ? '' : '<em>K.o.</em>'}</span></div>`;
-  return `<div class="sp-fk sp-lb">${seite(A, aw, true, sb)}<span class="sp-lb-m">${_spSt(d)}</span>${seite(B, !aw, false, sa)}</div>`
-    + _spNz(d.W, d.L);
-}
-// Die Treffer liegen über das Netz verteilt, jeder mit seinem Einschlag:
-// zu einer Pyramide gestapelt sahen sie aus wie Obst in einer Kiste.
-const SP_TREFFER = [[25, 15], [47, 11], [70, 17], [80, 31], [33, 30], [56, 25], [71, 41], [21, 41], [45, 40], [60, 45]];
-function _spZunullBild(d){
-  const id = 'spn' + _spVisualHash(d.W.concat(d.L).join() + ':' + d.hoch);
-  const netz = `<path class="sp-zn-n" d="${Array.from({length:11}, (_, i) => `M${16 + i * 6.8} 2V46`).join('')}`
-    + `${Array.from({length:8}, (_, i) => `M16 ${2 + i * 6.3}H84`).join('')}M6 10L16 2M94 10L84 2M6 54L16 46M94 54L84 46"/>`;
-  const rahmen = `<path class="sp-zn-r" d="M6 55V10H94V55"/><path class="sp-zn-b" d="M2 55H98"/>`;
-  const treffer = SP_TREFFER.slice(0, Math.min(10, d.hoch)).map(([x, y], i) => `<g transform="translate(${x} ${y})"><g class="sp-zn-hit" style="--i:${i}">`
-    + `<circle class="sp-zn-ring" r="7"/><circle class="sp-zn-ball" r="4.3" fill="url(#${id}b)"/><path class="sp-zn-glanz" d="M-2.2 -1.6a2.6 2.6 0 0 1 2.4-1.4"/></g></g>`).join('');
-  const paar = (ids, w) => `<div class="sp-zn-p${w ? '' : ' aus'}">${_spSeiteBild(d, ids, w)}</div>`;
-  return `<div class="sp-fk sp-zn">${paar(d.W, true)}<span class="sp-zn-z num"><b>${_spZahl(d.hoch)}</b><i>:</i><u>0</u></span>${paar(d.L, false)}`
-    + `<div class="sp-zn-tore"><svg class="sp-zn-t leer" viewBox="0 0 100 58" aria-hidden="true"><defs><radialGradient id="${id}" cx=".5" cy=".55" r=".6">`
-    + `<stop offset="0" stop-color="#f7cf4a" stop-opacity=".32"/><stop offset="1" stop-color="#f7cf4a" stop-opacity="0"/></radialGradient></defs>`
-    + `<rect class="sp-zn-glut" x="6" y="6" width="88" height="50" fill="url(#${id})"/>${netz}${rahmen}</svg>`
-    + `<svg class="sp-zn-t voll" viewBox="0 0 100 58" aria-hidden="true"><defs><radialGradient id="${id}b" cx=".38" cy=".32" r=".75">`
-    + `<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#ecebe2"/><stop offset="1" stop-color="#a9a89c"/></radialGradient></defs>`
-    + `${netz}${treffer}${rahmen}</svg></div>`
-    + (d.nr ? `<em class="sp-zn-band">${svgI('weisseWeste')}<b>Zu null</b><small class="num">${_spZahl(d.nr)}. im ${esc(d.monat || 'Monat')}</small></em>` : '')
-    + `</div>` + _spNz(d.W, d.L);
-}
-
-const SP_FORM_BILD = {plakat:_spPlakatBild, ticket:_spTicketBild, kreide:_spKreideBild,
-  berge:_spBergeBild, rennen:_spRennenBild, riese:_spRieseBild,
-  mosaik:_spMosaikBild, tacho:_spTachoBild, streu:_spStreuBild, transfer:_spTransferBild,
-  chemie:_spChemieBild, gegner:_spGegnerBild, revanche:_spRevancheBild, gipfel:_spGipfelBild,
-  rueckkehr:_spRueckkehrBild, gefaelle:_spGefaelleBild, tagesring:_spTagesringBild, zaehlwerk:_spZaehlwerkBild,
-  tauziehen:_spTauziehenBild, muenze:_spMuenzeBild, weste:_spWesteBild,
-  uhr:_spUhrBild, ueberholt:_spUeberholtBild, duoserie:_spDuoserieBild, hoch:_spHochBild,
-  feld:_spFeldBild, tafel:_spAnzeigeBild, pucks:_spPucksBild, strom:_spStromBild, balken:_spBalkenBild,
-  herz:_spHerzBild, zunull:_spZunullBild};
 
 // ── Kopf und Fuß je Anlass ───────────────────────────────────────────
 // Ein Anlass trägt die Ergebniszeile als Kopf und seine Grafik als Fuß; die
-// gewöhnliche Partie trägt ihre Form. Die Ergebniszeile wechselte sich
-// einmal mit dem Spielfeld ab, damit es überhaupt vorkam — seit es eine
-// von dreizehn Formen ist, stand es damit auf gut der Hälfte der Karten,
-// und der Feed sah an jedem Spieltag gleich aus.
-const _spZeile = a => _spZeileBild(_spZeileDaten(a.m));
-const SP_KOPF = {
-  krimi:a => _spTafelBild(_spTafelDaten(a)),
-  aussenseiter:a => _spWippeBild(_spWippeDaten(a)), deutlich:a => _spBandBild(_spZeileDaten(a.m)),
-  spitze:_spZeile, rang:_spZeile, serie:_spZeile, wende:_spZeile, duell:_spZeile,
-  riss:_spZeile, teamserie:_spZeile, medaille:_spZeile, premiere:_spZeile, rolle:_spZeile
-};
+// gewöhnliche Partie trägt ihre Form.
+const _spKopfAlt = (m, key) => _spScoreBild({key, data:_spZeileDaten(m)}, m);
+// Die Szene einer Karte ohne gespeichertes Bild: welche, und woraus.
 const SP_FUSS = {
-  krimi:a => _spNervenBild(_spNervenDaten(a)), deutlich:a => _spVerteilungBild(_spVerteilungDaten(a)),
-  spitze:a => _spTabelleBild(_spTabelleDaten(a, true)), rang:a => _spTabelleBild(_spTabelleDaten(a, false)),
-  serie:a => _spSerieBild(_spSerieDaten(a)), wende:a => _spKurveBild(_spKurveDaten(a)),
-  duell:a => _spDuellBild(_spDuellDaten(a)), riss:a => _spRissBild(_spRissDaten(a)),
-  teamserie:a => _spDuoBild(_spDuoDaten(a)), medaille:a => _spMedailleBild(_spMedailleDaten(a)),
-  premiere:a => _spPremiereBild(a.x), rolle:a => _spRolleBild(a.x)
+  krimi:a => ['nerven', _spNervenDaten(a)], deutlich:a => ['verteilung', _spVerteilungDaten(a)],
+  spitze:a => ['spitze', _spTabelleDaten(a, true)], rang:a => ['rang', _spTabelleDaten(a, false)],
+  serie:a => ['serie', _spSerieDaten(a)], wende:a => ['wende', _spKurveDaten(a)], duell:a => ['duell', _spDuellDaten(a)],
+  riss:a => ['riss', _spRissDaten(a)], teamserie:a => ['teamserie', _spDuoDaten(a)],
+  medaille:a => ['medaille', _spMedailleDaten(a)], premiere:a => ['premiere', a.x], rolle:a => ['rolle', a.x]
 };
 
 // ── Zwei unabhängige Bildebenen je Partie ────────────────────────────
@@ -2487,57 +1719,31 @@ function _spVisualSnapshot(m, fakten){
 // Die Namen stehen in einer Zeile für alle Köpfe darunter (`_spTeamZeile`).
 function _spScoreBild(v, m){
   if(!v || !v.key) return '';
-  const aw = m ? m.winner === 'A' : (v.data && v.data.aw);
-  // Unter dem Kopf steht die Teamzeile mit allen vier Namen (`tz`). Band,
-  // Feld und Wippe schrieben sie ein zweites Mal unter ihre Gesichter, in
-  // anderer Reihenfolge („Stefan, Leon" über „Leon, Stefan").
-  const data = v.data && typeof v.data === 'object' && m
-    ? Object.assign({}, v.data, v.data.aw == null ? {aw} : {}, {tz:true}) : v.data;
-  const spezial = {krimi:_spTafelBild, aussenseiter:_spWippeBild, deutlich:_spBandBild,
-    zeile:_spZeileBild, abstand:_spBandBild};
-  let h = spezial[v.key] ? spezial[v.key](data) : SP_FORM_BILD[v.key] ? SP_FORM_BILD[v.key](data) : '';
-  if(!h || !m) return h;
-  h = h.replace(/<div class="sp-nz">[\s\S]*?<\/div>/g, '');
-  // Kopf und Namen sind eine Tafel (`sp-kopf`); das Licht kommt von der Seite
-  // der Sieger (`sp-re`), auch wo die Spalten schon als A und B stehen.
-  const kl = (aw === false && !SP_KOPF_AB.has(v.key) ? 'sp-b ' : '') + 'sp-kopf' + (aw === false ? ' sp-re ' : ' ');
-  return h.replace(/^<div class="/, '<div class="' + kl) + _spTeamZeile(m);
+  const d = v.data && typeof v.data === 'object' ? Object.assign({}, v.data, m ? {aw:m.winner === 'A'} : {}) : null, h = _skBild(v.key, d);
+  return h && m ? h + _spTeamZeile(m, d.delta) : h;
+}
+// ── Die Namenszeile unter dem Kopf: Team A links, Team B rechts ────────
+// Wie am Tisch und bei der Eingabe, je Paar in der Reihenfolge der
+// Gesichter darüber. Neben jedem Namen steht, was die Partie ihm an Elo
+// brachte: unter den Gesichtern waren es vier kleine Zahlen im Bild.
+function _spTeamZeile(m, delta){
+  const rolle = id => m[(m.a1 === id ? 'a1' : m.a2 === id ? 'a2' : m.b1 === id ? 'b1' : 'b2') + '_pos'];
+  const elo = id => { const v = delta && delta[id] != null ? delta[id] : _newsEloDelta(id, m.id); return v == null || isNaN(v) ? '' : ` <em class="num ${v >= 0 ? 'g' : 'r'}">${_spVz(v)}</em>`; };
+  const seite = (s, kl) => `<span class="${kl}${m.winner === s ? ' w' : ''}">${_spTeam(m, s).slice().sort((a, b) => (rolle(a) === 'def' ? 0 : 1) - (rolle(b) === 'def' ? 0 : 1)).map(id => `<span>${_spNb(id)}${elo(id)}</span>`).join('')}</span>`;
+  return `<div class="sp-nz">${seite('A', 'li')}${seite('B', 're')}</div>`;
 }
 // Köpfe, deren Daten schon Seite A und B tragen: sie werden nicht gespiegelt.
-const SP_KOPF_AB = new Set(['deutlich', 'abstand', 'zeile', 'krimi', 'feld', 'tauziehen', 'aussenseiter',
-  'plakat', 'ticket', 'kreide', 'berge', 'rennen', 'riese']);
+// Ein Fuß mit beiden Seiten steht wie der Kopf: Team A links, Team B
+// rechts (`ab`), und seine Bilanz liest sich A:B. Gespeicherte Füße ohne
+// `awA` behalten die Sieger links.
 function _spOccasionBild(v){
   if(!v || !v.key) return '';
-  const data = v.data && typeof v.data === 'object'
-    ? Object.assign({}, v.data, {nurAnlass:true}) : v.data;
-  const bild = {
-    spitze:_spTabelleBild, rang:_spTabelleBild, serie:_spSerieBild,
-    wende:_spKurveBild, duell:_spDuellBild, riss:_spRissBild,
-    teamserie:_spDuoBild, medaille:_spMedailleBild, marken:_spMarkenBild,
-    kippt:_spKipptBild, woche:_spWocheBild, plus:_spTagEloBild, hoehe:_spTagEloBild,
-    monatsbest:_spMonatEloBild, halb:_spMonatQuoteBild, partner:_spPartnerBild,
-    premiere:_spPremiereBild, rolle:_spRolleBild,
-    nerven:_spNervenBild, verteilung:_spVerteilungBild,
-    aussenseiter:_spWippeBild
-  };
-  // Ein Fuß zeichnet den Stand der Partie nicht noch einmal (`nurAnlass`):
-  // „10:8" stand im Kopf, in der Schlagzeile und im Kasten des Zählwerks.
-  // Auf der Karte sagt die Zeile über dem Fuß, was er zeigt. Der Satz in
-  // der Zeichnung („Johannes steigt von 2 auf 1 und führt, Maxi fällt von 1
-  // auf 2") sagte es ein zweites Mal, unter der Schlagzeile „Johannes
-  // übernimmt die Tabellenspitze" ein drittes. Das Blatt behält ihn.
-  // Ein Fuß mit beiden Seiten steht wie der Kopf: Team A links, Team B
-  // rechts (`ab`), und seine Bilanz liest sich A:B. Die Seite steht als
-  // `awA` in den Daten und nicht als `aw`: daran liest `_spSt` die
-  // Reihenfolge des Stands, und die alte Formkette, die dieselben Daten
-  // ohne Spiegel zeichnet, las „8:10" neben den Siegern links.
-  // Gespeicherte Füße ohne `awA` behalten die Sieger links.
-  const ab = !!(data && data.awA === false && ['duoserie', 'revanche', 'gegner'].includes(v.key));
-  if(ab){ data.ab = true; data.aw = false; }
-  const art = data && SP_FUSS_ART[data.art];
-  let h = (art && art.key === v.key && art.bild(data)) || (bild[v.key] ? bild[v.key](data) : SP_FORM_BILD[v.key] ? SP_FORM_BILD[v.key](data) : '');
-  if(ab && !data.art) h = h.replace(/^<div class="/, '<div class="sp-b ');
-  return h.replace(/<div class="sp-lg">[\s\S]*?<\/div>/g, '');
+  const ab = !!(v.data && v.data.awA === false && ['duoserie', 'revanche', 'gegner'].includes(v.key));
+  return _spFussBild(v.key, ab ? Object.assign({}, v.data, {ab:true}) : v.data);
+}
+function _spFussBild(key, data){
+  const art = data && SP_FUSS_ART[data.art], bild = SP_FUSS_BILD[key];
+  return (art && art.key === key && art.bild(data)) || (bild && data ? bild(data) : '') || '';
 }
 // Der Satz einer Partie nannte überall dieselben zwei Zahlen — „Die
 // Siegchance lag vor dem Anstoß bei 73 %, für Maxi bringt der Sieg +13
@@ -2572,10 +1778,10 @@ function _spBild(s){
     const a = _spAnlass(s);
     if(a.key === 'feld'){
       const f = _spFormBild(a.m);
-      r = {key:'feld', form:f.key, glanz:f.glanz, kopf:f.html, fuss:'', zeigt:SP_ZEIGT_ALLES, pl:players};
+      r = {key:'feld', form:f.key, glanz:f.glanz, kopf:f.html, fuss:f.fuss, zeigt:SP_ZEIGT_ALLES, pl:players};
     } else if(a.key){
-      r = {key:a.key, form:'', glanz:false, kopf:SP_KOPF[a.key](a) || _newsErgebnisBand(a.m.id),
-           fuss:(SP_FUSS[a.key] ? SP_FUSS[a.key](a) : '') || '', zeigt:SP_ZEIGT_ALLES, pl:players};
+      r = {key:a.key, form:'', glanz:false, kopf:a.key === 'aussenseiter' ? _spScoreBild({key:a.key, data:_spWippeDaten(a)}, a.m) : _spKopfAlt(a.m, a.key === 'krimi' || a.key === 'deutlich' ? a.key : 'zeile'),
+           fuss:_spFussBild(...(SP_FUSS[a.key] ? SP_FUSS[a.key](a) : [])), zeigt:SP_ZEIGT_ALLES, pl:players};
     }
   } catch(e){
     r = {kopf:'', fuss:'', zeigt:{}, key:'', form:'', glanz:false, pl:players};

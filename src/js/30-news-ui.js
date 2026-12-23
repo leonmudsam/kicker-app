@@ -659,7 +659,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     // Ein Tafel-Bundle zeigt Wert UND Beteiligte: die Zahl allein ließ alle
     // genannten Spieler verschwinden. Beides steht als Bühne über dem Text;
     // nur wo das Ergebnis einer Partie dort steht, bleibt es links daneben.
-    if(!d.matchId || d.bandFremd) kopf = _newsWertKopf(w, _newsPids(s), _spTagNr(tagKey(s.when)) % 2 === 1);
+    if(!d.matchId || d.bandFremd) kopf = _tafelKopf(s);
     if(!kopf) gesicht = `<div class="nf-gr-l">${w ? _newsWertBlock(w.v, w.l, 'ton') : ''}${_newsGesichtHtml(s)}</div>`;
   } else if(sorte === 'ins' && d.type === 'insignium_tag'){
     // Die Leiter des Tages [§C30]: das Besonderste als Bühne, jede übrige
@@ -702,11 +702,10 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     ]);
   } else if(sorte === 'held'){
     const pid = d.playerId || (Array.isArray(d.playerIds) ? d.playerIds[0] : null);
-    gesicht = `<div class="nf-gr-l">${av(pid, 52)}</div>`;
-    // Der Spieler des Tages zeigt seinen Tag als Bahn und die Elo darüber:
-    // dass er mit zwei Pleiten anfing und mit fünf Siegen endete, sagten
-    // drei Zahlen nicht [§11.6c].
-    if(d.type === 'potd') fuss = _spTagBild(_spTagDaten(s));
+    // Der Spieler des Tages steht groß in der Szene seines Tages [§11.6i];
+    // ohne sie links neben dem Text, wie der Spieler der Woche.
+    if(d.type === 'potd') kopf = _spTagBild(_spTagDaten(s));
+    if(!kopf) gesicht = `<div class="nf-gr-l">${av(pid, 52)}</div>`;
     // Das Gegenstück: wer an diesem Tag am meisten verloren hat. Eine rote
     // Zeile unter der Bahn, statt einer eigenen Karte darunter.
     const g = d.type === 'potd' && d.gegenstueck;
@@ -715,7 +714,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     // eine größere Ehrung den Tag, stehen hier, was sein Schluss an der Tafel
     // änderte.
     if(d.type === 'potd') fuss += _ehrungSchlussHtml(d.tagesschluss, {max:3, kopf:true});
-    if(!fuss) fuss = _newsZahlband([
+    if(!kopf && !fuss) fuss = _newsZahlband([
       {v: d.wr != null ? Math.round(d.wr * 100) + ' %' : null, l:'Siegquote', f:'g'},
       {v: (d.wins != null && d.games != null) ? d.wins + ' : ' + (d.games - d.wins) : null,
        l:'Siege zu Niederlagen'},
@@ -773,7 +772,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     kopf = `<div class="nf-duell-band">${av(d.a, 34)}`
       + `<span class="nf-duell-vs"><b>${esc(String(d.n || ''))}</b><i>Duelle</i></span>`
       + `${av(d.b, 34)}</div>`;
-    let h = null; try { h = _newsH2HRecord(d.a, d.b); } catch(e){}
+    let h = null; try { h = _newsH2HRecord(d.a, d.b, s); } catch(e){}
     fuss = (h && (h.aWins + h.bWins))
       ? _newsBilanzBalken(d.a, d.b, h.aWins, h.bWins) : '';
   } else if(sorte === 'serie'){
@@ -826,7 +825,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   // Das Duell traegt seine Wappen im Band ueber dem Text; die Ersatzgesichter
   // haetten sie ein zweites Mal daneben gestellt. Die Insignium-Karte zeigt
   // jedes Gesicht in Bühne und Zeilen.
-  if(!gesicht && !faktBild && !kopf.includes('nf-tk') && sorte !== 'spiel' && sorte !== 'woche' && sorte !== 'duell'
+  if(!gesicht && !faktBild && !kopf.includes('nf-tk') && !kopf.includes('sp-fk sz') && sorte !== 'spiel' && sorte !== 'woche' && sorte !== 'duell'
      && d.type !== 'season_recap' && d.type !== 'karriereende' && d.type !== 'karriererueckkehr' && d.type !== 'insignium_tag'){
     const g = _newsGesichtHtml(s);
     if(g) gesicht = `<div class="nf-gr-l">${g}</div>`;
@@ -873,7 +872,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
       <span class="nf-chev">${svgI('chevron')}</span>
     </div>
     ${sammelBand}
-    ${sorte === 'tafel' ? _newsPrestigeBand(s) : ''}
+    ${sorte === 'tafel' ? _tafelBilanz(s) : ''}
     ${fuss}
     ${brkSub ? `<div class="nf-brk-sub">${esc(brkSub)}</div>` : ''}
   </div>` + (brk ? '</div>' : '');

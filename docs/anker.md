@@ -413,7 +413,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Das Sammelband
     - Ein Ausbau steht nicht auf der Karte
     - Der Anlass des Breaking traegt eine Marke
-    - Die Bilanz des Prestiges steht auf der Karte
+    - Was die Tafel jemandem gab oder nahm
     - Was die Zeichnung zeigt, sagt der Satz nicht [§C33]
     - Der Faden [§C33]
     - Eine Null ist kein grosser Wert
@@ -453,12 +453,8 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Sechs Formen nur für neue Karten (`v2`)
     - Die Köpfe des Katalogs
     - Die Wahl: abwechslungsreich und trotzdem fest
-    - Die Bilder der Formen
     - Ein Liniendiagramm und eine kleine Rangliste
     - Die Füße der sieben Fakten
-    - Die Köpfe des Katalogs
-    - Der Elo-Pegel
-    - Die Lebensbalken: wie viel jedem Team am Ende blieb
     - Kopf und Fuß je Anlass
     - Zwei unabhängige Bildebenen je Partie
     - Wo der Durchlauf anfängt
@@ -466,6 +462,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Nie dieselbe Zeichnung zweimal hintereinander [§C33]
     - Die Zeilen der Partie-Karte [§C33]
     - Der Kopf zeichnet Team A links und Team B rechts
+    - Die Namenszeile unter dem Kopf: Team A links, Team B rechts
     - Die Runde der Vier [§C33]
 - **30c-news-fakt.js**
   - Das Rennen: die ersten drei als Balken
@@ -557,18 +554,37 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Ein Zeichen am Ende, groß
     - Das Blatt
 - **30f-news-bilder.js**
-  - §11.6g — Köpfe mit eigenem Aufbau und die zweite Zeichnung der Füße [§C33]
-    - Die zweite Zeichnung eines Fußes
-    - Der Tag: drei Bilder für den Spieler des Tages
-    - Die Ehrung: eine Reihe oder der Erste groß
+  - §11.6g — Die Köpfe der Partie-Karten [§C33]
+    - Was nur hier so aussieht: Tisch, Tor, zehn Ausgänge
+- **30g-news-fuesse.js**
+  - §11.6h — Die Szenen unter der Schlagzeile [§C33]
+    - Die Tabelle: Thron, Podest, Sprung
+    - Serien
+    - Pleiten und die Wende
+    - Zwei gegeneinander
+    - Der Weg der Elo
+    - Auszeichnungen
+    - Runde Zahlen
+    - Ein Zeitraum
+    - Zwei zusammen
+    - Einer fällt auf
+    - Der Tag
+    - Was nur hier so aussieht: Tisch, Stangen, Tore
+    - Welche Szene zu welchem Anlass gehört
+- **30h-news-tag.js**
+  - §11.6i — Die Bilder des Tages: Spieler des Tages, Ehrung, Tafel
+    - Der Spieler des Tages
+    - Die Ehrung
+    - Die Ewige Tafel
 - **31-news-detail.js**
   - §11.7 — Story-Detail (dynamisch je Typ)
-    - Was unten in Zahlen steht, sagt der Satz oben nicht
+    - Was das Blatt zeigt, zählt der Satz oben nicht
     - Read-State (Bugfix v8.1)
     - Der Rückblick zur Story
     - Ein Geruest fuer jedes Blatt
     - So viele Wappen wie Namen, und alle
     - Was unter der Bühne einer Partie steht
+    - Die Aufstellung
     - Das Medaillon
     - Die Verfolger
     - Wie weit dahinter, sieht man
@@ -579,9 +595,10 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die Wirkung auf die Laufbahn, gezeichnet
     - Und sie zeigt, was verloren ging
     - Woher die Zahl kommt
-    - Die Siegchance als Skala
+    - Die Siegchance, geteilt zwischen den Paaren
     - Die Elo-Wirkung je Spieler
     - Die Blätter einer Serie [§C33]
+    - Eine Linie mit einer Marke [§C27]
     - Das Blatt einer Rivalität [§C33]
     - Das Blatt einer Auszeichnung [§C33]
     - Das Blatt eines Liga-Rekords [§C33]
@@ -726,6 +743,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die Karte des Tages
   - §C27 .
     - Zwölf Sorten, zwölf Bauformen
+  - §C27 .
     - Das Rubrikband
     - Winkel und fette Akzente
     - Der Bilanzbalken
@@ -742,8 +760,8 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Der Spieltag als Bahn
     - Die Wirkung auf die Laufbahn
     - Ein Verlust steht rot da
-    - Die Siegchance als Skala
-    - Die Elo-Wirkung je Spieler
+    - Die Siegchance: ein Balken, zwei Paare
+    - Die Elo-Wirkung je Spieler, um eine gemeinsame Null
 - **08-highlights.css**
   - §C18 WOCHEN-HIGHLIGHTS (Woche-Ansicht)
 - **09-recap.css**
@@ -778,8 +796,9 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Das Feld darunter
 - **14-farbgesetz.css**
   - §C25 DAS FARBGESETZ
+    - Eine Fläche für alles, was einen Ton trägt [§C27]
     - Das Licht kommt vom Zeichen
-    - Die Stufe schreibt die Abschnittskante
+    - Eine Linie unter jeder Überschrift
     - 2 · Gold gehört den Titeln
     - 1 · Die Rangfarbe trägt, was „ich" heißt
     - 4 · Alles Übrige ist Metall
@@ -797,7 +816,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 - **16-spieltag.css**
   - Die Karten „Am Spieltag" [§C33, §11.6c]
   - Das Muster [§C33]
-  - Der Kopf und seine Namen
   - §C27
     - Die Köpfe
     - Die Füße
@@ -805,6 +823,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die Runde im Blatt
     - Bewegung [§C43]
   - §C33
+    - Ein Abschnitt, eine Fläche [§C27]
     - Das Blatt einer Serie
     - Das Blatt einer Rivalität
     - Das Blatt einer Auszeichnung
@@ -824,19 +843,8 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die vierte Runde [§C33]
     - Die Ehrung [§11.6f]
     - Die Ehrung eines Tages, einer Woche, eines Monats: knapp [§11.6f]
-- **16b-kulissen.css**
-  - [§C33] KULISSEN: jeder Kopf und jeder Fuß hat seinen eigenen Grund
-  - Das Plakat
-  - Das Ticket
-  - Die Tafel mit Kreide
-  - Die Berge
-  - Das Rennen
-  - Klein gegen groß
-  - Die zweite Zeichnung der Füße
-  - Der Tag: Säulen und Ring
-  - Die Ehrung
-  - Die Ewige Tafel: Stein
-  - Fun Facts: je Familie ein Grund
+- **16b-szenen.css**
+  - [§C33] SZENEN: ein Motiv bis an den Rand der Karte
 - **17-bewegung.css**
   - §C43 BEWEGUNG
     - Das Gerüst

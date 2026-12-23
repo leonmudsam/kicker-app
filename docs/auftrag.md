@@ -91,6 +91,13 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Die Chronik bleibt eine Tabelle, die man quer wischt: Spieler links, Monate
   oben, je Feld ein Eintrag. Aufwerten ja, die Grundidee nicht ersetzen
   [§C39].
+- Bilder sind schnell verständlich, mit wenig Text; Genaueres steht in
+  Schlagzeile, Satz und Blatt. Spannend, aber nicht überladen, und nichts
+  überlappt [§C33].
+- Keine Karte auf der Karte. Wer im Mittelpunkt steht, trägt sein
+  Insignium, keinen erfundenen Kranz [§C27].
+- Ein Stil über alle Reiter, Karten und Blätter: dasselbe Gold, dieselben
+  Flächen, dieselben Bewegungen, ohne dass es langweilig wird [§C25, §C27].
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.

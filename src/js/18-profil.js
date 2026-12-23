@@ -1159,7 +1159,7 @@ function showRangSystem(){
         ${inRank.map(p=>`<div style="display:flex;justify-content:space-between;
           align-items:center;font-size:12px;padding:4px 0;border-top:1px solid var(--line)">
           <div style="display:flex;align-items:center;gap:8px">
-            ${avHtml(p,'width:24px;height:24px;border-radius:7px;font-size:9px')}
+            ${avHtml(p,'width:24px;height:24px;font-size:9px')}
             <span>${esc(p.name)}</span>
           </div>
           <span style="font-family:'Sometype Mono',monospace;font-size:11px;color:${r.color}">

@@ -94,8 +94,6 @@
     transform:translateX(-84%);animation:glanzZug 8s ease-in-out infinite;animation-delay:var(--gd,0s)}
   .pp-root .pp-tr.team > .glanz-bahn::after{
     background:linear-gradient(105deg,transparent 42%,rgba(86,180,232,.22) 50%,transparent 58%)}
-  .pp-root .pp-bmini.legendary > .glanz-bahn::after{animation-duration:9s;
-    background:linear-gradient(105deg,transparent 38%,rgba(255,236,170,.55) 50%,transparent 62%)}
   /* Der Schimmer des Seltenen im Feed: dieselbe Bahn, die Farbe der Familie
      und leiser, alle elf Sekunden statt alle acht [§C25]. */
   .nf-card.nf-glanz::after{
@@ -183,7 +181,6 @@
     --pp-tier-glow:rgba(255,120,73,.3);--pp-tier-bg:rgba(255,120,73,.12);
     --pp-tier-bg2:rgba(255,120,73,.06);}
 
-
   .pp-av-wrap{position:relative;display:inline-block;margin-bottom:14px;
     animation:ppFadeScale .55s cubic-bezier(.2,.8,.2,1) .05s both}
   .pp-av-ring{position:relative;width:108px;height:108px;border-radius:50%;
@@ -260,7 +257,6 @@
     .pp-k .l{letter-spacing:.06em}
     .pp-r-rich .info .l{letter-spacing:0;gap:3px}
   }
-
 
   /* Positions-Profil-Slider (eigenständig) */
   .pp-posprof{background:var(--surface);border:1px solid rgba(255,255,255,.05);
@@ -351,7 +347,6 @@
   .pp-spark-foot .delta.pos{color:var(--acid)}
   .pp-spark-foot .delta.neg{color:var(--red)}
 
-
   /* Combined Position Card (Sturm + Abwehr in einer Karte) */
   /* `isolation` hier und an den Karten darunter: jeder runde Ausschnitt mit
      Ebenen darin ist sein eigener Stapel [§C43]. */
@@ -392,12 +387,8 @@
 
   /* Relationship-Cards mit Mate/Gegner-Avatar */
   .pp-r-rich{padding:11px 12px;background:var(--surface);border:1px solid rgba(255,255,255,.05);
-    border-radius:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:transform .12s,background .12s;border-left-width:2px;border-left-style:solid}
+    border-radius:12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:transform .12s}
   .pp-r-rich:active{transform:scale(.985);background:var(--surface2)}
-  .pp-r-rich.good{border-left-color:var(--acid);background:linear-gradient(135deg,rgba(190,242,100,.04),var(--surface) 70%)}
-  .pp-r-rich.bad {border-left-color:var(--red); background:linear-gradient(135deg,rgba(240,86,106,.03),var(--surface) 70%)}
-  .pp-r-rich.fav {border-left-color:var(--blue);background:linear-gradient(135deg,rgba(86,180,232,.04),var(--surface) 70%)}
-  .pp-r-rich.nem {border-left-color:var(--orange);background:linear-gradient(135deg,rgba(255,120,73,.04),var(--surface) 70%)}
   .pp-r-rich .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex-shrink:0;border:1.5px solid var(--surface);font-family:'Archivo Black',sans-serif;color:#0a0c0b}
   .pp-r-rich .av.empty{background:var(--surface3);color:var(--muted);font-size:14px}
   .pp-r-rich .info{flex:1;min-width:0}
@@ -521,7 +512,6 @@
     color:var(--ink);padding:14px;border-radius:13px;outline:none;transition:.18s}
   .text-in:focus{border-color:var(--acid2)}
 
-
   /* ── Der Einblick über einer Rangliste [§C27] ────────────────────────
      Eine schmale Zeile, die aufklappt. Zu ist sie so hoch wie eine
      Zeile Text: die Rangliste darunter ist der Grund für den Reiter. */
@@ -563,8 +553,10 @@
   /* Wer in welchem Feld steht: die Lage klein, die Namen darunter. Als Satz
      mit einem Kästchen davor lief die zweite Zeile unter das Kästchen. */
   .rk-l{display:grid;gap:8px;margin-top:12px}
-  .rk-l > span{display:grid;gap:1px;padding-left:10px;border-left:2px solid rgba(255,255,255,.14)}
-  .rk-l > .f-pv,.rk-l > .f-ph{border-left-color:rgba(var(--acid-rgb),.7)}
+  .rk-l > span{display:grid;grid-template-columns:8px minmax(0,1fr);column-gap:9px;row-gap:1px}
+  .rk-l > span::before{content:"";grid-row:1 / span 2;width:8px;height:8px;margin-top:4px;border-radius:3px;background:rgba(255,255,255,.18)}
+  .rk-l > span > *{grid-column:2}
+  :is(.rk-l > .f-pv,.rk-l > .f-ph)::before{background:rgba(var(--acid-rgb),.8)}
   .rk-l small{font-size:10.5px;line-height:1.35;color:var(--muted)}
   .rk-l b{font-size:12.5px;line-height:1.35;font-weight:600;color:var(--ink)}
   .rk-n{margin-top:8px;font-size:11px;line-height:1.4;color:var(--faint)}

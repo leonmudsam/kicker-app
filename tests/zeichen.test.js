@@ -1364,13 +1364,11 @@ const ok = (c, msg, det) => {
         const R=e=>e.getBoundingClientRect(), ueber=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1;
         const paare=(xs,ys,was,id)=>{ for(const x of xs) for(const y of ys) if(x!==y&&ueber(R(x),R(y))) f.push(id+' '+was+' '+x.textContent.trim().slice(0,14)+' / '+y.textContent.trim().slice(0,14)); };
         const zeilen=e=>{ const r=document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map(q=>Math.round(q.top))).size; };
-        const f=[], n={leisten:0,baender:0,anzeigen:0,gesichter:0,endspurt:0}, nd=document.getElementById('nd');
+        const f=[], n={szenen:0,gesichter:0,zahlen:0,endspurt:0}, nd=document.getElementById('nd');
         const pruef=(wo,s)=>{
-          for(const k of wo.querySelectorAll('.sp-kl')){ n.leisten++; const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
-          for(const b of wo.querySelectorAll('.sp-band')){ n.baender++; paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id); }
-          for(const a of wo.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-se .num, .sp-se .av')],[...a.querySelectorAll('.sp-cb, .sp-ag-k')],'Anzeige',s.id);
-            for(const e of a.querySelectorAll('.sp-se .av')){ n.gesichter++; const r=R(a), q=R(e);
-              if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' Gesicht '+e.textContent.trim()); } }
+          for(const a of wo.querySelectorAll('.sz')){ n.szenen++; const r=R(a), tx=[...a.querySelectorAll('text')], av=[...a.querySelectorAll('.sz-g .av,.sz-w .av')]; n.zahlen+=tx.length;
+            paare(tx,tx.concat(av),'Szene',s.id);
+            for(const e of av.concat(tx)){ n.gesichter++; const q=R(e); if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' am Rand '+e.textContent.trim().slice(0,12)); } }
           for(const e of wo.querySelectorAll('.nd-es-z > b')){ n.endspurt++; if(!/\\s/.test(e.textContent.trim())&&zeilen(e)>1) f.push(s.id+' Name '+e.textContent.trim()); } };
         for(const s of st){ openNewsDetail(s.id); pruef(nd,s); closeNewsDetail(); }
         // Welche Köpfe im Fenster des Feeds stehen, wechselt; jeder, den die
@@ -1383,7 +1381,7 @@ const ok = (c, msg, det) => {
       ok(schmal.length === 0, 'Bei 320 px passt jede Aufschrift in Profil, Tagesrückblick, Positionen, Tagesrangliste, Chronik, Rekorden, Liga-Chronik, Award-Blatt und Ewiger Tafel in ihren Kasten',
         schmal.join(' | '));
       ok(!imBlatt.f.length && Object.values(imBlatt.n).every(x => x > 0),
-        'Bei 320 px liegt in den Storys keine Aufschrift der Leiste auf einer anderen, kein Wappen auf dem Stand, keine Elo auf der Chance, kein Gesicht außerhalb der Anzeige, und kein Name im Saison-Endspurt bricht im Wort',
+        'Bei 320 px liegt in den Storys keine Zahl einer Szene auf einer anderen oder auf einem Gesicht, nichts ragt über ihren Rand, und kein Name im Saison-Endspurt bricht im Wort',
         JSON.stringify(imBlatt.n) + (imBlatt.f.length ? ' — ' + imBlatt.f.slice(0, 5).join(' | ') : ''));
     } finally { await h.browser.close(); }
   }
@@ -1597,18 +1595,20 @@ const ok = (c, msg, det) => {
           bewegt.length ? 'kommt nicht herein: ' + bewegt.join(', ') : ''].filter(Boolean).join('; ');
         ok(!kf, `Das Kreuz in Blatt, Story und Hinweiskarte ist dasselbe: rund, im Ring der Akzentfarbe, und es kommt einmal herein${kf ? ' — ' + kf : ''}`);
       }
-      // Der Pfeil einer Prestige-Bilanz hat die Farbe ihrer Beträge: ein
-      // grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel.
+      // Die Prestige-Bilanz der Tafel: Säule und Betrag haben eine Farbe,
+      // Gold hinauf, Rot hinab. Ein grüner Pfeil vor goldenen Zahlen war eine
+      // Farbe zu viel.
       await lh.K(`(()=>{closeSheet(true);try{closeNewsDetail()}catch(e){};const lb={};lb[players[0].id]={vor:1000,nach:1040};lb[players[1].id]={vor:1000,nach:970};
-        const d=document.createElement('div');d.id='pbTest';d.className='nf-card';d.innerHTML=_newsPrestigeBand({dataRef:{type:'rekord_geholt',laufbahn:lb}});
+        const d=document.createElement('div');d.id='pbTest';d.className='nf-card';d.style.cssText='width:340px;position:relative;z-index:999;content-visibility:visible';d.innerHTML=_tafelBilanz({dataRef:{type:'rekord_geholt',laufbahn:lb}});
         document.body.appendChild(d);return 0;})()`);
-      const pfeil = await lh.page.evaluate(() => {
-        const f = s => { const e = document.querySelector('#pbTest ' + s); return e ? getComputedStyle(e).color : '?'; };
-        const r = {auf:f('.nf-pb-r.auf'), plus:f('.nf-vl.plus em'), ab:f('.nf-pb-r.ab'), minus:f('.nf-vl:not(.plus) em')};
-        document.getElementById('pbTest').remove(); return r;
+      const bilanz = await lh.page.evaluate(() => {
+        const t = [...document.querySelectorAll('#pbTest text.sz-n')].map(e => ({v:e.textContent, f:getComputedStyle(e).fill}));
+        const s = [...document.querySelectorAll('#pbTest .sz-hoch')].map(e => ({ab:e.classList.contains('um'), f:e.getAttribute('fill') || (e.querySelector('[fill]') || e).getAttribute('fill')}));
+        const f = v => { const d = document.createElement('i'); d.style.color = 'var(--' + v + ')'; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return c; };
+        const r = {t, s, gold:f('gold'), rot:f('red')}; document.getElementById('pbTest').remove(); return r;
       });
-      ok(pfeil.auf !== '?' && pfeil.auf === pfeil.plus && pfeil.ab === pfeil.minus,
-        'Der Pfeil der Prestige-Bilanz trägt die Farbe der Beträge daneben, Gold hinauf, Rot hinab', JSON.stringify(pfeil));
+      ok(bilanz.t.map(x => x.v).join() === '+40,−30' && bilanz.t[0].f === bilanz.gold && bilanz.t[1].f === bilanz.rot && bilanz.s.length === 2 && !bilanz.s[0].ab && bilanz.s[1].ab,
+        'Die Prestige-Bilanz der Tafel trägt Gold hinauf und Rot hinab, Säule und Betrag', JSON.stringify(bilanz));
       // ── Das Kreuz in der Leiste, der Titel, kein Pfeil zurück ───────────
       // Nach dem ersten Wischen stand in einem langen Blatt nirgends mehr, wessen
       // Profil man liest. Über einem anderen Blatt stand links ein Pfeil mit dessen

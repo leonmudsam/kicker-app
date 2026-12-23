@@ -722,11 +722,11 @@ ok(avatare.length>54&&!avFalsch.length,'Die Bildauswahl: '+avatare.length+' Bild
 {
   let e; try { e = JSON.parse(K(`JSON.stringify((()=>{const _p=players;players=[{id:'e1',name:'Eins',hidden:false,elo:0}];invalidateCache();
     try{const liste=_prestigeRegelListe(), zeile=(liste.split('data-id="wins200"')[1]||'').split('</div>')[0];
-      const med=_spMedailleBild({id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',ids:['e1'],traeger:['e1'],alle:[{pid:'e1',rang:1}]})||'';
+      const med=_spOccasionBild({key:'medaille',data:{id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',ids:['e1'],traeger:['e1'],alle:[{pid:'e1',rang:1}]}})||'';
       const abs=_newsAbschlussHtml([{id:'wins200',name:'Siegermaschine',ic:'trophy',klasse:'rare',spieler:[{pid:'e1',mal:1}]}])||'';
       const ehr=_ehrungLegText({pid:'e1',id:'wins200',name:'Siegermaschine',bis:1})||'';
       return {fn:typeof badgeEinmalig==='function' && badgeEinmalig('wins200') && !badgeEinmalig('champion'),
-        prestige:/einmalig/.test(zeile) && !/Mal −/.test(zeile), medaille:/freigeschaltet/.test(med) && !/ersten/.test(med),
+        prestige:/einmalig/.test(zeile) && !/Mal −/.test(zeile), medaille:/szk-medaille/.test(med) && !/×|ersten|Mal/.test(med),
         abschluss:/frei/.test(abs) && !/ersten/.test(abs), ehrung:!/ersten Mal/.test(ehr)};}
     finally{players=_p;invalidateCache();}})())`)); } catch(x) { e = {fehler:String(x).slice(0, 80)}; }
   ok(!!e.fn && !!e.prestige && !!e.medaille && !!e.abschluss && !!e.ehrung,

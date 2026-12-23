@@ -60,13 +60,10 @@ function invalidateCache(keys=null){
       if(k==='playerSeasonAwards') delete _cache._playerSeasonAwards;
       if(k==='allPastSeasons') delete _cache._allPastSeasonsKey;
       if(k==='news') {
-        // v8.4: News-Generator-Memo (_buildStories) + H2H-Lookup-Map.
-        // _cache.version++ oben bricht die Keys ohnehin — dies ist der
-        // explizite, selbst-dokumentierende Reset-Pfad.
+        // Der Schlüssel bricht oben ohnehin an `_cache.version`; hier wird
+        // der Speicher frei.
         delete _cache._buildStoriesKey;
         delete _cache._buildStoriesResult;
-        delete _cache._h2hMap;
-        delete _cache._h2hKey;
       }
     });
   }

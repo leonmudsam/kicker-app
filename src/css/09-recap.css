@@ -295,8 +295,7 @@
      [§C25], also bleibt es Gold für den Halter und Metall für den Rest. */
   .bl-luft{display:grid;gap:8px}
   .bl-lz-kopf{display:flex;align-items:baseline;gap:8px}
-  .bl-lz-zahl{font-family:'Archivo Black',sans-serif;font-size:30px;line-height:1;color:var(--gold);
-    text-shadow:0 0 18px rgba(247,207,74,.35)}
+  .bl-lz-zahl{font-family:'Archivo Black',sans-serif;font-size:30px;line-height:1;color:var(--gold)}
   .bl-lz-was{font-size:12px;color:var(--ink2)}
   .bl-lz-wort{margin-left:auto;font-family:'Sometype Mono',monospace;font-size:10px;letter-spacing:.08em;
     text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}

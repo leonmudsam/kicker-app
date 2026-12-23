@@ -3,16 +3,17 @@
 ## Regel
 
 - Status- und Wertfarben haben vier Rollen: Rangfarbe heißt „ich", Gold heißt Titel oder heute gehaltener Rekord, Grün und Rot zeigen ausschließlich eine Richtung, alles Übrige ist Metall.
+- **Ein Goldton, eine Fläche.** Titel, Rekord und legendär tragen dasselbe Gold (`--gold`), und alles, was einen Ton trägt (Award, Rekord, Chronik-Feld, Plakette), liegt auf derselben Fläche: dunkler Grund, der Ton als Schein von oben links, ein dünner Rand darin (`14-farbgesetz.css`, `--ttr`).
 - Der Feed trägt daneben eine leise Navigationsschicht und keine Wertung: Gold für Spieler des Tages und der Woche, kühles Metall für Ewige Tafel und Bestmarken, Violett für Insignien und Auszeichnungen, Grün für positive Spieltagsdynamik, Bronze für das Duell, Rot für Breaking und negative Richtung. Breaking einer Insignium-Karte trägt Violett statt Rot, weil Rot auf dieser Karte den Rückfall meint; Form, Puls und Schein bleiben dieselben. Fun Facts tragen davon nur einen schwachen Farbschnitt.
 - Eine hervorgehobene Zeile unter dem Ende einer Ehrung trägt die Farbe ihrer Sache, nicht die des Breaking: Gold für eine legendäre Auszeichnung, Violett für die erste volle Insignium-Stufe (`.eh-ts .nf-sam-z.hoch`, `.eh-ts-b .nw-tz.hoch`, `--zeile-rgb`). Die Ehrung selbst bleibt in ihrer Farbe.
-- Diese Farben sitzen nur an Kante, Rubrik, Zeichen und einem schwachen Schimmer; Kartenflächen bleiben dunkel.
-- Der Grund einer Zeichnung (Kulisse, `--kul`, `--ton`, `16b-kulissen.css`) ist Material und keine Wertung: das Feld ist grün, das Rennen läuft auf roter Bahn, eine Kurve steht auf Papier. Er bleibt dunkel und entsättigt, liegt nur in der Bühne der Zeichnung, nie auf der Karte, und sagt nichts, was nicht auch im Bild steht.
+- Diese Farben sitzen nur an Rubrik, Zeichen, dem dünnen Rand und einem schwachen Schein; Kartenflächen bleiben dunkel. Kein farbiger Balken steht an einer Seite einer Karte, Kachel oder Zeile: es gab ihn links, oben und als Kerbe, je Reiter anders.
+- Eine Zeichnung hat keinen eigenen Grund: sie liegt auf der Karte, und unter ihr steht nur ein Hauch der Farbe ihres Anlasses, der nach unten zunimmt (`--ton`, `16b-szenen.css`). In ihr sind die Flächen flach und die Farben die der App; es gibt ein weiches Licht, keine Strahlen, keine Muster und kein Material.
 - Im Rekorde-Reiter tragen Können, Aktuelle Form und Bestmarke Gold, die Fügung Metall, die Schattenseite Rot: fünf Kammern, drei Töne.
 - Was negativ ist (`neg`, aus `art:'schatten'` oder `negativ:true`), trägt Rot, steht hinten und zählt nirgends als Rekord (`rekordZaehlung`); `nextRecordFor` schlägt es nicht vor. Das Banner des Beinamens im Profilkopf trägt deshalb nie eine Schattenseite: es ist ein Titel und immer Gold [§C39].
 - Die Kammer steht als `data-kammer` an der Karte, nicht als Farbklasse: eine Fügung kann rot sein und bleibt eine Fügung.
-- Die Klassen der Auszeichnungen tragen ihren Namen als Farbe: Gold legendär, Lila selten, Rot negativ; „gewöhnlich" steht im Profil in Metall statt Grün, weil es die größte Gruppe ist und das Profil sonst bunt würde. Die Monatschroniken ebenso (`chronikStufe`, `chronikTon`): Gold legendär, Lila selten, Metall besonders, Rot die Schattenseite — in Matrix, Profilstreifen und Plakette; Gold glänzt in der Matrix.
+- Die Klassen der Auszeichnungen tragen ihren Namen als Farbe: Gold legendär, Lila selten, Rot negativ; „gewöhnlich" steht im Profil in Metall statt Grün, weil es die größte Gruppe ist und das Profil sonst bunt würde. Die Monatschroniken ebenso (`chronikStufe`, `chronikTon`): Gold legendär, Lila selten, Metall besonders, Rot die Schattenseite — in Matrix, Profilstreifen und Plakette.
 - Die Prestige-Bilanz einer Tafel-Karte trägt ihren Pfeil in der Farbe der Beträge daneben: Gold hinauf, Rot hinab. Ein grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel.
-- Im Profil und in der Laufbahn liegt unter jeder Überschrift eine gestrichelte Kante in der Rangfarbe; die Insignium-Stufe (`st-<Stufe>`) ändert nur Höhe und Kraft, der Ordensstern trägt sie facettiert.
+- Im Profil und in der Laufbahn liegt unter jeder Überschrift eine feine Linie in der Rangfarbe, die nach rechts ausläuft, auf jeder Stufe dieselbe.
 
 ## Stellen
 

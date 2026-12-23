@@ -261,8 +261,11 @@ function _einblickRollen(){
 // wächst die Deckkraft mit dem Betrag, gemessen am größten im Bild und
 // mindestens zehn Prozentpunkten.
 //
-// Nur die achtzehn meistgespielten: alle Duos waren ein Knäuel, in dem
-// keine Linie mehr zu verfolgen war. Auf dem Kreis stehen häufige Partner
+// Gezeichnet ist jedes Duo der Liste darunter. Eine Weile standen nur die
+// achtzehn meistgespielten da, weil alle zusammen ein Knäuel waren: das Netz
+// nannte „ab 4 Partien" und ließ die Hälfte weg. Jetzt hält sich zurück, wer
+// nichts zu sagen hat — was wie erwartet spielt, ist ein Haar, darüber
+// liegen die Duos mit einer Aussage, das stärkste zuoberst. Auf dem Kreis stehen häufige Partner
 // nebeneinander (gierig, vom Spieler mit den meisten Partien aus, je der
 // mit den meisten gemeinsamen Partien mit dem zuletzt gesetzten): in der
 // Reihenfolge der Spielerliste kreuzten die Linien wild über die Mitte.
@@ -289,7 +292,7 @@ function _einblickNetz(){
       });
   });
   // Dieselbe Schwelle wie die Liste darunter: die Zeile des Netzes nennt sie.
-  const ks = Object.keys(duo).filter(k => duo[k].g >= DUOS_AB).sort((a, b) => duo[b].g - duo[a].g).slice(0, 18).reverse();
+  const ks = Object.keys(duo).filter(k => duo[k].g >= DUOS_AB);
   if(!ks.length) return leer;
   const mit = (a, b) => (duo[paarKey(a, b)] || {g:0}).g;
   const rest = ids.slice().sort((a, b) => spiele[b] - spiele[a]), ring = [rest.shift()];
@@ -305,6 +308,7 @@ function _einblickNetz(){
   const n = ring.length, W = 300, H = 290, RX = 120, RY = 108, cx = 150, cy = 145, lage = {};
   ring.forEach((id, i) => { const a = -Math.PI / 2 + i / n * Math.PI * 2; lage[id] = [cx + Math.cos(a) * RX, cy + Math.sin(a) * RY, Math.sin(a) < -.01]; });
   const wert = k => duo[k].s / (duo[k].g + POS_SCHRUMPF);
+  ks.sort((a, b) => Math.abs(wert(a)) - Math.abs(wert(b)));
   const skala = Math.max(.10, ...ks.map(k => Math.abs(wert(k))));
   const gmax = Math.max(1, ...ks.map(k => duo[k].g));
   const mitLinie = new Set();
@@ -316,8 +320,8 @@ function _einblickNetz(){
   const linien = ks.map((k, i) => {
     const v = wert(k), cls = v > .03 ? 'w' : v < -.03 ? 'l' : 'm';
     k.split('|').forEach(id => mitLinie.add(id));
-    const deck = cls === 'm' ? .2 : .3 + .65 * Math.min(1, Math.abs(v) / skala);
-    return `<path class="netz-l ${cls}" style="--i:${i}" data-duo="${esc(k)}" d="${bogen(k)}" stroke-width="${(1 + duo[k].g / gmax * 3).toFixed(1)}" stroke-opacity="${deck.toFixed(2)}"/>`;
+    const kraft = Math.min(1, Math.abs(v) / skala), deck = cls === 'm' ? .16 : .28 + .72 * kraft * kraft;
+    return `<path class="netz-l ${cls}" style="--i:${i}" data-duo="${esc(k)}" d="${bogen(k)}" stroke-width="${(cls === 'm' ? .8 : 1 + duo[k].g / gmax * 2.6).toFixed(1)}" stroke-opacity="${deck.toFixed(2)}"/>`;
   }).join('');
   // Die Trefferfläche liegt über allen Linien und ist breiter als die
   // dünnste: eine Linie von einem Pixel war mit dem Finger nicht zu treffen.
@@ -330,7 +334,7 @@ function _einblickNetz(){
 }
 // Was unter dem Netz steht: zuerst das stärkste und das schwächste Duo, nach
 // dem Tippen auf ein Gesicht jeder Partner dieses Spielers. Vorher blieb es
-// beim Bild: welche der achtzehn Linien die beste war, musste man suchen, und
+// beim Bild: welche Linie die beste war, musste man suchen, und
 // ein Tippen auf ein Gesicht führte vom Netz weg ins Profil. Dorthin geht es
 // jetzt aus der Tafel, auf ein Duo aus ihr oder von seiner Linie.
 function _netzTafel(duos, id){

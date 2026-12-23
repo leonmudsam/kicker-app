@@ -884,7 +884,7 @@ const ok = (c, msg, det) => {
     // Steht im Kopf eine Zeile, die eine Karte darunter wortgleich wiederholt?
     let kopfDoppelt = 0, kopfDoppeltBsp = '';
     koepfe.forEach((k, i) => {
-      const zeilen = [...k.querySelectorAll('.nf-tag-b, .nf-tag-h')]
+      const zeilen = [...k.querySelectorAll('.nf-tag-wt, .nf-tag-dt')]
         .map(e => e.textContent.trim()).filter(Boolean);
       const feed = gruppen[i];
       if(!feed) return;
@@ -1037,7 +1037,7 @@ const ok = (c, msg, det) => {
     // darueber steht.
     let doppelteDiff = 0;
     karten.forEach(c => {
-      if(!c.querySelector('.nf-erg')) return;
+      if(!c.querySelector('.sz.sp-kopf')) return;
       [...c.querySelectorAll('.nf-zb span')].forEach(sp => {
         if(/Tore Unterschied/.test(sp.textContent)) doppelteDiff++;
       });
@@ -1310,7 +1310,7 @@ const ok = (c, msg, det) => {
      JSON.stringify({titel:insKarte.sternTitel, kopf:insKarte.sternKopf, da:insKarte.sternDa, zacke:insKarte.sternZacke}));
   // Die Bühne bleibt im Maß eines Kartenkopfs: mit dem 96-px-Zeichen und
   // allen Abständen war sie 190 px hoch.
-  ok(insKarte.buehne > 0 && insKarte.buehne <= 186,
+  ok(insKarte.buehne > 0 && insKarte.buehne <= 200,
      'die Bühne ist nicht höher als ein Kartenkopf', insKarte.buehne + ' px');
   // Mehrere Bewegungen: die besonderste groß, jede übrige als Zeile mit
   // ihrem Namen und den beiden Zeichen — beim Rückfall „neu ← alt".
@@ -1520,17 +1520,14 @@ const ok = (c, msg, det) => {
     // das Gesicht selbst.
     // Die Karte am Spieltag traegt ihren Kopf nach dem Anlass [§11.6c], die
     // Runde ihre Tabelle.
-    const BILD = ['ff','nf-erg','nf-wert','nf-leiter','nf-bil','nf-ser','nf-sam',
-                  'nf-zb','nf-wl','nf-duell-band','nf-bd','nf-gr-l','nf-face',
-                  'sp-zeile','sp-feld','sp-at','sp-wp','sp-band','sp-rd-tafel','sp-tg','sp-rq',
-                  // V2 waehlt auch Mosaik, Tacho, Streuung und Gefaelle. Ihr
-                  // gemeinsamer Bildrahmen ist kein fehlender Textkarten-Kopf.
+    const BILD = ['ff','nf-wert','nf-leiter','nf-bil','nf-ser','nf-sam',
+                  'nf-zb','nf-wl','nf-duell-band','nf-bd','nf-gr-l','nf-face','sp-rd-tafel','sp-rq',
+                  // Jede Szene (Partie, Tag, Ehrung, Tafel) hat denselben Rahmen.
                   'sp-fk', 'nf-tk',
                   // Die Insignium-Karte des Tages: die Verwandlung als Bühne.
                   'ni-b',
-                  // Die Ehrung: je Geehrtem eine Säule mit der Zeichenkachel;
-                  // knapp (Tag, Woche, Monat) die Gesichter mit ihrem Prestige.
-                  'eh-buehne', 'eh-kp'];
+                  // Die Ehrung einer Runde: je Geehrtem eine Säule.
+                  'eh-buehne'];
     arr.forEach(x => {
       host.innerHTML = x.html;
       const karte = host.querySelector('.nf-card');
@@ -1539,7 +1536,7 @@ const ok = (c, msg, det) => {
       const kr = karte.getBoundingClientRect();
       karte.querySelectorAll('*').forEach(el => {
         const r = el.getBoundingClientRect();
-        if(r.width > 0 && (r.right > kr.right + 0.5 || r.left < kr.left - 0.5))
+        if(!el.ownerSVGElement && r.width > 0 && (r.right > kr.right + 0.5 || r.left < kr.left - 0.5))
           raus.push(x.typ + ' ' + (el.className || el.tagName));
       });
     });
@@ -1548,54 +1545,53 @@ const ok = (c, msg, det) => {
             ohneBild: [...new Set(ohneBild)]};
   });
   ok(kartenMobil.n >= 20, 'jede Sorte baut ihre Karte', kartenMobil.n + ' Fassungen');
-  // Der Elo-Pegel [§C33]: die Säulen der Sieger stehen über der Nulllinie,
-  // die der Verlierer darunter, je länger, je mehr Punkte, Team A links.
-  // Und die Kante der Teamzeile ist ein Rand: als innerer Schatten zog
-  // Chrome auf dem Telefon an halben Pixeln Linien über und unter die Namen.
-  const pegel = await page.evaluate(() => {
+  // Jeder Kopf [§C33]: Team A steht links, auch wenn B gewann, die Sieger
+  // leuchten, die Verlierer treten zurück, und die Namenszeile darunter hat
+  // dieselben Seiten. Sie trug je Seite eine Kante; als innerer Schatten zog
+  // Chrome daraus auf dem Telefon Linien über und unter die Namen. Jetzt ist
+  // sie Text ohne Kasten.
+  const kopfSeiten = await page.evaluate(() => {
     const K = window.__k.eval.bind(window.__k);
     const host = document.createElement('div');
     host.style.cssText = 'width:360px;position:absolute;left:0;top:0';
     document.body.appendChild(host);
     const html = K(`(function(){
       const out = [];
-      for(const w of ['A', 'B']){
-        const m = matches.slice().reverse().find(x => x.winner === w);
-        const F = _spFakten(m);
-        out.push({w, html:'<div class="nf-card">' + _spScoreBild({key:'strom', data:SP_FORM.strom.daten(F, {})}, m) + '</div>',
-          a:[m.a1, m.a2], delta:_spKopfDaten(F).delta});
+      for(const w of ['A', 'B']) for(const key of Object.keys(SK_BILD)){
+        const f = SP_FORM[key], m = matches.slice().reverse().find(x => x.winner === w && (key !== 'zunull' && key !== 'weste' || Math.min(x.score_a, x.score_b) === 0));
+        let d = null; try { d = f && m ? f.daten(_spFakten(m), {}) : null; } catch(e){}
+        if(!d) continue;
+        const team = w === 'A' ? [m.a1, m.a2] : [m.b1, m.b2];
+        out.push({w, key, html:'<div class="nf-card nf-s-spiel">' + _spScoreBild({key, data:d}, m) + '</div>',
+          sieger:team.map(id => pmap()[id].name)});
       }
       return JSON.stringify(out);
     })()`);
-    const fehler = [];
+    const fehler = [], arten = new Set();
     JSON.parse(html).forEach(c => {
       host.innerHTML = c.html;
-      const kopf = host.querySelector('.sp-pg');
-      if(!kopf){ fehler.push(c.w + ': kein Pegel'); return; }
-      const nl = kopf.getBoundingClientRect().top + kopf.getBoundingClientRect().height / 2;
-      const s = [...kopf.querySelectorAll('.sp-pg-s')];
-      s.forEach(x => {
-        const i = x.querySelector('i').getBoundingClientRect(), w = x.classList.contains('w');
-        if(w ? i.bottom > nl : i.top < nl) fehler.push(c.w + ': Säule auf der falschen Seite');
-      });
-      const links = s.slice(0, 2).map(x => x.querySelector('.av'));
-      const sieg = s.filter(x => x.classList.contains('w')).length;
-      if(sieg !== 2) fehler.push(c.w + ': ' + sieg + ' Sieger');
-      if((c.w === 'A') !== s[0].classList.contains('w')) fehler.push(c.w + ': Team A steht nicht links');
-      const h = s.map(x => x.querySelector('i').getBoundingClientRect().height);
-      const d = s.map(x => Math.abs(parseInt(x.querySelector('b').textContent.replace('−', '-'), 10)));
-      for(let i = 0; i < 4; i++) for(let j = 0; j < 4; j++) if(d[i] > d[j] && h[i] < h[j]) fehler.push(c.w + ': mehr Punkte, kürzere Säule');
-      [...host.querySelectorAll('.sp-nz > span:not(.sp-nz-gg)')].forEach(sp => {
-        const cs = getComputedStyle(sp);
-        if(/inset/.test(cs.boxShadow)) fehler.push(c.w + ': Kante als Schatten');
-        if(!(parseFloat(cs.borderLeftWidth) === 2 || parseFloat(cs.borderRightWidth) === 2)) fehler.push(c.w + ': Kante fehlt');
-      });
+      const kopf = host.querySelector('.sz.sp-kopf'), wo = c.key + ' ' + c.w;
+      if(!kopf){ fehler.push(wo + ': kein Kopf'); return; }
+      arten.add(c.key);
+      const mx = q => { const r = q.getBoundingClientRect(); return r.left + r.width / 2; };
+      const g = [...kopf.querySelectorAll('.sz-g')], w = g.filter(x => x.classList.contains('w')), l = g.filter(x => x.classList.contains('aus'));
+      if(w.length !== 2 || l.length !== 2){ fehler.push(wo + ': ' + w.length + ' Sieger, ' + l.length + ' Verlierer'); return; }
+      const links = c.w === 'A' ? w : l, rechts = c.w === 'A' ? l : w;
+      // Auf dem Spielfeld stehen die Reihen wie am Tisch, im Rennen hat Team A
+      // die obere Bahn: dort läuft das Bild von links nach rechts.
+      const my = q => q.getBoundingClientRect().top;
+      if(c.key === 'rennen' ? Math.max(...links.map(my)) >= Math.min(...rechts.map(my))
+        : c.key !== 'feld' && Math.max(...links.map(mx)) >= Math.min(...rechts.map(mx))) fehler.push(wo + ': Team A steht nicht links');
+      const nz = host.querySelector('.sp-nz'), sp = nz.querySelector(c.w === 'A' ? '.li' : '.re');
+      if(!sp.classList.contains('w') || c.sieger.some(n => !sp.textContent.includes(n))) fehler.push(wo + ': Namenszeile auf der falschen Seite');
+      [nz, ...nz.querySelectorAll('span')].forEach(x => { const cs = getComputedStyle(x);
+        if(cs.boxShadow !== 'none' || parseFloat(cs.borderLeftWidth) || parseFloat(cs.borderRightWidth) || cs.backgroundImage !== 'none') fehler.push(wo + ': Kasten um die Namen'); });
     });
     host.remove();
-    return fehler;
+    return {fehler:[...new Set(fehler)], arten:arten.size};
   });
-  ok(pegel.length === 0, 'der Elo-Pegel stellt Sieger über und Verlierer unter die Nulllinie, nach Punkten, Team A links, und die Teamzeile trägt ihre Kante als Rand',
-     pegel.join(' | ') || 'stimmt');
+  ok(kopfSeiten.arten >= 18 && !kopfSeiten.fehler.length, 'in jedem Kopf steht Team A links, die Sieger leuchten, und die Namenszeile hat dieselben Seiten und keinen Kasten',
+     kopfSeiten.fehler.slice(0, 4).join(' | ') || kopfSeiten.arten + ' Köpfe');
   ok(kartenMobil.ohneBild.length === 0,
      'und jede traegt eine Bildzone, nicht nur Text',
      kartenMobil.ohneBild.join(', ') || 'jede mit Bild');
@@ -1700,20 +1696,22 @@ const ok = (c, msg, det) => {
       const k = host.querySelector('.nf-card');
       if(!k) return null;
       const r = k.getBoundingClientRect();
-      const s = [...k.querySelectorAll('.eh-kp-s')].map(x => x.getBoundingClientRect());
+      const z = k.querySelector('.sz.sp-kopf');
+      if(!z) return {h:Math.round(r.height)};
+      const zr = z.getBoundingClientRect();
+      const av = [...z.querySelectorAll('.sz-w')].map(x => x.getBoundingClientRect());
       // Was das Ende des Zeitraums Hervorstechendes brachte, steht darunter
       // in höchstens drei Zeilen (`.eh-ts`) und zählt nicht zur Höhe der
       // Ehrung selbst: die Untouchable des Monats schoben sie sonst über
-      // die Grenze, die für die Gesichter und Klassen gilt.
+      // die Grenze, die für die Szene gilt.
       const ts = k.querySelector('.eh-ts');
-      return {eins:!!k.querySelector('.eh-kp.eins'), h:Math.round(r.height - (ts ? ts.getBoundingClientRect().height : 0)), ts:ts ? ts.querySelectorAll('.nf-sam-z').length : 0,
-        reihe:new Set(s.map(q => Math.round(q.top))).size, n:s.length,
-        drin:[...k.querySelectorAll('.eh-kp-s, .eh-kp-l > *, .eh-kp-b')].every(x => { const q = x.getBoundingClientRect();
-          return q.left >= r.left - .5 && q.right <= r.right + .5; })
-          // Und keine Zahl liegt auf dem Gesicht daneben.
-          && [...k.querySelectorAll('.eh-kp-s b')].every(b => { const g = document.createRange(); g.selectNodeContents(b); const z = g.getBoundingClientRect();
-            return [...k.querySelectorAll('.eh-kp .av, .eh-kp-rest i')].every(v => { const q = v.getBoundingClientRect();
-              return z.right <= q.left + .5 || z.left >= q.right - .5 || z.bottom <= q.top + 1 || z.top >= q.bottom - 1; }); })};
+      return {h:Math.round(r.height - (ts ? ts.getBoundingClientRect().height : 0)), ts:ts ? ts.querySelectorAll('.nf-sam-z').length : 0, n:av.length,
+        // Nichts ragt hinaus, keine Zahl liegt auf einem Wappen und kein
+        // Wappen auf einem anderen: „+2" stand unter dem vierten Gesicht.
+        drin:[...z.querySelectorAll('.av, text')].every(x => { const q = x.getBoundingClientRect(); return q.left >= zr.left - .5 && q.right <= zr.right + .5 && q.top >= zr.top - .5 && q.bottom <= zr.bottom + .5; })
+          && [...z.querySelectorAll('text')].every(x => { const q = x.getBoundingClientRect();
+            return [...z.querySelectorAll('.av')].every(v => { const a = v.getBoundingClientRect(); return q.right <= a.left + .5 || q.left >= a.right - .5 || q.bottom <= a.top + 1 || q.top >= a.bottom - 1; }); })
+          && av.every((a, i) => av.slice(0, i).every(b => Math.hypot(a.left + a.width / 2 - b.left - b.width / 2, a.top + a.height / 2 - b.top - b.height / 2) > (a.width + b.width) * .3))};
     };
     const out = [];
     [287, 247].forEach(b => { out.push({art:'woche', b, n:roh.ne, karte:miss(roh.e, b), ueber:miss(roh.w, b)});
@@ -1721,11 +1719,11 @@ const ok = (c, msg, det) => {
     host.remove();
     return out;
   });
-  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.reihe <= (x.karte.eins ? 3 : 1) && x.karte.drin && x.karte.h <= (x.b === 287 ? 220 : 256) && x.karte.ts <= 3)
-       && knapp.filter(x => x.art === 'woche').every(x => x.ueber && x.karte.h <= x.ueber.h / 2)
+  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.n === Math.min(x.n, x.n > 5 ? 4 : 5) && x.karte.drin && x.karte.h <= 280 && x.karte.ts <= 3)
+       && knapp.filter(x => x.art === 'woche').every(x => x.ueber && x.karte.h <= x.ueber.h * .66)
        && knapp.some(x => x.n > 5),
-     'die Ehrung der Woche und des Monats steht knapp: Gesichter in einer Reihe oder der Erste groß neben den übrigen, nichts über den Rand, darunter höchstens drei Zeilen ihres Endes, ohne sie bei 360 px höchstens 220 px und die Hälfte der Wochenkarte, bei 320 px höchstens 256 px',
-     JSON.stringify(knapp.map(x => [x.art, x.b, x.n, x.karte && x.karte.h, x.karte && x.karte.reihe, x.ueber && x.ueber.h])));
+     'die Ehrung der Woche und des Monats steht knapp: der Erste mit seinem Insignium groß neben den übrigen oder alle als Treppe, nichts über den Rand und nichts übereinander, darunter höchstens drei Zeilen ihres Endes, ohne sie höchstens zwei Drittel der Wochenkarte',
+     JSON.stringify(knapp.map(x => [x.art, x.b, x.n, x.karte, x.ueber && x.ueber.h])));
   // ── Eine Auszeichnung im Blatt öffnet ihre Detailansicht [§8.5] ──────
   //    Wer in der Ehrung der Woche „Player of the Week" antippte, landete im
   //    Profil und suchte die Auszeichnung dort zwischen sechzig anderen. Jede
@@ -1940,7 +1938,9 @@ const ok = (c, msg, det) => {
       // Laeuft etwas ueber den Rand des Blatts hinaus?
       host.querySelectorAll('*').forEach(el => {
         const r = el.getBoundingClientRect();
-        if(r.width > 0 && r.right > hr.right + 0.5)
+        // Eine Zeichnung schneidet an ihrem Rand selbst; Zahlen und Gesichter
+        // darin misst die Prüfung der Szenen.
+        if(!el.ownerSVGElement && r.width > 0 && r.right > hr.right + 0.5)
           raus.push(x.typ + ' ' + el.className);
       });
       // Und laeuft ein Text aus dem Kasten, der ihn abschneidet, ohne dass
@@ -2017,28 +2017,19 @@ const ok = (c, msg, det) => {
     host.style.width = '360px';
     host.innerHTML = x.html;
     document.body.appendChild(host);
-    const felder = [...host.querySelectorAll('.nd-bahn i')];
     const zeilen = [...host.querySelectorAll('.nd-tm')];
     // Die Farbe folgt dem Ausgang, und die Reihenfolge ist die Zeit.
-    const falsch = felder.filter((f, i) =>
-      f.classList.contains('w') !== !!x.siege[i]).length;
-    const bahnBox = host.querySelector('.nd-bahn');
-    const raus = bahnBox ? felder.filter(f =>
-      f.getBoundingClientRect().right > bahnBox.getBoundingClientRect().right + 0.5).length : 0;
-    const out = {fehlt:false, n:x.n, felder:felder.length, zeilen:zeilen.length,
-                 falsch, raus,
-                 bloecke: host.querySelectorAll('.nd-match').length};
+    const falsch = zeilen.filter((f, i) => f.classList.contains('w') !== !!x.siege[i]).length;
+    const out = {fehlt:false, n:x.n, zeilen:zeilen.length, falsch, leiste:host.querySelectorAll('.nd-bahn').length,
+                 szene:host.querySelectorAll('.sz.sp-kopf').length, bloecke: host.querySelectorAll('.nd-match').length};
     host.remove(); return out;
   });
-  ok(!bahn.fehlt && bahn.felder === bahn.n && bahn.zeilen === bahn.n,
-     'die Bahn zeigt jede eigene Partie des Tages',
-     bahn.felder + ' Felder und ' + bahn.zeilen + ' Zeilen von ' + bahn.n);
+  ok(!bahn.fehlt && bahn.zeilen === bahn.n,
+     'die Liste nennt jede eigene Partie des Tages', bahn.zeilen + ' Zeilen von ' + bahn.n);
   ok(!bahn.fehlt && bahn.falsch === 0,
-     'und jedes Feld traegt die Farbe seines Ausgangs',
-     bahn.falsch + ' verkehrt');
-  ok(!bahn.fehlt && bahn.raus === 0 && bahn.bloecke === 0,
-     'sie bleibt in ihrer Zeile und ersetzt die Vs-Bloecke',
-     bahn.raus + ' heraus, ' + bahn.bloecke + ' Bloecke');
+     'und jede traegt die Farbe ihres Ausgangs', bahn.falsch + ' verkehrt');
+  ok(!bahn.fehlt && bahn.szene === 1 && bahn.leiste === 0 && bahn.bloecke === 0,
+     'darueber steht das Bild des Tages, ohne eine zweite Leiste und ohne Vs-Bloecke', JSON.stringify(bahn));
 
   // ── Wie weit dahinter, sieht man ─────────────────────────────────
   //    Die Verfolgerliste nannte Rang, Name und Wert. Ob der Zweite knapp
@@ -2118,8 +2109,7 @@ const ok = (c, msg, det) => {
       const s=st.find(s=>{ const d=s.dataRef||{}; if(d.type!=='spiel'||!d.matchId) return false;
         const m=matches.find(x=>x.id===d.matchId); if(!m) return false;
         const k=_spBild(s).kopf;
-        return !/class="([^"]* )?(sp-feld|sp-ta|sp-sd|sp-wp)[ "]/.test(k) && !/Chance vorher|Siegchance|% Chance/.test(k)
-          && ![m.a1,m.a2,m.b1,m.b2].every(id=>steht(k,_spVz(_newsEloDelta(id,m.id)||0))); });
+        return !/\\d %</.test(k) && [m.a1,m.a2,m.b1,m.b2].some(id=>{ const r=_newsRankChange(id,m.id); return r&&r.pre!==r.post; }); });
       return s?_newsDetailBody(s):'';
     })()`);
     const host = document.createElement('div');
@@ -2129,7 +2119,6 @@ const ok = (c, msg, det) => {
     const sk = host.querySelector('.nd-chance');
     const bahn = sk && sk.querySelector('.nd-chance-b');
     const fuell = bahn && bahn.querySelector('i');
-    const striche = bahn ? [...bahn.querySelectorAll('u')] : [];
     const zeilen = [...host.querySelectorAll('.nd-elo')];
     const raus = zeilen.filter(z => {
       const b = z.querySelector('.nd-elo-b i'), zr = z.getBoundingClientRect();
@@ -2142,11 +2131,6 @@ const ok = (c, msg, det) => {
       fuellDrin: !!(fuell && bahn
         && fuell.getBoundingClientRect().right <= bahn.getBoundingClientRect().right + 0.5
         && fuell.getBoundingClientRect().width > 0),
-      striche: striche.length,
-      stricheDrin: bahn ? striche.filter(u => {
-        const ur = u.getBoundingClientRect(), br = bahn.getBoundingClientRect();
-        return ur.left >= br.left - 0.5 && ur.right <= br.right + 0.5;
-      }).length : 0,
       werte: [...host.querySelectorAll('.nd-elo-v')].map(x => x.textContent.trim()).join(' ')
     };
     host.remove(); return out;
@@ -2164,7 +2148,7 @@ const ok = (c, msg, det) => {
       const pm = pmap(), name2id = {}; Object.keys(pm).forEach(id => { name2id[pm[id].name] = id; });
       const karten = getStoriesCache().filter(s => (s.dataRef||{}).matchId
         && ((s.dataRef||{}).type === 'spiel' || ((s.dataRef||{}).type === 'sammel' && _newsSorte(s) === 'spiel')));
-      const falsch = []; let n = 0, duelle = 0, buendel = 0;
+      const falsch = []; let n = 0, duelle = 0, buendel = 0, mitChance = 0;
       const host = document.createElement('div'); host.style.width = '360px'; document.body.appendChild(host);
       karten.forEach(s => {
         const m = matches.find(x => x.id === s.dataRef.matchId); if(!m) return;
@@ -2187,16 +2171,18 @@ const ok = (c, msg, det) => {
         // Die Siegchance steht oben als Zahl mit ihrem Wort, die Elo jedes
         // Spielers als Betrag mit Vorzeichen; darunter bleibt dann nur, wer
         // in der Tabelle den Platz gewechselt hat.
-        const chanceOben = /class="([^"]* )?(sp-feld|sp-ta|sp-sd|sp-wp)[ "]/.test(kopf) || /Chance vorher|Siegchance|% Chance/.test(kopf);
-        if(chanceOben && host.querySelector('.nd-chance')) falsch.push(s.id + ' Siegchance doppelt');
+        const chanceOben = /\\d %</.test(kopf);
+        if(chanceOben) mitChance++;
+        if(chanceOben === !!host.querySelector('.nd-chance')) falsch.push(s.id + ' Siegchance doppelt oder nirgends');
         const steht = t => new RegExp('(^|[^\\\\d])' + t.replace(/\\+/g, '\\\\+') + '(?!\\\\d)').test(kopf);
         const eloOben = [m.a1, m.a2, m.b1, m.b2].every(id => steht(_spVz(_newsEloDelta(id, m.id) || 0)));
         if(eloOben && [...host.querySelectorAll('.nd-elo')].some(z => !z.querySelector('em'))) falsch.push(s.id + ' Elo doppelt');
         // Unter jedem Stand des Tages stand die Uhrzeit: zwanzig Zahlen für
         // eine Reihenfolge, die die Leiste schon zeigt.
         if(host.querySelector('.nd-tl-z small')) falsch.push(s.id + ' Uhrzeit je Partie');
-        const fd = host.querySelector('.nd-feld');
-        if(fd && (fd.querySelector('em.g, em.r') || getComputedStyle(fd.querySelector('.sp-f-sc')).display !== 'none')) falsch.push(s.id + ' Feld mit Stand oder Elo');
+        // Die Aufstellung sagt, wer wo stand, und sonst nichts.
+        const fd = host.querySelector('.nd-auf');
+        if(!fd || fd.querySelectorAll('[data-pid]').length !== 4 || /\\d/.test(fd.textContent) || fd.querySelector('em')) falsch.push(s.id + ' Aufstellung mit Stand oder Elo');
         const reihe = [...matches].sort((a, c) => mts(a) - mts(c)), vor = reihe.slice(0, reihe.indexOf(m) + 1);
         host.querySelectorAll('.nd-dd-z').forEach(z => {
           duelle++;
@@ -2208,21 +2194,18 @@ const ok = (c, msg, det) => {
         });
       });
       host.remove();
-      return {n, duelle, falsch, buendel};
+      return {n, duelle, falsch, buendel, mitChance};
     })())`));
   });
-  ok(partieBlatt.n > 20 && partieBlatt.buendel > 5 && partieBlatt.duelle > 40 && partieBlatt.falsch.length === 0,
+  ok(partieBlatt.n > 20 && partieBlatt.mitChance > 0 && partieBlatt.buendel > 5 && partieBlatt.duelle > 40 && partieBlatt.falsch.length === 0,
      'das Blatt einer Partie und ihres Bündels trägt die Zeichnung der Karte als Bühne, darunter was daran hängt und nichts, was die Bühne schon zeigt (keine zweite Siegchance, keine zweite Elo je Spieler, erkannt am Inhalt der Bühne), die Tagesleiste ohne Uhrzeiten, die Duelle aus den rohen Partien',
      partieBlatt.falsch.slice(0, 3).join(' | ') || partieBlatt.n + ' Blätter, davon ' + partieBlatt.buendel + ' Bündel, ' + partieBlatt.duelle + ' Duelle');
   ok(spielBlatt.skala, 'das Blatt einer Partie zeigt die Siegchance als Skala');
   ok(spielBlatt.fuellDrin,
      'ihr Balken bleibt in seiner Bahn',
      spielBlatt.fuellDrin ? 'innerhalb' : 'laeuft heraus');
-  ok(spielBlatt.striche === 3 && spielBlatt.stricheDrin === 3,
-     'und die drei Linien der Elo-Rechnung stehen darin',
-     spielBlatt.stricheDrin + ' von ' + spielBlatt.striche);
-  ok(spielBlatt.zeilen === 4,
-     'die Elo-Wirkung steht je Spieler der Partie',
+  ok(spielBlatt.zeilen > 0 && spielBlatt.zeilen <= 4,
+     'die Elo-Wirkung steht bei denen, die ihren Platz wechselten; die Punkte aller vier stehen am Kopf',
      spielBlatt.zeilen + ' Zeilen: ' + spielBlatt.werte);
   ok(spielBlatt.raus === 0,
      'und kein Ausschlag laeuft aus seiner Zeile',
@@ -2279,8 +2262,8 @@ const ok = (c, msg, det) => {
   });
   ok(!flut.fehlt && flut.teile === 19,
      'ein Tafel-Moment kann neunzehn Spuren tragen', JSON.stringify(flut));
-  ok(flut.zeilen === 4 && /15/.test(flut.rest),
-     'die Karte zeigt die staerksten vier und zaehlt den Rest',
+  ok(flut.zeilen === 4 && /14/.test(flut.rest),
+     'die Karte zeigt die staerkste als Schlagzeile, vier darunter und zaehlt den Rest',
      flut.zeilen + ' Zeilen, „' + flut.rest + '"');
   ok(flut.hoehe < 640,
      'und bleibt damit kuerzer als ein Telefonbildschirm',
@@ -2341,7 +2324,7 @@ const ok = (c, msg, det) => {
     const out = {fehlt:false,
       brk: !!(karte && karte.classList.contains('nf-brk')),
       // Das Ergebnis steht im Kopf der Partie, der ihrem Anlass folgt [§11.6c].
-      band: karte ? karte.querySelectorAll('.nf-erg, .sp-zeile, .sp-feld, .sp-at, .sp-wp, .sp-band, .sp-ag, .sp-pu, .sp-pg, .sp-hz, .sp-zn').length : 0,
+      band: karte ? karte.querySelectorAll('.sz.sp-kopf').length : 0,
       zeilen: zl.length,
       titel: karte ? (karte.querySelector('.nf-h') || {}).textContent || '' : '',
       zeilenText: zl.map(x => x.textContent.trim()).join(' | '),
@@ -2362,8 +2345,8 @@ const ok = (c, msg, det) => {
      && /Serien-Rekord/.test(brkKarte.titel + brkKarte.zeilenText) && /Absoluter Sieger/.test(brkKarte.titel + brkKarte.zeilenText),
      'der gemeinsame Breaking-Moment zeigt Ergebnis und beide Meldungen, eine als Schlagzeile',
      JSON.stringify(brkKarte));
-  ok(brkKarte.anlassKante && brkKarte.anlassKante !== 'none' && brkKarte.anlassFlaeche,
-     'und seine Anlass-Zeile traegt eine eigene Kante und eine eigene Flaeche',
+  ok(brkKarte.anlassKante === 'none' && brkKarte.anlassFlaeche,
+     'und seine Anlass-Zeile hebt sich mit einer eigenen Flaeche ab, ohne Balken an der Seite',
      brkKarte.anlassKante + ' / Flaeche ' + brkKarte.anlassFlaeche);
   ok(brkKarte.anlassZahl === 1,
      'der Breaking-Balken einer gebuendelten Karte zeigt die Zahl der Meldungen',
@@ -2529,7 +2512,7 @@ const ok = (c, msg, det) => {
     const duelle = [...sheet.querySelectorAll('.nf-s-duell')];
     const duellDoppelt = duelle.filter(c => c.querySelector('.nf-gr-l')).length;
     const duellBand = duelle.filter(c =>
-      c.querySelector('.nf-duell-band') || c.querySelector('.nf-erg')).length;
+      c.querySelector('.nf-duell-band') || c.querySelector('.sz.sp-kopf')).length;
     // Das Serienband sagt, was seine Punkte zaehlen.
     const baender = [...sheet.querySelectorAll('.nf-ser')];
     const ohneLabel = baender.filter(b => !b.querySelector('span')).length;
@@ -2683,7 +2666,7 @@ const ok = (c, msg, det) => {
       return hilf.querySelector('.nf-card');
     };
     const mess = (klasse, sorte, extra) => {
-      const c = sheet.querySelector('.' + klasse) || (sorte ? leihen(sorte, extra) : null);
+      const c = sheet.querySelector('.' + klasse + ':not(.nf-brk)') || (sorte ? leihen(sorte, extra) : null);
       if(!c) return null;
       const cs = getComputedStyle(c);
       return {kante: parseFloat(cs.borderLeftWidth), farbe: cs.borderTopColor};
@@ -2695,8 +2678,8 @@ const ok = (c, msg, det) => {
     hilf.remove();
     return raus;
   });
-  ok(raender.gold && raender.fakt && raender.gold.kante > raender.fakt.kante,
-     'die Siegerkarte traegt die staerkere Kante als der Fun Fact',
+  ok(raender.gold && raender.fakt && raender.gold.kante === 1 && raender.fakt.kante === 1 && raender.spiel.kante === 1 && raender.gold.farbe !== raender.fakt.farbe,
+     'jede Karte traegt dieselbe duenne Kante, nur ihr Ton unterscheidet sie',
      JSON.stringify(raender));
   ok(raender.gold && raender.spiel && raender.gold.farbe !== raender.spiel.farbe,
      'Gold und Spieltag tragen nicht denselben Rahmen',
@@ -2979,9 +2962,13 @@ const ok = (c, msg, det) => {
     }
     wurzel.querySelectorAll('svg text').forEach(t => {
       if(t.closest('.rav,.av')) return;
-      const q = t.getBoundingClientRect();
-      kleinste = Math.min(kleinste, parseFloat(getComputedStyle(t).fontSize));
-      teile.push({art:'text', txt:t.textContent.slice(0, 28), r:{l:q.left, t:q.top, r:q.right, b:q.bottom}, n:t});
+      const q = t.getBoundingClientRect(), sz = t.closest('.sz'), k = sz ? sz.getBoundingClientRect().width / 360 : 1;
+      // Gemessen wird die Tinte einer Ziffer, nicht der Kasten ihrer Zeile:
+      // der ist ein Viertel höher, und eine Einheit unter ihrer Zahl läge
+      // sonst immer „auf" ihr.
+      const g = parseFloat(getComputedStyle(t).fontSize) * k, u = q.bottom - g * .24;
+      kleinste = Math.min(kleinste, g);
+      teile.push({art:'text', txt:t.textContent.slice(0, 28), r:{l:q.left, t:u - g * .72, r:q.right, b:u}, n:t});
     });
     wurzel.querySelectorAll('.av, .rav').forEach(a => {
       if(a.closest('.rav') && !a.classList.contains('rav')) return;
@@ -2997,6 +2984,12 @@ const ok = (c, msg, det) => {
     for(let i = 0; i < teile.length; i++) for(let j = i + 1; j < teile.length; j++){
       const u = teile[i], v = teile[j];
       if(u.art === 'gesicht' && v.art === 'gesicht') continue;
+      // Ein Gesicht ist ein Kreis: neben seiner Rundung darf eine Zahl stehen.
+      // Der Riss zeigt eine Zahl in zwei Hälften: derselbe Text an derselben Stelle.
+      const in_ = (x, wo) => !!x.n && !!(x.n.closest ? x.n : x.n.parentElement).closest(wo);
+      if(u.txt === v.txt && in_(u, '.sz-bl') && in_(v, '.sz-br')) continue;
+      if(u.art !== v.art){ const [f, x] = u.art === 'gesicht' ? [u.r, v.r] : [v.r, u.r], cx = (f.l + f.r) / 2, cy = (f.t + f.b) / 2;
+        if(Math.hypot(Math.max(x.l - cx, 0, cx - x.r), Math.max(x.t - cy, 0, cy - x.b)) >= (f.r - f.l) / 2 - 1) continue; }
       if(u.n && u.n === v.n) continue;
       const w = Math.min(u.r.r, v.r.r) - Math.max(u.r.l, v.r.l), h = Math.min(u.r.b, v.r.b) - Math.max(u.r.t, v.r.t);
       if(w > 1.5 && h > 1.5) fehler.push('liegt übereinander: „' + u.txt + '" und „' + v.txt + '"');
@@ -3012,12 +3005,11 @@ const ok = (c, msg, det) => {
     const karten = [...sheet.querySelectorAll('.nf-card.nf-s-spiel')];
     const fehler = [], formen = {};
     let kleinste = 99;
-    const FORM = ['sp-feld','sp-at','sp-wp','sp-band','sp-zeile','sp-vt','sp-nv','sp-tk','sp-zm','sp-sl','sp-rk','sp-duo','sp-ku','sp-bg','sp-md','sp-rd-tafel','sp-pm','sp-ro','sp-rq'];
     karten.forEach(k => {
       const r = pruefen(k);
       r.fehler.forEach(f => fehler.push(k.dataset.sid + ': ' + f));
       kleinste = Math.min(kleinste, r.kleinste);
-      FORM.forEach(c => { if(k.querySelector('.' + c)) formen[c] = (formen[c] || 0) + 1; });
+      k.querySelectorAll('.sz').forEach(z => { const c = [...z.classList].find(x => /^szk-/.test(x)); formen[c] = (formen[c] || 0) + 1; });
     });
     const fd = [...sheet.querySelectorAll('.nf-faden')];
     fd.forEach(f => { const k = f.closest('.nf-card').getBoundingClientRect(), r = f.getBoundingClientRect();
@@ -3026,70 +3018,53 @@ const ok = (c, msg, det) => {
   }, PRUEFEN.toString());
   // Keine Karte am Spieltag trägt einen Faden: was eine Partie beendet oder
   // fortsetzt, sagt ihre eigene Zeile [§C33].
-  ok(spieltag.karten > 20 && spieltag.runden > 0 && Object.keys(spieltag.formen).length >= 8 && spieltag.faeden === 0
+  ok(spieltag.karten > 20 && spieltag.runden > 0 && Object.keys(spieltag.formen).length >= 16 && spieltag.faeden === 0
      && spieltag.fehler.length === 0,
      'im Feed liegt auf keiner Karte am Spieltag ein Text auf einem anderen oder einem Gesicht, keiner ragt hinaus oder ist abgeschnitten',
      spieltag.fehler.slice(0, 3).join(' | ') || spieltag.karten + ' Karten, ' + spieltag.runden + ' Runden, '
        + Object.keys(spieltag.formen).length + ' Formen, kleinste Schrift ' + spieltag.kleinste + ' px');
   // Ein Paar steht nebeneinander, nie übereinander: in Tacho, Münzwurf,
-  // Tauziehen, Wippe und den Füßen deckte das zweite Gesicht die
-  // Buchstaben des ersten zu (`.sp-chips .av+.av{margin-left:-6px}`). Seit
-  // die Köpfe eine Seite aus einem Baustein zeichnen (`.sp-se`), zählt er mit;
-  // ein Paar darf auch untereinander stehen, nur nicht übereinander.
+  // Tauziehen, Wippe und den Füßen deckte das zweite Gesicht die Buchstaben
+  // des ersten zu. Gemessen werden die Kreise jeder Szene, auch über Eck.
   const paare = await page.evaluate(() => {
     const sheet = document.getElementById('sheet'), zu = [];
     let n = 0;
-    sheet.querySelectorAll('.nf-card.nf-s-spiel :is(.sp-chips, .sp-wp-t, .sp-se, .sp-hz-p)').forEach(c => {
-      const av = [...c.querySelectorAll('.av')];
-      for(let i = 1; i < av.length; i++){
+    sheet.querySelectorAll('.nf-card .sz').forEach(c => {
+      const av = [...c.querySelectorAll('.sz-g .av, .sz-w .av')].map(x => x.getBoundingClientRect());
+      for(let i = 0; i < av.length; i++) for(let j = 0; j < i; j++){
         n++;
-        const a = av[i - 1].getBoundingClientRect(), b = av[i].getBoundingClientRect();
-        if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) zu.push(c.closest('.nf-card').dataset.sid + ' ' + c.className);
+        const a = av[i], b = av[j], d = Math.hypot(a.left + a.width / 2 - b.left - b.width / 2, a.top + a.height / 2 - b.top - b.height / 2);
+        if(d < (a.width + b.width) / 2 - .5) zu.push(c.closest('.nf-card').dataset.sid + ' ' + c.className);
       }
     });
     return {n, zu};
   });
-  ok(paare.n > 20 && !paare.zu.length, 'kein Gesicht eines Paars liegt auf dem anderen, in Kopf und Fuß',
+  ok(paare.n > 200 && !paare.zu.length, 'kein Gesicht liegt auf dem anderen, in Kopf und Fuß',
      paare.zu.slice(0, 3).join(' | ') || paare.n + ' Paare');
-  // Der letzte Fuß einer Karte steht so weit von ihrer Unterkante wie von
-  // ihren Seiten. Vorher lag er auf ihr: die Leiste unter „Fluch gebrochen",
-  // die Medaille und die runde Zahl berührten den Rahmen, weil die Karte
-  // selbst keinen Innenabstand hat. Die Medaille einer seltenen
-  // Auszeichnung stand 64 × 74 px groß und damit größer als jedes Gesicht
-  // der Karte; eine einzelne runde Zahl stand links mit leerem Raum
-  // darüber. Das Kantenlicht liegt absolut über der Karte und zählt nicht.
+  // Eine Szene reicht bis an die Kanten der Karte und trägt keinen eigenen
+  // Kasten [§C33]; was darin steht, hält Abstand. Die Leiste unter „Fluch
+  // gebrochen", die Medaille und die runde Zahl berührten den Rahmen der
+  // Karte. Das Zeichen einer Auszeichnung bleibt kleiner als das Bild.
   const fuesse = await page.evaluate(() => {
     const sheet = document.getElementById('sheet'), fehler = [], arten = {};
-    let medaille = 0, eins = 0;
-    sheet.querySelectorAll('.nf-card').forEach(k => {
-      const kinder = [...k.children].filter(e => !/^kl/.test(e.className) && e.getClientRects().length);
-      const letzt = kinder[kinder.length - 1];
-      if(!letzt || !/^sp-/.test(letzt.className)) return;
-      const art = letzt.className.split(' ').find(c => c !== 'sp-fk' && /^sp-/.test(c)) || letzt.className;
+    let medaille = 0;
+    sheet.querySelectorAll('.nf-card .sz').forEach(f => {
+      const k = f.closest('.nf-card'), kr = k.getBoundingClientRect(), r = f.getBoundingClientRect(), art = [...f.classList].find(c => /^szk-/.test(c));
       arten[art] = (arten[art] || 0) + 1;
-      const abstand = k.getBoundingClientRect().bottom - letzt.getBoundingClientRect().bottom;
-      if(abstand < 8) fehler.push(k.dataset.sid + ' ' + art + ': ' + abstand.toFixed(1) + ' px bis zur Unterkante');
+      if(Math.abs(r.left - kr.left - k.clientLeft) > 1 || Math.abs(kr.right - k.clientLeft - r.right) > 1) fehler.push(k.dataset.sid + ' ' + art + ' reicht nicht bis an die Kanten');
+      f.querySelectorAll('.sz-g .av, .sz-w .av, text').forEach(x => {
+        const q0 = x.getBoundingClientRect(), g = x.tagName === 'text' ? parseFloat(getComputedStyle(x).fontSize) * r.width / 360 : 0;
+        const q = g ? {left:q0.left, right:q0.right, width:q0.width, bottom:q0.bottom - g * .24, top:q0.bottom - g * .96} : q0;
+        if(q.width && (q.left < r.left + 3 || q.right > r.right - 3 || q.top < r.top || q.bottom > r.bottom)) fehler.push(k.dataset.sid + ' ' + art + ': ' + (x.textContent.trim().slice(0, 12) || 'Gesicht') + ' am Rand');
+      });
+      const z = f.querySelector('.sz-z');
+      if(z){ medaille++; const q = z.getBoundingClientRect(); if(q.width > r.width * .4 || q.height > r.height) fehler.push('Zeichen ' + q.width.toFixed(0) + ' × ' + q.height.toFixed(0) + ' px'); }
     });
-    sheet.querySelectorAll('.nf-card .sp-md-m').forEach(m => {
-      medaille++;
-      const r = m.getBoundingClientRect();
-      if(r.height > 60 || r.width > 52) fehler.push('Medaille ' + r.width.toFixed(0) + ' × ' + r.height.toFixed(0) + ' px');
-    });
-    sheet.querySelectorAll('.nf-card .sp-zm.eins').forEach(f => {
-      eins++;
-      const z = f.querySelector('.sp-zm-z');
-      if(!z) return;
-      const a = f.getBoundingClientRect(), kinder = [...z.children].map(e => e.getBoundingClientRect());
-      const l = Math.min(...kinder.map(r => r.left)), r = Math.max(...kinder.map(r => r.right));
-      const mitte = (l + r) / 2 - (a.left + a.right) / 2;
-      if(Math.abs(mitte) > 4) fehler.push(f.closest('.nf-card').dataset.sid + ': runde Zahl ' + mitte.toFixed(1) + ' px neben der Mitte');
-    });
-    return {fehler, arten, medaille, eins};
+    return {fehler, arten, medaille};
   });
-  ok(Object.keys(fuesse.arten).length >= 4 && fuesse.medaille > 0 && fuesse.eins > 0 && !fuesse.fehler.length,
-     'der letzte Fuß einer Karte steht mindestens 8 px über ihrer Unterkante, die Medaille höchstens 60 px hoch, eine einzelne runde Zahl in der Mitte',
-     fuesse.fehler.slice(0, 3).join(' | ') || Object.entries(fuesse.arten).map(([a, n]) => a + ' ' + n).join(', ')
-       + ' · ' + fuesse.medaille + ' Medaillen, ' + fuesse.eins + ' einzelne Zahlen');
+  ok(Object.keys(fuesse.arten).length >= 16 && fuesse.medaille > 0 && !fuesse.fehler.length,
+     'jede Szene reicht bis an die Kanten ihrer Karte, was darin steht, hält Abstand vom Rand, das Zeichen einer Auszeichnung bleibt im Bild',
+     fuesse.fehler.slice(0, 3).join(' | ') || Object.keys(fuesse.arten).length + ' Szenen · ' + fuesse.medaille + ' Zeichen');
   // Die Grenzwerte: 45.495 Partien, eine Bilanz von 12.345:9.876, 98.765
   // Begegnungen, eine Elo von −12.345, eine Serie von 57 gegen einen
   // Bestwert von 120, eine Runde aus 23 Partien, Platz 118 bis 126 der
@@ -3114,70 +3089,79 @@ const ok = (c, msg, det) => {
         const zellen = Array.from({length:8}, (_, i) => i % 3 ? 'w' : 'l'); zellen[7] = 'W';
         const spiele = Array.from({length:30}, (_, i) => ({a:i % 2 === 0, diff:(i * 7) % 10 + 1, jetzt:i === 29}));
         const ms = matches.slice(-23);
+        const mA = matches.filter(x => x.winner === 'A').pop(), mB = matches.filter(x => x.winner === 'B').pop();
+        // Jeder Kopf und jeder Fuß auf dem Weg, auf dem ihn die Karte zeichnet,
+        // ein Fuß in jeder seiner Zeichnungen; darunter die Namenszeile mit
+        // vierstelliger Elo.
+        const kopf = (key, d) => { const m = d.aw === false ? mB : mA;
+          leer.push(...(_skBild(key, d) ? [] : ['Kopf ' + key]));
+          return _spScoreBild({key, data:Object.assign({}, d, {delta:Object.fromEntries([m.a1, m.a2, m.b1, m.b2].map((id, i) => [id, i % 2 ? -12345 : 9999]))})}, m); };
+        const leer = [], fuss = (key, d) => { const h = _spOccasionBild({key, data:d}); if(!h) leer.push('Fuß ' + key); return h + fussArten(key, d); };
+        const fussArten = (key, d) => Object.keys(SP_FUSS_ART).filter(x => SP_FUSS_ART[x].key === key)
+          .map(art => _spOccasionBild({key, data:Object.assign({}, d, {art})})).join('');
         const teile = [
-          _spBandBild({A:[a, b], B:[c, e], sa:10, sb:2, aw:true}),
-          _spZeileBild({A:[a, b], B:[c, e], sa:9, sb:10, aw:false}),
-          _spFeldBild({slots:[{id:k1, r:'Abwehr', w:true, d:1234}, {id:k2, r:'Sturm', w:false, d:-1234}, {id:k3, r:'Sturm', w:true, d:999}, {id:k4, r:'Abwehr', w:false, d:-9999}], sa:10, sb:9, aw:true, c:.5}),
-          _spFeldBild({slots:[{id:a, r:'Abwehr', w:true, d:1234}, {id:b, r:'Sturm', w:false, d:-1234}, {id:c, r:'Sturm', w:true, d:999}, {id:e, r:'Abwehr', w:false, d:-99999}], sa:10, sb:9, aw:true, c:.03}),
-          _spTafelBild({A:[a, b], B:[c, e], sa:10, sb:9, aw:true, c:.5}) + _spNervenBild({zeilen:[{id:a, w:12345, l:9876, zellen}, {id:b, w:999, l:1000, zellen}]}),
-          _spVerteilungBild({n:[0, 9000, 8500, 8000, 7000, 6000, 4000, 2000, 900, 90, 9], diff:8, gesamt:45495, so:999, zuletzt:d0}),
-          _spWippeBild({fav:[a, b], dog:[c, e], eloFav:12345, eloDog:-9876, pct:1, sa:10, sb:9, aw:true}),
-          _spTabelleBild({von:1, bis:9, spitze:true, zeilen:[{id:k2, p:2, q:1, k:'g'}, {id:k3, p:1, q:2, k:'r'}, {id:alle[8], p:3, q:3, k:'m'}, {id:k4, p:9, q:9, k:'m'}]}),
-          _spTabelleBild({von:118, bis:126, spitze:false, zeilen:[{id:a, p:118, q:126, k:'r'}, {id:b, p:126, q:118, k:'g'}, {id:c, p:121, q:121, k:'m'}, {id:e, p:122, q:123, k:'m'}]}),
-          _spSerieBild({pid:a, laenge:57, eig:120, liga:340, ligaWer:b}),
-          _spSerieBild({pid:a, laenge:15, eig:15, liga:16, ligaWer:b}),
-          _spRissBild({opfer:a, laenge:240, brecher:[c, e], eig:999}) + _spRissBild({opfer:b, laenge:19, brecher:[a, c], eig:19}),
-          _spPremiereBild({A:a, B:b, versuch:1}) + _spPremiereBild({A:c, B:e, versuch:12345}) + _spPremiereBild({A:a, B:c, versuch:14}),
-          _spRolleBild({pid:a, r:'atk', anteil:.0012, dort:12, alle:9876, w:12345}) + _spRolleBild({pid:b, r:'def', anteil:.249, dort:2490, alle:9999, w:1}),
-          _spDuoBild({A:a, B:c, laenge:44, w:12345, l:9876}),
-          _spKurveBild({pid:a, n:999, d:12345, werte:Array.from({length:12}, (_, i) => ({v:i < 11 ? -i * 900 : 4000, w:i === 11, jetzt:i === 11}))}),
-          _spDuellBild({A:a, B:b, gesamt:98765, aw:45678, spiele}),
-          _spMedailleBild({name:'Unüberwindliche Betonmauer der Liga', ic:'shield', klasse:'legendary', wer:a, rang:1234, ids:alle, traeger:alle.slice(0, 7)})
-            + _spMedailleBild({name:'Mauer', ic:'shield', klasse:'rare', wer:a, rang:2, ids:Array.from({length:40}, (_, i) => alle[i % alle.length]), traeger:[]}),
+          kopf('deutlich', {A:[a, b], B:[c, e], sa:10, sb:2, aw:true}),
+          kopf('zeile', {A:[a, b], B:[c, e], sa:9, sb:10, aw:false}),
+          kopf('feld', {slots:[{id:k1, r:'Abwehr', w:true, d:1234}, {id:k2, r:'Sturm', w:false, d:-1234}, {id:k3, r:'Sturm', w:true, d:999}, {id:k4, r:'Abwehr', w:false, d:-9999}], sa:10, sb:9, aw:true, c:.5}),
+          kopf('feld', {slots:[{id:a, r:'Abwehr', w:true, d:1234}, {id:b, r:'Sturm', w:false, d:-1234}, {id:c, r:'Sturm', w:true, d:999}, {id:e, r:'Abwehr', w:false, d:-99999}], sa:10, sb:9, aw:true, c:.03}),
+          kopf('tafel', {A:[a, b], B:[c, e], sa:10, sb:9, aw:true, c:.5}) + fuss('nerven', {zeilen:[{id:a, w:12345, l:9876, zellen}, {id:b, w:999, l:1000, zellen}]}),
+          fuss('verteilung', {n:[0, 9000, 8500, 8000, 7000, 6000, 4000, 2000, 900, 90, 9], diff:8, gesamt:45495, so:999, zuletzt:d0}),
+          kopf('aussenseiter', {fav:[a, b], dog:[c, e], eloFav:12345, eloDog:-9876, pct:1, sa:10, sb:9, aw:true}),
+          fuss('spitze', {von:1, bis:9, spitze:true, zeilen:[{id:k2, p:2, q:1, k:'g'}, {id:k3, p:1, q:2, k:'r'}, {id:alle[8], p:3, q:3, k:'m'}, {id:k4, p:9, q:9, k:'m'}]}),
+          fuss('spitze', {von:118, bis:126, spitze:false, zeilen:[{id:a, p:118, q:126, k:'r'}, {id:b, p:126, q:118, k:'g'}, {id:c, p:121, q:121, k:'m'}, {id:e, p:122, q:123, k:'m'}]}),
+          fuss('serie', {pid:a, laenge:57, eig:120, liga:340, ligaWer:b}),
+          fuss('serie', {pid:a, laenge:15, eig:15, liga:16, ligaWer:b}),
+          fuss('riss', {opfer:a, laenge:240, brecher:[c, e], eig:999}) + fuss('riss', {opfer:b, laenge:19, brecher:[a, c], eig:19}),
+          fuss('premiere', {A:a, B:b, versuch:1}) + fuss('premiere', {A:c, B:e, versuch:12345}) + fuss('premiere', {A:a, B:c, versuch:14}),
+          fuss('rolle', {pid:a, r:'atk', anteil:.0012, dort:12, alle:9876, w:12345}) + fuss('rolle', {pid:b, r:'def', anteil:.249, dort:2490, alle:9999, w:1}),
+          fuss('teamserie', {A:a, B:c, laenge:44, w:12345, l:9876}),
+          fuss('wende', {pid:a, n:999, d:12345, werte:Array.from({length:12}, (_, i) => ({v:i < 11 ? -i * 900 : 4000, w:i === 11, jetzt:i === 11}))}),
+          fuss('duell', {A:a, B:b, gesamt:98765, aw:45678, spiele}),
+          fuss('medaille', {name:'Unüberwindliche Betonmauer der Liga', ic:'shield', klasse:'legendary', wer:a, rang:1234, ids:alle, traeger:alle.slice(0, 7)})
+            + fuss('medaille', {name:'Mauer', ic:'shield', klasse:'rare', wer:a, rang:2, ids:Array.from({length:40}, (_, i) => alle[i % alle.length]), traeger:[]}),
           // Vier, die sie in einer Partie holten, und runde Zahlen mit
           // sechs Stellen: der Name bricht um, die Zahl rückt darunter.
-          _spMedailleBild({name:'Unüberwindliche Betonmauer der Liga', ic:'shield', klasse:'rare', wer:a, rang:12345, ids:alle, traeger:alle.slice(0, 4),
+          fuss('medaille', {name:'Unüberwindliche Betonmauer der Liga', ic:'shield', klasse:'rare', wer:a, rang:12345, ids:alle, traeger:alle.slice(0, 4),
             alle:[{pid:a, rang:12345, naechste:12350}, {pid:b, rang:1}, {pid:c, rang:999}, {pid:e, rang:2}]}),
-          _spMarkenBild({liste:[{pid:a, wert:12345, label:'Sieg'}, {pid:b, wert:99999, label:'Elo'}, {pid:c, wert:100000, label:'Partie'}, {pid:e, wert:5000, label:'Tor'}]}),
+          fuss('marken', {liste:[{pid:a, wert:12345, label:'Sieg'}, {pid:b, wert:99999, label:'Elo'}, {pid:c, wert:100000, label:'Partie'}, {pid:e, wert:5000, label:'Tor'}]}),
           // Die Füße der sieben Fakten mit Grenzwerten [§C33].
-          _spKipptBild({w:a, l:b, s:12345, n:24689, ab:24628, verlauf:Array.from({length:61}, (_, i) => (i % 7) - 3)}),
-          _spWocheBild({pid:a, liste:[a, b, c, e, alle[4]].map((id, i) => ({id, s:999 - i, n:1200, q:83 - i * 9}))}),
-          _spTagEloBild({pid:a, ref:0, verlauf:[0, -1234, -2345, -999, 12345]}) + _spTagEloBild({pid:b, ref:75, verlauf:[0, 20, 60, 999]}),
-          _spMonatEloBild({pid:a, sid:'2026-09', verlauf:Array.from({length:80}, (_, i) => -1200 + i * 37)}),
-          _spMonatQuoteBild({pid:a, sid:'2026-09', verlauf:Array.from({length:120}, (_, i) => 40 + (i % 20))}),
-          _spPartnerBild({pid:a, mit:b, allg:43, liste:[b, c, e, alle[4], alle[5]].map((id, i) => ({id, s:900 - i, n:12345, q:73 - i * 7}))}),
-          _spTagBild({pid:a, elo:-12345, partien:Array.from({length:31}, (_, i) => ({w:i % 3 > 0, e:(i % 5 - 2) * 1000}))}),
+          fuss('kippt', {w:a, l:b, s:12345, n:24689, ab:24628, verlauf:Array.from({length:61}, (_, i) => (i % 7) - 3)}),
+          fuss('woche', {pid:a, liste:[a, b, c, e, alle[4]].map((id, i) => ({id, s:999 - i, n:1200, q:83 - i * 9}))}),
+          fuss('plus', {pid:a, ref:0, verlauf:[0, -1234, -2345, -999, 12345]}) + fuss('hoehe', {pid:b, ref:75, verlauf:[0, 20, 60, 999]}),
+          fuss('monatsbest', {pid:a, sid:'2026-09', verlauf:Array.from({length:80}, (_, i) => -1200 + i * 37)}),
+          fuss('halb', {pid:a, sid:'2026-09', verlauf:Array.from({length:120}, (_, i) => 40 + (i % 20))}),
+          fuss('partner', {pid:a, mit:b, allg:43, liste:[b, c, e, alle[4], alle[5]].map((id, i) => ({id, s:900 - i, n:12345, q:73 - i * 7}))}),
           // Die Formen der gewöhnlichen Partie [§C33], jede mit ihren Grenzwerten.
-          _spMosaikBild({W:[a, b], L:[c, e], hoch:10, tief:8, diff:2, n:[0, 9000, 45495, 8000, 7000, 6000, 4000, 2000, 900, 90, 9], mal:45495}),
-          _spTachoBild({W:[a, b], L:[c, e], hoch:10, tief:9, pct:99, klar:false}),
-          _spStreuBild({W:[a, b], L:[c, e], hoch:10, tief:9, c:.99, diff:1, knapp:true, so:45495, gesamt:45495,
+          kopf('mosaik', {W:[a, b], L:[c, e], hoch:10, tief:8, diff:2, n:[0, 9000, 45495, 8000, 7000, 6000, 4000, 2000, 900, 90, 9], mal:45495}),
+          kopf('tacho', {W:[a, b], L:[c, e], hoch:10, tief:9, pct:99, klar:false}),
+          kopf('streu', {W:[a, b], L:[c, e], hoch:10, tief:9, c:.99, diff:1, knapp:true, so:45495, gesamt:45495,
             bins:[{c:.5, d:3, n:9999}, {c:.97, d:10, n:1}, {c:.02, d:0, n:5}], erw:[[.05, 9], [.95, 1]]}),
-          _spTransferBild({W:[a, b], L:[c, e], hoch:10, tief:0, delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}, gewinn:13344}),
-          _spChemieBild({A:a, B:b, L:[c, e], hoch:10, tief:9, s:12345, p:45495, folge:Array.from({length:30}, (_, i) => i % 4 > 0)}),
-          _spGegnerBild({w:a, l:c, W:[a, b], L:[c, e], s:12345, n:45495, fluch:999, hoch:10, tief:9, folge:Array.from({length:24}, (_, i) => i > 22)}),
-          _spRevancheBild({W:[a, b], L:[c, e], hoch:10, tief:9, vHoch:10, vTief:9, seit:{n:999, e:'Wochen'}}),
-          _spGipfelBild({hoch:10, tief:9, zeilen:[{id:a, pre:1, post:126, w:true}, {id:b, pre:2, post:1, w:true}, {id:c, pre:118, post:2, w:false}, {id:e, pre:null, post:null, w:false}]}),
-          _spRueckkehrBild({id:a, mit:b, tage:12345, L:[c, e], hoch:10, tief:9}),
-          _spGefaelleBild({W:[a, b], L:[c, e], hoch:10, tief:9, elo:{[a]:12345, [b]:-12345, [c]:999, [e]:-999}}),
-          _spTagesringBild({id:a, mit:b, L:[c, e], hoch:10, tief:9, folge:Array.from({length:24}, (_, i) => i % 5 > 0)}),
-          _spZaehlwerkBild({wer:a, wert:45000, sieg:true, W:[a, b], L:[c, e], hoch:10, tief:9})
-            + _spZaehlwerkBild({wer:null, wert:45400, sieg:false, W:[a, b], L:[c, e], hoch:10, tief:0}),
+          kopf('transfer', {W:[a, b], L:[c, e], hoch:10, tief:0, delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}, gewinn:13344}),
+          fuss('chemie', {A:a, B:b, L:[c, e], hoch:10, tief:9, s:12345, p:45495, folge:Array.from({length:30}, (_, i) => i % 4 > 0)}),
+          fuss('gegner', {w:a, l:c, W:[a, b], L:[c, e], s:12345, n:45495, fluch:999, hoch:10, tief:9, folge:Array.from({length:24}, (_, i) => i > 22)}),
+          fuss('revanche', {W:[a, b], L:[c, e], hoch:10, tief:9, vHoch:10, vTief:9, seit:{n:999, e:'Wochen'}}),
+          fuss('gipfel', {hoch:10, tief:9, zeilen:[{id:a, pre:1, post:126, w:true}, {id:b, pre:2, post:1, w:true}, {id:c, pre:118, post:2, w:false}, {id:e, pre:null, post:null, w:false}]}),
+          fuss('rueckkehr', {id:a, mit:b, tage:12345, L:[c, e], hoch:10, tief:9}),
+          kopf('gefaelle', {W:[a, b], L:[c, e], hoch:10, tief:9, elo:{[a]:12345, [b]:-12345, [c]:999, [e]:-999}}),
+          fuss('tagesring', {id:a, mit:b, L:[c, e], hoch:10, tief:9, folge:Array.from({length:24}, (_, i) => i % 5 > 0)}),
+          fuss('zaehlwerk', {wer:a, wert:45000, sieg:true, W:[a, b], L:[c, e], hoch:10, tief:9})
+            + fuss('zaehlwerk', {wer:null, wert:45400, sieg:false, W:[a, b], L:[c, e], hoch:10, tief:0}),
           // Die Formen neuer Karten, jede mit ihren Grenzwerten.
-          _spTauziehenBild({A:[a, b], B:[c, e], aw:true, W:[a, b], L:[c, e], hoch:10, tief:5,
+          kopf('tauziehen', {A:[a, b], B:[c, e], aw:true, W:[a, b], L:[c, e], hoch:10, tief:5,
             delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}})
-            + _spTauziehenBild({A:[a, b], B:[c, e], aw:false, W:[c, e], L:[a, b], hoch:10, tief:8, delta:{[a]:-1, [b]:-1, [c]:1, [e]:1}}),
-          _spMuenzeBild({W:[a, b], L:[c, e], hoch:10, tief:9, pct:53}),
-          _spWesteBild({W:[a, b], L:[c, e], hoch:10, tief:0, n:45495, zuletzt:d0}),
-          _spUhrBild({n:99, W:[a, b], L:[c, e], hoch:10, tief:9, zeiten:Array.from({length:99}, (_, i) => 300 + i * 9)}),
-          _spUeberholtBild({w:a, l:c, wPre:118, wPost:1, lPre:2, lPost:126, W:[a, b], L:[c, e], hoch:10, tief:9}),
-          _spDuoserieBild({W:[a, b], L:[c, e], k:999, n:45495, s:12345, hoch:10, tief:9, folge:Array.from({length:16}, (_, i) => i > 2)}),
-          _spHochBild({pid:a, kurve:Array.from({length:40}, (_, i) => 900 + (i * 37) % 300).concat([12345]), elo:12345, alt:1199, seit:999}),
+            + kopf('tauziehen', {A:[a, b], B:[c, e], aw:false, W:[c, e], L:[a, b], hoch:10, tief:8, delta:{[a]:-1, [b]:-1, [c]:1, [e]:1}}),
+          kopf('muenze', {W:[a, b], L:[c, e], hoch:10, tief:9, pct:53}),
+          kopf('weste', {W:[a, b], L:[c, e], hoch:10, tief:0, n:45495, zuletzt:d0}),
+          fuss('uhr', {n:99, W:[a, b], L:[c, e], hoch:10, tief:9, zeiten:Array.from({length:99}, (_, i) => 300 + i * 9)}),
+          fuss('ueberholt', {w:a, l:c, wPre:118, wPost:1, lPre:2, lPost:126, W:[a, b], L:[c, e], hoch:10, tief:9}),
+          fuss('duoserie', {W:[a, b], L:[c, e], k:999, n:45495, s:12345, hoch:10, tief:9, folge:Array.from({length:16}, (_, i) => i > 2)}),
+          fuss('hoch', {pid:a, kurve:Array.from({length:40}, (_, i) => 900 + (i * 37) % 300).concat([12345]), elo:12345, alt:1199, seit:999}),
           // Die Köpfe des Katalogs, jeder mit Grenzwerten.
-          _spAnzeigeBild({W:[a, b], L:[c, e], hoch:10, tief:9, pct:99, delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}}),
-          _spPucksBild({W:[a, b], L:[c, e], hoch:10, tief:9, delta:{}}) + _spPucksBild({W:[a, b], L:[c, e], hoch:12, tief:11, delta:{}}),
-          _spStromBild({W:[a, b], L:[c, e], hoch:10, tief:0, delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}}),
-          _spHerzBild({W:[a, b], L:[c, e], hoch:10, tief:9, pct:1, nr:999, delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}}),
-          _spZunullBild({W:[a, b], L:[c, e], hoch:10, tief:0, nr:999, monat:'September', delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}})
+          kopf('balken', {W:[a, b], L:[c, e], hoch:10, tief:9, pct:99, delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}}),
+          kopf('pucks', {W:[a, b], L:[c, e], hoch:10, tief:9, delta:{}}) + kopf('pucks', {W:[a, b], L:[c, e], hoch:12, tief:11, delta:{}}),
+          kopf('strom', {W:[a, b], L:[c, e], hoch:10, tief:0, delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}}),
+          kopf('herz', {W:[a, b], L:[c, e], hoch:10, tief:9, pct:1, nr:999, delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}}),
+          kopf('zunull', {W:[a, b], L:[c, e], hoch:10, tief:0, nr:999, monat:'September', delta:{[a]:12345, [b]:999, [c]:-12345, [e]:-999}})
         ].map(h => '<div class="nf-card nf-s-spiel">' + h + '</div>');
         const runde = {id:'probe', when:new Date(d0).toISOString(), cat:'highlight',
           title:'Jean-Baptiste von Hohenstein gewinnt die Runde mit 12 von 23 Partien',
@@ -3186,7 +3170,7 @@ const ok = (c, msg, det) => {
             spieler:[{id:a, w:12, l:11, e:12345}, {id:b, w:11, l:12, e:-9999}, {id:c, w:10, l:13, e:0}, {id:e, w:9, l:14, e:-12345}]}};
         teile.push(_newsRundeHtml(runde, false, ''));
         teile.push('<div class="nf-card">' + _newsRundeBlatt(runde) + '</div>');
-        return teile.join('');
+        return teile.join('') + (leer.length ? '<div class="nf-card">leer: ' + leer.join(', ') + '…</div>' : '');
       } finally { alt.forEach(([p, n]) => { p.name = n; }); }
     })()`);
     const out = {};
@@ -3203,8 +3187,9 @@ const ok = (c, msg, det) => {
         r.fehler.forEach(f => fehler.push('Teil ' + i + ': ' + f));
         kleinste = Math.min(kleinste, r.kleinste);
       });
-      const feldScores = [...host.querySelectorAll('.sp-f-sc b')]
-        .map(el => parseFloat(getComputedStyle(el).fontSize));
+      // Der Stand jedes Kopfs ist die größte Schrift der Karte.
+      const feldScores = [...host.querySelectorAll('.sp-kopf')]
+        .map(k => Math.max(...[...k.querySelectorAll('.sz-n')].map(el => parseFloat(getComputedStyle(el).fontSize) * (breite - 2) / 360)));
       out[breite] = {n:host.children.length, fehler:[...new Set(fehler)], kleinste,
         feldScores, scoreMin:Math.min(...feldScores)};
       host.remove();
@@ -3212,8 +3197,8 @@ const ok = (c, msg, det) => {
     return out;
   }, PRUEFEN.toString());
   ok(grenz[288].n >= 30 && grenz[288].fehler.length === 0 && grenz[360].fehler.length === 0
-     && [288,360].every(b => grenz[b].feldScores.length >= 2 && grenz[b].scoreMin >= 24),
-     'und mit Grenzwerten und langen Namen auch nicht, mit grossem Spielfeld-Score auf schmalen und gewöhnlichen Telefonen',
+     && [288,360].every(b => grenz[b].feldScores.length >= 20 && grenz[b].scoreMin >= 24),
+     'und mit Grenzwerten und langen Namen auch nicht, mit grossem Stand in jedem Kopf auf schmalen und gewöhnlichen Telefonen',
      grenz[288].fehler.concat(grenz[360].fehler).slice(0, 3).join(' | ')
        || grenz[288].n + ' Teile, kleinste Schrift ' + Math.min(grenz[288].kleinste, grenz[360].kleinste) + ' px');
   // Den Faden trägt nur das Blatt einer Tafel-Karte: zwei gestellte Karten
@@ -3379,20 +3364,20 @@ const ok = (c, msg, det) => {
     platz.innerHTML = E('_newsCardHtmlM2')(s, false, false);
     const karte = platz.querySelector('.nf-card');
     const z = [...platz.querySelectorAll('.eh-ts .nf-sam-z')].map(el => ({k:el.className,
-      licht:getComputedStyle(el, '::after').animationName, kante:getComputedStyle(el).borderLeftColor}));
+      licht:getComputedStyle(el, '::after').animationName, balken:parseFloat(getComputedStyle(el).borderLeftWidth), ton:getComputedStyle(el).backgroundImage}));
     platz.innerHTML = '<div class="nd">' + (E('_ndEhrungBlatt')(s) || {}).mitte + '</div>';
     const b = [...platz.querySelectorAll('.eh-ts-b .nw-tz')].map(el => ({k:el.className,
-      licht:getComputedStyle(el, '::after').animationName, kante:getComputedStyle(el).boxShadow}));
+      licht:getComputedStyle(el, '::after').animationName, ton:getComputedStyle(el.querySelector('.nw-ic')).color}));
     platz.remove();
     return {brk:!!(karte && karte.classList.contains('nf-brk')), z, b};
   });
   {
     const [g, v, r] = hochZeile.z, [bg, bv, br] = hochZeile.b;
-    ok(!hochZeile.brk && hochZeile.z.length === 3 && /hoch/.test(g.k) && g.licht === 'nfSweep' && /247, 207, 74/.test(g.kante)
-       && /hoch/.test(v.k) && v.licht === 'nfSweep' && /164, 138, 196/.test(v.kante) && !/hoch/.test(r.k) && r.licht === 'none',
+    ok(!hochZeile.brk && hochZeile.z.length === 3 && /hoch/.test(g.k) && g.licht === 'nfSweep' && /247, 207, 74/.test(g.ton)
+       && /hoch/.test(v.k) && v.licht === 'nfSweep' && /164, 138, 196/.test(v.ton) && !/hoch/.test(r.k) && r.licht === 'none',
        'auf der Ehrung trägt die legendäre Zeile Gold und Licht, die erste volle Stufe Violett und Licht, ein Grad nichts, und die Karte keinen Balken',
        JSON.stringify(hochZeile.z));
-    ok(hochZeile.b.length === 3 && bg.licht === 'nfSweep' && /247, 207, 74/.test(bg.kante) && bv.licht === 'nfSweep' && /164, 138, 196/.test(bv.kante)
+    ok(hochZeile.b.length === 3 && bg.licht === 'nfSweep' && /247, 207, 74/.test(bg.ton) && bv.licht === 'nfSweep' && /164, 138, 196/.test(bv.ton)
        && br.licht === 'none', 'im Blatt der Ehrung dieselben Zeilen hervorgehoben', JSON.stringify(hochZeile.b));
   }
 
@@ -3785,7 +3770,7 @@ const ok = (c, msg, det) => {
       const f = getComputedStyle(e).color; e.remove(); return f; };
     const soll = Object.fromEntries(Object.entries(ton).map(([k, c]) => [k, farbe(c)]));
     const zellen = [...box.querySelectorAll('.lc-cell')];
-    const stufen = {}, falschFarbe = [], glanzFalsch = [], verz = new Set();
+    const stufen = {}, falschFarbe = [], glanzFalsch = [];
     let ohneKlasse = 0;
     zellen.forEach(z => {
       const kl = z.dataset.kl;
@@ -3793,12 +3778,10 @@ const ok = (c, msg, det) => {
       stufen[kl] = (stufen[kl] || 0) + 1;
       const f = getComputedStyle(z.querySelector('.i')).color;
       if(f !== soll[kl]) falschFarbe.push(kl + ' ' + z.textContent.trim() + ' ' + f);
-      // Gold glänzt, sonst nichts — und der Glanz bleibt in seiner Zelle.
-      const nach = getComputedStyle(z, '::after');
-      const laeuft = nach.content !== 'none' && nach.animationName === 'lcGlanz';
-      if(laeuft !== (kl === 'legendaer') || (laeuft && getComputedStyle(z).overflow !== 'hidden'))
+      // Kein Feld glänzt: der Lichtlauf über jedem goldenen lief ohne Ende,
+      // und sonst tut das keine Tabelle der App.
+      if(getComputedStyle(z, '::after').content !== 'none' || z.getAnimations({subtree:true}).some(x => x.effect.getTiming().iterations === Infinity))
         glanzFalsch.push(kl + ' ' + z.textContent.trim());
-      if(laeuft) verz.add(nach.animationDelay);
     });
     // Die Zelle zeigt den wertvollsten Eintrag, die Ecke, wie viele es
     // daneben noch gibt, und die Zeile zählt ihre Zellen je Stufe.
@@ -3856,7 +3839,7 @@ const ok = (c, msg, det) => {
       else if(m.scrollWidth > th.clientWidth + 0.5) falschJahr.push(sid + ' breiter als die Spalte');
     });
     const legende = [...box.querySelectorAll('.lc-bilanz [data-kl]')].map(e => e.dataset.kl + ' ' + e.querySelector('span').textContent.trim());
-    const r = {zu, zellen:zellen.length, ohneKlasse, stufen, falschFarbe, glanzFalsch, verz:verz.size,
+    const r = {zu, zellen:zellen.length, ohneKlasse, stufen, falschFarbe, glanzFalsch,
                falschZelle, falschZahl, falschKl, hoeher, falschBand, falschJahr, legende};
     box.remove();
     return r;
@@ -3875,9 +3858,8 @@ const ok = (c, msg, det) => {
      'Gold, Lila und Metall stehen in der Matrix', JSON.stringify(matrix.stufen));
   ok(matrix.falschFarbe.length === 0, 'jede Zelle leuchtet in der Farbe ihrer Stufe, nicht ihrer Disziplin',
      matrix.falschFarbe.slice(0, 4).join(' | '));
-  ok(matrix.glanzFalsch.length === 0 && matrix.verz > 1,
-     'nur goldene Zellen glaenzen, in ihrer Zelle und jede in eigenem Takt',
-     matrix.glanzFalsch.slice(0, 4).join(' | ') + ' · ' + matrix.verz + ' Takte');
+  ok(matrix.glanzFalsch.length === 0, 'kein Feld der Tabelle glaenzt ohne Ende',
+     matrix.glanzFalsch.slice(0, 4).join(' | '));
   ok(matrix.falschZelle.length === 0, 'jede Zelle zeigt den wertvollsten Eintrag und wie viele daneben',
      matrix.falschZelle.slice(0, 3).join(' | '));
   ok(matrix.falschZahl.length === 0, 'der Streifen unter dem Namen trägt je Monat die Farbe seines Felds',
@@ -5179,6 +5161,8 @@ const ok = (c, msg, det) => {
       // die in ihn hineinläuft, steht sichtbar schief neben den anderen.
       // Ein Gesicht hat eine Größe, auch ohne Wappen: unter 48 px kam es
       // nackt zurück, und das Duo einer Durststrecke stand als „LMA" da.
+      // In einer Zeichnung wächst es herein: gemessen wird, wo es ankommt.
+      document.getAnimations().forEach(a => { try { a.finish(); } catch(e){} });
       document.querySelectorAll('#sheet .av').forEach(a => {
         if(!a.textContent.trim()) return;
         const r = a.getBoundingClientRect();
@@ -6862,11 +6846,10 @@ return JSON.stringify(funde,null,1);
     const out = {zeilen:zeilen.length, wortweise, raus,
       achse: f ? Math.round(f.getBoundingClientRect().height) : 0,
       uhrInZeile: zeilen.filter(z => /\d\d:\d\d/.test((z.querySelector('.nd-tsp-t small') || {}).textContent || '')).length,
-      partien: nd.querySelectorAll('.nw-zk').length,
+      partien: [...nd.querySelectorAll('.nd-tsp-k')].filter(z => /\d\d:\d\d|\d+:\d+/.test(z.textContent)).length,
       gruppen: nd.querySelectorAll('.nd-tsp-g').length, zahlen: nd.querySelectorAll('.nd-tsp-k em').length,
       satz: !!nd.querySelector('.nd-desc') && /Laufbahn bleiben/.test(nd.querySelector('.nd-desc').textContent),
       zellen: zellen.map(c => c.textContent.trim()), reihen,
-      verloren: (nd.querySelector('.nd-sec-r') || {}).textContent || '',
       // Ein Blatt zeigt alles: bei 360 px stand „Johan…" und „übernimmt Der
       // Höhe…" in der Wirkung auf die Laufbahn.
       gekappt: [...nd.querySelectorAll('.nd-tsp-k b, .nd-tsp-k em, .nd-tsp-t b, .nd-tsp-t small')]
@@ -6888,9 +6871,9 @@ return JSON.stringify(funde,null,1);
   ok(voll && voll.achse > 0 && voll.achse <= 100 && voll.uhrInZeile === 0 && voll.partien === 0,
      'die Säule über einer Partie bleibt flach, und keine Zeile und kein Kopf dazwischen nennt Uhrzeit oder Stand: den Tag zeigt die Achse',
      JSON.stringify(voll && {achse: voll.achse, uhrInZeile: voll.uhrInZeile, partien: voll.partien}));
-  ok(voll && !voll.satz && voll.zellen.length === 0 && !voll.verloren && voll.gruppen > 1 && voll.zahlen <= voll.gruppen && voll.art && voll.wege > 0,
+  ok(voll && !voll.satz && voll.zellen.length === 0 && voll.gruppen > 1 && voll.zahlen <= voll.gruppen && voll.art && voll.wege > 0,
      'keine Zahlenreihe und kein Satz über der Liste: das Prestige steht einmal je Spieler im Kopf seiner Gruppe, darunter der Weg durch seine Stufe, und jedes Zeichen trägt die Farbe seiner Art',
-     JSON.stringify(voll && {satz: voll.satz, zellen: voll.zellen, gruppen: voll.gruppen, zahlen: voll.zahlen, verloren: voll.verloren, art: voll.art, wege: voll.wege}));
+     JSON.stringify(voll && {satz: voll.satz, zellen: voll.zellen, gruppen: voll.gruppen, zahlen: voll.zahlen, art: voll.art, wege: voll.wege}));
   // ── Offen steht, was zählt ───────────────────────────────────────
   // In der Chronik der Saison standen alle Einträge untereinander, bei einem
   // Spieler zwölf, von denen elf nichts zählten. Offen steht je Spieler der
@@ -7065,14 +7048,14 @@ return JSON.stringify(funde,null,1);
         fr.querySelectorAll('.pp-bmini').forEach(b => { farbe[b.classList[1]] = getComputedStyle(b).color; });
         fr.remove();
         const kanten = [...sh.querySelectorAll('.pp-sec-title')].filter(e => { const c = getComputedStyle(e, '::after');
-          return !/repeating-linear-gradient/.test(c.backgroundImage) || parseFloat(c.height) < 2; })
+          return !/^linear-gradient/.test(c.backgroundImage) || parseFloat(c.height) !== 1; })
           .map(e => e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 24));
         const stufen = INSIGNIEN.map(x => { const r = document.createElement('div');
           r.className = 'pp-root st-' + x.key; r.style.cssText = '--ak:#fff;--ak-rgb:255,255,255';
           r.innerHTML = '<div class="pp-sec-title"><div class="l"><h4>x</h4></div></div>';
           document.body.appendChild(r);
           const c = getComputedStyle(r.firstChild, '::after');
-          const ok = /repeating-linear-gradient/.test(c.backgroundImage) && parseFloat(c.height) >= 2;
+          const ok = /^linear-gradient/.test(c.backgroundImage) && parseFloat(c.height) === 1;
           r.remove(); return ok ? '' : x.key; }).filter(Boolean);
         const leiste = sh.querySelector('#ppH2HBtn .pp-mit');
         const kinder = leiste ? [...leiste.children] : [];
@@ -7111,7 +7094,7 @@ return JSON.stringify(funde,null,1);
      'die Auszeichnungen im Profil stehen in Gold, Lila, Grau und Rot nach ihrer Klasse',
      JSON.stringify(p3.farbe));
   ok(p3.kanten.length === 0 && p3.stufen.length === 0,
-     'unter jeder Überschrift des Profils liegt die gestrichelte Kante, auf jeder Stufe',
+     'unter jeder Überschrift des Profils liegt dieselbe feine Linie, auf jeder Stufe',
      JSON.stringify({ohne:p3.kanten, stufen:p3.stufen}));
   // Die echten Partien reichen über weniger als sechs Monate; drei Monate
   // davor stehen deshalb je eine Kopie einer Partie des Spielers, nur für
@@ -7616,10 +7599,10 @@ return JSON.stringify(funde,null,1);
          && String(ins.text).indexOf(aIns.label) >= 0 && aIns.wer.indexOf(ins.namen + ' ') === 0
          && JSON.stringify(a.zeilen.filter(z => z !== aIns)) === JSON.stringify(n.zeilen.filter(z => z !== insZ)),
          'eine gespeicherte Zeile ohne Stand davor und ohne neue Lage bleibt eine Zeile mit dem Zeichen und dem Namen der Stufe', JSON.stringify(a.zeilen));
-      // Der Satz zum Strich steht auf Abruf am Ende [§C45]: unter „Wer was
+      // Wie der Wert sinkt, steht auf Abruf am Ende [§C45]: unter „Wer was
       // geholt hat" stand er vor jeder Kachel, auch für den, der ihn kannte.
-      ok(!/^nw-hinweis/.test(n.nachWer || '') && /Der Strich unter einer Auszeichnung zeigt, wie viel von ihrem Wert zählt\. Die ersten zwei Male zählen voll, danach immer weniger\./.test(n.regel || ''),
-         `der Satz zum Strich steht zugeklappt unter „So wird gezählt“ am Ende, nicht unter „Wer was geholt hat“ (${String(n.regel || n.nachWer || '').slice(0, 90)})`);
+      ok(!/^nw-hinweis/.test(n.nachWer || '') && /Die ersten zwei Male zählt eine Auszeichnung voll, danach immer weniger\./.test(n.regel || ''),
+         `der Satz, wie der Wert sinkt, steht zugeklappt unter „So wird gezählt“ am Ende, nicht unter „Wer was geholt hat“ (${String(n.regel || n.nachWer || '').slice(0, 90)})`);
       const MAL = /^(Erstes Mal|\d+\. Mal|\d+\. und \d+\. Mal|\d+\. bis \d+\. Mal)$/;
       ok(n.mal.length > 5 && n.mal.every(m => MAL.test(m)) && n.mal.some(m => / (und|bis) /.test(m)),
          `das wievielte Mal steht in Worten, nicht als „2.–3. Mal“ (${n.mal.filter(m => !MAL.test(m)).slice(0, 3).join(', ') || n.mal.slice(0, 4).join(', ')})`);

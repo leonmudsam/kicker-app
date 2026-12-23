@@ -365,15 +365,14 @@ function _ndMitteRoh(s){
           const text = titel === t.text ? '' : t.text;
           return `<div class="nw-zeile${t.neg ? ' neg' : ''}"${ziel ? ziel + ' style="cursor:pointer"'
               : (t.pids && t.pids[0]) ? ` data-pid="${esc(t.pids[0])}" style="cursor:pointer"` : ''}>
-              <div class="nw-zeile-kopf">${t.ic
-                ? `<i class="nw-ic">${svgI(t.ic)}</i>` : ''}<span class="nw-label">${
+              ${t.ic ? `<i class="nw-ic">${svgI(t.ic)}</i>` : ''}<div class="nw-zt"><div class="nw-zeile-kopf"><span class="nw-label">${
                 esc(titel || '')}</span>${
                 t.klasse ? `<b class="nw-kl">${esc(t.klasse)}</b>` : ''}${
                 t.marke ? `<b class="nw-mk">${esc(t.marke)}</b>` : ''}${
                 t.wert ? `<span class="nw-wert">${esc(t.wert)}</span>` : ''}</div>
               ${zeit ? `<div class="nw-satz num">${esc(zeit)}</div>` : ''}
               ${jeZeileBand && t.matchId ? _newsMatchVsBlock(t.matchId) : ''}
-              ${_ndNeu(text) ? `<div class="nw-satz">${esc(text)}</div>` : ''}
+              ${_ndNeu(text) ? `<div class="nw-satz">${esc(text)}</div>` : ''}</div>
             </div>`;
         };
         // ── Ein Bereich für die Wirkung, nicht einer je Zeile ───────────
@@ -621,7 +620,7 @@ function _ndMitteRoh(s){
       }
       case 'rivalry': {
         // Live-Bilanz aus matches berechnen — günstig, da rivalry-Stories selten sind.
-        const h2h = _newsH2HRecord(d.a, d.b);
+        const h2h = _newsH2HRecord(d.a, d.b, s);
         return `<div class="nd-section">Die Kontrahenten</div>
           <div class="nd-vs">
             <div class="nd-vs-p" data-pid="${esc(d.a)}">
@@ -770,7 +769,7 @@ function _ndMitteRoh(s){
           + band + gitter + zeit;
       }
       case 'rivalry_milestone': {
-        const h2h = _newsH2HRecord(d.a, d.b);
+        const h2h = _newsH2HRecord(d.a, d.b, s);
         return `<div class="nd-section">Historische Bilanz</div>
           <div class="nd-vs">
             <div class="nd-vs-p" data-pid="${esc(d.a)}">
@@ -793,7 +792,7 @@ function _ndMitteRoh(s){
       // zeigte ihr Blatt nur Kopf und Satz — NULL Zeichen Mitte. Jedes trägt
       // die eine Zahl, um die es geht, groß, und daneben, wogegen sie misst.
       case 'fluch': {
-        const h2h = _newsH2HRecord(d.pid, d.gegen);
+        const h2h = _newsH2HRecord(d.pid, d.gegen, s);
         return `<div class="nd-section">Die Niederlagen davor</div>
           ${_newsSerienBand(d.n, true)}
           <div class="nd-section">Die Bilanz gegeneinander</div>

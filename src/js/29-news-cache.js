@@ -1471,54 +1471,19 @@ function _consolidateStoriesLegacy(list){
         + `${mz ? 'Bestmarken' : 'Bestmarke'} aus den letzten Partien. `
         + `${mz ? 'Sie halten' : 'Sie hält'}, solange das Fenster reicht.`;
     } else if(istTafel){
-      const bilder = [];
-      // Ein Ausbau ist keine gewechselte Bestmarke. Gezaehlt waren beide
-      // zusammen, und damit stand „elf Bestmarken" ueber einem Moment, in
-      // dem zwei den Halter wechselten und neun von ihrem eigenen Halter
-      // verbessert wurden — wer nichts abgegeben hat, hat nichts abgegeben
-      // [§C33].
-      const nr = teile.filter(t => ((t.dataRef || {}).type || '').indexOf('rekord_') === 0
-        && (t.dataRef || {}).type !== 'rekord_gesteigert').length;
-      const na = teile.filter(t => (t.dataRef || {}).type === 'rekord_gesteigert').length;
-      const nc = teile.filter(t => ((t.dataRef || {}).type || '').indexOf('chronik_') === 0).length;
-      // Zahlwort, nicht Ziffer: „Eine Bestmarke und 2 Monatschroniken"
-      // mischte beides in einem Satz.
-      if(nr) bilder.push(nr === 1 ? 'eine Bestmarke' : `${_zahlwortDe(nr)} Bestmarken`);
-      if(na) bilder.push(na === 1 ? 'ein Ausbau' : `${_zahlwortDe(na)} Ausbauten`);
-      if(nc) bilder.push(nc === 1 ? 'eine Monatschronik' : `${_zahlwortDe(nc)} Monatschroniken`);
-      const bild = _namenListe(bilder.length ? bilder : ['mehrere Laufbahnen']);
-      // ── Der Satz zaehlt nicht dreimal und behauptet keinen Moment ──
-      // Er hiess „Ein Moment, 8 Spuren: 5 Ausbauten und drei Monatschroniken
-      // ordnen die Ewige Tafel neu." Drei Fehler in einer Zeile: „Ein
-      // Moment" ist falsch, weil ein Tafel-Moment den ganzen Spieltag
-      // umfasst und seine Zeilen gemessen 14:09 und 14:32 tragen; „8 Spuren"
-      // ist eine Floskel und zaehlt dasselbe wie die Aufzaehlung dahinter;
-      // und „8" als Ziffer neben „drei" als Wort mischt beide Schreibweisen
-      // im selben Satz [§C27]. Uebrig bleibt, was passiert ist, und der
-      // Zeitraum, fuer den es gilt.
-      // ── Und er nennt, was am Ende haengenblieb ────────────────────
-      // Die Aufzaehlung bleibt: der grosse Wert zaehlt nur die Wechsel, und
-      // ein Ausbau steht sonst nirgends auf der Karte [§C33]. Dazu kommt die
-      // eine Zahl, die die Karte bisher nicht nannte — was die Tafel fuer
-      // die Laufbahn gebracht hat. Gezaehlt wird, was die Namen darunter
-      // tragen (`_tafelPrestige`, Rekorde und Monatschroniken): die Summe
-      // enthielt auch die Auszeichnungen des Tages und war groesser als
-      // alle Zahlen der Karte zusammen.
-      const plusTafel = (function(){
-        let p = 0; const gez = {};
-        teile.forEach(t => {
-          const lb = (t.dataRef || {}).laufbahn || {};
-          Object.keys(lb).forEach(pid => {
-            if(gez[pid]) return; gez[pid] = 1;
-            p += Math.max(0, _tafelPrestige(lb[pid]));
-          });
-        });
-        return p;
-      })();
-      neuText = `${bild.charAt(0).toUpperCase() + bild.slice(1)}: `
-        + (plusTafel
-            ? `für die Laufbahn bleiben ${plusTafel} Prestige.`
-            : `der Spieltag ordnet die Ewige Tafel neu.`);
+      // Die Schlagzeile ist die stärkste Zeile, dieselbe, die der Kopf zeichnet
+      // (`_tafelVorn`), der Satz nennt, wer sonst noch etwas holte. Über jeder
+      // Tafel-Karte stand „Stefan, Anton und drei weitere bewegen die Ewige
+      // Tafel" und darunter eine Zählung („Fünf Bestmarken, ein Ausbau und
+      // drei Monatschroniken: für die Laufbahn bleiben 164 Prestige."): jeden
+      // Spieltag dieselbe Karte mit anderen Zahlen, und was wirklich geschah,
+      // stand klein in den Zeilen. Wer wie viel Prestige bekam, zeichnet der
+      // Fuß (`_tafelBilanz`), die Zählung nach Art steht im Blatt.
+      const vorn = _tafelVorn(teile, t => (t.dataRef || {}).type), rest = teile.filter(t => t !== vorn);
+      const wer = _pidsVon(vorn), andere = [...new Set(rest.flatMap(_pidsVon))].filter(id => pm[id]);
+      neuTitel = _achseZeile(vorn);
+      neuText = `Dazu ${rest.length === 1 ? 'kommt ein weiterer Eintrag' : `kommen ${_zahlwortDe(rest.length)} weitere Einträge`}`
+        + `${andere.length ? ` für ${_namenKurz(andere.map(nameOf))}` : ''}.`;
     } else {
       const namen = pids.map(nameOf);
       const wer = namen.length ? _namenKurz(namen, 3) : 'die Beteiligten';
@@ -1730,20 +1695,7 @@ function _consolidateStoriesLegacy(list){
       id: 'sammel_' + g.key.replace(/\|/g, '_'),
       cat: istTafel ? 'tafel' : kopf.cat,
       ic: kopf.ic,
-      // Der Titel muss den Tag benennen, an dem es passiert ist. „Zwei Wechsel
-      // an der Ewigen Tafel" stand sonst wortgleich über zwei Karten aus zwei
-      // Monaten, und keine der beiden nannte einen Namen.
-      // Einer bewegt, mehrere bewegen. „Martin bewegen die Ewige Tafel"
-      // stand ueber einer Karte mit einem einzigen Namen.
-      // Und die Ueberschrift nennt ALLE: sie zeigte zwei von drei Namen, und
-      // der dritte kam nur in der Liste darunter vor, obwohl die Karte
-      // genauso von ihm handelt [§C33].
-      title: neuTitel ? neuTitel : (istTafel
-        ? (pids.length
-            ? `${_namenKurz(pids.map(nameOf))} `
-              + `${pids.length > 1 ? 'bewegen' : 'bewegt'} die Ewige Tafel`
-            : `${_zahlwortDe(teile.length)} Wechsel an der Ewigen Tafel`)
-        : kopf.title),
+      title: neuTitel || kopf.title,
       // Die Karte spricht nur ueber das Ganze. Kein Einzelereignis wird im
       // Kopf wiederholt oder durch eine Hervorhebung wichtiger gemacht.
       desc: neuText,

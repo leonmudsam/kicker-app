@@ -47,7 +47,7 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
       matches=[...matches,window.__future];invalidateCache();_cache._stories=[window.__published];0;`);
     ok(await K(`JSON.stringify(_spVisualSnapshot(matches[4],[]))===window.__v5Json`),'Spätere Vergaben verändern den publizierten Score-/Anlass-Snapshot nicht');
     ok(await K(`_spOccasionBild(window.__v5.occasion)===window.__renderBefore`),'Die Wiederholungszeichnung bleibt nach späteren Matches identisch');
-    ok(await K(`_spOccasionBild({key:'medaille',data:window.__legacy})===window.__legacyBefore && !/sp-md-wieder/.test(window.__legacyBefore)`),'Alte V2-Medaillendaten ohne Wiederholungsfeld bleiben in ihrer bisherigen Darstellung');
+    ok(await K(`_spOccasionBild({key:'medaille',data:window.__legacy})===window.__legacyBefore && /szk-medaille/.test(window.__legacyBefore) && !/\d×/.test(window.__legacyBefore)`),'Alte V2-Medaillendaten ohne Wiederholungsfeld bleiben in ihrer bisherigen Darstellung');
     ok(await K(`_spMedailleDaten({m:matches[4],x:{pid:players[0].id,badgeId:'wall_badge'}}).traeger.length===1
       && _spMedailleDaten({m:window.__future,x:{pid:players[4].id,badgeId:'wall_badge'}}).traeger.length===2`),'Historischer Trägerstand nimmt keinen späteren neuen Träger vorweg');
     await K(`_spBasisMemo.delete(matches);_spFormBasisMemo.delete(matches);0;`);
@@ -56,27 +56,24 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     ok(await K(`_spAnlassSnapshot(matches[4],[{type:'badge_unlocked',rarity:'rare',playerId:players[0].id,badgeId:'nerves_of_steel',rang:1}],'feld')?.key!=='medaille'`),'Erste reine Ergebnis-Auszeichnung dupliziert die Ergebnisgrafik weiterhin nicht');
     await K(`window.__bundle=_consolidateStories([window.__published,window.__w5||{id:'badge_test',when:window.__published.when,cat:'badge',ic:'brick',prio:62,
       title:'Alex: Mauer',desc:'Mauer zum fünften Mal.',dataRef:{type:'badge_unlocked',matchId:matches[4].id,badgeId:'wall_badge',playerId:players[0].id,rarity:'rare',rang:5}}]);0;`);
-    ok(await K(`window.__bundle.length===1 && /sp-md-wieder/.test(_spBild(window.__bundle[0]).fuss)`),'Seltene Marke bleibt im gemeinsamen Match-Bündel mit genau einer Anlassgrafik');
-    ok(await K(`!!_spBild(window.__bundle[0]).fuss && /sp-md-wieder/.test(_ndBuehne(window.__bundle[0])) && _ndBuehne(window.__bundle[0]).includes(_spBild(window.__bundle[0]).fuss)`),'Das Story-Detailsheet benutzt dieselbe eingefrorene Wiederholungszeichnung');
+    ok(await K(`window.__bundle.length===1 && /szk-(medaille|medgross|sockel)/.test(_spBild(window.__bundle[0]).fuss) && />5×</.test(_spBild(window.__bundle[0]).fuss)`),'Seltene Marke bleibt im gemeinsamen Match-Bündel mit genau einer Anlassgrafik');
+    ok(await K(`!!_spBild(window.__bundle[0]).fuss && />5×</.test(_ndBuehne(window.__bundle[0])) && _ndBuehne(window.__bundle[0]).includes(_spBild(window.__bundle[0]).fuss)`),'Das Story-Detailsheet benutzt dieselbe eingefrorene Wiederholungszeichnung');
 
     await page.emulateMedia({reducedMotion:'reduce'});
     for(const width of [288,360]){
       await page.setViewportSize({width,height:844});
       for(const n of [5,20,75,150,10000]){
         await K(`window.__drawData=_spMedailleDaten({m:matches[4],x:{pid:players[0].id,badgeId:'wall_badge',rang:${n}}});
-          document.getElementById('main').innerHTML='<div class="nf-card" style="content-visibility:visible">'+_spMedailleBild({...window.__drawData,
-            name:'Nerven aus Stahl',wiederholung:true})+'</div>';0;`);
-        const layout=await page.evaluate(()=>{
-          const box=document.querySelector('.sp-md'), r=box.getBoundingClientRect();
-          return {overflow:box.scrollWidth>box.clientWidth+1||r.right>innerWidth,
-            next:box.querySelector('.sp-md-r > small')?.textContent||'',
-            count:box.querySelector('.sp-md-zahl')?.textContent,
-            fresh:box.textContent.includes('neu dabei'),negative:box.textContent.includes('NaN')};
-        });
+          document.getElementById('main').innerHTML='<div class="nf-card" style="content-visibility:visible">'+[null,'gross','sockel'].map(art=>_spOccasionBild({key:'medaille',data:{...window.__drawData,
+            name:'Nerven aus Stahl',wiederholung:true,art}})).join('')+'</div>';0;`);
+        const layout=await page.evaluate(()=>[...document.querySelectorAll('.sz')].map(box=>{
+          const k=box.getBoundingClientRect(),zahl=[...box.querySelectorAll('svg text')].find(t=>/×/.test(t.textContent)),r=zahl&&zahl.getBoundingClientRect();
+          return {drin:!!r&&r.left>=k.left&&r.right<=k.right&&r.bottom<=k.bottom&&k.right<=innerWidth,count:zahl?.textContent,text:box.textContent};
+        }));
         // Die nächste Marke steht nicht unter der Medaille: „noch 2 bis zur
         // 5." unter „3. Mal" war ein Nachsatz, der nur folgt [allgemein].
-        ok(!layout.overflow && !/ bis zur /.test(layout.next) && layout.count?.includes(n.toLocaleString('de-DE')) && !layout.fresh && !layout.negative,
-          `${n}. Vergabe bei ${width} px: Zahl sichtbar, keine nächste Marke, keine falsche Erstvergabe und kein Überlauf`);
+        ok(layout.length===3 && layout.every(l=>l.drin && l.count===n.toLocaleString('de-DE')+'×' && !/ bis zur |neu dabei|NaN/.test(l.text)),
+          `${n}. Vergabe bei ${width} px: jede der drei Zeichnungen zeigt die Zahl, keine nächste Marke, keine falsche Erstvergabe und kein Überlauf ${JSON.stringify(layout.filter(l=>!l.drin).map(l=>l.count))}`);
       }
     }
     ok(errors.length===0,'Keine Browserfehler bei Verleihung, Snapshot und gemeinsamer Matchkarte');

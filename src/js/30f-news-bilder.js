@@ -1,184 +1,171 @@
-// ─── §11.6g — Köpfe mit eigenem Aufbau und die zweite Zeichnung der Füße [§C33] ───
-// Der Katalog der Köpfe war richtig gemischt und sah trotzdem gleich aus:
-// vier gleich große Gesichter, in der Mitte der Stand, immer auf demselben
-// dunklen Kasten. Sechs Köpfe hier bauen das Bild anders auf (Plakat,
-// Ticket, Tafel mit Kreide, Berge, Rennen, Riese), und jeder Kopf hat
-// seinen eigenen Grund (`16b-kulissen.css`). Ein klarer Sieg, ein knapper
-// und eine Überraschung haben je zwei Zeichnungen, die sich abwechseln
-// (`SP_KOPF_PAAR`); dasselbe gilt für die häufigsten Füße (`SP_FUSS_ART`).
+// ─── §11.6g — Die Köpfe der Partie-Karten [§C33] ───
+// Ein Kopf zeigt, wer gegen wen wie gespielt hat, und zwar auf einen Blick:
+// vier Gesichter, der Stand, ein Motiv. Er ist eine Szene wie der Fuß
+// (`_szene`, 30g) und reicht bis an die Kanten der Karte. Was früher in ihm
+// stand (Siegchance, Überschrift, Zähler, Elo unter jedem Gesicht), steht in
+// der Namenszeile darunter, in der Beschreibung oder im Blatt.
+// Ein klarer Sieg, ein knapper und eine Überraschung haben je zwei
+// Zeichnungen, die sich abwechseln (`SP_KOPF_PAAR`).
 
-// Beide Seiten, Team A zuerst: wer, wie viele Tore, gewonnen oder nicht.
-function _spSeitenAB(d){
-  const aw = d.aw !== false;
-  return [{ids:aw ? d.W : d.L, n:aw ? d.hoch : d.tief, w:aw}, {ids:aw ? d.L : d.W, n:aw ? d.tief : d.hoch, w:!aw}];
+// Die Lage eines Kopfs, aus jeder Form seiner Daten: Team A links, Team B
+// rechts, wie am Tisch und bei der Eingabe; `X` spiegelt, was für die Sieger
+// links gezeichnet ist.
+function _skLage(d){
+  const aw = d.aw !== false, teil = w => (d.slots || []).filter(s => !!s.w === w).map(s => s.id);
+  const W = d.slots ? teil(true) : Array.isArray(d.A) && Array.isArray(d.B) ? (aw ? d.A : d.B) : d.W || d.dog || [];
+  const L = d.slots ? teil(false) : Array.isArray(d.A) && Array.isArray(d.B) ? (aw ? d.B : d.A) : d.L || d.fav || [];
+  const [a, b] = d.sa != null ? [d.sa, d.sb] : aw ? [d.hoch, d.tief] : [d.tief, d.hoch];
+  return {aw, W, L, a, b, hoch:Math.max(a, b), tief:Math.min(a, b), X:x => aw ? x : 360 - x};
 }
-// Das Plakat: zwei Lager, getrennt von einem Schnitt quer durch die Bühne,
-// die Gesichter groß, die Zahl des Siegers oben auf ihrer Seite.
-function _spPlakatBild(d){
-  const [A, B] = _spSeitenAB(d), dl = d.delta || {};
-  const lager = (s, re) => `<span class="sp-pl-s${s.w ? ' w' : ''}${re ? ' re' : ''}">${s.ids.map((id, i) =>
-    `<span class="sp-pl-g" style="--i:${i}">${_spChip(id)}<em class="num ${(dl[id] || 0) >= 0 ? 'g' : 'r'}">${_spVz(dl[id] || 0)}</em></span>`).join('')}</span>`;
-  return `<div class="sp-fk sp-pl">${lager(A)}<b class="sp-st num sp-pl-z" aria-label="${A.n}:${B.n}"><em class="${A.w ? 'w' : ''}">${_spZahl(A.n)}</em> `
-    + `<em class="${B.w ? 'w' : ''}">${_spZahl(B.n)}</em></b>${lager(B, true)}</div>`;
+// Zwei Gesichter: `o` ist der Versatz des zweiten gegen das erste. Die
+// Sieger leuchten, die Verlierer treten zurück.
+function _skPaar(l, w, x, y, gr, dx, dy, kl){
+  return (w ? l.W : l.L).slice(0, 2).map((id, i) => [id, l.X(x + i * dx), y + i * dy, gr, kl || (w ? 'w' : 'aus')]);
 }
-// Das Ticket: die wievielte Partie der Liga und des Tages, wann sie endete,
-// am Abriss die Nummer und ein Strichcode aus ihr.
-function _spTicketBild(d){
-  const z = new Date(d.zeit), h = _spVisualHash('ticket' + d.nr);
-  let x = 0;
-  const code = Array.from({length:15}, (_, i) => { const b = 1 + ((h >>> i) & 1) + ((h >>> (i + 9)) & 1), r = `<rect x="${x}" width="${b}" height="16"/>`;
-    x += b + 1.4; return r; }).join('');
-  const [A, B] = _spSeitenAB(d);
-  return `<div class="sp-fk sp-ti"><div class="sp-ti-h"><span class="sp-ti-t">${z.toLocaleDateString('de-DE', {weekday:'long'})}, <b class="num">${datumFmt(z, 'uhr')}</b> Uhr</span>`
-    + `<span class="sp-ti-r">${_spSeiteBild(d, A.ids, A.w)}${_spSt(d)}${_spSeiteBild(d, B.ids, B.w)}</span></div>`
-    + `<div class="sp-ti-a"><small>Partie</small><b class="num${d.nr > 9999 ? ' lang' : ''}">${_spZahl(d.nr)}</b><svg viewBox="0 0 ${x.toFixed(1)} 16" preserveAspectRatio="none" aria-hidden="true">${code}</svg>`
-    + `<small>${_spZahl(d.tag)}. des Tages</small></div></div>`;
+const _skStand = (l, x, y, gr) => _szStand(x, y, gr, l.a, l.b, l.aw);
+
+// Das Plakat: ein Schnitt quer durchs Bild, auf jeder Seite ihre Zahl.
+function _skPlakat(d, l){
+  const X = l.X, p = a => a.map(([x, y]) => `${X(x)} ${y}`).join('L');
+  return _szene('plakat', 160, `<path class="sz-flut" d="M${p([[0, 0], [222, 0], [138, 160], [0, 160]])}Z" fill="url(#szBA)"/>`
+    + `<path class="sz-linie" pathLength="1" d="M${p([[222, 0], [138, 160]])}" stroke="var(--acid)"/>` + _szT(X(l.hoch > 9 ? 136 : 146), l.hoch > 9 ? 66 : 72, l.hoch > 9 ? 50 : 74, _spZahl(l.hoch), 'var(--acid)', 'middle', 'sz-n gross') + _szT(X(214), 146, 54, _spZahl(l.tief), 'var(--ink2)', 'middle'),
+    _skPaar(l, true, 44, 46, 58, 34, 64).concat(_skPaar(l, false, 314, 106, 50, -42, -54)));
 }
-// Striche wie auf der Tafel hinter dem Tisch: fünf Tore ein Bündel. Die
-// Striche stehen nicht ganz gerade, jeder ein wenig anders.
-function _spStrichliste(n, wo){
-  const teile = [];
-  for(let r = n; r > 0; r -= 5){
-    const k = Math.min(5, r), i0 = teile.length, dx = j => ((_spVisualHash(wo + i0 + j) % 7) - 3) * .45;
-    teile.push(`<svg viewBox="0 0 30 26" style="--i:${i0}" aria-hidden="true">`
-      + Array.from({length:Math.min(4, k)}, (_, j) => `<path d="M${(5 + j * 6 + dx(j)).toFixed(1)} 3L${(5 + j * 6 - dx(j + 4)).toFixed(1)} 23"/>`).join('')
-      + (k === 5 ? `<path d="M1 20L29 ${(6 + dx(9)).toFixed(1)}"/>` : '') + `</svg>`);
-  }
-  return `<span class="sp-kr-l">${teile.join('')}</span>`;
+// Das Ticket: Abriss, laufende Nummer und Strichcode.
+function _skTicket(d, l){
+  const nr = d.nr || 0, h = _spVisualHash('ticket' + nr);
+  let x = 276;
+  const code = Array.from({length:14}, (_, i) => { const b = 1.4 + ((h >>> i) & 1) * 1.8, r = `<rect x="${_sz1(x)}" y="92" width="${_sz1(b)}" height="26"/>`; x += b + 2.2; return x < 337 ? r : ''; }).join('');
+  const z = _spZahl(nr), W = l.aw ? l.W : l.L, L = l.aw ? l.L : l.W, kw = l.aw ? 'w' : 'aus', kl = l.aw ? 'aus' : 'w';
+  return _szene('ticket', 148, `<g class="sz-steht"><path d="M24 14H252A8 8 0 0 0 268 14H336Q346 14 346 24V122Q346 132 336 132H268A8 8 0 0 0 252 132H24Q14 132 14 122V24Q14 14 24 14Z" fill="url(#szW)" stroke="var(--line2)" stroke-width="1.6"/><path d="M260 30V118" stroke="var(--line2)" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>`
+    + _skStand(l, 137, 88, 40) + `<text class="sz-e" x="307" y="46" font-size="13" text-anchor="middle" fill="var(--ink2)">${SK_WORT.eins}</text>` + _szT(307, 74, Math.min(26, 66 / _szB(z, 1)), z, 'var(--gold)', 'middle') + `<g fill="var(--muted)">${code}</g></g>`,
+    [[W[0], 44, 50, 42, kw], [W[1], 62, 97, 42, kw], [L[0], 230, 50, 42, kl], [L[1], 212, 97, 42, kl]]);
 }
-function _spKreideBild(d){
-  const [A, B] = _spSeitenAB(d);
-  const seite = (s, k) => `<span class="sp-kr-s${s.w ? ' w' : ''}">${_spSeiteBild(d, s.ids, s.w)}${_spStrichliste(s.n, k)}</span>`;
-  return `<div class="sp-fk sp-kr">${seite(A, 'a')}<span class="sp-kr-m">${_spSt(d)}</span>${seite(B, 'b')}</div>`;
+// Die Strichliste: fünf Striche ein Bündel, keiner ganz gerade.
+function _skKreide(d, l){
+  const liste = (n, x0, x1, w) => { const g = Math.max(1, Math.ceil(n / 5)), b = Math.min(56, (x1 - x0) / g), s0 = (x0 + x1 - g * b) / 2, wk = i => ((_spVisualHash('k' + x0 + i) % 7) - 3) * .5;
+    return Array.from({length:n}, (_, i) => { const k = Math.floor(i / 5), j = i % 5, X = s0 + k * b, u = (b - 12) / 4; return `<path class="sz-strich" style="--i:${i}" pathLength="1" d="${j < 4 ? `M${_sz1(X + 5 + j * u + wk(i))} 100L${_sz1(X + 5 + j * u - wk(i + 9))} 134` : `M${_sz1(X - 2)} ${_sz1(129 + wk(i))}L${_sz1(X + b - 9)} ${_sz1(105 + wk(i))}`}" stroke="var(--${w ? 'acid' : 'ink2'})" stroke-opacity="${w ? 1 : .5}"/>`; }).join(''); };
+  return _szene('kreide', 152, `<path d="M180 96V138" stroke="#fff" stroke-opacity=".12" stroke-width="1.4"/>` + _skStand(l, 180, 66, 46) + liste(l.a, 18, 164, l.aw) + liste(l.b, 196, 342, !l.aw), _skPaar(l, true, 38, 50, 48, 54, 0).concat(_skPaar(l, false, 322, 50, 48, -54, 0)));
 }
-// Die Berge: jeder so hoch wie die Tore seines Teams, auf dem höheren die
-// Fahne. Der Stand steht über dem kleineren, dort ist der Himmel frei.
-function _spBergeBild(d){
-  const [A, B] = _spSeitenAB(d), mx = Math.max(d.hoch, d.tief, 1), diff = d.hoch - d.tief;
-  const berg = (cx, s) => { const h = 12 + 74 * s.n / mx, w = 40 + 46 * s.n / mx, y = t => (108 - h * t).toFixed(1), x = t => (cx + w * t).toFixed(1);
-    const p = `M${x(-1)} 108L${x(-.62)} ${y(.42)}L${x(-.44)} ${y(.36)}L${x(0)} ${y(1)}L${x(.3)} ${y(.55)}L${x(.46)} ${y(.6)}L${x(1)} 108Z`;
-    return `<g class="sp-be-b${s.w ? ' w' : ''}"><path class="sp-be-f" d="${p}"/><path class="sp-be-h" d="M${x(0)} ${y(1)}L${x(.3)} ${y(.55)}L${x(.46)} ${y(.6)}L${x(1)} 108H${x(.12)}L${x(-.06)} ${y(.5)}Z"/>`
-      + (s.w ? `<path class="sp-be-s" d="M${x(0)} ${y(1)}L${x(-.17)} ${y(.75)}L${x(-.07)} ${y(.79)}L${x(.01)} ${y(.71)}L${x(.08)} ${y(.8)}L${x(.15)} ${y(.775)}Z"/>`
-        + `<g class="sp-be-w"><path class="sp-be-m" d="M${cx} ${y(1)}V${(108 - h - 16).toFixed(1)}"/><path class="sp-be-t" d="M${cx} ${(108 - h - 16).toFixed(1)}l12 3.6l-12 3.6z"/></g>` : '') + `</g>`; };
-  return `<div class="sp-fk sp-be"><svg viewBox="0 0 314 108" preserveAspectRatio="none" aria-hidden="true">${berg(80, A)}${berg(234, B)}</svg>`
-    + `<span class="sp-be-z${A.w ? ' re' : ''}">${_spSt(d)}<small class="num">+${_spZahl(diff)} ${diff === 1 ? 'Tor' : 'Tore'}</small></span>`
-    + `<span class="sp-be-p">${_spSeiteBild(d, A.ids, A.w)}${_spSeiteBild(d, B.ids, B.w)}</span></div>`;
+// Zwei Berge, jeder so hoch wie die Zahl seines Teams; oben stehen sie.
+function _skBerge(d, l){
+  const X = l.X, g = Math.max(1, l.hoch), y = n => 154 - 88 * Math.max(.16, n / g), yw = y(l.hoch), yl = y(l.tief);
+  return _szene('berge', 164, _szSchein(X(104), yw, 100, 'A') + `<g class="sz-hoch">${_szBerg(X(280), yl, 96, 166, false)}</g><g class="sz-hoch" style="--i:3">${_szBerg(X(104), yw, 128, 166, true)}</g>`
+    + _skStand(l, X(256), Math.min(62, yl - 58), 44), _skPaar(l, true, 76, yw + 38, 48, 56, 12).concat(_skPaar(l, false, 262, yl - 18, 38, 44, 6)));
 }
-// Das Rennen: zwei Bahnen, jedes Tor ein Stück Weg. Die Sieger sind über
-// die Ziellinie, die Verlierer ein Tor davor.
-function _spRennenBild(d){
-  const [A, B] = _spSeitenAB(d);
-  const bahn = s => `<span class="sp-rn-l${s.w ? ' w' : ''}" style="--p:${(s.n / Math.max(1, d.hoch)).toFixed(3)}"><span class="sp-rn-g">${s.ids.map(_spChip).join('')}</span></span>`;
-  return `<div class="sp-fk sp-rn"><div class="sp-rn-k"><small>Ein Tor Abstand</small>${_spSt(d)}`
-    + `${d.pct == null ? '' : `<small class="re"><b class="num">${_spZahl(d.pct)} %</b> Chance vorher</small>`}</div>`
-    + `<div class="sp-rn-b">${bahn(A)}${bahn(B)}<i class="sp-rn-z"></i></div></div>`;
+// Das Rennen: die obere Bahn gehört Team A, die Sieger sind über der Linie.
+function _skRennen(d, l){
+  const bahn = (y, w) => { const x = w ? 268 : 168; return `<path class="sz-zug" pathLength="1" d="M10 ${y}H${x}" stroke="url(#sz${w ? 'Az' : 'Sz'})" style="stroke-width:${w ? 4 : 3}"/>` + [-10, 10].map((v, i) => `<path class="sz-zug" pathLength="1" d="M${40 + i * 30} ${y + v}H${x - 26}" stroke="url(#sz${w ? 'Az' : 'Sz'})" stroke-opacity=".45" style="stroke-width:1.8"/>`).join(''); };
+  const paar = (ids, y, w) => ids.slice(0, 2).map((id, i) => [id, (w ? 285 : 160) + i * 46, y, 44, w ? 'w' : 'aus']);
+  return _szene('rennen', 166, `<path d="M0 56H360M0 109H360" stroke="#fff" stroke-opacity=".12" stroke-width="1.4"/>` + bahn(83, l.aw) + bahn(136, !l.aw)
+    + `<g fill="var(--ink2)" opacity=".75">${Array.from({length:32}, (_, i) => (i % 2 ^ Math.floor(i / 2) % 2) ? `<rect x="${240 + (i % 2) * 6}" y="${_sz1(56 + Math.floor(i / 2) * 6.9)}" width="6" height="6.900"/>` : '').join('')}</g>` + _skStand(l, 180, 43, 42),
+    paar(l.aw ? l.W : l.L, 83, l.aw).concat(paar(l.aw ? l.L : l.W, 136, !l.aw)));
 }
-// Klein gegen groß: beide Seiten als Kugel, so groß wie ihre Siegchance.
-function _spRieseBild(d){
-  const seite = (ids, pct, eloWert, w) => `<span class="sp-ri-s${w ? ' w' : ''}"><i class="num" style="--g:${Math.round(38 + pct * .62)}px">${_spZahl(pct)} %</i>`
-    + `<span class="sp-ri-p">${ids.map(_spChip).join('')}</span><small>Ø ${eloWert < 0 ? '−' : ''}${_spZahl(eloWert)} Elo</small></span>`;
-  const dog = seite(d.dog, d.pct, d.eloDog, true), fav = seite(d.fav, 100 - d.pct, d.eloFav, false), aw = d.aw !== false;
-  return `<div class="sp-fk sp-ri">${aw ? dog : fav}<span class="sp-ri-m"><b class="sp-st gross num">${_spStand(d)}</b><small>Siegchance vorher</small></span>${aw ? fav : dog}</div>`;
+// David gegen Goliath: so groß wie die Chance vorher.
+function _skRiese(d, l){
+  const X = l.X;
+  return _szene('riese', 164, _szSchein(X(66), 122, 90, 'A') + _skStand(l, X(142), 58, 44) + _szT(X(66), 92, 30, `${_spZahl(d.pct)} %`, 'var(--acid)', 'middle'), _skPaar(l, false, 314, 56, 78, -62, 60).concat(_skPaar(l, true, 40, 126, 42, 48, 0)));
+}
+// Klappziffern auf einer Anzeigetafel.
+function _skTafel(d, l){
+  const karte = (n, x, w) => { const z = _spZahl(n), gr = Math.min(56, 56 / _szB(z, 1)); return `<g class="sz-klapp" style="transform-origin:${x + 36}px 70px"><rect x="${x}" y="26" width="72" height="88" rx="12" fill="url(#szW)" stroke="var(--${w ? 'acid' : 'line2'})"${w ? ' stroke-opacity=".6"' : ''} stroke-width="1.6"/><path d="M${x + 1} 70h70" stroke="var(--buehne)" stroke-width="2"/>${_szT(x + 36, 70 + gr * .36, gr, z, w ? 'var(--acid)' : 'var(--ink2)', 'middle')}</g>`; };
+  return _szene('tafel', 140, _szSchein(l.X(141), 70, 100, 'A') + karte(l.a, 104, l.aw) + karte(l.b, 184, !l.aw), _skPaar(l, true, 34, 46, 46, 32, 46).concat(_skPaar(l, false, 326, 46, 46, -32, 46)));
+}
+// Zwei Strahlen treffen aufeinander, der stärkere drückt den anderen weg.
+function _skStrom(d, l){
+  const X = l.X, c = 192 + 40 * (1 - l.tief / Math.max(1, l.hoch)), y = 98;
+  const strahl = (a, b, r, f, o) => `<path class="sz-flut" d="M${X(a)} ${y}L${_sz1(X(b))} ${y - r}V${y + r}Z" fill="${f}" opacity="${o}"/>`;
+  return _szene('strom', 146, _szSchein(X(c), y, 88, 'A') + strahl(84, c, 20, 'var(--acid)', .2) + strahl(84, c, 8, 'var(--acid)', .9) + strahl(276, c, 13, 'var(--ink2)', .18) + strahl(276, c, 4, 'var(--ink2)', .6)
+    + `<path class="sz-knall" d="M${_sz1(X(c))} ${y - 30}V${y + 30}" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round"/>` + _skStand(l, 180, 48, 44), _skPaar(l, true, 32, y, 46, 52, 0).concat(_skPaar(l, false, 328, y, 46, -52, 0)));
+}
+// Der letzte Schlag: oben die Balken, der eine leer, der andere nicht.
+function _skBalken(d, l){
+  const X = l.X, rest = Math.max(.1, 1 - l.tief / Math.max(1, l.hoch)), p = (a, b, s) => `M${X(a)} 14L${X(b)} 14L${X(b - s)} 26L${X(a - s)} 26Z`;
+  return _szene('balken', 150, _szSchein(X(60), 84, 100, 'A') + `<path d="${p(24, 166, 6)}" fill="rgba(255,255,255,.08)"/><path class="sz-flut" d="${p(24, 24 + 142 * rest, 6)}" fill="var(--acid)"/><path d="${p(200, 342, 6)}" fill="rgba(255,255,255,.08)"/><path class="sz-flut" d="${p(334, 342, 6)}" fill="var(--red)"/>`
+    + _skStand(l, 180, 102, 50), _skPaar(l, true, 38, 66, 54, 44, 46).concat(_skPaar(l, false, 322, 66, 50, -44, 46)));
+}
+// Das Seil: der Knoten ist auf der Seite der Sieger.
+function _skSeil(d, l){
+  const X = l.X, k = 180 - 16 - 34 * (1 - l.tief / Math.max(1, l.hoch)), y = 98;
+  return _szene('tauziehen', 140, _szSchein(X(60), y, 80, 'A') + `<path d="M180 72V124" stroke="#fff" stroke-opacity=".25" stroke-width="1.8" stroke-dasharray="3 5"/>`
+    + `<g class="sz-zieht" style="--r:${l.aw ? 1 : -1}"><path d="M${X(24)} ${y}H${X(k)}" stroke="var(--acid)" stroke-width="4" stroke-linecap="round"/><path d="M${X(k)} ${y}H${X(336)}" stroke="var(--ink2)" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><circle cx="${_sz1(X(k))}" cy="${y}" r="9" fill="var(--buehne)" stroke="var(--acid)" stroke-width="3"/></g>` + _skStand(l, 180, 50, 46),
+    _skPaar(l, true, 32, y, 46, 52, 0).concat(_skPaar(l, false, 328, y, 46, -52, 0)));
+}
+// Die Siegchance als Bogen über dem Stand.
+function _skTacho(d, l){
+  const pct = Math.max(2, Math.min(98, d.pct || 50)), w = l.aw ? Math.PI * (1 + pct / 100) : Math.PI * (2 - pct / 100), P = (r, a) => `${_sz1(180 + r * Math.cos(a))} ${_sz1(122 + r * Math.sin(a))}`, A0 = l.aw ? Math.PI : 2 * Math.PI, [ex, ey] = P(96, w).split(' ');
+  return _szene('tacho', 152, _szSchein(180, 112, 120, 'A') + `<path d="M${P(96, Math.PI)}A96 96 0 0 1 ${P(96, 2 * Math.PI)}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="8" stroke-linecap="round"/><path class="sz-bogen" pathLength="1" d="M${P(96, A0)}A96 96 0 0 ${l.aw ? 1 : 0} ${ex} ${ey}" fill="none" stroke="var(--acid)" stroke-width="8" stroke-linecap="round"/>`
+    + `<circle class="sz-ziel" cx="${ex}" cy="${ey}" r="8" fill="var(--ink)" stroke="var(--buehne)" stroke-width="3"/>` + _skStand(l, 180, 108, 46) + _szT(180, 138, 18, `${_spZahl(d.pct)} %`, 'var(--ink2)', 'middle'), _skPaar(l, true, 36, 68, 46, 4, 54).concat(_skPaar(l, false, 324, 68, 46, -4, 54)));
+}
+// Die Münze: es hätte so oder so ausgehen können.
+function _skMuenze(d, l){
+  return _szene('muenze', 148, _szSchein(180, 74, 120, 'G') + `<g class="sz-wurf" style="transform-origin:180px 74px">${_szMuenze(180, 74, 60, 'G')}${_skStand(l, 180, 86, 36)}</g>`,
+    _skPaar(l, true, 34, 50, 50, 40, 48).concat(_skPaar(l, false, 326, 50, 50, -40, 48)));
+}
+// Zwei Welten in einem Team: jeder auf einer Säule, so hoch wie seine Elo.
+function _skGefaelle(d, l){
+  const e = d.elo || {}, ids = l.W.concat(l.L), lo = Math.min(...ids.map(i => e[i] || 0)), hi = Math.max(...ids.map(i => e[i] || 0)), Y = id => 116 - 62 * ((e[id] || 0) - lo) / Math.max(1, hi - lo);
+  const team = (t, x, dx, w) => t.map((id, i) => _szSaeule(l.X(x + i * dx) - 22, Y(id), 44, 156 - Y(id), w ? 'A' : 'S', w, i * 3)).join('');
+  const g = (t, x, dx, w) => t.map((id, i) => [id, l.X(x + i * dx), Y(id) - 25, 44, w ? 'w' : 'aus']);
+  return _szene('gefaelle', 156, team(l.W, 36, 54, true) + team(l.L, 324, -54, false) + _skStand(l, 180, 88, 44), g(l.W, 36, 54, true).concat(g(l.L, 324, -54, false)));
+}
+// Eine Sternschnuppe: so ein Ausgang fällt aus der Reihe.
+function _skSchnuppe(d, l){
+  const X = l.X;
+  return _szene('schnuppe', 156, _szSterne(28, 132) + `<g class="sz-schnuppe" style="--r:${l.aw ? 1 : -1}"><path d="M${X(24)} 8L${X(236)} 35.500L${X(234)} 41Z" fill="url(#sz${l.aw ? 'Az' : 'Azr'})" opacity=".8"/>${_szSchein(X(236), 38, 40, 'A')}<circle cx="${X(236)}" cy="38" r="6" fill="var(--acid)"/></g>` + _skStand(l, 180, 106, 48),
+    _skPaar(l, true, 34, 88, 46, 34, 40).concat(_skPaar(l, false, 326, 88, 46, -34, 40)));
+}
+// Der Herzschlag: bei den Siegern schlägt er noch.
+function _skHerz(d, l){
+  const zug = [[0, 0], [30, 0], [40, -8], [48, 0], [58, 0], [66, 12], [78, -36], [90, 28], [98, 0], [112, 0], [122, -10], [132, 0], [150, 0]], X = l.X, y = 112;
+  const w = zug.map(([x, v]) => `${_sz1(X(x * 1.2))} ${y + v}`).join('L'), v = [[360, 0], [306, 0], [298, -5], [291, 4], [284, 0], [180, 0]].map(([x, u]) => `${X(x)} ${y + u}`).join('L');
+  return _szene('herz', 152, _szSchein(X(94), y, 90, 'A') + `<path class="sz-linie" pathLength="1" d="M${v}" stroke="var(--red)" stroke-opacity=".7"/><path class="sz-linie" pathLength="1" d="M${w}" stroke="var(--acid)"/><circle class="sz-ziel" cx="180" cy="${y}" r="5" fill="var(--acid)"/>` + _skStand(l, 180, 62, 46),
+    _skPaar(l, true, 32, 44, 46, 52, 0).concat(_skPaar(l, false, 328, 44, 46, -52, 0)));
+}
+// Der klare Sieg: eine Welle, die fast die ganze Karte nimmt.
+function _skWelle(d, l){
+  const X = l.X, k = 256, a = 22, w = `C${X(k + a)} 34 ${X(k - a)} 58 ${X(k)} 84S${X(k + a)} 128 ${X(k - 6)} 150`;
+  return _szene('welle2', 150, `<path class="sz-flut" d="M${X(0)} 0H${X(k)}${w}H${X(0)}Z" fill="url(#szBA)"/><path class="sz-linie" pathLength="1" d="M${X(k)} 0${w}" stroke="var(--acid)"/>`
+    + _skStand(l, X(176), 94, l.hoch > 9 ? 52 : 60), _skPaar(l, true, 38, 44, 56, 34, 58).concat(_skPaar(l, false, 332, 50, 38, -8, 50)));
+}
+// Ohne Anlass: vier Gesichter, der Stand, das Licht bei den Siegern.
+function _skLicht(d, l){
+  return _szene('licht', 120, _szSchein(l.X(60), 60, 110, 'A') + _skStand(l, 180, 78, 54), _skPaar(l, true, 36, 36, 46, 38, 44).concat(_skPaar(l, false, 324, 36, 46, -38, 44)));
+}
+// ── Was nur hier so aussieht: Tisch, Tor, zehn Ausgänge ──────────────
+const SK_WORT = {eins:'Partie'};
+// Der Tisch von oben: vier Stangen, an jeder, wer dort stand.
+function _skFeld(d, l){
+  const s = (d.slots || []).slice(0, 4), x = [58, 138, 222, 302];
+  if(s.length < 4) return _skLicht(d, l);
+  return _szene('feld', 172, `<path d="M14 58H346V160H14Z" fill="url(#szTi)" stroke="var(--line2)" stroke-width="1.8"/><g fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.6"><path d="M180 58V160"/><circle cx="180" cy="109" r="26"/><path d="M14 88H34V130H14M346 88H326V130H346"/></g>`
+    + x.map((X, i) => `<path d="M${X} 50V168" stroke="var(--ink2)" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`).join('') + _skStand(l, 180, 42, 42),
+    s.map((p, i) => [p.id, x[i], 109, 48, p.w ? 'w' : 'aus']));
+}
+// Zu null: das eigene Tor blieb leer.
+function _skZunull(d, l){
+  return _szene('zunull', 156, _szSchein(180, 80, 120, 'G') + `<g stroke="#fff" stroke-opacity=".09" stroke-width="1">${Array.from({length:11}, (_, i) => `<path d="M${114 + i * 13.2} 30V136"/>`).join('')}${Array.from({length:8}, (_, i) => `<path d="M104 ${42 + i * 13}H256"/>`).join('')}</g><path d="M14 138H346" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/><path class="sz-steht" d="M102 138V26H258V138" fill="none" stroke="var(--gold)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`
+    + _skStand(l, 180, 102, 50) + `<g fill="none" stroke="var(--ink2)" stroke-opacity=".6" stroke-width="1.6">${[[284, 131], [299, 131], [314, 131], [329, 131], [291.5, 118], [306.5, 118], [321.5, 118]].map(([x, y]) => `<circle cx="${l.X(x)}" cy="${y}" r="6.200"/>`).join('')}</g>`, _skPaar(l, true, 32, 48, 48, 32, 50).concat(_skPaar(l, false, 332, 38, 42, -42, 34)));
+}
+// Zehn Ausgänge, zehn Punkte, so hell wie oft es sie gab. Einer leuchtet.
+function _skLampen(d, l){
+  const n = d.n || [], mx = Math.max(1, ...n.slice(1)), x = k => 36 + (10 - k) * 32, j = Math.max(1, Math.min(10, d.diff));
+  return _szene('lampen', 156, `<path d="M36 24H324" stroke="#fff" stroke-opacity=".12" stroke-width="1.6"/><path class="sz-kegel" d="M${x(j) - 6} 30H${x(j) + 6}L236 132H124Z" fill="url(#szKG)"/>` + Array.from({length:10}, (_, i) => { const k = 10 - i, an = k === j; return `<g class="sz-lampe" style="--i:${i}">${an ? _szSchein(x(k), 24, 40, 'G') : ''}<circle cx="${x(k)}" cy="24" r="8" fill="var(--buehne)"/><circle cx="${x(k)}" cy="24" r="${an ? 9 : 7}" fill="var(--gold)" opacity="${an ? 1 : (.1 + .35 * (n[k] || 0) / mx).toFixed(2)}"/></g>`; }).join('')
+    + _skStand(l, 180, 114, 48), _skPaar(l, true, 34, 78, 46, 36, 46).concat(_skPaar(l, false, 326, 78, 46, -36, 46)));
 }
 
-// ── Die zweite Zeichnung eines Fußes ──────────────────────────────────
-// Dieselben Daten, ein anderes Bild. Sieben Anlässe tragen gemessen die
-// Hälfte aller Füße, und jeder sah jedes Mal gleich aus: dreimal am Tag
-// dieselbe Reihe Gesichter unter „Leon führt". Die Art steht mit im
-// Schnappschuss (`art`), damit eine Karte ihr Bild behält; eine Art, die die
-// Seite nicht kennt oder die nicht passt, zeichnet das erste Bild.
-
-// Das Treppchen: die ersten drei nach dieser Partie, dahinter ihr Platz davor.
-function _spPodestBild(d){
-  const auf = p => (d.zeilen || []).find(z => z.q === p);
-  if(d.von !== 1 || !auf(1) || !auf(2) || !auf(3)) return '';
-  const stufe = p => { const z = auf(p);
-    return `<span class="sp-po-s p${p}">${p === 1 ? svgI('crown') : ''}${_spChip(z.id)}<span class="sp-po-b"><b class="num">${p}</b>`
-      + `<small class="num${z.p > p ? ' g' : z.p < p ? ' r' : ''}">${z.p === p ? 'wie vorher' : `vorher ${_spZahl(z.p)}.`}</small></span></span>`; };
-  return `<div class="sp-fk sp-po">${stufe(2)}${stufe(1)}${stufe(3)}</div>`;
-}
-// Die Treppe: jeder Sieg der Serie eine Stufe, oben steht, wer sie hat. Bis
-// zum Bestwert und zum Rekord sind die Stufen noch leer.
-function _spTreppeBild(d){
-  const max = Math.max(d.laenge, d.eig, d.liga, 1);
-  if(max > 16 || d.laenge < 3) return '';
-  const h = i => 8 + 50 * (i + 1) / max, selbst = d.ligaWer === d.pid && d.liga === d.eig;
-  const stufen = Array.from({length:max}, (_, i) => `<i class="${i < d.laenge ? 'w' : ''}${i + 1 === d.liga ? ' liga' : i + 1 === d.eig ? ' eig' : ''}" style="--i:${i};height:${h(i).toFixed(1)}px"></i>`).join('');
-  return `<div class="sp-fk sp-tr2"><div class="sp-tr2-k"><b class="num">${_spZahl(d.laenge)}</b><span>in Folge</span></div>`
-    + `<div class="sp-tr2-r">${stufen}<span class="sp-tr2-g" style="left:${((d.laenge - .5) / max * 100).toFixed(2)}%;bottom:${(h(d.laenge - 1) + 3).toFixed(1)}px">${_spChip(d.pid)}</span></div>`
-    + `<div class="sp-sl-ms">${d.eig ? `<span class="eig">eigener Bestwert ${_spZahl(d.eig)}${selbst ? ', zugleich Liga-Rekord' : ''}</span>` : ''}`
-    + `${!selbst && d.liga ? `<span class="liga">Liga-Rekord ${_spZahl(d.liga)}${d.ligaWer ? ` von ${_spNb(d.ligaWer)}` : ''}</span>` : ''}</div></div>`;
-}
-// Die Kette: zwei Leute, dazwischen ihre letzten gemeinsamen Partien als
-// Perlen an einer Schnur, die jüngste zuletzt.
-function _spKetteBild(d){
-  const l = (d.folge || []).slice(-15), n = l.length;
-  if(n < 3) return '';
-  const P = t => [6 + 188 * t, 8 + 116 * t * (1 - t)];
-  const pfad = Array.from({length:21}, (_, i) => P(i / 20).map(v => v.toFixed(1)).join(' ')).join('L');
-  return `<div class="sp-fk sp-ke">${_spWappen(d.A, 48)}<span class="sp-ke-m"><svg viewBox="0 0 200 46" aria-hidden="true"><path d="M${pfad}"/>`
-    + l.map((w, i) => { const [x, y] = P((i + 1) / (n + 1)); return `<circle class="${w ? 'w' : 'l'}${i === n - 1 ? ' jetzt' : ''}" style="--i:${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === n - 1 ? 6 : 4.4}"/>`; }).join('')
-    + `</svg><span class="sp-ke-t"><b class="num">${_spZahl(d.s)}.</b> <small>Sieg als Duo</small></span></span>${_spWappen(d.B, 48)}</div>`;
-}
-// Die Dominosteine: jede Niederlage ein umgefallener Stein, der Sieg steht.
-function _spDominoBild(d){
-  // Jeder liegt auf dem nächsten; die Reihe steht in der Mitte.
-  const n = Math.min(12, d.n), dx = 16, x0 = (300 - (n * dx + 62)) / 2 + 22;
-  const stein = i => `<rect class="sp-do-l" style="--i:${i}" x="${(x0 + i * dx).toFixed(1)}" y="8" width="10" height="40" rx="2.5"/>`;
-  return `<div class="sp-fk sp-do">`
-    + _spFussKopf({ids:[d.pid], zahl:_spZahl(d.n), wort:'Pleiten in Folge', klein:'dann dieser Sieg', rechts:`<b class="num g">${_spVz(d.d)}</b>`})
-    + `<svg viewBox="0 0 300 56" aria-hidden="true"><path class="sp-do-0" d="M2 48.8H298"/>${Array.from({length:n}, (_, i) => stein(n - 1 - i)).join('')}`
-    + `<rect class="sp-do-w" x="${(x0 + n * dx + 26).toFixed(1)}" y="6" width="12" height="42" rx="3"/></svg></div>`;
-}
-// Der Anteil: alle Duelle dieser zwei als ein Balken, geteilt nach Siegen.
-function _spAnteilBild(d){
-  const l = d.n - d.s, w = {id:d.w, n:d.s, k:' w'}, o = {id:d.l, n:l, k:''}, [A, B] = d.ab ? [o, w] : [w, o];
-  const teil = s => `<span class="sp-an-t${s.k}" style="flex-grow:${Math.max(s.n, d.n * .14).toFixed(2)}"><b class="num">${_spZahl(s.n)}</b></span>`;
-  return `<div class="sp-fk sp-an"><div class="sp-an-k">${_spChip(A.id)}<span class="sp-an-w"><em>${d.fluch ? 'Fluch gebrochen' : 'Lieblingsgegner'}</em><small class="num">${_spZahl(d.n)} Duelle</small></span>${_spChip(B.id)}</div>`
-    + `<div class="sp-an-b">${teil(A)}${teil(B)}</div></div>`;
-}
-// Der Lorbeer: eine runde Zahl zwischen zwei Zweigen.
-const _spZweig = (() => { let b = '<path d="M23 57C9 50 3 34 9 14"/>';
-  for(let i = 0; i < 6; i++){ const t = i / 5, x = 20 - 15 * Math.sin(Math.PI * (.12 + t * .62)), y = 54 - 48 * t, w = -62 + t * 88;
-    b += `<ellipse cx="${(x - 3.5).toFixed(1)}" cy="${(y - 2).toFixed(1)}" rx="6" ry="2.5" transform="rotate(${(w - 26).toFixed(0)} ${(x - 3.5).toFixed(1)} ${(y - 2).toFixed(1)})"/>`
-      + `<ellipse cx="${(x + 4).toFixed(1)}" cy="${(y - 1).toFixed(1)}" rx="5" ry="2.1" transform="rotate(${(w + 34).toFixed(0)} ${(x + 4).toFixed(1)} ${(y - 1).toFixed(1)})"/>`; }
-  return b; })();
-function _spLorbeerBild(d){
-  const l = ((d && d.liste) || []).filter(x => pmap()[x.pid]);
-  if(l.length !== 1) return '';
-  const x = l[0], zweig = re => `<svg class="sp-lo-z${re ? ' re' : ''}" viewBox="0 0 30 60" aria-hidden="true">${_spZweig}</svg>`;
-  return `<div class="sp-fk sp-lo"><span class="sp-lo-k">${zweig()}<span><b class="num${String(x.wert).length > 4 ? ' lang' : ''}">${_spZahl(x.wert)}</b><small>${esc(SP_MEHRZAHL[x.label] || x.label)}</small></span>${zweig(true)}</span>`
-    + `<span class="sp-lo-w">${_spChip(x.pid)}<b>${esc(_spName(x.pid))}</b></span></div>`;
-}
-// Der Meilenstein: die runde Zahl als Stein am Weg, davor die Marken, die
-// schon hinter jemandem liegen, dahinter die nächste.
-function _spMeilensteinBild(d){
-  const l = ((d && d.liste) || []).filter(x => pmap()[x.pid]);
-  if(l.length !== 1) return '';
-  const x = l[0], art = _markenArt(Object.keys(SP_MARKEN).find(t => SP_MARKEN[t] === x.label));
-  const um = art ? _markenUm(x.wert, ...art.slice(1)) : [];
-  if(um.length < 3) return '';
-  return `<div class="sp-fk sp-me"><div class="sp-me-w">${um.map(v => v === x.wert
-      ? `<span class="jetzt">${_spChip(x.pid)}<i><b class="num">${_spZahl(v)}</b><small>${esc(SP_MEHRZAHL[x.label] || x.label)}</small></i><em>${esc(_spName(x.pid))}</em></span>`
-      : `<span class="${v < x.wert ? 'da' : 'naechst'}"><i></i><small class="num">${_spZahl(v)}</small></span>`).join('')}</div></div>`;
-}
-// Der Sonnenlauf: der Tag als Bogen über dem Horizont, jede Partie ein Punkt,
-// das Gesicht steht dort, wo die Sonne gerade ist.
-function _spSonnenlaufBild(d){
-  const n = d.folge.length, s = d.folge.filter(Boolean).length;
-  const p = i => { const w = Math.PI * (1 - (i + .6) / (n + .5)); return [150 + 122 * Math.cos(w), 96 - 78 * Math.sin(w)]; };
-  const [gx, gy] = p(n - 1), bogen = 'M28 96A122 78 0 0 1 272 96';
-  return `<div class="sp-fk sp-so"><div class="sp-so-b"><svg viewBox="0 0 300 100" aria-hidden="true"><path class="sp-so-0" d="${bogen}"/><path class="sp-so-h" d="M6 96H294"/>`
-    + `${d.folge.slice(0, -1).map((w, i) => { const [x, y] = p(i); return `<circle class="${w ? 'w' : 'l'}" style="--i:${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${n > 14 ? 4 : 5.5}"/>`; }).join('')}</svg>`
-    + `<span class="sp-so-g" style="left:${(gx / 3).toFixed(2)}%;top:${gy.toFixed(1)}%">${_spChip(d.id)}</span>`
-    + `<span class="sp-so-t"><b class="num">${_spZahl(s)}</b><small>von ${_spZahl(n)} gewonnen</small></span></div></div>`;
-}
-const SP_FUSS_ART = {
-  podest:{key:'spitze', bild:_spPodestBild}, treppe:{key:'serie', bild:_spTreppeBild},
-  kette:{key:'chemie', bild:_spKetteBild}, domino:{key:'wende', bild:_spDominoBild},
-  anteil:{key:'gegner', bild:_spAnteilBild}, lorbeer:{key:'marken', bild:_spLorbeerBild},
-  meilenstein:{key:'marken', bild:_spMeilensteinBild}, sonnenlauf:{key:'tagesring', bild:_spSonnenlaufBild}
+// Welche Zeichnung zu welcher Form gehört. `krimi`, `zeile`, `abstand`,
+// `weste`, `transfer` und `pucks` stehen nur noch in alten Karten und
+// bekommen die nächste Verwandte.
+const SK_BILD = {
+  plakat:_skPlakat, ticket:_skTicket, kreide:_skKreide, berge:_skBerge, rennen:_skRennen, riese:_skRiese,
+  tafel:_skTafel, strom:_skStrom, balken:_skBalken, feld:_skFeld, tauziehen:_skSeil, tacho:_skTacho, muenze:_skMuenze,
+  gefaelle:_skGefaelle, streu:_skSchnuppe, herz:_skHerz, zunull:_skZunull, deutlich:_skWelle,
+  aussenseiter:d => _szWippe(d, true), mosaik:_skLampen,
+  krimi:_skHerz, zeile:_skLicht, abstand:_skWelle, weste:_skZunull, transfer:_skStrom, pucks:_skTafel
 };
+function _skBild(key, d){ return d && SK_BILD[key] ? SK_BILD[key](d, _skLage(d)).replace('class="sp-fk sz', 'class="sp-fk sz sp-kopf') : ''; }
+
 // Welche Zeichnung ein Fuß bekommt: reihum die nächste nach der, die dieser
 // Anlass beim letzten Mal trug; `null` ist seine erste. Was zu den Daten
 // nicht passt (ein Platz fehlt, zwei runde Zahlen auf einmal), fällt aus.
@@ -191,58 +178,4 @@ function _spFussArt(m, key, data){
     if(o && o.key === key) return arten[(arten.indexOf((o.data && o.data.art) || null) + 1) % arten.length];
   }
   return null;
-}
-
-// ── Der Tag: drei Bilder für den Spieler des Tages ────────────────────
-// Der wievielte Spieltag der Liga es ist. Daran hängt, welches Bild dran
-// ist: morgen ein anderes, aber für denselben Tag immer dasselbe.
-function _spTagNr(tag){ return [..._spFormBasis().tage.keys()].filter(k => k <= tag).length; }
-function _spMitspieler(m, pid){ return (_spSeite(m, pid) === 'A' ? [m.a1, m.a2] : [m.b1, m.b2]).find(x => x !== pid); }
-// Die Zeile über Kurve und Säulen: Siege, Niederlagen, Elo.
-function _spTagZeile(d){
-  const w = d.partien.filter(p => p.w).length, l = d.partien.length - w;
-  return `<div class="sp-tg-z"><span><b class="num">${_spZahl(w)}</b> ${w === 1 ? 'Sieg' : 'Siege'}</span>`
-    + `<span><b class="num">${_spZahl(l)}</b> ${l === 1 ? 'Niederlage' : 'Niederlagen'}</span>`
-    + `<span class="re"><b class="num ${d.elo >= 0 ? 'g' : 'r'}">${_spVz(d.elo)}</b> Elo</span></div>`;
-}
-// Die Säulen: jede Partie mit ihren Punkten, nach oben gewonnen, nach unten
-// verloren. Ab neun Partien ist für die Zahlen kein Platz mehr.
-function _spTagSaeulen(d){
-  const mx = Math.max(1, ...d.partien.map(p => Math.abs(p.d))), auf = d.partien.some(p => p.d > 0), ab = d.partien.some(p => p.d < 0);
-  const voll = d.partien.length <= 8, hoch = v => Math.max(4, Math.round((ab && auf ? 38 : 48) * Math.abs(v) / mx));
-  // Über und unter der Linie nur so viel Platz, wie die höchste Säule braucht.
-  const raum = l => Math.max(0, ...l.map(p => hoch(p.d))) + (voll ? 16 : 0), oben = raum(d.partien.filter(p => p.d >= 0)), unten = raum(d.partien.filter(p => p.d < 0));
-  return `<div class="sp-fk sp-tg sp-ts">${_spTagZeile(d)}<div class="sp-ts-r${voll ? '' : ' eng'}" style="--o:${auf ? oben : 0}px;--u:${unten}px">${d.partien.map((p, i) => {
-    const h = hoch(p.d), z = voll ? `<em class="num">${_spVz(p.d)}</em>` : '';
-    return `<span class="sp-ts-s ${p.d >= 0 ? 'w' : 'l'}" style="--i:${i}"><span class="o">${p.d >= 0 ? z + `<i style="height:${h}px"></i>` : ''}</span>`
-      + (ab ? `<span class="u">${p.d < 0 ? `<i style="height:${h}px"></i>` + z : ''}</span>` : '') + `${voll ? `<small class="num">${esc(p.st)}</small>` : ''}</span>`; }).join('')}</div></div>`;
-}
-// Der Ring: jede Partie ein Stück des Kreises, in der Mitte die Elo, daneben
-// die Partie, die am meisten brachte.
-function _spTagRing(d){
-  const n = d.partien.length, w = d.partien.filter(p => p.w).length, l = n - w, um = 2 * Math.PI * 40, luecke = n > 1 ? Math.min(6, um / n * .3) : 0;
-  const stueck = (p, i) => `<circle class="${p.w ? 'w' : 'l'}" cx="48" cy="48" r="40" stroke-dasharray="${(um / n - luecke).toFixed(1)} ${um.toFixed(1)}" transform="rotate(${(i * 360 / n - 90).toFixed(1)} 48 48)" style="--i:${i}"/>`;
-  const b = d.partien.reduce((x, p) => p.d > x.d ? p : x), mit = b.mit && pmap()[b.mit];
-  return `<div class="sp-fk sp-tg sp-tr3"><span class="sp-tr3-k"><svg viewBox="0 0 96 96" aria-hidden="true">${d.partien.map(stueck).join('')}</svg>`
-    + `<span><b class="num ${d.elo >= 0 ? 'g' : 'r'}">${_spVz(d.elo)}</b><small>Elo</small></span></span>`
-    + `<span class="sp-tr3-t"><span class="sp-tr3-z"><span><b class="num">${_spZahl(w)}</b> ${w === 1 ? 'Sieg' : 'Siege'}</span><span><b class="num">${_spZahl(l)}</b> ${l === 1 ? 'Niederlage' : 'Niederlagen'}</span></span>`
-    + (b.d > 0 ? `<span class="sp-tr3-b"><small>Beste Partie</small><span><b class="num">${esc(b.st)}</b>${mit ? ` mit ${esc(_spName(b.mit))}` : ''} <em class="num g">${_spVz(b.d)}</em></span></span>` : '') + `</span></div>`;
-}
-const SP_TAG_ART = [_spTagKurve, _spTagSaeulen, _spTagRing];
-
-// ── Die Ehrung: eine Reihe oder der Erste groß ────────────────────────
-// Auch die Ehrung kommt an jedem Spieltag. Einmal stehen alle in einer
-// Reihe, einmal steht vorn groß, wer am meisten Prestige holte. Tag, Woche
-// und Monat zählen jeweils für sich weiter.
-function _ehrungNr(d, when){
-  const z = new Date(when);
-  return d.periode === 'tag' ? _spTagNr(tagKey(when)) : d.periode === 'woche' ? Math.floor(+z / 6048e5) : z.getFullYear() * 12 + z.getMonth();
-}
-function _ehrungKompaktBild(vorn, rest, nr){
-  const kopf = (x, i) => `<span class="eh-kp-s ${_ehrungTon((x.posten[0] || {}).klasse)}" style="--i:${i}">${_spChip(x.pid)}`
-    + `<b class="num">+${_ehZahl(x.summe)}</b><small>${esc(_spName(x.pid))}</small></span>`;
-  const mehr = rest ? `<span class="eh-kp-s eh-kp-rest"><i class="num">+${rest}</i><small>weitere</small></span>` : '';
-  const gross = nr % 2 === 1 && vorn.length > 1;
-  return gross ? `<div class="eh-kp eins">${kopf(vorn[0], 0)}<span class="eh-kp-n">${vorn.slice(1).map((x, i) => kopf(x, i + 1)).join('')}${mehr}</span></div>`
-    : `<div class="eh-kp">${vorn.map(kopf).join('')}${mehr}</div>`;
 }

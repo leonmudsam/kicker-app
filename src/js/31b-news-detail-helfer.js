@@ -121,51 +121,17 @@ function _newsRecentForm(pid, n, bis){
   return {strip, currentStreak: curStreak};
 }
 
-// H2H-Bilanz Spieler A vs Spieler B (egal welche Teamkonstellation).
-// Iteriert einmal über matches; bei großen Datensätzen kann das auf
-// getPairsCache umgestellt werden — derzeit aber günstig genug.
-// H2H-Lazy-Cache (v8.4): Statt für jedes Detail ALLE matches zu walken
-// (O(N) pro Lookup → bei 100k Matches teuer), wird beim ersten H2H-Lookup
-// EINE Map über alle Spieler-Paarungen gebaut und gecached. Danach ist jeder
-// _newsH2HRecord-Lookup O(1). Build-Kosten: einmalig O(N × 4) (4 Kreuz-Paare
-// pro Match), amortisiert über alle Detail-Aufrufe.
-// Key bindet an matches.length + _cache.version → invalidateCache(['news'])
-// (§3) löscht _h2hMap/_h2hKey, der Version-Tick bricht den Key zusätzlich.
-function _ensureH2HMap(){
-  const key = 'h2h_' + matches.length + '_' + _cache.version;
-  if(_cache._h2hKey === key && _cache._h2hMap) return _cache._h2hMap;
-  const map = new Map();
-  for(let i = 0; i < matches.length; i++){
-    const m = matches[i];
-    const sideA = [m.a1, m.a2], sideB = [m.b1, m.b2];
-    const ts = mts(m);
-    const aWon = m.winner === 'A';
-    // Alle 4 Kreuz-Paare (je 1 Spieler aus A gegen 1 aus B) sind H2H-Gegner.
-    for(let x = 0; x < 2; x++){
-      for(let y = 0; y < 2; y++){
-        const pa = sideA[x], pb = sideB[y];
-        if(!pa || !pb) continue;
-        const k = pa < pb ? pa + '|' + pb : pb + '|' + pa;
-        let e = map.get(k);
-        if(!e){ e = {wins:{}, lastMatchId:null, lastTs:0}; map.set(k, e); }
-        const winnerPid = aWon ? pa : pb;
-        e.wins[winnerPid] = (e.wins[winnerPid] || 0) + 1;
-        if(ts > e.lastTs){ e.lastTs = ts; e.lastMatchId = m.id; }
-      }
-    }
-  }
-  _cache._h2hKey = key;
-  _cache._h2hMap = map;
-  return map;
-}
-function _newsH2HRecord(aPid, bPid){
-  const map = _ensureH2HMap();
-  const k = aPid < bPid ? aPid + '|' + bPid : bPid + '|' + aPid;
-  const e = map.get(k);
-  if(!e) return {aWins:0, bWins:0, lastMatchId:null};
-  // aWins/bWins richten sich nach der Aufruf-Reihenfolge (nicht nach dem
-  // kanonischen Map-Key) → korrekt unabhängig von der Argument-Sortierung.
-  return {aWins: e.wins[aPid] || 0, bWins: e.wins[bPid] || 0, lastMatchId: e.lastMatchId};
+// Die Bilanz zweier Gegner bis zu der Partie, von der die Story erzählt. Sie
+// kam aus einer Tabelle über alle Partien bis heute: unter „50. Duell“ und
+// „steht es 38:12“ standen 39 und 12 Siege.
+function _newsH2HRecord(a, b, s){
+  const r = {aWins:0, bWins:0, lastMatchId:null};
+  _ndBisPartie(s).forEach(m => {
+    if(!matchOf(a, m) || !matchOf(b, m) || won(a, m) === won(b, m)) return;
+    if(won(a, m)) r.aWins++; else r.bWins++;
+    r.lastMatchId = m.id;
+  });
+  return r;
 }
 
 // Die Partien bis zu der, von der eine Story erzählt. Ein Blatt, das neben

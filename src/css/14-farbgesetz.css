@@ -15,6 +15,19 @@
      `--ak` ist die Rangfarbe, `--ak-rgb` dieselbe als Tripel für
      rgba(). Beide setzt [§7] am `.pp-root`, aus dem Rang des Spielers. */
 
+  /* ── Eine Fläche für alles, was einen Ton trägt [§C27] ────────────
+     Award, Rekord, Chronik-Feld und Plakette: dunkler Grund, der Ton
+     als Schein von oben links, eine dünne Kante im selben Ton, oben etwas
+     heller. Vorher hatte jeder Reiter seinen Stil — die Awards eine
+     Goldkante oben, die Rekorde einen Balken links, die Chronik vier
+     Muster aus Politur, Facette, Bürste und Schraffur, Zahlen mit und ohne
+     Schein —, und dasselbe Gold sah an jeder Stelle anders aus. */
+  .aw-trophy,.rek,.tplate,.lc-cell,.chron-cell{
+    background:linear-gradient(90deg,transparent,rgba(var(--ttr,52,66,58),.62),transparent) 0 0/100% 1px no-repeat,
+      radial-gradient(130% 100% at 0% 0%,rgba(var(--ttr,52,66,58),.13),rgba(var(--ttr,52,66,58),.025) 62%),var(--bg2);
+    border:1px solid rgba(var(--ttr,52,66,58),.24)}
+  .aw-trophy{--ttr:var(--awc-rgb)}
+
   /* ── Das Licht kommt vom Zeichen ──────────────────────────────────
      Kein Farbschleier über der Seite, sondern ein Schein, der genau
      hinter dem Insignium sitzt und nach unten ausläuft. */
@@ -33,31 +46,15 @@
   .pp-root .pp-k,.pp-root .pp-st,.pp-root .pp-rd,
   .pp-root .pp-tr{box-shadow:inset 0 1px 0 rgba(var(--ak-rgb),.14)}
 
-  /* ── Die Stufe schreibt die Abschnittskante ───────────────────────
-     Unter jeder Überschrift liegt eine gestrichelte Kante in der
-     Rangfarbe, und mit der Stufe wird sie höher und kräftiger; der
-     Ordensstern trägt sie facettiert. Die Regeln hingen an den Schlüsseln
-     einer früheren Leiter (`kerben`, `strahl`): seit Schildring,
-     Volutenkranz, Zierkranz und Kronenreif eigene tragen, stand unter
-     ihren Überschriften keine Kante, am Reif nur ein Hauch, und gestrichelt
-     war sie allein am Lorbeerreif. Die Grundregel trägt deshalb selbst
-     die Striche; eine Stufe ändert nur Höhe und Kraft. */
+  /* ── Eine Linie unter jeder Überschrift ───────────────────────────
+     In der Rangfarbe, wie die Linie neben den Überschriften der Awards. Sie
+     war gestrichelt, je nach Stufe höher und am Ordensstern facettiert: eine
+     Baustelle unter jedem Titel, die sonst nirgends vorkam. */
   .pp-root .pp-sec-title{position:relative;padding-bottom:9px;margin-bottom:13px}
-  .pp-root .pp-sec-title::after{content:"";position:absolute;left:0;right:0;bottom:0;
-    height:var(--sk-h,3px);border-radius:2px;
-    background:repeating-linear-gradient(118deg,
-      rgba(var(--ak-rgb),var(--sk-a,.7)) 0 5px,rgba(var(--ak-rgb),.12) 5px 7px)}
+  .pp-root .pp-sec-title::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+    background:linear-gradient(90deg,rgba(var(--ak-rgb),.7),rgba(var(--ak-rgb),.16) 55%,transparent)}
   .pp-root .pp-sec-title .l .ic.svg-ic{color:var(--ak)}
   .pp-root .pp-sec-title .l > svg{stroke:var(--ak)}
-  .st-reif    .pp-sec-title{--sk-h:2px;--sk-a:.5}
-  .st-schild  .pp-sec-title{--sk-h:2px;--sk-a:.6}
-  .st-volute  .pp-sec-title{--sk-h:3px;--sk-a:.65}
-  .st-zier    .pp-sec-title{--sk-h:3px;--sk-a:.72}
-  .st-lorbeer .pp-sec-title{--sk-h:4px;--sk-a:.8}
-  .st-krone   .pp-sec-title{--sk-h:4px;--sk-a:.85}
-  .st-stern   .pp-sec-title::after{height:5px;
-    background:repeating-linear-gradient(45deg,
-      rgba(var(--ak-rgb),.85) 0 4px,rgba(var(--ak-rgb),.12) 4px 8px)}
 
   /* ── 2 · Gold gehört den Titeln ───────────────────────────────────
      Nicht dem Ton, den eine Disziplin zufällig im Katalog trägt. Ein
@@ -90,7 +87,7 @@
   /* ── 4 · Alles Übrige ist Metall ──────────────────────────────────
      Der Chronikstreifen wird ruhig — und genau dadurch sticht der
      laufende Monat überhaupt erst heraus. */
-  .pp-root .chron-cell{--tt:#8f9a93!important;--ttr:143,154,147!important;--schein:200,210,204}
+  .pp-root .chron-cell{--tt:#8f9a93!important;--ttr:143,154,147!important}
   /* Ein Rekord, den jemand ANSTREBT, ist keiner, den er hält — er trägt
      deshalb kein Gold, sondern Metall wie alles Unerledigte. */
   .pp-root .chron-one.next{--tt:#8f9a93!important;--ttr:143,154,147!important}
@@ -117,11 +114,7 @@
      Mitspieler, Lieblings- und Angstgegner. Sie trugen vier Farben, also
      hiess Blau einmal „gut" und Orange einmal „schlecht", ohne dass das
      irgendwo stand. Jetzt heisst Grün gut und Rot schlecht, zweimal. */
-  .pp-root .pp-r-rich.fav{border-left-color:var(--acid);
-    background:linear-gradient(135deg,rgba(190,242,100,.04),var(--surface) 70%)}
   .pp-root .pp-r-rich.fav .stat .v{color:var(--acid)}
-  .pp-root .pp-r-rich.nem{border-left-color:var(--red);
-    background:linear-gradient(135deg,rgba(240,86,106,.03),var(--surface) 70%)}
   .pp-root .pp-r-rich.nem .stat .v{color:var(--red)}
 
   /* ── Der Avatar gehört zum Material ───────────────────────────────

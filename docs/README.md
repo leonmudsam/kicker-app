@@ -28,7 +28,7 @@ auf einen Abschnitt des CSS (bis 24, siehe `anker.md`).
 
 | Gesetz | Regel in einem Satz |
 |---|---|
-| [§C25 Farbgesetz](gesetze/C25-farbgesetz.md) | Status- und Wertfarben haben vier Rollen: Rangfarbe heißt „ich", Gold heißt Titel oder heute gehaltener Rekord, Grün und Rot zeigen ausschließlich eine Richtung, alles Übrige ist Metall. - Der Feed trägt daneben eine … |
+| [§C25 Farbgesetz](gesetze/C25-farbgesetz.md) | Status- und Wertfarben haben vier Rollen: Rangfarbe heißt „ich", Gold heißt Titel oder heute gehaltener Rekord, Grün und Rot zeigen ausschließlich eine Richtung, alles Übrige ist Metall. - **Ein Goldton, eine Fläche.*… |
 | [§C26 Das Zeichen](gesetze/C26-das-zeichen.md) | Sterne zählen Ligatitel: fünf Plätze in einem Bogen um die Reifmitte, der mittlere am größten. |
 | [§C27 Ein Bauteil, überall dasselbe](gesetze/C27-ein-bauteil.md) | Derselbe Spieler sieht überall gleich aus, und dieselbe Aussage hat ein Bauteil: Wappen `.rav` (`insAvWrap`), Podest `.podest`/`.pod-karte` (`_chronPodestHtml`, Platz aus dem Wert, `_chronPlatz`), Segmentwähler `.ui-s… |
 | [§C28 Die Nebenwertungen](gesetze/C28-nebenwertungen.md) | Über der Liga-Tabelle steht in jedem Zeitraum an derselben Stelle ein Band der Nebenwertungen: eine breite Karte, dann kleine Kacheln. |

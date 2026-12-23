@@ -86,7 +86,7 @@ function _newsBetont(txt){
   // Dann Zahlen mit Einheit und alleinstehende Zahlen, aber nicht die schon
   // ausgezeichneten und nicht die in einem Datum.
   t = t.replace(/(^|[^\d>.,])(\d+(?:[.,]\d+)?\s?%?)(?![\d<]|\.\d)/g,
-    (m, vor, z) => vor + '<b>' + z + '</b>');
+    (m, vor, z) => vor + '<b>' + z.replace(/\s%/, '\u00a0%') + '</b>');
   try {
     const namen = Object.keys(pmap()).map(id => pmap()[id].name)
       .filter(Boolean).sort((a, b) => b.length - a.length);
@@ -185,24 +185,12 @@ function _newsSammelBand(teile, kopfTitel, vollstaendig, fz){
   // Bliebe genau ein Anlass übrig, steht er mit da, auch ein Ausbau.
   const zeige = mitEinzelRest((wechsel.length ? wechsel : rest).slice(0, grenze), rest);
   const uebrig = rest.length - zeige.length;
-  // In einer gemischten Tafel-Karte bekommt jede Spur den Ton ihrer Kammer.
-  // Der Kartenkopf bleibt eine gemeinsame Geschichte, die Zeilen verraten
-  // aber sofort, ob darunter Rekord, Bestmarke, Chronik, Fügung, Schatten
-  // oder ein neues Insignium zusammengekommen sind.
-  const tafelTon = t => {
-    const typ = String((t && (t.typ || t.type)) || '');
-    if(typ === 'insignium_stufe') return 'insignium';
-    if(typ.indexOf('chronik_') === 0) return 'chronik';
-    if(typ.indexOf('rekord_') !== 0) return '';
-    if(t.kammer === 'mark') return 'marke';
-    if(t.kammer === 'fuegung') return 'fuegung';
-    if(t.kammer === 'shame') return 'schatten';
-    return 'rekord';
-  };
-  // Die Marke sagt in zwei Worten, welche Zeile in der Monatstafel landet
-  // [§C32] — Metall, sie zeichnet niemanden aus [§C25].
+  // In einer gemischten Tafel-Karte trägt jede Zeile den Ton ihrer Kammer
+  // (`_tafelTon`): Rekord, Bestmarke, Chronik, Fügung oder ein Insignium.
+  // Welche Chronik eines Spielers in der Monatstafel landet, sagt die Marke
+  // im Blatt [§C32]: auf der Karte brach sie die Zeile, zu der sie gehörte.
   return `<div class="nf-sam">${zeige.map(t => {
-    const ton = tafelTon(t);
+    const ton = _tafelTon(t);
     // ── Der Anlass des Breaking traegt eine Marke ─────────────────
     // Die Karte bricht die Spalte, weil EINE ihrer Zeilen Breaking ist. Sie
     // stand zuletzt und ohne jedes Zeichen: die lauteste Karte des Feeds
@@ -212,7 +200,6 @@ function _newsSammelBand(teile, kopfTitel, vollstaendig, fz){
     return `<div class="nf-sam-z${ton ? ' nf-sam-'+ton : ''}${t.neg ? ' neg' : ''}${t.brk ? ' brk' : ''}" data-story-id="${esc(t.id || '')}"><i class="nf-sam-i">${svgI(t.ic || 'chartBar')}</i>`
     + `<span>${_newsBetont(t.titel || '')}</span>`
     + (t.brk ? `<b class="nf-sam-brk">Der Anlass</b>` : '')
-    + (t.marke ? `<b class="nf-sam-k">${esc(t.marke)}</b>` : '')
     // Die Klasse einer seltenen Auszeichnung: Violett, die Familie der
     // Auszeichnungen [§C25] — Gold waere ein Titel, Rot eine Richtung.
     + (t.klasse ? `<b class="nf-sam-kl">${esc(t.klasse)}</b>` : '')
@@ -226,28 +213,14 @@ function _newsSammelBand(teile, kopfTitel, vollstaendig, fz){
     + fussZeile + `</div>`;
 }
 
-// ── Die Bilanz des Prestiges steht auf der Karte ────────────────────
+// ── Was die Tafel jemandem gab oder nahm ────────────────────────────
 // Ein Rekord, den jemand übernimmt oder mit einem anderen teilt, kostet den
-// bisherigen Halter Prestige; davon stand auf der Karte zuerst nichts. Dann
-// stand dort eine Zeile nur mit den Verlierern, und wer an diesem Tag
-// gewonnen hatte, sah man erst im Blatt. Jetzt stehen beide Seiten da: oben,
-// wer gewinnt (Gold, wie die Zahl im Blatt), darunter, wer verliert (Rot ist
-// die Richtung [§C25]), jede Seite nach dem Betrag geordnet.
-// Und JEDER steht da. Je Seite zwei Chips und der Rest als „+2" liessen
-// offen, wer die übrigen waren — die Karte ist die Bilanz des Tages, und
-// eine Bilanz mit unbekannten Posten ist keine. Die Chips brechen dafür um.
-// Vor jeder Seite steht ein Pfeil statt der Wörter „Gewinnt" und „Verliert":
-// die Richtung liest man an Form und Farbe vor dem ersten Wort, und die
-// Wörter nahmen der Zeile 52 Pixel. Was der Betrag am Zeichen ändert, zeigt
-// die Insignium-Karte desselben Tages; hier stand ein Rückfall als
-// „↓ Zierkranz" im Chip ein zweites Mal [§C33].
-// Gelesen wird die gespeicherte Wirkung der Karte, wie im Blatt.
-// Die Karte nennt nur, was die Tafel bewegt: Rekorde und Monatschroniken.
-// Der ganze Zuwachs des Tages enthielt auch die Auszeichnungen, und die
-// nennt die Ehrung derselben Runde: dasselbe Prestige stand auf zwei
-// Karten, einmal allein und einmal in einer größeren Zahl versteckt. Jede
-// Karte zeigt ihre Quelle, und das Blatt der Tafel nennt je Spieler dieselbe
-// Zahl (`_tafelPrestige`).
+// bisherigen Halter Prestige, und davon stand auf der Karte lange nichts.
+// Gezeichnet wird es in `_tafelBilanz` (30h), gelesen aus der gespeicherten
+// Wirkung der Karte, wie im Blatt. Es zählt nur, was die Tafel bewegt:
+// Rekorde und Monatschroniken. Der ganze Zuwachs des Tages enthielt auch die
+// Auszeichnungen, und die nennt die Ehrung: dasselbe Prestige stand auf zwei
+// Karten, einmal allein und einmal in einer größeren Zahl versteckt.
 function _tafelPrestige(w){
   if(!w) return 0;
   // Eine Wirkung aus der Zeit vor der Aufschlüsselung (ohne `rek` und
@@ -255,28 +228,16 @@ function _tafelPrestige(w){
   const tafel = isFinite(w.rek) && isFinite(w.mon) && w.rek != null && w.mon != null;
   return tafel ? Math.round(w.rek + w.mon) : Math.round(Number(w.nach) || 0) - Math.round(Number(w.vor) || 0);
 }
-function _newsPrestigeBand(s){
+function _tafelWirkung(s){
   const d = (s && s.dataRef) || {};
   const je = {};
   const nimm = lb => { if(lb) Object.keys(lb).forEach(pid => { if(!je[pid]) je[pid] = lb[pid]; }); };
   if(d.type === 'sammel') (d.teile || []).forEach(t => nimm(t.lb));
   else nimm(d.laufbahn);
   const pm = pmap();
-  const alle = Object.keys(je).filter(pid => pm[pid]).map(pid => {
+  return Object.keys(je).filter(pid => pm[pid]).map(pid => {
     return {pid, d:_tafelPrestige(je[pid]), n: pm[pid].name || ''};
-  }).filter(x => x.d);
-  // Bei gleichem Betrag nach dem Namen: sonst entschied die Reihenfolge der
-  // gespeicherten Wirkung, und dieselbe Karte ordnete auf zwei Geräten anders.
-  const plus = alle.filter(x => x.d > 0).sort((a, b) => b.d - a.d || a.n.localeCompare(b.n, 'de'));
-  const minus = alle.filter(x => x.d < 0).sort((a, b) => a.d - b.d || a.n.localeCompare(b.n, 'de'));
-  if(!plus.length && !minus.length) return '';
-  const chip = x => `<b class="nf-vl ${x.d > 0 ? 'plus' : 'minus'}">${rcpAvHtml(x.pid, 18, {})}<i>${esc(x.n)}</i>`
-    + `<em class="num">${x.d > 0 ? '+' + x.d : '−' + -x.d} P</em></b>`;
-  const pfeil = auf => `<span class="nf-pb-r ${auf ? 'auf' : 'ab'}" role="img" aria-label="${auf ? 'gewinnt' : 'verliert'}">`
-    + `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${auf ? 'M8 13V3.5M3.5 8L8 3.5L12.5 8' : 'M8 3v9.5M3.5 8L8 12.5L12.5 8'}"/></svg></span>`;
-  const zeile = (auf, l) => !l.length ? '' : `<div class="nf-pb-z">${pfeil(auf)}`
-    + `<span class="nf-verlust-w">${l.map(chip).join('')}</span></div>`;
-  return `<div class="nf-verlust">${zeile(true, plus)}${zeile(false, minus)}</div>`;
+  }).filter(x => x.d).sort((a, b) => b.d - a.d || a.n.localeCompare(b.n, 'de'));
 }
 
 // Die Zahlen einer Spieltags-Karte. Sie stehen im Fuß, damit der Satz sie
@@ -751,25 +712,8 @@ function _newsZeichenAuch(s){
 // Das Ergebnisband: vier Wappen und der Endstand über der Schlagzeile. Wer
 // nur scrollt, sieht schon, wer gegen wen gespielt hat und wie es ausging.
 function _newsErgebnisBand(matchId){
-  if(!matchId) return '';
-  const m = (matches || []).find(x => x.id === matchId);
-  if(!m) return '';
-  const pm = pmap();
-  const team = ids => {
-    const echt = ids.filter(id => pm[id]);
-    return `<span class="nf-erg-avs">${echt
-      .map(id => avHtml(pm[id], '', {ins:true, px:48, feuer:0})).join('')}</span>`
-      // Ein Name je Zeile: „Johannes & Jannik" in einer Zeile wurde mit „…"
-      // gekürzt, und gerade der zweite Name fehlte [§11.6c].
-      + `<span class="nf-erg-team">${echt.map(id => `<span>${esc(pm[id].name)}</span>`).join('')}</span>`;
-  };
-  const aWin = m.winner === 'A';
-  return `<div class="nf-erg">
-    <div class="nf-erg-s${aWin?' w':''}">${team([m.a1, m.a2])}</div>
-    <div class="nf-erg-sc"><b class="${aWin?'w':'v'}">${m.score_a}</b>`
-    + `<i>:</i><b class="${aWin?'v':'w'}">${m.score_b}</b></div>
-    <div class="nf-erg-s re${aWin?'':' w'}">${team([m.b1, m.b2])}</div>
-  </div>`;
+  const m = matchId && _spMatch(matchId);
+  return m ? _spKopfAlt(m, 'zeile') : '';
 }
 
 // Der Kopf einer Karte, die von einer Zahl handelt (Tafel, Fun Fact ohne
@@ -777,15 +721,10 @@ function _newsErgebnisBand(matchId){
 // Vorher stand beides übereinander in einer Spalte neben dem Text; die
 // Gesichter deckten sich gegenseitig zu, die Schlagzeile brach daneben auf
 // vier Zeilen. Fünf Gesichter passen auch bei 288 px nebeneinander, darüber
-// stehen vier und die Zahl der übrigen, nie „+1". Die Ewige Tafel trägt an
-// jedem zweiten Spieltag die Steinplatte: die Zahl eingraviert in der Mitte,
-// die Gesichter zu beiden Seiten (`platte`).
-function _newsWertKopf(w, ids, platte){
+// stehen vier und die Zahl der übrigen, nie „+1".
+function _newsWertKopf(w, ids){
   if(!w) return '';
   const zeige = ids.length <= 5 ? ids.length : 4;
-  const chips = l => `<span class="sp-chips">${l.map(id => rcpAvHtml(id, 28, {})).join('')}</span>`;
-  if(platte && ids.length > 1 && ids.length <= 6){ const h = Math.ceil(ids.length / 2);
-    return `<div class="sp-fk nf-tk platte">${chips(ids.slice(0, h))}<span class="nf-tk-w"><b class="num">${esc(String(w.v))}</b>${w.l ? `<small>${esc(w.l)}</small>` : ''}</span>${chips(ids.slice(h))}</div>`; }
   return `<div class="sp-fk nf-tk"><span class="nf-tk-w"><b class="num">${esc(String(w.v))}</b>${w.l ? `<small>${esc(w.l)}</small>` : ''}</span>`
     + `<span class="sp-chips">${ids.slice(0, zeige).map(id => rcpAvHtml(id, 28, {})).join('')}`
     + `${ids.length > zeige ? `<span class="nf-tk-m num">+${ids.length - zeige}</span>` : ''}</span></div>`;
@@ -895,7 +834,7 @@ function _newsZahlband(werte){
 function _newsTorKopf(d, gross){
   const n = Math.max(1, Number(d.tor) || CHRON_MIN_GAMES);
   const zellen = Array.from({length:n}, (_, i) => `<i class="an" style="--k:${i}"></i>`).join('');
-  return `<div class="nf-tor${gross ? ' gross' : ''}"><span class="nf-tor-strahl" aria-hidden="true"></span>`
+  return `<div class="nf-tor${gross ? ' gross' : ''}">`
     + `<div class="nf-tor-z"><b class="num">${Number(d.vergeben) || 0}</b><span>Rekorde vergeben</span></div>`
     + `<div class="rek-tor-zellen" style="--n:${n}">${zellen}</div>`
     + `<div class="rek-tor-z num"><span><b>${n}</b> Partien der Liga</span><span>${

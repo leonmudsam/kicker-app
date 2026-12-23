@@ -311,7 +311,6 @@
   .ach-toast-sub{font-size:10px;color:var(--muted);font-family:'Sometype Mono',monospace;
     margin-top:3px;letter-spacing:.02em}
 
-
   /* ── Kopf, Fuß und Bühne eines Blatts [§C27] ─────────────────────── */
   .blatt-kopf{display:flex;align-items:center;gap:12px;padding:2px 44px 14px 0;
     border-bottom:1px solid var(--line);margin-bottom:4px}

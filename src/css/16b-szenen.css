@@ -1,0 +1,134 @@
+/* ── [§C33] SZENEN: ein Motiv bis an den Rand der Karte ───────────────
+   Ein Fuß war ein Kasten im Kasten: Rand, Rundung, Innenabstand, darin
+   Überschrift, Achsen, Legende. Eine Szene hat nichts davon. Sie beginnt
+   ohne Kante unter dem Text und endet mit der Karte; ihr Grund ist ein
+   Hauch der Stimmung, die der Anlass hat.
+   ALLES WÄCHST ZUSAMMEN: die Zeichnung über ihr `viewBox`, Gesichter und
+   Zeichen über `cqi`. Darum sitzt auf 288 px alles, wo es auf 430 sitzt. */
+:is(.sz,.nf-tk,.ff,.ni-b,.sp-rq,.nf-card > :is(.nf-zb,.nf-bil,.nf-ser,.nf-bd,.nf-leiter,.nf-wl,.nf-duell-band)){
+  background:linear-gradient(180deg,transparent,rgba(var(--ton,var(--story-rgb,120,150,135)),.035) 45%,rgba(var(--ton,var(--story-rgb,120,150,135)),.075))}
+/* KEINE KARTE AUF DER KARTE: auch was kein `viewBox` hat (Fun Facts, das
+   Zeichen, die Runde, Bilanz und Serie), liegt auf dieser Fläche statt in
+   einem eigenen Rahmen. Vorher stand in jeder zweiten Karte eine zweite. */
+.nf-card > :is(.nf-zb,.nf-bil,.nf-ser,.nf-bd,.nf-leiter,.nf-wl,.nf-duell-band){--muted:#87958c;border-top:0}
+.nf-tk{padding:14px}
+.sz{--ton:120,150,135;margin:4px 0 0;container-type:inline-size}
+.sz > svg{display:block;width:100%;height:100%}
+.sz-g,.sz-z{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2)}
+.sp-fk.sz .sz-g .av{--av:var(--g);width:var(--g);height:var(--g);font-size:calc(var(--g)*.36);box-shadow:0 0 0 .55cqi var(--buehne)}
+/* Die Sieger tragen einen Ring mit Luft dazwischen, ohne Schein: um jedes
+   Gesicht lag ein Leuchten, und vier davon machten jeden Kopf unruhig. */
+.sp-fk.sz :is(.w,.gold,.viol) .av{box-shadow:0 0 0 .5cqi var(--buehne),0 0 0 1.05cqi var(--rf)}
+.sz-g.w{--rf:var(--acid)}
+.sz-g.gold{--rf:var(--gold)}
+.sz-g.viol{--rf:var(--purple)}
+.sz-g.aus{border-radius:50%;background:var(--buehne)}
+.sz-g.aus .av{opacity:.62}
+.sz-z{display:grid;place-items:center;color:var(--purple)}
+.sz-z.gold{color:var(--gold)}
+.sz-z svg{width:100%;height:100%;fill:none;stroke:currentColor;--strich:1.75;stroke-linecap:round;stroke-linejoin:round}
+/* Einer mit seinem Zeichen, in der Mitte seiner Szene. Auch das Zeichen
+   wächst mit ihr, über sein eigenes Maß `--rav`: als `scale` auf schmalen
+   Karten rechnete Safari das Bild in halben Pixeln und zog Treppenkanten.
+   `!important`, weil `avHtml` das Maß am Element setzt. */
+.sz-w{position:absolute;transform:translate(-50%,-50%)}
+.sz-w .rav{--rav:var(--g)!important}
+.sp-fk .sz-w .av{width:calc(var(--rav)*.46);height:calc(var(--rav)*.46);font-size:calc(var(--rav)*.155);box-shadow:none}
+.sz-m{font:600 11.5px 'Space Grotesk',sans-serif;fill:var(--ink2)}
+.sz-n{font-family:'Archivo Black','Arial Black',sans-serif;letter-spacing:-.03em}
+.sz-e{font-family:'Space Grotesk',sans-serif;font-weight:700}
+.sz-n.alt{opacity:.75}
+.sz-linie,.sz-zug,.sz-fall{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sz-linie,.sz-zug{stroke-width:3}
+.sz-zug.l{stroke-width:2.4}
+.sz-fall{stroke-width:2.4;stroke-dasharray:1 6}
+.sz-blitz{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:bevel}
+.sz-schub{fill:none;stroke:var(--acid);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.sz-dreh path{fill:none;stroke-width:3;stroke-linecap:round}
+.sz-dreh .k{fill:var(--acid);stroke:none}
+.sz-sprosse{stroke-width:2.2;stroke-linecap:round}
+.sz-balken{fill:none;stroke:var(--ink2);stroke-width:3.4;stroke-linecap:round}
+.sz-bl{transform:translate(-7px,1px) rotate(-3deg);transform-origin:180px 132px}
+.sz-br{transform:translate(7px,1px) rotate(3deg);transform-origin:180px 132px}
+
+.sz-strich{fill:none;stroke-width:3;stroke-linecap:round}
+/* Der Kopf schließt an die Kopfzeile der Karte an, die Namen an den Kopf. */
+.sz.sp-kopf{margin:0}
+.nf-card .sp-nz,.nd .sp-nz{display:flex;justify-content:space-between;gap:16px;margin:0;padding:10px 14px 0;background:none;box-shadow:none;border-radius:0;
+  font:500 13px/1.5 'Space Grotesk',sans-serif;color:var(--muted)}
+.sp-nz > span{display:grid;min-width:0}
+.sp-nz .re{text-align:right}
+.sp-nz b{font-weight:600;color:var(--ink2)}
+.sp-nz .w b{color:var(--ink)}
+.sp-nz em{font:500 11.5px 'Sometype Mono',monospace;font-style:normal;color:var(--red)}
+.sp-nz em.g{color:var(--acid)}
+
+/* Die Stimmung je Anlass: nur der Ton, die Stärke ist überall dieselbe. */
+.szk-thron,.szk-podest,.szk-zaehler,.szk-saeulen,.szk-skala,.szk-stein,.szk-lichter,.szk-tuer,.szk-sonne,.szk-muenze,.szk-lampen,.szk-zunull,
+.szk-tagweg,.szk-tagsaeulen,.szk-tagring,.szk-stapel,.szk-ehvorn,.szk-gabe,.szk-wand,.szk-tafelzahl,.szk-tafeleiner,.szk-bilanz{--ton:var(--gold-rgb)}
+.szk-komet,.szk-treppe,.szk-umlauf,.szk-seil{--ton:255,120,73}
+.szk-riss,.szk-domino,.szk-morgen{--ton:var(--red-rgb)}
+.szk-wasser{--ton:86,180,232}
+.szk-sterne,.szk-uhr,.szk-medaille,.szk-medgross,.szk-sockel,.szk-schnuppe{--ton:var(--purple-rgb)}
+
+/* ── Ein Auftritt, dann Ruhe [§C43]: unter einer Sekunde, nur Lage und
+   Deckkraft; Linien ziehen sich. Was ein `transform` im Markup trägt,
+   steckt in einer eigenen Gruppe, denn eine Bewegung ersetzt es. */
+@media (prefers-reduced-motion:no-preference){
+  .sz-g{animation:szDa .5s cubic-bezier(.2,1.3,.4,1) calc(.12s + var(--i)*.06s) both}
+  .sz-z{animation:szDa .5s cubic-bezier(.2,1.3,.4,1) .2s both}
+  .sz-funke,.sz-lampe,.sz-ring,.sz-sprosse,.sz-spur{animation:szAn .3s ease-out calc(.1s + var(--i)*.04s) both}
+  .sz-hoch,.sz-walze{animation:szHoch .5s cubic-bezier(.2,.9,.3,1) calc(var(--i)*.03s) both}
+  .sz-hoch.um{animation-name:szRunter}
+  .sz-segment{animation:szAn .3s ease-out calc(.15s + var(--i)*.07s) both}
+  .sz-muenz{animation:szFaellt .35s cubic-bezier(.4,0,.7,1) calc(var(--i)*.05s) both}
+  .sz-scheibe{animation:szDa .5s cubic-bezier(.2,1.4,.4,1) .15s both}
+  .sz-pfeil{animation:szSchub .4s ease-out .7s both}
+  .sz-w .av{animation:szDa .5s cubic-bezier(.2,1.2,.4,1) .1s both}
+  .sz-steht{animation:szHoch .6s cubic-bezier(.2,.9,.3,1) .15s both}
+  .sz-linie,.sz-zug,.sz-blitz,.sz-bogen{stroke-dasharray:1.02;animation:szZieht .8s cubic-bezier(.4,0,.2,1) .1s both}
+  .sz-linie.auf{animation:szZieht .3s ease-out .8s both}
+  .sz-kegel,.sz-strahlband{animation:szAn .7s ease-out .1s both}
+  .sz-bl{animation:szBl .6s cubic-bezier(.2,1.1,.4,1) .25s both}
+  .sz-br{animation:szBr .6s cubic-bezier(.2,1.1,.4,1) .25s both}
+  .sz-knall,.sz-ziel{transform-box:fill-box;transform-origin:center;animation:szDa .5s cubic-bezier(.2,1.5,.4,1) .35s both}
+  .sz-welle{transform-box:fill-box;animation:szWelle .45s cubic-bezier(.2,.9,.3,1) calc(var(--i)*.018s) both}
+  .sz-welle.o{transform-origin:50% 100%}
+  .sz-welle.u{transform-origin:50% 0}
+  .sz-schub{animation:szSchub .5s ease-out calc(.1s + var(--i)*.08s) both}
+  .sz-flut,.sz-von-l{animation:szVonL .6s cubic-bezier(.2,.9,.3,1) both}
+  .sz-flut + .sz-flut,.sz-von-r{animation-name:szVonR}
+  .sz-dreh{animation:szDreh .9s cubic-bezier(.2,.8,.2,1) both}
+  .sz-strich{stroke-dasharray:1.02;animation:szZieht .22s ease-out calc(.1s + var(--i)*.05s) both}
+  .sz-klapp{animation:szKlapp .5s cubic-bezier(.3,1.2,.5,1) .1s both}
+  .sz-klapp + .sz-klapp{animation-delay:.22s}
+  .sz-zieht{animation:szZiehtSeil .9s cubic-bezier(.3,1,.4,1) both}
+  .sz-wurf{animation:szWurf .8s cubic-bezier(.3,1,.4,1) both}
+  .sz-schnuppe{animation:szSchnuppe .7s cubic-bezier(.3,.6,.3,1) .1s both}
+  .sz-stein{animation:szStein .45s cubic-bezier(.5,0,.8,.5) calc(var(--i)*.05s) both}
+  .sz-stange{animation:szStange 1s ease-out both}
+  .sz-pendel{transform-origin:104px -4px;animation:szPendel 1s ease-out both}
+  .sz-z.pendel{transform-origin:50% -19.7cqi;animation:szPendel 1s ease-out both}
+  .sz-woge{animation:szWoge 1s ease-out both}
+}
+@keyframes szDa{from{opacity:0;transform:scale(.55)}}
+@keyframes szAn{from{opacity:0}}
+@keyframes szHoch{from{opacity:0;transform:translateY(22px)}}
+@keyframes szRunter{from{opacity:0;transform:translateY(-22px)}}
+@keyframes szFaellt{from{opacity:0;transform:translateY(-34px)}}
+@keyframes szZieht{from{stroke-dashoffset:1.02}to{stroke-dashoffset:0}}
+@keyframes szBl{from{transform:none}}
+@keyframes szBr{from{transform:none}}
+@keyframes szWelle{from{transform:scaleY(0)}}
+@keyframes szSchub{from{opacity:0;transform:translateX(-10px)}}
+@keyframes szVonL{from{opacity:0;transform:translateX(-30px)}}
+@keyframes szVonR{from{opacity:0;transform:translateX(30px)}}
+@keyframes szDreh{from{opacity:0;transform:rotate(-200deg)}}
+@keyframes szStein{from{transform:rotate(-62deg)}}
+@keyframes szKlapp{from{opacity:0;transform:scaleY(.1)}}
+@keyframes szZiehtSeil{0%{transform:translateX(calc(var(--r)*26px))}40%{transform:translateX(calc(var(--r)*4px))}62%{transform:translateX(calc(var(--r)*12px))}100%{transform:none}}
+@keyframes szWurf{0%{opacity:0;transform:translateY(-30px) scaleX(.1)}35%{opacity:1;transform:translateY(-12px) scaleX(1)}60%{transform:scaleX(.2)}100%{transform:none}}
+@keyframes szSchnuppe{from{opacity:0;transform:translate(calc(var(--r)*-150px),-26px)}}
+@keyframes szStange{0%{transform:rotate(9deg)}45%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}100%{transform:none}}
+@keyframes szPendel{0%{opacity:0;transform:rotate(16deg)}40%{opacity:1;transform:rotate(-9deg)}72%{transform:rotate(4deg)}100%{transform:none}}
+@keyframes szWoge{from{transform:translateX(-18px)}}

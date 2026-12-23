@@ -2,8 +2,7 @@
   /* Jede Plakette bekommt ihren Ton über --tt (Farbe) und --ttr (RGB-Tripel
      für Flächen). Damit reicht EINE Regel für alle sieben Titel-Töne. */
   .tplates{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-  .tplate{display:flex;align-items:center;gap:12px;background:var(--surface);
-    border:1px solid var(--line);border-left:3px solid var(--tt,var(--line2));
+  .tplate{display:flex;align-items:center;gap:12px;
     border-radius:14px;padding:11px 13px;position:relative;overflow:hidden}
   .tplate.clickable{cursor:pointer}
   .tplate.clickable:active{transform:scale(.985)}
@@ -17,20 +16,13 @@
   .tplate-w{display:flex;align-items:center;gap:6px;margin-top:3px;
     font-size:12.5px;font-weight:700;color:var(--ink2)}
   .tplate-e{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.35}
-  /* Meister-Plakette: mittig, mit Strahlen die nach unten auslaufen */
-  .tplate.hero{flex-direction:column;text-align:center;padding:18px 16px 16px;
-    border-left-width:1px;border-color:rgba(var(--ttr),.4);
-    background:linear-gradient(180deg,rgba(var(--ttr),.10),var(--surface) 70%)}
-  .tplate.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
-    background:repeating-conic-gradient(from 0deg at 50% -16%,
-      rgba(var(--ttr),.13) 0deg 4deg,transparent 4deg 13deg);
-    -webkit-mask-image:linear-gradient(180deg,#000,transparent 58%);
-    mask-image:linear-gradient(180deg,#000,transparent 58%)}
+  /* Meister-Plakette: mittig */
+  .tplate.hero{flex-direction:column;text-align:center;padding:18px 16px 16px;}
   .tplate.hero>*{position:relative;z-index:1}
   .tplate.hero .tplate-ic{width:50px;height:50px;border-radius:50%}
   .tplate.hero .tplate-ic .ic,.tplate.hero .tplate-ic svg{width:24px;height:24px}
   .tplate.hero .tplate-t{font-size:23px;margin-top:9px}
-  .tplate-w .av{width:19px;height:19px;font-size:9px;border-radius:7px}
+  .tplate-w .av{width:19px;height:19px;font-size:9px}
   .tplate.hero .tplate-w{justify-content:center;font-size:14px;color:var(--ink)}
   .tplate.hero .tplate-e{font-size:11px}
 
@@ -38,8 +30,7 @@
      Bedingung eines Rekords und die Notiz über geteilte Halter (bis 150
      Zeichen) nur dank der Vergrößerung von iOS lesbar da, und seit
      `text-size-adjust:100%` vergrößert sie nichts mehr. */
-  .tnote{font-size:13px;color:var(--muted);border-left:2px solid var(--line2);
-    padding:2px 0 2px 10px;margin:10px 0;line-height:1.5}
+  .tnote{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 6px}
   .tnote b{color:var(--ink2);font-weight:700}
   .tempty{background:var(--surface);border:1px solid var(--line);border-radius:12px;
     padding:11px 13px;font-size:13px;color:var(--ink2);margin-top:8px}
@@ -144,8 +135,7 @@
   .chron-strip{display:flex;gap:7px;overflow-x:auto;margin:-12px 0 -10px -12px;padding:14px 4px 18px 12px;scroll-padding:0 12px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .chron-strip::-webkit-scrollbar{display:none}
-  .chron-cell{flex:0 0 auto;width:78px;border:1px solid var(--line);border-radius:13px;
-    background:var(--surface);padding:9px 5px;text-align:center;cursor:pointer}
+  .chron-cell{flex:0 0 auto;width:78px;border-radius:13px;padding:9px 5px;text-align:center;cursor:pointer}
   .chron-cell:active{transform:scale(.97)}
   .chron-cell .m{font-family:'Sometype Mono',monospace;font-size:9px;letter-spacing:.1em;
     text-transform:uppercase;color:var(--muted)}
@@ -154,7 +144,6 @@
   .chron-cell .i svg{width:21px;height:21px}
   .chron-cell .n{font-size:9.5px;font-weight:700;line-height:1.35;color:var(--ink2);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .chron-cell{border-color:transparent}
   .chron-cell .i,.chron-cell .n{color:var(--tt)}
   /* Der laufende Monat steht vorn im Streifen und soll das auch zeigen:
      breiter, heller, mit einer Marke. Ein gestrichelter Rand allein ging
@@ -197,17 +186,19 @@
   /* Ihr eigener Stapel [§C43]: die stehende Namensspalte (z-index 2) gehörte
      sonst dem Stapel des Reiters und läge außerhalb des runden Rands. */
   /* Ganze Spalten: die Breite einer Spalte ist der Platz neben den Namen,
-     geteilt durch 3, 4, 5 oder mehr (`--je`, aus der Breite der Karte), und
-     beim Wischen rasten sie an der Namensspalte ein. Mit festen 64 px lag
+     geteilt durch 3, 4, 5 oder mehr (`--je`, aus der Breite der Karte), gewischt wird frei. Mit festen 64 px lag
      links immer eine halbe Spalte unter den Namen. Gibt es weniger Monate,
      teilen sie sich den Platz (`--n`). */
   .lchron-wrap{--nb:114px;--je:3;overflow-x:auto;margin-top:10px;-webkit-overflow-scrolling:touch;
     background:var(--surface);border:1px solid var(--line);border-radius:18px;isolation:isolate;
-    container-type:inline-size;scroll-snap-type:x proximity;scroll-padding-left:var(--nb);
+    container-type:inline-size;
     scrollbar-width:none;overscroll-behavior-x:contain}
   .lchron-wrap::-webkit-scrollbar{display:none}
   .lchron{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;
     --sp:max(calc((100cqi - var(--nb))/var(--je)),calc((100cqi - var(--nb))/var(--n)))}
+  /* Auf 320 px gibt die Namensspalte ab: in 57 px endete „Stammduell“ mit
+     Punkten. */
+  @container (max-width:353px){.lchron{--nb:100px}}
   @container (min-width:354px){.lchron{--je:4}}
   @container (min-width:440px){.lchron{--je:5}}
   @container (min-width:540px){.lchron{--je:6}}
@@ -217,7 +208,7 @@
     text-transform:uppercase;color:var(--ink2);font-weight:600;padding:12px 2px 9px;
     text-align:center;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom;
     background:linear-gradient(180deg,rgba(255,255,255,.022),transparent)}
-  .lchron th[data-season-table]{cursor:pointer;scroll-snap-align:start}
+  .lchron th[data-season-table]{cursor:pointer}
   /* Der Kopf als Säule: so hoch, wie der Monat Einträge trägt, geteilt nach
      den Stufen, die Zahl darüber. Vorher stand unter jeder Zahl ein gleich
      langes Band, und ein Monat mit acht Einträgen sah aus wie einer mit
@@ -233,8 +224,6 @@
   /* Die laufende Spalte ist getönt: ihre Felder können bis zum Monatsende
      noch wechseln. Gestrichelt allein war das nur an den gefüllten Feldern zu
      sehen, nicht an der Spalte. */
-  .lchron th.live,.lchron td.live{background:rgba(var(--acid-rgb),.045)}
-  .lchron th.live{box-shadow:inset 0 2px 0 rgba(var(--acid-rgb),.7)}
   .lchron th.live .lc-m{color:var(--acid)}
   .lchron td{padding:3px 2px;text-align:center;border-bottom:1px solid rgba(255,255,255,.045)}
   .lchron tr:last-child td{border-bottom:none}
@@ -242,7 +231,7 @@
      ohne das verliert man beim Scrollen die Zeile, zu der ein Feld gehört.
      Liegt etwas unter ihr, wirft ihre Kante einen Schatten. */
   .lchron th:first-child,.lchron td.who{position:sticky;left:0;z-index:2;width:var(--nb);max-width:var(--nb);
-    background:var(--surface);border-right:1px solid var(--line)}
+    background:var(--surface)}
   .lchron th:first-child::after,.lchron td.who::after{content:"";position:absolute;left:100%;top:0;bottom:-1px;width:14px;
     margin-left:1px;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.42),transparent);opacity:0;transition:opacity .2s}
   .lchron-wrap.links .lchron th:first-child::after,.lchron-wrap.links .lchron td.who::after{opacity:1}
@@ -250,7 +239,7 @@
   .lchron th:first-child small{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
   .lchron td.who{text-align:left;white-space:nowrap;cursor:pointer;padding:0 6px 0 9px}
   .lchron td.who .w{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
-  .lchron td.who .av{--av:28px;font-size:10.5px;border-radius:9px}
+  .lchron td.who .av{--av:28px;font-size:10.5px}
   .lchron td.who .wt{display:flex;flex-direction:column;min-width:0;flex:1;gap:4px}
   .lchron td.who .wt > span{overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.15}
   .lchron td.who .wt small{display:flex;align-items:center;gap:6px;font-family:'Sometype Mono',monospace;
@@ -272,42 +261,15 @@
   [data-kl="besonders"]{--kz:#a9b6c4}
   [data-kl="schatten"]{--kz:var(--red)}
 
-  /* Die Stufe als Farbe (`--tt` aus `chronikTon`) und als Stoff [§C39]: Gold
-     poliert mit heller Oberkante und Schein, Lila geschliffen mit einer
-     Facette, Metall gebürstet, Rot schraffiert. Alle vier waren dieselbe
-     flache Fläche in einer anderen Farbe, und die Tabelle las sich als
-     Farbfeld. Feld, Streifen im Profil und die Zahlen über der Tabelle
-     tragen denselben Stoff [§C27]. */
-  .lc-cell,.chron-cell,.lc-bilanz button{background:rgba(var(--ttr),.11)}
-  .lc-cell[data-kl="legendaer"],.chron-cell[data-kl="legendaer"],.lc-bilanz [data-kl="legendaer"]{
-    background:linear-gradient(168deg,rgba(var(--schein,255,232,150),.36),rgba(var(--ttr),.19) 38%,rgba(var(--ttr),.09));
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.58),inset 0 1.5px 0 rgba(255,244,200,.42),0 3px 12px -3px rgba(var(--ttr),.34)}
-  .lc-cell[data-kl="selten"],.chron-cell[data-kl="selten"],.lc-bilanz [data-kl="selten"]{
-    background:linear-gradient(122deg,rgba(var(--ttr),.34) 0 33%,rgba(var(--ttr),.2) 33.6% 71%,rgba(var(--ttr),.13) 71.6%);
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.38)}
-  .lc-cell[data-kl="besonders"],.chron-cell[data-kl="besonders"],.lc-bilanz [data-kl="besonders"]{
-    background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px),
-      linear-gradient(180deg,rgba(var(--ttr),.2),rgba(var(--ttr),.08));
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.17),inset 0 1px 0 rgba(255,255,255,.1)}
-  .lc-cell[data-kl="schatten"],.chron-cell[data-kl="schatten"],.lc-bilanz [data-kl="schatten"]{
-    background:repeating-linear-gradient(135deg,rgba(var(--ttr),.065) 0 3px,transparent 3px 7px),rgba(var(--ttr),.11);
-    box-shadow:inset 0 0 0 1px rgba(var(--ttr),.3)}
-
   /* Über der Tabelle: je Stufe, wie viele Felder sie trägt. Legende und
-     Wähler in einem. */
-  .lc-bilanz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
-  .lc-bilanz button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;border:0;border-radius:13px;
-    cursor:pointer;transition:opacity .2s;-webkit-tap-highlight-color:transparent}
-  .lc-bilanz [data-kl="legendaer"]{--ttr:var(--gold-rgb)}
-  .lc-bilanz [data-kl="selten"]{--ttr:var(--purple-rgb)}
-  .lc-bilanz [data-kl="besonders"]{--ttr:203,213,225}
-  .lc-bilanz [data-kl="schatten"]{--ttr:var(--red-rgb)}
-  .lc-bilanz b{font-family:'Archivo Black',sans-serif;font-size:19px;line-height:1;font-weight:400;color:var(--kz)}
-  .lc-bilanz span{font-size:clamp(9px,2.65vw,10.5px);line-height:1.1;font-weight:600;color:var(--ink2)}
-  .lc-bilanz button:active{transform:scale(.97)}
+     Wähler in einem, dasselbe Bauteil wie der Filter der Rekorde
+     (04-awards.css) [§C27]. Als vier farbige Kacheln mit großer Zahl sahen
+     sie aus wie Auszeichnungen und nicht wie eine Wahl. */
+  .lc-bilanz{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+  .lc-bilanz button{transition:opacity .2s;-webkit-tap-highlight-color:transparent}
+  .lc-bilanz span{display:flex;align-items:center;gap:8px;min-width:0;text-transform:capitalize}
+  .lc-bilanz span::before{content:"";flex:0 0 auto;width:8px;height:8px;border-radius:3px;background:var(--kz)}
   .lc-bilanz button:disabled{opacity:.4;cursor:default}
-  /* Gewählt ist eine: die anderen treten zurück, hier wie in der Tabelle. */
-  .lc-bilanz:has([aria-pressed="true"]) button[aria-pressed="false"]{opacity:.42}
   .lc-cell{transition:opacity .2s}
   .lchron-wrap[data-nur="legendaer"] .lc-cell:not([data-kl="legendaer"]),.lchron-wrap[data-nur="selten"] .lc-cell:not([data-kl="selten"]),
   .lchron-wrap[data-nur="besonders"] .lc-cell:not([data-kl="besonders"]),.lchron-wrap[data-nur="schatten"] .lc-cell:not([data-kl="schatten"]){opacity:.14}
@@ -316,13 +278,21 @@
   /* Unter der Tabelle: was gestrichelt und was still heißt, rechts, wo man
      beim Wischen steht. */
   .lc-fuss{display:flex;align-items:center;gap:14px;margin:9px 4px 0;font-size:10.5px;color:var(--muted)}
-  .lc-fuss span:not(.lc-bahn){display:inline-flex;align-items:center;gap:6px}
+  .lc-fuss span{display:inline-flex;align-items:center;gap:6px}
   .lc-fuss .live::before,.lc-fuss .ohne::before{content:"";width:14px;height:11px;border-radius:4px}
   .lc-fuss .live::before{border:1px dashed rgba(var(--acid-rgb),.6)}
   .lc-fuss .ohne::before{content:"–";display:grid;place-items:center;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-  .lc-bahn{margin-left:auto;width:84px;height:3px;border-radius:2px;background:rgba(255,255,255,.09);overflow:hidden}
-  .lc-bahn[hidden]{display:none}
-  .lc-bahn i{display:block;height:100%;border-radius:2px;background:var(--acid)}
+  /* Die Monate über der Tabelle: das Fenster zeigt, welche im Bild sind. */
+  .lc-leiste{position:relative;display:flex;margin-top:12px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+  .lc-leiste[hidden]{display:none}
+  .lc-leiste > i{position:absolute;top:3px;bottom:3px;left:0;border-radius:9px;background:var(--surface3);
+    box-shadow:inset 0 0 0 1px var(--line2),inset 0 -2px 0 var(--acid);will-change:transform}
+  .lc-leiste button{position:relative;flex:1 1 0;min-width:0;padding:11px 0;border:0;background:none;cursor:pointer;
+    font:600 10px 'Sometype Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);
+    transition:color .2s;-webkit-tap-highlight-color:transparent}
+  .lc-leiste button.on{color:var(--ink)}
+  .lc-leiste + .lchron-wrap{margin-top:8px}
 
   .lc-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:48px;
     border-radius:12px;cursor:pointer;width:calc(100% - 2px);max-width:92px;margin:0 auto;overflow:hidden;isolation:isolate}
@@ -336,14 +306,6 @@
   .lc-cell .i svg{width:19px;height:19px}
   .lc-cell .n{font-size:clamp(8.5px,2.35cqi,9.8px);font-weight:700;line-height:1.2;color:var(--tt);
     max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* Gold glänzt: alle sechs Sekunden zieht ein Lichtband schräg über das
-     Feld, jedes in seinem eigenen Takt (negative Verzögerung, kein Warten)
-     [§C43]. Nur Verschiebung, auf einem eigenen Element. */
-  .lc-cell[data-kl="legendaer"]::after{content:"";position:absolute;inset:-20% auto -20% -60%;width:45%;
-    background:linear-gradient(100deg,transparent,rgba(255,236,170,.55),transparent);
-    transform:translateX(0) skewX(-18deg);pointer-events:none;
-    animation:lcGlanz 6s ease-in-out infinite;animation-delay:calc(var(--k, 0) * -1.3s)}
-  @keyframes lcGlanz{0%,72%{transform:translateX(0) skewX(-18deg)}92%,100%{transform:translateX(420%) skewX(-18deg)}}
   /* Kommt die Tabelle an, wachsen die Säulen, und die Felder setzen sich
      schräg von oben links nach unten rechts [§C43]. Nur beim Aufbau eines
      Reiters (`.bau`), nicht bei neuen Daten. */
@@ -351,7 +313,6 @@
   .lchron-wrap.bau .lc-cell{animation:lcSetzt .36s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(150ms + (var(--s) + var(--z))*20ms)}
   @keyframes lcSaeule{from{transform:scaleY(0)}}
   @keyframes lcSetzt{from{opacity:0;transform:scale(.8)}}
-  @media (prefers-reduced-motion:reduce){.lc-cell[data-kl="legendaer"]::after{animation:none;display:none}}
 
   /* Das Blatt eines Spielers in einem Monat. */
   .lc-kopf{display:flex;align-items:center;gap:12px;padding-right:44px;margin-bottom:12px}
@@ -359,8 +320,6 @@
   .chron-cell.hier{outline:2px solid rgba(var(--ttr),.9);outline-offset:1px}
   .tplate-p{align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:16px;line-height:1;font-weight:700;color:var(--gold)}
   .tplate-p small{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:600;color:var(--muted)}
-  .tplate[data-kl="legendaer"]{border-left-width:4px}
-  .tplate[data-kl="besonders"]{border-left-width:2px}
   /* Die Klasse in Worten, neben dem Namen. Metall, weil sie niemanden
      auszeichnet — sie sagt nur, wie selten die Bedingung zutrifft. */
   .tplate-kl{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;
@@ -382,7 +341,6 @@
 
   /* Die Zahlenreihe im Chronik-Blatt steht direkt unter der Bedingung. */
   .chron-hero + .rcp-z{margin:-2px 0 12px}
-
 
   /* Titel-Marke neben dem Namen (Rangliste) */
   /* Ihr Schein ist ein Lichthof dahinter, kein `filter`: die Marke steht in
@@ -478,11 +436,10 @@
     color:var(--tt);max-width:46%;text-align:right;line-height:1.3}
 
   /* Die Bedingung im Klartext, unter dem Kopf des Blatts: die Frage, auf
-     die das Podest darunter antwortet. Ein Strich in der Farbe der Wertung
-     statt eines Kastens [§C45] — gerahmt stand sie lauter da als die
-     Antwort. Das Zeichen trägt der Kopf (blattKopfHtml). */
+     die das Podest darunter antwortet. Schlichter Text ohne Kasten [§C45] —
+     gerahmt stand sie lauter da als die Antwort. Das Zeichen trägt der Kopf (blattKopfHtml). */
   .chron-hero{display:flex;align-items:center;gap:12px;margin:14px 0 16px;
-    border-left:2px solid rgba(var(--ttr),.6);padding:2px 0 2px 12px}
+    padding:0}
   .chron-hero .c{font-size:14px;color:var(--ink2);line-height:1.5}
   .chron-hero .c b{color:var(--ink);font-weight:700}
 

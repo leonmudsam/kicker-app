@@ -81,6 +81,13 @@ K.eval(`
   invalidateCache();
 `);
 
+// Was eine Szene zeigt, für alle Prüfungen der Karten: ihr Name, ihre
+// Zahlen von links nach rechts und der Stand als A:B.
+globalThis._szName = h => (String(h || '').match(/szk-([\w-]+)/) || [])[1] || '';
+globalThis._szZahlen = h => [...String(h || '').matchAll(/<text class="sz-n[^"]*" x="([\d.-]+)"[^>]*>([^]*?)<\/text>/g)]
+  .map(x => [+x[1], x[2].replace(/<[^>]+>/g, '')]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+globalThis._szStandVon = h => { const l = _szZahlen(h); return l.find(x => /^\d+:\d+$/.test(x)) || l.filter(x => /^\d+$/.test(x)).slice(0, 2).join(':'); };
+
 let fails = 0, checks = 0;
 const ok = (c, l, x) => { checks++; if(!c){ fails++; console.log('  ✗ ' + l + (x?'  ['+x+']':'')); } else console.log('  ok    ' + l + (x?'  ('+x+')':'')); };
 const nm = id => NAMES[IDS.indexOf(id)] || id;
@@ -1164,7 +1171,7 @@ console.log('\n=== 8b. JEDER FUN FACT HAT SEIN BILD ===');
 // Rennens zum Helden der Karte, das Zählwerk zur großen Zahl.
 const _ffB = JSON.parse(K.eval(`(function(){
   const pm = pmap(), nameOf = pid => (pm[pid]||{}).name || '?';
-  const out = [], seen = new Set(), h2h = _ensureH2HMap();
+  const out = [], seen = new Set();
   // Chronik und Meistertitel stehen nur in den ersten Tagen nach einem
   // Monatsende: zwei Tage dort gehören dazu.
   [new Date(2026, 7, 26, 15, 5), new Date(2026, 6, 20, 15, 5), new Date(2026, 5, 18, 15, 5), new Date(2026, 6, 8, 15, 5),
@@ -1185,8 +1192,8 @@ const _ffB = JSON.parse(K.eval(`(function(){
         (b.traeger || []).map(x => x[0]), b.zweiter ? [b.zweiter.p] : []).filter(x => x && pm[x]);
       const f = [];
       if(b && b.f === 'duell'){
-        const e = h2h.get([b.a, b.b].sort().join('|'));
-        if(!e || (e.wins[b.a] || 0) !== b.wa || (e.wins[b.b] || 0) !== b.wb) f.push('Bilanz ' + b.wa + ':' + b.wb);
+        const g = matches.filter(m => matchOf(b.a, m) && matchOf(b.b, m) && won(b.a, m) !== won(b.b, m)), wa = g.filter(m => won(b.a, m)).length;
+        if(!g.length || wa !== b.wa || g.length - wa !== b.wb) f.push('Bilanz ' + b.wa + ':' + b.wb);
       }
       // Der Positionsverlauf: jede Linie reicht über alle Tage des Monats bis
       // heute, die erste endet auf Platz 1, die übrigen in ihrer Reihenfolge,
@@ -1328,8 +1335,11 @@ const _glatt = JSON.parse(K.eval(`(function(){
     posv:() => '<path d="' + _posvPfad([{x:0, y:5}, {x:10, y:2}, {x:20, y:8}, {x:30, y:3}]) + '"/>',
     beleg:() => belegVerlaufHtml({labels:['Mai', 'Jun', 'Jul', 'Aug'], reihen:[{name:'a', werte:[3, 5, 5, 9]}, {name:'b', werte:[1, 4, 6, 7]}]}),
     tag:() => _spTagBild({pid, partien:[{w:1, e:8}, {w:0, e:-3}, {w:1, e:9}, {w:1, e:20}]}),
-    kurve:() => _spKurveBild({pid, werte:[{v:-5, w:0}, {v:-12, w:0}, {v:-4, w:1}, {v:6, w:1, jetzt:true}], n:3, d:10}),
-    hoch:() => _spHochBild({pid, kurve:[100, 120, 115, 140, 150], elo:150, alt:130, seit:2, monat:''})
+    kurve:() => _spOccasionBild({key:'wende', data:{pid, werte:[{v:-5, w:0}, {v:-12, w:0}, {v:-4, w:1}, {v:6, w:1, jetzt:true}], n:3, d:10}}),
+    hoch:() => _spOccasionBild({key:'hoch', data:{pid, kurve:[100, 120, 115, 140, 150], elo:150, alt:130, seit:2, monat:''}}),
+    plus:() => _spOccasionBild({key:'plus', data:{pid, ref:0, verlauf:[0, -12, -28, -9, 18]}}),
+    hoehe:() => _spOccasionBild({key:'hoehe', data:{pid, ref:60, verlauf:[0, 22, 45, 38, 61, 88]}}),
+    kippt:() => _spOccasionBild({key:'kippt', data:{w:pid, l:pid, s:3, n:5, ab:0, verlauf:[0, -1, -2, -1, 0, 1]}})
   };
   Object.keys(proben).forEach(k => { let h = ''; try { h = proben[k]() || ''; } catch(e){ aus.push(k + ' Fehler ' + e.message); return; }
     if(!h) aus.push(k + ' leer'); else if(eckig(h)) aus.push(k + ' eckig'); });
@@ -2208,7 +2218,7 @@ const _rueck = JSON.parse(K.eval(`JSON.stringify((function(){
     // Die Partien stehen als BAHN und als kurze Zeile, nicht als voller
     // Vs-Block: zehn Bloecke sind vierzig Wappen und eine Wand [§6].
     potdGezeigt: (potdBody.match(/class="nd-tm /g)||[]).length,
-    potdBahn: (potdBody.match(/class="nd-bahn"/g)||[]).length,
+    potdBahn: (potdBody.match(/szk-tag(weg|saeulen|ring)|class="nd-pt-k"/g)||[]).length,
     hatWoche: !!wo,
     wocheStunde: wo ? new Date(wo.when).getHours() : -1,
     wocheZeit: wo ? new Date(wo.when).toTimeString().slice(0, 8) : '',
@@ -2226,7 +2236,7 @@ ok(_rueck.keineRueckblicke, 'kein Story-Blatt trägt einen Rückblick-Button');
 ok(!_rueck.hatPotd || _rueck.potdGezeigt === _rueck.potdErwartet,
    'Spieler des Tages zeigt ausnahmslos alle Partien', _rueck.potdGezeigt + ' von ' + _rueck.potdErwartet);
 ok(!_rueck.hatPotd || _rueck.potdBahn === 1,
-   'und den Tag als Bahn darueber', String(_rueck.potdBahn));
+   'und darueber den Tag als eine Zeichnung', String(_rueck.potdBahn));
 ok(_rueck.hatWoche, 'der Wochenrueckblick steht als eine Karte');
 ok(!_rueck.hatWoche || _rueck.wocheTag === 0, 'die Wochenkarte steht am Sonntag', _rueck.wocheTag);
 // Um 23:00 stand sie vor dem Spieler des Sonntags (23:59): der Abschluss
@@ -2303,35 +2313,13 @@ const _feed = JSON.parse(K.eval(`JSON.stringify((function(){
       const ids=m ? [m.a1,m.a2,m.b1,m.b2].filter(Boolean) : [];
       const pm=pmap();
       if(!m || ids.some(id=>!pm[id] || html.indexOf(esc(pm[id].name))<0)) return true;
-      // Die Partie-Karte traegt einen Kopf nach ihrem Anlass [§11.6c]:
-      // Spielfeld, Anzeigetafel, Wippe, Band oder Ergebniszeile. Jeder davon
-      // zeigt alle vier mit Gesicht und den Stand.
+      // Die Partie-Karte traegt einen Kopf nach ihrem Anlass [§11.6c].
       if(_newsSorte(s) === 'spiel'){
-        // Die Köpfe der gewöhnlichen Partie (.sp-fk) zeigen nicht immer vier
-        // Gesichter, die Namen stehen dann darunter (oben geprüft). Der Stand
-        // gehört aber in JEDE Grafik, als Paar aus Sieger- und Verlierertoren.
-        // Gefragt wird der KOPF: auch der Fuß zeichnet in Formen (.sp-fk), aber
-        // ohne Stand, und eine Ergebniszeile mit Fuß „Überholt" galt sonst als
-        // Kopf ohne Tore.
-        // Team A steht links (sp-b spiegelt einen Kopf, wenn B gewann), der
-        // Stand liest sich A:B, der Sieger hell.
+        // Gefragt wird der KOPF: auch der Fuß ist eine Szene, aber ohne Stand.
+        // Team A steht links, der Stand liest sich A:B; alle vier haben ihr
+        // Gesicht darin, und darunter stehen ihre Namen (oben geprüft).
         const kopf = _spBild(s).kopf;
-        if(/class="(sp-[a-z]+ )*sp-fk /.test(kopf)){
-          const hoch = Math.max(m.score_a, m.score_b), tief = Math.min(m.score_a, m.score_b);
-          if(kopf.indexOf('<em>' + hoch + '</em>:' + tief + '</b>') >= 0) return false;
-          if(kopf.indexOf('>' + tief + ':<em>' + hoch + '</em></b>') >= 0) return false;
-          // Klapptafel, Pucks und Tor zeichnen den Stand selbst: dann steht
-          // unter den Zahlen ohne Vorzeichen (die Elo der vier trägt eins)
-          // die Siegerzahl, und direkt danach die der Verlierer.
-          const z = (kopf.replace(/<[^>]+>/g, ' ').match(/(^|\\s)\\d+(?=\\s|$)/g) || []).map(t => +t);
-          // Gewann B, steht der Stand als A:B da, außer der Kopf ist gespiegelt.
-          const ab = !/class="sp-b /.test(kopf);
-          return !z.some((v, i) => v === hoch && z[i + 1] === tief || ab && v === tief && z[i + 1] === hoch);
-        }
-        const gesichter = (html.match(/class="(rav zn|av)[ "]/g)||[]).length;
-        const stand = html.indexOf('>' + m.score_a + '</em>') >= 0 && html.indexOf('>' + m.score_b + '</em>') >= 0
-          || html.indexOf('>' + m.score_a + '</b>') >= 0 && html.indexOf('>' + m.score_b + '</b>') >= 0;
-        return gesichter < 4 || !stand;
+        return _szStandVon(kopf) !== m.score_a + ':' + m.score_b || (kopf.match(/class="av[ "]/g) || []).length !== 4;
       }
       return html.indexOf('class="nf-erg"') < 0
         || (html.match(/class="nf-erg-team/g)||[]).length < 2
@@ -2717,7 +2705,11 @@ const _tmoment = JSON.parse(K.eval(`JSON.stringify((function(){
   const paare = h => { const o = {}; let m;
     const re = /<(?:b|i)>([^<]+)<\\/(?:b|i)><em class="num[^"]*">([^<]+)<\\/em>/g;
     while((m = re.exec(h))) o[m[1]] = m[2].trim(); return o; };
-  const karte = paare(_newsPrestigeBand(s)), blatt = paare(html);
+  // Die Bilanz der Karte: je Säule ein Betrag und der Name darunter.
+  const karte = {}, bild = _tafelBilanz(s);
+  [...bild.matchAll(/<text class="sz-n"[^>]*>([^<]+)<\\/text><text class="sz-m"[^>]*>([^<]+)<\\/text>/g)].forEach(m => { karte[m[2]] = m[1]; });
+  const imBlatt = paare(html), blatt = {};
+  Object.keys(imBlatt).forEach(n => { blatt[n] = imBlatt[n].replace(/\\s*P$/, ''); });
   return {fehlt:false, n:teile.length,
     ohneWirkung: genannt.filter(p => inGruppe.indexOf(p) < 0).map(p => pmap()[p].name),
     karte:Object.keys(karte).length,
@@ -3661,6 +3653,7 @@ const _zeigtSich = JSON.parse(K.eval(`JSON.stringify((function(){
     beiEinem:    einer ? _chronikZeigtSich([einer], sid, proPid[einer][0].titleId) : 'keiner',
     beiZweien:   _chronikZeigtSich([pid, 'x'], sid, gezeigt.titleId),
     // Und die Marke muss im Band wirklich stehen.
+    blatt: _newsDetailBody({id:'zs', cat:'tafel', title:'x', desc:'', when:new Date(), dataRef:{type:'sammel', quelle:'tafel', playerIds:[players[0].id], teile:[{id:'a', typ:'chronik_monat', ic:'award', titel:'holt A', marke:'in der Chronik', halter:[players[0].id], pids:[players[0].id]}, {id:'b', typ:'chronik_monat', ic:'award', titel:'holt B', marke:'', halter:[players[0].id], pids:[players[0].id]}]}}).split('in der Chronik</b>').length === 2,
     band: _newsSammelBand([
       {ic:'award', titel:'holt A', marke:'in der Chronik'},
       {ic:'award', titel:'holt B', marke:''}], [], true)};
@@ -3680,10 +3673,9 @@ ok(_zeigtSich.beiEinem === null || _zeigtSich.beiEinem === 'keiner',
 ok(_zeigtSich.beiZweien === null,
    'und bei zwei Haltern wird nichts behauptet',
    JSON.stringify(_zeigtSich.beiZweien));
-ok(_zeigtSich.band.indexOf('nf-sam-k') >= 0
-   && _zeigtSich.band.indexOf('in der Chronik') >= 0,
-   'das Sammelband zeigt die Marke',
-   _zeigtSich.band.slice(0, 90));
+ok(!/in der Chronik/.test(_zeigtSich.band) && _zeigtSich.blatt,
+   'die Marke steht im Blatt und nicht auf der Karte: dort brach sie die Zeile, zu der sie gehoert',
+   _zeigtSich.band.replace(/<[^>]+>/g, ' ').trim().slice(0, 90));
 // ── Nie ein Rest von eins ────────────────────────────────────────
 // „und 1 weitere" unter einer Tafel-Karte war so hoch wie der Anlass, den
 // es zählte. Wo eine Liste kürzt, steht ein einzelner Rest mit da; erst ab
@@ -3737,9 +3729,9 @@ ok(_freiEh.einmal && _freiEh.frei === _freiEh.nm + ' schaltet „' + _freiEh.frN
 // mit Julian allein: nichts zu vergleichen, und die Zahl stand schon in der
 // Schlagzeile. Gezeichnet wird ab zwei über der Schwelle, höchstens drei.
 const _woche = JSON.parse(K.eval(`JSON.stringify((function(){
-  const pids = players.map(p => p.id), zeilen = h => (h.match(/class="sp-rl-z/g) || []).length;
-  const bild = n => _spWocheBild({pid:pids[0], liste:pids.slice(0, n).map((id, i) => ({id, s:9 - i, n:12, q:75 - i}))});
-  const out = {eins:bild(1), fuenf:zeilen(bild(5)), zwei:zeilen(bild(2)), kopf:/ab 5 Siegen/.test(bild(2)), daten:{null:0, ok:0, falsch:[]}};
+  const pids = players.map(p => p.id), zeilen = h => (h.match(/class="sz-w"/g) || []).length;
+  const bild = n => _spOccasionBild({key:'woche', data:{pid:pids[0], liste:pids.slice(0, n).map((id, i) => ({id, s:9 - i, n:12, q:75 - i}))}});
+  const out = {eins:bild(1), fuenf:zeilen(bild(5)), zwei:zeilen(bild(2)), kopf:_szZahlen(bild(2)).join() === '75 %,74 %', daten:{null:0, ok:0, falsch:[]}};
   const je = {};
   matches.slice(-1500).forEach(m => {
     const d = _spWocheDaten({m, x:{pid:m.a1}});
@@ -3752,7 +3744,7 @@ const _woche = JSON.parse(K.eval(`JSON.stringify((function(){
 })())`));
 ok(_woche.eins && _woche.fuenf === 3 && _woche.zwei === 2 && _woche.kopf
    && _woche.daten.ok > 0 && _woche.daten.null > 0 && !_woche.daten.falsch.length,
-   'die Tabelle der Woche steht erst ab zwei über der Schwelle und zeigt höchstens die besten drei',
+   'die Säulen der Woche stehen erst ab zwei über der Schwelle, höchstens die besten drei, jede mit ihrer Quote',
    JSON.stringify(_woche));
 ok(_plan.chrAlt.length === 0, 'die Chronik des Monats hat keine eigene Karte neben seinem Abschluss',
    _plan.chrAlt.join(', '));
@@ -3905,10 +3897,10 @@ const _tagSchluss = _schlussAm(FIXED, `
     potd:q.some(y => y.id === 'potd' && y.p > 0),
     gewoehnlich:roh.filter(x => (x.dataRef||{}).type === 'ehrung' && x.dataRef.periode === 'tag')
       .some(x => (x.dataRef.spieler || []).some(y => y.posten.some(z => z.klasse === 'common'))),
-    karte:/nf-ehrung-kp nf-ehrung-zr zr-tag/.test(html) && /EHRUNG DES TAGES/.test(html) && /class="eh-kp( eins)?"/.test(html),
+    karte:/nf-ehrung-kp nf-ehrung-zr zr-tag/.test(html) && /EHRUNG DES TAGES/.test(html) && /szk-(ehvorn|stapel)/.test(html),
     blatt:/Wer was geholt hat/.test(blatt) && /class="eh-p"/.test(blatt),
     // Der Spieler des Tages zeigt seinen Tag und nicht die Auszeichnungen.
-    ohne:!!p && !p.dataRef.ehrung && !/class="eh-kp( eins)?"|Auszeichnungen für|class="eh-p"/.test(pk + pb),
+    ohne:!!p && !p.dataRef.ehrung && !/szk-(ehvorn|stapel)|Auszeichnungen für|class="eh-p"/.test(pk + pb),
     // Alles, was der Tag vergab: dieselbe Zahl wie der Unterschied der
     // Laufbahn an den Grenzen des Tages.
     zahl:d.zahl,
@@ -3990,7 +3982,7 @@ const _tagAlt = _schlussAm(FIXED, `
       mit:((k.dataRef || {}).memberIds || []).includes(alt.id), eine:st.filter(x => x.id === e.id).length === 1,
       darunter:ids.indexOf(e.id) === ids.indexOf(p.id) + 1,
       schluss:JSON.stringify((k.dataRef || {}).tagesschluss || []) === JSON.stringify(e.dataRef.tagesschluss || []) && !(q.dataRef || {}).tagesschluss,
-      potdOhne:!!q.id && !(q.dataRef || {}).ehrung && !/class="eh-kp( eins)?"/.test(_newsCardHtmlM2(q, false, false, '')),
+      potdOhne:!!q.id && !(q.dataRef || {}).ehrung && !/szk-(ehvorn|stapel)/.test(_newsCardHtmlM2(q, false, false, '')),
       karte:k.id ? /nf-ehrung-kp/.test(_newsCardHtmlM2(k, false, false, '')) : false};
   };
   return {alt:sicht([alt, e, p]), gespeichert:sicht([gespeichert]), beide:sicht([gespeichert, e])};`);
@@ -4296,7 +4288,7 @@ const _monatSchluss = _schlussAm(new RealDate(2026, 7, 1, 12, 0, 0).getTime(), `
     zahl:d.zahl, rck, zr:z.vor + ' ' + z.wann,
     gleich:!!e && !!m && new Date(e.when).getTime() === new Date(m.when).getTime(),
     darunter:!!e && !!m && folgen.every(f => f.indexOf(e.id) === f.indexOf(m.id) + 1),
-    karte:/nf-ehrung-zr zr-monat/.test(html) && /EHRUNG DES MONATS/.test(html) && /class="eh-kp( eins)?"/.test(html) && /class="eh-kp-b"/.test(html)
+    karte:/nf-ehrung-zr zr-monat/.test(html) && /EHRUNG DES MONATS/.test(html) && /szk-(ehvorn|stapel)/.test(html) && /class="sz-w/.test(html)
       && !/class="eh-s"/.test(html),
     brk:!!e && _isBreaking(e), recapOhne:!!m && !m.dataRef.abschluss && !/nf-abs/.test(_newsCardHtmlM2(m, false, false, ''))};`);
 ok(_monatSchluss.untouchable === [_L, _M].sort().join(',') && _monatSchluss.meister && _monatSchluss.vize && _monatSchluss.team === 2,
@@ -4306,7 +4298,7 @@ ok(_monatSchluss.zahl === _monatSchluss.rck && _monatSchluss.zahl > 50,
 ok(_monatSchluss.zr === 'Geholt im Juli 2026' && _monatSchluss.gleich && _monatSchluss.darunter && _monatSchluss.recapOhne,
    'sie nennt den Monat und steht zur Zeit des Rueckblicks direkt darunter, der keine Zeile mehr dafuer traegt', JSON.stringify(_monatSchluss));
 ok(_monatSchluss.karte && !_monatSchluss.brk,
-   'sie traegt Gold, ihre Rubrik, die Gesichter mit ihrem Prestige und was jede Klasse brachte, ohne Saeulen, und ist kein zweites Breaking neben dem Rueckblick', JSON.stringify(_monatSchluss));
+   'sie traegt Gold, ihre Rubrik, die Wappen mit ihrem Prestige, ohne Saeulen, und ist kein zweites Breaking neben dem Rueckblick', JSON.stringify(_monatSchluss));
 
 // ── Was um Montag 00:00 vergeben wird, zählt einmal [§11.6f] ──────────
 // Um Mitternacht zum Montag schließt die Woche davor. Ab Mitternacht
@@ -4354,7 +4346,7 @@ const _groesserMonat = _schlussAm(new RealDate(2026, 6, 1, 12, 0, 0).getTime(), 
   const tag = _ehrungDesTages(new Date(2026, 5, 30, 23, 59).getTime());
   const im = (pid, id) => (((e ? e.dataRef.spieler : []).find(x => x.pid === pid) || {}).posten || []).find(q => q.id === id);
   return {potd:!!p, leer:!!p && !p.dataRef.ehrung, wo:p && p.dataRef.ehrungIn,
-    brk:!!p && _isBreaking(p), karte:p ? /class="eh-kp( eins)?"|EHRUNG DES TAGES/.test(_newsCardHtmlM2(p, false, false, '')) : true,
+    brk:!!p && _isBreaking(p), karte:p ? /szk-(ehvorn|stapel)|EHRUNG DES TAGES/.test(_newsCardHtmlM2(p, false, false, '')) : true,
     blatt:p ? /Die Ehrung des Tages|Wer was geholt hat/.test(String((_ndPotdBlatt(p) || {}).mitte || '')) : true,
     tag:tag.reduce((n, x) => n + x.posten.length, 0), monat:!!e,
     fehlt:tag.flatMap(x => x.posten.filter(q => { const m = im(x.pid, q.id); return !m || m.mal < q.mal; }).map(q => pname(x.pid) + ' ' + q.id)),
@@ -4480,7 +4472,7 @@ const _tagOhne = _schlussAm(new RealDate(2026, 5, 16, 8, 0, 0).getTime(), `
   const tagIds = st.filter(x => tagKey(x.when) === tg && ((x.dataRef||{}).type === 'ehrung' || (x.dataRef||{}).type === 'elo_swing')).map(x => x.id);
   return {eine:tagIds.length === 1 && tagIds[0] === karte.id, ids:tagIds, gegen:!!k.dataRef.gegenstueck && /class="nf-gegen"/.test(html) && /Der härteste Tag/.test(blatt),
     mit:['ehrung_alt_runde', swing.id].every(id => (k.dataRef.memberIds || []).includes(id)),
-    rubrik:/EHRUNG DES TAGES/.test(html) && /class="eh-kp( eins)?"/.test(html), brk:_isBreaking(k)};`);
+    rubrik:/EHRUNG DES TAGES/.test(html) && /szk-(ehvorn|stapel)/.test(html), brk:_isBreaking(k)};`);
 ok(_tagOhne.eine && _tagOhne.gegen && _tagOhne.mit && _tagOhne.rubrik && !_tagOhne.brk,
    'ein Tag ohne Spieler des Tages hat eine Karte: die Ehrung des Tages mit dem härtesten Tag und den Ehrungen seiner Runden', JSON.stringify(_tagOhne));
 
@@ -4881,7 +4873,10 @@ const _sam = JSON.parse(K.eval(`JSON.stringify((function(){
     // zusammen und kopiert keine.
     const partie = String(x.id).indexOf('sammel_spiel_match_') === 0;
     const kopien = teile.filter(t => obenTitel === norm(t.titel) || obenText === norm(t.text)).length;
-    if(partie ? kopien !== 1 : kopien > 0) kopfKopie++;
+    // Die Tafel-Karte trägt wie die Karte einer Partie ihre stärkste Zeile als
+    // Schlagzeile; der Satz darunter nennt, was dazukam.
+    const tafel = x.dataRef.quelle === 'tafel';
+    if(partie ? kopien !== 1 : tafel ? kopien > 1 : kopien > 0) kopfKopie++;
     // Im Blatt trägt die Zeile des Hauptanlasses seinen Beleg: sein Satz
     // stand dort als Titel und gleich darunter noch einmal als erste Zeile.
     if(partie && labels.some(l => l === obenTitel)) blattDoppelt++;
@@ -4905,7 +4900,7 @@ const _sam = JSON.parse(K.eval(`JSON.stringify((function(){
   return {n: sicht.length, kopfKopie, textListe, leer, unvollstaendig, markiert, blattDoppelt};
 })())`));
 ok(_sam.n > 0, 'es gibt Sammelkarten mit Blatt', _sam.n + '');
-ok(_sam.kopfKopie === 0, 'der Sammelkarten-Kopf kopiert kein Einzelereignis, außer auf der Karte einer Partie genau ihren Hauptanlass',
+ok(_sam.kopfKopie === 0, 'der Sammelkarten-Kopf kopiert kein Einzelereignis, außer auf der Karte einer Partie genau ihren Hauptanlass und auf der Tafel höchstens ihre stärkste Zeile',
    _sam.kopfKopie + ' Kopien');
 ok(_sam.textListe === 0, 'der Kartentext ist eine Zusammenfassung, keine Liste',
    _sam.textListe + ' Karten');
@@ -5377,15 +5372,16 @@ const _ausbau = JSON.parse(K.eval(`JSON.stringify((function(){
   if(!k) return {fehlt:true};
   const h = _newsCardHtmlM2(k, false, false);
   const blatt = _newsDetailBody(k);
-  return {fehlt:false,
-          zeilen: h.split('nf-sam-z').length - 1,
+  return {fehlt:false, titel:k.title, satz:k.desc,
+          zeilen: h.split('nf-sam-z').length - 1, wechsel:(h.replace(/<[^>]+>/g, '').match(/Ein Wechsel \\d/g) || []).filter((x, i, l) => l.indexOf(x) === i).length,
           ausbauAufKarte: (h.match(/Ein Ausbau/g) || []).length,
           rest: (h.match(/und (\\d+) weitere/) || [])[1] || '',
           imBlatt: (blatt.match(/Ein Ausbau/g) || []).length,
           teile: (k.dataRef.teile || []).length};
 })())`));
-ok(!_ausbau.fehlt && _ausbau.zeilen === 2 && _ausbau.ausbauAufKarte === 0,
-   'auf der Karte stehen nur die echten Wechsel',
+// Der stärkste Wechsel ist die Schlagzeile, der andere die einzige Zeile.
+ok(!_ausbau.fehlt && _ausbau.zeilen === 1 && _ausbau.wechsel === 2 && /^Ein Wechsel/.test(_ausbau.titel) && _ausbau.ausbauAufKarte === 0,
+   'auf der Karte stehen nur die echten Wechsel, der stärkste als Schlagzeile',
    _ausbau.zeilen + ' Zeilen, ' + _ausbau.ausbauAufKarte + ' Ausbauten');
 ok(_ausbau.rest === '11', 'und die Ausbauten zaehlen in die Zahl dahinter',
    'und ' + _ausbau.rest + ' weitere');
@@ -5471,11 +5467,13 @@ const _achsen = JSON.parse(K.eval(`JSON.stringify((function(){
 ok(_achsen.a.length === 1 && _achsen.a[0].q === 'tafel',
    'zwei Tafel-Erfolge eines Spielers im selben Moment werden EINE Tafel-Karte',
    _achsen.a.length + ' Karten');
-ok(_achsen.a[0] && _achsen.a[0].ti === _achsen.n0 + ' bewegt die Ewige Tafel',
-   'die Schlagzeile nennt den Spieler und den gemeinsamen Ort',
+// „Leon bewegt die Ewige Tafel" stand über jeder solchen Karte, und was
+// geschah, klein darunter. Die Schlagzeile sagt es selbst.
+ok(_achsen.a[0] && _achsen.a[0].ti.indexOf(_achsen.n0 + ' ') === 0 && _achsen.a[0].zeilen.includes(_achsen.a[0].ti),
+   'die Schlagzeile nennt den Spieler und was geschah',
    (_achsen.a[0]||{}).ti);
-ok(_achsen.a[0] && _achsen.a[0].n === 2 && _achsen.a[0].band === 2,
-   'und jeder der beiden steht als Zeile auf der Karte',
+ok(_achsen.a[0] && _achsen.a[0].n === 2 && _achsen.a[0].band === 1,
+   'und der andere Erfolg steht als Zeile auf der Karte, keiner zweimal',
    (_achsen.a[0]||{}).band + ' von ' + (_achsen.a[0]||{}).n);
 ok(_achsen.b[0] && _achsen.b[0].ti
    === _achsen.n0 + ' holt einen Liga-Rekord, eine Auszeichnung und feiert ein Jubiläum',
@@ -5839,7 +5837,7 @@ ok(_nk.sechs === 'Leon, Martin und vier weitere', 'und bei sechs genauso', _nk.s
 ok(_nk.paar === 'Leon und zwei weitere', 'die Grenze ist einstellbar', _nk.paar);
 
 // Und dieselbe Regel an der echten Sammelkarte: drei Rekordwechsel an einem
-// Tag, drei Namen in der Ueberschrift.
+// Tag, einer in der Schlagzeile, die beiden anderen im Satz darunter.
 const _samT = JSON.parse(K.eval(`JSON.stringify((function(){
   const bau = n => {
     const wann = new Date().toISOString(), teile = [];
@@ -5848,16 +5846,14 @@ const _samT = JSON.parse(K.eval(`JSON.stringify((function(){
       when:wann, prio:90 - i,
       dataRef:{type:'rekord_geholt', rekordId:'r' + i, playerIds:[players[i].id]}});
     const k = _consolidateStories(teile).find(s => (s.dataRef||{}).type === 'sammel');
-    return k ? k.title : '';
+    return k ? k.title + ' | ' + k.desc : '';
   };
   return {zwei:bau(2), drei:bau(3), namen:players.slice(0,3).map(p => p.name)};
 })())`));
-ok(_samT.drei.indexOf(_samT.namen[2]) >= 0,
-   'die Sammelkarte nennt auch den dritten Namen', _samT.drei);
-ok(/ bewegen die Ewige Tafel$/.test(_samT.drei) && /^[^,]+, [^,]+ und /.test(_samT.drei),
-   'und zaehlt sie als Aufzaehlung auf', _samT.drei);
-ok(_samT.zwei === _samT.namen[0] + ' und ' + _samT.namen[1] + ' bewegen die Ewige Tafel',
-   'zwei Namen stehen weiter mit und', _samT.zwei);
+ok(_samT.drei === 'Titel 0 | Dazu kommen zwei weitere Einträge für ' + _samT.namen[1] + ' und ' + _samT.namen[2] + '.',
+   'die Schlagzeile ist der stärkste Eintrag, der Satz nennt, wer sonst noch etwas holte', _samT.drei);
+ok(_samT.zwei === 'Titel 0 | Dazu kommt ein weiterer Eintrag für ' + _samT.namen[1] + '.',
+   'bei zweien in der Einzahl', _samT.zwei);
 
 // ── Dieselbe Aussage nicht dreimal in einer Woche ───────────────────
 // „Martin baut ‚Der Massstab' aus" gilt nach jedem gewonnenen Spiel aufs
@@ -6448,9 +6444,9 @@ const _aufbau = JSON.parse(K.eval(`JSON.stringify((function(){
     const m = matches.find(x => x.id === c.dataRef.matchId);
     if(!m) return;
     const h = _newsCardHtmlM2(c, false, false);
-    const z = (h.match(/<div class="sp-nz"><span class="([a-z ]*)">([\\s\\S]*?)<\\/span><span class="sp-nz-gg">/) || []);
+    const z = (h.match(/<div class="sp-nz"><span class="li([a-z ]*)">([\\s\\S]*?)<\\/span><span class="re/) || []);
     const links = (z[2] || '').replace(/<[^>]+>/g, ' ');
-    if(!z[2] || !links.includes(pname(m.a1)) || !links.includes(pname(m.a2)) || (z[1] === 'w') !== (m.winner === 'A')) seiten.push(c.id);
+    if(!z[2] || !links.includes(pname(m.a1)) || !links.includes(pname(m.a2)) || (z[1] === ' w') !== (m.winner === 'A')) seiten.push(c.id);
     const st = Math.max(m.score_a, m.score_b) + ':' + Math.min(m.score_a, m.score_b);
     if(String(c.desc || '').indexOf(st) >= 0) stand.push(c.id + ': ' + c.desc);
   });
@@ -6459,11 +6455,16 @@ const _aufbau = JSON.parse(K.eval(`JSON.stringify((function(){
   // Ordnungspunkt; und kein Satz beginnt klein („drei Siege in Folge.").
   const namen = [], ab = [], punkt = [];
   getStoriesCache().filter(c => _newsSorte(c) === 'spiel' && (c.dataRef || {}).matchId).forEach(c => {
-    const b = _spBild(c), occ = b.occ || {};
-    if(/class="(sp-z-n|sp-f-n|sp-aufst|sp-wp-n)"/.test(b.kopf || '')) namen.push(c.id + ' ' + b.form);
-    if(['duoserie', 'revanche', 'gegner'].includes(occ.key) && occ.data && occ.data.awA === false
-       && String(b.fuss || '').indexOf('<div class="sp-b ') !== 0) ab.push(c.id + ' ' + occ.key);
-    if(/<u>\\.<\\/u>|<b>\\.<\\/b><\\/span>/.test(b.fuss || '')) punkt.push(c.id + ' ' + occ.key);
+    const b = _spBild(c), occ = b.occ || {}, m = matches.find(x => x.id === c.dataRef.matchId);
+    const im = String(b.kopf || '').split('<div class="sp-nz">')[0].replace(/<svg viewBox="-22[^]*?<\\/svg>|<span class="av[^]*?<\\/span>/g, '').replace(/<[^>]+>/g, ' ');
+    if([m.a1, m.a2, m.b1, m.b2].some(id => im.includes(pname(id)))) namen.push(c.id + ' ' + b.form);
+    // Ein Fuß mit beiden Seiten steht wie der Kopf: gewann B, stehen die
+    // Sieger rechts. Gefragt werden die Gesichter in ihrer Lage.
+    if(['duoserie', 'revanche', 'gegner'].includes(occ.key) && occ.data && occ.data.awA === false){
+      const x = [...String(b.fuss || '').matchAll(/<span class="sz-[gw] ?(\\w*)"[^>]*left:([\\d.]+)%/g)].map(y => [y[1], +y[2]]);
+      if(!x.some(y => y[0] === 'w' && y[1] > 50) || x.some(y => y[0] === 'aus' && y[1] > 50)) ab.push(c.id + ' ' + occ.key + ' ' + JSON.stringify(x));
+    }
+    if(_szZahlen(b.fuss).some(z => /^\\d+\\.$/.test(z)) && occ.key !== 'uhr') punkt.push(c.id + ' ' + occ.key);
   });
   const klein = roh.filter(s => /^[a-zäöüß]/.test(String(s.desc || '')) || /^[a-zäöüß]/.test(String(s.title || '')))
     .map(s => s.id + ': ' + (s.desc || s.title));
@@ -6855,10 +6856,10 @@ const _marken = JSON.parse(K.eval(`JSON.stringify((function(){
     {type:'milestone_elo', pid:w[0], mark:1500}, {type:'milestone_wins', pid:w[0], milestone:'100'}], 'feld');
   const h = v ? _spOccasionBild(v) : '';
   return {key:v && v.key, liste:((v && v.data && v.data.liste) || []).map(x => x.wert + ' ' + x.label),
-    namen:w.every(p => h.indexOf(esc(pmap()[p].name)) >= 0), ziffern:(h.match(/<i>\\d<\\/i>/g) || []).length};
+    wer:v.data.liste.map(x => w.indexOf(x.pid)).join(''), zahlen:_szZahlen(h).join(' '), koepfe:(h.match(/class="av[ "]/g) || []).length};
 })())`));
-ok(_marken.key === 'marken' && _marken.liste.join() === '100 Sieg,1500 Elo,500 Partie' && _marken.namen && _marken.ziffern === 10,
-   'jede runde Zahl einer Partie steht im Fuß, von jedem und jede einmal, die schwerste zuerst, jede auf ihren Ziffern',
+ok(_marken.key === 'marken' && _marken.liste.join() === '100 Sieg,1500 Elo,500 Partie' && _marken.zahlen.replace(/\./g, '').split(' ').sort().join() === '100,1500,500' && _marken.koepfe === 3,
+   'jede runde Zahl einer Partie steht im Fuß, von jedem und jede einmal, die schwerste zuerst, jede mit ihrem Gesicht',
    JSON.stringify(_marken));
 
 // ── Die Wochenkarte zeigt alle sechs Wertungen ──────────────────────
@@ -7469,7 +7470,7 @@ ok(_brkMit.seltenZeile === 'Selten',
    'und ihre Zeile traegt die Klasse, damit sie nicht untergeht',
    '„' + _brkMit.seltenZeile + '"');
 ok(/Tabellenspitze/.test(_brkMit.seltenTitel)
-   && (/class="nf-sam-kl">Selten</.test(_brkMit.seltenKarte) || /class="sp-fk sp-md /.test(_brkMit.seltenKarte)),
+   && (/class="nf-sam-kl">Selten</.test(_brkMit.seltenKarte) || /szk-(medaille|medgross|sockel)/.test(_brkMit.seltenKarte)),
    'unter der Schlagzeile steht sie mit ihrer Klasse oder als Medaille',
    _brkMit.seltenTitel);
 ok(_brkMit.negKarten === 1 && _brkMit.negEinzeln === 0
@@ -7523,7 +7524,7 @@ const _tafelOrd = JSON.parse(K.eval(`JSON.stringify((function(){
     return {id:k.id, prio:k.prio, n:teile.length,
             reihe:teile.map(x => x.typ), marke:teile[0].marke || '',
             wertV:String(wert.v), wertL:wert.l || '',
-            text:k.desc,
+            text:k.desc, blatt:_newsDetailBody(k),
             zeilen:(html.split('nf-sam-z').length - 1),
             rest:/und (\\d+) weitere/.exec(html) ? /und (\\d+) weitere/.exec(html)[1] : ''};
   };
@@ -7549,13 +7550,13 @@ ok(_tafelOrd.vier && _tafelOrd.vier.wertV === '4'
    && _tafelOrd.vier.wertL === 'Wechsel',
    'der grosse Wert zaehlt die Wechsel und nicht die Ausbauten',
    _tafelOrd.vier ? (_tafelOrd.vier.wertV + ' ' + _tafelOrd.vier.wertL) : '');
-ok(_tafelOrd.vier && /[Zz]wei Bestmarken/.test(_tafelOrd.vier.text)
-   && /vier Ausbauten/.test(_tafelOrd.vier.text),
-   'und der Satz nennt Wechsel und Ausbauten getrennt',
+ok(_tafelOrd.vier && /^Dazu kommen sieben weitere Einträge für /.test(_tafelOrd.vier.text)
+   && (_tafelOrd.vier.blatt.match(/class="nw-zeile/g) || []).length >= 7,
+   'der Satz zaehlt, was zur Schlagzeile dazukommt, und das Blatt zeigt jede Zeile',
    _tafelOrd.vier ? _tafelOrd.vier.text : '');
-ok(_tafelOrd.vier && _tafelOrd.vier.zeilen === 4
+ok(_tafelOrd.vier && _tafelOrd.vier.zeilen === 3
    && _tafelOrd.vier.rest === '4',
-   'auf der Karte stehen vier Zeilen, die Zahl fuehrt ins Blatt',
+   'auf der Karte stehen unter der Schlagzeile die uebrigen drei Wechsel, die Zahl fuehrt ins Blatt',
    _tafelOrd.vier ? (_tafelOrd.vier.zeilen + ' Zeilen, +' + _tafelOrd.vier.rest) : '');
 ok(_tafelOrd.vier && _tafelOrd.fuenf
    && _tafelOrd.vier.id === _tafelOrd.fuenf.id,
@@ -8602,61 +8603,28 @@ ok(_wkVor.fehlt.length === 0,
    'wer einen Rekord abgibt oder teilt, steht in der Wirkung der Karte',
    _wkVor.fehlt.slice(0, 3).join(', ') || _wkVor.n + ' Vorgaenger');
 
-// Und auf der Karte selbst steht, wer verliert: die Schlagzeile feiert die
-// Neuen, und wer seinen Anteil abgeben musste, erfuhr es erst im Blatt. Die
-// Zeile nennt den Betrag und die Stufe, auf die jemand faellt.
-const _vband = JSON.parse(K.eval(`JSON.stringify((function(){
-  const a = players[0].id, b = players[1].id, lb = {};
-  const lo = INSIGNIEN[3].min;
-  lb[a] = {vor:lo + 50, nach:lo - 30};
-  lb[b] = {vor:400, nach:460};
-  const h = _newsPrestigeBand({dataRef:{type:'rekord_geholt', laufbahn:lb}});
-  const ohne = _newsPrestigeBand({dataRef:{type:'rekord_geholt', laufbahn:{[b]:lb[b]}}});
-  return {h, ohne, a:pmap()[a].name, b:pmap()[b].name, stufe:INSIGNIEN[2].name};
-})())`));
-// Und wer gewinnt, steht auch darin: die Zeile zeigte nur die Verlierer,
-// und die Hälfte der Wirkung stand erst im Blatt. Gewinner zuerst.
-ok(_vband.h.indexOf(_vband.a) >= 0 && _vband.h.indexOf('−80') >= 0
-   && _vband.h.indexOf(_vband.b) >= 0 && _vband.h.indexOf('+60') >= 0
-   && _vband.h.indexOf(_vband.b) < _vband.h.indexOf(_vband.a) && _vband.ohne.indexOf('+60') >= 0,
-   'die Tafel-Karte nennt, wer Prestige gewinnt und wer verliert, die Gewinner zuerst',
-   _vband.h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-// Und Name und Betrag stehen in EINEM Chip. Als Reihe aus Text brachen sie
-// bei drei Namen um, und der Betrag stand in der zweiten Zeile neben dem
-// falschen Namen. Die Stufe, auf die jemand fällt, steht nicht darin: sie
-// gehört der Insignium-Karte desselben Tages und stand sonst zweimal da.
-const _vchips = (_vband.h.match(/<b class="nf-vl minus">[\s\S]*?<\/b>/g) || []);
-ok(_vchips.length === 1 && _vchips[0].indexOf(_vband.a) >= 0 && _vchips[0].indexOf('−80') >= 0
-   && _vchips[0].indexOf(_vband.stufe) < 0 && _vchips[0].indexOf('↓') < 0 && /class="(rcp-av|av)/.test(_vchips[0]),
-   'je Verlierer ein Chip mit Gesicht, Name und Betrag, ohne die Stufe der Insignium-Karte',
-   _vchips.length + ' Chips');
-// Und jeder steht da, nicht zwei je Seite und „+2": eine Bilanz mit
-// unbekannten Posten ist keine. Je Seite nach dem Betrag geordnet, und vor
-// jeder Seite ein Pfeil statt der Woerter „Gewinnt" und „Verliert".
+// Und auf der Karte selbst steht, wer gewinnt und wer verliert: die
+// Schlagzeile feiert die Neuen, und wer seinen Anteil abgeben musste, erfuhr
+// es erst im Blatt. Jeder hat eine Säule, nach oben oder nach unten, mit
+// seinem Betrag; die Stufe, auf die jemand fällt, gehört der Insignium-Karte.
 const _vall = JSON.parse(K.eval(`JSON.stringify((function(){
-  const lb = {}, d = [120, 35, 285, 35, 76, -50, -176, -9];
-  d.forEach((x, i) => { lb[players[i].id] = {vor:1000, nach:1000 + x}; });
-  const h = _newsPrestigeBand({dataRef:{type:'rekord_geholt', laufbahn:lb}});
-  const zeilen = h.split('class="nf-pb-z"').slice(1);
-  const betr = z => (z.match(/<em class="num">([^<]+) P<\\/em>/g) || [])
-    .map(x => +x.replace(/<[^>]+>/g, '').replace(' P', '').replace('\\u2212', '-'));
-  const nm = z => (z.match(/<i>([^<]+)<\\/i>/g) || []).map(x => x.replace(/<[^>]+>/g, ''));
-  return {chips:(h.match(/class="nf-vl /g) || []).length, mehr:/nf-vl mehr|\\+[0-9]+<\\/b>/.test(h),
-    woerter:/Gewinnt|Verliert/.test(h.replace(/aria-label="[^"]*"/g, '')),
-    pfeile:(h.match(/class="nf-pb-r (auf|ab)"/g) || []).map(x => x.indexOf('auf') >= 0 ? 'auf' : 'ab'),
-    oben:betr(zeilen[0] || ''), unten:betr(zeilen[1] || ''), obenN:nm(zeilen[0] || ''),
-    gleich:[players[1].name, players[3].name].sort((a, b) => a.localeCompare(b, 'de'))};
+  const lies = d => { const lb = {}; d.forEach((x, i) => { lb[players[i].id] = {vor:1000, nach:1000 + x}; });
+    const h = _tafelBilanz({dataRef:{type:'rekord_geholt', laufbahn:lb}});
+    return {betrag:[...h.matchAll(/<text class="sz-n"[^>]*>([^<]+)<\\/text>/g)].map(m => m[1].replace('\u2212', '-')), auf:(h.match(/class="sz-hoch" /g) || []).length, ab:(h.match(/class="sz-hoch um"/g) || []).length,
+      kopf:(h.match(/class="av/g) || []).length, namen:[...h.matchAll(/<text class="sz-m"[^>]*>([^<]+)<\\/text>/g)].map(m => m[1]), text:h.replace(/<style[^]*?<\\/style>|<[^>]+>/g, ' ')}; };
+  const n = players.length, lo = INSIGNIEN[3].min, viele = Array.from({length:Math.min(n, 14)}, (_, i) => i < 11 ? 5 + i : -100 * (i - 9));
+  const st = _tafelBilanz({dataRef:{type:'rekord_geholt', laufbahn:{[players[0].id]:{vor:lo + 50, nach:lo - 30}}}});
+  return {acht:lies([120, 35, 285, 35, 76, -50, -176, -9]), drei:lies([60, -80, 35]), viele:lies(viele), soll:viele.length, name:players.slice(0, 3).map(p => p.name),
+    stufe:st.indexOf(INSIGNIEN[2].name) >= 0, leer:_tafelBilanz({dataRef:{type:'rekord_geholt', laufbahn:{}}})};
 })())`));
-ok(_vall.chips === 8 && !_vall.mehr,
-   'die Tafel-Karte nennt jeden, der Prestige gewinnt oder verliert, ohne Rest als Zahl',
-   _vall.chips + ' Chips' + (_vall.mehr ? ', mit Rest' : ''));
-ok(_vall.oben.join(' ') === '285 120 76 35 35' && _vall.unten.join(' ') === '-176 -50 -9'
-   && _vall.obenN.slice(3).join(',') === _vall.gleich.join(','),
-   'jede Seite steht nach dem Betrag geordnet, gleiche Betraege nach dem Namen',
-   _vall.oben.join(' ') + ' | ' + _vall.unten.join(' '));
-ok(_vall.pfeile.join(',') === 'auf,ab' && !_vall.woerter,
-   'vor Gewinnern und Verlierern steht ein Pfeil, kein Wort',
-   _vall.pfeile.join(',') + (_vall.woerter ? ', mit Wort' : ''));
+ok(_vall.drei.betrag.join() === '+60,+35,-80' && _vall.drei.namen.join() === [_vall.name[0], _vall.name[2], _vall.name[1]].join() && _vall.drei.auf === 2 && _vall.drei.ab === 1,
+   'die Tafel-Karte nennt, wer Prestige gewinnt und wer verliert, die Gewinner zuerst und nach oben, die Verlierer nach unten', JSON.stringify(_vall.drei));
+ok(_vall.acht.betrag.join() === '+285,+120,+76,+35,+35,-9,-50,-176' && _vall.acht.kopf === 8,
+   'jeder, der Prestige gewinnt oder verliert, hat seine Saeule mit Gesicht und Betrag, der Groesse nach', _vall.acht.betrag.join(' '));
+ok(!_vall.stufe && !/Gewinnt|Verliert|↓/.test(_vall.acht.text) && _vall.leer === '',
+   'ohne Woerter und ohne die Stufe, die der Insignium-Karte gehoert, und ohne Wirkung steht keine Bilanz da');
+ok(_vall.soll < 12 || (_vall.viele.kopf === 11 && _vall.viele.betrag.includes('-' + 100 * (_vall.soll - 10))),
+   'ab zwoelf Beteiligten bleiben die mit den groessten Betraegen, auch der groesste Verlierer', _vall.viele.betrag.join(' '));
 
 // Und der Satz der Rekordkarte nennt, wer dabei verliert: die Karte erzaehlte
 // nur von Jane, und dass Leon den Rekord jetzt teilt und Prestige verliert,
@@ -8693,11 +8661,11 @@ const _vquelle = JSON.parse(K.eval(`JSON.stringify((function(){
   lb[a] = {vor:1000, nach:1262, rek:240, mon:10};
   lb[b] = {vor:500, nach:512, rek:0, mon:0};
   const txt = h => h.replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
-  const h = _newsPrestigeBand({dataRef:{type:'rekord_geholt', laufbahn:lb}});
-  const alt = _newsPrestigeBand({dataRef:{type:'rekord_geholt', laufbahn:{[a]:{vor:1000, nach:1262}}}});
+  const h = _tafelBilanz({dataRef:{type:'rekord_geholt', laufbahn:lb}});
+  const alt = _tafelBilanz({dataRef:{type:'rekord_geholt', laufbahn:{[a]:{vor:1000, nach:1262}}}});
   return {h:txt(h), alt:txt(alt), b:pmap()[b].name};
 })())`));
-ok(/\+250 P/.test(_vquelle.h) && !/\+262/.test(_vquelle.h) && _vquelle.h.indexOf(_vquelle.b) < 0 && /\+262 P/.test(_vquelle.alt),
+ok(/\+250/.test(_vquelle.h) && !/\+262/.test(_vquelle.h) && _vquelle.h.indexOf(_vquelle.b) < 0 && /\+262/.test(_vquelle.alt),
    'die Tafel-Karte zählt nur Rekorde und Chroniken, die Auszeichnungen stehen in der Ehrung',
    _vquelle.h + ' | alt: ' + _vquelle.alt);
 
@@ -8772,20 +8740,17 @@ const _eh = JSON.parse(K.eval(`JSON.stringify((function(){
       if(/class="nf-d"|class="eh-fuss"|class="eh-k /.test(h)) falsch.push(s.id + ': Zusatztext auf der Karte');
     } else {
       // Die knappe Karte eines Tages, einer Woche, eines Monats: keine
-      // Säulen; die vorderen fünf mit Gesicht und Prestige, mehr als Zahl
-      // (nie „+1"); ein Balken je Klasse und, was jede Klasse zählte,
-      // zusammen alle Auszeichnungen. Die Säulen machten die Karte der Woche
-      // höher als einen Bildschirm.
-      if(/class="eh-s"|class="nf-d"/.test(h)) falsch.push(s.id + ': Säulen oder Satz auf der knappen Karte');
-      const gesichter = (h.match(/class="eh-kp-s (gold|viol|gruen)"/g) || []).length;
-      const r = +((h.match(/eh-kp-rest"><i class="num">\\+(\\d+)</) || [])[1] || 0);
-      if(gesichter !== (sp.length > 5 ? 4 : sp.length) || r !== (sp.length > 5 ? sp.length - 4 : 0) || r === 1)
-        falsch.push(s.id + ': ' + gesichter + ' Gesichter und +' + r + ' für ' + sp.length);
-      if(r) rest++;
-      const balken = (h.match(/<div class="eh-kp-b">([\\s\\S]*?)<\\/div>/) || ['', ''])[1];
-      if((balken.match(/<i class=/g) || []).length !== klassen.length) falsch.push(s.id + ': Balken');
-      const zahlen = (h.match(/<span class="eh-k \\w+"><i><\\/i><b class="num">\\d+<\\/b>/g) || []).map(x => +x.replace(/<[^>]+>/g, ''));
-      if(zahlen.reduce((a, b) => a + b, 0) !== d.zahl) falsch.push(s.id + ': Klassen ' + zahlen.join('+') + ' statt ' + d.zahl);
+      // Säulen; die vorderen fünf mit ihrem Insignium und Prestige, mehr als
+      // Zahl (nie „+1"), die Summe in der Schlagzeile. Die Klassen stehen im
+      // Blatt. Die Säulen machten die Karte der Woche höher als einen
+      // Bildschirm.
+      if(/class="eh-s"|class="nf-d"|class="eh-k /.test(h)) falsch.push(s.id + ': Säulen, Satz oder Klassen auf der knappen Karte');
+      const szene = h.slice(h.indexOf('sz szk-')).split('<div class="nf-gr">')[0], zahl = _szZahlen(szene);
+      const gesichter = (szene.match(/class="sz-w/g) || []).length, mehr = sp.length > 5 ? sp.length - 4 : 0;
+      if(gesichter !== (mehr ? 4 : sp.length) || mehr === 1) falsch.push(s.id + ': ' + gesichter + ' Wappen für ' + sp.length);
+      if(sp.slice(0, gesichter).some(x => !zahl.includes('+' + _ehZahl(x.summe))) || mehr && !zahl.includes('+' + mehr)) falsch.push(s.id + ': Zahlen ' + zahl.join(' '));
+      if(mehr) rest++;
+      if(h.indexOf(d.zahl + ' Auszeichnung') < 0) falsch.push(s.id + ': nennt nicht ' + d.zahl);
       // Tag, Woche und Monat in Gold wie die Karte über ihnen [§C25].
       const gold = d.periode === 'tag' || d.periode === 'woche' || d.periode === 'monat';
       if(gold !== /nf-ehrung-zr/.test(h)) falsch.push(s.id + ': Gold ' + !gold);
@@ -8842,23 +8807,12 @@ const _eh = JSON.parse(K.eval(`JSON.stringify((function(){
         if(q.klasse === 'common') kacheln++; else zeilen++;
       });
     });
-    const striche = (b.mitte.match(/class="eh-q-m"/g) || []).length;
-    const posten = sp.reduce((n, x) => n + x.posten.length, 0);
-    if(striche !== posten) falsch.push(s.id + ': ' + striche + ' Striche für ' + posten);
   });
-  // Der Strich ist der Rest des vollen Werts: das vierte Mal einer seltenen
-  // Auszeichnung bringt gedämpft, das erste voll.
-  const r = q => Math.round(q.p / (auszeichnungsTeilwert(q.id, 1) * q.mal) * 100);
-  const probe = {id:'wall_badge', klasse:'rare', mal:1, bis:4, p:auszeichnungsTeilwert('wall_badge', 4)};
-  const erst = {id:'wall_badge', klasse:'rare', mal:1, bis:1, p:auszeichnungsTeilwert('wall_badge', 1)};
-  const blattP = _ndEhrungBlatt({dataRef:{spieler:[{pid:players[0].id, summe:probe.p,
-    posten:[Object.assign({name:'Mauer', ic:'shield'}, probe)]}]}}).mitte;
-  const breite = +((blattP.match(/eh-q-m"[^>]*><i style="width:([\\d.]+)%/) || [])[1]);
-  return {n:alle.length, falsch, legendaer, umbruch, kacheln, zeilen, rest, perioden, breite, soll:r(probe), voll:r(erst)};
+  return {n:alle.length, falsch, legendaer, umbruch, kacheln, zeilen, rest, perioden};
 })())`));
 ok(_eh.n >= 80 && _eh.legendaer > 0 && _eh.umbruch > 0 && _eh.kacheln > 0 && _eh.zeilen > 0 && _eh.rest > 0 && !_eh.falsch.length
    && _eh.perioden.woche > 5 && _eh.perioden.monat >= 2 && _eh.perioden.tag > 20,
-   'die Ehrung eines Tages, einer Woche, eines Monats steht knapp: Gesichter mit Prestige, die vorderen fünf, und ein Balken der Klassen; die Säulen auf dem Wappen mit der Zeichenkachel der seltensten stehen im Blatt mit Namen, vier je Reihe, und auf gespeicherten Karten einer Runde fünf je Reihe; im Blatt jede Klasse, im Satz die wertvollste und jede Auszeichnung genau einmal in ihrem Kasten',
+   'die Ehrung eines Tages, einer Woche, eines Monats steht knapp: die vorderen fünf mit ihrem Insignium und Prestige; die Säulen auf dem Wappen mit der Zeichenkachel der seltensten stehen im Blatt mit Namen, vier je Reihe, und auf gespeicherten Karten einer Runde fünf je Reihe; im Blatt jede Klasse, im Satz die wertvollste und jede Auszeichnung genau einmal in ihrem Kasten',
    _eh.falsch.slice(0, 4).join(' | ') || _eh.n + ' Ehrungen, ' + _eh.legendaer + ' legendär, ' + _eh.umbruch + ' mehrreihig, ' + _eh.zeilen + ' Zeilen, ' + _eh.kacheln + ' Kacheln');
 // Die Zeile in Worten: heute und gestern als Wort, weiter zurück das
 // Datum, über Mitternacht der zweite Tag, eine einzige Partie in der Einzahl.
@@ -8880,9 +8834,6 @@ _ehZr.forEach(x => { x[0] = x[0].replace(/\u00a0/g, ' '); });
 ok(_ehZr.every(([ist, soll]) => ist === soll),
    'die Ehrung sagt, dass die Auszeichnungen in diesen Partien geholt sind, und nennt sie mit heute, gestern oder Datum, über Mitternacht und über mehrere Tage mit beiden Tagen, mit „Uhr" hinter jeder Uhrzeit und eine einzelne Partie in der Einzahl',
    _ehZr.filter(([ist, soll]) => ist !== soll).map(([ist, soll]) => ist + ' statt ' + soll).join(' | '));
-ok(Math.round(_eh.breite) === _eh.soll && _eh.soll < 100 && _eh.voll === 100,
-   'der Strich unter einer Auszeichnung zeigt, wie viel vom vollen Wert sie beim wievielten Mal bringt',
-   _eh.breite + ' % statt ' + _eh.soll + ' %');
 
 console.log('=== GEMELDET WIRD VOM ERSTEN SPIELTAG AN ===');
 // Ein Monat hatte unter fuenf Spieltagen keine Chronik, und am fuenften ging
@@ -9339,68 +9290,54 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
   const reihe = [...matches].sort((a, b) => mts(a) - mts(b));
   const gew = (pid, m) => (m.winner === 'A') === (m.a1 === pid || m.a2 === pid);
   const text = h => String(h).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
-  const FORM = {feld:'sp-feld', krimi:'sp-at', aussenseiter:'sp-wp', deutlich:'sp-vt', spitze:'sp-tk', rang:'sp-tk', marken:'sp-zm',
-    serie:'sp-sl', riss:'sp-rk', teamserie:'sp-duo', wende:'sp-ku', duell:'sp-bg', medaille:'sp-md',
-    premiere:'sp-pm', rolle:'sp-ro'};
-  // Die gewöhnliche Partie trägt eine der Formen [§C33]: die Klasse folgt der Wahl.
-  const FORMKL = {mosaik:'sp-mo', tacho:'sp-ta', streu:'sp-sd', transfer:'sp-et', chemie:'sp-ch', gegner:'sp-gg',
-    revanche:'sp-rv', gipfel:'sp-gp', rueckkehr:'sp-zu', gefaelle:'sp-gf', tagesring:'sp-tr', zaehlwerk:'sp-zw', feld:'sp-feld',
-    tauziehen:'sp-tz', muenze:'sp-mz', weste:'sp-ws', uhr:'sp-uh', ueberholt:'sp-uo', duoserie:'sp-ds', hoch:'sp-ho',
-    tafel:'sp-ag', pucks:'sp-pu', balken:'sp-lb', strom:'sp-pg', herz:'sp-hz', zunull:'sp-zn',
-    plakat:'sp-pl', ticket:'sp-ti', kreide:'sp-kr', berge:'sp-be', rennen:'sp-rn', riese:'sp-ri'};
-  // Die weitere Zeichnung eines Anlasses, wenn die Karte eine trägt (data.art).
-  const ARTKL = {podest:'sp-po', treppe:'sp-tr2', kette:'sp-ke', domino:'sp-do', anteil:'sp-an', lorbeer:'sp-lo', meilenstein:'sp-me', sonnenlauf:'sp-so'};
+  // Welche Szene zu welchem Kopf und welchem Anlass gehört.
+  const KOPF = {tauziehen:['tauziehen'], streu:['schnuppe'], mosaik:['lampen'], deutlich:['welle2'], aussenseiter:['wippe']};
+  const FUSS = {spitze:['thron', 'podest'], rang:['sprung'], serie:['komet', 'treppe'], riss:['riss'], teamserie:['umlauf'], wende:['morgen', 'domino'], duell:['welle'],
+    medaille:['medaille', 'medgross', 'sockel'], marken:['zaehler', 'saeulen', 'skala', 'stein'], premiere:['puzzle'], rolle:['rolle'], nerven:['seil'], verteilung:['front']};
   karten.forEach(s => {
     const d = s.dataRef, m = matches.find(x => x.id === d.matchId);
     if(!m) return;
     const a = _spAnlass(s);
-    // Vor der Klasse der Zeichnung stehen die des Kopfs: gespiegelt, Tafel
-    // mit den Namen, Licht von rechts. Gefragt wird die Zeichnung.
-    const html = _newsCardHtmlM2(s, false, false).replace(/class="(?:sp-b |sp-kopf |sp-re )+/g, 'class="');
+    const html = _newsCardHtmlM2(s, false, false), b = _spBild(s), kopf = String(b.kopf || ''), fuss = String(b.fuss || '');
     const basis = _newsSpielFakten(s).find(x => x.type === 'spiel') || {};
     const visual = basis.visual || {}, scoreKey = visual.score && visual.score.key;
-    const SCOREKL = Object.assign({krimi:'sp-at', aussenseiter:'sp-wp', deutlich:'sp-band',
-      zeile:'sp-zeile', abstand:'sp-band'}, FORMKL);
-    const OCCKL = Object.assign({nerven:'sp-nv', verteilung:'sp-vt'}, FORM, FORMKL);
-    const kl = SCOREKL[scoreKey], occ = visual.occasion && visual.occasion.key;
-    if(visual.version !== 2 || !kl
-       || html.indexOf('class="' + kl) < 0 && html.indexOf('class="sp-fk ' + kl) < 0){
-      falsch.push(s.id + ' ohne gespeicherte Scoregrafik ' + scoreKey); return; }
-    const art = occ && (visual.occasion.data || {}).art, okl = ARTKL[art] || OCCKL[occ];
-    if(occ && okl && html.indexOf('class="' + okl) < 0
-       && html.indexOf('class="sp-fk ' + okl) < 0){
-      falsch.push(s.id + ' ohne gespeicherte Anlassgrafik ' + occ); return; }
-    if(occ && ['chemie','gegner','revanche','rueckkehr','tagesring','zaehlwerk','marken'].includes(occ)){
-      const oh = _spOccasionBild(visual.occasion);
-      if(/class="sp-nz"/.test(oh)) wiederholt.push(s.id + ' ' + occ + ' wiederholt beide Teams');
-      if(occ === 'chemie' && /Sieg zu zweit/.test(oh)) wiederholt.push(s.id + ' Chemietext bricht um');
-    }
-    const form = FORMKL[scoreKey] ? scoreKey : null;
+    const occ = visual.occasion && visual.occasion.key, od = (visual.occasion || {}).data || {};
+    if(visual.version !== 2 || !(KOPF[scoreKey] || [scoreKey]).includes(_szName(kopf)) || html.indexOf(kopf) < 0){
+      falsch.push(s.id + ' ohne gespeicherte Scoregrafik ' + scoreKey + ' ' + _szName(kopf)); return; }
+    if(occ && (!_szName(fuss) || FUSS[occ] && !FUSS[occ].includes(_szName(fuss)) || html.indexOf(fuss) < 0)){
+      falsch.push(s.id + ' ohne gespeicherte Anlassgrafik ' + occ + ' ' + _szName(fuss)); return; }
+    if(/class="sp-nz"/.test(fuss)) wiederholt.push(s.id + ' ' + occ + ' wiederholt beide Teams');
+    if(_szStandVon(kopf) !== m.score_a + ':' + m.score_b) falsch.push(s.id + ' Stand ' + _szStandVon(kopf));
+    // „3Siege“: Zahl und Einheit stehen in einem Text.
+    const zahl = [...fuss.matchAll(/<text[^>]*>([^]*?)<\\/text>/g)].map(x => x[1].replace(/<[^>]+>/g, '')), zeigtZahl = v => zahl.some(z => z.replace(/\\./g, '').split(/\\D+/).includes(String(Math.abs(v))));
     // Geprüft wird die Zeichnung, die auf der Karte steht: der Fuß folgt dem
     // stärksten Anlass und wechselt ab, also nicht immer dem ersten der
     // alten Reihe (_spAnlass). Wo beide dasselbe sagen, rechnet die Prüfung
-    // seinen Text nach.
-    const zeigt = k => a.key === k && (!occ || occ === k);
+    // die Daten hinter seinem Bild nach.
+    const zeigt = k => a.key === k && occ === k;
     n++; formen[scoreKey] = (formen[scoreKey] || 0) + 1;
-    if(html.indexOf('class="sp-feld') >= 0) feldN++;
+    if(scoreKey === 'feld') feldN++;
     if(a.key === 'medaille' && !/rare|legendary/.test(String((_newsSpielFakten(s).find(y => y.badgeId === a.x.badgeId) || {}).rarity)))
       falsch.push(s.id + ' Medaille für eine gewöhnliche Auszeichnung');
     const w = m.winner === 'A' ? [m.a1, m.a2] : [m.b1, m.b2];
     const hoch = Math.max(m.score_a, m.score_b), tief = Math.min(m.score_a, m.score_b);
     const vor = reihe.slice(0, reihe.indexOf(m) + 1);
     const t = text(html);
-    // Das Spielfeld: Abwehr A, Sturm B, Sturm A, Abwehr B, und je Stange
-    // die Elo der Partie. Team A steht links wie am Tisch, auch wenn B
-    // gewann [§C33].
-    if(form === 'feld'){
+    // Das Spielfeld: Abwehr A, Sturm B, Sturm A, Abwehr B, von links nach
+    // rechts, wie am Tisch, auch wenn B gewann [§C33]. Was die Partie jedem an
+    // Elo brachte, steht in der Namenszeile darunter, auf jeder Karte.
+    if(scoreKey === 'feld'){
       const rolle = (id) => m[(m.a1 === id ? 'a1' : m.a2 === id ? 'a2' : m.b1 === id ? 'b1' : 'b2') + '_pos'];
-      const def = ids => ids.find(id => rolle(id) === 'def') || ids[0];
-      const atk = ids => ids.find(id => id !== def(ids));
-      const [li, re] = [[m.a1,m.a2], [m.b1,m.b2]];
-      const soll = [def(li), atk(re), atk(li), def(re)]
-        .map(id => _newsEloDelta(id, m.id)).map(v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v));
-      const ist = [...html.matchAll(/<em class="[gr] num">([^<]+)<\\/em><\\/div>/g)].map(x => x[1]);
+      const def = ids => ids.find(id => rolle(id) === 'def') || ids[0], atk = ids => ids.find(id => id !== def(ids));
+      const [li, re] = [[m.a1,m.a2], [m.b1,m.b2]], soll = [def(li), atk(re), atk(li), def(re)];
+      const ist = ((visual.score.data || {}).slots || []).map(x => x.id);
       if(ist.join() !== soll.join()) falsch.push(s.id + ' Feld ' + ist + ' statt ' + soll);
+    }
+    {
+      const nz = html.split('<div class="sp-nz">')[1] || '';
+      const ist = [...nz.split('</div>')[0].matchAll(/<b>([^<]+)<\\/b>\\s*<em class="num [gr]">([^<]+)<\\/em>/g)].map(x => [x[1].replace(/\\u00a0/g, ' '), x[2]]);
+      const soll = [m.a1, m.a2, m.b1, m.b2].map(id => [pmap()[id].name, _spVz(_newsEloDelta(id, m.id))]);
+      if(ist.map(String).sort().join('|') !== soll.map(String).sort().join('|')) falsch.push(s.id + ' Namenszeile ' + ist.join(' ') + ' statt ' + soll.join(' '));
     }
     // Die Anzeigetafel nur bei einem Tor, und die Bilanz in engen Partien
     // je Sieger bis zu dieser.
@@ -9409,7 +9346,8 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
       if(occ === 'nerven') w.forEach(pid => {
         const eng = vor.filter(x => [x.a1,x.a2,x.b1,x.b2].includes(pid) && Math.abs(x.score_a - x.score_b) === 1);
         const gw = eng.filter(x => gew(pid, x)).length;
-        if(html.indexOf('>' + gw + ':' + (eng.length - gw) + '</em>') < 0) falsch.push(s.id + ' enge Bilanz');
+        const z = (od.zeilen || []).find(q => q.id === pid);
+        if(!z || z.w !== gw || z.l !== eng.length - gw) falsch.push(s.id + ' enge Bilanz');
       });
     }
     // Die Verteilung ab sechs Toren: so deutlich oder deutlicher, und wann
@@ -9418,9 +9356,7 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
       if(hoch - tief < 6) falsch.push(s.id + ' deutlich bei ' + hoch + ':' + tief);
       if(occ === 'verteilung'){
         const so = vor.filter(x => Math.abs(x.score_a - x.score_b) >= Math.min(10, hoch - tief)).length;
-        // Auf der Karte steht die Zahl einmal, als Zeile über dem Fuß; „zuletzt
-        // am" behält das Blatt.
-        if(t.indexOf(so + ' von ' + vor.length + ' Partien der Liga endeten so deutlich') < 0) falsch.push(s.id + ' Verteilung nennt nicht ' + so + ' von ' + vor.length);
+        if(od.so !== so || od.gesamt !== vor.length) falsch.push(s.id + ' Verteilung nennt nicht ' + so + ' von ' + vor.length);
       }
     }
     // Die Wippe nur unter der Linie der Überraschung.
@@ -9428,11 +9364,11 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
       const h = getHistoryByMatchId().get(m.id), e = h && h.expA != null ? h.expA : m.exp_a;
       const c = m.winner === 'A' ? e : 1 - e;
       if(!(c < CHANCE_UPSET)) falsch.push(s.id + ' Wippe bei ' + c);
-      if(t.indexOf(Math.max(1, Math.round(c * 100)) + ' %') < 0) falsch.push(s.id + ' Wippe ohne Chance');
+      if(!_szZahlen(kopf).includes(Math.max(1, Math.round(c * 100)) + ' %')) falsch.push(s.id + ' Wippe ohne Chance');
     }
     // Die Wende ist der erste Sieg nach mindestens drei Pleiten in Folge.
     if(zeigt('wende')){
-      const k = +(t.match(/(\\d+)\\s+Pleiten in Folge/) || [,0])[1];
+      const k = od.n;
       const ok = w.some(pid => {
         const eig = reihe.filter(x => [x.a1,x.a2,x.b1,x.b2].includes(pid));
         let i = eig.indexOf(m) - 1, c = 0;
@@ -9443,9 +9379,7 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
     }
     // Der Rangsprung: mindestens zwei Plätze, so wie die Rangtabelle es sagt.
     if(zeigt('rang')){
-      [...t.matchAll(/steigt von (\\d+) auf (\\d+)/g)].forEach(x => {
-        if(+x[1] - +x[2] < 1) falsch.push(s.id + ' Sprung ' + x[1] + '→' + x[2]);
-      });
+      (od.zeilen || []).filter(z => z.k === 'g').forEach(z => { if(z.p - z.q < 1) falsch.push(s.id + ' Sprung ' + z.p + '→' + z.q); });
       if(!a.x.some(v => v.r.pre - v.r.post >= 2)) falsch.push(s.id + ' Sprung unter zwei Plätzen');
     }
     // Die Serie gegen den eigenen Bestwert VOR dieser Partie.
@@ -9454,19 +9388,16 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
       let lauf = 0, best = 0;
       vor.slice(0, -1).forEach(x => { if(![x.a1,x.a2,x.b1,x.b2].includes(pid)) return;
         lauf = gew(pid, x) ? lauf + 1 : 0; best = Math.max(best, lauf); });
-      if(best && t.indexOf('eigener Bestwert ' + best) < 0) falsch.push(s.id + ' Bestwert ' + best);
+      if((od.eig || 0) !== best || !zeigtZahl(od.laenge)) falsch.push(s.id + ' Bestwert ' + best + ' ' + JSON.stringify([od.eig, od.laenge, zahl]));
     }
-    // Der gerissene Lauf: ein Feld je Sieg und das rote Feld der Partie,
-    // die ihn beendet hat, und der Bestwert des Trägers VOR dieser Partie.
+    // Der gerissene Lauf: so lang, wie er war, und der Bestwert des Trägers
+    // VOR dieser Partie.
     if(zeigt('riss')){
-      const r = (html.match(/class="sp-rk-r[^"]*"[^>]*>([\\s\\S]*?)<\\/div>/) || [,''])[1];
-      const w = (r.match(/<i class="w"/g) || []).length, x = (r.match(/<i class="x"/g) || []).length;
-      if(x !== 1 || (a.x.streak <= 20 && w !== a.x.streak)) falsch.push(s.id + ' Lauf ' + w + '+' + x + ' statt ' + a.x.streak);
+      if(od.laenge !== a.x.streak || !zeigtZahl(od.laenge)) falsch.push(s.id + ' Lauf ' + od.laenge + ' ' + zahl + ' statt ' + a.x.streak);
       const pid = a.x.victimPid; let lauf = 0, best = 0;
       vor.slice(0, -1).forEach(y => { if(![y.a1,y.a2,y.b1,y.b2].includes(pid)) return;
         lauf = gew(pid, y) ? lauf + 1 : 0; best = Math.max(best, lauf); });
-      const soll = best > a.x.streak ? 'eigener Bestwert ' + best : 'der eigene Bestwert';
-      if(t.indexOf(soll) < 0) falsch.push(s.id + ' Bruch nennt nicht ' + soll);
+      if(Math.max(od.eig || 0, od.laenge) !== Math.max(best, a.x.streak)) falsch.push(s.id + ' Bruch kennt nicht ' + best);
     }
     // Die Premiere: der erste gemeinsame Sieg der beiden Sieger, beim
     // ersten Mal oder ab dem dritten Versuch.
@@ -9474,7 +9405,7 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
       const zus = vor.slice(0, -1).filter(y => { const A = [y.a1,y.a2], B = [y.b1,y.b2];
         return (A.includes(w[0]) && A.includes(w[1])) || (B.includes(w[0]) && B.includes(w[1])); });
       if(zus.some(y => gew(w[0], y)) || zus.length === 1) falsch.push(s.id + ' keine Premiere');
-      if(zus.length && t.indexOf('nach ' + zus.length + ' Niederlagen zu zweit') < 0) falsch.push(s.id + ' Premiere zählt nicht ' + zus.length);
+      if(od.versuch !== zus.length + 1) falsch.push(s.id + ' Premiere zählt nicht ' + zus.length);
     }
     // Der Rollentausch: unter einem Viertel der eigenen Partien vorher auf
     // dieser Seite, ab zwanzig.
@@ -9482,13 +9413,13 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
       const pid = a.x.pid, r = m[['a1','a2','b1','b2'].find(k => m[k] === pid) + '_pos'];
       const ei = vor.slice(0, -1).filter(y => [y.a1,y.a2,y.b1,y.b2].includes(pid));
       const dort = ei.filter(y => y[['a1','a2','b1','b2'].find(k => y[k] === pid) + '_pos'] === r).length;
-      if(ei.length < 20 || dort / ei.length >= 0.25 || t.indexOf(dort + ' von ' + ei.length + ' Partien') < 0) falsch.push(s.id + ' Rolle');
+      if(ei.length < 20 || dort / ei.length >= 0.25 || od.dort !== dort || od.alle !== ei.length) falsch.push(s.id + ' Rolle');
     }
     // Die Rivalität zählt jede Begegnung bis zu dieser.
     if(zeigt('duell')){
       const g = vor.filter(x => { const A = [x.a1,x.a2], B = [x.b1,x.b2];
         return (A.includes(a.x.a) && B.includes(a.x.b)) || (B.includes(a.x.a) && A.includes(a.x.b)); }).length;
-      if(t.indexOf(': ' + g + ' Begegnung') < 0) falsch.push(s.id + ' Rivalität nennt nicht ' + g);
+      if(od.gesamt !== g || !zahl.includes(String(od.aw)) || !zahl.includes(String(g - od.aw))) falsch.push(s.id + ' Rivalität zählt nicht ' + g + ' ' + zahl);
     }
     // Was die Zeichnung zeigt, sagt der Satz nicht.
     const satz = (html.match(/class="nf-d">([\\s\\S]*?)<\\/div>/) || [,''])[1].replace(/<[^>]+>/g, '');
@@ -9497,7 +9428,7 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
     // derselbe Satz unter dreißig Karten sagt nichts [§C33]. Nur „Zwei Welten"
     // nennt den Gewinn beider Sieger, weil seine Zeichnung die Elo VORHER zeigt.
     if(/Siegchance lag/.test(satz)) falsch.push(s.id + ' Satz wiederholt die Siegchance');
-    if(form !== 'gefaelle' && /bringt der Sieg/.test(satz)) falsch.push(s.id + ' Satz wiederholt die Elo');
+    if(scoreKey !== 'gefaelle' && /bringt der Sieg/.test(satz)) falsch.push(s.id + ' Satz wiederholt die Elo');
   });
   // Gestellt, weil das Fenster sie nicht trägt: der Spitzenwechsel und die
   // Auszeichnung einer Partie.
@@ -9510,8 +9441,9 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
     const r = getRankSnapshots()[sp.id];
     const neu = Object.keys(r.postRank).find(p => r.postRank[p] === 1);
     const alt = Object.keys(r.preRank).find(p => r.preRank[p] === 1);
-    spitze = text(_spTabelleBild(_spTabelleDaten({m:sp, x:{newLeader:neu, prevLeader:alt}}, true)));
-    spitze = spitze.indexOf(pmap()[neu].name + ' steigt von ' + r.preRank[neu] + ' auf 1 und führt') >= 0 ? 'ok' : spitze;
+    const d = _spTabelleDaten({m:sp, x:{newLeader:neu, prevLeader:alt}}, true), z = d.zeilen.find(x => x.id === neu);
+    const bild = [_spOccasionBild({key:'spitze', data:d}), _spOccasionBild({key:'spitze', data:{...d, art:'podest'}})];
+    spitze = z && z.p === r.preRank[neu] && z.q === 1 && bild.map(_szName).join() === 'thron,podest' && bild.every(h => (h.match(/class="sz-w/g) || []).length) ? 'ok' : JSON.stringify([z, bild.map(_szName)]);
   }
   // Eine echte wiederholbare Auszeichnung statt eines kuenstlichen fuenften
   // Debuets ohne Partie. Erstvergabe und Wiederholung sind zwei Formen:
@@ -9530,26 +9462,20 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
     const ev = medFolge[0].ev, x = {pid:ev.playerId, badgeId:ev.badge.id};
     const ersteDaten = _spMedailleDaten({m:medFolge[0].m, x});
     const markeDaten = _spMedailleDaten({m:medFolge[4].m, x});
-    const erste = _spMedailleBild(ersteDaten), marke = _spMedailleBild(markeDaten);
+    const bilder = d => [null, 'gross', 'sockel'].map(art => _spOccasionBild({key:'medaille', data:{...d, art}})), erste = bilder(ersteDaten), marke = bilder(markeDaten);
     const traeger = new Set();
     reihe.slice(0, reihe.indexOf(medFolge[0].m) + 1).forEach(m => (bMap[m.id] || []).forEach(y => {
       if(y.badge.id === ev.badge.id && activePlayers().some(p => p.id === y.playerId)) traeger.add(y.playerId);
     }));
-    const name = pmap()[ev.playerId].name;
+    // Wie die Auszeichnung heißt, sagt die Zeile; das Bild zeigt ihr Zeichen,
+    // wer sie holte, und ab dem zweiten Mal, das wievielte. Keine nächste
+    // Marke: „noch 5 bis zur 10." sagte nur, was aus dem fünften folgt.
     medPasst = ersteDaten.rang === 1 && !ersteDaten.wiederholung
-      && erste.includes(esc(ev.badge.name)) && marke.includes(esc(ev.badge.name))
       && ersteDaten.traeger.slice().sort().join() === [...traeger].sort().join()
-      && !/sp-md-wieder/.test(erste)
-      && text(erste).includes(traeger.size + ' von ' + activePlayers().length + ' tragen sie')
-      && text(erste).includes(name + ' zum ersten Mal')
-      && markeDaten.rang === 5 && markeDaten.wiederholung
-      && markeDaten.marken.join() === '1,5,10'
-      && /class="sp-fk sp-md (viol|gold) sp-md-wieder"/.test(marke)
-      && text(marke).includes(name + ' 5. Mal')
-      // Keine nächste Marke daneben: „noch 5 bis zur 10." unter „5. Mal"
-      // sagte nur, was aus dem fünften Mal schon folgt.
-      && !/ bis zur /.test(text(marke))
-      && !/zum ersten Mal/.test(text(marke));
+      && erste.map(_szName).join() === 'medaille,medgross,sockel' && marke.map(_szName).join() === erste.map(_szName).join()
+      && erste.concat(marke).every(h => h.includes(icPfad(ev.badge.ic, 'trophy')) && /class="sz-w/.test(h))
+      && markeDaten.rang === 5 && markeDaten.wiederholung && markeDaten.marken.join() === '1,5,10'
+      && erste.every(h => !_szZahlen(h).length) && marke.every(h => _szZahlen(h).join() === '5×');
   }
   // Holten zwei sie in derselben Partie, nannte die Medaille nur den, dessen
   // Meldung zuerst kam. Gesucht an der ganzen Liga: jede Partie, in der mehr
@@ -9566,11 +9492,11 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
       mehrere.push({m, b, soll:[...je[b]].map(p => p + ':' + zaehl[p + '|' + b])}); });
   });
   const mehrFalsch = mehrere.filter(x => {
-    const d = _spMedailleDaten({m:x.m, x:{pid:x.soll[0].split(':')[0], badgeId:x.b}}), h = _spMedailleBild(d);
+    const d = _spMedailleDaten({m:x.m, x:{pid:x.soll[0].split(':')[0], badgeId:x.b}}), h = _spOccasionBild({key:'medaille', data:d});
     const ist = ((d && d.alle) || []).map(y => y.pid + ':' + y.rang);
     return ist.slice().sort().join() !== x.soll.slice().sort().join()
-      || x.soll.some(y => { const [p, r] = y.split(':');
-        return !text(h).includes(pmap()[p].name + ' ' + (+r > 1 ? r + '. Mal' : 'zum ersten Mal')); });
+      || (h.match(/class="av[ "]/g) || []).length !== Math.min(4, x.soll.length)
+      || _szZahlen(h).sort().join() !== x.soll.slice(0, 4).map(y => +y.split(':')[1]).filter(r => r > 1).map(r => r + '×').sort().join();
   }).map(x => x.m.id + ' ' + x.b);
   const ser = [_newsSerienBand(4, false, true), _newsSerienBand(8, false, true),
                _newsSerienBand(6, true, true), _newsSerienBand(5, false, false)];
@@ -9583,7 +9509,7 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
     const pos = y => y[['a1','a2','b1','b2'].find(k => y[k] === d.pid) + '_pos'];
     const dort = vorher.filter(y => pos(y) === pos(m)).length;
     return !gew(d.pid, m) || vorher.length < 20 || dort !== d.dort || dort / vorher.length >= 0.25
-      || text(_spRolleBild(d)).indexOf(dort + ' von ' + vorher.length + ' Partien') < 0;
+      || d.alle !== vorher.length || _szName(_spOccasionBild({key:'rolle', data:d})) !== 'rolle';
   }).map(x => x[0].id);
   return {n, falsch, wiederholt, formen, spitze, feldN, rolle:{n:ro.length, falsch:roFalsch},
     gestellt: medPasst, medMehrere:{n:mehrere.length, falsch:mehrFalsch},
@@ -9623,8 +9549,7 @@ const _scoreWahl = JSON.parse(K.eval(`JSON.stringify((function(){
     zahl[w.key] = (zahl[w.key] || 0) + 1;
     if(w.key === 'mosaik'){
       const d = snap.data || {}, h = _spScoreBild(snap);
-      if(!['selten','haeufig','marke'].includes(d.grund)
-         || !/SELTENER AUSGANG|HÄUFIGSTER AUSGANG|RUNDE ZAHL/.test(h))
+      if(!['selten','haeufig','marke'].includes(d.grund) || _szName(h) !== 'lampen')
         falsch.push(m.id + ' Mosaik ohne Befund');
     }
     // Elo-Transfer, Klapptafel, Ergebniszeile, Abstand und Weste kommen aus
@@ -9858,8 +9783,7 @@ const _formen = JSON.parse(K.eval(`JSON.stringify((function(){
     spur.push(w.key);
     const html = _spFormBild(m).html;
     // Das Spielfeld zeigt den Stand in Spielrichtung, den Sieger hell (_spStand).
-    const stand = w.key === 'feld' ? _spStand({sa:m.score_a, sb:m.score_b, aw:m.winner === 'A'}) : '<em>' + hoch + '</em>:' + tief + '</b>';
-    if(html.indexOf(stand) < 0) ohneStand.push(m.id + '/' + w.key);
+    if(_szName(html) && _szStandVon(html) !== m.score_a + ':' + m.score_b || !_szName(html) && html.indexOf('<em>' + hoch + '</em>') < 0) ohneStand.push(m.id + '/' + w.key);
     // Alle vier Namen stehen da, in der Zeichnung oder darunter.
     const pm = pmap();
     if([m.a1, m.a2, m.b1, m.b2].some(id => html.indexOf(esc(pm[id].name)) < 0)) ohneStand.push(m.id + '/' + w.key + ' ohne alle Namen');
@@ -9881,7 +9805,8 @@ const _formen = JSON.parse(K.eval(`JSON.stringify((function(){
       const z = vor.slice(0, -1).filter(y => [sieger(y), verlierer(y)].sort().join('|') === [sieger(m), verlierer(m)].sort().join('|')).pop();
       if(!z || sieger(z) !== verlierer(m)) falsch.push(m.id + ' Revanche');
       const seit = _spSeit(mts(m) - mts(z || m));
-      if(z && _spRevancheBild(SP_FORM.revanche.daten(_spFakten(m), x)).indexOf('nach ' + seit.n + ' ' + seit.e) < 0) falsch.push(m.id + ' Revanche ohne Abstand');
+      const rd = SP_FORM.revanche.daten(_spFakten(m), x);
+      if(z && ((rd.seit || {}).n !== seit.n || (rd.seit || {}).e !== seit.e || !_szZahlen(_spOccasionBild({key:'revanche', data:rd})).some(z => z === rd.vTief + ':' + rd.vHoch || z === rd.vHoch + ':' + rd.vTief))) falsch.push(m.id + ' Revanche ohne Abstand oder altes Ergebnis');
     }
     if(w.key === 'gipfel'){
       const r = getRankSnapshots()[m.id], pre = [m.a1, m.a2, m.b1, m.b2].map(id => r && r.preRank[id]);
@@ -10013,6 +9938,34 @@ const _rvBd = JSON.parse(K.eval(`JSON.stringify((function(){
 ok(_rvBd.rv > 0 && _rvBd.bd > 0 && _rvBd.falsch.length === 0,
    'das Blatt einer Rivalität zählt Duelle und Bilanz bis zu ihrer Partie, das einer Auszeichnung zeigt jeden Träger der Liga',
    _rvBd.falsch.slice(0, 3).join(' | ') || _rvBd.rv + ' Rivalitäten, ' + _rvBd.bd + ' Auszeichnungen');
+
+// Der Satz nennt, wer vorn liegt. Stand der Führende in Team B, nannte er
+// den anderen: „39:11 für Johannes“, der elf Siege hatte.
+const _duellS = JSON.parse(K.eval(`JSON.stringify((function(){
+  const alt = matches, l = [...alt].sort((x, y) => mts(x) - mts(y)), ende = mts(l[l.length - 1]), [a, c, e, b] = activePlayers().map(x => x.id).sort().slice(0, 4);
+  const vorlage = {A:l.filter(m => m.winner === 'A').pop(), B:l.filter(m => m.winner === 'B').pop()};
+  try {
+    matches = l.filter(m => !(matchOf(a, m) && matchOf(b, m))).concat(Array.from({length:50}, (_, i) => ({...vorlage[i % 5 < 3 ? 'B' : 'A'], id:'duell' + i,
+      a1:b, a2:c, b1:a, b2:e, deltas:{}, created_at:new Date(ende - (50 - i) * 6e4).toISOString()}))).sort((x, y) => mts(x) - mts(y));
+    invalidateCache();
+    const s = _buildStories().find(x => x.id === 'rivalry_milestone_' + a + '|' + b + '_50');
+    return {satz:s ? s.desc : '', soll:'30:20 für ' + pmap()[a].name + '.'};
+  } finally { matches = alt; invalidateCache(); }
+})())`));
+ok(_duellS.satz.endsWith(_duellS.soll), 'der Satz eines runden Duells nennt den, der vorn liegt, egal in welchem Team', JSON.stringify(_duellS));
+
+// Die Bilanz unter „50. Duell“ sind fünfzig Duelle, auch wenn die beiden
+// seitdem weiter gegeneinander spielten: dort standen 39 und 12 Siege.
+const _duellK = JSON.parse(K.eval(`JSON.stringify((function(){
+  const p = activePlayers().map(x => x.id), gegen = (a, b) => matches.filter(m => matchOf(a, m) && matchOf(b, m) && won(a, m) !== won(b, m)).sort((x, y) => mts(x) - mts(y));
+  let paar = null; p.forEach((a, i) => p.slice(i + 1).forEach(b => { const l = gegen(a, b); if(!paar || l.length > paar.l.length) paar = {a, b, l}; }));
+  const n = Math.floor(paar.l.length / 2), html = _newsCardHtmlM2({id:'duell_probe', cat:'rivalry', ic:'swords', title:'Duell', desc:'', when:new Date(mts(paar.l[n - 1])),
+    dataRef:{type:'rivalry_milestone', a:paar.a, b:paar.b, n}}, false, false, '');
+  const z = ((html.match(/class="nf-bil-z">([^]*?)<\\/div>/) || [])[1] || '').match(/<b>\\d+/g) || [];
+  return {n, heute:paar.l.length, summe:z.reduce((s, x) => s + +x.slice(3), 0)};
+})())`));
+ok(_duellK.n > 3 && _duellK.heute > _duellK.n && _duellK.summe === _duellK.n,
+   'die Karte eines Duells zählt die Bilanz bis zu ihrem Duell, nicht bis heute', JSON.stringify(_duellK));
 
 // ── Spieler des Tages, Woche, Endspurt, Runde [§C33] ────────────────
 // Das Feld des Tages aus den rohen Partien: jeder, der an dem Tag spielte,
