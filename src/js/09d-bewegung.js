@@ -492,7 +492,7 @@ function _leiseZiel(was){
   }
   if(was === 'knopf'){
     const f = document.getElementById('fab');
-    if(!f || f === _leiseZuletzt || f.style.display === 'none' || !f.offsetWidth) return null;
+    if(!f || f === _leiseZuletzt || f.style.display === 'none' || f.classList.contains('weg') || !f.offsetWidth) return null;
     return {el:f, ton:'weiss', art:'zeichnen', d:90};
   }
   const l = document.querySelector('.logo-mark');

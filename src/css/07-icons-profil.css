@@ -90,9 +90,6 @@
   .pp-aw.empty .ic.svg-ic{color:var(--faint);opacity:.5}
 
   /* Position-Header im Profil (Sturm/Abwehr) */
-  .pp-pos-c .h .ic.svg-ic{display:inline-grid;place-items:center;width:14px;height:14px}
-  .pp-pos-c .h .ic.svg-ic svg{width:13px;height:13px;stroke:currentColor;fill:none;
-    stroke-linecap:round;stroke-linejoin:round}
 
   /* Inline-Icon im Profil-Header Section-Title */
   .pp-sec-title .l .ic.svg-ic{display:inline-grid;place-items:center;width:14px;height:14px;color:var(--ink2)}
@@ -583,7 +580,7 @@
   .nf-masthead{font-family:'Archivo Black',sans-serif;font-size:27px;line-height:1;
     letter-spacing:.03em;color:var(--ink)}
   .nf-datum{margin-top:6px;font-family:'Sometype Mono',monospace;font-size:10px;
-    letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+    letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 
   /* M2-Karte — getönt, Pill-Chip, Glow bei wichtigen News */
   .nf-feed{display:flex;flex-direction:column;gap:8px}
@@ -838,20 +835,23 @@
      stand er mitten in der Chipgruppe: zwei Wappen und ein „+2" sind
      30 + 19 + 19 px, `.nf-face` schrumpft bewusst nicht, und die Karte
      schneidet ab — das dritte Zeichen war weg. */
-  .nf-gr-l:has(.nf-wert):has(.nf-face),
-  .nf-gr-l:not(.nf-duo):has(.nf-wert):has(.rav){flex-direction:column;
+  /* Welche der drei Formen es ist, sagt eine Klasse am Teil selbst
+     (`_newsSpalte`). Über `:has()` gefragt rechnete der Browser bei jeder
+     nachgereichten Karte jeden Schriftteil des ganzen Feeds neu: gemessen
+     215 statt 95 ms Stilarbeit in der ersten Sekunde nach dem Öffnen. */
+  .nf-gr-l.gr-stapel{flex-direction:column;
     align-items:center;gap:0;max-width:81px}
   /* Auch ohne Bild bleibt die Zone bei derselben Kante. Der Fun Fact traegt
      nur eine Zahl und ihre Aufschrift, und „ELO VORSPRUNG" machte die Spalte
      87 px breit — 28 % der Karte fuer eine Karte ohne Bild. */
-  .nf-gr-l:has(.nf-wert):not(:has(.nf-face)):not(:has(.rav)){max-width:81px}
+  .nf-gr-l.gr-zahl{max-width:81px}
   /* Das Zeichen auf der Erfolgs-Karte [§C30]. „Vier Spieler tragen jetzt den
      Schildring" zeigte den Schildring kein einziges Mal — daneben stand ein
      Pokal aus dem Icon-Katalog. Die Spalte stellt es ueber die Chips: die
      Karte handelt vom Zeichen, die Gesichter sagen, wer es traegt. 48 px ist
      die Untergrenze fuer ein Insignium, darunter bleibt vom Schmuck nichts
      uebrig [§6]. */
-  .nf-gr-l:has(.nf-erf-z){flex-direction:column;align-items:center;gap:3px}
+  .nf-gr-l.gr-zeichen{flex-direction:column;align-items:center;gap:3px}
   .nf-erf-z{display:block;width:52px;height:52px}
   .nf-erf-z svg{width:100%;height:100%;display:block}
   .nf-gr-r{min-width:0}
@@ -910,11 +910,9 @@
     text-transform:uppercase;max-width:72px;line-height:1.3}
   /* In der gestapelten Spalte stehen Zahl und Aufschrift mittig, und unter
      dem Bild bleibt weniger Luft als daneben. */
-  .nf-gr-l:has(.nf-face) > .nf-wert,
-  .nf-gr-l:not(.nf-duo):has(.rav) > .nf-wert{align-items:center;
+  .nf-gr-l.gr-stapel > .nf-wert{align-items:center;
     text-align:center;min-width:0}
-  .nf-gr-l:has(.nf-face) > .nf-wert span,
-  .nf-gr-l:not(.nf-duo):has(.rav) > .nf-wert span{margin-top:3px}
+  .nf-gr-l.gr-stapel > .nf-wert span{margin-top:3px}
 
   /* Sorte 3 Insignium: die Leiter zeigt den Weg. */
   .nf-leiter{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:10px 13px;
@@ -1911,10 +1909,10 @@
      Positionsgrenze. Flex-Spieler bekommen einen ruhigen Kern in der Mitte. */
   .pp-posprof .pp-fill{position:absolute;left:0;width:var(--strahl);height:100%;border-radius:3px;
     background:linear-gradient(90deg,rgba(255,120,73,.35),var(--orange))}
-  .pp-posprof.def-seite .pp-fill{
+  .pp-posprof.def-seite .pp-fill{transform-origin:right;
     left:auto;right:0;
     background:linear-gradient(270deg,rgba(86,180,232,.35),var(--blue))}
-  .pp-posprof.neutral .pp-fill{left:36%;right:auto;width:28%;
+  .pp-posprof.neutral .pp-fill{transform-origin:center;left:36%;right:auto;width:28%;
     background:linear-gradient(90deg,transparent,rgba(164,125,255,.75),transparent);
     box-shadow:0 0 12px rgba(164,125,255,.35)}
   /* Die staerkere Rolle traegt ihre Farbe, die schwaechere steht zurueck.

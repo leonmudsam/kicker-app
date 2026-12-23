@@ -416,7 +416,7 @@ function belegVerlaufHtml(s){
         <div class="bl-vl-x num">${achse}</div></div>
     </div>
     <div class="bl-legende">${reihen.map((r, k) => `<span class="${PLATZ[k]}">${esc(r.name)}${heute(r)}</span>`).join('')}${
-      s.seit != null ? `<span class="seit">vorn seit ${esc(s.labels[s.seit])}</span>` : ''}</div>`;
+      s.seit != null ? `<span class="seit">vorn seit ${s.seit === n - 1 ? 'diesem Monat' : esc(s.labels[s.seit])}</span>` : ''}</div>`;
 }
 // Der Beleg in seiner festen Reihenfolge — nur die Formen, die für die
 // Größe etwas sagen: eine Serie hat keine Spanne, ein Monat keinen Verlauf.

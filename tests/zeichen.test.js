@@ -1663,7 +1663,9 @@ const ok = (c, msg, det) => {
       const glas = async auf => { await lh.K(`(()=>{closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};return 0})()`);
         const sofort = await lh.page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
           return b ? getComputedStyle(b).backdropFilter : 'kein Knopf'; });
-        await lh.page.waitForTimeout(600);
+        // Bis das Fenster steht, nicht eine feste Zeit: auf einer belegten
+        // Maschine waren 600 ms zu kurz.
+        await lh.page.waitForFunction(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost'); return b && getComputedStyle(b).backdropFilter !== 'none'; }, null, {timeout:5000}).catch(() => {});
         const dann = await lh.page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
           return b ? getComputedStyle(b).backdropFilter : 'kein Knopf'; });
         return {sofort, dann}; };

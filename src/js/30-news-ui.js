@@ -871,7 +871,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     </div>
     ${kopf}
     <div class="nf-gr${gesicht?' mit-l':''}">
-      ${gesicht}
+      ${_newsSpalte(gesicht)}
       <div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${satz ? `<div class="nf-d">${_newsBetont(satz)}</div>` : ''}</div>
       <span class="nf-chev">${svgI('chevron')}</span>
     </div>

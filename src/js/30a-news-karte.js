@@ -784,6 +784,17 @@ function _newsErgebnisBand(matchId){
 
 // Der große Wert links, daneben wofür er steht. Bei einem Rekord ist die Zahl
 // die Hauptsache, nicht der Satz darüber.
+// Die Form der linken Spalte: ein Zeichen über den Gesichtern, ein Wert unter
+// dem Gesicht oder ein Wert allein. Sie steht als Klasse am Teil und nicht als
+// `:has()` im CSS: das ließ jede nachgereichte Karte den ganzen Feed neu
+// rechnen (07-icons-profil.css). Ein Duo stapelt nicht, seine zwei Wappen
+// sind die Aussage.
+function _newsSpalte(h){
+  const wert = h.includes('class="nf-wert'), gesicht = h.includes('class="nf-face'), wappen = /class="[^"]*\brav\b/.test(h);
+  const k = h.includes('nf-erf-z') ? 'gr-zeichen' : !wert ? ''
+    : gesicht || (wappen && !h.startsWith('<div class="nf-gr-l nf-duo"')) ? 'gr-stapel' : wappen ? '' : 'gr-zahl';
+  return k ? h.replace('class="nf-gr-l', 'class="nf-gr-l ' + k) : h;
+}
 function _newsWertBlock(wert, label, farbe){
   if(!wert) return '';
   // Ein langer Wert wird kleiner, nicht zweizeilig: „+10 %" brach zu „+10"
@@ -1291,8 +1302,10 @@ function _renderNewsFeed(){
     nachreichen = nachreichen.slice(sofort);
   }
 
-  const datum = new Date().toLocaleDateString('de-DE',
-    {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  // Kurzer Wochentag, kein Jahr: „Mittwoch, 26. August 2026" brach neben
+  // „Alles gelesen" um, und „Donnerstag, 24. September" schob den Knopf auf
+  // 360 px aus dem Blatt. Aeltere Tage nennt der Tageskopf mit Jahr.
+  const datum = new Date().toLocaleDateString('de-DE', {weekday:'short', day:'numeric', month:'long'});
   // Der Gelesen-Knopf steht dort, wo auch die Zahl steht, die ihn erklärt.
   // Ohne offene Stories fällt beides weg.
   const offen = stories.filter(x => !gelesen(x)).length;

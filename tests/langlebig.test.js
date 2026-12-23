@@ -138,6 +138,46 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     ok(Object.values(koepfe.o).every(Boolean) && koepfe.prestige === '19.503,4' && koepfe.klein === '950' && koepfe.text === '13.800',
       'Ab fünf Stellen steht ein Tausenderpunkt, in den Köpfen der Ansichten wie im Prestige', JSON.stringify(koepfe));
 
+    // ── Listen und Karten, sauber gesetzt ──────────────────────────────
+    // Balken und Quote begannen je Zeile dort, wo die eigene Bilanz aufhörte.
+    // Gemessen wird der erste sichtbare Teil dahinter: auf schmalen Geräten
+    // fällt der Balken weg, dann ist es die Quote.
+    const spalten = [];
+    for(const b of [360, 390]){
+      await page.setViewportSize({width:b, height:844});
+      for(const [n, w] of [['Liga', "tab='ranking';period='season';ligaSicht='spieler'"], ['Gesamt', "tab='ranking';period='all'"], ['Duos', "tab='ranking';period='season';ligaSicht='teams'"], ['Seite', "tab='positions'"]]){
+        await K(w + ';render()');
+        spalten.push(await page.evaluate(n => { const z = [...document.querySelectorAll('#main .rlist .rmeta')].map(e => [e, [...e.children].slice(1).find(c => c.offsetWidth)]).filter(x => x[1]);
+          const x = z.map(x => x[1].getBoundingClientRect().left);
+          return {n, zeilen:z.length, balken:z.filter(x => x[1].matches('.wbar')).length, breiten:new Set(z.map(x => x[0].children[0].textContent.length)).size, spanne:Math.round((Math.max(...x) - Math.min(...x)) * 10) / 10}; }, n));
+      }
+    }
+    await page.setViewportSize({width:360, height:844});
+    ok(spalten.every(l => l.zeilen > 3 && l.breiten > 1 && l.spanne < 1) && spalten.some(l => l.balken) && spalten.some(l => !l.balken),
+      'In jeder Rangliste beginnen Balken und Quote in einer Spalte, auch bei Bilanzen verschiedener Länge', spalten.map(l => l.n + ' ' + l.zeilen + '/' + l.spanne).join(' · '));
+    await K("ligaSicht='spieler';tab='awards';awView='rekorde';render()");
+    const meta = await page.evaluate(() => { const m = [...document.querySelectorAll('#main .rek .rek-meta')];
+      return {n:m.length, basis:m.filter(e => /Basis/.test(e.textContent)).length, zwei:m.filter(e => new Set([...e.children].map(c => Math.round(c.getBoundingClientRect().top))).size > 1).map(e => e.textContent)}; });
+    ok(meta.n > 5 && !meta.basis && !meta.zwei.length, 'Unter einem Rekord stehen Zeitpunkt und Zeitraum in einer Zeile, der Grundwert nur im Blatt', JSON.stringify(meta));
+    const marken = await J(`(() => { tab = 'history'; render(); const o = {zeilen:0, doppelt:0, zeichen:0, soll:0};
+      document.querySelectorAll('#main .mrow').forEach(z => { const e = badgesEarnedInMatch(z.dataset.match); if(!e.length) return;
+        const m = [...z.querySelectorAll('.mrow-bd:not(.mrow-mz) > span')]; o.zeilen++; o.soll += e.length;
+        o.zeichen += m.reduce((a, b) => a + b.querySelectorAll('svg').length, 0);
+        if(m.length !== new Set(e.map(x => x.playerId)).size) o.doppelt++; }); return o; })()`);
+    ok(marken.zeilen > 0 && !marken.doppelt && marken.zeichen === marken.soll, 'Im Verlauf steht je Spieler eine Marke mit allen seinen Auszeichnungen', JSON.stringify(marken));
+    const beleg = await J(`(() => { tab = 'awards'; awView = 'awards'; render(); const k = [...document.querySelectorAll('#main .aw-trophy')]
+        .map(e => [(e.querySelector('.aw-t-val span') || {}).textContent || '', (e.querySelector('.aw-t-beleg') || {}).textContent || '']).filter(x => /quote/i.test(x[0]) && x[1]);
+      return {n:k.length, doppelt:k.filter(x => /gewonnen/.test(x[1])).map(x => x.join(' | '))}; })()`);
+    ok(beleg.n > 0 && !beleg.doppelt.length, 'Neben einer Siegquote sagt die Kachel nicht ein zweites Mal, dass gewonnen wurde', JSON.stringify(beleg));
+    const feed = await J(`(() => { _cache._stories = _buildStories(); _cache._consolFrom = null; _cache._frischVon = null; openNewsFeed();
+      const d = document.querySelector('#sheet .nf-datum'), k = document.querySelector('#sheet .nf-gelesen'), jahr = /\\d{4}/.test(d.textContent);
+      d.textContent = d.textContent.replace(/^\\S+ \\S+ \\S+$/, x => x.split(' ')[0] + ' 24. September'); const r = d.getBoundingClientRect(), b = k && k.getBoundingClientRect();
+      const kopf = document.querySelector('#sheet .nf-kopf').getBoundingClientRect(); closeSheet(true);
+      return {jahr, hoch:Math.round(r.height), luft:b ? Math.round(b.left - r.right) : null, rechts:b ? Math.round(kopf.right - b.right) : 0}; })()`);
+    ok(!feed.jahr && feed.hoch < 18 && feed.luft !== null && feed.luft >= 4 && feed.rechts >= 0, 'Das Datum im Kopf der News steht auf 360 Pixeln in einer Zeile neben „Alles gelesen"', JSON.stringify(feed));
+    const seit = await J(`(() => { const s = i => belegVerlaufHtml({labels:['Jul', 'Aug', 'heute'], seit:i, reihen:[{name:'A', werte:[1, 2, 3], texte:['1', '2', '3']}]}).match(/vorn seit [^<]*/)[0]; return [s(1), s(2)]; })()`);
+    ok(seit[0] === 'vorn seit Aug' && seit[1] === 'vorn seit diesem Monat', 'Wer im laufenden Monat vorbeizog, steht vorn „seit diesem Monat" und nicht „seit heute"', seit.join(' · '));
+
     // ── Nichts läuft aus dem Bild ──────────────────────────────────────
     const breit = {};
     for(const [n, s] of [['Liga', "tab='ranking';period='season'"], ['Gesamt', "tab='ranking';period='all'"], ['Positionen', "tab='positions'"], ['Chronik', "tab='awards';awView='chronik'"], ['Rekorde', "tab='awards';awView='rekorde'"], ['Teams', "tab='teams'"], ['Verlauf', "tab='history'"]]){

@@ -1385,12 +1385,15 @@ function awKachelHtml(key, top, o){
     }).join('')}</span>`;
   }
   const t = awText(key, x);
+  // Neben „72 % Siegquote" sagt „36 von 50 Partien gewonnen" das Gewinnen
+  // zweimal, und in der halben Breite brach es auf drei Zeilen.
+  const beleg = /quote/i.test(t.e) ? t.b.replace(/ gewonnen$/, '') : t.b;
   const mehr = o.mehr != null ? o.mehr : top.length - 1;
   const marke = o.rang ? `<span class="aw-t-gleich">Platz ${o.rang + 1}</span>`
     : mehr > 0 ? `<span class="aw-t-gleich" title="gleichauf">+${mehr}</span>` : '';
   const held = `<div class="aw-t-held">${traeger}<div class="aw-t-wer">`
     + `<span class="aw-t-name${_awNameLang(_awNameVon(key, x))}">${esc(_awNameVon(key, x))}</span>`
-    + (t.b ? `<span class="aw-t-beleg">${esc(t.b)}</span>` : '') + `</div></div>`;
+    + (beleg ? `<span class="aw-t-beleg">${esc(beleg)}</span>` : '') + `</div></div>`;
   const val = `<div class="aw-t-val"><b>${esc(t.z)}</b>${t.e ? `<span>${esc(t.e)}</span>` : ''}</div>`;
   const bild = w.lauf ? awLaufHtml(w.s(x)) : awFeldHtml(key, o.liste, top, gross);
   return `<div class="aw-trophy ${ton}${gross ? ' gross' : ''}" ${attr}>${marke}${kopf}${

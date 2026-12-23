@@ -549,17 +549,14 @@ function showChronicle(cid){
 // das nichts: er will wissen, was der Rekord misst und wer ihn haelt. Dieselbe
 // Regel wie „Das Blatt erklaert nicht die App" [§C33].
 
-// Die Zeile unter dem Beleg: Zeitpunkt, Zeitraum, Grundwert, Stand. Sie stand
-// vorher nur als Zeitpunkt da, und damit fehlte auf der Karte das, was die
-// Bedingung nicht sagt: ueber welche Strecke gerechnet wird und was der
-// Eintrag fuer die Laufbahn wert ist. Der Grundwert steht ausdruecklich als
-// „Basis" — er ist NICHT, was jemand bekommt: er wird durch die Halter
-// geteilt und danach gedaempft [§C34].
+// Die Zeile unter dem Beleg: wann er gelang und ueber welche Strecke
+// gerechnet wird — das, was die Bedingung nicht sagt. Der Grundwert steht
+// nur im Blatt: auf der Karte hiess er „40 P Basis", ohne Erklaerung, und
+// schob die Zeile bei jedem Rekord mit Datum in eine zweite.
 function _rekordMeta(d, h){
   const pillen = [];
   if(h && h.zeit) pillen.push(`<span class="rek-p zeit">${esc(String(h.zeit))}</span>`);
   if(d.zeitraum) pillen.push(`<span class="rek-p">${esc(d.zeitraum)}</span>`);
-  if(d.basis > 0) pillen.push(`<span class="rek-p num">${d.basis}\u00a0P\u00a0Basis</span>`);
   return pillen.length ? `<div class="rek-meta">${pillen.join('')}</div>` : '';
 }
 

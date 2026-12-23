@@ -52,6 +52,9 @@ globalThis.supabase = { createClient: () => ({
   channel:()=>ch(), removeChannel(){}, rpc:()=>ch() }) };
 globalThis.alert = ()=>{}; globalThis.confirm = ()=>true; globalThis.prompt = ()=>null;
 globalThis.requestAnimationFrame = (f)=>setTimeout(f,0);
+// Der Takt der App läuft hier nicht mit: dauert die Suite auf einer belegten
+// Maschine länger als 30 s, holte er mitten in der Prüfung neue Daten.
+globalThis.setInterval = () => 0;
 
 eval(code);
 const K = globalThis.__k;

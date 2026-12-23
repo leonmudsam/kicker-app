@@ -38,7 +38,7 @@ function positionsBlockHtml(arr, pos, ohneRang){
   // Quote war bei 360 px kein Platz mehr: „Ø 8,8 T…" brach mitten im Wort
   // ab, und die Bilanz „81–40" stand auf zwei Zeilen.
   const valLbl = pos==='atk' ? 'Tore je Partie' : 'Gegentore je Partie';
-  return `<div class="rlist">${arr.map((x,i)=>{
+  return `<div class="rlist"${bilanzSpalte(arr.map(x=>`${x.w}–${x.g-x.w}`))}>${arr.map((x,i)=>{
     const perfChip = x.pAvg>0.08?'<span class="perf-up">▲</span>':x.pAvg<-0.08?'<span class="perf-dn">▼</span>':'';
     const goalsTxt = komma(x.goalsAvg,1);
     // Die Liste sortiert nach `score`, zeigte als große Zahl aber Ø Tore —
@@ -83,7 +83,7 @@ function vPositions(){
       <button data-postoggle="atk" class="${which==='atk'?'on':''}"><span class="pos-chip atk">${svgI('posSturm')}Sturm</span></button>
       <button data-postoggle="def" class="${which==='def'?'on':''}"><span class="pos-chip def">${svgI('posAbwehr')}Abwehr</span></button>
     </div>
-    <div class="mini-label legende">▲ besser · ▼ schlechter, als die Elo von Partner und Gegnern erwarten lässt</div>
+    <div class="mini-label legende">▲ über · ▼ unter der Erwartung</div>
     ${positionsBlockHtml(arr, which)}
     ${ruhe ? `<div class="ruhe-ende">${einblickHtml('ruhe_pos', ruhe === 1 ? 'ein Spieler' : ruhe + ' Spieler')}</div>` : ''}`;
 }

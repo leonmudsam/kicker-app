@@ -252,8 +252,12 @@
     bottom:calc(86px + var(--safe-bot));width:58px;height:58px;border-radius:19px;
     background:linear-gradient(135deg,var(--acid),var(--acid2));border:none;cursor:pointer;
     display:grid;place-items:center;box-shadow:var(--shadow-acid),0 0 0 5px rgba(190,242,100,.08);
-    transition:.2s;color:var(--acid-deep)}
+    transition:transform .26s cubic-bezier(.3,0,.2,1),opacity .2s;color:var(--acid-deep)}
   .fab:active{transform:scale(.9) rotate(90deg)}
+  /* Beim Scrollen nach unten weicht er (`_fabWeicht`); mit der Tastatur
+     erreicht, steht er trotzdem da. */
+  .fab.weg:not(:focus-visible){transform:translateY(84px) scale(.7);opacity:0;pointer-events:none}
+  @media(prefers-reduced-motion:reduce){.fab{transition:none}}
 
   /* ============ [§C14] TOAST ============ */
   /* Der Hinweis: dunkel wie ein Blatt, die Rolle als Zeichenkachel [§C25],

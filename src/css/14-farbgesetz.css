@@ -30,7 +30,7 @@
      die helle Oberkante des Metalls. */
   .pp-root .pp-rd-ring{box-shadow:0 0 0 1px rgba(var(--ak-rgb),.35),0 0 14px rgba(var(--ak-rgb),.10)}
   .pp-root .pp-rj-dot{box-shadow:0 0 0 1px rgba(var(--ak-rgb),.30)}
-  .pp-root .pp-k,.pp-root .pp-st,.pp-root .pp-rd,.pp-root .pp-pos-c,
+  .pp-root .pp-k,.pp-root .pp-st,.pp-root .pp-rd,
   .pp-root .pp-tr,.pp-root .pp-r{box-shadow:inset 0 1px 0 rgba(var(--ak-rgb),.14)}
 
   /* ── Die Stufe schreibt die Abschnittskante ───────────────────────

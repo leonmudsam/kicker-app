@@ -219,8 +219,13 @@ function vHistory(){
     const dl=ids=>ids.map(id=>{const d=(m.deltas||{})[id]||0;
       return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></span>`;}).join('');
     const earned=badgesEarnedInMatch(m.id);
-    const badgeChips=earned.length?`<div class="mrow-bd">${earned.map(e=>
-      `<span title="${esc(e.badge.name)}">${badgeIc(e.badge,'12px')}<span>${esc(pname(e.playerId).split(' ')[0])}</span></span>`
+    // Eine Marke je Spieler mit allen Zeichen darin. Mit einer Marke je
+    // Auszeichnung stand derselbe Name bis zu dreimal nebeneinander, und die
+    // Reihe brach in eine zweite Zeile.
+    const jeKopf=new Map();
+    earned.forEach(e=>{const l=jeKopf.get(e.playerId);if(l)l.push(e.badge);else jeKopf.set(e.playerId,[e.badge]);});
+    const badgeChips=earned.length?`<div class="mrow-bd">${[...jeKopf].map(([pid,bs])=>
+      `<span title="${esc(bs.map(b=>b.name).join(', '))}">${bs.map(b=>badgeIc(b,'12px')).join('')}<span>${esc(pname(pid).split(' ')[0])}</span></span>`
     ).join('')}</div>`:'';
     const k=tagKey(mts(m));
     const kopf=k!==tagVorher?`<div class="mtag"><b>${esc(datumFmt(mts(m),'wt'))}</b><span>${esc(datumFmt(mts(m),'tm'))}</span>`

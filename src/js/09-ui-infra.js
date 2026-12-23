@@ -275,6 +275,26 @@ function _ligaAktualisieren(){
   return a.fertig;
 }
 
+// ── Der Knopf zum Eintragen macht beim Lesen Platz [§C43] ───────────
+// Er lag fest über der rechten Spalte und damit über der Elo der Zeile unter
+// ihm; gelesen wurde sie erst nach dem Weiterscrollen. Beim Scrollen nach
+// unten geht er, nach oben kommt er zurück, und am Anfang und am Ende der
+// Seite steht er immer: dort ist unter ihm frei (`.content` lässt den Platz).
+// Erst nach `FAB_WEG` px in eine Richtung, damit ein zitternder Daumen ihn
+// nicht flackern lässt.
+const FAB_WEG = 28;
+let _fabStand = {y:0, wende:0, ab:false, weg:false};
+function _fabWeicht(){
+  const w = document.scrollingElement || document.documentElement, f = _fabStand;
+  const ende = w.scrollHeight - window.innerHeight, y = Math.min(Math.max(0, w.scrollTop), Math.max(0, ende));
+  if(y !== f.y && (y > f.y) !== f.ab){ f.ab = y > f.y; f.wende = f.y; }
+  f.y = y;
+  const weg = y < 80 || y > ende - 40 ? false : Math.abs(y - f.wende) > FAB_WEG ? f.ab : f.weg;
+  if(weg === f.weg) return;
+  f.weg = weg;
+  document.getElementById('fab').classList.toggle('weg', weg);
+}
+window.addEventListener('scroll', _fabWeicht, {passive:true});
 // ── Herunterziehen holt die Liga neu ────────────────────────────────
 // Die App holt neue Partien von selbst; die Geste ist da, weil man sie auf
 // jedem Telefon erwartet. Auslösen darf sie nur, wer sie meint. Wer eine

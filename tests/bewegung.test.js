@@ -250,6 +250,46 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     });
     ok(bedienflaeche.geste==='manipulation'&&bedienflaeche.seite==='auto','Doppeltipp-Geste ist nur auf Knöpfen ausgenommen, Seitenzoom bleibt frei');
     ok(bedienflaeche.fokus,'Tastaturfokus ist an Bedienflächen deutlich sichtbar');
+    // Der Knopf zum Eintragen lag beim Lesen über der Elo der untersten Zeile.
+    // Er geht beim Scrollen nach unten, kommt nach oben und am Ende zurück;
+    // ein kurzes Zittern schaltet ihn nicht um.
+    const fab=JSON.parse(await K(`(()=>{closeSheet(true);tab='ranking';period='all';render();
+      const el=document.scrollingElement,f=document.getElementById('fab'),ab=document.createElement('div');ab.style.height='3000px';document.getElementById('main').append(ab);
+      const da=()=>!f.classList.contains('weg'),geh=y=>{el.scrollTop=y;_fabWeicht();return da();};
+      f.style.transition='none';
+      const r={oben:geh(0),ab:geh(600),zittern:geh(590),weiter:geh(640),knopf:_leiseZiel('knopf')===null};
+      const cs=getComputedStyle(f);r.unsichtbar=cs.opacity==='0'&&cs.pointerEvents==='none';
+      r.auf=geh(560);r.wieder=geh(900);r.ende=geh(el.scrollHeight);r.zurueck=geh(700)&&geh(1000)===false&&geh(0);
+      f.style.transition='';ab.remove();el.scrollTop=0;_fabWeicht();return JSON.stringify(r);})()`));
+    ok(fab.oben&&!fab.ab&&!fab.zittern&&!fab.weiter&&fab.knopf&&fab.unsichtbar&&fab.auf&&!fab.wieder&&fab.ende&&fab.zurueck,
+      'Der Knopf zum Eintragen weicht beim Scrollen nach unten und kommt nach oben, am Anfang und am Ende zurück '+JSON.stringify(fab));
+    // Bewegt wird nur, was kein Layout kostet [§C43]: die Balken einer Partie
+    // und des Positionsprofils bewegten ihre Breite, der letzte tat wegen
+    // eines !important gar nichts.
+    const kf=await page.evaluate(()=>{const weg=[],lauf=r=>{for(const x of r){
+      if(x.type===CSSRule.KEYFRAMES_RULE)for(const k of x.cssRules){const p=[...k.style].filter(e=>/^(width|height|min-|max-|top|left|right|bottom|inset|margin|padding|font-size|flex|gap|grid)/.test(e));
+        if(p.length||/!\s*important/.test(k.cssText))weg.push(x.name+': '+p.join(','));}
+      else if(x.cssRules)lauf(x.cssRules);}};
+      for(const b of document.styleSheets)lauf(b.cssRules);return weg;});
+    ok(!kf.length,'Kein Keyframe bewegt Breite, Höhe oder Lage '+kf.join(' · '));
+    const balken=JSON.parse(await K(`(()=>{const h=document.createElement('div');h.className='nf-card';h.style.width='330px';
+      h.innerHTML='<div class="sp-fk sp-lb">'+[['w',60],['re',30]].map(([k,r])=>'<div class="sp-lb-s '+k+'"><span class="sp-lb-b"><i style="--r:'+r+'%"></i></span></div>').join('<span class="sp-lb-m"></span>')+'</div>'
+        +'<div class="pp-root"><div class="pp-posprof" style="--strahl:70%"><div class="pp-slider"><div class="pp-fill"></div></div></div></div>';
+      document.body.append(h);const an=t=>h.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=t;});
+      const teil=()=>[...h.querySelectorAll('.sp-lb-b,.pp-slider')].map(b=>{const i=b.firstElementChild.getBoundingClientRect(),r=b.getBoundingClientRect();
+        return Math.round((Math.min(i.right,r.right)-Math.max(i.left,r.left))/r.width*100);});
+      an(0);const vor=teil();an(9999);const nach=teil();h.remove();return JSON.stringify({vor,nach});})()`));
+    ok(balken.nach.join()==='60,30,70'&&balken.vor.every((v,i)=>v===0||v===100)&&balken.vor[2]===0,
+      'Die Balken einer Partie und des Positionsprofils wachsen und enden bei ihrem Anteil '+JSON.stringify(balken));
+    // Die Form der linken Spalte einer Karte steht als Klasse am Teil. Über
+    // :has() gefragt rechnete jede nachgereichte Karte den ganzen Feed neu.
+    const spalten=JSON.parse(await K(`(()=>{_cache._stories=_buildStories();_cache._consolFrom=null;_cache._frischVon=null;openNewsFeed();_newsFeedRest(true);
+      const z={gesamt:0,falsch:[]};for(const l of document.querySelectorAll('#sheet .nf-gr-l')){z.gesamt++;const q=x=>!!l.querySelector(x),w=q('.nf-wert'),g=q('.nf-face'),r=q('.rav');
+        const soll=q('.nf-erf-z')?'gr-zeichen':w&&(g||(r&&!l.classList.contains('nf-duo')))?'gr-stapel':w&&!r?'gr-zahl':'';
+        const ist=[...l.classList].filter(c=>c.startsWith('gr-')).join();if(ist!==soll)z.falsch.push(l.className+' statt '+soll);z[soll||'ohne']=(z[soll||'ohne']||0)+1;}
+      closeSheet(true);return JSON.stringify(z);})()`));
+    ok(spalten['gr-stapel']>0&&!spalten.falsch.length&&!(await page.content()).includes('.nf-gr-l:has('),
+      'Die linke Spalte jeder Karte trägt ihre Form als Klasse '+JSON.stringify(spalten));
     ok(errors.length===0,'Keine Browserfehler beim Zeichentakt und bei Eingaben');
   }finally{await browser.close();}
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);

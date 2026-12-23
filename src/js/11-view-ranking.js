@@ -529,7 +529,7 @@ function _vRankingCore(){
         ${saisonWahl}
         ${sichtBar}
         ${duos.length
-          ? `<div class="rlist">${duos.map(duoZeile).join('')}</div>`
+          ? `<div class="rlist"${bilanzSpalte(duos.map(t=>`${t.w}–${t.g-t.w}`))}>${duos.map(duoZeile).join('')}</div>`
           : emptyState('handshake',`Noch kein Duo mit ${DUOS_SAISON_AB} gemeinsamen Partien`)}`;
     }
 
@@ -542,7 +542,7 @@ function _vRankingCore(){
       ${nebenHtml}
       ${sichtBar}
       ${metrikLeisteHtml(period)}
-      ${ps.length||leerZeile?`<div class="rlist">${leerZeile}${rows}</div>`:emptyState('calendar',
+      ${ps.length||leerZeile?`<div class="rlist"${bilanzSpalte(ps.map(x=>`${x.wins}–${x.losses}`))}>${leerZeile}${rows}</div>`:emptyState('calendar',
         // Was hier stehen wird und ab wann; „Keine Partien in diesem
         // Zeitraum" las sich an jedem Morgen wie ein Fehler.
         period==='day' ? 'Heute noch keine Partie. Die Tabelle des Tages beginnt mit der ersten.'
@@ -690,9 +690,18 @@ function _vRankingCore(){
     </div>`}
     ${hofPodsHtml}
     ${metrikLeisteHtml('all')}
-    ${list.length ? `<div class="rlist">${rows}</div>` : emptyState('search','Kein Spieler gefunden.')}
+    ${list.length ? `<div class="rlist"${bilanzSpalte(list.map(x=>`${x.s.wins}–${x.s.losses}`))}>${rows}</div>` : emptyState('search','Kein Spieler gefunden.')}
     <button class="btn ghost sm" id="addPlayerBtn" style="margin-top:14px">+ Spieler anlegen</button>`;
 
+}
+// Die Bilanz steht in jeder Zeile vor Balken und Quote. Mit der eigenen
+// Breite je Zeile begann der Balken bei „5–9" acht Pixel weiter links als bei
+// „36–14": untereinander gelesen sprang er, und die Quoten standen in keiner
+// Spalte. Die längste Bilanz der Liste gibt allen die Breite (`--bz`, Zeichen
+// der dicktengleichen Schrift).
+function bilanzSpalte(bilanzen){
+  const n = Math.max(0, ...bilanzen.map(b => b.length));
+  return n ? ` style="--bz:${n}ch"` : '';
 }
 function rrow(p, s, i, metric, globalElo, letzte){
   const elo = globalElo !== undefined ? globalElo : Math.round(p.elo);

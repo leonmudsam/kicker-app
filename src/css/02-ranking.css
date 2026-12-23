@@ -263,7 +263,7 @@
   /* Die Tore je Spiel in der Positionsliste: eine eigene Zeile. Hinter
      Bilanz, Balken und Quote brach „Ø 8,8 T…" bei 360 px mitten im Wort ab. */
   /* Eine Bilanz ist eine Zahl und bricht nicht um („81–" über „40"). */
-  .rmeta > span:first-child{white-space:nowrap}
+  .rmeta > span:first-child{white-space:nowrap;min-width:var(--bz,0)}
   /* Sie bricht um, statt zu kürzen: eine gekürzte Zeile endete bei 320 px
      mitten im Wort, und das letzte Wort trägt, was die Zahl misst. */
   .rmeta.rmeta-tore{color:var(--faint);display:block;line-height:1.35}
