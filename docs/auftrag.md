@@ -90,7 +90,8 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   was es zeigt; schick und ruhig, ohne Reizüberflutung [§C27, §C33].
 - Die Chronik bleibt eine Tabelle, die man quer wischt: Spieler links, Monate
   oben, je Feld ein Eintrag. Aufwerten ja, die Grundidee nicht ersetzen
-  [§C39].
+  [§C39]. Vorn steht, wer viele und wertvolle Einträge hält: drei goldene
+  sind mehr als sechs besondere. Eine Erklärung dazu steht nicht in der App.
 - Bilder sind schnell verständlich, mit wenig Text; Genaueres steht in
   Schlagzeile, Satz und Blatt. Spannend, aber nicht überladen, und nichts
   überlappt [§C33].

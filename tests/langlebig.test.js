@@ -136,13 +136,18 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     const zeilen = await page.evaluate(() => {
       const r = [...document.querySelectorAll('.lchron tbody tr')];
       const h = [...document.querySelectorAll('.lchron th .lc-st')].map(e => [+e.closest('th').querySelector('.lc-z').textContent, e.getBoundingClientRect().height]);
-      return {pid:r.map(z => z.querySelector('.who').dataset.tplayer), p:r.map(z => +z.querySelector('.who small b').textContent),
+      return {pid:r.map(z => z.querySelector('.who').dataset.tplayer), zahl:r.map(z => z.querySelector('.who .wt').textContent).filter(t => /\d/.test(t)),
         zug:r.every(z => [...z.querySelectorAll('.lc-zug i')].map(i => i.dataset.kl || '').join() === [...z.querySelectorAll('td:not(.who)')].map(t => (t.querySelector('.lc-cell') || {dataset:{}}).dataset.kl || '').join()),
         hoch:h.length > 2 && h.every(a => h.every(b => a[0] <= b[0] || a[1] >= b[1] - .5)) && new Set(h.map(a => Math.round(a[1]))).size > 1};
     });
-    const soll2 = await J(`_lchronZeilen(_lchronSpalten()).filter(p => ligaAktiv(p)).map(p => _lchronSpalten().reduce((s, T) => { const a = chronikEintragVon(T, p); return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0); }, 0))`);
-    ok(zeilen.p.length > 5 && zeilen.p.join() === soll2.join() && zeilen.p.every((x, i) => !i || x <= zeilen.p[i - 1]) && zeilen.zug,
-      'Unter dem Namen stehen das Prestige, nach dem die Tabelle geordnet ist, und je Monat die Farbe des Felds', zeilen.p.join(' '));
+    // Vorn steht, wer viele und wertvolle Einträge hält: je Eintrag fünf für
+    // legendär, zwei für selten, einer für besonders. Unter dem Namen stehen
+    // nur die Monate: das Prestige daneben lief gegen die Reihenfolge.
+    const soll2 = await J(`(() => { const w = {legendaer:5, selten:2, besonders:1}, cols = _lchronSpalten(), g = {};
+      cols.forEach(T => T.awarded.forEach(a => g[a.pid] = (g[a.pid] || 0) + (w[chronikStufe(a.titleId)] || 0))); return g; })()`);
+    const rang = zeilen.pid.map(p => soll2[p]);
+    ok(rang.length > 5 && rang.every((x, i) => !i || x <= rang[i - 1]) && new Set(rang).size > 3 && zeilen.zug && !zeilen.zahl.length,
+      'Vorn in der Tabelle steht, wer viele und wertvolle Einträge hält, und unter jedem Namen je Monat die Farbe des Felds', rang.join(' ') + ' ' + zeilen.zahl.join(', '));
     ok(zeilen.hoch, 'Die Säule im Kopf ist umso höher, je mehr Einträge der Monat trägt');
 
     // Die Stufen über der Tabelle sind Legende und Wähler: ein Tippen dämpft

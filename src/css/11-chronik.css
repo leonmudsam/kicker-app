@@ -242,18 +242,14 @@
   .lchron tr:last-child td.who::after{bottom:0}
   .lchron-wrap.links .lchron th:first-child::after,.lchron-wrap.links .lchron td.who::after{opacity:1}
   .lchron th:first-child{text-align:left;padding-left:12px}
-  .lchron th:first-child small{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
   .lchron td.who{text-align:left;white-space:nowrap;cursor:pointer;padding:0 6px 0 9px}
   .lchron td.who .w{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
   .lchron td.who .av{--av:28px;font-size:10.5px}
   .lchron td.who .wt{display:flex;flex-direction:column;min-width:0;flex:1;gap:4px}
   .lchron td.who .wt > span{overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.15}
-  .lchron td.who .wt small{display:flex;align-items:center;gap:6px;font-family:'Sometype Mono',monospace;
-    font-size:10px;line-height:1;font-weight:700;color:var(--ink2)}
-  .lchron td.who .wt small b{font-weight:700}
   /* Die Monate der Zeile, einer je Spalte. */
-  .lc-zug{display:flex;gap:1.5px;flex:1;min-width:0;max-width:52px}
-  .lc-zug i{flex:1 1 0;max-width:8px;height:7px;border-radius:2px;background:rgba(255,255,255,.07)}
+  .lc-zug{display:flex;gap:2px;max-width:68px}
+  .lc-zug i{flex:1 1 0;max-width:9px;height:7px;border-radius:2px;background:rgba(255,255,255,.07)}
   .lc-zug i[data-kl]{background:var(--kz)}
   .lchron tbody tr:active td{background:var(--surface2)}
   /* Gewertet, ohne Eintrag: ein stiller Platz, kein Loch. */

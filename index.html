@@ -3898,17 +3898,13 @@
   .lchron tr:last-child td.who::after{bottom:0}
   .lchron-wrap.links .lchron th:first-child::after,.lchron-wrap.links .lchron td.who::after{opacity:1}
   .lchron th:first-child{text-align:left;padding-left:12px}
-  .lchron th:first-child small{display:block;margin-top:3px;font-size:9px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
   .lchron td.who{text-align:left;white-space:nowrap;cursor:pointer;padding:0 6px 0 9px}
   .lchron td.who .w{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--ink)}
   .lchron td.who .av{--av:28px;font-size:10.5px}
   .lchron td.who .wt{display:flex;flex-direction:column;min-width:0;flex:1;gap:4px}
   .lchron td.who .wt > span{overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.15}
-  .lchron td.who .wt small{display:flex;align-items:center;gap:6px;font-family:'Sometype Mono',monospace;
-    font-size:10px;line-height:1;font-weight:700;color:var(--ink2)}
-  .lchron td.who .wt small b{font-weight:700}
-  .lc-zug{display:flex;gap:1.5px;flex:1;min-width:0;max-width:52px}
-  .lc-zug i{flex:1 1 0;max-width:8px;height:7px;border-radius:2px;background:rgba(255,255,255,.07)}
+  .lc-zug{display:flex;gap:2px;max-width:68px}
+  .lc-zug i{flex:1 1 0;max-width:9px;height:7px;border-radius:2px;background:rgba(255,255,255,.07)}
   .lc-zug i[data-kl]{background:var(--kz)}
   .lchron tbody tr:active td{background:var(--surface2)}
   .lc-dash{display:grid;place-items:center;height:48px;width:calc(100% - 2px);max-width:92px;margin:0 auto;border-radius:12px;
@@ -6572,7 +6568,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.23.8040ef76';
+const BUILD_VERSION='2026.12.23.b43af9ac';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -38455,20 +38451,20 @@ function _lchronBilanzHtml(cols, rows){
     `<button type="button" data-kl="${st}" data-lcnur="${st}" aria-pressed="${chronikNur === st}"${je[st] ? '' : ' disabled'}>`
     + `<span>${esc(CHRONIK_KLASSE_NAME[st])}</span><b class="num">${je[st] || 0}</b></button>`).join('')}</div>`;
 }
-function _lchronPrestige(cols, pid){
-  return cols.reduce((s, T) => {
-    const a = chronikEintragVon(T, pid);
-    return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0);
-  }, 0);
-}
+const LC_GEWICHT = {legendaer:5, selten:2, besonders:1};
 function _lchronZeilen(cols){
-  const seen = {}, wert = {};
-  cols.forEach(T => T.awarded.forEach(a => { seen[a.pid] = (seen[a.pid] || 0) + 1; }));
-  Object.keys(seen).forEach(pid => { wert[pid] = _lchronPrestige(cols, pid); });
+  const seen = {}, rang = {}, wert = {};
+  cols.forEach(T => T.awarded.forEach(a => {
+    seen[a.pid] = (seen[a.pid] || 0) + 1;
+    rang[a.pid] = (rang[a.pid] || 0) + (LC_GEWICHT[chronikStufe(a.titleId)] || 0);
+  }));
+  Object.keys(seen).forEach(pid => { wert[pid] = cols.reduce((s, T) => {
+    const a = chronikEintragVon(T, pid);
+    return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0); }, 0); });
   return Object.keys(seen)
     .filter(pid => pmap()[pid] && seen[pid] > 0)
-    .sort((a,b) => (wert[b] || 0) - (wert[a] || 0)
-                || seen[b] - seen[a]
+    .sort((a,b) => rang[b] - rang[a]
+                || wert[b] - wert[a]
                 || pname(a).localeCompare(pname(b)));
 }
 const LC_STUFEN = ['legendaer', 'selten', 'besonders', 'schatten'];
@@ -38488,7 +38484,7 @@ function _lchronTabelle(cols, rows){
     <div class="lc-leiste" role="group" aria-label="Zu einem Monat springen" hidden><i></i>${cols.map(T => `<button type="button">${esc(String(T.label).slice(0, 3))}</button>`).join('')}</div>
     <div class="lchron-wrap"${chronikNur ? ` data-nur="${esc(chronikNur)}"` : ''}>
       <table class="lchron" style="--n:${cols.length}">
-        <thead><tr><th>Spieler<small>nach Prestige</small></th>${cols.map((T, k) =>
+        <thead><tr><th>Spieler</th>${cols.map((T, k) =>
           `<th class="${T.live ? 'live' : ''}" data-season-table="${esc(T.sid)}" style="--s:${k}"><span class="lc-sl"><span class="lc-z num">${T.awarded.length}</span>${saeule(T)}</span>`
           + `<span class="lc-m">${esc(String(T.label).split(' ')[0].slice(0,3))}<span class="lc-j">’${esc(String(T.sid).slice(2, 4))}</span></span></th>`
         ).join('')}</tr></thead>
@@ -38499,8 +38495,8 @@ function _lchronTabelle(cols, rows){
             const stufen = cols.map((T, k) => zellen[k] ? chronikZellStufe(T, pid) : '');
             return `<tr${isFinite(bis) ? ` data-bis="${bis}"` : ''} style="--z:${z}">
             <td class="who" data-tplayer="${esc(pid)}"><div class="w">${avHtml(pmap()[pid])}`
-              + `<span class="wt"><span>${esc(pname(pid))}</span><small><b class="num">${_lchronPrestige(cols, pid)}</b><span class="lc-zug" aria-hidden="true">${
-                  stufen.map(st => `<i${st ? ` data-kl="${st}"` : ''}></i>`).join('')}</span></small></span></div></td>
+              + `<span class="wt"><span>${esc(pname(pid))}</span><span class="lc-zug" aria-hidden="true">${
+                  stufen.map(st => `<i${st ? ` data-kl="${st}"` : ''}></i>`).join('')}</span></span></div></td>
             ${cols.map((T, k) => {
               const a = zellen[k];
               if(!a) return `<td class="${T.live ? 'live' : ''}">${gewertet[k].has(pid) ? '<span class="lc-dash">–</span>' : ''}</td>`;

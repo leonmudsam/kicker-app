@@ -2599,19 +2599,20 @@ ok(_prMonat.n > 0 && _prMonat.doppelt.length === 0,
 ok(_prMonat.fremd.length === 0,
    'und es ist der Eintrag, den das Profil zeigt',
    _prMonat.fremd.slice(0, 2).join(' | ') || 'alle');
-// Die Matrix ordnet ihre Zeilen nach dem Prestige ihrer Zellen: je Monat
-// der Eintrag, der zählt [§C39]. Gezählt wurde jeder Eintrag eines Monats,
-// und seit jede Chronik denselben Grundwert bringt, war das nur noch ihre
-// Zahl — neun Einträge in einem Monat standen über drei Monaten mit je einem.
+// Die Matrix ordnet nach vielen und wertvollen Einträgen [§C39]: drei
+// legendäre stehen vor sechs besonderen, auch wenn die sechs mehr Prestige
+// bringen, und fünf besondere vor einer. Eine Schattenseite bringt nichts.
 const _mtx = JSON.parse(K.eval(`JSON.stringify((function(){
-  const cols = allSeasonTitles().slice(0, 8).reverse();
-  const werte = _lchronZeilen(cols).map(pid => cols.reduce((s, T) => {
-    const a = chronikEintragVon(T, pid);
-    return s + (a ? chronikPunkte(a.titleId, a.wert) : 0); }, 0));
-  return {werte, ok:werte.every((v, i) => i === 0 || werte[i - 1] >= v - 1e-9)};
+  const p = activePlayers().map(x => x.id), je = st => SEASON_TITLES.filter(t => chronikStufe(t.id) === st).map(t => t.id);
+  const eintrag = (pid, id) => ({pid, titleId:id, name:id, wert:null, tage:null});
+  const L = je('legendaer')[0], B = je('besonders')[0], X = je('schatten')[0];
+  const cols = [0, 1, 2, 3, 4, 5].map(k => ({sid:'m' + k, empty:[], awarded:[eintrag(p[1], B)]
+    .concat(k < 3 ? [eintrag(p[0], L)] : [], k < 1 ? [eintrag(p[2], B)] : [], [eintrag(p[3], X)])}));
+  const pr = i => cols.reduce((s, T) => { const a = chronikEintragVon(T, p[i]); return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0); }, 0);
+  return {folge:_lchronZeilen(cols).map(x => p.indexOf(x)).join(), prestige:[pr(0), pr(1)]};
 })())`));
-ok(_mtx.ok && _mtx.werte.length > 3, 'die Matrix ordnet nach dem Prestige ihrer Zellen, nicht nach der Zahl der Einträge',
-   _mtx.werte.join(' · '));
+ok(_mtx.folge === '0,1,2,3' && _mtx.prestige[1] > _mtx.prestige[0], 'drei legendäre Einträge stehen in der Matrix vor sechs besonderen, obwohl die sechs mehr Prestige bringen',
+   JSON.stringify(_mtx));
 // Im Raster steht nur, wer in einer der Spalten einen Eintrag hält. Wer
 // gewertet wurde und leer ausging, stand als Zeile aus lauter Strichen da —
 // die Leiste der Rekorde zeigt auch nur, wer etwas hält. Gebaut wird der

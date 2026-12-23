@@ -928,34 +928,32 @@ function _lchronBilanzHtml(cols, rows){
     `<button type="button" data-kl="${st}" data-lcnur="${st}" aria-pressed="${chronikNur === st}"${je[st] ? '' : ' disabled'}>`
     + `<span>${esc(CHRONIK_KLASSE_NAME[st])}</span><b class="num">${je[st] || 0}</b></button>`).join('')}</div>`;
 }
-// Was die Felder einer Zeile an Prestige bringen: je Monat der Eintrag, der
-// zählt (`chronikEintragVon`) [§C32]. Danach ist die Tabelle geordnet, und
-// die Zahl steht unter dem Namen.
-function _lchronPrestige(cols, pid){
-  return cols.reduce((s, T) => {
-    const a = chronikEintragVon(T, pid);
-    return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0);
-  }, 0);
-}
-// Die Zeilen der Matrix: alle, die in einer der Spalten einen Eintrag halten.
-// Sortiert nach dem PRESTIGE der Zellen, dann nach der Zahl aller Einträge,
-// dann nach Name. Gezählt wird je Monat der Eintrag, der in der Zelle steht
-// und fürs Prestige zählt (`chronikEintragVon`) [§C32], nur in den
-// sichtbaren Spalten — die Tabelle soll die Ordnung erklären, die man sieht.
-// Vorher zählte jeder Eintrag eines Monats mit; seit jede Chronik denselben
-// Grundwert bringt [§C39], war das nur noch ihre Zahl, und neun Einträge in
-// einem Monat standen über drei Monaten mit je einem.
+// Was ein Eintrag für den Platz in der Tabelle wiegt, nach seiner Stufe. Eine
+// Schattenseite bringt niemanden nach vorn.
+const LC_GEWICHT = {legendaer:5, selten:2, besonders:1};
+// Die Zeilen der Matrix: alle, die in einer der sichtbaren Spalten einen
+// Eintrag halten. Vorn steht, wer viele und wertvolle hält: jeder Eintrag
+// zählt, nach seiner Stufe gewichtet, drei legendäre also mehr als sechs
+// besondere. Geordnet war sie nach dem Prestige der Felder. Das zählt fast
+// nur die Monate, weil jede Chronik denselben Grundwert bringt [§C39]: wer
+// sechsmal grau stand, lag vor dem, der dreimal Gold trug. Bei Gleichstand
+// entscheidet das Prestige der Felder, dann der Name.
 function _lchronZeilen(cols){
-  const seen = {}, wert = {};
-  cols.forEach(T => T.awarded.forEach(a => { seen[a.pid] = (seen[a.pid] || 0) + 1; }));
-  Object.keys(seen).forEach(pid => { wert[pid] = _lchronPrestige(cols, pid); });
+  const seen = {}, rang = {}, wert = {};
+  cols.forEach(T => T.awarded.forEach(a => {
+    seen[a.pid] = (seen[a.pid] || 0) + 1;
+    rang[a.pid] = (rang[a.pid] || 0) + (LC_GEWICHT[chronikStufe(a.titleId)] || 0);
+  }));
+  Object.keys(seen).forEach(pid => { wert[pid] = cols.reduce((s, T) => {
+    const a = chronikEintragVon(T, pid);
+    return s + (a ? chronikPunkte(a.titleId, a.wert, a.tage) : 0); }, 0); });
   // Nur wer in einer der Spalten einen Eintrag hält. Wer gewertet wurde und
   // leer ausging, stand als Zeile aus lauter Strichen da — wie in der Leiste
   // der Rekorde zählt nur, wer etwas hält.
   return Object.keys(seen)
     .filter(pid => pmap()[pid] && seen[pid] > 0)
-    .sort((a,b) => (wert[b] || 0) - (wert[a] || 0)
-                || seen[b] - seen[a]
+    .sort((a,b) => rang[b] - rang[a]
+                || wert[b] - wert[a]
                 || pname(a).localeCompare(pname(b)));
 }
 // Die Tabelle selbst. Der Kopf jeder Spalte ist eine Säule: so hoch, wie der
@@ -969,11 +967,10 @@ function _lchronZeilen(cols){
 //
 // Das Feld trägt die Farbe seiner Stufe [§C39] und, wenn der
 // Spieler im selben Monat mehr hält, deren Zahl („+2"). Unter dem Namen
-// steht das Prestige der Zeile, nach dem die Tabelle geordnet ist — vorher
-// war nicht zu sehen, warum jemand vorn steht —, und daneben seine Monate
-// als schmaler Streifen (`.lc-zug`), einer je Spalte in der Farbe seines
-// Felds: die Namen stehen, die Monate laufen durch, und wer nach links
-// wischt, sieht weiter, was rechts liegt.
+// stehen seine Monate als schmaler Streifen (`.lc-zug`), einer je Spalte in
+// der Farbe seines Felds: die Namen stehen, die Monate laufen durch, und wer
+// nach links wischt, sieht weiter, was rechts liegt. Kein Prestige daneben:
+// die Zahlen liefen gegen die Reihenfolge und lasen sich als Fehler.
 const LC_STUFEN = ['legendaer', 'selten', 'besonders', 'schatten'];
 function _lchronTabelle(cols, rows){
   if(!rows.length) return '';
@@ -991,7 +988,7 @@ function _lchronTabelle(cols, rows){
     <div class="lc-leiste" role="group" aria-label="Zu einem Monat springen" hidden><i></i>${cols.map(T => `<button type="button">${esc(String(T.label).slice(0, 3))}</button>`).join('')}</div>
     <div class="lchron-wrap"${chronikNur ? ` data-nur="${esc(chronikNur)}"` : ''}>
       <table class="lchron" style="--n:${cols.length}">
-        <thead><tr><th>Spieler<small>nach Prestige</small></th>${cols.map((T, k) =>
+        <thead><tr><th>Spieler</th>${cols.map((T, k) =>
           // Der Monat trägt sein Jahr: nach dem zweiten Oktober stünden sonst
           // zwei Spalten „OKT" nebeneinander, und welche welche ist, sagte
           // erst ein Tipp auf den Kopf.
@@ -1013,8 +1010,8 @@ function _lchronTabelle(cols, rows){
             const stufen = cols.map((T, k) => zellen[k] ? chronikZellStufe(T, pid) : '');
             return `<tr${isFinite(bis) ? ` data-bis="${bis}"` : ''} style="--z:${z}">
             <td class="who" data-tplayer="${esc(pid)}"><div class="w">${avHtml(pmap()[pid])}`
-              + `<span class="wt"><span>${esc(pname(pid))}</span><small><b class="num">${_lchronPrestige(cols, pid)}</b><span class="lc-zug" aria-hidden="true">${
-                  stufen.map(st => `<i${st ? ` data-kl="${st}"` : ''}></i>`).join('')}</span></small></span></div></td>
+              + `<span class="wt"><span>${esc(pname(pid))}</span><span class="lc-zug" aria-hidden="true">${
+                  stufen.map(st => `<i${st ? ` data-kl="${st}"` : ''}></i>`).join('')}</span></span></div></td>
             ${cols.map((T, k) => {
               const a = zellen[k];
               if(!a) return `<td class="${T.live ? 'live' : ''}">${gewertet[k].has(pid) ? '<span class="lc-dash">–</span>' : ''}</td>`;
