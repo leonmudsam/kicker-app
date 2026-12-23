@@ -2316,7 +2316,7 @@ const _feed = JSON.parse(K.eval(`JSON.stringify((function(){
         // Team A steht links (sp-b spiegelt einen Kopf, wenn B gewann), der
         // Stand liest sich A:B, der Sieger hell.
         const kopf = _spBild(s).kopf;
-        if(/class="(sp-b )?sp-fk /.test(kopf)){
+        if(/class="(sp-[a-z]+ )*sp-fk /.test(kopf)){
           const hoch = Math.max(m.score_a, m.score_b), tief = Math.min(m.score_a, m.score_b);
           if(kopf.indexOf('<em>' + hoch + '</em>:' + tief + '</b>') >= 0) return false;
           if(kopf.indexOf('>' + tief + ':<em>' + hoch + '</em></b>') >= 0) return false;
@@ -2324,7 +2324,9 @@ const _feed = JSON.parse(K.eval(`JSON.stringify((function(){
           // unter den Zahlen ohne Vorzeichen (die Elo der vier trägt eins)
           // die Siegerzahl, und direkt danach die der Verlierer.
           const z = (kopf.replace(/<[^>]+>/g, ' ').match(/(^|\\s)\\d+(?=\\s|$)/g) || []).map(t => +t);
-          return !z.some((v, i) => v === hoch && z[i + 1] === tief);
+          // Gewann B, steht der Stand als A:B da, außer der Kopf ist gespiegelt.
+          const ab = !/class="sp-b /.test(kopf);
+          return !z.some((v, i) => v === hoch && z[i + 1] === tief || ab && v === tief && z[i + 1] === hoch);
         }
         const gesichter = (html.match(/class="(rav zn|av)[ "]/g)||[]).length;
         const stand = html.indexOf('>' + m.score_a + '</em>') >= 0 && html.indexOf('>' + m.score_b + '</em>') >= 0
@@ -3735,7 +3737,7 @@ ok(_freiEh.einmal && _freiEh.frei === _freiEh.nm + ' schaltet „' + _freiEh.frN
 // mit Julian allein: nichts zu vergleichen, und die Zahl stand schon in der
 // Schlagzeile. Gezeichnet wird ab zwei über der Schwelle, höchstens drei.
 const _woche = JSON.parse(K.eval(`JSON.stringify((function(){
-  const pids = players.map(p => p.id), zeilen = h => (h.match(/<tr class=/g) || []).length;
+  const pids = players.map(p => p.id), zeilen = h => (h.match(/class="sp-rl-z/g) || []).length;
   const bild = n => _spWocheBild({pid:pids[0], liste:pids.slice(0, n).map((id, i) => ({id, s:9 - i, n:12, q:75 - i}))});
   const out = {eins:bild(1), fuenf:zeilen(bild(5)), zwei:zeilen(bild(2)), kopf:/ab 5 Siegen/.test(bild(2)), daten:{null:0, ok:0, falsch:[]}};
   const je = {};
@@ -9349,7 +9351,9 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
     const d = s.dataRef, m = matches.find(x => x.id === d.matchId);
     if(!m) return;
     const a = _spAnlass(s);
-    const html = _newsCardHtmlM2(s, false, false);
+    // Vor der Klasse der Zeichnung stehen die des Kopfs: gespiegelt, Tafel
+    // mit den Namen, Licht von rechts. Gefragt wird die Zeichnung.
+    const html = _newsCardHtmlM2(s, false, false).replace(/class="(?:sp-b |sp-kopf |sp-re )+/g, 'class="');
     const basis = _newsSpielFakten(s).find(x => x.type === 'spiel') || {};
     const visual = basis.visual || {}, scoreKey = visual.score && visual.score.key;
     const SCOREKL = Object.assign({krimi:'sp-at', aussenseiter:'sp-wp', deutlich:'sp-band',
@@ -9424,7 +9428,7 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
     }
     // Die Wende ist der erste Sieg nach mindestens drei Pleiten in Folge.
     if(zeigt('wende')){
-      const k = +(t.match(/(\\d+) Pleiten, dann/) || [,0])[1];
+      const k = +(t.match(/(\\d+)\\s+Pleiten in Folge/) || [,0])[1];
       const ok = w.some(pid => {
         const eig = reihe.filter(x => [x.a1,x.a2,x.b1,x.b2].includes(pid));
         let i = eig.indexOf(m) - 1, c = 0;

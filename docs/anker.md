@@ -409,7 +409,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 - **30a-news-karte.js**
   - §11.6d — Die Bausteine einer Karte im Feed
     - Fette Akzente
-    - Das Motiv
     - Der Bilanzbalken
     - Der Serienlauf
     - Das Sammelband
@@ -429,6 +428,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Zuerst, was man sieht
 - **30b-news-spieltag.js**
   - §11.6c — Die Karten „Am Spieltag" [§C33]
+    - Das Muster jeder Zeichnung
     - Ein Durchlauf je Datenstand
     - Der Anlass, in fester Rangfolge: das erste, was zutrifft
     - Die Ergebniszeile: das Band in einer Zeile
@@ -458,7 +458,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Ein Liniendiagramm und eine kleine Rangliste
     - Die Füße der sieben Fakten
     - Die Köpfe des Katalogs
-    - Der Elo-Strom: was die Verlierer abgaben, fließt zu den Siegern
+    - Der Elo-Pegel
     - Die Lebensbalken: wie viel jedem Team am Ende blieb
     - Kopf und Fuß je Anlass
     - Zwei unabhängige Bildebenen je Partie
@@ -678,6 +678,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 ## src/css
 
 - **00-tokens.css**
+  - §C33 : dunkler als die Karte.
 - **01-shell.css**
   - §C1 APP SHELL
   - §C2 CONTENT
@@ -722,7 +723,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §C27 .
     - Zwölf Sorten, zwölf Bauformen
     - Das Rubrikband
-    - Motiv, Winkel und fette Akzente
+    - Winkel und fette Akzente
     - Der Bilanzbalken
     - Der Serienlauf
     - Der Faden [§C33]
@@ -791,26 +792,14 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Das Feuer im Profilkopf
 - **16-spieltag.css**
   - Die Karten „Am Spieltag" [§C33, §11.6c]
-  - Die Ergebniszeile
-  - Das Spielfeld
-  - Die Anzeigetafel
-  - Die Verteilung
-  - Die Wippe
-  - Die Tabelle vorher und nachher
-  - Die Serienleiter
-  - Die gerissene Kette
-  - Das Duo
-  - Die Medaille
-  - Der Spieler des Tages
-  - Die Elo-Kurve
-  - Jede Begegnung
-  - Die Runde der Vier
-  - Bewegung
-  - Das Band des klaren Siegs
-  - Die Runde im Blatt
-  - Die Formen der gewöhnlichen Partie [§C33]
-  - Die Köpfe des Katalogs
-  - Die Füße des Katalogs
+  - Das Muster [§C33]
+  - Der Kopf und seine Namen
+  - §C27
+    - Die Köpfe
+    - Die Füße
+    - Die Runde der Vier
+    - Die Runde im Blatt
+    - Bewegung [§C43]
   - §C33
     - Das Blatt einer Serie
     - Das Blatt einer Rivalität

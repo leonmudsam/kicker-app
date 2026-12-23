@@ -1368,8 +1368,8 @@ const ok = (c, msg, det) => {
         for(const s of st){ openNewsDetail(s.id);
           for(const k of nd.querySelectorAll('.sp-kl')){ n.leisten++; const sm=[...k.querySelectorAll('small, b')]; paare(sm,sm,'Leiste',s.id); }
           for(const b of nd.querySelectorAll('.sp-band')){ n.baender++; paare([...b.querySelectorAll('.sp-band-avs')],[...b.querySelectorAll('.sp-band-sc, .sp-band-d')],'Band',s.id); }
-          for(const a of nd.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-ag-s .num, .sp-ag-s .av')],[...a.querySelectorAll('.sp-ag-c, .sp-ag-k')],'Anzeige',s.id);
-            for(const e of a.querySelectorAll('.sp-kp .av')){ n.gesichter++; const r=R(e.closest('.sp-ag-s')), q=R(e);
+          for(const a of nd.querySelectorAll('.sp-ag')){ n.anzeigen++; paare([...a.querySelectorAll('.sp-se .num, .sp-se .av')],[...a.querySelectorAll('.sp-cb, .sp-ag-k')],'Anzeige',s.id);
+            for(const e of a.querySelectorAll('.sp-se .av')){ n.gesichter++; const r=R(a), q=R(e);
               if(q.left<r.left-1||q.right>r.right+1) f.push(s.id+' Gesicht '+e.textContent.trim()); } }
           for(const e of nd.querySelectorAll('.nd-es-z > b')){ n.endspurt++; if(!/\\s/.test(e.textContent.trim())&&zeilen(e)>1) f.push(s.id+' Name '+e.textContent.trim()); }
           closeNewsDetail(); }

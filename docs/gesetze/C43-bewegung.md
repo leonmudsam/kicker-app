@@ -171,8 +171,8 @@ in den Awards gemessen 65 ms beim Anhalten und 45 ms beim Fortsetzen
 (vierfach gedrosselt) — das Fortsetzen mitten im Zuschieben des Blatts. An
 den laufenden Elementen allein sind es 6 und 1 ms. Geschlossen behielten Story und
 Auszeichnung ihren Inhalt, unsichtbar und mit allem, was darin endlos lief.
-Ihr Licht lag im ersten Einbau im Fluss: der Inhalt einer Story steht über
-ihrem Motiv (`.nd > *`, relative), und der Ring wurde ein vier Pixel
+Ihr Licht lag im ersten Einbau im Fluss: der Inhalt einer Story steht in
+einer Ebene (`.nd > *`, relative), und der Ring wurde ein vier Pixel
 breiter Block am Ende, der dem Fenster Höhe zum Scrollen gab; in den Karten
 des Feeds machte dieselbe Regel die Karte höher.
 

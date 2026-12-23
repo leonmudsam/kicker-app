@@ -21,7 +21,7 @@
 // zu, und nach dem nächsten Neuzeichnen stand er geschlossen da.
 const EINBLICK = {
   rollen:{titel:'Die Rollen-Landkarte', ic:'sideSwap', inhalt:() => _einblickRollen()},
-  netz:{titel:'Das Netz der Duos', ic:'duo', inhalt:() => _einblickNetz()},
+  netz:{titel:'Das Netz der Duos', ic:'duo', inhalt:() => _einblickNetz(), nach:i => _netzBinden(i)},
   ruhe_liga:{titel:'Karriere beendet', ic:'hourglass', ruhestand:true, inhalt:() => ruhestandTafelHtml()},
   ruhe_pos:{titel:'Karriere beendet', ic:'hourglass', ruhestand:true, inhalt:() => positionenRuheHtml()},
   ruhe_teams:{titel:'Duos mit Karriereende', ic:'hourglass', ruhestand:true, inhalt:() => vTeams(true).ruhe},
@@ -55,6 +55,10 @@ function einblickRahmen(attr, ic, titel, rechts, auf, inhalt){
 // bleibt stehen, nur der Inhalt des Einblicks entsteht.
 function einblickBinden(wurzel){
   (wurzel || document).querySelectorAll('[data-einblick] > .einblick-k').forEach(k => {
+    // Wer schon offen gezeichnet wird (nach einer neuen Partie, einem anderen
+    // Zeitraum), geht nicht noch einmal auf: sein Inhalt wird hier verdrahtet,
+    // sonst ließ sich im Netz danach kein Gesicht mehr antippen.
+    if(k.parentElement.dataset.einblick === 'netz' && k.parentElement.classList.contains('auf')) _netzBinden(k.parentElement);
     k.onclick = () => {
       const box = k.parentElement, key = box.dataset.einblick;
       const auf = !_einblickAuf(key);
@@ -173,7 +177,7 @@ function _einblickSchieben(lage, ueber){
 // der Platz geht dorthin, wo die meisten Reihen stehen: in das Band der
 // Gleichstarken oder in die Felder darüber und darunter.
 function _einblickLage(pkt, mehr){
-  const W = 300, H = 280 + mehr * 50, ZEILE = 24, NAME = 12, MX = W / 2, MY = H / 2;
+  const W = 300, H = 270 + mehr * 50, ZEILE = 20, NAME = 12, MX = W / 2, MY = H / 2;
   const skala = Math.max(.10, ...pkt.map(p => Math.abs(p.d)));
   const halb = MY - ZEILE - 16 - NAME;
   // Das Band der Gleichstarken ist so hoch, wie seine Gesichter Reihen
@@ -205,7 +209,7 @@ function _einblickLage(pkt, mehr){
   });
   const ueber = (p, q) => ({ox:p.hw + q.hw + 2 - Math.abs(q.x - p.x),
     oy:Math.min(p.y + p.r + NAME, q.y + q.r + NAME) - Math.max(p.y - p.r, q.y - q.r) + 2});
-  return {frei:_einblickSchieben(lage, ueber), W, H, MX, MY, o, u, lage};
+  return {frei:_einblickSchieben(lage, ueber), W, H, MX, ZEILE, o, u, lage};
 }
 function _einblickRollen(){
   const pkt = _einblickKoepfe().map(p => {
@@ -217,36 +221,29 @@ function _einblickRollen(){
   // Namen in derselben Hälfte haben in der flachen keinen Platz.
   let bild;
   for(let mehr = 0; mehr <= 4; mehr++){ bild = _einblickLage(pkt, mehr); if(bild.frei) break; }
-  const {W, H, MX, MY, o, u, lage} = bild;
+  const {W, H, MX, ZEILE, o, u, lage} = bild;
   // Die Felder: oben rechts und unten links spielt jemand meist dort, wo er
-  // besser ist; diese beiden sind getönt. Die Liste darunter sagt es in
-  // Sätzen statt als Etikett mit Doppelpunkt.
+  // besser ist; diese beiden sind getönt. Was sie bedeuten, steht darunter
+  // mit den Namen. In den Ecken der Karte stand es noch einmal, zweimal
+  // „stärkeren" und zweimal „schwächeren", und keiner gehörte sichtbar dazu.
   const feld = p => p.st === 'beide' ? 'b' : p.st === 'atk' ? (p.a >= .5 ? 'pv' : 'sv') : (p.a < .5 ? 'ph' : 'sh');
   const gruppen = {pv:[], ph:[], sv:[], sh:[], b:[]};
   pkt.forEach(p => gruppen[feld(p)].push(pname(p.id)));
-  const satz = (k, namen) => {
-    const n = _namenListe(namen), viele = namen.length > 1;
-    const ist = viele ? 'sind' : 'ist', steht = viele ? 'stehen' : 'steht';
-    return {pv:`${n} ${steht} öfter im Sturm und ${ist} dort stärker.`,
-      ph:`${n} ${steht} öfter in der Abwehr und ${ist} dort stärker.`,
-      sv:`${n} ${ist} im Sturm stärker und ${steht} öfter in der Abwehr.`,
-      sh:`${n} ${ist} in der Abwehr stärker und ${steht} öfter im Sturm.`,
-      b:`${n} ${ist} in Sturm und Abwehr gleichauf.`}[k];
-  };
+  const WO = {pv:'Öfter im Sturm, dort auch stärker', ph:'Öfter in der Abwehr, dort auch stärker',
+    sv:'Öfter in der Abwehr, im Sturm stärker', sh:'Öfter im Sturm, in der Abwehr stärker', b:'Auf beiden Positionen gleich stark'};
   const liste = ['pv', 'ph', 'sv', 'sh', 'b'].filter(k => gruppen[k].length)
-    .map(k => `<span><i class="f-${k}"></i>${esc(satz(k, gruppen[k]))}</span>`).join('');
+    .map(k => `<span class="f-${k}"><small>${esc(WO[k])}</small><b>${esc(_namenListe(gruppen[k]))}</b></span>`).join('');
   return `<div class="rk" style="--h:${H}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
-      <rect class="rk-q" x="${MX}" y="0" width="${MX}" height="${o.toFixed(1)}"/>
-      <rect class="rk-q" x="0" y="${u.toFixed(1)}" width="${MX}" height="${(H - u).toFixed(1)}"/>
+      <defs><linearGradient id="rkO" x1="1" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset="1" stop-opacity=".15"/></linearGradient>
+      <linearGradient id="rkU" x1="0" y1="1" x2="1" y2="0"><stop offset="0"/><stop offset="1" stop-opacity=".15"/></linearGradient></defs>
+      <rect class="rk-q" x="${MX}" y="0" width="${MX}" height="${o.toFixed(1)}" fill="url(#rkO)"/>
+      <rect class="rk-q" x="0" y="${u.toFixed(1)}" width="${MX}" height="${(H - u).toFixed(1)}" fill="url(#rkU)"/>
       <rect class="rk-b" x="0" y="${o.toFixed(1)}" width="${W}" height="${(u - o).toFixed(1)}"/>
-      <line class="rk-m" x1="${MX}" x2="${MX}" y1="0" y2="${H}"/>
-      <line class="rk-m" x1="0" x2="${W}" y1="${MY}" y2="${MY}"/>
-      <rect class="rk-a" x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="8"/>
+      <line class="rk-m" x1="${MX}" x2="${MX}" y1="${ZEILE}" y2="${H - ZEILE}"/>
     </svg>
-    <span class="rk-f o l">meist auf der<br>schwächeren Position</span><span class="rk-f o m">↑ im Sturm<br>stärker</span><span class="rk-f o r pass">meist auf der<br>stärkeren Position</span>
-    <span class="rk-f u l pass">meist auf der<br>stärkeren Position</span><span class="rk-f u m">in der Abwehr<br>stärker ↓</span><span class="rk-f u r">meist auf der<br>schwächeren Position</span>
+    <span class="rk-f o">im Sturm stärker</span><span class="rk-f u">in der Abwehr stärker</span>
     ${lage.map(p => `<span class="rk-p" data-detail="${esc(p.id)}" style="left:${(p.x / W * 100).toFixed(2)}%;top:${(p.y / H * 100).toFixed(2)}%;--r:${p.r}px;--i:${p.i}">${rcpAvHtml(p.id, p.px, {})}<b>${esc(pname(p.id))}</b></span>`).join('')}</div>
-    <div class="rk-ax"><span>← meist in der Abwehr</span><span>meist im Sturm →</span></div>
+    <div class="rk-ax"><span>← öfter in der Abwehr</span><span>öfter im Sturm →</span></div>
     <div class="rk-l">${liste}</div>${_einblickNur()}`;
 }
 
@@ -273,7 +270,7 @@ function _einblickRollen(){
 // nicht überdecken. Der Name steht unter jedem Gesicht; vorher stand eine
 // Liste „Im Uhrzeigersinn ab oben" darunter, und die Gesichter waren mit
 // gleichen Initialen nicht zuzuordnen. Ein Tippen auf eine Linie öffnet das
-// Duo, auf ein Gesicht das Profil.
+// Duo, auf ein Gesicht hebt es dessen Linien hervor (`_netzBinden`).
 function _einblickNetz(){
   const ids = _einblickKoepfe().map(p => p.id);
   const leer = `<p class="einblick-leer">Ein Duo erscheint hier ab ${DUOS_AB} gemeinsamen Partien</p>`;
@@ -305,8 +302,8 @@ function _einblickNetz(){
   // Der Name steht außen am Kreis: über dem Gesicht in der oberen Hälfte,
   // darunter in der unteren. Unter jedem Gesicht lag er in der oberen Hälfte
   // mitten in den Linien, die dort zusammenlaufen.
-  const n = ring.length, W = 300, H = 300, R = 110, cx = 150, cy = 150, lage = {};
-  ring.forEach((id, i) => { const a = -Math.PI / 2 + i / n * Math.PI * 2; lage[id] = [cx + Math.cos(a) * R, cy + Math.sin(a) * R, Math.sin(a) < -.01]; });
+  const n = ring.length, W = 300, H = 290, RX = 120, RY = 108, cx = 150, cy = 145, lage = {};
+  ring.forEach((id, i) => { const a = -Math.PI / 2 + i / n * Math.PI * 2; lage[id] = [cx + Math.cos(a) * RX, cy + Math.sin(a) * RY, Math.sin(a) < -.01]; });
   const wert = k => duo[k].s / (duo[k].g + POS_SCHRUMPF);
   const skala = Math.max(.10, ...ks.map(k => Math.abs(wert(k))));
   const gmax = Math.max(1, ...ks.map(k => duo[k].g));
@@ -319,13 +316,46 @@ function _einblickNetz(){
   const linien = ks.map((k, i) => {
     const v = wert(k), cls = v > .03 ? 'w' : v < -.03 ? 'l' : 'm';
     k.split('|').forEach(id => mitLinie.add(id));
-    const deck = cls === 'm' ? .38 : .42 + .53 * Math.min(1, Math.abs(v) / skala);
-    return `<path class="netz-l ${cls}" style="--i:${i}" d="${bogen(k)}" stroke-width="${(1.2 + duo[k].g / gmax * 6).toFixed(1)}" stroke-opacity="${deck.toFixed(2)}"/>`;
+    const deck = cls === 'm' ? .2 : .3 + .65 * Math.min(1, Math.abs(v) / skala);
+    return `<path class="netz-l ${cls}" style="--i:${i}" data-duo="${esc(k)}" d="${bogen(k)}" stroke-width="${(1 + duo[k].g / gmax * 3).toFixed(1)}" stroke-opacity="${deck.toFixed(2)}"/>`;
   }).join('');
   // Die Trefferfläche liegt über allen Linien und ist breiter als die
   // dünnste: eine Linie von einem Pixel war mit dem Finger nicht zu treffen.
-  const treffer = ks.map(k => `<path class="netz-t" data-team="${esc(k)}" d="${bogen(k)}"/>`).join('');
-  const gesichter = ring.map(id => `<span class="netz-p${lage[id][2] ? ' oben' : ''}${mitLinie.has(id) ? '' : ' still'}" data-detail="${esc(id)}" style="left:${(lage[id][0] / W * 100).toFixed(2)}%;top:${(lage[id][1] / H * 100).toFixed(2)}%">${rcpAvHtml(id, 28, {})}<b>${esc(pname(id))}</b></span>`).join('');
-  return `<div class="netz"><svg viewBox="0 0 ${W} ${H}">${linien}${treffer}</svg>${gesichter}</div>
-    <div class="netz-leg"><span class="w">besser als erwartet</span><span class="m">wie erwartet</span><span class="l">schlechter als erwartet</span><span class="d">je dicker, desto öfter zusammen</span></div>${_einblickNur()}`;
+  const treffer = ks.map(k => `<path class="netz-t" data-team="${esc(k)}" data-v="${(wert(k) * 100).toFixed(1)}" d="${bogen(k)}" role="button" aria-label="${esc(_namenListe(k.split('|').map(pname)))}"/>`).join('');
+  const gesichter = ring.map(id => `<span class="netz-p${lage[id][2] ? ' oben' : ''}${mitLinie.has(id) ? '' : ' still'}" data-netz="${esc(id)}" style="left:${(lage[id][0] / W * 100).toFixed(2)}%;top:${(lage[id][1] / H * 100).toFixed(2)}%">${rcpAvHtml(id, 28, {})}<b>${esc(pname(id))}</b></span>`).join('');
+  return `<div class="netz"><svg viewBox="0 0 ${W} ${H}"><ellipse class="netz-r" cx="${cx}" cy="${cy}" rx="${RX}" ry="${RY}"/>${linien}${treffer}</svg>${gesichter}</div>
+    <div class="netz-leg"><span class="w">besser als erwartet</span><span class="m">wie erwartet</span><span class="l">schlechter</span><span class="d">je dicker, desto öfter</span></div>
+    <div class="netz-i">${_netzTafel(ks.map(k => [k, wert(k) * 100]))}</div>
+    <p class="rk-n">Die Zahl sagt, wie weit ein Duo bei Siegen und Toren über oder unter der Erwartung liegt, in %-Punkten.</p>${_einblickNur()}`;
+}
+// Was unter dem Netz steht: zuerst das stärkste und das schwächste Duo, nach
+// dem Tippen auf ein Gesicht jeder Partner dieses Spielers. Vorher blieb es
+// beim Bild: welche der achtzehn Linien die beste war, musste man suchen, und
+// ein Tippen auf ein Gesicht führte vom Netz weg ins Profil. Dorthin geht es
+// jetzt aus der Tafel, auf ein Duo aus ihr oder von seiner Linie.
+function _netzTafel(duos, id){
+  const nach = duos.slice().sort((a, b) => b[1] - a[1]);
+  const zahl = v => `<b class="num ${v > 3 ? 'w' : v < -3 ? 'l' : 'm'}">${v <= -.05 ? '−' : v >= .05 ? '+' : '±'}${Math.abs(v).toFixed(1).replace('.', ',')}</b>`;
+  if(id) return `<div class="netz-k" data-detail="${esc(id)}"><b>${esc(pname(id))}</b><small>Zum Profil</small>${svgI('chevron')}</div>`
+    + `<div class="netz-d">${nach.map(([k, v]) => { const p = k.split('|').find(x => x !== id);
+      return `<span data-team="${esc(k)}">${rcpAvHtml(p, 20, {})}<i>${esc(pname(p))}</i>${zahl(v)}</span>`; }).join('')}</div>`;
+  const kachel = (d, titel) => `<span class="netz-e" data-team="${esc(d[0])}"><small>${titel}</small>`
+    + `<span class="sp-chips">${d[0].split('|').map(x => rcpAvHtml(x, 24, {})).join('')}${zahl(d[1])}</span><i>${esc(_namenListe(d[0].split('|').map(pname)))}</i></span>`;
+  const o = nach[0], u = nach[nach.length - 1];
+  return (o[1] > 3 ? kachel(o, 'Stärkstes Duo') : '') + (u[1] < -3 ? kachel(u, 'Schwächstes Duo') : '');
+}
+// Ein Gesicht antippen hebt seine Linien hervor, noch einmal nimmt es zurück.
+function _netzBinden(wurzel){
+  const netz = wurzel && wurzel.querySelector('.netz');
+  if(!netz) return;
+  const duos = [...netz.querySelectorAll('.netz-t')].map(t => [t.dataset.team, +t.dataset.v]), tafel = wurzel.querySelector('.netz-i');
+  netz.querySelectorAll('.netz-p').forEach(p => { p.onclick = () => {
+    const id = netz.dataset.wahl === p.dataset.netz ? '' : p.dataset.netz, seine = duos.filter(d => d[0].split('|').includes(id));
+    if(id) netz.dataset.wahl = id; else delete netz.dataset.wahl;
+    const mit = new Set(seine.flatMap(d => d[0].split('|')).concat(id));
+    netz.querySelectorAll('.netz-l').forEach(l => l.classList.toggle('weg', !!id && !l.dataset.duo.split('|').includes(id)));
+    netz.querySelectorAll('.netz-p').forEach(q => q.classList.toggle('weg', !!id && !mit.has(q.dataset.netz)));
+    tafel.innerHTML = _netzTafel(id ? seine : duos, id);
+    bindDetailLinks(tafel);
+  }; });
 }

@@ -731,8 +731,8 @@ const _FF_FORM = (() => {
     // demselben Namen las jede Prüfung als Rennen.
     const r = (b.mo || []).filter(x => x[1] > 0);
     if(!pm()[b.p] || r.length < 2) return '';
-    const W = 244, H = 84, n = r.length, unten = Math.max(4, ...r.map(x => x[1]));
-    const X = i => 40 + i * (W - 58) / Math.max(1, n - 1), Y = p => 14 + (p - 1) / Math.max(1, unten - 1) * (H - 36);
+    const W = 244, H = 92, n = r.length, unten = Math.max(4, ...r.map(x => x[1]));
+    const X = i => 34 + i * (W - 50) / Math.max(1, n - 1), Y = p => 14 + (p - 1) / Math.max(1, unten - 1) * (H - 45);
     const d = glattPfad(r.map((x, i) => [X(i), Y(x[1])]));
     const metall = p => p === 1 ? 'm1' : p === 2 ? 'm2' : p === 3 ? 'm3' : '';
     // Ein Platz, den der Titel nennt, steht auch an einem früheren Monat nicht.
@@ -745,8 +745,8 @@ const _FF_FORM = (() => {
       + `<line class="ff-ss-g" x1="30" x2="${W - 8}" y1="${Y(1).toFixed(1)}" y2="${Y(1).toFixed(1)}"/>`
       + `<text class="ax" x="2" y="${(Y(1) + 3.6).toFixed(1)}">1.</text>`
       + `<path class="ff-ss-l" d="${d}"/>`
-      + r.map((x, i) => `<g class="ff-ss-p ${metall(x[1])}${i === n - 1 ? ' jetzt' : ''}"><circle cx="${X(i).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="${i < n - 2 ? 10 : 7}"/>`
-        + (i < n - 2 && !genannt.has(x[1]) ? `<text x="${X(i).toFixed(1)}" y="${(Y(x[1]) + 3.6).toFixed(1)}">${x[1]}</text>` : '')
+      + r.map((x, i) => `<g class="ff-ss-p ${metall(x[1])}${i === n - 1 ? ' jetzt' : ''}"><circle cx="${X(i).toFixed(1)}" cy="${Y(x[1]).toFixed(1)}" r="${i < n - 2 ? 9 : 6}"/>`
+        + (i < n - 2 && !genannt.has(x[1]) ? `<text x="${X(i).toFixed(1)}" y="${(Y(x[1]) + 3.1).toFixed(1)}">${x[1]}</text>` : '')
         + `<text class="m" x="${X(i).toFixed(1)}" y="${H - 3}">${esc(x[0])}</text></g>`).join('') + `</svg></div>`;
   };
 
@@ -1092,11 +1092,11 @@ const _FF_FORM = (() => {
     const bog = (a, z) => { const [x0, y0] = P(a, R), [x1, y1] = P(z, R); return `M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}`; };
     const vor = v.map((x, i) => [x, i]).filter(([, i]) => i !== hl);
     const schnell = vor.slice().sort((a, c) => c[0] - a[0])[0];
-    const [nx, ny] = P(v[hl], R - 14), [sx, sy] = schnell ? P(schnell[0], R + 13) : [0, 0];
+    const [ex, ey] = P(v[hl], R), [sx, sy] = schnell ? P(schnell[0], R + 19) : [0, 0];
     return `<div class="ff-tm"><svg viewBox="0 0 200 104" aria-hidden="true">`
       + `<path class="ff-tm-h" d="${bog(lo, hi)}"/><path class="ff-tm-v" d="${bog(lo, v[hl])}"/>`
       + vor.map(([x]) => { const [px, py] = P(x, R + 7); return `<circle class="ff-tm-o" cx="${f(px)}" cy="${f(py)}" r="2.2"/>`; }).join('')
-      + `<path class="ff-tm-n" d="M${CX} ${CY}L${f(nx)} ${f(ny)}"/><circle class="ff-tm-hub" cx="${CX}" cy="${CY}" r="5"/></svg>`
+      + `<circle class="ff-tm-e" cx="${f(ex)}" cy="${f(ey)}" r="6"/></svg>`
       + (schnell ? `<span class="ff-tm-m" style="left:${f(sx / 2)}%;top:${f(sy / 104 * 100)}%">${esc(MON[Number(mon[schnell[1]][0].slice(5, 7)) - 1] || '')}</span>` : '')
       + `<span class="ff-tm-z"><b class="num">${esc(komma(v[hl], 1))}</b><small>Partien je Spieltag</small></span></div>`;
   };

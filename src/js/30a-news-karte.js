@@ -1,5 +1,5 @@
 // ─── §11.6d — Die Bausteine einer Karte im Feed ─────────────────────────
-// Rubrik, Zeichen, Motiv, Bänder und Köpfe, aus denen _newsCardHtmlM2
+// Rubrik, Zeichen, Bänder und Köpfe, aus denen _newsCardHtmlM2
 // (30-news-ui.js) eine Karte zusammensetzt [§C33].
 // Die Rubrik ueber der Karte, wie in einer Zeitung. Sie sagt, aus welchem
 // Teil der Liga die Nachricht kommt, und ist an der Sorte ablesbar — die
@@ -42,8 +42,8 @@ function _newsRubrik(sorte, s){
 function _newsSorteIcon(sorte, s){
   if(_isBreaking(s)) return 'sirene';
   switch(sorte){
-    // Der Spieltag trug gekreuzte Klingen, das Duell trägt Klingen — als
-    // Motiv nebeneinander war das dieselbe Zeichnung in zwei Größen.
+    // Der Spieltag trug gekreuzte Klingen, das Duell trägt Klingen — im
+    // Feed untereinander war das zweimal fast dieselbe Zeichnung.
     case 'spiel':  return 'spielfeld';
     case 'tafel':  return 'tafelStein';
     case 'ins':    return 'shieldStar';
@@ -96,16 +96,6 @@ function _newsBetont(txt){
     });
   } catch(e){}
   return t;
-}
-
-// ── Das Motiv ────────────────────────────────────────────────────────
-// Dasselbe Zeichen wie im Rubrikband, nur groß und sehr leise am rechten
-// Rand. Es färbt die Karte, ohne ein zweites Zeichen für dieselbe Aussage
-// einzuführen [§C27]. Vorher waren zehn Karten untereinander zehn gleich
-// große dunkle Rechtecke, und die Sorte stand allein in neun Punkt Schrift
-// darüber.
-function _newsMotiv(sorte, s){
-  return `<span class="nf-motiv" aria-hidden="true">${svgI(_newsSorteIcon(sorte, s))}</span>`;
 }
 
 // ── Der Bilanzbalken ─────────────────────────────────────────────────
@@ -780,6 +770,20 @@ function _newsErgebnisBand(matchId){
     + `<i>:</i><b class="${aWin?'v':'w'}">${m.score_b}</b></div>
     <div class="nf-erg-s re${aWin?'':' w'}">${team([m.b1, m.b2])}</div>
   </div>`;
+}
+
+// Der Kopf einer Karte, die von einer Zahl handelt (Tafel, Fun Fact ohne
+// Bild): links die Zahl und was sie zählt, rechts, wer beteiligt ist.
+// Vorher stand beides übereinander in einer Spalte neben dem Text; die
+// Gesichter deckten sich gegenseitig zu, die Schlagzeile brach daneben auf
+// vier Zeilen. Fünf Gesichter passen auch bei 288 px nebeneinander, darüber
+// stehen vier und die Zahl der übrigen, nie „+1".
+function _newsWertKopf(w, ids){
+  if(!w) return '';
+  const zeige = ids.length <= 5 ? ids.length : 4;
+  return `<div class="sp-fk nf-tk"><span class="nf-tk-w"><b class="num">${esc(String(w.v))}</b>${w.l ? `<small>${esc(w.l)}</small>` : ''}</span>`
+    + `<span class="sp-chips">${ids.slice(0, zeige).map(id => rcpAvHtml(id, 28, {})).join('')}`
+    + `${ids.length > zeige ? `<span class="nf-tk-m num">+${ids.length - zeige}</span>` : ''}</span></div>`;
 }
 
 // Der große Wert links, daneben wofür er steht. Bei einem Rekord ist die Zahl

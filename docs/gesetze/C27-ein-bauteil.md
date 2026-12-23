@@ -5,7 +5,9 @@
 - Derselbe Spieler sieht überall gleich aus, und dieselbe Aussage hat ein Bauteil: Wappen `.rav` (`insAvWrap`), Podest `.podest`/`.pod-karte` (`_chronPodestHtml`, Platz aus dem Wert, `_chronPlatz`), Segmentwähler `.ui-switch` (außen, Schlitten) und `.ui-tabs` (innen, Strich), Rangabzeichen `.rangab` (`rankBadgeHtml`), Gesicht `.av`, Zeichenkachel `.zk` (`zkHtml`), Award-Kachel `.aw-trophy` (`awKachelHtml`, `awVitrineHtml`), Beleg (`belegHtml`), Blattkopf und -fuß (`blattKopfHtml`, `blattAbschnittHtml`, `blattFussHtml`), Bühne (`buehneHtml`), Weg durch eine Insignium-Stufe (`_insWegHtml`), Schritt zwischen zwei Zeichen (`_insSchrittHtml`: Zeilen der Insignium-Karte, Rückblick, Ende einer Ehrung), Bewegungen auf der Leiter (`_insBewegungenHtml`, Insignium-Blatt und Rückblick), Säulen der Auszeichnungen (`_ehrungSaeulen`, Ehrung und Rückblick), Kalender eines Zeitraums (`rcpKalenderHtml`, Saison und Woche), die Familien der Fun-Fact-Bilder (`FF_FAMILIE`, eine Tafel für Ziehung und Prüfung), Hinweis (`toast`), Bestätigung (`bestaetigen`), Einblick (`einblickHtml`, ohne Katalog `einblickRahmen` wie für Alle Stufen und die Aura der Laufbahn; in Landkarte und Netz der Name klein unter jedem Gesicht, `.rk-p > b`, `.netz-p > b`). Wer ein zweites Bauteil für dieselbe Aussage baut, hat einen Fehler gemacht.
 - Bewegung: der Schlitten fährt nur über `transform` (`schlittenFahren`); eine Animation endet an `transitionend` mit Rückfall-Timer und genau einem Abschluss je Element (`_afterTransition`); der Finger besitzt den Zug (Eingabefelder und gescrollte Listen gehören nicht der Schließgeste, ein Bild je Frame); ein Balken wächst in der Höhe, nie in der Breite; was endlos läuft, bewegt nur `transform` und `opacity` — ein Schein, der atmet, ist eine eigene Ebene, die kommt und geht, und ein Lichtlauf fährt per `transform` (`glanzZug`) über eine Fläche, die abschneidet, oder über seine eigene Bahn (`glanzBahn`); alles ruht bei Bewegungsruhe.
 - Ein Award hat ein Zeichen (`AW_IC`), einen Namen (`AWARD_META.title`) und einen Wert aus EINER Tabelle (`AW_WERT`: Liste, Zahl, Einheit, Stichprobe, `gilt`); die Kachel beantwortet wer, wie viel, woraus (`awFeldHtml`, `awLaufHtml`) und trägt drei Töne (`ton-pos`, `ton-team`, `ton-neg`); im Rückblick ist das Können Metall (`metall`, `ton-metall`), weil dort Gold dem Sieger gehört [§C31]. Ein Name gehört einer Frage.
-- Feed-Karte: Tageskopf als Marke (`.nf-tag`), Rubrikband (`_newsRubrik`, `_newsSorteIcon`), zwölf Kartenformen (`_newsSorte`) mit je einer Bildzone (die Ehrung: je Geehrtem eine Säule wie im Säulenbild eines Spieltags, gestapelt aus seinen Auszeichnungen in Klassenfarbe, darauf die Zeichenkachel `.zk` seiner wertvollsten, unten sein Wappen `.rav`, `.eh-buehne` — keine eigene Zeichnung wie Medaille oder Band), Motiv (`_newsMotiv`), keine zwei Rubriken mit demselben Zeichen; die Bildzone macht die Karte nicht höher und nimmt der Schlagzeile nicht den Platz; ein Deckel schneidet ab statt zu schrumpfen; Zahl, Datum, Name fett (`_newsBetont`). Es gibt eine Kartenform, kein Mini-Popup.
+- Feed-Karte: Tageskopf als Marke (`.nf-tag`), Rubrikband (`_newsRubrik`, `_newsSorteIcon`), zwölf Kartenformen (`_newsSorte`) mit je einer Bildzone (die Ehrung: je Geehrtem eine Säule wie im Säulenbild eines Spieltags, gestapelt aus seinen Auszeichnungen in Klassenfarbe, darauf die Zeichenkachel `.zk` seiner wertvollsten, unten sein Wappen `.rav`, `.eh-buehne` — keine eigene Zeichnung wie Medaille oder Band), keine zwei Rubriken mit demselben Zeichen; die Bildzone macht die Karte nicht höher und nimmt der Schlagzeile nicht den Platz; ein Deckel schneidet ab statt zu schrumpfen; Zahl, Datum, Name fett (`_newsBetont`). Es gibt eine Kartenform, kein Mini-Popup.
+- **Jede Zeichnung einer Karte steht auf derselben Bühne**: ein dunkler Grund (`--buehne`) mit 14 px Rundung, 12 px Rand zur Karte und einem Haarstrich statt eines Rahmens (`.sp-fk`, `.ff`, `.ni-b`, `.eh-kb`, `.nf-tk`). Der Kopf einer Partie und ihre vier Namen sind ein Stück (`.sp-kopf` mit `.sp-nz`), das Licht kommt von der Seite der Sieger (`.sp-re`). Ihre Teile sind Bausteine: eine Seite mit zwei Gesichtern und ihrer Elo (`_spSeiteBild`), der Kopf aus zwei Seiten und einer Mitte (`_spKopfBild`), die Zeile eines Fußes (`_spFussKopf`), Zellen (`_spZellen`), die Leiste mit drei Zahlen (`_spLeiste`). Ein Gesicht auf der Bühne trägt den Ring auf ihrem Grund; liegt es unter einem anderen, ist die Zeichnung falsch.
+- Der Kopf der Ewigen Tafel und einer Karte mit einem Wert (`_newsWertKopf`): links die Zahl mit ihrem Wort, rechts bis fünf Gesichter, darüber vier und „+n“; dieselben Gesichter stehen nicht noch einmal neben dem Satz.
 - Licht und Rand: Breaking bricht die Spalte und glimmt; die Karte des Tages schimmert leise golden; der Lichtlauf (`glanzZug`, ohne eigenes Abschneiden auf seiner Bahn `glanzBahn`) nur dort, wo EINER einen goldenen Titel trägt, und im Profil über allem Gewonnenen — jedem Liga-Titel, jedem gehaltenen Rekord, Platz 1 einer Saison, als Welle über den legendären Auszeichnungen —, versetzt (`glanzBahn(verzug)`), sodass er durch eine Reihe wandert; das Seltene trägt einen leisen Lauf in seiner Familienfarbe (`_newsGlanz`); der Rand (`--kante`, `--rahmen`) sagt das Gewicht; negativ trägt `.nf-neg`.
 - Metall statt Bewegung: Platz 1 bis 3 tragen ihr Metall als feste Veredelung — ein Rahmen im Verlauf von Gold, Silber oder Bronze (`border-box` unter `padding-box`), eine Lichtkante oben, ein Schein darunter, die Platzziffer mit Glanz; kein Strich an der Kante, nichts in einer Liste bewegt sich ohne Anlass. Bewegung nur auf eine Handlung hin, und sie endet von selbst: der gewählte Reiter federt (`reiterStoss`) und leuchtet fest, ein Blatt blendet beim Öffnen ein (`blattEin`), und beim Öffnen der App und beim ersten Betreten eines Reiters fährt das Kantenlicht (`kantenlicht`, `.kl`) im Metall um Platz 1 bis 3 und verlischt nach gut vier Sekunden [§C43]. Der Profilkopf trägt Kante und Hof im Rangton fest im Hintergrund und lebt sonst von Aura und Insignium; um seinen Rand läuft beim Öffnen und dann alle zehn Sekunden ein Licht in Rangfarbe (`.pp-rand`). Im Profil bewegt sich außerdem, was gewonnen ist oder gerade läuft: die Elo-Kurve zeichnet sich einmal, die Form springt auf, der laufende Monat und der eigene Rang atmen.
 - Kein Textfeld unter der Tastatur: das Blatt rückt um ihre Höhe nach oben (`--tastatur`, `_sheetTastatur`), die Seite bekommt unten so viel Platz, und ein Feld mit Fokus wird zwischen die Leiste oben und die Tastatur geholt, ein Feld mit Vorschlagsliste nach oben (`_feldSichtbar`); die Passwortabfrage steht mittig über ihr. Das Namensfeld eines neuen Spielers lag unter der Tastatur, und ein Feld am Ende der Seite ließ sich nicht über sie schieben.
@@ -29,7 +31,7 @@ quer durch `src/js` und `src/css`; die Bauteile selbst in `05b-recap-teile.js`, 
 
 ## Prüfung
 
-`tests/blatt` (Geometrie, Bauteile, Text und Bewegung jedes Reiters und Blatts bei 360 px; ein Textfeld am Ende der Seite und tief in einem Blatt steht bei offener Tastatur zwischen Leiste und Tastatur; die Zeilen „Am Ende des Tages“ wie im Blatt der Tafel; bei gleicher Elo auf der Anzeige derselbe Platz eines Monats in Tabelle, Profil, Rückblick und den ersten drei), `tests/bewegung` (Wischgeste, Abschlüsse), `tests/bedienung` (die Karte der Saison im Positionsverlauf öffnet den Saisonwähler, eine andere Saison zeichnet das Blatt neu), `tests/start` (eine geschlossene Erklärkarte bleibt zu, nach Reiterwechsel und Neuladen), `tests/rechnen` (Tausenderpunkt ab fünf Stellen, Jahr eines Tages im Satz, Dauer in Monaten und Jahren), `tests/zeichen` (alles in der Mitte: Katalog, Kachel, Wappen, Initialen; der Fuß eines Blatts als Glas und ohne Kreuz oben, wo er „Schließen“ trägt, außer in einer Story), `tests/blatt` (was im Feed endlos läuft, bewegt nur transform und opacity; Platz 1 bis 3 mit Rahmen, Schein und glänzender Ziffer, ohne Strich, nichts in der Rangliste bewegt sich ohne Anlass, die offene Liga rechnet weder Stil noch Layout; das Profil lebt, wo etwas gewonnen ist oder läuft, endlos nur mit transform und opacity, bei Bewegungsruhe still), `tests/tafel` (Strich, Award-Tabelle, Kalendertag, Formatierer), `tests/zeichen`; `tests/ambient` (jede Linie eine glatte Kurve, ohne Überschwingen).
+`tests/blatt` (Geometrie, Bauteile, Text und Bewegung jedes Reiters und Blatts bei 360 px; ein Textfeld am Ende der Seite und tief in einem Blatt steht bei offener Tastatur zwischen Leiste und Tastatur; die Zeilen „Am Ende des Tages“ wie im Blatt der Tafel; bei gleicher Elo auf der Anzeige derselbe Platz eines Monats in Tabelle, Profil, Rückblick und den ersten drei), `tests/bewegung` (Wischgeste, Abschlüsse), `tests/bedienung` (die Karte der Saison im Positionsverlauf öffnet den Saisonwähler, eine andere Saison zeichnet das Blatt neu), `tests/start` (eine geschlossene Erklärkarte bleibt zu, nach Reiterwechsel und Neuladen), `tests/rechnen` (Tausenderpunkt ab fünf Stellen, Jahr eines Tages im Satz, Dauer in Monaten und Jahren), `tests/zeichen` (alles in der Mitte: Katalog, Kachel, Wappen, Initialen; der Fuß eines Blatts als Glas und ohne Kreuz oben, wo er „Schließen“ trägt, außer in einer Story), `tests/blatt` (was im Feed endlos läuft, bewegt nur transform und opacity; Platz 1 bis 3 mit Rahmen, Schein und glänzender Ziffer, ohne Strich, nichts in der Rangliste bewegt sich ohne Anlass, die offene Liga rechnet weder Stil noch Layout; das Profil lebt, wo etwas gewonnen ist oder läuft, endlos nur mit transform und opacity, bei Bewegungsruhe still), `tests/tafel` (Strich, Award-Tabelle, Kalendertag, Formatierer), `tests/zeichen`; `tests/ambient` (jede Linie eine glatte Kurve, ohne Überschwingen); `tests/bewegung` (jede Zeichnung im Feed auf derselben Bühne, der Kopf mit seinen Namen an einem Stück, kein Wasserzeichen, der Kopf der Ewigen Tafel).
 
 ## Herleitung
 
@@ -152,15 +154,13 @@ bei einem Rekord, die **Leiter** (`_newsLeiter`) beim Insignium, der
 untereinander sahen alle gleich aus. Rivalität, Serie und Duo waren zuletzt
 noch EINE Sorte, und an einem Spieltag standen drei Karten „ZU ZWEIT"
 untereinander, die von drei verschiedenen Dingen erzählten.
-Jede Karte trägt außerdem ihr **Motiv** (`_newsMotiv`) — dasselbe Zeichen wie
-im Rubrikband, groß und leise am rechten Rand, ganz innerhalb der Karte, weil
-es angeschnitten wie ein Fehler aussah, mit einem weichen Schein dahinter,
-weil es als reine Kontur auf dem Telefon von einem Kratzer nicht zu
-unterscheiden war — und einen **Winkel** (`.nf-chev`)
-neben dem Satz, der sagt, dass sie sich öffnet.
+Jede Karte trägt einen **Winkel** (`.nf-chev`) neben dem Satz, der sagt, dass
+sie sich öffnet. Ein Wasserzeichen trägt sie nicht mehr: das Zeichen der
+Rubrik stand noch einmal groß am rechten Rand, hinter Satz und Diagramm, und
+seit jede Karte ein Bild auf ihrer Bühne hat, war es nur Unruhe dahinter.
 **Keine zwei Rubriken tragen dasselbe Zeichen**: der Spieltag trug gekreuzte
-Klingen und das Duell trägt Klingen, und als Motiv nebeneinander war das
-dieselbe Zeichnung in zwei Größen. Das Zeichen sitzt in einer eigenen
+Klingen und das Duell trägt Klingen, und im Feed untereinander war das
+zweimal fast dieselbe Zeichnung. Das Zeichen sitzt in einer eigenen
 **Kachel** — frei stehend war es ein Strich von elf Pixeln neben der Schrift
 und von ihr kaum zu unterscheiden.
 Der Grund der Karte hat zwei Stellschrauben: `--neu` ist der Anlauf von
@@ -217,7 +217,7 @@ vier Chips mit Anzahl und Zeichen (`.nf-chip-f`) statt elf Rubriken, und der
 Es gibt **eine** Kartenform, nicht zwei: das Mini-Popup über dem
 Glockenknopf ist entfallen. Es zeigte dieselben Stories in einer viel
 einfacheren Karte — Kategorie-Pille aus der Datenbank, Titel, Text, ohne
-Motiv, ohne Sammelband, ohne Gesicht —, und erreichbar war es zuletzt gar
+Sammelband, ohne Gesicht —, und erreichbar war es zuletzt gar
 nicht mehr: der Knopf öffnet seit langem direkt den vollen Feed. Der Feed
 ist an `.nf-wrap` erkennbar; `_isNewsFeedOpen` fragte nach der Popup-Klasse
 `.nv-list-flat`, war damit immer falsch, und eine Story, die per Realtime
@@ -228,7 +228,7 @@ stehender roter Rahmen beim Scrollen ein Farbton unter vielen war. Die
 **Karte des Tages** bewegt sich leiser: Ein goldener Auswahlschimmer wandert
 einmal alle sieben Sekunden durch ihr Band, der goldene Stern atmet und ein
 warmer Goldschein liegt wie bei Breaking hinter der gesamten Karte. Ihre
-eigentliche Familie bleibt gleichzeitig an Kante, Rubrik und Motiv sichtbar;
+eigentliche Familie bleibt gleichzeitig an Kante und Rubrik sichtbar;
 eine Tafelgeschichte wird durch die Auswahl also nicht vollständig golden.
 Beides ruht bei
 `prefers-reduced-motion`, und `tests/blatt` misst das nach.
@@ -294,7 +294,7 @@ bleibt der Richtung. „Wichtig" leuchtet und verbreitert nicht — als es die
 Kante auf vier Pixel setzte, trug ein Fun Fact denselben Rand wie ein
 Liga-Rekord.
 Eine Karte, die von einer Pleitenserie oder einer Schande erzählt, trägt
-`.nf-neg` und damit Rot in Rubrik und Motiv [§C25] — die Durststrecke stand
+`.nf-neg` und damit Rot in der Rubrik [§C25] — die Durststrecke stand
 vorher im selben Grün wie die Siegesserie.
 **Jedes Blatt hat denselben Bau**: `_newsBlattKopf` (das Ergebnis der Partie,
 dann Wappen, Name und darunter Rang, Zeichen und Prestige), die typ-eigene
@@ -309,7 +309,7 @@ darunter bleibt an seiner Stelle. Nur sichtbare Bausteine werden gebaut:
 eigene Bühnen brauchen kein verworfenes Ergebnisband, gruppierte Listen
 keine zweite flache Liste und Matchbündel nur die tatsächlich gezeigten Zeilen.
 **Das Blatt setzt fort, was die Karte angefangen hat**: dieselbe Rubrik,
-dasselbe Motiv, dieselbe Zeichenkachel, dieselben fetten Akzente, dazu eine
+dieselbe Zeichenkachel, dieselben fetten Akzente, dazu eine
 Haarlinie und einen schwachen Flächenschimmer in der Farbe der Sorte am
 Kopf. Auch eine negative Serie bleibt nach dem Öffnen rot. Sein Kopf trägt das
 **Rangabzeichen** (`rankBadgeHtml`) — das Bauteil, das die App schon hat
@@ -512,8 +512,7 @@ Kästen „Serien" und ein Form-Verlauf, dessen Endwert die Elo aus dem
 Kasten war.
 **Ein Zeichen hat einen Strich.** Die Strichstärke steht in EINER Regel
 (`svg[viewBox="0 0 24 24"]`, Token `--strich`); ein Behälter setzt
-höchstens `--strich` — 1,75 ab 18 px, 1,4 für das leise Motiv der
-Stories, sonst 2. Sie stand an 78 Stellen in 13 Werten zwischen 1 und 3,4,
+höchstens `--strich` — 1,75 ab 18 px, sonst 2. Sie stand an 78 Stellen in 13 Werten zwischen 1 und 3,4,
 und ein `stroke-width` am `<svg>` im Markup setzte 2,5 neben 2. Die Regel
 schlägt das Markup, runde Enden und Ecken kommen mit. Diagramme und die
 Sterne des Zeichens [§C26] zeichnen nicht im 24er-Raster und sind davon

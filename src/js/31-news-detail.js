@@ -100,7 +100,7 @@ function openNewsDetail(sid){
     fadenHtml = _newsFadenHtml(zurueck, stories) + _newsFadenHtml(weiter, stories, true);
   } catch(e){}
   // Das Blatt setzt fort, was die Karte angefangen hat: dieselbe Rubrik,
-  // dasselbe Motiv, dieselben fetten Akzente [§C27]. Vorher stand oben der
+  // dieselben fetten Akzente [§C27]. Vorher stand oben der
   // Kategorienname aus der Datenbank („Badge & Awards"), den es auf der
   // Karte seit dem Rubrikband nicht mehr gibt.
   const sorte = _newsSorte(s);
@@ -114,7 +114,6 @@ function openNewsDetail(sid){
   nd.scrollTop = 0;
   nd._sid = sid;
   nd.innerHTML = `
-    ${_newsMotiv(sorte, s)}
     ${brk ? '<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING</div>' : ''}
     <div class="nd-head">
       <div class="nd-ic nv-cat-${dcat}">${svgI(icPfad(s.ic) ? s.ic : cat.ic)}</div>

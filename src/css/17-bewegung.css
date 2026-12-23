@@ -103,7 +103,7 @@
      innen fällt. Eine feste Schattenform, bewegt wird nur ihre Deckkraft. */
   .kl-schein{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;
     box-shadow:0 0 0 1px rgba(var(--kr),.35),0 0 20px -3px rgba(var(--kr),.55),inset 0 0 18px -7px rgba(var(--kr),.4)}
-  /* Der Inhalt einer Story und einer Karte im Feed steht über ihrem Motiv
+  /* Der Inhalt einer Story und einer Karte im Feed steht in einer Ebene
      (`.nd > *`, `.nf-card > *`, relative): der Ring darin bliebe sonst im
      Fluss stehen, vier Pixel breit, und machte Fenster und Karte höher.
      Innen liegt auch der Schein innen — einen Pixel darüber hinaus gab

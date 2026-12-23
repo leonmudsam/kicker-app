@@ -291,8 +291,48 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
         const soll=q('.nf-erf-z')?'gr-zeichen':w&&(g||(r&&!l.classList.contains('nf-duo')))?'gr-stapel':w&&!r?'gr-zahl':'';
         const ist=[...l.classList].filter(c=>c.startsWith('gr-')).join();if(ist!==soll)z.falsch.push(l.className+' statt '+soll);z[soll||'ohne']=(z[soll||'ohne']||0)+1;}
       closeSheet(true);return JSON.stringify(z);})()`));
-    ok(spalten['gr-stapel']>0&&!spalten.falsch.length&&!(await page.content()).includes('.nf-gr-l:has('),
+    // Der Stapel (Zahl über Gesicht) steht selten im Feed: die Zahl trägt
+    // meist der Kopf der Karte. Gefragt wird deshalb die Funktion selbst.
+    const stapel=String(await K(`_newsSpalte('<div class="nf-gr-l"><div class="nf-wert"></div><div class="nf-face"></div></div>')`));
+    ok(spalten.gesamt>0&&/class="[^"]*gr-stapel/.test(stapel)&&!spalten.falsch.length&&!(await page.content()).includes('.nf-gr-l:has('),
       'Die linke Spalte jeder Karte trägt ihre Form als Klasse '+JSON.stringify(spalten));
+    // Jede Zeichnung einer Karte steht auf derselben Bühne: gleiche Rundung,
+    // gleicher Grund, gleicher Rand, der Kopf mit den Namen an einem Stück.
+    // Vorher trug jede Form ihren eigenen Kasten (mal Rahmen, mal keiner,
+    // mal bis an die Kante), und der Feed sah aus wie aus zehn Apps.
+    const buehne=JSON.parse(await K(`(()=>{_cache._stories=_buildStories();_cache._consolFrom=null;_cache._frischVon=null;openNewsFeed();_newsFeedRest(true);
+      const RAHMEN='.sp-fk,.ff,.ni-b,.eh-buehne',z={n:0,gruende:new Set(),falsch:[],ohneNamen:0,motiv:document.querySelectorAll('.nf-motiv,.nd-motiv').length,doppelt:0};
+      document.querySelectorAll('#sheet .nf-card').forEach(c=>{c.style.contentVisibility='visible';const k=c.getBoundingClientRect();
+        [...c.querySelectorAll(RAHMEN)].filter(x=>!x.parentElement.closest(RAHMEN)).forEach(x=>{const s=getComputedStyle(x),r=x.getBoundingClientRect();z.n++;z.gruende.add(s.backgroundColor);
+          const kopf=x.classList.contains('sp-kopf');
+          if(kopf&&!(x.nextElementSibling&&x.nextElementSibling.classList.contains('sp-nz')))z.ohneNamen++;
+          if(s.borderTopLeftRadius!=='14px'||s.borderBottomLeftRadius!==(kopf?'0px':'14px')||Math.abs(r.left-k.left-12)>1.5||Math.abs(k.right-r.right-12)>1.5)z.falsch.push(x.className);});
+        // Wer im Kopf der Ewigen Tafel steht, steht nicht noch einmal daneben.
+        if(c.querySelector('.nf-tk .av')&&c.querySelector('.nf-gr-l .av,.nf-face .av'))z.doppelt++;});
+      closeSheet(true);const p=players.map(x=>x.id),koepfe=h=>(h.match(/class="av/g)||[]).length;
+      const fuenf=_newsWertKopf({v:12,l:'Wechsel'},p.slice(0,5)),sieben=_newsWertKopf({v:12,l:'Wechsel'},p.slice(0,7));
+      z.kopf=[koepfe(fuenf),/nf-tk-m/.test(fuenf),koepfe(sieben),(sieben.match(/nf-tk-m num">([^<]*)</)||[])[1]];
+      // Im Blatt trägt die Bühne den Rand, das Bild darin keinen eigenen.
+      const b=document.createElement('div');b.className='nd-buehne nd-ff';b.innerHTML='<div class="ff gross">x</div>';document.body.append(b);z.blatt=getComputedStyle(b).padding;b.remove();
+      z.gruende=[...z.gruende];return JSON.stringify(z);})()`));
+    ok(buehne.n>20&&buehne.gruende.length===1&&!buehne.falsch.length&&!buehne.ohneNamen&&!buehne.motiv&&buehne.blatt==='12px',
+      'Jede Zeichnung einer Karte steht auf derselben Bühne, ein Kopf mit seinen Namen an einem Stück, kein Wasserzeichen '+JSON.stringify(buehne));
+    ok(!buehne.doppelt&&buehne.kopf.join()==='5,false,4,+3','Der Kopf der Ewigen Tafel zeigt bis fünf Gesichter, darüber vier und die Zahl der übrigen, und keines zweimal '+JSON.stringify(buehne.kopf));
+    // Ein Tipp auf ein Gesicht im Netz der Duos hebt seine Duos hervor und
+    // nennt jeden Partner mit seinem Wert. Vorher öffnete er das Profil, und
+    // welche Linie zu wem gehörte, war bei zwölf Gesichtern nicht zu sehen.
+    // Nach einem neuen Zeichnen mit offenem Netz blieb es stumm.
+    const netz=JSON.parse(await K(`(()=>{tab='teams';period='all';einblickOffen='netz';render();render();
+      const w=document.querySelector('#main .netz'),t=[...w.querySelectorAll('.netz-t')].map(x=>x.dataset.team),zahl={};
+      t.forEach(k=>k.split('|').forEach(id=>zahl[id]=(zahl[id]||0)+1));
+      const id=Object.keys(zahl).sort((a,b)=>zahl[b]-zahl[a])[0],p=()=>[...w.querySelectorAll('.netz-p')].find(x=>x.dataset.netz===id),tafel=()=>document.querySelector('#main .netz-i');
+      const vorher=tafel().querySelectorAll('.netz-e').length;p().click();
+      const hell=[...w.querySelectorAll('.netz-l:not(.weg)')].map(l=>l.dataset.duo),r={duos:t.length,soll:zahl[id],hell:hell.length,fremd:hell.filter(k=>!k.split('|').includes(id)).length,
+        partner:tafel().querySelectorAll('.netz-d [data-team]').length,blass:w.querySelectorAll('.netz-p.weg').length===w.querySelectorAll('.netz-p').length-zahl[id]-1,profil:!!tafel().querySelector('[data-detail="'+id+'"]'),blatt:document.getElementById('sheet').classList.contains('show')};
+      p().click();r.zurueck=!w.querySelector('.weg')&&tafel().querySelectorAll('.netz-e').length===vorher;
+      einblickOffen='';tab='ranking';render();return JSON.stringify(r);})()`));
+    ok(netz.duos>3&&netz.soll>1&&netz.hell===netz.soll&&!netz.fremd&&netz.partner===netz.soll&&netz.blass&&netz.profil&&!netz.blatt&&netz.zurueck,
+      'Ein Tipp auf ein Gesicht im Netz der Duos hebt seine Duos hervor und nennt jeden Partner, ein zweiter nimmt es zurück '+JSON.stringify(netz));
     ok(errors.length===0,'Keine Browserfehler beim Zeichentakt und bei Eingaben');
   }finally{await browser.close();}
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);

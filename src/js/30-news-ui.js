@@ -656,11 +656,11 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     fuss = rekordSaeulenHtml((d.spitze || []).filter(z => pm[z.pid]), false);
   } else if(sorte === 'tafel'){
     const w = _newsTafelWert(s);
-    // Ein Tafel-Bundle zeigt Wert UND Beteiligte. Der große Zähler erklärte
-    // bisher zwar, wie viele Spuren zusammenlaufen, ließ aber alle genannten
-    // Spieler bildlich verschwinden. Die kompakte Chipgruppe bleibt neben
-    // dem Wert und macht keinen einzelnen Halter zum Hauptdarsteller.
-    gesicht = `<div class="nf-gr-l">${w ? _newsWertBlock(w.v, w.l, 'ton') : ''}${_newsGesichtHtml(s)}</div>`;
+    // Ein Tafel-Bundle zeigt Wert UND Beteiligte: die Zahl allein ließ alle
+    // genannten Spieler verschwinden. Beides steht als Bühne über dem Text;
+    // nur wo das Ergebnis einer Partie dort steht, bleibt es links daneben.
+    if(!d.matchId || d.bandFremd) kopf = _newsWertKopf(w, _newsPids(s));
+    if(!kopf) gesicht = `<div class="nf-gr-l">${w ? _newsWertBlock(w.v, w.l, 'ton') : ''}${_newsGesichtHtml(s)}</div>`;
   } else if(sorte === 'ins' && d.type === 'insignium_tag'){
     // Die Leiter des Tages [§C30]: das Besonderste als Bühne, jede übrige
     // Bewegung als kleine Zeile unter der Schlagzeile (30d-news-insignium.js).
@@ -807,9 +807,9 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     // Gesichter stehen darin, links stünden sie ein zweites Mal [§C27].
     kopf = faktBild;
   } else {
-    // Fun Fact ohne Bild — eine Karte aus der Zeit davor: die Zahl links,
-    // der Satz rechts.
-    if(d.vv != null && d.vv !== '') gesicht = `<div class="nf-gr-l">${_newsWertBlock(d.vv, d.vl, 'metall')}</div>`;
+    // Fun Fact ohne Bild und die Karte zum Monatsbeginn: die Zahl als Bühne
+    // über dem Satz, wie bei der Tafel [§C27].
+    if(d.vv != null && d.vv !== '') kopf = _newsWertKopf({v:d.vv, l:d.vl}, _newsPids(s));
     else gesicht = `<div class="nf-gr-l">${_newsGesichtHtml(s)}</div>`;
     // Die Leiter der Liga zeigt ihre Stufen, darunter die Zahl der Träger.
     if(d.leiter) fuss = _newsLigaLeiter(d.leiter);
@@ -826,17 +826,16 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   // Das Duell traegt seine Wappen im Band ueber dem Text; die Ersatzgesichter
   // haetten sie ein zweites Mal daneben gestellt. Die Insignium-Karte zeigt
   // jedes Gesicht in Bühne und Zeilen.
-  if(!gesicht && !faktBild && sorte !== 'spiel' && sorte !== 'woche' && sorte !== 'duell'
+  if(!gesicht && !faktBild && !kopf.includes('nf-tk') && sorte !== 'spiel' && sorte !== 'woche' && sorte !== 'duell'
      && d.type !== 'season_recap' && d.type !== 'karriereende' && d.type !== 'karriererueckkehr' && d.type !== 'insignium_tag'){
     const g = _newsGesichtHtml(s);
     if(g) gesicht = `<div class="nf-gr-l">${g}</div>`;
   }
 
-  // Das Motiv liegt hinter allem, der Chevron sagt, dass die Karte sich
-  // oeffnet. Ohne ihn sah eine Karte wie ein Aushang aus, und der halbe Feed
-  // wurde nie angetippt.
+  // Der Chevron sagt, dass die Karte sich oeffnet. Ohne ihn sah eine Karte
+  // wie ein Aushang aus, und der halbe Feed wurde nie angetippt.
   // Rot ist die Richtung [§C25]: eine Karte, die von einer Pleitenserie oder
-  // einer Schande erzaehlt, traegt es in Rubrik und Motiv. Die Durststrecke
+  // einer Schande erzaehlt, traegt es in der Rubrik. Die Durststrecke
   // stand vorher im selben Gruen wie die Siegesserie.
   const negativ = _newsIstNegativ(s);
   // ── Was oben steht, steht unten nicht noch einmal ──────────────────
@@ -861,7 +860,6 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   // deren Farbe trägt [§C25]; ein `:has()` an ihrer Stelle ließ Chromium nach
   // jeder Änderung im Dokument nachsehen, auch in der ruhenden Rangliste.
   return (brk ? '<div class="nf-brk-hof' + (sorte === 'ins' ? ' nf-brk-hof-ins' : '') + '">' : '') + `<div class="nf-card ${_newsTonKlassen(s, 'nf')} nfc-${dcat}${negativ?' nf-neg':''}${brk?' nf-brk':''}${gross?' nf-gross':''}${glanz?' nf-glanz':''}${isRead?' read':''}${imp}" data-sid="${esc(s.id)}"${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
-    ${_newsMotiv(sorte, s)}
     ${gross ? '<div class="nf-gross-band">' + svgI('funkeln') + 'DIE KARTE DES TAGES</div>' : ''}
     ${balken}
     <div class="nf-top">

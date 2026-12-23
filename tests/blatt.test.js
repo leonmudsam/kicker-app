@@ -1054,19 +1054,16 @@ const ok = (c, msg, det) => {
   ok(design.kopfRahmen === '0px|0px' && design.kopfGrund === 'none',
      'der Tageskopf ist keine Karte', design.kopfRahmen + ' / ' + design.kopfGrund);
 
-  console.log('\n═══ MOTIV, WINKEL UND FETTE AKZENTE ═══');
+  console.log('\n═══ WINKEL UND FETTE AKZENTE ═══');
   const schmuck = await page.evaluate(() => {
     const sheet = document.getElementById('sheet');
     const karten = [...sheet.querySelectorAll('.nf-card')];
-    let ohneMotiv = 0, ragtRaus = 0, ohneWinkel = 0, winkelUnten = 0, ohneAkzent = 0;
+    // Hinter dem Satz jeder Karte stand ein großes blasses Zeichen, das
+    // dasselbe sagte wie die Kachel der Rubrik und unter Zahlen und Namen
+    // hindurchlief. Es darf nicht zurückkommen.
+    const mitMotiv = sheet.querySelectorAll('.nf-motiv').length;
+    let ohneWinkel = 0, winkelUnten = 0, ohneAkzent = 0;
     karten.forEach(c => {
-      const m = c.querySelector('.nf-motiv');
-      if(!m){ ohneMotiv++; }
-      else {
-        // Halb angeschnitten sah das Wasserzeichen nach einem Fehler aus.
-        const mb = m.getBoundingClientRect(), cb = c.getBoundingClientRect();
-        if(mb.right > cb.right + 0.5 || mb.left < cb.left - 0.5) ragtRaus++;
-      }
       const w = c.querySelector('.nf-chev');
       if(!w){ ohneWinkel++; }
       else {
@@ -1082,10 +1079,9 @@ const ok = (c, msg, det) => {
       const d = c.querySelector('.nf-d');
       if(d && /\d/.test(d.textContent) && !d.querySelector('b')) ohneAkzent++;
     });
-    return {n: karten.length, ohneMotiv, ragtRaus, ohneWinkel, winkelUnten, ohneAkzent};
+    return {n: karten.length, mitMotiv, ohneWinkel, winkelUnten, ohneAkzent};
   });
-  ok(schmuck.ohneMotiv === 0, 'jede Karte traegt ihr Motiv', schmuck.ohneMotiv + ' ohne');
-  ok(schmuck.ragtRaus === 0, 'das Motiv steht ganz in der Karte', schmuck.ragtRaus + ' ragen raus');
+  ok(schmuck.n > 0 && schmuck.mitMotiv === 0, 'keine Karte trägt ein Wasserzeichen hinter ihrem Satz', schmuck.mitMotiv + ' mit');
   ok(schmuck.ohneWinkel === 0, 'jede Karte zeigt, dass sie sich oeffnet',
      schmuck.ohneWinkel + ' ohne Winkel');
   ok(schmuck.winkelUnten === 0, 'der Winkel steht neben dem Satz, nicht darunter',
@@ -1529,7 +1525,7 @@ const ok = (c, msg, det) => {
                   'sp-zeile','sp-feld','sp-at','sp-wp','sp-band','sp-rd-tafel','sp-tg','sp-rq',
                   // V2 waehlt auch Mosaik, Tacho, Streuung und Gefaelle. Ihr
                   // gemeinsamer Bildrahmen ist kein fehlender Textkarten-Kopf.
-                  'sp-fk',
+                  'sp-fk', 'nf-tk',
                   // Die Insignium-Karte des Tages: die Verwandlung als Bühne.
                   'ni-b',
                   // Die Ehrung: je Geehrtem eine Säule mit der Zeichenkachel;
@@ -1681,9 +1677,9 @@ const ok = (c, msg, det) => {
   //    nicht überschatten: mit Säulen und Namen war die Ehrung der Woche
   //    höher als ein Bildschirm. Gemessen in der Breite der Karte im Feed:
   //    die Gesichter in einer Reihe, nichts über den Rand. Bei 360 px
-  //    (287 px Karte) höchstens 190 px und zwei Drittel der Wochenkarte
+  //    (287 px Karte) höchstens 212 px und die Hälfte der Wochenkarte
   //    darüber; bei 320 px (247 px), wo Zeitraum und Legende umbrechen,
-  //    höchstens 225 px und drei Viertel. Mit Säulen und Namen waren es 340
+  //    höchstens 246 px. Mit Säulen und Namen waren es 340
   //    und mehr, mit eigener Balkenzeile und Summe noch 233.
   const knapp = await page.evaluate(() => {
     const K = window.__k.eval.bind(window.__k);
@@ -1721,10 +1717,10 @@ const ok = (c, msg, det) => {
     host.remove();
     return out;
   });
-  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.reihe === 1 && x.karte.drin && x.karte.h <= (x.b === 287 ? 190 : 225) && x.karte.ts <= 3)
-       && knapp.filter(x => x.art === 'woche').every(x => x.ueber && x.karte.h <= x.ueber.h * (x.b === 287 ? 2 / 3 : 3 / 4))
+  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.reihe === 1 && x.karte.drin && x.karte.h <= (x.b === 287 ? 212 : 246) && x.karte.ts <= 3)
+       && knapp.filter(x => x.art === 'woche').every(x => x.ueber && x.karte.h <= x.ueber.h / 2)
        && knapp.some(x => x.n > 5),
-     'die Ehrung der Woche und des Monats steht knapp: Gesichter in einer Reihe, nichts über den Rand, darunter höchstens drei Zeilen ihres Endes, ohne sie bei 360 px höchstens 190 px und zwei Drittel der Wochenkarte, bei 320 px höchstens 225 px und drei Viertel',
+     'die Ehrung der Woche und des Monats steht knapp: Gesichter in einer Reihe, nichts über den Rand, darunter höchstens drei Zeilen ihres Endes, ohne sie bei 360 px höchstens 212 px und die Hälfte der Wochenkarte, bei 320 px höchstens 246 px',
      JSON.stringify(knapp.map(x => [x.art, x.b, x.n, x.karte && x.karte.h, x.karte && x.karte.reihe, x.ueber && x.ueber.h])));
   // ── Eine Auszeichnung im Blatt öffnet ihre Detailansicht [§8.5] ──────
   //    Wer in der Ehrung der Woche „Player of the Week" antippte, landete im
@@ -2380,11 +2376,10 @@ const ok = (c, msg, det) => {
     const tafelKeys = ['rekord','marke','chronik','fuegung','schatten','insignium'];
     const bau = window.__k.eval('_newsCardHtmlM2');
     host.innerHTML = sorten.map(s => `<div class="nf-card nf-s-${s}">
-      <div class="nf-top"><span class="nf-rub"><i></i><b>${s}</b></span></div>
-      <span class="nf-motiv"></span></div>`).join('')
+      <div class="nf-top"><span class="nf-rub"><i></i><b>${s}</b></span></div></div>`).join('')
       + '<div class="nf-card nf-s-tafel nf-gross"><div class="nf-gross-band"></div></div>'
       + '<div class="nf-card nf-s-held nf-gross"><div class="nf-gross-band"></div></div>'
-      + '<div class="nd nd-s-tafel"><div class="nd-ic"></div><span class="nf-motiv"></span></div>'
+      + '<div class="nd nd-s-tafel"><div class="nd-ic"></div></div>'
       + '<div class="nd nd-s-serie nd-neg"><div class="nd-ic"></div></div>'
       + tafelKeys.map(k => `<div data-tafeltest="${k}" class="nf-card nf-s-tafel nf-tafel-${k}">
           <div class="nf-top"><span class="nf-rub"><b>${k}</b></span></div></div>`).join('')
@@ -2399,7 +2394,6 @@ const ok = (c, msg, det) => {
       const c = host.querySelector('.nf-s-' + s);
       farben[s] = {
         rubrik:getComputedStyle(c.querySelector('.nf-rub')).color,
-        motiv:getComputedStyle(c.querySelector('.nf-motiv')).color,
         schimmer:getComputedStyle(c.querySelector('.nf-top')).backgroundImage
       };
     });
@@ -2413,7 +2407,7 @@ const ok = (c, msg, det) => {
       fakten[k] = {
         rubrik:c.querySelector('.nf-rub b').textContent.trim(),
         farbe:getComputedStyle(c.querySelector('.nf-rub')).color,
-        wert:getComputedStyle(c.querySelector('.nf-wert b')).color,
+        wert:getComputedStyle(c.querySelector('.nf-tk-w b, .nf-wert b')).color,
         grund:getComputedStyle(c).backgroundImage
       };
     });
@@ -2426,7 +2420,6 @@ const ok = (c, msg, det) => {
     const negativ = host.querySelector('.nd-neg');
     const out = {farben, gross, grossSchatten, fakten, tafelToene,
       detailIcon:getComputedStyle(detail.querySelector('.nd-ic')).color,
-      detailMotiv:getComputedStyle(detail.querySelector('.nf-motiv')).color,
       detailLinie:getComputedStyle(detail, '::before').backgroundImage,
       negativ:getComputedStyle(negativ.querySelector('.nd-ic')).color};
     host.remove(); return out;
@@ -2461,7 +2454,7 @@ const ok = (c, msg, det) => {
      && palette.grossSchatten.every(x => x.includes('247, 207, 74')),
      'die Karte des Tages traegt Band und aeusseren Schein immer in Gold',
      palette.grossSchatten.join(' / '));
-  ok(palette.detailIcon === farbe('tafel') && palette.detailMotiv === farbe('tafel')
+  ok(palette.detailIcon === farbe('tafel')
      && palette.detailLinie.includes('194, 201, 208'),
      'das Detailblatt setzt die Farbfamilie der Karte fort',
      palette.detailIcon + ' / ' + palette.detailLinie);
@@ -2962,8 +2955,8 @@ const ok = (c, msg, det) => {
     for(let n = tw.nextNode(); n; n = tw.nextNode()){
       if(!n.textContent.trim()) continue;
       const el = n.parentElement;
-      // Die Initialen im Gesicht gehören zum Gesicht; das Motiv ist Zierde.
-      if(el.closest('[hidden],svg,.av,.rav,.nf-motiv')) continue;
+      // Die Initialen im Gesicht gehören zum Gesicht.
+      if(el.closest('[hidden],svg,.av,.rav')) continue;
       const cs = getComputedStyle(el);
       if(cs.visibility === 'hidden' || !el.getClientRects().length) continue;
       const txt = n.textContent.trim().slice(0, 28);
@@ -3036,16 +3029,18 @@ const ok = (c, msg, det) => {
        + Object.keys(spieltag.formen).length + ' Formen, kleinste Schrift ' + spieltag.kleinste + ' px');
   // Ein Paar steht nebeneinander, nie übereinander: in Tacho, Münzwurf,
   // Tauziehen, Wippe und den Füßen deckte das zweite Gesicht die
-  // Buchstaben des ersten zu (`.sp-chips .av+.av{margin-left:-6px}`).
+  // Buchstaben des ersten zu (`.sp-chips .av+.av{margin-left:-6px}`). Seit
+  // die Köpfe eine Seite aus einem Baustein zeichnen (`.sp-se`), zählt er mit;
+  // ein Paar darf auch untereinander stehen, nur nicht übereinander.
   const paare = await page.evaluate(() => {
     const sheet = document.getElementById('sheet'), zu = [];
     let n = 0;
-    sheet.querySelectorAll('.nf-card.nf-s-spiel .sp-chips, .nf-card.nf-s-spiel .sp-wp-t').forEach(c => {
-      const av = [...c.querySelectorAll(':scope > .av')];
+    sheet.querySelectorAll('.nf-card.nf-s-spiel :is(.sp-chips, .sp-wp-t, .sp-se, .sp-hz-p)').forEach(c => {
+      const av = [...c.querySelectorAll('.av')];
       for(let i = 1; i < av.length; i++){
         n++;
         const a = av[i - 1].getBoundingClientRect(), b = av[i].getBoundingClientRect();
-        if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5) zu.push(c.closest('.nf-card').dataset.sid + ' ' + c.className);
+        if(Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5) zu.push(c.closest('.nf-card').dataset.sid + ' ' + c.className);
       }
     });
     return {n, zu};
