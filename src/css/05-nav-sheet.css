@@ -55,7 +55,7 @@
   position:fixed;left:0;right:0;bottom:0;z-index:101;max-width:520px;margin:0 auto;
   background:var(--bg2);border-radius:26px 26px 0 0;border:1px solid var(--line);border-bottom:none;
   padding:10px 20px calc(26px + var(--safe-bot));transform:translateY(100%);
-  transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow-y:auto;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow-x:hidden;overflow-y:auto;
   /* Über der Tastatur [§C27]: --tastatur ist ihre Höhe (_sheetTastatur).
      Ohne sie lag das Namensfeld eines neuen Spielers unter der Tastatur. */
   bottom:var(--tastatur,0px);max-height:calc(88vh - var(--tastatur,0px));

@@ -285,7 +285,7 @@
     font-size:11px;color:var(--muted);letter-spacing:.02em}
   .pp-posprof .ppf .lab{color:var(--ink);font-weight:700;font-family:'Space Grotesk',system-ui,sans-serif;margin-left:4px}
 
-  .pp-trophies{display:flex;gap:11px;overflow-x:auto;margin:0 -16px;padding:4px 16px 4px;
+  .pp-trophies{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:4px 16px 4px;
     scroll-snap-type:x mandatory;scrollbar-width:none}
   .pp-trophies::-webkit-scrollbar{display:none}
   .pp-tr{flex:0 0 130px;scroll-snap-align:start;padding:16px 10px 13px;
@@ -315,7 +315,7 @@
   .pp-aw.empty .num{color:var(--faint)}
   .pp-aw.empty .ic{opacity:.35;filter:grayscale(1)}
 
-  .pp-seasons{display:flex;gap:9px;overflow-x:auto;margin:0 -16px;padding:4px 16px 4px;
+  .pp-seasons{display:flex;gap:9px;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:4px 16px 4px;
     scroll-snap-type:x mandatory;scrollbar-width:none}
   .pp-seasons::-webkit-scrollbar{display:none}
   .pp-sn{flex:0 0 112px;scroll-snap-align:start;padding:12px 10px;

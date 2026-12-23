@@ -96,6 +96,43 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     }
     ok(Object.values(breiten).every(s => s.n >= 3 && !s.f.length && s.bahn && s.sprung && !s.zu.length),
       'Die Chronik-Tabelle zeigt nur ganze Monate, die Leiste darüber sagt, wo man steht, und ein Tippen holt einen Monat ins Bild', JSON.stringify(breiten));
+
+    // ── Der Finger auf der Tabelle bewegt die Seite ────────────────────
+    // Ein Kasten mit `overflow-x:auto` scrollt in beide Richtungen, und der
+    // Schatten der Namensspalte stand einen Pixel über: der erste Wisch nach
+    // oben oder unten gehörte der Tabelle, sie federte, die Seite stand.
+    await page.setViewportSize({width:393, height:760});
+    await K(`chronikJahr=''; chronikNur=''; tab='awards'; awView='chronik'; render()`);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled', {enabled:true});
+    const finger = async (dx, dy) => {
+      const vor = await page.evaluate(() => { const w = document.querySelector('.lchron-wrap'); window.scrollTo(0, w.getBoundingClientRect().top + scrollY - 300); w.scrollLeft = (w.scrollWidth - w.clientWidth) / 2;
+        return [scrollY, w.scrollLeft]; });
+      await page.waitForTimeout(80);
+      const ort = i => [{x:230 + dx * i / 10, y:430 + dy * i / 10}];
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:ort(0)});
+      for(let i = 1; i <= 10; i++){ await cdp.send('Input.dispatchTouchEvent', {type:'touchMove', touchPoints:ort(i)}); await page.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+      await page.waitForTimeout(350);
+      return page.evaluate(v => { const w = document.querySelector('.lchron-wrap'); return {seite:Math.round(scrollY - v[0]), quer:Math.round(w.scrollLeft - v[1]), innen:w.scrollTop, ueber:w.scrollHeight - w.clientHeight}; }, vor);
+    };
+    const wische = {hoch:await finger(0, -160), runter:await finger(0, 160), schraeg:await finger(50, -160), quer:await finger(-140, 12)};
+    await cdp.send('Emulation.setTouchEmulationEnabled', {enabled:false});
+    ok(wische.hoch.seite > 100 && wische.runter.seite < -100 && wische.schraeg.seite > 100 && Math.abs(wische.quer.seite) < 20 && wische.quer.quer > 60
+      && Object.values(wische).every(w => w.innen === 0 && w.ueber === 0),
+      'Ein Wisch nach oben oder unten auf der Chronik-Tabelle bewegt die Seite, ein Wisch zur Seite die Tabelle', JSON.stringify(wische));
+
+    // Dieselbe Regel für jede Fläche der App: was in eine Richtung scrollt,
+    // sperrt die andere ausdrücklich. Gelesen wird das CSS, nicht eine
+    // Ansicht: ob ein Pixel übersteht, hängt an Schrift und Inhalt.
+    const offen = await page.evaluate(() => {
+      const f = [], lies = rs => { for(const r of rs){ if(r.cssRules && r.cssRules.length) lies(r.cssRules); const s = r.style; if(!s) continue;
+        const rollt = v => v === 'auto' || v === 'scroll', x = s.overflowX, y = s.overflowY;
+        if((rollt(x) && y !== 'hidden') || (rollt(y) && x !== 'hidden')) f.push(r.selectorText + ' ' + (x || '–') + '/' + (y || '–')); } };
+      [...document.styleSheets].forEach(b => { try { lies(b.cssRules); } catch(e) {} });
+      return f;
+    });
+    ok(!offen.length, 'Was quer wischt, scrollt nicht senkrecht, und was senkrecht scrollt, nicht quer', offen.join(', '));
     const zeilen = await page.evaluate(() => {
       const r = [...document.querySelectorAll('.lchron tbody tr')];
       const h = [...document.querySelectorAll('.lchron th .lc-st')].map(e => [+e.closest('th').querySelector('.lc-z').textContent, e.getBoundingClientRect().height]);

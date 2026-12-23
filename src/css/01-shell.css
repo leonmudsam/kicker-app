@@ -234,7 +234,7 @@
   /* Mehr Reiter als Platz: waagerecht schiebbar, ohne sichtbare Leiste.
      Hier tragen die Segmente ihre eigene Breite, sonst quetscht flex sie
      alle in die Wanne und keine Beschriftung ist mehr lesbar. */
-  .ui-tabs.roll{overflow-x:auto;scrollbar-width:none}
+  .ui-tabs.roll{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
   .ui-tabs.roll::-webkit-scrollbar{display:none}
   .ui-tabs.roll button{flex:0 0 auto;padding:8px 11px 10px}
   /* Hier kann nichts gleiten — die Knöpfe sind verschieden breit. Die Wahl
@@ -254,7 +254,7 @@
      eine Füllung und deutlich genug, um ihn von den Reitern darüber und
      darunter zu unterscheiden. Monospace, damit „Sep 26" und „Mai 26"
      gleich breit sind und die Reihe beim Wechseln nicht springt. */
-  .saisonwahl{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;
+  .saisonwahl{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
     margin:0 0 12px;padding:1px 2px 3px}
   .saisonwahl::-webkit-scrollbar{display:none}
   .saisonwahl button{flex:0 0 auto;display:flex;align-items:center;gap:5px;

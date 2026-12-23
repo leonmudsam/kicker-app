@@ -146,7 +146,7 @@
      rechnet anders, der Test war grün. Jetzt sind es zwei leere Glieder
      des Bands, deren Breite gegen den Scrollbereich rechnet (cqw), nicht
      gegen das Band; davor ein Rückfall über die Breite des Fensters. */
-  .lb-karus{overflow-x:auto;scrollbar-width:none;margin-top:10px;container-type:inline-size;
+  .lb-karus{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-top:10px;container-type:inline-size;
     scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
   .lb-karus::-webkit-scrollbar{display:none}
   .lb-k-band{display:flex;width:max-content;padding:4px 0 2px}
