@@ -2288,14 +2288,6 @@ function _rowToStory(r){
 // Stories werden nur eingefügt (ON CONFLICT DO NOTHING): die Datenbank
 // erlaubt kein Ändern einer Zeile, und eine veröffentlichte bleibt, wie sie
 // ist [§C33]. Was wächst, wächst als neue Fassung (`_tafelFassung`).
-function _storyStableJson(v){
-  if(Array.isArray(v)) return '[' + v.map(_storyStableJson).join(',') + ']';
-  if(v && typeof v === 'object'){
-    if(v instanceof Date) return JSON.stringify(v.toISOString());
-    return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + _storyStableJson(v[k])).join(',') + '}';
-  }
-  return JSON.stringify(v);
-}
 async function _uploadNewStoriesToDb(stories, bestand){
   if(!stories || !stories.length) return;
   const bekannt = new Set((Array.isArray(bestand) ? bestand : []).map(s => s.id));

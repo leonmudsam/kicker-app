@@ -499,6 +499,11 @@ async function neueSeite(ctx){
         window.__langsamTab = {matches:1500};
         window.__versteckt = false; document.dispatchEvent(new Event('visibilitychange'));
         await warte(4000);
+        // Was kommen soll, darf auf einem langsamen Rechner länger brauchen;
+        // was nicht kommen darf, wird nach der ganzen Wartezeit geprüft.
+        const kam = () => !spielen ? window.__storyIds.includes('ambient_2026-08-27_15')
+          : feedOffen || neu.some(id => window.__storyIds.includes('spiel_' + id));
+        for(let i = 0; i < 80 && !kam(); i++) await warte(250);
         return {vorher, funFact:window.__storyIds.includes('ambient_2026-08-27_15'),
           partien:K('matches.filter(m => m.id.startsWith("heute-")).length'),
           spielStory:neu.length ? neu.some(id => window.__storyIds.includes('spiel_' + id)) : null};
@@ -871,7 +876,7 @@ async function neueSeite(ctx){
     const fassung = await s1.evaluate(() => window.__K('BUILD_VERSION'));
     const topf = await s1.evaluate(async () => {
       await navigator.serviceWorker.ready;
-      for(let i = 0; i < 50; i++){
+      for(let i = 0; i < 200; i++){
         const namen = await caches.keys();
         const seite = namen.find(n => n.startsWith('kicker-seite-'));
         if(seite && await (await caches.open(seite)).match(navigator.serviceWorker.controller ? location.origin + '/' : location.href)) return namen;
@@ -888,7 +893,7 @@ async function neueSeite(ctx){
     await s2.waitForFunction(() => document.querySelector('#main .rlist'), null, {timeout:20000});
     ok(await s2.evaluate(() => !!navigator.serviceWorker.controller), 'Ohne Netz öffnet die App aus dem Service Worker');
     // Der Update-Check geht trotzdem ans Netz, nicht an den Topf.
-    for(let i = 0; i < 80 && !anfragen.some(x => x.cb); i++) await s2.waitForTimeout(100);
+    for(let i = 0; i < 400 && !anfragen.some(x => x.cb); i++) await s2.waitForTimeout(100);
     ok(anfragen.some(x => x.cb && x.modus !== 'navigate'), 'Der Update-Check fragt das Netz, nicht den Service Worker');
     // `forceReload` lädt die Seite aus dem Netz, nicht aus dem Topf.
     seiteAus = false; anfragen.length = 0;

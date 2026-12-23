@@ -393,7 +393,7 @@ function vSettings(){
         <button class="btn ghost sm" id="forceReloadBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Neu laden</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:10px">
-        Neue Fassungen kommen von selbst. Fehlt etwas, hilft „Neu laden".
+        Neue Fassungen kommen von selbst. Fehlt etwas, hilft „Neu laden“.
       </p>
     </div>
 `;

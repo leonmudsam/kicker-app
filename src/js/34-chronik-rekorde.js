@@ -217,7 +217,6 @@ function _chronicleCtx(bisMs){
   // „Der Tagesabschluss" wertete die jüngste Partie als die letzte des Tages.
   // Zu ist ein Tag für den Stand, nach dem gefragt wird, nicht für die Uhr.
   const tagZu = day => _tagZu(day, bisMs || Date.now());
-  const pm = pmap();
   const P = {};
   const run = {}, runL = {};              // laufende Sieg-/Niederlagenserie
   const runStart = {}, runLStart = {};

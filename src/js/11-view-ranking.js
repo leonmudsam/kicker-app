@@ -611,7 +611,7 @@ function _vRankingCore(){
   // links Silber, rechts Bronze [§C26].
   const hofList=activePlayers().map(p=>({p, globalElo:getGlobalElo(p.id), e:getGlobalElo(p.id), s:_allStats[p.id]||playerStats(p.id)})).sort((a,b)=>rangFolge(_rz(a), _rz(b)));
   const hofTop = hofList.filter(x => x && x.s && x.s.games > 0).slice(0, 3);
-  let hofHtml='', hofPodsHtml='';
+  let hofHtml='';
   if(hofTop.length){
     const METALL = ['gold','silber','bronze'];
     const karte = (entry, platz) => {
@@ -668,16 +668,6 @@ function _vRankingCore(){
     }</div>`;
   }
 
-  // Peak-Elo, Meiste Siege und Beste Siegrate standen hier als drei Karten
-  // über dem Podest — und noch einmal als Kacheln im Awards-Tab. Zweimal
-  // dieselbe Zahl auf zwei Seiten heißt: eine davon ist überflüssig, und die
-  // Ewige Tafel ist die Rangliste, nicht die Bestenliste. Die Kacheln bleiben
-  // dort, wo Bestwerte hingehören.
-  // Die Blätter, die diese Karten einmal geöffnet haben, hingen an
-  // data-toplist — und das vergibt seitdem niemand mehr. Peak-Elo,
-  // Saison-Titel, Meiste Siege und Beste Siegquote waren damit fünf
-  // unerreichbare Ansichten; sie sind entfernt.
-
   return `
     <div class="view-head"><h2>Ewige Tafel ${hilfeKnopf('liga')}</h2><p>Karriere-Elo über ${
       seasons.length} Saison${seasons.length===1?'':'s'} · ${tausender(matches.length)} Partien</p></div>
@@ -688,7 +678,6 @@ function _vRankingCore(){
       <div class="s"><div class="v num">${tausender(matches.length)}</div><div class="l">Partien</div></div>
       <div class="s"><div class="v num">${top||'–'}</div><div class="l">Top-Elo</div></div>
     </div>`}
-    ${hofPodsHtml}
     ${metrikLeisteHtml('all')}
     ${list.length ? `<div class="rlist"${bilanzSpalte(list.map(x=>`${x.s.wins}–${x.s.losses}`))}>${rows}</div>` : emptyState('search','Kein Spieler gefunden.')}
     <button class="btn ghost sm" id="addPlayerBtn" style="margin-top:14px">+ Spieler anlegen</button>`;

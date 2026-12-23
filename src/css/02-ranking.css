@@ -69,7 +69,6 @@
   .form-dots{display:flex;gap:3px;margin-top:4px}
   .form-dots .dot{width:7px;height:7px;border-radius:50%}
   .form-dots .dot.w{background:var(--acid)}.form-dots .dot.l{background:var(--red)}
-  .rank-gap{font-size:9px;color:var(--muted);text-align:center;padding:2px 0;font-family:'Sometype Mono',monospace}
   /* Die Grundform jedes Gesichts. Es gab nur Regeln je Behälter (.rrow,
      .nf-face-paar, .rcp-av …), und wo ein Avatar ohne eigenen Behälter
      stand — der Halter einer Rekordkarte, eine Zeile im Blatt —, war er ein
@@ -133,20 +132,6 @@
   .chip.atk{background:rgba(255,120,73,.16);color:var(--orange)}
   .chip.def{background:rgba(86,180,232,.16);color:var(--blue)}
   .perf-up{color:var(--acid);font-size:11px} .perf-dn{color:var(--red);font-size:11px}
-  .champ-banner{background:linear-gradient(135deg,rgba(247,207,74,.10),rgba(190,242,100,.03));
-    border:1px solid rgba(247,207,74,.22);border-radius:var(--r);padding:22px 18px;margin-bottom:10px;text-align:center;position:relative;overflow:hidden}
-  .champ-banner::before{content:"";position:absolute;right:-12px;top:50%;width:120px;height:120px;
-    transform:translateY(-50%);opacity:.08;
-    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f7cf4a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><path d='M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM5 9a2 2 0 01-2-2V5h4M19 9a2 2 0 002-2V5h-4'/></svg>") center/contain no-repeat}
-  .champ-label{font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:var(--gold);font-weight:700}
-  .champ-name{font-family:'Archivo Black',sans-serif;font-size:26px;margin:6px 0 4px;letter-spacing:-.02em}
-  .champ-detail{font-size:12px;color:var(--ink2);font-family:'Sometype Mono',monospace}
-  .team-season-card{background:linear-gradient(135deg,rgba(86,180,232,.06),rgba(167,139,250,.03));
-    border:1px solid rgba(86,180,232,.18);border-radius:var(--r);padding:16px;margin-bottom:10px;text-align:center;position:relative;overflow:hidden}
-  .team-season-card::before{content:"";position:absolute;right:-10px;top:50%;width:88px;height:88px;
-    transform:translateY(-50%);opacity:.08;
-    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356b4e8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'><circle cx='9' cy='7' r='3'/><circle cx='17' cy='9' r='2.5'/><path d='M3 20v-1a6 6 0 0112 0v1M15 20v-1a5 5 0 015-1'/></svg>") center/contain no-repeat}
-  .season-countdown{text-align:center;font-size:11px;color:var(--muted);padding:6px 0 10px;font-family:'Sometype Mono',monospace}
 
   /* === [§C6] SAISON-ÜBERSICHT REDESIGN === */
   /* Fortschritts-Balken */
@@ -344,7 +329,6 @@
   .rrow.held .held-label{font-family:'Sometype Mono',monospace;font-size:9px;
     font-weight:700;letter-spacing:.18em;text-transform:uppercase;
     color:var(--gold);margin-bottom:2px}
-  .rrow.held .rmeta .held-gd{color:var(--muted)}
   .rrow.held.leer{opacity:.65}
   .rrow.held .held-av-leer{width:52px;height:52px;border-radius:50%;flex:0 0 auto;
     background:var(--surface3);color:var(--muted);display:grid;place-items:center;

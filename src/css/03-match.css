@@ -14,7 +14,7 @@
   .slot:last-child{margin-bottom:0}
   .slot .psel{flex:1;min-width:0}
   .slot .possel{flex:0 0 96px}
-  select,.fld{width:100%;font-family:inherit;font-size:13.5px;background:var(--bg2);
+  select{width:100%;font-family:inherit;font-size:13.5px;background:var(--bg2);
     border:1px solid var(--line);color:var(--ink);padding:12px 11px;border-radius:11px;outline:none;
     appearance:none;-webkit-appearance:none;cursor:pointer;transition:.18s}
   select:focus{border-color:var(--acid2)}
@@ -36,12 +36,7 @@
   .combo-opt:active,.combo-opt.hl{background:var(--surface3)}
   .combo-opt .ce{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--muted)}
   .combo-opt.empty{color:var(--muted);cursor:default;justify-content:center}
-  .input-mode{display:flex;gap:6px;margin-bottom:10px}
-  .input-mode button{flex:1;font-family:inherit;font-size:11px;font-weight:600;color:var(--muted);
-    background:var(--bg2);border:1px solid var(--line);padding:7px;border-radius:9px;cursor:pointer}
-  .input-mode button.on{background:var(--surface3);color:var(--ink)}
 
-  /* eintippbarer Score */
   .sval-input{font-family:'Archivo Black',sans-serif;font-size:30px;width:54px;text-align:center;
     background:var(--bg2);border:1px solid var(--acid2);border-radius:10px;color:var(--ink);
     outline:none;padding:2px 0;-moz-appearance:textfield}

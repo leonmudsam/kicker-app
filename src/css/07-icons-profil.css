@@ -29,16 +29,6 @@
   .zk.viol  {--zt:var(--purple);--ztr:167,139,250}
   .zk.bronze{--zt:var(--bronze);--ztr:192,132,87}
 
-  /* Medaillen-Badge (Top-3) – ersetzt 🥇🥈🥉 */
-  .medal-b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:6px;
-    font-family:'Archivo Black',sans-serif;font-size:10px;line-height:1;
-    background:var(--surface3);color:var(--ink2);letter-spacing:0}
-  .medal-b.m1{background:rgba(247,207,74,.18);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(247,207,74,.3)}
-  /* Silber und Bronze — vorher trugen Platz 2 und 3 fast denselben Ton
-     bzw. Orange, das seit [§C26] der Siegesserie gehört. */
-  .medal-b.m2{background:rgba(194,201,208,.13);color:var(--silber);box-shadow:inset 0 0 0 1px rgba(194,201,208,.28)}
-  .medal-b.m3{background:rgba(192,132,87,.15);color:var(--bronze);box-shadow:inset 0 0 0 1px rgba(192,132,87,.32)}
-
   /* Das Zeichen neben dem Namen: ein, zwei oder drei Tropfen für die
      laufende Niederlagenserie. Die Siegesserie hatte hier eine Flamme und
      eine eigene Farbe — sie brennt jetzt am Avatar [§C26], und was hier
@@ -56,10 +46,6 @@
      gehört seit [§C26] der Siegesserie. */
   .pos-chip.atk,.pos-chip.def{color:inherit}
 
-  /* Rang-Tier Icon-Container (👑🥇🥈🥉 -> SVG) */
-  .tier-ic{display:inline-grid;place-items:center;width:18px;height:18px;color:inherit}
-  .tier-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;
-    stroke-linecap:round;stroke-linejoin:round}
 
   /* Lock/Settings-Button – Inhalt jetzt SVG */
   .lock-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;
@@ -70,10 +56,6 @@
   .ee.svg-ic svg{width:48px;height:48px;stroke:currentColor;fill:none;
     --strich:1.75;stroke-linecap:round;stroke-linejoin:round}
 
-  /* Award-Card mit SVG-Icon (override emoji font-size) */
-  .award .emoji.svg-ic{color:inherit}
-  .award .emoji.svg-ic svg{width:22px;height:22px;stroke:currentColor;fill:none;
-    --strich:1.75;stroke-linecap:round;stroke-linejoin:round}
 
   /* Trophäen-Karten im Profil – kleinere SVGs statt 34px Emoji */
   /* Der Schein ist ein Lichthof hinter dem Zeichen, kein `filter`. */
@@ -96,25 +78,12 @@
   .pp-sec-title .l .ic.svg-ic svg{width:14px;height:14px;stroke:currentColor;fill:none;
     stroke-linecap:round;stroke-linejoin:round}
 
-  /* Mate/Fav-Row Icons */
-  .pp-r .l .ic.svg-ic{display:inline-grid;place-items:center;width:13px;height:13px;color:var(--ink2);margin-right:4px;vertical-align:-2px}
-  .pp-r .l .ic.svg-ic svg{width:13px;height:13px;stroke:currentColor;fill:none;
-    stroke-linecap:round;stroke-linejoin:round}
 
   /* Inline-Position-Tag */
   .lf .ic.svg-ic, .rt .ic.svg-ic{display:inline-grid;place-items:center;width:11px;height:11px;vertical-align:-1px}
   .lf .ic.svg-ic svg, .rt .ic.svg-ic svg{width:11px;height:11px;stroke:currentColor;fill:none;
     stroke-linecap:round;stroke-linejoin:round}
 
-  /* Match-Highlight im Verlauf */
-  .match-trophy.svg-ic{display:inline-grid;place-items:center;width:22px;height:22px;color:var(--gold)}
-  .match-trophy.svg-ic svg{width:22px;height:22px;stroke:currentColor;fill:none;
-    --strich:1.75;stroke-linecap:round;stroke-linejoin:round}
-  .match-small.svg-ic{display:inline-grid;place-items:center;width:14px;height:14px;vertical-align:-2px}
-  .match-small.svg-ic.win{color:var(--gold)}
-  .match-small.svg-ic.tie{color:var(--ink2)}
-  .match-small.svg-ic svg{width:14px;height:14px;stroke:currentColor;fill:none;
-    stroke-linecap:round;stroke-linejoin:round}
 
   /* ════════════════════════════════════════════════════════════
      ─── PLAYER PROFILE — V3 OVERHAUL ───
@@ -1567,9 +1536,6 @@
   .nd-vf-b i{display:block;height:100%;border-radius:999px;background:var(--silber);
     opacity:.6}
   .nd-vf-z b{flex:0 0 auto;font-family:'Archivo Black',sans-serif;font-size:14px;color:var(--ink2)}
-  /* Eine Wertung ist ein Name, keine Zahl: sie darf kuerzen statt zu sprengen. */
-  .nd-vf-z b.nd-vf-t{font-family:inherit;font-size:11px;font-weight:600;color:var(--gold);
-    max-width:44%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .nd-vf-z.hat b{color:var(--gold)}
 
   /* Das Blatt setzt fort, was die Karte angefangen hat: dasselbe Motiv,
@@ -1940,7 +1906,6 @@
   .pp-del button svg{width:13px;height:13px;stroke:currentColor;fill:none;
     stroke-linecap:round;stroke-linejoin:round}
   /* ─── ENDE PLAYER PROFILE V3 OVERHAUL ─── */
-
 
 
   /* ─── Das Karriereende [§C40] ───────────────────────────────────────

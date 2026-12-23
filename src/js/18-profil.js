@@ -110,15 +110,7 @@ function showPlayer(id){
   const kachelZahl = t => `<div class="v" style="--z:${String(t).replace(/&nbsp;/g, ' ').length}">${t}</div>`;
   const atkWr=s.atkWr!==null?Math.round(s.atkWr*100):null;
   const defWr=s.defWr!==null?Math.round(s.defWr*100):null;
-  // Saison-Platzierung: nur Spieler mit Spielen IN DIESER SAISON werden gerankt.
-  // Wer 0 Saison-Spiele hat, bekommt keinen #-Badge.
-  // Sortierung: Saison-Elo (gSim.elo enthält nach Saison-Reset die aktuelle Saison-Elo).
   const gSim=getGlobalSim();
-  // Der Monat ist ein Zeitraum [§C40]: derselbe Platz wie in der Liga.
-  const rankedSeason=players.filter(x=>sichtbar(x))
-    .filter(x=>(gSim.playedSeason[x.id]||0)>0)
-    .sort((a,b)=>(gSim.elo[b.id]??cfg.start_elo)-(gSim.elo[a.id]??cfg.start_elo));
-  const rank=rankedSeason.findIndex(x=>x.id===id)+1;
   const streak=s.curStreak;
   // Eine Lage für Profil, Rollen und Info-Blatt [§C44].
   const posLage=positionsLage(posPerfFrom(id,matches));
@@ -325,12 +317,11 @@ function showPlayer(id){
     .replace('ä','a').replace('ö','o').replace('ü','u')) : '';
 
   // Perzentil-Berechnung
-  let percentileTxt = '', percentilePct = 0;
+  let percentileTxt = '';
   if(rInfo){
     const pct = rangPerzentil(id);
     if(pct > 0){
       percentileTxt = 'Top ' + Math.ceil(pct) + '\u00A0%';
-      percentilePct = pct;
     }
   }
 
@@ -383,7 +374,6 @@ function showPlayer(id){
     <div class="pp-seasons" id="ppSeasonsRail">
       ${seasonHistory.map((sn, si)=>{
         const cls = sn.place===1?'gold':sn.place===2?'silver':sn.place===3?'bronze':'';
-        const medal = sn.place>=1&&sn.place<=3 ? medalB(sn.place-1) : '';
         const eloCls = sn.eloDelta>=0?'pos':'neg';
         const eloTxt = (sn.eloDelta>=0?'+':'−')+Math.abs(sn.eloDelta);
         return `<div class="pp-sn ${cls}">

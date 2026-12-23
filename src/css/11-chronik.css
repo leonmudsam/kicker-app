@@ -189,13 +189,6 @@
   .chron-more:active{transform:scale(.99);background:var(--surface)}
   .chron-more svg{width:14px;height:14px;transition:transform .18s ease}
   .chron-more.open svg{transform:rotate(180deg)}
-  .chron-honors{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
-  .chron-honor{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;
-    padding:4px 11px;border-radius:20px;color:var(--tt);
-    background:rgba(var(--ttr),.10);border:1px solid rgba(var(--ttr),.4)}
-  .chron-honor .i{display:flex}
-  .chron-honor .i svg{width:13px;height:13px}
-  .chron-honor b{font-family:'Sometype Mono',monospace;font-size:10px;opacity:.75}
 
   /* Liga-Chronik-Matrix */
   /* Die Matrix steht in einer Karte: frei auf dem Grund stand sie wie eine
@@ -347,21 +340,6 @@
   /* Die Zahlenreihe im Chronik-Blatt steht direkt unter der Bedingung. */
   .chron-hero + .rcp-z{margin:-2px 0 12px}
 
-  /* Einstieg in die Liga-Chronik (Awards-Tab) */
-  .chron-entry{display:flex;align-items:center;gap:12px;background:var(--surface);
-    border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;
-    margin-bottom:14px;cursor:pointer}
-  .chron-entry:active{transform:scale(.99)}
-  .chron-entry .ce-ic{width:38px;height:38px;flex:0 0 auto;border-radius:12px;
-    background:rgba(247,207,74,.13);color:var(--gold);
-    display:flex;align-items:center;justify-content:center}
-  .chron-entry .ce-ic svg{width:19px;height:19px}
-  .chron-entry .ce-b{flex:1;min-width:0}
-  .chron-entry .ce-t{font-size:13.5px;font-weight:700;color:var(--ink)}
-  .chron-entry .ce-s{font-size:11px;color:var(--muted);font-family:'Sometype Mono',monospace}
-  .chron-entry .ce-marks{display:flex;gap:4px;align-items:center}
-  .chron-entry .ce-marks .mk{width:16px;height:16px;display:flex}
-  .chron-entry .ce-marks .mk svg{width:16px;height:16px}
 
   /* Titel-Marke neben dem Namen (Rangliste) */
   /* Ihr Schein ist ein Lichthof dahinter, kein `filter`: die Marke steht in

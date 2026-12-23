@@ -113,7 +113,6 @@ function _awardRankingsUncached(period, sid){
       // ── NEUE AWARDS v3 ──
       // myExp: Wahrscheinlichkeit dieses Teams zu gewinnen (vor dem Match)
       const myExp = onA ? expA : (1 - expA);
-      const goalDiff = Math.abs(gf - ga);
 
       for(let p=0; p<2; p++){
         const id = [p1,p2][p];
@@ -687,7 +686,6 @@ function _computeCarry(ms, snapMap){
 
 function _computeSolo(ms, snapMap, dabei){
   const result={};
-  const allActivePlayers=players.filter(dabei);
   for(let i=0; i<ms.length; i++){
     const m=ms[i];
     const snap=snapMap[m.id]; if(!snap)continue;
@@ -920,7 +918,6 @@ function _vAwardsCore(){
     </div>
     ${seasonPicker}`;
   const R=awardRankings(awPeriod);
-  const pl=awPeriodLabel();
   if(!R.counts.matches)
     return `${periodBar}${emptyState('trophy', awPeriod==='week' ? 'In dieser Woche noch keine Partie. Mit der ersten beginnen die Awards der Woche.'
       : 'In dieser Saison noch keine Partie. Mit der ersten beginnen die Awards der Saison.')}`;

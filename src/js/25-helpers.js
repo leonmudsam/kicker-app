@@ -271,8 +271,8 @@ const HILFE = {
     'Vier Spieler wählen, zwei je Team, einer im Sturm und einer in der Abwehr.',
     'Dann die Tore beider Teams eintragen. Die Vorschau zeigt schon vor dem Speichern, wie sich die Elo ändert.']},
   formel: {titel:'Die Elo-Formel', absaetze:[
-    'Die Regler bestimmen, wie stark eine Partie die Elo verändert. Was jeder tut, steht unter „So wirken die Regler".',
-    'Eine Änderung gilt nur für <b>neue Partien</b>. „Alle Partien neu berechnen" ändert auch die alten.',
+    'Die Regler bestimmen, wie stark eine Partie die Elo verändert. Was jeder tut, steht unter „So wirken die Regler“.',
+    'Eine Änderung gilt nur für <b>neue Partien</b>. „Alle Partien neu berechnen“ ändert auch die alten.',
     'Sicherung und Export speichern eine Kopie der Liga als Datei.']},
 };
 function hilfeKnopf(key){

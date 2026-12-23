@@ -364,7 +364,10 @@ const ok = (c, msg, det) => {
       const [i, g] = f.split(',').map(Number);
       const vorher = bildVon(i);
       document.querySelector('#lbAlle [data-lbfeld="' + f + '"]').click();
+      // Auf den Stand warten und nicht auf eine feste Zeit: unter Last war
+      // die Leiter nach 700 ms noch unterwegs zum Feld.
       await warte(700);
+      for(let t = 0; t < 40 && !(k[i].classList.contains('fokus') && k[i].querySelector('[data-lbgrad="' + g + '"].zeigt')); t++) await warte(100);
       const zeigt = k[i].querySelector('[data-lbgrad].zeigt');
       out.schritte.push({f, fokus: k.findIndex(x => x.classList.contains('fokus')),
         zeigt: zeigt ? +zeigt.getAttribute('data-lbgrad') : null,
@@ -1775,6 +1778,7 @@ const ok = (c, msg, det) => {
       // Die Laufbahn: jeder Posten einer Auszeichnung öffnet sie über dem Blatt.
       K(`sheetNav(() => showLaufbahn(${JSON.stringify(out.pid)}))`); await warte(500);
       const sheet = document.getElementById('sheet');
+      for(let t = 0; t < 40 && !sheet.querySelector('.lb-grp'); t++) await warte(100);
       const lb = [...sheet.querySelectorAll('.lb-grp')].find(g => /Auszeichnungen/.test(g.textContent));
       const posten = lb ? [...lb.querySelectorAll('.lb-q:not(.leer)')] : [];
       out.lb = posten.length; out.lbMarkiert = posten.filter(x => x.dataset.bp && x.dataset.bpPid === out.pid).length;

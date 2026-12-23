@@ -99,10 +99,6 @@
   .aw-winner-av:not(.has-emoji){font-family:'Archivo Black',sans-serif;font-size:26px;color:var(--ink)}
   .aw-winner-av.has-emoji{background:var(--surface3);color:inherit}
   .aw-winner.shame .aw-winner-av{background:linear-gradient(155deg,#3a2528,#231518);filter:saturate(.8)}
-  /* Der Held trägt jetzt das Wappen statt eines nackten Kreises [§C27].
-     Der Reif bringt seinen eigenen Rand mit — ein zweiter Ring darum wäre
-     einer zu viel, also steht hier nur die Lage. */
-  .aw-winner-rav{position:relative;z-index:1}
   .aw-winner-pair{display:flex;align-items:center;position:relative;z-index:1}
   .aw-winner-pair .aw-winner-av{width:64px;height:64px;font-size:30px}
   .aw-winner-pair .aw-winner-av+.aw-winner-av{margin-left:-16px;border-color:rgb(var(--c,247,207,74))}
@@ -123,12 +119,6 @@
     margin-top:8px;font-weight:700;letter-spacing:.04em;position:relative;z-index:1}
   .aw-winner-val b{font-family:'Archivo Black',sans-serif;font-size:18px;
     letter-spacing:-.01em;font-weight:normal}
-  .aw-winner-meta{font-size:11px;color:var(--muted);margin-top:6px;
-    font-family:'Sometype Mono',monospace;position:relative;z-index:1}
-  .aw-winner-tie-hint{display:inline-block;margin-top:10px;
-    font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;color:var(--muted);
-    background:var(--surface3);padding:3px 9px;border-radius:6px;
-    letter-spacing:.1em;text-transform:uppercase;position:relative;z-index:1}
 
   /* ─── Shared Hero: mehrere Spieler/Teams teilen sich #1 ─── */
   .aw-winner.shared{cursor:default;padding:18px 14px 16px}
@@ -159,23 +149,6 @@
   .aw-winner.shame .aw-winner-tied-entry{background:rgba(220,38,38,.05);border-color:rgba(220,38,38,.2)}
   .aw-winner.shame .aw-winner-tied-entry:active{background:rgba(220,38,38,.10)}
 
-  /* ═══ POTW: Wieder-Öffnen-Button in der Wochenliga ═══ */
-  .potw-recap-btn{display:flex;align-items:center;gap:12px;width:100%;
-    background:linear-gradient(135deg,rgba(247,207,74,.13),rgba(247,207,74,.03) 60%,var(--surface));
-    border:1px solid rgba(247,207,74,.32);border-radius:14px;
-    padding:11px 14px;margin-bottom:12px;cursor:pointer;
-    font-family:inherit;color:var(--ink);text-align:left;transition:.16s;position:relative;overflow:hidden}
-  .potw-recap-btn:active{transform:scale(.99);background:linear-gradient(135deg,rgba(247,207,74,.18),rgba(247,207,74,.05) 60%,var(--surface2))}
-  .potw-recap-btn::before{content:"";position:absolute;top:-20px;right:-20px;width:80px;height:80px;
-    background:radial-gradient(circle,rgba(247,207,74,.13),transparent 65%);pointer-events:none}
-  .potw-recap-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
-    background:rgba(247,207,74,.16);color:var(--gold);flex-shrink:0;position:relative;z-index:1}
-  .potw-recap-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;--strich:1.75;stroke-linecap:round;stroke-linejoin:round}
-  .potw-recap-text{flex:1;min-width:0;position:relative;z-index:1}
-  .potw-recap-label{font-family:'Archivo Black',sans-serif;font-size:13.5px;letter-spacing:-.01em;line-height:1.1}
-  .potw-recap-sub{font-size:10px;color:var(--muted);margin-top:3px;font-family:'Sometype Mono',monospace;letter-spacing:.04em}
-  .potw-recap-arrow{color:var(--muted);flex-shrink:0;display:grid;place-items:center;position:relative;z-index:1}
-  .potw-recap-arrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 
   /* ============ [§C21] SAISON-POSITIONSVERLAUF ============ */
   /* Bottom-Sheet mit Liniendiagramm: Tabellenposition jedes Saison-Spielers
@@ -303,5 +276,3 @@
     background:var(--surface);border:1px solid var(--line);border-radius:14px;
     font-size:13px;font-family:'Sometype Mono',monospace}
   .posv-empty-title{color:var(--ink);font-family:'Archivo Black',sans-serif;font-size:15px;margin-bottom:6px}
-
-

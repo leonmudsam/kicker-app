@@ -244,7 +244,7 @@ function teamDetail(p1,p2){
   // Mit der Version im Schlüssel wächst der Topf sonst über jede Version mit.
   _topfDeckel(_cache._teamDetail, 80);
 
-  let wins=0,losses=0,gf=0,ga=0,eloDelta=0;
+  let wins=0,losses=0,gf=0,ga=0;
   const oppStats={}; // einzelner Gegnerspieler → {g,w}
   const teamMatches=[]; // Matches in denen das Duo zusammen gespielt hat
   let biggestWin=null, biggestLoss=null, biggestUpset=null;

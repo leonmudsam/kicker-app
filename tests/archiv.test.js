@@ -84,7 +84,6 @@ K.eval(`
     s.top_elo=JSON.stringify(top.slice(0,3)); s.player_id=top[0]?top[0].id:null;
   });
   invalidateCache();
-  unlocked = true;
 `);
 
 let fails = 0, checks = 0;

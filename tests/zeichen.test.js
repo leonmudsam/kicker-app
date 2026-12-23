@@ -1516,6 +1516,9 @@ const ok = (c, msg, det) => {
       for(const [n, auf, sc] of FUSS){
         await lh.K(`closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};0`);
         await lh.page.waitForTimeout(800);
+        // Solange das Fenster fährt, trägt der Fuß kein Glas (`faehrt`): unter
+        // Last dauerte das länger als 800 ms, und die Knöpfe galten als deckend.
+        for(let i = 0; i < 40 && await lh.page.evaluate(sc => { const c = document.querySelector(sc); return !!c && c.classList.contains('faehrt'); }, sc); i++) await lh.page.waitForTimeout(100);
         for(const anteil of [0, .5]){
           const f = await lh.page.evaluate(([sc, anteil]) => {
             const c = document.querySelector(sc), bg = c && c.closest('.sheet-bg, .nd-bg, .bp-bg');

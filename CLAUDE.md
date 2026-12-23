@@ -129,7 +129,7 @@ Daraus folgen drei harte Regeln:
    `12-insignium.css` stehen, sonst kippt das Wappen in der Ranglistenzeile.
 3. **Ein Bezeichner darf nur einmal auf oberster Ebene stehen.** Getrennte
    Dateien sehen unabhängig aus, teilen sich nach dem Zusammensetzen aber
-   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1733**) — und schlägt auch an, wenn einer
+   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1731**) — und schlägt auch an, wenn einer
    davon nirgends mehr gerufen wird.
 
 ---
@@ -202,7 +202,7 @@ ihn dort ein — im selben Commit.
 | 1 Drift | `index.html` oder `sw.js` wurde direkt bearbeitet statt `src/` (oder nicht kopiert) |
 | 2 Parser | Syntaxfehler an einer Dateigrenze — sonst erst im Browser sichtbar |
 | 3 CSS-Klammern | eine offene `{` am Dateiende frisst still die nächste Datei |
-| 4 Bezeichner | derselbe Name auf oberster Ebene in zwei Dateien — **oder** ein Name, den niemand mehr ruft |
+| 4 Bezeichner | derselbe Name auf oberster Ebene in zwei Dateien — **oder** ein Name, den niemand mehr ruft, eine CSS-Klasse, die kein Markup trägt, ein Keyframe, den niemand spielt |
 | 5 Fingerabdruck | die Auslieferung trägt eine Version, die nicht zu ihrem Inhalt gehört, oder `sw.js` eine andere Fassung als die Seite — dann erfährt kein Gerät von einer neuen Fassung |
 | 6 Arbeitsanweisung | diese Datei, die Landkarte (JS und CSS), der Baum oder die Tabelle der Suiten in `tests/README.md` nennen eine Datei nicht, die es gibt, eine, die es nicht gibt, oder eine Zahl, die nicht stimmt |
 | 7 Verweise | ein Kürzel `§Cnn`, ein Link oder ein Pfad in der Doku zeigt auf etwas, das es nicht gibt, ein Gesetz wird nirgends im Code zitiert, eine Abschnittsnummer `§n.m` steht zweimal im Code, ein Zitat `[§n.m]` zeigt auf keinen Abschnitt, oder einem Gesetz fehlt `## Regel`, `## Stellen` oder eine `## Prüfung`, die eine bestehende Suite nennt |
@@ -339,7 +339,9 @@ Kürzel wie `§5.2` Abschnitte im Code; beide stehen in
    zeigt, was zuletzt geändert wurde; jede Nachricht nennt, was vorher
    falsch war. Beides zusammen ist der Stand, den keine Sitzung im Kopf hat.
 1. `docs/architektur.md` lesen. Das Inhaltsverzeichnis aller Doku steht in
-   `docs/README.md`, die Abschnitte jeder Code-Datei in `docs/anker.md`.
+   `docs/README.md`; in `docs/anker.md` steht jeder Abschnitt und jede
+   Zwischenüberschrift (`// ── Titel ──`) des Codes unter ihrer Datei: dort
+   das Wort suchen, dann die Überschrift in der Datei.
 2. Die Datei, die du ändern willst, **ganz** lesen. Viele Kommentare halten
    Entscheidungen fest, die schon einmal rückgängig gemacht wurden.
 3. Prüfen, ob es das Bauteil schon gibt (§C27), bevor du ein neues baust.
@@ -462,7 +464,7 @@ Immer im **selben Commit** wie die Änderung, die sie auslöst:
 | Datei in `src/js/` kommt dazu | §3 Landkarte — Wächter 6 besteht darauf |
 | Testsuite kommt dazu; Zahl der Checks ändert sich | `tests/README.md` |
 | Datei in `tools/` oder Hilfsdatei in `tests/` kommt dazu | §2 Baum — Wächter 6 besteht darauf |
-| Banner im Code kommt dazu oder ändert sich | `node tools/doku.mjs` — Wächter 8 besteht darauf |
+| Banner oder Zwischenüberschrift im Code kommt dazu oder ändert sich | `node tools/doku.mjs` — Wächter 8 besteht darauf |
 | Zahl der Bezeichner ändert sich | §2, letzter Absatz |
 | Gestaltungsgesetz kommt dazu, ändert sich, fällt weg | seine Datei in `docs/gesetze/` (oben Regel, Stellen, Prüfung; darunter die Herleitung), der Index in §6 |
 | Zustandsvariable kommt dazu oder ändert ihr Zurücksetzen | `docs/laufzeit.md` |

@@ -178,6 +178,36 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     const seit = await J(`(() => { const s = i => belegVerlaufHtml({labels:['Jul', 'Aug', 'heute'], seit:i, reihen:[{name:'A', werte:[1, 2, 3], texte:['1', '2', '3']}]}).match(/vorn seit [^<]*/)[0]; return [s(1), s(2)]; })()`);
     ok(seit[0] === 'vorn seit Aug' && seit[1] === 'vorn seit diesem Monat', 'Wer im laufenden Monat vorbeizog, steht vorn „seit diesem Monat" und nicht „seit heute"', seit.join(' · '));
 
+    const lauf = await J(`(() => { const o = {duos:0, laengste:0, doppelt:[]}, paare = new Set();
+      matches.forEach(m => { paare.add([m.a1, m.a2].sort().join('|')); paare.add([m.b1, m.b2].sort().join('|')); });
+      [...paare].slice(0, 40).forEach(p => { showTeam(...p.split('|')); const k = document.querySelector('#sheet .duo-kz-k:last-child'); if(!k) return;
+        const w = k.querySelector('.duo-kz-w').textContent, u = k.querySelector('.duo-kz-s').textContent, kopf = w.match(/^(\\d+)(Sieg|Niederlage)/); if(!kopf) return;
+        o.duos++; if(/^längste Serie/.test(u)) o.laengste++;
+        if(new RegExp('(^|\\\\D)' + kopf[1] + ' ' + kopf[2]).test(u)) o.doppelt.push(w + ' / ' + u); });
+      closeSheet(true); return o; })()`);
+    ok(lauf.duos > 5 && lauf.laengste > 0 && !lauf.doppelt.length, 'Ist die laufende Serie eines Duos die längste, nennt die Kachel die Zahl nur einmal', JSON.stringify(lauf));
+    // Eine Zeile mit „ braucht ihr “: am Zeilenende stand oft das gerade Zeichen
+    // der Tastatur. Muster in eckigen oder runden Klammern sind keine Texte.
+    const schief = require('fs').readFileSync(require('./ziel.js'), 'utf8').split('\n')
+      .filter(z => !/\[„|\(„/.test(z) && z.split('„').length !== z.split('“').length).map(z => z.trim().slice(0, 90));
+    ok(schief.length === 0, 'Jedes geöffnete „ schließt mit “', schief.slice(0, 3).join(' · '));
+
+    // Der Strahlenkranz des Siegers dreht sich, und schräg stehend ist er
+    // breiter als gerade: gemessen wird deshalb nach einer Achtel-Drehung.
+    const kranz = [];
+    for(const b of [320, 360]){
+      await page.setViewportSize({width:b, height:780});
+      for(const [n, s] of [['Saison', 'showSeasonRecap(seasons[seasons.length - 2])'], ['Woche', 'showPotwRecap({force:true})'], ['Tag', 'showPotdRecap({force:true})']]){
+        await K('closeSheet(true);' + s + ';0');
+        for(let i = 0; i < 50 && await page.evaluate(() => !!document.querySelector('#sheet [data-rcp-spaet]')); i++) await page.waitForTimeout(60);
+        kranz.push(Object.assign({n:n + ' ' + b}, await page.evaluate(() => { const sh = document.getElementById('sheet'), k = [...sh.querySelectorAll('.nf-ms-strahl')];
+          k.forEach(e => { e.style.animation = 'none'; e.style.transform = 'rotate(45deg)'; });
+          return {kranz:k.length, breit:sh.scrollWidth - sh.clientWidth}; })));
+      }
+    }
+    await K('closeSheet(true);0'); await page.setViewportSize({width:360, height:844});
+    ok(kranz.filter(z => z.kranz).length >= 2 && kranz.every(z => z.breit <= 0), 'Kein Rückblick wird durch den gedrehten Strahlenkranz breiter als sein Blatt', kranz.map(z => z.n + ' ' + z.kranz + '/' + z.breit).join(' · '));
+
     // ── Nichts läuft aus dem Bild ──────────────────────────────────────
     const breit = {};
     for(const [n, s] of [['Liga', "tab='ranking';period='season'"], ['Gesamt', "tab='ranking';period='all'"], ['Positionen', "tab='positions'"], ['Chronik', "tab='awards';awView='chronik'"], ['Rekorde', "tab='awards';awView='rekorde'"], ['Teams', "tab='teams'"], ['Verlauf', "tab='history'"]]){

@@ -1,69 +1,5 @@
   /* ============ [§C8] AWARDS ============ */
-  .award-grid{display:flex;flex-direction:column;gap:10px}
-  .award-section{margin-top:20px}
-  .award-section:first-child{margin-top:0}
-  .award-section-title{font-size:10px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);
-    font-weight:700;padding:0 2px 10px;display:flex;align-items:center;gap:8px}
-  .award-section-title::after{content:"";flex:1;height:1px;background:var(--line)}
-  .award{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
-    padding:16px 16px 16px 18px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;
-    cursor:pointer;transition:.15s}
-  .award:active{transform:scale(.985);background:var(--surface2)}
-  .award::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;border-radius:2px 0 0 2px;background:var(--line2)}
-  .award.gold::before{background:var(--gold)}
-  .award.acid::before{background:var(--acid)}
-  .award.orange::before{background:var(--line2)}
-  .award.blue::before{background:var(--line2)}
-  .award.purple::before{background:var(--line2)}
-  .award.red::before{background:var(--red)}
-  .award .emoji{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
-    background:var(--surface2);flex-shrink:0;color:var(--ink2)}
-  .award .emoji svg{width:20px;height:20px}
-  .award .ai{flex:1;min-width:0}
-  .award .al{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
-  .award .an{font-family:'Archivo Black',sans-serif;font-size:16px;margin-top:3px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .award .ad{font-size:11px;color:var(--muted);margin-top:2px}
-  .award .av{font-family:'Archivo Black',sans-serif;font-size:17px;flex-shrink:0;text-align:right;color:var(--ink)}
-  /* Award-Akzentfarben nur noch dezent: Linksstreifen + Icon-Tint, kein farbiger Background */
-  .award.gold .emoji{color:var(--gold)}
-  .award.acid .emoji{color:var(--acid)}
-  .award.orange .emoji{color:var(--ink2)}
-  .award.blue .emoji{color:var(--ink2)}
-  .award.purple .emoji{color:var(--ink2)}
-  .award.red .emoji{color:var(--red)}
-  .awcard-watermark.small{font-size:58px}
-  .awcard.neg .awcard-av-wrap .awcard-skull{position:absolute;top:-3px;right:-3px;
-    width:22px;height:22px;border-radius:50%;background:#dc2626;border:2px solid var(--bg);
-    display:grid;place-items:center;font-size:12px;line-height:1;z-index:3}
 
-  /* ─── HEADLINER: solid acid, dark text, größer ─── */
-  .awcard.hero{background:var(--acid);color:var(--bg);border:1px solid rgba(190,242,100,.5);
-    min-height:108px;padding:18px 20px}
-  .awcard.hero .awcard-watermark{color:var(--bg);opacity:.16;font-size:96px}
-  .awcard.hero .awcard-label{color:rgba(10,12,11,.78);font-size:10.5px;letter-spacing:.2em}
-  .awcard.hero .awcard-name{font-size:26px;color:var(--bg)}
-  .awcard.hero .awcard-stat{color:rgba(10,12,11,.78);font-size:11.5px}
-  .awcard.hero .awcard-av-wrap{width:68px;height:68px}
-  .awcard.hero .awcard-av{width:68px;height:68px;font-size:32px;
-    border-color:rgba(10,12,11,.4);background:linear-gradient(155deg,#ecf6d5,#bedb9e)}
-  .awcard.hero .awcard-av.av-init{color:var(--bg)}
-  .awcard.hero .awcard-crown{background:var(--acid);padding:2px}
-  .awcard.hero .awcard-crown svg{width:16px;height:16px;stroke:var(--bg);filter:none}
-
-  /* ─── Empty state ─── */
-  .awcard.empty{opacity:.55;min-height:0;padding:9px 16px;gap:10px;
-    background:transparent;border:1px solid rgba(255,255,255,.05);
-    box-shadow:none;margin-bottom:6px}
-  .awcard.empty .awcard-info{display:flex;align-items:center;gap:12px;min-width:0}
-  .awcard.empty .awcard-label{margin-bottom:0;font-size:9.5px;color:var(--muted);flex-shrink:0}
-  .awcard.empty .awcard-name{display:none}
-  .awcard.empty .awcard-stat{margin-top:0;font-size:9.5px;color:var(--faint);
-    text-transform:uppercase;letter-spacing:.1em;font-family:'Sometype Mono',monospace;font-weight:500;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .awcard.empty .awcard-watermark{display:none}
-  .awcard.empty .awcard-av-wrap{display:none}
-  .awcard.empty .awcard-crown,.awcard.empty .awcard-skull{display:none}
 
   /* ─── Section label ─── */
   .aw-sect{display:flex;align-items:center;gap:8px;margin:24px 4px 12px;letter-spacing:.18em;
@@ -250,24 +186,6 @@
   /* ============ [§C9] AWARDS V2 — DETAIL SHEET ============
      Kopf, Bühne und Fuß des Award-Blatts sind die gemeinsamen Bauteile des
      Blatts (05-nav-sheet); hier steht nur, was das Award-Blatt allein hat. */
-  .aw-pod.first .aw-pod-av{width:64px;height:64px;font-size:30px;border-color:var(--gold);box-shadow:0 0 20px rgba(247,207,74,.4)}
-  .aw-pod.second .aw-pod-av{border-color:var(--silber)}
-  .aw-pod.first .aw-pod-pair .aw-pod-av{width:48px;height:48px;font-size:20px;box-shadow:0 0 20px rgba(247,207,74,.4)}
-  .aw-pod.first .aw-pod-name{font-size:14.5px}
-  .aw-pod.first .aw-pod-val{color:var(--gold);font-size:12.5px}
-  .aw-pod-block.gold  {background:linear-gradient(180deg,var(--gold),rgba(247,207,74,.3));color:#1d1700;height:62px}
-  .aw-pod-block.silver{background:linear-gradient(180deg,var(--silber),rgba(194,201,208,.3));color:#1a1f1c;height:48px}
-  .aw-pod-block.bronze{background:linear-gradient(180deg,var(--bronze),rgba(192,132,87,.3));color:#241205;height:36px}
-  .aw-pod.tied .aw-pod-av{width:38px;height:38px;font-size:18px;border:2px solid var(--surface)}
-  .aw-pod.tied.first .aw-pod-av{width:44px;height:44px;font-size:20px;border-color:var(--gold);box-shadow:0 0 14px rgba(247,207,74,.3)}
-  .aw-pod.tied .aw-pod-pair .aw-pod-av{width:32px;height:32px;font-size:14px}
-  .aw-pod.tied.first .aw-pod-pair .aw-pod-av{width:38px;height:38px;font-size:16px}
-  .aw-pod-tied-names .nm{font-family:'Archivo Black',sans-serif;font-size:10.5px;letter-spacing:-.01em;line-height:1.25;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-  .aw-pod.tied.first .aw-pod-tied-names .nm{font-size:12px}
-
-  /* Empty-Slot dezenter „—" Hinweis */
-  .aw-pod.empty .aw-pod-empty-hint{font-family:'Sometype Mono',monospace;font-size:14px;color:var(--faint);margin-bottom:6px}
 
 
   /* Die Reiter des Awards-Tabs benutzen .ui-switch und .ui-tabs aus

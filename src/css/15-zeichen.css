@@ -123,9 +123,6 @@
   .zn-rang.zn-l2 .zn-fx{opacity:.40}
   .zn-rang.zn-l3 .zn-fx{opacity:.52}
 
-  /* Große Zeichen (Profilkopf, Recap-Held) brauchen ein größeres Band. */
-  .zn-gross .zn-ti{bottom:-7px;transform:translateX(-50%) scale(1.5)}
-  .zn-gross .zn-ti .zs-k{stroke-width:2.6}
 
   /* ── Die Serie in den Formpunkten [§C26] ─────────────────────────────
      Dieselbe Aussage wie das Feuer am Avatar, an der Stelle, an der man die

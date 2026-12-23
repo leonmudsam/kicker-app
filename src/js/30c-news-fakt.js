@@ -961,7 +961,7 @@ const _FF_FORM = (() => {
     const halter = (b.halter || []).filter(id => pm()[id]);
     const q = Math.max(0, Math.min(1, Number(b.nah) || 0)), R = 40, CX = 50, CY = 48;
     const P = t => [CX - R * Math.cos(Math.PI * t), CY - R * Math.sin(Math.PI * t)];
-    const [ex, ey] = P(q), [nx, ny] = P(q).map((v, i) => i ? CY + (v - CY) * .78 : CX + (v - CX) * .78);
+    const [nx, ny] = P(q).map((v, i) => i ? CY + (v - CY) * .78 : CX + (v - CX) * .78);
     const bogen = t => { const [x, y] = P(t); return `M${CX - R} ${CY}A${R} ${R} 0 0 1 ${x.toFixed(2)} ${y.toFixed(2)}`; };
     const svg = `<svg viewBox="0 0 100 56" aria-hidden="true"><path class="ff-tc-t" d="${bogen(1)}"/>`
       + (q > 0 ? `<path class="ff-tc-f" d="${bogen(q)}"/>` : '')

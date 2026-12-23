@@ -1043,7 +1043,6 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const ids = Object.keys(L).filter(id => L[id].aG + L[id].dG > 0);
     if(!ids.length) return null;
     const skala = Math.max(.10, ...ids.map(id => Math.abs(L[id].rA - L[id].rD)));
-    const pp = v => Math.round(Math.abs(v) * 100);
     const bonus = (l, pos) => { try { return Math.round((posFactor(l, pos, cfg.pos_swing) - 1) * 100); } catch(e){ return 0; } };
     const wechsel = besteNach(ids.filter(id => { const x = von(id); return x && x.g14 >= ROLLE_MIN_PARTIEN && x.gV >= ROLLE_MIN_LAUFBAHN; }),
       id => { const x = von(id); return Math.abs(x.aG14 / x.g14 - x.aGV / x.gV); })
@@ -1070,9 +1069,8 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const wahl = ziehe(alle, rng);
     if(wahl.art === 'wechsel'){
       const id = wahl.id, x = von(id), sturm = x.aG14 / x.g14 > x.aGV / x.gV;
-      const jetztN = sturm ? x.aG14 : x.dG14, vorQ = pct(sturm ? x.aGV / x.gV : x.dGV / x.gV);
+      const jetztN = sturm ? x.aG14 : x.dG14;
       const wo = sturm ? 'im Sturm' : 'in der Abwehr';
-      const st = L[id].staerker;
       return { cat:'personal', ic:'sideSwap', prio:5, anlass:zuletzt(id),
         title:`${nameOf(id)} steht zuletzt meist ${wo}`,
         desc:`Die Partien seit dem ${seit14} im Vergleich mit allen davor. `
@@ -1856,8 +1854,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     });
     if(!kand.length) return null;
     kand.sort((a, b) => (a.art === 'voll' ? 0 : a.fehlt.length) - (b.art === 'voll' ? 0 : b.fehlt.length));
-    const c = ziehe(kand, rng), n = nameOf(c.id), z = vl(c.id), x = von(c.id);
-    const meist = [...z.partner.entries()].filter(e => feld.includes(e[0])).sort((a, b) => b[1] - a[1])[0];
+    const c = ziehe(kand, rng), n = nameOf(c.id), z = vl(c.id);
     const title = c.art === 'voll' ? `${n} spielte jetzt mit jedem der Liga im Duo`
       : `${n} spielte noch nie mit ${_namenListe(c.fehlt.map(nameOf))} im Duo`;
     const desc = c.art === 'voll'
@@ -2220,7 +2217,6 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         .sort((x, y) => (o[y].w / o[y].g) - (o[x].w / o[x].g) || o[y].g - o[x].g || nameOf(x).localeCompare(nameOf(y), 'de'))
         .slice(0, 3).map(pid => [pid, o[pid].w, o[pid].g]);
       const sturm = drei(je.atk), abwehr = drei(je.def);
-      const q = x => Math.round(x[1] / x[2] * 100);
       let tab = [];
       tab = tab0.slice(0, 5).map(e => [e.id, e.elo, e.g]);
       return { cat:'season', ic:'stopwatch', prio:6,

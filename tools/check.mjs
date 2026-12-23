@@ -13,7 +13,8 @@
  *       deklariert oder nirgends benutzt. Getrennte Dateien sehen
  *       unabhängig aus, sind es aber nicht: nach dem Zusammensetzen liegen
  *       sie im selben Gültigkeitsbereich. Und was niemand mehr ruft, fällt
- *       in einer IIFE ohne Importe von selbst niemandem auf.
+ *       in einer IIFE ohne Importe von selbst niemandem auf. Dasselbe gilt
+ *       für eine Klasse oder einen Keyframe im CSS, die niemand trägt.
  *    5  Prüft, dass die ausgelieferte Datei die Version trägt, die zu ihrem
  *       Inhalt gehört. Von Hand gepflegt stand sie sechs Veröffentlichungen
  *       lang still — und `checkForUpdate` verglich damit die Version einer
@@ -131,6 +132,27 @@ for (const [name, v] of wo) {
 }
 if (tot.length) rot('nur an ihrer Deklaration erwähnt: ' + tot.join(', '));
 else ok('kein Bezeichner ohne Verwendung');
+
+// Dasselbe für das CSS: eine Klasse, die weder das Skript noch das Gerüst
+// nennt, steht für eine Ansicht, die es nicht mehr gibt. Rund neunzig davon
+// lud jedes Telefon mit, weil eine Regel ohne Träger nichts rot macht.
+// Zusammengesetzte Namen zählen über ihren Anfang (`nf-s-${…}`, 'ff-' + …)
+// und eine angehängte Ziffer (`p${k + 1}`).
+const markup = ohneKommentar + readFileSync('src/index.html', 'utf8').replace(/<!--[\s\S]*?-->/g, ' ');
+const markupWorte = new Set(markup.match(/-?[A-Za-z_][\w-]*/g) || []);
+const anfaenge = [...new Set([...markup.matchAll(/(-?[A-Za-z_][\w-]*)(?=\$\{|['"`]\s*\+)/g)].map(m => m[1]))];
+const traegt = k => markupWorte.has(k) || anfaenge.some(a => a.length < k.length && k.startsWith(a)
+  && (a.endsWith('-') || /^\d$/.test(k.slice(a.length))));
+const cssGanz = readdirSync('src/css').map(f => readFileSync(`src/css/${f}`, 'utf8')).join('\n')
+  .replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/url\([^)]*\)/g, ' ');
+const cssKlassen = new Set([...cssGanz.matchAll(/([^{}]+)\{/g)]
+  .flatMap(m => [...m[1].matchAll(/\.(-?[A-Za-z_][\w-]*)/g)].map(x => x[1])));
+const cssTot = [...cssKlassen].filter(k => !traegt(k)).sort();
+const keyTot = [...cssGanz.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1])
+  .filter(k => (cssGanz.match(new RegExp('(?<![\\w-])' + k + '(?![\\w-])', 'g')) || []).length < 2 && !markupWorte.has(k));
+if (cssTot.length) rot('CSS-Klassen, die kein Markup trägt: ' + cssTot.join(', '));
+if (keyTot.length) rot('Keyframes, die niemand spielt: ' + keyTot.join(', '));
+if (!cssTot.length && !keyTot.length) ok(`${cssKlassen.size} CSS-Klassen, alle getragen`);
 
 // ── 5 ─ die Auslieferung trägt ihren Fingerabdruck ────────────────────
 // BUILD_VERSION endet auf einem Hash über genau den Inhalt, der ausgeliefert

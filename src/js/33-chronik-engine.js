@@ -270,7 +270,7 @@ function _seasonTitleCtxRechnen(sid, bisMs){
     partien:[]
   });
   const dLabel = (key) => {
-    const [y,m,d] = key.split('-');
+    const [, m, d] = key.split('-');
     return d + '.' + m + '.';
   };
   // Letztes Match je Spieltag — ms ist chronologisch, also gewinnt der letzte

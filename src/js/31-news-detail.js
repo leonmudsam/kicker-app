@@ -1306,9 +1306,9 @@ function _ndChronikEbenen(d, bisMs, ids, wertVon, modus, titleId){
     const schatten = eigen ? chronikUeberschattet(T, eigen) : null;
     const ebenen = [];
     if(n) ebenen.push(n + (n === 1 ? ' Eintrag' : ' Einträge') + ' in der Tafel');
-    if(schatten) ebenen.push('überschattet von „' + schatten.name + '"');
+    if(schatten) ebenen.push('überschattet von „' + schatten.name + '“');
     else if(diese) ebenen.push('im Profil steht diese');
-    else if(titel) ebenen.push('im Profil „' + titel + '"');
+    else if(titel) ebenen.push('im Profil „' + titel + '“');
     // Der Wert und was er bedeutet stehen untereinander, und die Spalte
     // bricht um (`.nd-ce > em`). In einer Zeile („126,5 Prestige · zählt
     // aktuell", „kein zusätzliches Prestige") nahm sie dem Namen daneben so

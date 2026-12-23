@@ -44,6 +44,12 @@ globalThis.requestAnimationFrame = (f)=>setTimeout(f,0);
 // Der Takt der App läuft hier nicht mit: dauert die Suite auf einer belegten
 // Maschine länger als 30 s, holte er mitten in der Prüfung neue Daten.
 globalThis.setInterval = () => 0;
+// Ein Objekt als Text mit sortierten Schlüsseln: zwei Stände einer Story sind
+// gleich, auch wenn ihre Felder in anderer Folge entstanden.
+globalThis._storyStableJson = v => Array.isArray(v) ? '[' + v.map(_storyStableJson).join(',') + ']'
+  : v instanceof RealDate ? JSON.stringify(v.toISOString())
+  : v && typeof v === 'object' ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + _storyStableJson(v[k])).join(',') + '}'
+  : JSON.stringify(v);
 
 eval(code);
 const K = globalThis.__k;
@@ -73,7 +79,6 @@ K.eval(`
     s.top_elo=JSON.stringify(top.slice(0,3)); s.player_id=top[0]?top[0].id:null;
   });
   invalidateCache();
-  unlocked = true;
 `);
 
 let fails = 0, checks = 0;

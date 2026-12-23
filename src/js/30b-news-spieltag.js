@@ -1901,7 +1901,7 @@ function _spHerzBild(d){
 // links, die Balken laufen von außen zur Mitte, die Elo jedes Spielers
 // außen.
 function _spBalkenBild(d){
-  const aw = d.aw !== false, dl = d.delta || {};
+  const aw = d.aw !== false;
   const A = aw ? d.W : d.L, B = aw ? d.L : d.W;
   const rest = (gegen) => Math.max(0, Math.min(100, 100 - gegen * 10));
   const sa = aw ? d.hoch : d.tief, sb = aw ? d.tief : d.hoch;

@@ -20,7 +20,6 @@ function _buildStories(){
   const now = new Date();
   const pm = pmap();
   const nameOf = pid => (pm[pid] && pm[pid].name) || '?';
-  const sortedMatches = [...matches].sort((a,b)=>mts(b)-mts(a)); // neueste zuerst
 
   // ── ISO-Wochen-Helper (v8.3) ──
   // Liefert "2026-W26" als stabile Pro-Woche-Kennung. Vermeidet, dass
@@ -964,7 +963,6 @@ function _buildStories(){
       .sort((a,b) => b.gesamt - a.gesamt)
       .slice(0, NEWS_LIMITS.rivalry);
     ranked.forEach(r => {
-      const tier = r.n >= 200 ? 'legendäre' : r.n >= 100 ? 'große' : 'wachsende';
       stories.push({
         id: 'rivalry_'+r.a+'_'+r.b+'_'+r.n,
         cat: 'rivalry',
@@ -1871,7 +1869,6 @@ function _buildStories(){
     const rec = _allTimeRecords();
     const RECENT = 14 * 86400000;
     const nowTs = now.getTime();
-    const startElo = cfg.start_elo ?? 0;
     const mature = matches.length >= 30; // erst bei genug Liga-Historie
 
     // Der Elo-Bestwert der Liga hat KEINE eigene Match-Story mehr. Er steht

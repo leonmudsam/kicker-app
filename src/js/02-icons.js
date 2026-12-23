@@ -567,11 +567,6 @@ function zkHtml(name, groesse, ton){
   return `<span class="zk${groesse ? ' '+groesse : ''}${ZK_TON[ton] ? ' '+ton : ''}">`
     + `<svg viewBox="0 0 24 24" aria-hidden="true">${icPfad(name, 'trophy')}</svg></span>`;
 }
-// Medaillen-Badge (1/2/3) statt 🥇🥈🥉
-function medalB(i){
-  if(i<0||i>2) return '';
-  return `<span class="medal-b m${i+1}">${i+1}</span>`;
-}
 // Neben dem Namen steht die Niederlagenserie — und nur sie. Die Siegesserie
 // brennt am Avatar [§C26], in jeder Ansicht und in jeder Größe; ein
 // Flammensymbol daneben sagte dieselbe Zahl ein zweites Mal, in einer

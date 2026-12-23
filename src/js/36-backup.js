@@ -892,7 +892,7 @@ async function _insertMatchChunks(rows){
   for(let i = 0; i < rows.length; i += SIZE){
     const chunk = rows.slice(i, i + SIZE);
     const {error} = await sb.from('matches').insert(chunk);
-    if(error) throw new Error('Matches ab Zeile ' + (i + 1) + ': ' + error.message);
+    if(error) throw new Error('Partien ab Zeile ' + (i + 1) + ': ' + error.message);
     n += chunk.length;
   }
   return n;

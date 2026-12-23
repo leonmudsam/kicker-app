@@ -167,10 +167,13 @@
      über der leeren Mitte: das Licht des Siegers war da, bevor er es war.
      Der Takt ist der des Kantenlichts um jedes andere Podest der App
      (`PODEST_VERSATZ`: Gold, nach 220 ms Silber, nach 440 ms Bronze). */
-  .rcp-buehne{margin:2px 0 12px}
-  /* Schmaler als im Blatt der Meister-Story: dort schneidet der Rand des
-     Blatts den Kranz ab, hier ragte er bei 360 px fünf Pixel über das Blatt
-     hinaus und machte es seitlich verschiebbar. */
+  /* Der Kranz dreht sich, und seine Ecken ragen dabei über das Blatt: nach
+     sechs Sekunden stand das Blatt bei 360 px 32 Pixel zu breit da und ließ
+     sich seitlich schieben. Kleiner machen half nur, solange er gerade
+     stand. Die Bühne reicht deshalb bis an den Rand des Blatts (20 px
+     Polster) und schneidet erst dort: `clip` und nicht `hidden`, sonst
+     würde sie selbst scrollbar und schnitte auch oben und unten. */
+  .rcp-buehne{margin:2px -20px 12px;padding-left:20px;padding-right:20px;overflow-x:clip}
   .rcp-buehne .nf-ms-strahl{width:300px;height:300px;margin:-150px 0 0 -150px}
   @media (prefers-reduced-motion:no-preference){
     .rcp-buehne .pod-karte{animation:bauPodest .7s cubic-bezier(.2,.8,.2,1) both}

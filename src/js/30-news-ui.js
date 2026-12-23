@@ -569,7 +569,6 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   if(((s && s.dataRef) || {}).type === 'runde') return _newsRundeHtml(s, isRead);
   if(((s && s.dataRef) || {}).type === 'ehrung') return _newsEhrungHtml(s, isRead);
   const dcat = _displayCat(s);
-  const meta = NEWS_CATEGORIES[dcat] || NEWS_CATEGORIES.fun;
   const d = s.dataRef || {};
   const sorte = _newsSorte(s);
   const brk = _isBreaking(s);

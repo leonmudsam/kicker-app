@@ -651,7 +651,6 @@ function showSeasonRecap(season, opts){
   ms.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>spielerImMonat.add(id)));
   const tore = ms.reduce((s,m)=>s+(m.score_a||0)+(m.score_b||0),0);
   const tage = new Set(ms.map(mdayKey)).size;
-  const vonMs = seasonStart(sid).getTime(), bisMs = seasonEnd(sid).getTime();
 
   // ─── Die Rangliste der Saison — EINE Quelle für alles darunter ──────
   // Podest, Tabelle und der Schild im Wappen ziehen ihren Platz von hier

@@ -842,7 +842,7 @@ function _izKrone(o, st){
   const y0 = 500 - IZ_RA + 8;
   const T = (x, y) => [500 + x * f, y0 + y * f];
   const P = (...a) => a.map(p => _izPt(T(p[0], p[1]))).join(' ');
-  const [g, l, mi, t, k] = IZ_METALL[m];
+  const [g, , , t] = IZ_METALL[m];
   // Der Schein hinter der Krone.
   let s = `<circle cx="500" cy="${_izN(y0 - 70 * f)}" r="${_izN(120 * f)}" fill="url(#ss)" opacity=".35"/>`;
   // Die Zacken, jede mit einer Lichtseite: außen zwei, die sich nach außen
