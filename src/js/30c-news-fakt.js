@@ -1229,7 +1229,111 @@ const _FF_FORM = (() => {
       + `<div class="ff-leg"><span class="g">${b.neg ? 'knappe Niederlagen' : 'knappe Siege'}</span><span class="l">Anteil in der Liga</span></div>`;
   };
 
+  // ── Die Stelle im Spieltag: vier Punkte auf der Höhe ihrer Quote ───
+  // Von der ersten Partie bis zur vierten und späteren von links nach rechts,
+  // verbunden wie ein Tag, der Strich die Quote insgesamt. Die Zahl steht
+  // im Punkt, der gemeinte ist hell. Die Höhe reicht nur über den Bereich
+  // der vier Quoten: zwischen null und hundert lägen sie auf einer Linie.
+  const tageslauf = b => {
+    const z = (b.z || []).map(x => x[0] ? x[1] / x[0] * 100 : 0);
+    if(!pmap()[b.p] || z.length < 4) return '';
+    const alle = z.concat(b.q | 0), mitte = (Math.min(...alle) + Math.max(...alle)) / 2, halb = Math.max(10, (Math.max(...alle) - Math.min(...alle)) / 2);
+    const X = i => 12.5 + i * 25, Y = v => 50 - (v - mitte) / halb * 30, f = v => v.toFixed(1);
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 24, {})}${_ffNm(b.p)}</span><small>Siegquote</small></div>`
+      + `<div class="ff-tl"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + `<line class="ff-tl-q" x1="0" x2="100" y1="${f(Y(b.q | 0))}" y2="${f(Y(b.q | 0))}"/><path class="ff-tl-l" d="${glattPfad(z.map((v, i) => [X(i), Y(v)]))}"/></svg>`
+      + z.map((v, i) => `<b class="num${i === b.hl ? ' hl' : ''}" style="left:${X(i)}%;top:${f(Y(v))}%;--k:${i}">${Math.round(v)}<i>%</i></b>`).join('') + `</div>`
+      + `<div class="ff-tl-x">${['1. Partie', '2.', '3.', 'ab der 4.'].map((t, i) => `<small${i === b.hl ? ' class="hl"' : ''}>${t}</small>`).join('')}</div>`
+      + `<div class="ff-gl"><span class="r">insgesamt ${b.q | 0} %</span></div>`;
+  };
+
+  // ── Die Wochentage: je Tag eine Säule ──────────────────────────────
+  // Nur die Tage, an denen die Liga spielt. Die Säule steht in ihrer
+  // Bahn von null bis hundert, die Quote darüber; ein Tag ohne Partie
+  // bleibt leer.
+  const wochentage = b => {
+    const z = b.z || [], TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    if(!pmap()[b.p] || !z.length) return '';
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 24, {})}${_ffNm(b.p)}</span><small>Siegquote in %</small></div>`
+      + `<div class="ff-wt">${z.map((x, i) => { const q = x[1] ? Math.round(x[2] / x[1] * 100) : null;
+        return `<span class="${x[0] === b.hl ? 'hl' : q == null ? 'leer' : ''}" style="--k:${i}"><b class="num">${q == null ? '–' : q}</b><i><u style="height:${q || 0}%"></u></i><small>${TAGE[x[0]]}</small></span>`; }).join('')}</div>`;
+  };
+
+  // ── Nach Niederlagen und nach Siegen: je zehn Punkte ───────────────
+  // So viele von zehn nächsten Partien wurden gewonnen. Zehn Punkte liest
+  // man als Menge, und beide Zeilen stehen untereinander.
+  const zehner = b => {
+    if(!pmap()[b.p] || !b.n || !b.s || !b.n[0] || !b.s[0]) return '';
+    const zeile = (wort, z, art, hl) => { const q = z[1] / z[0], voll = Math.round(q * 10);
+      return `<div class="ff-zr-z ${art}${hl ? ' hl' : ''}"><small>${wort}</small><span>${Array.from({length:10}, (_, i) => `<i${i < voll ? ' class="w"' : ''} style="--k:${i}"></i>`).join('')}</span><b class="num">${Math.round(q * 100)} %</b></div>`; };
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 24, {})}${_ffNm(b.p)}</span><small>gewinnt danach</small></div>`
+      + `<div class="ff-zr">${zeile('nach Niederlagen', b.n, 'n', b.hl === 0)}${zeile('nach Siegen', b.s, 's', b.hl === 1)}</div>`;
+  };
+
+  // ── Die Partner auf einer Skala ────────────────────────────────────
+  // Über der Linie die beiden Genannten mit Name und Quote, darunter die
+  // übrigen Partner an ihrer Stelle, in Reihen, damit sich keine zwei
+  // Gesichter verdecken. Die Skala reicht vom schwächsten zum besten.
+  const skala = b => {
+    const pm = pmap(), z = (b.z || []).filter(x => pm[x[0]]).map(x => ({id:x[0], q:x[1] ? x[2] / x[1] * 100 : 0}));
+    const A = z.find(x => x.id === b.a), B = z.find(x => x.id === b.b);
+    if(!pm[b.p] || !A || !B) return '';
+    const lo = Math.min(...z.map(x => x.q)), hi = Math.max(...z.map(x => x.q)), X = q => 6 + (q - lo) / Math.max(1, hi - lo) * 88;
+    const reihen = [];
+    const unten = z.filter(x => x !== A && x !== B).sort((x, y) => x.q - y.q).map(x => { const p = X(x.q);
+      let r = reihen.findIndex(e => p - e >= 10); if(r < 0) r = reihen.length;
+      reihen[r] = p; return {id:x.id, p, r}; });
+    const oben = x => { const p = X(x.q), seite = p > 70 ? 're' : p < 30 ? 'li' : '';
+      return `<span class="ff-qs-o hl ${seite}" style="left:${p.toFixed(1)}%" data-pid="${esc(x.id)}">${_ffNm(x.id)}<b class="num">${Math.round(x.q)} %</b>${rcpAvHtml(x.id, 28, {})}</span>`; };
+    return `<div class="ff-kopf"><span class="ff-kopf-p" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 24, {})}${_ffNm(b.p)}</span><small>Siegquote je Partner</small></div>`
+      + `<div class="ff-qs" style="--r:${reihen.length}">${oben(B)}${oben(A)}<i class="ff-qs-l"></i>`
+      + unten.map(x => `<span class="ff-qs-u" style="left:${x.p.toFixed(1)}%;--i:${x.r}" data-pid="${esc(x.id)}">${rcpAvHtml(x.id, 22, {})}</span>`).join('') + `</div>`;
+  };
+
+  // ── Die Achterbahn: die Elo von Spieltag zu Spieltag ───────────────
+  // Eine Bahn auf Stützen, eine je Spieltag, das Gesicht im Wagen am Ende.
+  // Der beste und der schwächste Tag tragen ihre Elo; die Bahn beginnt bei
+  // null, weil die Elo jeden Monat neu beginnt und die Tage zählen.
+  const achterbahn = b => {
+    const t = (b.t || []).filter(x => x && x.length > 1);
+    if(!pmap()[b.p] || t.length < 3) return '';
+    const v = t.reduce((l, x) => l.concat(l[l.length - 1] + Number(x[1])), [0]), n = v.length - 1;
+    const lo = Math.min(...v), hi = Math.max(...v), X = i => 3 + i / n * 88, Y = w => 68 - (w - lo) / Math.max(1, hi - lo) * 48, f = w => w.toFixed(1);
+    const gut = t.reduce((k, x, i) => x[1] > t[k][1] ? i : k, 0), schwach = t.reduce((k, x, i) => x[1] < t[k][1] ? i : k, 0);
+    const d = glattPfad(v.map((w, i) => [X(i), Y(w)]));
+    // Auf dem Weg hinauf steht die Zahl über der Bahn, hinunter darunter:
+    // an zwei Tagen hintereinander verdeckten sie sich, und am letzten Tag
+    // stand sie hinter dem Gesicht.
+    const tag = (i, kl) => t[i][1] ? `<b class="num ${kl}" style="left:${f(Math.max(9, Math.min(78, (X(i) + X(i + 1)) / 2)))}%;top:${f((Y(v[i]) + Y(v[i + 1])) / 2)}%">${t[i][1] > 0 ? '+' : '−'}${Math.abs(t[i][1])}</b>` : '';
+    return `<div class="ff-ac"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + v.map((w, i) => `<line class="ff-ac-s" x1="${f(X(i))}" x2="${f(X(i))}" y1="${f(Y(w))}" y2="94"/>`).join('')
+      + `<line class="ff-ac-b" x1="0" x2="100" y1="94" y2="94"/><path class="ff-ac-u" d="${d}"/><path class="ff-ac-l" d="${d}"/></svg>`
+      + tag(gut, 'auf') + tag(schwach, 'ab') + `<span class="ff-ac-p hl" style="left:${f(X(n))}%;top:${f(Y(v[n]))}%" data-pid="${esc(b.p)}">${rcpAvHtml(b.p, 26, {})}</span></div>`
+      + `<div class="ff-ac-x"><small>${esc(t[0][0])}</small>${_ffNm(b.p)}<small>${esc(t[t.length - 1][0])}</small></div>`;
+  };
+
+  // ── Der Abstand vorn: dieser Monat gegen die Monate davor ──────────
+  // Je Monat hängen Zweiter und Dritter so tief unter dem Ersten, wie ihnen
+  // am selben Tag Elo fehlten; die Monate davor als Punkte, der laufende mit
+  // den Gesichtern. Die Zahl darunter ist der Abstand, um den es geht: bis
+  // zum Dritten, wenn es eng ist, bis zum Zweiten, wenn einer weit vorn ist.
+  // Eng stehen die Gesichter als Stufen nebeneinander, sonst verdeckten sie
+  // sich.
+  const abstand = b => {
+    const mon = (b.mon || []).filter(x => x && x[0]), pm = pmap(), hl = (b.hl || []).filter(id => pm[id]);
+    if(mon.length < 2 || hl.length < 3) return '';
+    const KURZ = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], jahr = String(mon[mon.length - 1][0]).slice(0, 4);
+    const max = Math.max(1, ...mon.map(x => x[2])), Y = e => (e / max * 100).toFixed(1), eng = b.art === 'eng';
+    const name = k => (KURZ[Number(String(k).slice(5, 7)) - 1] || '') + (String(k).slice(0, 4) === jahr ? '' : ' ' + String(k).slice(2, 4));
+    return `<div class="ff-eg" style="--n:${mon.length - 1}">${mon.map((x, i) => { const jetzt = i === mon.length - 1, ab = [0, x[1], x[2]];
+        return `<span class="ff-eg-m${jetzt ? ' jetzt' : ''}" style="--k:${i}"><span class="ff-eg-f"><u style="height:${Y(eng ? x[2] : x[1])}%"></u>`
+          + ab.map((e, k) => jetzt ? `<span class="ff-eg-p${eng || !k ? ' hl' : ''}" style="top:${Y(e)}%;--x:${eng ? k - 1 : k >> 1}" data-pid="${esc(hl[k])}">${rcpAvHtml(hl[k], 24, {})}</span>` : `<i class="p${k + 1}" style="top:${Y(e)}%"></i>`).join('')
+          + `</span><b class="num">${eng ? x[2] : x[1]}</b><small>${esc(name(x[0]))}</small></span>`; }).join('')}</div>`
+      + `<div class="ff-gl"><span class="u">Elo vom Ersten zum ${eng ? 'Dritten' : 'Zweiten'}</span><span class="ff-eg-n">${(eng ? hl : hl.slice(0, 2)).map(id => _ffNm(id)).join(', ')}</span></div>`;
+  };
+
   return {
+    tageslauf, wochentage, zehner, skala, achterbahn, abstand,
     anzeige, knappreihe, steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
@@ -1256,4 +1360,5 @@ const FF_FAMILIE = {
   rivale:'tauziehen', duell:'tauziehen',
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
-  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige', knappreihe:'kacheln'};
+  stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige', knappreihe:'kacheln',
+  tageslauf:'tageslauf', wochentage:'saeulen', zehner:'zehner', skala:'skala', achterbahn:'achterbahn', abstand:'abstand'};

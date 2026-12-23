@@ -138,14 +138,15 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
   // wie sie sind. Je Rubrik stehen drei bis fünf Fragen, damit die Sperre
   // der Rubrik davor nie die halbe Liste nimmt.
   const RUBRIK = {
-    form_aufwind:'form', form_erwartung:'form', form_gegen_laufbahn:'form', form_serie:'form', form_gipfel:'form',
+    form_aufwind:'form', form_erwartung:'form', form_gegen_laufbahn:'form', form_serie:'form', form_gipfel:'form', elo_schwankung:'form',
     tafel_karriere:'laufbahn', laufbahn_rennen:'laufbahn', titel_sterne:'laufbahn', laufbahn_tempo:'laufbahn',
     chronik_reihe:'chronik', saison_rueckblick:'chronik',
     duo_chemie:'duo', duo_rangliste:'duo', duo_lauf:'duo', duo_saison:'duo', duo_neu:'duo',
-    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich', spieler_knapp:'persoenlich', knapp_monat:'persoenlich',
+    rolle_seite:'persoenlich', positionen_spitze:'persoenlich', partner_netz:'persoenlich', saison_vergleich:'persoenlich', spieler_knapp:'persoenlich', knapp_monat:'persoenlich', partner_skala:'persoenlich',
+    tag_stelle:'gewohnheit', wochentag:'gewohnheit', reaktion:'gewohnheit',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
-    liga_marke:'liga', liga_tempo:'liga', saison_spitze:'liga'
+    liga_marke:'liga', liga_tempo:'liga', liga_abstand:'liga', saison_spitze:'liga'
   };
   // Die Grafik des Fun Facts davor ist im ersten Durchgang gesperrt, nicht
   // nur ihre Form, sondern ihre Familie: was im Feed gleich aussieht.
@@ -524,6 +525,12 @@ function _ambientShuffle(arr, rng){
 //   prestige_quellen     wer holte in vierzehn Tagen das meiste Prestige, und woher?
 //   laufbahn_tempo       wer holte nach gleich vielen Partien die meisten Siege?
 //   laufbahn_weg         wie weit kam jemand auf der Leiter seit der ersten Partie?
+//   tag_stelle           die wievielte Partie des Tages gewinnt jemand am häufigsten?
+//   wochentag            an welchem Wochentag gewinnt jemand öfter als sonst?
+//   reaktion             wer gewinnt nach einer Niederlage öfter als nach einem Sieg?
+//   partner_skala        mit wem gewinnt jemand viel öfter als mit einem anderen?
+//   elo_schwankung       wessen Elo geht gerade am stärksten rauf und runter?
+//   liga_abstand         wie eng ist es vorn, gemessen am selben Tag der Monate davor?
 // Dazu die Halbzeit am 15. und der Jahresrückblick am 1. Januar, die am
 // Datum hängen und nicht am Los.
 //
@@ -869,6 +876,202 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
           kn:kn.slice(-KNAPP30_KACHELN).map(z => [datumFmt(new Date(z[0]), 'tm'), z[3]])} } };
     };
     return zweiseitig(rng, ohneNeg, () => karte(1), () => karte(-1));
+  }});
+
+  // ── Der Spieltag eines Spielers: ein Gang für fünf Fragen ──────────
+  // Die wievielte Partie des Tages, der Wochentag, was nach einem Sieg und nach
+  // einer Niederlage kam, die Elo je Spieltag und die Partner. Die ersten
+  // drei zählen ein halbes Jahr und nicht die Laufbahn: über Jahre gleichen
+  // sich die Quoten an, und nach und nach fände keine der Fragen mehr
+  // jemanden. Die Partner zählen die Laufbahn, wie im Profil.
+  const GEWOHNT_TAGE = 182;
+  let _tagweise = null;
+  const tagweise = () => {
+    if(_tagweise) return _tagweise;
+    const je = {}, wt = new Set(), ab = jetzt - GEWOHNT_TAGE * TAG;
+    const neu = () => ({stelle:[0, 1, 2, 3].map(() => [0, 0]), wt:[0, 1, 2, 3, 4, 5, 6].map(() => [0, 0, 0]),
+      nachN:[0, 0], nachS:[0, 0], tage:[], pa:{}});
+    lage().bis.forEach(m => {
+      const t = mts(m), k = tagKey(t), wd = (new Date(t).getDay() + 6) % 7, aW = m.winner === 'A';
+      [[m.a1, m.a2, aW], [m.a2, m.a1, aW], [m.b1, m.b2, !aW], [m.b2, m.b1, !aW]].forEach(([id, mit, w]) => {
+        if(!id || !pm[id]) return;
+        const x = je[id] || (je[id] = neu()), plus = z => { z[0]++; if(w) z[1]++; };
+        if(mit) plus(x.pa[mit] || (x.pa[mit] = [0, 0]));
+        if(t < ab) return;
+        let d = x.tage[x.tage.length - 1];
+        if(!d || d.k !== k){ x.tage.push(d = {k, t, n:0, d:0, w:null}); x.wt[wd][2]++; }
+        plus(x.stelle[Math.min(3, d.n)]);
+        plus(x.wt[wd]);
+        if(d.w != null) plus(d.w ? x.nachS : x.nachN);
+        d.n++; d.w = w; d.t = t; d.d += Number((m.deltas || {})[id]) || 0;
+        wt.add(wd);
+      });
+    });
+    return _tagweise = {je, wt:[...wt].sort((a, b) => a - b)};
+  };
+  const quote = z => z[0] ? z[1] / z[0] : 0;
+  const summe = l => l.reduce((s, z) => [s[0] + z[0], s[1] + z[1]], [0, 0]);
+  // Die Gezogenen einer Frage: wer dabei ist und die Schwelle nimmt, der
+  // größte Abstand zuerst.
+  const gewohnt = suche => activePids.filter(dabei).map(pid => ({pid, x:tagweise().je[pid]})).filter(o => o.x)
+    .map(o => Object.assign(o, suche(o.x, o.pid))).filter(o => o.v > 0)
+    .sort((a, b) => b.v - a.v || (a.pid < b.pid ? -1 : 1));
+  const einer = (l, rng) => l[Math.min(l.length - 1, Math.floor((rng ? rng() : 0) * Math.min(3, l.length)))];
+
+  // ── Die Partie des Tages, die jemand am häufigsten gewinnt ─────
+  // Vier Punkte: die erste, zweite und dritte Partie des Tages und alle danach. Gesucht ist
+  // eine Stelle, die sich von jeder anderen abhebt, nicht nur vom Schnitt:
+  // sonst stimmte „öfter als jede andere“ nicht. Nach unten dieselbe
+  // Rechnung mit den Niederlagen, das Bild zeigt weiter die Siegquoten.
+  T.push({key:'tag_stelle', make: (rng, ohneNeg) => {
+    const karte = neg => {
+      const l = gewohnt(x => {
+        if(x.stelle.some(z => z[0] < 10)) return {v:0};
+        const r = x.stelle.map((z, i) => ({i, q:neg ? 1 - quote(z) : quote(z)})).sort((a, b) => b.q - a.q || a.i - b.i);
+        return {i:r[0].i, v:r[0].q - r[1].q >= .08 ? r[0].q - r[1].q : 0};
+      });
+      if(!l.length) return null;
+      const {pid, x, i} = einer(l, rng), N = nameOf(pid), W = neg ? 'verliert' : 'gewinnt', q = pct(quote(x.stelle[i]));
+      return {cat:'personal', ic:'clock', prio:4, anlass:zuletzt(pid),
+        title:i < 3 ? `${['Die erste Partie', 'Die zweite Partie', 'Die dritte Partie'][i]} des Tages ${W} ${N} öfter als jede andere`
+          : `Ab der vierten Partie des Tages ${W} ${N} öfter als davor`,
+        desc:`Die Punkte zeigen die Siegquote in der ersten, zweiten, dritten und jeder späteren Partie eines Tages in den letzten sechs Monaten. `
+          + `Dabei ist, wer für jeden Punkt mindestens zehn Partien gespielt hat.`,
+        vv:q + ' %', vl:'Siegquote an dieser Stelle',
+        dataRef:{ambientPid:pid, stand:`stelle#${pid}|${i}`, bild:{f:'tageslauf', p:pid, hl:i, neg:neg ? 1 : 0,
+          z:x.stelle.map(z => z.slice()), q:pct(quote(summe(x.stelle)))}}};
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(false), () => karte(true));
+  }});
+
+  // ── Der Wochentag, an dem jemand am meisten gewinnt ────────────────
+  // Verglichen mit allen anderen Tagen zusammen, und nur ein Wochentag mit
+  // mehreren Spieltagen: acht Siege an einem einzigen Mittwoch
+  // machten sonst den Mittwoch zum besten Tag.
+  const WOCHENTAGE = ['montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags', 'sonntags'];
+  T.push({key:'wochentag', make: (rng, ohneNeg) => {
+    const karte = neg => {
+      const l = gewohnt(x => {
+        const r = x.wt.map((z, i) => { const rest = summe(x.wt.filter((_, j) => j !== i)), v = (quote(z) - quote(rest)) * (neg ? -1 : 1);
+          return {i, v:z[0] >= 15 && z[2] >= 4 && rest[0] >= 30 && v >= .1 ? v : 0}; }).sort((a, b) => b.v - a.v || a.i - b.i);
+        return r[0];
+      });
+      if(!l.length) return null;
+      const {pid, x, i} = einer(l, rng), tage = tagweise().wt;
+      return {cat:'personal', ic:'calendar', prio:4, anlass:zuletzt(pid),
+        title:`${nameOf(pid)} ${neg ? 'verliert' : 'gewinnt'} ${WOCHENTAGE[i]} öfter als an anderen Tagen`,
+        desc:`Jede Säule ist die Siegquote an diesem Wochentag in den letzten sechs Monaten. `
+          + `Dabei ist, wer an diesem Wochentag mindestens 15 Partien an vier Tagen gespielt hat.`,
+        vv:pct(quote(x.wt[i])) + ' %', vl:'Siegquote ' + WOCHENTAGE[i],
+        dataRef:{ambientPid:pid, stand:`wochentag#${pid}|${i}`, bild:{f:'wochentage', p:pid, hl:i, neg:neg ? 1 : 0,
+          z:tage.map(j => [j].concat(x.wt[j]))}}};
+    };
+    return zweiseitig(rng, ohneNeg, () => karte(false), () => karte(true));
+  }});
+
+  // ── Nach einer Niederlage und nach einem Sieg ──────────────────────
+  // Es zählt nur die nächste Partie am selben Tag. Beide Antworten sind
+  // gleich viel wert: wer sich nach einer Niederlage fängt, und wer auf
+  // einem Sieg weiterläuft.
+  T.push({key:'reaktion', make: rng => {
+    const l = gewohnt(x => { const v = Math.abs(quote(x.nachN) - quote(x.nachS));
+      return {v:x.nachN[0] >= 20 && x.nachS[0] >= 20 && v >= .1 ? v : 0}; });
+    if(!l.length) return null;
+    const {pid, x} = einer(l, rng), N = nameOf(pid), konter = quote(x.nachN) > quote(x.nachS);
+    return {cat:'personal', ic:'cycle', prio:4, anlass:zuletzt(pid),
+      title:konter ? `Nach einer Niederlage gewinnt ${N} öfter als nach einem Sieg`
+        : `Nach einem Sieg gewinnt ${N} öfter als nach einer Niederlage`,
+      desc:`Es zählt die nächste Partie am selben Tag, über die letzten sechs Monate. `
+        + `Dabei ist, wer nach Siegen und nach Niederlagen mindestens zwanzigmal weitergespielt hat.`,
+      vv:pct(quote(konter ? x.nachN : x.nachS)) + ' %', vl:konter ? 'nach einer Niederlage' : 'nach einem Sieg',
+      dataRef:{ambientPid:pid, stand:`reaktion#${pid}|${konter ? 'n' : 's'}`, bild:{f:'zehner', p:pid, hl:konter ? 0 : 1, n:x.nachN.slice(), s:x.nachS.slice()}}};
+  }});
+
+  // ── Zwei Partner im Vergleich ──────────────────────────────────────
+  // Alle Partner stehen mit ihrer gemeinsamen Siegquote auf einer Skala;
+  // genannt sind der beste und der schwächste, die gerade spielen. Das
+  // Verhältnis steht als Wort, die Quoten zeigt das Bild. Ab vier Partnern
+  // und 25 Punkten Abstand: bei zweien ist es kein Vergleich, darunter
+  // liest man den Abstand auf der Skala nicht.
+  const SKALA_ZEIGT = 9;
+  T.push({key:'partner_skala', make: rng => {
+    const l = gewohnt((x, pid) => {
+      const r = Object.keys(x.pa).filter(id => aktiv(id) && id !== pid && x.pa[id][0] >= 12)
+        .map(id => ({id, q:quote(x.pa[id]), n:x.pa[id][0], w:x.pa[id][1]})).sort((a, b) => b.q - a.q || b.n - a.n || (a.id < b.id ? -1 : 1));
+      const da = r.filter(z => dabei(z.id)), a = da[0], b = da[da.length - 1];
+      return {r, a, b, v:r.length >= 4 && da.length > 1 && b.q > 0 && a.q - b.q >= .25 ? a.q - b.q : 0};
+    });
+    if(!l.length) return null;
+    const {pid, r, a, b} = einer(l, rng), f = a.q / b.q;
+    const mal = f >= 3.2 ? 'mehr als dreimal so oft wie' : f >= 2.9 ? 'dreimal so oft wie' : f >= 2.15 ? 'mehr als doppelt so oft wie'
+      : f >= 1.95 ? 'doppelt so oft wie' : f >= 1.75 ? 'fast doppelt so oft wie' : 'viel öfter als';
+    const zeigt = r.filter(z => z !== a && z !== b).sort((x, y) => y.n - x.n).slice(0, SKALA_ZEIGT - 2).concat(a, b);
+    return {cat:'team', ic:'users', prio:4, anlass:zuletzt(pid),
+      title:`Mit ${nameOf(a.id)} gewinnt ${nameOf(pid)} ${mal} mit ${nameOf(b.id)}`,
+      desc:`Je weiter rechts ein Partner steht, desto höher ist die gemeinsame Siegquote der Laufbahn. Dabei ist, wer mindestens zwölf Partien mit ${nameOf(pid)} gespielt hat.`,
+      vv:pct(a.q) + ' %', vl:'mit ' + nameOf(a.id),
+      dataRef:{ambientPid:pid, stand:`skala#${pid}|${a.id}|${b.id}`, bild:{f:'skala', p:pid, a:a.id, b:b.id,
+        z:zeigt.map(z => [z.id, z.n, z.w])}}};
+  }});
+
+  // ── Rauf und runter: wessen Elo am stärksten schwankt ──────────────
+  // Der Weg, der rauf und wieder runter ging, je Spieltag über dreißig
+  // Tage: die kleinere der beiden Richtungen zählt doppelt. Der Ausschlag
+  // ohne Vorzeichen fand auch, wer einmal fiel und dann nur stieg — das ist
+  // der Aufwind (`form_aufwind`), keine Schwankung. Je Spieltag und nicht
+  // als Summe: sonst stünde vorn, wer am häufigsten spielt.
+  T.push({key:'elo_schwankung', make: () => {
+    const l = activePids.map(pid => { const t = ((tagweise().je[pid] || {}).tage || []).filter(d => d.t >= jetzt - 30 * TAG);
+        const weg = r => t.reduce((s, d) => s + Math.max(0, r * d.d), 0);
+        return {pid, t, v:t.length >= 5 ? 2 * Math.min(weg(1), weg(-1)) / t.length : 0}; })
+      .filter(o => o.v > 0).sort((a, b) => b.v - a.v || (a.pid < b.pid ? -1 : 1));
+    const o = l[0];
+    if(l.length < VERGLEICH_ANDERE + 1 || !dabei(o.pid)) return null;
+    const dreht = o.t.filter((d, i) => i && d.d * o.t[i - 1].d < 0).length;
+    if(dreht < 2) return null;
+    return {cat:'form', ic:'trendUp', prio:4, anlass:zuletzt(o.pid),
+      title:`Die Elo von ${nameOf(o.pid)} schwankt gerade stärker als jede andere`,
+      desc:`Die Bahn zeigt, wie weit es an den Spieltagen der letzten 30 Tage rauf und wieder runter ging. `
+        + `Dabei ist, wer in dieser Zeit an mindestens fünf Tagen gespielt hat.`,
+      vv:'±' + Math.round(o.v), vl:'Elo je Spieltag',
+      dataRef:{ambientPid:o.pid, stand:`schwankung#${o.pid}`, bild:{f:'achterbahn', p:o.pid,
+        t:o.t.slice(-12).map(d => [datumFmt(new Date(d.t), 'tm'), Math.round(d.d)])}}};
+  }});
+
+  // ── Wie eng es vorn zugeht: dieser Monat gegen die Monate davor ────
+  // Die Elo beginnt jeden Monat neu, deshalb zählt der Stand am selben Tag:
+  // am 20. gegen den 20. der Monate davor, nicht gegen ihr Ende. Eng sind
+  // die ersten drei, weit vorn der Erste gegen den Zweiten; beides nur,
+  // wenn es kein Monat davor so sah.
+  T.push({key:'liga_abstand', make: () => {
+    const heute = now.getDate(), ms = {}, mk = tagKey(now).slice(0, 7);
+    if(heute < 8 || heute > 27) return null;
+    lage().bis.forEach(m => {
+      const k = tagKey(mts(m));
+      if(Number(k.slice(8, 10)) > heute) return;
+      const s = ms[k.slice(0, 7)] || (ms[k.slice(0, 7)] = {}), d = m.deltas || {};
+      [m.a1, m.a2, m.b1, m.b2].forEach(id => { if(!id) return; const x = s[id] || (s[id] = [0, 0]); x[0]++; x[1] += Number(d[id]) || 0; });
+    });
+    const vorn = k => { const s = ms[k];
+      const r = Object.keys(s).filter(id => s[id][0] >= 5 && (k !== mk || aktiv(id))).map(id => [id, s[id][1]])
+        .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
+      return r.length < 3 ? null : {k, ids:r.map(z => z[0]), ab:r.map(z => Math.round(r[0][1] - z[1]))}; };
+    const mon = Object.keys(ms).sort().map(vorn).filter(Boolean), j = mon.pop();
+    if(!j || j.k !== mk || mon.length < 3 || !dabei(j.ids[0])) return null;
+    const eng = Math.min(...mon.map(o => o.ab[2])), weit = Math.max(...mon.map(o => o.ab[1]));
+    const art = j.ab[2] <= eng * .9 ? 'eng' : j.ab[1] >= weit * 1.1 && j.ab[1] >= 20 ? 'weit' : null;
+    if(!art) return null;
+    // Fünf Monate davor, und der Monat, der bisher vorn lag, ist dabei.
+    const zeig = mon.slice(-5), best = mon.find(o => art === 'eng' ? o.ab[2] === eng : o.ab[1] === weit);
+    if(!zeig.includes(best)) zeig.splice(0, 1, best);
+    return {cat:'history', ic:'chartBar', prio:4, anlass:mts(lage().bis[lage().bis.length - 1]),
+      // „Als je zuvor“ stimmte nicht: verglichen ist nur derselbe Tag.
+      title:art === 'eng' ? `So eng war es vorn zu dieser Zeit im Monat noch nie`
+        : `So klar wie ${nameOf(j.ids[0])} führte zu dieser Zeit im Monat noch niemand`,
+      desc:`Die Elo beginnt jeden Monat neu, jede Spalte zeigt einen Monat bis zum selben Tag. Oben steht der Führende, darunter die beiden nächsten.`,
+      vv:String(art === 'eng' ? j.ab[2] : j.ab[1]), vl:'Elo Abstand',
+      dataRef:{ambientPids:art === 'eng' ? j.ids : [j.ids[0]], bild:{f:'abstand', art, hl:j.ids,
+        mon:zeig.concat(j).map(o => [o.k, o.ab[1], o.ab[2]])}}};
   }});
 
   // ── 5. Die Chronik einer Laufbahn ───────────────────────────────────

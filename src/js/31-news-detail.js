@@ -2093,6 +2093,26 @@ function _ndFaktBlatt(s){
       return (n > 0 ? ab('Die 30 Tage', zeile(b.neg ? 'Niederlagen' : 'Siege', String(n)) + zeile('davon knapp', String(k))
           + zeile('Anteil knapp', Math.round(k / n * 100) + '\u00a0%') + zeile('Anteil knapp in der Liga', (b.liga | 0) + '\u00a0%')) : '')
         + lauf(b.p) + fuss([prim(profil(b.p))]); },
+    // Die Gewohnheiten: die Partien hinter jeder Quote. Das Bild zeigt den
+    // Anteil, hier steht, aus wie vielen Partien er kommt.
+    tageslauf:(b, ab) => ab('Siege nach der Stelle im Spieltag', (b.z || []).map((x, i) =>
+        zeile(['Erste Partie', 'Zweite Partie', 'Dritte Partie', 'Ab der vierten Partie'][i], `${x[1]} von ${x[0]}`)).join(''))
+      + fuss([prim(profil(b.p)), {label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"'}]),
+    wochentage:(b, ab) => ab('Siege nach Wochentag', (b.z || []).filter(x => x[1]).map(x =>
+        zeile(['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'][x[0]], `${x[2]} von ${x[1]}`, null,
+          x[3] === 1 ? 'an einem Spieltag' : `an ${x[3]} Spieltagen`)).join(''))
+      + fuss([prim(profil(b.p)), {label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"'}]),
+    zehner:(b, ab) => ab('Gewonnen in der nächsten Partie', [['Nach einer Niederlage', b.n], ['Nach einem Sieg', b.s]].map(([l, z]) =>
+        z ? zeile(l, `${z[1]} von ${z[0]}`) : '').join(''))
+      + lauf(b.p) + fuss([prim(profil(b.p))]),
+    skala:(b, ab) => ab('Alle Partner', (b.z || []).filter(x => pm[x[0]] && x[1]).slice().sort((x, y) => y[2] / y[1] - x[2] / x[1])
+        .map(x => zeile(pm[x[0]].name, Math.round(x[2] / x[1] * 100) + '\u00a0%', x[0], `${x[2]} von ${x[1]} gewonnen`)).join(''))
+      + fuss([prim(profil(b.p)), {label:'Zu allen Duos', ic:'users', attr:'data-ffziel="teams:netz"'}]),
+    achterbahn:(b, ab) => ab('Spieltag für Spieltag', (b.t || []).map(x => zeile(String(x[0]), vz(x[1] | 0) + ' Elo')).join(''))
+      + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
+    abstand:(b, ab) => ab('Rückstand auf den Führenden', (b.mon || []).slice().reverse().map(x =>
+        zeile(String(seasonLabel(x[0])), `${x[1]} und ${x[2]} Elo`, null, 'Zweiter und Dritter')).join(''))
+      + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"', prim:true}, profil((b.hl || [])[0])]),
     // Die Fragen der Laufbahn: woher das Prestige kam und der Weg durch
     // die Leiter führen in die Laufbahn, das Tempo ins Profil. Ihre Mitte
     // bleibt die jeder Frage ohne eigene Zahlen (`ohneFrage`): ein Eintrag

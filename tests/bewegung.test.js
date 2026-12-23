@@ -230,7 +230,10 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
         const cs=getComputedStyle(w,pseudo);const links=parseFloat(cs.left),breite=parseFloat(cs.width);
         const prop=cs.transitionProperty;
         w.children[0].classList.remove('on');w.children[2].classList.add('on');
-        await new Promise(r=>setTimeout(r,380));
+        // Das Gleiten zu Ende warten, nicht 380 ms: unter Last begann es später,
+        // und gemessen wurde mitten im Weg.
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        await Promise.race([Promise.allSettled(w.getAnimations({subtree:true}).map(a=>a.finished)),new Promise(r=>setTimeout(r,10000))]);
         const neu=getComputedStyle(w,pseudo),dx=new DOMMatrix(neu.transform).m41;
         const mitte=parseFloat(neu.left)+parseFloat(neu.width)/2+dx;
         const soll=w.children[2].offsetLeft+w.children[2].offsetWidth/2;

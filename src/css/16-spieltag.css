@@ -2271,6 +2271,98 @@ circle.sp-uo-w{fill:var(--acid)}circle.sp-uo-l{fill:rgba(240,86,106,.8)}
   .ff-kr span b{font-size:13px;line-height:1.1;color:var(--ink)}
   .ff-kr span small{font-size:9px;line-height:1.1;color:var(--muted)}
 
+  /* Die Gewohnheiten [§C33]: sechs Bilder mit derselben Legende. */
+  .ff-gl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--muted)}
+  .ff-gl>span{display:inline-flex;align-items:center;gap:6px}
+  .ff-gl .r::before{content:'';width:14px;height:0;border-top:1.5px dashed var(--ink2)}
+  .ff-gl .u::before{content:'';width:2px;height:11px;border-radius:1px;background:rgb(var(--story-rgb))}
+  .ff-kopf>small{margin-left:auto;align-self:center;font-size:9px;white-space:nowrap}
+
+  /* Die Stelle im Spieltag (`tageslauf`): die Quote im Punkt auf ihrer Höhe. */
+  .ff-tl{position:relative;height:104px}
+  .ff.gross .ff-tl{height:132px}
+  .ff-tl svg{position:absolute;inset:0;width:100%;height:100%}
+  .ff-tl-l{fill:none;stroke:var(--muted);stroke-width:2;vector-effect:non-scaling-stroke}
+  .ff-tl-q{stroke:var(--ink2);stroke-width:1.5;stroke-dasharray:3 4;opacity:.6;vector-effect:non-scaling-stroke}
+  .ff-tl>b{position:absolute;display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
+    font-size:13px;color:var(--ink2);background:var(--surface2);box-shadow:inset 0 0 0 1.5px var(--line2)}
+  .ff-tl>b i{font-style:normal;font-size:9px;font-weight:400;margin-left:1px}
+  .ff-tl>b.hl{width:44px;height:44px;margin:-22px 0 0 -22px;font-size:16px;color:var(--ink);background:var(--surface3);
+    box-shadow:inset 0 0 0 2px rgb(var(--hl-rgb)),0 0 14px rgba(var(--hl-rgb),.28)}
+  .ff-tl-x{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+  .ff-tl-x small.hl{color:var(--ink);font-weight:700}
+
+  /* Die Wochentage (`wochentage`): je Tag eine Säule in ihrer Bahn. */
+  .ff-wt{display:flex;gap:6px}
+  .ff-wt>span{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .ff-wt b{font-size:11px;color:var(--muted);white-space:nowrap}
+  .ff-wt i{position:relative;display:block;width:100%;max-width:34px;height:64px;border-radius:6px;background:var(--surface3);overflow:hidden}
+  .ff.gross .ff-wt i{height:88px}
+  .ff-wt u{transform-origin:bottom;position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--muted);opacity:.55}
+  .ff-wt .hl b{color:var(--ink);font-size:13px}
+  .ff-wt .hl u{background:rgb(var(--hl-rgb));opacity:1}
+  .ff-wt .hl i{box-shadow:0 0 12px rgba(var(--hl-rgb),.22)}
+  .ff-wt .hl small{color:var(--ink);font-weight:700}
+  .ff-wt .leer i{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+
+  /* Nach Niederlagen und nach Siegen (`zehner`): je zehn Punkte. */
+  .ff-zr{display:grid;gap:9px}
+  .ff-zr-z{display:grid;grid-template-columns:98px minmax(0,1fr) 40px;gap:8px;align-items:center}
+  .ff-zr-z>span{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+  .ff-zr-z i{display:block;aspect-ratio:1;max-width:15px;width:100%;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line2)}
+  .ff-zr-z i.w{background:var(--muted);box-shadow:none}
+  .ff-zr-z.hl i.w{background:rgb(var(--hl-rgb));box-shadow:0 0 6px rgba(var(--hl-rgb),.3)}
+  .ff-zr-z>b{font-size:13px;color:var(--ink2);text-align:right;white-space:nowrap}
+  .ff-zr-z.hl>b,.ff-zr-z.hl>small{color:var(--ink)}
+  .ff-zr-z.hl>b{font-size:15px}
+
+  /* Die Partner auf einer Skala (`skala`): oben die Genannten, unten die übrigen. */
+  .ff-qs{position:relative;margin-top:2px;height:calc(76px + var(--r) * 25px)}
+  .ff-qs-l{position:absolute;left:0;right:0;top:68px;height:4px;border-radius:2px;
+    background:linear-gradient(90deg,rgba(240,86,106,.5),var(--surface3) 45%,var(--surface3) 55%,rgba(200,245,96,.5))}
+  .ff-qs-o{position:absolute;top:0;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);text-align:center}
+  .ff-qs-o .ff-nm{white-space:nowrap}
+  .ff-qs-o b{font-size:12px;line-height:1.25;color:var(--ink)}
+  .ff-qs-o .av{margin-top:4px}
+  .ff-qs-o.li{align-items:flex-start;transform:translateX(-14px);text-align:left}
+  .ff-qs-o.re{align-items:flex-end;transform:translateX(calc(-100% + 14px));text-align:right}
+  .ff-qs-u{position:absolute;top:calc(77px + var(--i) * 25px);transform:translateX(-50%)}
+
+  /* Die Achterbahn (`achterbahn`): eine Stütze je Spieltag, das Gesicht im Wagen. */
+  .ff-ac{position:relative;height:112px;margin-top:4px}
+  .ff.gross .ff-ac{height:142px}
+  .ff-ac svg{position:absolute;inset:0;width:100%;height:100%}
+  .ff-ac-s{stroke:var(--line2);stroke-width:2;vector-effect:non-scaling-stroke}
+  .ff-ac-b{stroke:var(--line2);stroke-width:1;vector-effect:non-scaling-stroke}
+  .ff-ac-u,.ff-ac-l{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .ff-ac-u{stroke:rgba(var(--hl-rgb),.18);stroke-width:9}
+  .ff-ac-l{stroke:rgb(var(--hl-rgb));stroke-width:2.5}
+  .ff-ac>b{position:absolute;transform:translate(-50%,calc(-100% - 5px));padding:1px 5px;border-radius:6px;font-size:11px;line-height:1.3;background:var(--bg2);white-space:nowrap}
+  .ff-ac>b.auf{color:var(--acid)}
+  .ff-ac>b.ab{color:var(--red);transform:translate(-50%,5px)}
+  .ff-ac-p{position:absolute;transform:translate(-50%,-50%)}
+  .ff-ac-x{display:flex;justify-content:space-between;align-items:center;margin-top:3px}
+
+  /* Der Abstand vorn (`abstand`): je Monat hängen Zweiter und Dritter unter dem Ersten. */
+  .ff-eg{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr)) minmax(84px,1.6fr);gap:4px;padding-top:12px}
+  .ff-eg-m{display:flex;flex-direction:column;align-items:center;min-width:0}
+  .ff-eg-f{position:relative;display:block;width:100%;height:78px;margin-bottom:16px}
+  .ff.gross .ff-eg-f{height:104px}
+  .ff-eg-f u{transform-origin:top;position:absolute;left:50%;top:0;width:2px;margin-left:-1px;background:var(--line2)}
+  .ff-eg-f i{position:absolute;left:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--muted);box-shadow:0 0 0 2px var(--bg2)}
+  .ff-eg-f i.p1{background:var(--ink2)}
+  .ff-eg-p{position:absolute;left:calc(50% + var(--x) * 25px);transform:translate(-50%,-50%)}
+  .ff-eg-m b{font-size:12px;color:var(--muted)}
+  .ff-eg-m small{font-size:9px}
+  .ff-eg-m.jetzt u{background:rgb(var(--hl-rgb))}
+  .ff-eg-m.jetzt b{font-size:16px;color:var(--ink)}
+  .ff-eg-m.jetzt small{color:var(--ink);font-weight:700}
+  .ff-gl>.ff-eg-n{display:block}
+  @media (prefers-reduced-motion:no-preference){
+    .ff-tl>b,.ff-wt b,.ff-zr-z i,.ff-qs-o,.ff-qs-u,.ff-ac>b,.ff-ac-p,.ff-eg-m{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+    .ff-wt u,.ff-eg-f u{animation:rcpWachsY .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0) * 45ms)}
+  }
+
   /* Der Gipfel: die Kurve des Aufwinds, die Bezugslinie der Gipfel davor. */
   .ff-gp .sp-ln-l{stroke:rgb(var(--story-rgb));opacity:.9}
   .ff-gp .sp-ln-r{stroke-dasharray:3 3}

@@ -798,7 +798,7 @@ const ok = (c, msg, det) => {
       horch.observe(liste, {childList:true, subtree:true});
       // Nur ein Sicherheitsende für einen wirklich steckengebliebenen
       // Auftrag, keine Zusicherung über die Geschwindigkeit eines Geräts.
-      timer = setTimeout(() => { horch.disconnect(); reject(new Error('Der Feed-Auftrag wird nicht vollständig fertig.')); }, 8000);
+      timer = setTimeout(() => { horch.disconnect(); reject(new Error('Der Feed-Auftrag wird nicht vollständig fertig.')); }, 60000);
     });
     const danach = document.querySelectorAll('#sheet .nf-card').length;
     const letzte = [...document.querySelectorAll('#sheet .nf-liste .nf-card')].pop();
@@ -1786,7 +1786,8 @@ const ok = (c, msg, det) => {
       const b2 = bp.getBoundingClientRect();
       const oben2 = document.elementFromPoint(b2.left + b2.width / 2, b2.top + 12);
       out.lbOffen = bpBg.classList.contains('show') && !!oben2 && bp.contains(oben2) && sheet.classList.contains('show');
-      K('closeBadgePopover()'); await warte(300); K('closeSheet()'); await warte(450);
+      K('closeBadgePopover()'); await warte(300); K('closeSheet()');
+      for(let t = 0; t < 40 && !sheet.querySelector('.nf-card'); t++) await warte(100);
       out.feed = !!sheet.querySelector('.nf-card');
     } finally { K('(function(b){ _cache._stories = b; })')(bestand); }
     return out;
@@ -2375,7 +2376,7 @@ const ok = (c, msg, det) => {
     const host = document.createElement('div');
     const sorten = ['spiel','tafel','ins','held','woche','duell','serie','badge','marke',
                     'fakt','spieler','erfolg'];
-    const faktKeys = ['liga','persoenlich','form','duell','laufbahn','chronik','auszeichnung'];
+    const faktKeys = ['liga','persoenlich','form','gewohnheit','duell','laufbahn','chronik','auszeichnung'];
     const tafelKeys = ['rekord','marke','chronik','fuegung','schatten','insignium'];
     const bau = window.__k.eval('_newsCardHtmlM2');
     host.innerHTML = sorten.map(s => `<div class="nf-card nf-s-${s}">
@@ -4209,6 +4210,9 @@ const ok = (c, msg, det) => {
       horch.observe(main, {childList:true, attributes:true, attributeFilter:['aria-busy']});
     });
     const w2 = document.querySelector('#main .ui-switch');
+    // Der Weg wird auf seinen Anfang gestellt und dort gemessen: unter Last
+    // war er beim Messen schon fast zu Ende. Ein Sprung hat keinen Weg.
+    w2.getAnimations({subtree:true}).filter(a => a.effect.pseudoElement === '::before').forEach(a => { a.currentTime = 0; });
     const anfang = getComputedStyle(w2, '::before');
     const start = parseFloat(anfang.left) + new DOMMatrix(anfang.transform).m41;
     await warte();

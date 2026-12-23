@@ -307,6 +307,13 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - 1. Der Aufwind: wer holt in vierzehn Tagen am meisten Elo
     - 4. Die knappen Partien: gewinnt jemand das 10:9 öfter als sonst
     - 4b. Die knappen Siege und Niederlagen der dreißig Tage
+    - Der Spieltag eines Spielers: ein Gang für fünf Fragen
+    - Die Partie des Tages, die jemand am häufigsten gewinnt
+    - Der Wochentag, an dem jemand am meisten gewinnt
+    - Nach einer Niederlage und nach einem Sieg
+    - Zwei Partner im Vergleich
+    - Rauf und runter: wessen Elo am stärksten schwankt
+    - Wie eng es vorn zugeht: dieser Monat gegen die Monate davor
     - 5. Die Chronik einer Laufbahn
     - 6. Die Chemie eines Duos
     - 7. Die Rolle: wo jemand spielt und wo er besser ist
@@ -519,6 +526,12 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - Der Weg durch die Leiter: das Prestige seit der ersten Partie
   - Die knappen Partien: zwei Anzeigetafeln
   - Die knappen der dreißig Tage: Balken und Kacheln
+  - Die Stelle im Spieltag: vier Punkte auf der Höhe ihrer Quote
+  - Die Wochentage: je Tag eine Säule
+  - Nach Niederlagen und nach Siegen: je zehn Punkte
+  - Die Partner auf einer Skala
+  - Die Achterbahn: die Elo von Spieltag zu Spieltag
+  - Der Abstand vorn: dieser Monat gegen die Monate davor
   - Die Familien der Bildformen [§C33]
 - **30d-news-insignium.js**
   - §11.6e — Die Insignium-Karte des Tages [§C30, §C33]
@@ -814,6 +827,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §C33 DAS BILD EINES FUN FACTS
     - Die acht Fragen [§C33]
     - Die zweite Runde [§C33]
+  - §C33 : sechs Bilder mit derselben Legende.
     - Die vierte Runde [§C33]
     - Die Ehrung [§11.6f]
     - Die Ehrung eines Tages, einer Woche, eines Monats: knapp [§11.6f]

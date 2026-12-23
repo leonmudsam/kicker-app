@@ -61,6 +61,10 @@ const NEWS_AMBIENT_STIL = {
   liga:         {label:'LIGA IN ZAHLEN',    ton:'liga'},
   persoenlich:  {label:'SPIELER IM FOKUS',  ton:'persoenlich'},
   form:         {label:'DIE FORMKURVE',     ton:'form'},
+  // Wann und wonach jemand gewinnt: die Stelle im Spieltag, der Wochentag,
+  // nach Siegen und nach Niederlagen. Eine eigene Rubrik, damit die Sperre
+  // der Rubrik davor nie zwei davon hintereinander zieht.
+  gewohnheit:   {label:'GEWOHNHEITEN',      ton:'persoenlich'},
   duell:        {label:'DUELL IN ZAHLEN',   ton:'duell'},
   laufbahn:     {label:'AUS DER LAUFBAHN',  ton:'laufbahn'},
   chronik:      {label:'AUS DER CHRONIK',   ton:'chronik'},

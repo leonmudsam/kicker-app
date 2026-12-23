@@ -106,7 +106,7 @@ const ATTRAPPE = `(() => {
         // __langsamTab hält eine einzelne Tabelle zurück: die Partien sind
         // die größte Antwort und kommen auf dem Telefon zuletzt.
         const ms = (window.__langsamTab && window.__langsamTab[t]) || window.__langsam || 0;
-        return (ja) => new Promise(f => setTimeout(() => f(r), ms)).then(ja);
+        return (ja) => new Promise(f => setTimeout(() => { window.__antwort = window.__antwort || performance.now(); f(r); }, ms)).then(ja);
       }
       return kette(t, ops.concat(String(p)));
     },
@@ -615,6 +615,11 @@ async function neueSeite(ctx){
     await q.page.addInitScript(() => {
       window.__langsam = 3000;
       window.__vorStart = K => { window.__K = K; };
+      // Gemerkt wird, wann die Liste steht: verglichen mit der ersten Antwort
+      // des Netzes und nicht mit der Uhr. Auf einem ausgelasteten Rechner
+      // dauerte schon das Laden der Seite länger als die Frist.
+      new MutationObserver((_, mo) => { if(document.querySelector('#main .rlist')){ window.__listeDa = performance.now(); mo.disconnect(); } })
+        .observe(document, {childList:true, subtree:true});
       // Verglichen wird das Markup der Liga, nicht ihr Ankommen: das Licht
       // und der Aufbau [§C43] laufen über die Zeit und gehen von selbst.
       window.__ohneVorfuehrung = el => { const c = el.cloneNode(true);
@@ -623,16 +628,16 @@ async function neueSeite(ctx){
           if(e.getAttribute('style') === '') e.removeAttribute('style'); });
         return c.innerHTML; };
     });
-    const t0 = Date.now();
     await q.page.goto(BASIS);
     await q.page.waitForFunction(() => document.querySelector('#main .rlist'), null, {timeout:10000});
-    const schnell = Date.now() - t0;
     const vorLive = await q.page.evaluate(() => ({
+      liste:Math.round(window.__listeDa || 0), antwort:Math.round(window.__antwort || 0),
       schreib:window.__K('window.__schreib.length'), html:window.__ohneVorfuehrung(document.getElementById('main')),
       conn:(document.getElementById('connText')||{}).textContent || '', knoten:!!(window.__knoten = document.getElementById('main').firstElementChild),
       stories:window.__K('Array.isArray(_cache._stories) ? _cache._stories.length : 0'),
       pille:!document.getElementById('newsBtn').classList.contains('wartet')}));
-    ok(schnell < 2500, `Die Liga steht aus dem Stand, bevor das Netz antwortet (${schnell} ms bei 3000 ms Netz)`);
+    ok(vorLive.liste > 0 && (!vorLive.antwort || vorLive.liste < vorLive.antwort),
+      `Die Liga steht aus dem Stand, bevor das Netz antwortet (Liste nach ${vorLive.liste} ms, erste Antwort ${vorLive.antwort ? 'nach ' + vorLive.antwort + ' ms' : 'steht noch aus'})`);
     ok(vorLive.schreib === 0, 'Der Schnellstart schreibt nichts in die Datenbank');
     ok(vorLive.conn === 'verbinde…', 'Bis der Live-Abruf da ist, steht „verbinde…“');
     ok(vorLive.stories > 20, 'Der Feed hat seine Stories schon aus dem Stand');
