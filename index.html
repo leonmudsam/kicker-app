@@ -7360,7 +7360,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.23.23046e78';
+const BUILD_VERSION='2026.12.23.47d31f19';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -12303,23 +12303,23 @@ function _sternBogen(m, gr, R, frei){
     return {w:weg / R, f:m < 3 && !frei ? 1 : 1 - ab * platz};
   });
 }
-function _titelPlaetze(n, gr, R, ziffer){
-  return n > 5 ? _sternBogen(4, gr, R, String(n).length * ziffer / 2) : _sternBogen(n, gr, R, 0);
+function _titelPlaetze(n, gr, R, ziffer, bis){
+  return n > bis ? _sternBogen(2 * (bis >> 1), gr, R, String(n).length * ziffer / 2) : _sternBogen(n, gr, R, 0);
 }
 
-const ZN_TI_R = 26, ZN_TI_GR = 3.9;
+const ZN_TI_R = 26, ZN_TI_GR = 3.9, ZN_TI_BIS = 5;
 const _ZN_STERNE_CACHE = {};
 function _znSterneSvg(n){
   if(n <= 0) return '';
   if(_ZN_STERNE_CACHE[n]) return _ZN_STERNE_CACHE[n];
-  const R = ZN_TI_R, h = 10, P = _titelPlaetze(n, ZN_TI_GR, R, 1.55);
+  const R = ZN_TI_R, h = 10, P = _titelPlaetze(n, ZN_TI_GR, R, 1.55, ZN_TI_BIS);
   const halb = Math.max(...P.map(p => Math.sin(Math.abs(p.w)) * R + ZN_TI_GR * p.f)) + .5;
   let d = '', hell = '';
   P.forEach(p => {
     const x = halb + Math.sin(p.w) * R, y = h/2 - R * (1 - Math.cos(p.w)), r = ZN_TI_GR * p.f;
     d += _znStern(x, y, r); hell += _znSternHell(x, y, r);
   });
-  const zahl = n > 5 ? `<text x="${_znF(halb)}" y="${_znF(h/2 + 3.2)}" text-anchor="middle" class="zn-ti-n">${n}</text>` : '';
+  const zahl = n > ZN_TI_BIS ? `<text x="${_znF(halb)}" y="${_znF(h/2 + 3.2)}" text-anchor="middle" class="zn-ti-n">${n}</text>` : '';
   const svg = `<span class="zn-ti" aria-hidden="true"><svg viewBox="0 0 ${_znF(2*halb)} ${h}"
     width="${_znF(2*halb)}" height="${h}" focusable="false"><path class="zs-k" d="${d}"/>
     <path class="zs" d="${d}"/><path class="zs-h" d="${hell}"/>${zahl}</svg></span>`;
@@ -40820,27 +40820,18 @@ function _insFuss(pos){
 const INS_STERN_R = 77.5;
 const INS_STERN_GR = 4.5;
 const INS_STERN_KANTE = '#0a0c0b';
-const INS_STERN_EINZELN = 20;
-const INS_STERN_REIHE = 9.6;
-function _sternReihen(n, profil){
-  const gr = INS_STERN_GR, R = INS_STERN_R, breit = String(n).length * 1.75 / 2;
-  const reihe = (r, plaetze) => plaetze.map(p => ({w:p.w, f:p.f, r}));
-  if(!profil || n <= 5) return reihe(R, _titelPlaetze(n, gr, R, 1.75));
-  const viele = n > INS_STERN_EINZELN, oben = viele ? 5 : (n >> 1) + 1, R2 = R + INS_STERN_REIHE;
-  return reihe(R2, _sternBogen(oben, gr, R2, 0))
-    .concat(reihe(R, viele ? _sternBogen(2, gr, R, breit) : _sternBogen(n - oben, gr, R, 0)));
-}
+const INS_STERNE_KOPF = 10;
 function _insSterne(n, id, profil){
   if(n <= 0) return '';
-  const gr = INS_STERN_GR, R = INS_STERN_R;
+  const gr = INS_STERN_GR, R = INS_STERN_R, bis = profil ? INS_STERNE_KOPF : ZN_TI_BIS;
   let d = '', hell = '';
-  _sternReihen(n, profil).forEach(p => {
-    const x = 50 + Math.sin(p.w)*p.r, y = 50 - Math.cos(p.w)*p.r;
+  _titelPlaetze(n, gr, R, 1.75, bis).forEach(p => {
+    const x = 50 + Math.sin(p.w)*R, y = 50 - Math.cos(p.w)*R;
     d += _znStern(x, y, gr * p.f); hell += _znSternHell(x, y, gr * p.f, _n);
   });
   return `<g><path d="${d}" fill="none" stroke="${INS_STERN_KANTE}" stroke-width="2" stroke-linejoin="round" opacity=".8"/>
     <path d="${d}" fill="${ZN_STERN_TIEF}"/><path d="${hell}" fill="${ZN_STERN_HELL}"/>`
-    + (n > (profil ? INS_STERN_EINZELN : 5) ? `<text x="50" y="${_n(50 - R + gr*.83)}"
+    + (n > bis ? `<text x="50" y="${_n(50 - R + gr*.83)}"
       text-anchor="middle" font-size="${_n(gr*2.2)}"
       font-family="'Archivo Black',sans-serif" font-weight="700"
       fill="${ZN_STERN_HELL}" stroke="${INS_STERN_KANTE}" stroke-width="2"

@@ -241,7 +241,7 @@ function _sternBogen(m, gr, R, frei){
   // Der innere Stern steht neben der Zahl, aber nie näher als neben einem
   // Stern: mit einer Ziffer sind es genau die fünf Plätze von vorher.
   const innen = Math.max(2.3, frei + 1.2);
-  // Nach außen kleiner, aber der letzte nie unter vier Fünftel: elf in einer
+  // Nach außen kleiner, aber der letzte nie unter drei Viertel: zehn in einer
   // Reihe endeten sonst bei der Hälfte.
   const ab = Math.min(.1, .2 / (mitte || 1));
   return Array.from({length:m}, (_, i) => {
@@ -252,29 +252,31 @@ function _sternBogen(m, gr, R, frei){
     return {w:weg / R, f:m < 3 && !frei ? 1 : 1 - ab * platz};
   });
 }
-// Die fünf Plätze der Liste. `ziffer` ist die Breite einer Ziffer in gr (die
-// Schrift ist je Stelle verschieden groß).
-function _titelPlaetze(n, gr, R, ziffer){
-  return n > 5 ? _sternBogen(4, gr, R, String(n).length * ziffer / 2) : _sternBogen(n, gr, R, 0);
+// Bis `bis` Titel ein Stern je Titel, danach bleibt die volle Reihe stehen und
+// die Zahl nimmt ihre Mitte: aus fünf werden vier Sterne und die Zahl, aus
+// zehn fünf links und fünf rechts davon. `ziffer` ist die Breite einer Ziffer
+// in gr (die Schrift ist je Stelle verschieden groß).
+function _titelPlaetze(n, gr, R, ziffer, bis){
+  return n > bis ? _sternBogen(2 * (bis >> 1), gr, R, String(n).length * ziffer / 2) : _sternBogen(n, gr, R, 0);
 }
 
 // Das Titelband in der Liste. Der mittlere Stern liegt immer in der Mitte
 // der zehn Einheiten hohen Fläche, die äußeren steigen über sie hinaus
 // (`overflow:visible`): wüchse die Fläche mit dem Bogen, rutschte das Band
 // mit jedem Titel ein Stück nach unten.
-const ZN_TI_R = 26, ZN_TI_GR = 3.9;
+const ZN_TI_R = 26, ZN_TI_GR = 3.9, ZN_TI_BIS = 5;
 const _ZN_STERNE_CACHE = {};
 function _znSterneSvg(n){
   if(n <= 0) return '';
   if(_ZN_STERNE_CACHE[n]) return _ZN_STERNE_CACHE[n];
-  const R = ZN_TI_R, h = 10, P = _titelPlaetze(n, ZN_TI_GR, R, 1.55);
+  const R = ZN_TI_R, h = 10, P = _titelPlaetze(n, ZN_TI_GR, R, 1.55, ZN_TI_BIS);
   const halb = Math.max(...P.map(p => Math.sin(Math.abs(p.w)) * R + ZN_TI_GR * p.f)) + .5;
   let d = '', hell = '';
   P.forEach(p => {
     const x = halb + Math.sin(p.w) * R, y = h/2 - R * (1 - Math.cos(p.w)), r = ZN_TI_GR * p.f;
     d += _znStern(x, y, r); hell += _znSternHell(x, y, r);
   });
-  const zahl = n > 5 ? `<text x="${_znF(halb)}" y="${_znF(h/2 + 3.2)}" text-anchor="middle" class="zn-ti-n">${n}</text>` : '';
+  const zahl = n > ZN_TI_BIS ? `<text x="${_znF(halb)}" y="${_znF(h/2 + 3.2)}" text-anchor="middle" class="zn-ti-n">${n}</text>` : '';
   const svg = `<span class="zn-ti" aria-hidden="true"><svg viewBox="0 0 ${_znF(2*halb)} ${h}"
     width="${_znF(2*halb)}" height="${h}" focusable="false"><path class="zs-k" d="${d}"/>
     <path class="zs" d="${d}"/><path class="zs-h" d="${hell}"/>${zahl}</svg></span>`;

@@ -422,7 +422,7 @@ const ok = (c, msg, det) => {
     const s = _znSterneSvg(n);
     const pfad = k => (s.split('class="' + k + '" d="')[1]||'').split('"')[0];
     const t = s.match(/<text x="([0-9.]+)"[^>]*>([0-9]+)<[/]text>/);
-    const P = _titelPlaetze(n, ZN_TI_GR, ZN_TI_R, 1.55);
+    const P = _titelPlaetze(n, ZN_TI_GR, ZN_TI_R, 1.55, ZN_TI_BIS);
     return {n, sterne: pfad('zs').split('M').length - 1, facetten: pfad('zs-h').split('M').length - 1,
       breite: +((s.match(/width="([0-9.]+)"/)||[])[1] || 0), hoehe: +((s.match(/height="([0-9.]+)"/)||[])[1] || 0),
       zahl: t ? +t[2] : null, mitte: t ? +t[1] : null,
@@ -970,8 +970,8 @@ const ok = (c, msg, det) => {
     const sterne = {};
     for(const t of [1, 3, 5, 8, 12, 20])
       sterne[t] = await raster(K('_insSterne(' + t + ', "' + id + '")'));
-    // Und die zwei Reihen des Profilkopfs: bis zwanzig einzeln, danach die Zahl.
-    for(const t of [6, 13, 20, 21])
+    // Und die lange Reihe des Profilkopfs: bis zehn einzeln, danach die Zahl.
+    for(const t of [6, 10, 11, 120])
       sterne['Profil ' + t] = await raster(K('_insSterne(' + t + ', "' + id + '", true)'));
     const treffer = [], leer = [];
     for(const k of stufen) for(const g of [0,1,2]){

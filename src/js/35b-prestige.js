@@ -934,7 +934,7 @@ function _insFuss(pos){
 // ist, die Sterne sagen, wie viel. Sie hören nicht auf zu zählen, auch wenn
 // die Aura bei zehn Titeln stehen bleibt [§C26]. Anordnung und Form sind die
 // der Liste (`_titelPlaetze`, `_znStern`, `_znSternHell`), im Maß des
-// Zeichens; nur der Profilkopf hat Platz für zwei Reihen (`_sternReihen`).
+// Zeichens.
 // ─── Die Titelsterne über dem Zeichen [§C26] ──────────────────────
 // Sie stehen in einem eigenen Streifen ÜBER dem ganzen Zeichen, auf einem
 // festen Radius um die Reifmitte — und ausdrücklich nicht im verkleinerten
@@ -954,35 +954,25 @@ const INS_STERN_GR = 4.5;
 // goldenen verschwanden sie ab etwa sieben Titeln: Gold auf goldenem Licht,
 // ausgerechnet bei denen, die am meisten zu zählen haben.
 const INS_STERN_KANTE = '#0a0c0b';
-// Im Profilkopf steht jeder Titel als eigener Stern, bis zwanzig: ab sechs in
-// zwei Reihen, die obere länger, 4 und 2, 4 und 3, 5 und 3 bis 11 und 9. Ab
-// einundzwanzig zählt niemand mehr nach: fünf Sterne und darunter die Zahl
-// zwischen zweien. Nur dort: unter dem Avatar einer Zeile stieß die zweite
-// Reihe an die Zahl der Award-Karte, und auf dem Podest sind die Sterne
-// fünf Pixel groß.
-const INS_STERN_EINZELN = 20;
-const INS_STERN_REIHE = 9.6;   // Abstand der beiden Reihen
-function _sternReihen(n, profil){
-  const gr = INS_STERN_GR, R = INS_STERN_R, breit = String(n).length * 1.75 / 2;
-  const reihe = (r, plaetze) => plaetze.map(p => ({w:p.w, f:p.f, r}));
-  if(!profil || n <= 5) return reihe(R, _titelPlaetze(n, gr, R, 1.75));
-  const viele = n > INS_STERN_EINZELN, oben = viele ? 5 : (n >> 1) + 1, R2 = R + INS_STERN_REIHE;
-  return reihe(R2, _sternBogen(oben, gr, R2, 0))
-    .concat(reihe(R, viele ? _sternBogen(2, gr, R, breit) : _sternBogen(n - oben, gr, R, 0)));
-}
+// Der Profilkopf hat Platz für zehn nebeneinander, jede andere Stelle für
+// fünf. Bis zwanzig standen sie im Kopf einzeln in zwei Reihen und ab
+// einundzwanzig als sieben mit der Zahl: ausgerechnet der größere Erfolg sah
+// nach weniger aus. Jetzt bleibt die volle Reihe stehen, und die Zahl zählt
+// in ihrer Mitte weiter.
+const INS_STERNE_KOPF = 10;
 function _insSterne(n, id, profil){
   if(n <= 0) return '';
-  const gr = INS_STERN_GR, R = INS_STERN_R;
+  const gr = INS_STERN_GR, R = INS_STERN_R, bis = profil ? INS_STERNE_KOPF : ZN_TI_BIS;
   let d = '', hell = '';
-  _sternReihen(n, profil).forEach(p => {
-    const x = 50 + Math.sin(p.w)*p.r, y = 50 - Math.cos(p.w)*p.r;
+  _titelPlaetze(n, gr, R, 1.75, bis).forEach(p => {
+    const x = 50 + Math.sin(p.w)*R, y = 50 - Math.cos(p.w)*R;
     d += _znStern(x, y, gr * p.f); hell += _znSternHell(x, y, gr * p.f, _n);
   });
   // Die Zahl steht so hoch wie der Stern, dessen Platz sie nimmt, und nicht
   // höher: mit der Schrift der Raute ragte sie oben aus der Bandbox.
   return `<g><path d="${d}" fill="none" stroke="${INS_STERN_KANTE}" stroke-width="2" stroke-linejoin="round" opacity=".8"/>
     <path d="${d}" fill="${ZN_STERN_TIEF}"/><path d="${hell}" fill="${ZN_STERN_HELL}"/>`
-    + (n > (profil ? INS_STERN_EINZELN : 5) ? `<text x="50" y="${_n(50 - R + gr*.83)}"
+    + (n > bis ? `<text x="50" y="${_n(50 - R + gr*.83)}"
       text-anchor="middle" font-size="${_n(gr*2.2)}"
       font-family="'Archivo Black',sans-serif" font-weight="700"
       fill="${ZN_STERN_HELL}" stroke="${INS_STERN_KANTE}" stroke-width="2"

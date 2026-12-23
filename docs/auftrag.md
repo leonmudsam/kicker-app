@@ -95,9 +95,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   steht, bekommt Untouchable zweimal. Das gilt für jede Serie, jeden Zähler
   einer Saison und die Wochentage von Allwetter
   ([Erweitern](erweitern.md), §10.1).
-- Meistertitel im Profilkopf stehen bis zwanzig als einzelne Sterne in zwei
-  leicht gekrümmten Reihen, ab einundzwanzig mit Zahl; überall sonst bleibt
-  es bei einem Bogen [§C26].
+- Meistertitel im Profilkopf stehen bis zehn als einzelne Sterne
+  nebeneinander, leicht gekrümmt und nie in zwei Reihen; ab elf steht die
+  Zahl in der Mitte, mit fünf Sternen links und fünf rechts [§C26].
 - Texte sind einfach: kurze Sätze, die sagen, was gezählt wird und ab wann;
   keine Floskeln, keine Sprache aus der Entwicklung, fett nur das, worauf
   es ankommt.
