@@ -6309,8 +6309,8 @@
   .r-funken{border-radius:0;background:radial-gradient(circle at 16% 78%,rgba(var(--rt),.95) 0 .5cqi,transparent .6cqi),radial-gradient(circle at 84% 62%,rgba(var(--rt),.9) 0 .42cqi,transparent .52cqi),radial-gradient(circle at 34% 12%,rgba(var(--rt),.8) 0 .34cqi,transparent .44cqi),radial-gradient(circle at 70% 24%,rgba(var(--rt),.85) 0 .46cqi,transparent .56cqi);
     animation:ruheFunken 4.6s ease-out calc(1.1s + var(--rd)) infinite}
   .r-streif,.r-sterne{inset:0;overflow:hidden}
-  .r-streif::before{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.11) 45%,rgba(255,255,255,.11) 55%,transparent);
-    transform:translateX(-110%);animation:ruheStreif 7.6s cubic-bezier(.45,.05,.4,1) calc(1.6s + var(--rd)) infinite}
+  .r-streif::before{content:"";position:absolute;top:0;bottom:0;left:0;width:36%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.11) 45%,rgba(255,255,255,.11) 55%,transparent);
+    transform:translateX(-130%) skewX(-10deg);animation:ruheStreif 7.6s cubic-bezier(.45,.05,.4,1) calc(1.6s + var(--rd)) infinite}
   .r-sterne::before,.r-sterne::after{content:"";position:absolute;inset:0;opacity:0;animation:ruheStern 5.2s ease-in-out calc(1.2s + var(--rd)) infinite;
     background:radial-gradient(circle at 12% 22%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 47% 9%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 78% 30%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 93% 62%,#fff 0 1.1px,transparent 1.9px)}
   .r-sterne::after{animation-delay:calc(3.8s + var(--rd));background:radial-gradient(circle at 26% 12%,#fff 0 1.1px,transparent 1.9px),radial-gradient(circle at 61% 24%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 88% 14%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 5% 55%,#fff 0 1px,transparent 1.8px)}
@@ -6324,7 +6324,7 @@
 @keyframes ruheAtem{0%,100%{opacity:0;transform:scale(1.7)}50%{opacity:1;transform:scale(2.1)}}
 @keyframes ruheSchlag{0%,44%,100%{opacity:0;transform:scale(1.5)}8%{opacity:.9;transform:scale(1.9)}16%{opacity:.25;transform:scale(1.6)}24%{opacity:.7;transform:scale(1.95)}}
 @keyframes ruheFunken{0%{opacity:0;transform:translateY(22%) scale(1.5)}18%{opacity:.9}70%,100%{opacity:0;transform:translateY(-34%) scale(1.6)}}
-@keyframes ruheStreif{30%,100%{transform:translateX(290%)}}
+@keyframes ruheStreif{30%,100%{transform:translateX(310%) skewX(-10deg)}}
 @keyframes ruheStern{0%,100%{opacity:0}50%{opacity:.75}}
 @keyframes ruheSchweb{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 @keyframes ruheSinkt{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
@@ -6674,7 +6674,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.24.9317525d';
+const BUILD_VERSION='2026.12.24.4c0a1ee1';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());

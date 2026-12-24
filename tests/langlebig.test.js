@@ -87,7 +87,10 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
         const b = document.querySelector('.lc-leiste'), g = b.firstElementChild, monat = [...b.querySelectorAll('button')], warte = ms => new Promise(z => setTimeout(z, ms));
         const lage = () => { const x = b.getBoundingClientRect(), y = g.getBoundingClientRect(); return [y.left - x.left, x.right - y.right].map(Math.round); };
         const li = lage(); w.scrollLeft = 1e4; await warte(120); const re = lage();
-        monat[0].click(); let vor = -1; for(let i = 0; i < 20 && vor !== w.scrollLeft; i++){ vor = w.scrollLeft; await warte(90); }
+        // Gewartet wird auf das Ziel, höchstens fünf Sekunden: „steht 90 ms still"
+        // galt unter Last auch, bevor das Scrollen überhaupt begonnen hatte.
+        const da0 = () => w.querySelector('th[data-season-table]').getBoundingClientRect().left >= w.querySelector('th').getBoundingClientRect().right - 2 && monat[0].classList.contains('on');
+        monat[0].click(); for(let i = 0; i < 50 && !da0(); i++) await warte(100);
         const erster = w.querySelector('th[data-season-table]').getBoundingClientRect(), nb = w.querySelector('th').getBoundingClientRect().right;
         return {n, f, lage:li + ' ' + re, bahn:!b.hidden && li[0] <= 1 && li[1] > 8 && re[1] <= 1 && re[0] > 8 && monat.length === w.querySelectorAll('th[data-season-table]').length,
           sprung:erster.left >= nb - 2 && monat[0].classList.contains('on') && !monat[monat.length - 1].classList.contains('on'),
@@ -153,13 +156,13 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     // Die Stufen über der Tabelle sind Legende und Wähler: ein Tippen dämpft
     // die übrigen Felder, die Tabelle bleibt, wo man sie hingewischt hat.
     const stufe = await page.evaluate(async () => {
-      const w = document.querySelector('.lchron-wrap'), warte = () => new Promise(z => setTimeout(z, 320));
+      const w = document.querySelector('.lchron-wrap'), warte = async fertig => { for(let i = 0; i < 40; i++){ await new Promise(z => setTimeout(z, 100)); if(i > 2 && fertig()) return; } }, deck = f => +getComputedStyle(f).opacity;
       const feld = [...document.querySelectorAll('.lchron .lc-cell')], je = {};
       feld.forEach(f => je[f.dataset.kl] = (je[f.dataset.kl] || 0) + 1);
       const b = [...document.querySelectorAll('.lc-bilanz button')], zahl = b.every(x => +x.querySelector('b').textContent === (je[x.dataset.kl] || 0) && x.disabled === !je[x.dataset.kl]);
-      const eine = b.find(x => x.dataset.kl === 'selten'); w.scrollLeft = 0; await warte(); eine.click(); await warte();
+      const eine = b.find(x => x.dataset.kl === 'selten'); w.scrollLeft = 0; await warte(() => true); eine.click(); await warte(() => feld.every(f => (deck(f) > .9) === (f.dataset.kl === 'selten')));
       const hell = feld.filter(f => +getComputedStyle(f).opacity > .9).map(f => f.dataset.kl), an = eine.getAttribute('aria-pressed'), x = w.scrollLeft;
-      eine.click(); await warte();
+      eine.click(); await warte(() => feld.every(f => deck(f) === 1));
       return {zahl, n:hell.length, soll:je.selten, nur:hell.every(k => k === 'selten'), an, x, zurueck:feld.every(f => +getComputedStyle(f).opacity === 1), aus:eine.getAttribute('aria-pressed')};
     });
     ok(stufe.zahl && stufe.n > 0 && stufe.n === stufe.soll && stufe.nur && stufe.an === 'true' && stufe.x === 0 && stufe.zurueck && stufe.aus === 'false',
