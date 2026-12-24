@@ -1,6 +1,21 @@
 // ╔═══ §9.3 ─── TEAM PROFIL SHEET ──────────────────────────────────────╗
 //     Statistiken für ein konkretes Duo.
 // ╚═════════════════════════════════════════════════════════════════════════╝
+// Der Tisch von oben für zwei [§C27]: links die Abwehr mit ihren beiden
+// Stangen, rechts der Sturm mit seinen, die Figuren in ihrer echten Zahl
+// (eins, zwei, fünf, drei). Die Aufstellung stand als zwei Zeichen mit einem
+// Pfeil dazwischen in einem Kasten, der über den Tisch nichts sagte.
+function aufstellungHtml(links, rechts, px, offen){
+  const W = 320, H = 132;
+  const stange = (x, n) => `<path d="M${x} 3V${H - 3}" class="st"/>` + Array.from({length:n}, (_, i) => `<rect x="${x - 3.5}" y="${(H * (i + 1) / (n + 1) - 7).toFixed(1)}" width="7" height="14" rx="2.5" class="fi"/>`).join('');
+  const feld = `<rect x="6" y="8" width="${W - 12}" height="${H - 16}" rx="10" class="fe"/><path d="M160 8V${H - 8}" class="li"/><circle cx="160" cy="66" r="20" class="li"/><path d="M6 46H1V86H6M314 46H319V86H314" class="to"/>`
+    + stange(28, 1) + stange(136, 2) + stange(184, 5) + stange(292, 3);
+  const POS = {atk:['Sturm', 'posSturm'], def:['Abwehr', 'posAbwehr']};
+  const wer = (p, pos) => `<button type="button" class="auf-wer ${offen ? '' : pos}" data-detail="${esc(p.id)}"><span class="auf-b">${avHtml(p, '', {ins:true, px})}</span>
+    <b>${esc(p.name)}</b><span>${offen ? 'Wechselt' : svgI(POS[pos][1]) + POS[pos][0]}</span></button>`;
+  return `<div class="auf-feld"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${feld}</svg>${wer(links, 'def')}${wer(rechts, 'atk')}</div>`;
+}
+
 // Die Marke über den Namen heißt „Duo" wie die Liste, aus der man kommt
 // („43 Duos", „Die Duos der Liga"); „Team" ist die Seite einer Partie.
 function showTeam(p1Id,p2Id){
@@ -9,78 +24,16 @@ function showTeam(p1Id,p2Id){
   if(!pA||!pB) return;
   _sheetSetReopen(()=>showTeam(p1Id,p2Id));
   const d=teamDetail(p1Id,p2Id);
+  const kopf = paarKopfHtml({marke:'Duo', a:pA, b:pB});
   if(!d.games){
-    openSheet(`
-      <div style="text-align:center;margin-bottom:18px">
-        <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Duo</div>
-        <h3 style="margin-top:8px">${esc(pA.name)} &amp; ${esc(pB.name)}</h3>
-      </div>
-      ${emptyState('handshake','Noch keine gemeinsamen Partien')}
-    `);
+    openSheet(kopf + emptyState('handshake','Noch keine gemeinsamen Partien'));
+    paarBinden();
     return;
   }
 
   const wr=Math.round(d.wr*100);
   const gdStr=mitVorz(d.gd);
   const eloStr=mitVorz(d.eloDelta);
-
-  // Die beiden Hälften des Duos, jede im eigenen Wappen [§C27]. Hier stand
-  // ein von Hand gebauter Kreis mit eigenem Rand und eigener Schriftgröße —
-  // derselbe Spieler sah im Team-Blatt anders aus als in jeder Liste, und
-  // sein Zeichen fehlte im ganzen Blatt.
-  // Ohne Band: das Blatt handelt vom DUO. Die Schwinge zählt Ligatitel, die
-  // ein Einzelner geholt hat, und stünde hier neben einer Zahl, die zu zweit
-  // erspielt wurde.
-  const avBig=(p)=>avHtml(p, '', {ins:true, px:96});
-
-  // Gegnerspieler-Karte (einzelner Spieler)
-  const oppRow=(opp,label,labelColor)=>{
-    const op=pm[opp.oid]; if(!op) return '';
-    return `<div style="margin-bottom:14px">
-      ${blattAbschnittHtml('crossedSwords', label)}
-      <div class="rrow" data-detail="${esc(op.id)}" style="padding:12px 14px">
-        ${avGr(op, 30)}
-        <div class="rmid" style="margin-left:11px">
-          <div class="rname" style="font-size:13px">${esc(op.name)}</div>
-          <div class="rmeta"><span class="num">${opp.g} ${opp.g===1?'Partie':'Partien'} gegeneinander</span></div>
-        </div>
-        <div class="num" style="font-size:13px;font-weight:600;flex-shrink:0">
-          <span style="color:var(--acid)">${opp.w}</span><span style="color:var(--faint)"> · </span><span style="color:var(--red)">${opp.g-opp.w}</span>
-        </div>
-      </div>
-    </div>`;
-  };
-
-  // Highlight-Karte (höchster Sieg / Upset / schlimmste Niederlage)
-  const highlightRow=(entry,kind)=>{
-    if(!entry) return '';
-    const m=entry.m;
-    const onA=(m.a1===d.ids[0]&&m.a2===d.ids[1])||(m.a1===d.ids[1]&&m.a2===d.ids[0]);
-    const oppIds=onA?[m.b1,m.b2]:[m.a1,m.a2];
-    const o1=pm[oppIds[0]], o2=pm[oppIds[1]];
-    const won=kind!=='loss';
-    // Jede Zeile nennt ihren Tag; die Überraschung stand als einzige ohne
-    // ihn da und nannte nur die Erwartung.
-    const meta = kind==='upset'
-      ? `${datumFmt(m.created_at, 'tmx')} · Erwartung ${Math.round(entry.expected*100)}\u00A0%`
-      : datumFmt(m.created_at, 'tmx');
-    const labelMap={
-      win:    {l:'Höchster Sieg',     ic:'explosion', col:'var(--acid)'},
-      upset:  {l:'Größte Überraschung',     ic:'tornado',   col:'var(--purple)'},
-      loss:   {l:'Schlimmste Niederlage', ic:'skull',     col:'var(--red)'}
-    };
-    const cfg=labelMap[kind];
-    return `<div class="rrow" data-match="${esc(m.id)}" style="padding:11px 13px;display:flex;align-items:center;gap:10px">
-      <div style="width:32px;height:32px;border-radius:50%;background:var(--bg2);color:${cfg.col};display:grid;place-items:center;flex-shrink:0">
-        <span class="ic svg-ic" style="font-size:16px">${svgI(cfg.ic)}</span>
-      </div>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:11px;color:${cfg.col};font-weight:700;text-transform:uppercase;letter-spacing:.08em;line-height:1">${cfg.l}</div>
-        <div style="font-size:11px;color:var(--muted);margin-top:3px" class="num">vs ${esc((o1?o1.name:'?')+' & '+(o2?o2.name:'?'))} · ${meta}</div>
-      </div>
-      <div class="num" style="font-size:14px;font-weight:700;color:${won?'var(--acid)':'var(--red)'};flex-shrink:0">${entry.score}</div>
-    </div>`;
-  };
 
   // ─── KENNZAHLEN, gezeichnet [§C27] ───
   // Vier Zahlen standen in vier Kästen in vier Farben, darunter ein Balken
@@ -114,16 +67,19 @@ function showTeam(p1Id,p2Id){
     const jePartie = d.games ? d.gd / d.games : 0;
     const bw = Math.min(50, Math.abs(jePartie) / 10 * 50);
     // Elo: der Verlauf als Linie.
-    const W = 120, H = 26;
+    const W = 120, H = 34;
     const minE = Math.min(...series), maxE = Math.max(...series), range = Math.max(20, maxE - minE);
-    const pfad = glattPfad(series.map((e, i) => [series.length > 1 ? i / (series.length - 1) * W : 0,
-      3 + (1 - (e - minE) / range) * (H - 6)]));
+    const eloY = e => 4 + (1 - (e - minE) / range) * (H - 8);
+    const pfad = glattPfad(series.map((e, i) => [series.length > 1 ? i / (series.length - 1) * W : 0, eloY(e)]));
     // Serie: der laufende Lauf, dahinter die längsten.
     const cs = d.currentStreak;
     const serieZ = cs === 0 ? '–' : Math.abs(cs);
     const serieE = cs > 0 ? (cs === 1 ? 'Sieg in Folge' : 'Siege in Folge')
                  : cs < 0 ? (cs === -1 ? 'Niederlage in Folge' : 'Niederlagen in Folge') : 'keine Serie';
-    const lauf = Math.min(12, Math.abs(cs));
+    // Der Lauf steht auf der Länge der längsten Serie dieser Art: die offenen
+    // Felder sagen, wie weit es bis dahin ist.
+    const lauf = Math.min(20, Math.abs(cs));
+    const laufBis = Math.min(20, Math.max(Math.abs(cs), cs > 0 ? d.longestWinStreak || 0 : d.longestLossStreak || 0));
     // Ist der laufende Lauf der längste, stand dieselbe Zahl zweimal in der
     // Kachel: „11 Siege in Folge“, darunter „am längsten 11 Siege“.
     const lw = d.longestWinStreak || 0, ll = d.longestLossStreak || 0;
@@ -134,253 +90,100 @@ function showTeam(p1Id,p2Id){
       : `am längsten ${lw}\u00A0${lw === 1 ? 'Sieg' : 'Siege'}, ${ll}\u00A0${ll === 1 ? 'Niederlage' : 'Niederlagen'}`;
     kennzahlenHtml = `<div class="duo-kz">
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${wr >= 50 ? 'auf' : 'ab'}">${wr} %</b><span>Siegquote</span></div>
-        <div class="duo-kz-zellen">${zellen}</div>
-        <div class="duo-kz-s num">${d.wins} ${d.wins === 1 ? 'Sieg' : 'Siege'} · ${d.losses} ${d.losses === 1 ? 'Niederlage' : 'Niederlagen'}${folge.length > 50 ? '<br>oben die letzten 50' : ''}</div></div>
+        <div class="duo-kz-g"><div class="duo-kz-zellen" style="--sp:${folge.length > 24 ? 25 : 12}">${zellen}</div></div>
+        <div class="duo-kz-s">${d.wins} ${d.wins === 1 ? 'Sieg' : 'Siege'} · ${d.losses} ${d.losses === 1 ? 'Niederlage' : 'Niederlagen'}${folge.length > 50 ? '<br>oben die letzten 50' : ''}</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${vorzTon(d.gd, 'auf', 'ab')}">${gdStr}</b><span>Torbilanz</span></div>
-        <div class="duo-kz-skala"><i class="${vorzTon(jePartie, 'auf', 'ab')}" style="${jePartie >= 0 ? 'left:50%' : 'right:50%'};width:${bw.toFixed(1)}%"></i></div>
-        <div class="duo-kz-s num">Ø ${mitVorz(jePartie, jePartie && Math.abs(jePartie) < .1 ? 2 : 1)} je Partie</div></div>
+        <div class="duo-kz-g"><div class="duo-kz-skala"><i class="${vorzTon(jePartie, 'auf', 'ab')}" style="${jePartie >= 0 ? 'left:50%' : 'right:50%'};width:${bw.toFixed(1)}%"></i></div></div>
+        <div class="duo-kz-s">Ø ${mitVorz(jePartie, jePartie && Math.abs(jePartie) < .1 ? 2 : 1)} je Partie</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${vorzTon(d.eloDelta, 'auf', 'ab')}">${eloStr}</b><span>Elo zusammen</span></div>
-        <svg class="duo-kz-linie ${vorzTon(d.eloDelta, 'auf', 'ab')}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${pfad}"/></svg>
-        <div class="duo-kz-s num">aus ${d.games} ${d.games === 1 ? 'Partie' : 'Partien'}, alle Saisons</div></div>
+        <div class="duo-kz-g duo-kz-linie ${vorzTon(d.eloDelta, 'auf', 'ab')}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="fl" d="${pfad}L${W} ${H}L0 ${H}Z"/><path d="${pfad}"/></svg><i style="top:${(eloY(series[series.length - 1]) / H * 100).toFixed(1)}%"></i></div>
+        <div class="duo-kz-s">aus ${d.games} ${d.games === 1 ? 'Partie' : 'Partien'}, alle Saisons</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${cs > 0 ? 'auf' : cs < 0 ? 'ab' : ''}">${serieZ}</b><span>${serieE}</span></div>
-        ${lauf ? `<div class="aw-lauf duo-kz-lauf ${cs > 0 ? 'auf' : 'ab'}">${'<i></i>'.repeat(lauf)}</div>` : ''}
-        <div class="duo-kz-s num">${serieU}</div></div>
+        <div class="duo-kz-g">${lauf ? `<div class="aw-lauf duo-kz-lauf ${cs > 0 ? 'auf' : 'ab'}">${'<i></i>'.repeat(lauf)}${'<i class="frei"></i>'.repeat(laufBis - lauf)}</div>` : ''}</div>
+        <div class="duo-kz-s">${serieU}</div></div>
     </div>`;
   }
 
-  // ─── AUFSTELLUNG: TYPISCH + (optional) BESTE ───
-  // Wenn beide Aufstellungen je ≥2× vorkamen UND die beste Quote von der
-  // typischen abweicht (in teamDetail.bestLineup gesetzt), zeigen wir beide
-  // Karten nebeneinander. Sonst nur die typische wie bisher.
-  const POS_LABEL = {atk:'Sturm', def:'Abwehr'};
-  const POS_ICON  = {atk:svgI('posSturm'), def:svgI('posAbwehr')};
-  const POS_COLOR = {atk:'var(--orange)', def:'var(--blue)'};
-  const isSplit = d.games >= 2 && d.dominantCount === d.swapped; // 50/50
+  // ─── AUFSTELLUNG: typisch und, wo sie besser war, die andere ───
+  // Kamen beide je mindestens zweimal vor und hat die seltenere die höhere
+  // Quote (`teamDetail.bestLineup`), stehen beide nebeneinander. Hälfte zu
+  // Hälfte gibt es keine typische: allein steht dann bei beiden „Wechselt“, neben der
+  // besseren heißt die andere „Genauso oft“.
+  const seiten = (posA, px, offen) => { const l = posA === 'def' ? pA : pB; return aufstellungHtml(l, l === pA ? pB : pA, px, offen); };
+  const halb = d.games >= 2 && d.dominantCount === d.swapped, typA = d.posStats[pA.id].dom;
+  const variante = (titel, posA, wrV, n, kl) => `<div class="auf-v"><div class="auf-v-t">${titel}</div>${seiten(posA, 40)}
+    <div class="auf-v-z num"><b class="${kl}">${Math.round(wrV * 100)}\u00A0%</b> aus ${n}</div></div>`;
+  const aufstellung = d.bestLineup
+    ? `<div class="auf-zwei">${variante(halb ? 'Genauso oft' : 'Typisch', typA, d.bestLineup.typicalWr, d.dominantCount, '')}${
+        variante('Beste Siegquote', typA === 'atk' ? 'def' : 'atk', d.bestLineup.wr, d.bestLineup.games, 'auf')}</div>`
+    : seiten(typA, 74, halb) + (d.games >= 2 ? `<div class="auf-n"><span class="auf-anteil" aria-hidden="true"><i style="flex-grow:${d.dominantCount}"></i>${d.swapped ? `<i class="um" style="flex-grow:${d.swapped}"></i>` : ''}</span>
+        <div class="num"><span>In <b>${d.dominantCount} / ${d.games}</b> Partien</span><span>${d.swapped}× getauscht</span></div></div>` : '');
 
-  const buildLineupCard = (label, sublabel, p0Pos, px = 58) => {
-    const opos = p0Pos==='atk' ? 'def' : 'atk';
-    // Der farbige Ring um den Avatar ist entfallen: an seiner Stelle steht
-    // das Wappen. Die Position sagt die Zeile darüber schon zweimal, mit
-    // Zeichen und Wort, und welche Karte die bessere Quote hat, steht in
-    // ihrer eigenen Aufschrift.
-    const buildSide = (player, pos) => {
-      const avInner = `<div style="margin:0 auto 6px">${
-        avHtml(player, '', {ins:true, px})}</div>`;
-      return `<div style="flex:1;text-align:center;cursor:pointer" data-detail="${esc(player.id)}">
-        <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:6px;color:${POS_COLOR[pos]}">
-          <span class="svg-ic" style="width:11px;height:11px;display:inline-flex">${POS_ICON[pos]}</span>
-          <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em">${POS_LABEL[pos]}</span>
-        </div>
-        ${avInner}
-        <div style="font-size:11px;font-weight:600">${esc(player.name)}</div>
-      </div>`;
-    };
-    return `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 10px">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px">
-        <div style="font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">${label}</div>
-        <div style="font-size:9px;color:var(--ink2);font-family:'Sometype Mono',monospace;letter-spacing:.04em">${sublabel}</div>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        ${buildSide(pA, p0Pos)}
-        <span style="color:var(--muted);font-size:10px">&amp;</span>
-        ${buildSide(pB, opos)}
-      </div>
-    </div>`;
-  };
-
-  let lineupHtml;
-
-  if(d.bestLineup){
-    // Zwei Karten nebeneinander: TYPISCH (Mehrheits) + BESTE (höhere Quote)
-    // Nebeneinander misst das Wappen 48 statt 58 px und das Raster teilt nach
-    // minmax(0,1fr) [§C27]: zwei Wappen zu 58 px, das Zeichen dazwischen und
-    // die Abstände sind breiter als eine halbe Zeile, und die zweite Karte
-    // lief 30 px über den Rand des Blatts. Zwischen den beiden steht „&" —
-    // sie spielen zusammen, „vs" stand zwischen zwei Partnern.
-    // typGames/typWr aus teamDetail.bestLineup ableiten: bestLineup.p0 ist
-    // die seltenere (=bessere) Pos, also die typische = die andere.
-    const typGames = d.dominantCount;
-    const typWr = Math.round(d.bestLineup.typicalWr * 100);
-    const bestWr = Math.round(d.bestLineup.wr * 100);
-    lineupHtml = `
-      <div style="margin-bottom:18px">
-        ${blattAbschnittHtml('users', 'Aufstellungs-Vergleich')}
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-          ${buildLineupCard('Typisch', typWr+'\u00A0% aus '+typGames, d.posStats[d.ids[0]].dom, 48)}
-          ${buildLineupCard('Beste Siegquote', bestWr+'\u00A0% aus '+d.bestLineup.games, d.bestLineup.p0, 48)}
-        </div>
-      </div>`;
-  } else {
-    // Single-Card: bestehende Logik (typische Aufstellung)
-    const renderPlayerLineup = (player, pos) => {
-      const avInner = `<div style="margin:0 auto 8px">${
-        avHtml(player, '', {ins:true, px:68})}</div>`;
-      const posLabelStyle = isSplit ? 'color:var(--ink2)' : `color:${POS_COLOR[pos]}`;
-      const posLabel = isSplit ? 'Wechselt' : POS_LABEL[pos];
-      return `<div style="flex:1;text-align:center;cursor:pointer" data-detail="${esc(player.id)}">
-        <div style="display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:8px;${posLabelStyle}">
-          <span class="svg-ic" style="width:13px;height:13px;display:inline-flex">${POS_ICON[pos]}</span>
-          <span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em">${posLabel}</span>
-        </div>
-        ${avInner}
-        <div style="font-size:13px;font-weight:600">${esc(player.name)}</div>
-      </div>`;
-    };
-    const lineupFooter = d.games >= 2 ? `
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-family:'Sometype Mono',monospace;font-size:10.5px">
-        <span style="color:var(--ink2)">In <span style="color:var(--ink);font-weight:700">${d.dominantCount} / ${d.games}</span> Partien</span>
-        <span style="color:var(--ink2)"><span style="color:var(--muted)">⇄</span> ${d.swapped}× getauscht</span>
-      </div>` : '';
-    lineupHtml = `
-      <div style="margin-bottom:18px">
-        ${blattAbschnittHtml('users', 'Typische Aufstellung')}
-        <div style="background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 14px 12px">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-            ${renderPlayerLineup(pA, d.posStats[pA.id].dom)}
-            <div style="display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:11px">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/><polyline points="12,5 5,12 12,19"/></svg>
-            </div>
-            ${renderPlayerLineup(pB, d.posStats[pB.id].dom)}
-          </div>
-          ${lineupFooter}
-        </div>
-      </div>`;
-  }
-
-  // ─── TEAM-AWARDS (Lifetime — alle Saisons) ───
-  // Spiegel des Spieler-Awards-Konzepts: zeigt die Top-3-Platzierungen des
-  // Duos in der saison-übergreifenden awardRankings('all')-Liste.
-  // Die Zeichen kommen aus AW_IC wie überall sonst. Hier stand eine eigene
-  // Tabelle, und zwei ihrer Namen gab es im Katalog nicht: „Schlechtestes
-  // Team" und „Baustelle" standen im Duo-Blatt ohne Zeichen.
-  // Dieselbe Kachel wie im Awards-Reiter [§C27]. Hier stand eine dritte
-  // Fassung mit sechs Katalogfarben statt drei Rollen [§C25], dem Wert ohne
-  // Einheit („8er", „4,00") und „#2" als Platz.
-  const tAch = teamAchievements(p1Id, p2Id);
-  const _tR = awardRankings('all');
-  const teamAwardsHtml = tAch.length ? `
-    <div style="margin-bottom:18px">
-      ${blattAbschnittHtml('medal', 'Auszeichnungen als Team')}
-      ${awVitrineHtml(tAch.map(a => awKachelHtml(a.key, [a.x],
-        {rang:a.rank || null, mehr:0, liste:awListe(a.key, _tR), attr:`data-team-award="${esc(a.key)}"`})))}
-    </div>` : '';
+  // ─── AUSZEICHNUNGEN ALS TEAM (alle Saisons) ───
+  // Dieselbe Kachel wie im Awards-Reiter [§C27], ohne die beiden Gesichter
+  // und den Namen (`ohne`): das Blatt trägt sie im Kopf, und in jeder Kachel
+  // wiederholt drückten sie die Zahl nach unten und machten die Reihen
+  // verschieden hoch. Bei den Erzfeinden steht, gegen wen.
+  const tAch = teamAchievements(p1Id, p2Id), _tR = awardRankings('all'), eigen = paarKey(p1Id, p2Id);
+  const gegenWen = a => { if(a.key !== 'rivalry') return ''; const g = paarKey(...a.x.idsA) === eigen ? a.x.idsB : a.x.idsA; return 'gegen ' + g.map(pname).join(' & '); };
+  const teamAwards = !tAch.length ? '' : rcpAbschnitt('Auszeichnungen als Team')
+    + awVitrineHtml(tAch.map(a => awKachelHtml(a.key, [a.x], {rang:a.rank || null, mehr:0, ohne:true, gegen:gegenWen(a),
+        liste:awListe(a.key, _tR), attr:`data-team-award="${esc(a.key)}"`})));
 
   // ─── LIGA-TITEL (Team of the Season) ───
-  const titlesHtml = d.seasonTitles.length ? `
-    <div style="margin-bottom:18px">
-      ${blattAbschnittHtml('crown', 'Liga-Titel')}
-      <div class="pp-trophies" style="margin:0 -16px;padding:4px 16px">
-        ${d.seasonTitles.map(t => `<div class="pp-tr team">
-          <span class="ic svg-ic">${svgI('handshake')}</span>
-          <div class="ti">Team of<br>the Season</div>
-          <div class="su">${esc(t.label)}</div>
-        </div>`).join('')}
-      </div>
-    </div>` : '';
+  // Eine Zeile mit allen Monaten: eine Kachel je Titel stand bei einem Titel
+  // allein neben zwei Dritteln leerer Fläche.
+  const titel = !d.seasonTitles.length ? '' : rcpKarte('Liga-Titel', `<div class="paar-titel"><span class="rcp-zeile-ic">${svgI('handshake')}</span>
+    <div><b>Team of the Season</b><div class="paar-titel-m">${d.seasonTitles.map(t => `<span class="num">${esc(t.label)}</span>`).join('')}</div></div></div>`, {klasse:'blau'});
 
-  // ─── FUN FACTS ───
-  // Selektion: Tore/Spiel, Gegentore/Spiel, Zu-Null-Siege, ggf. Lieblings-Score.
-  // Bewusst kompakt — vier 1/2-Spalten-Cards (oder 1/3 wenn topScore vorhanden).
-  let funFactsHtml = '';
+  // ─── IN ZAHLEN ───
+  // Tore und Gegentore je Partie als zwei Balken auf derselben Skala bis
+  // zehn: nebeneinander als Zahlen in Kästen sah man nicht, wie weit sie
+  // auseinanderliegen. „Zu Null" steht einmal, ein „10:0" daneben wäre
+  // dieselbe Zahl: eine Partie bis zehn ohne Gegentor IST ein 10:0.
+  let zahlenHtml = '';
   if(d.games >= 2){
-    const avgGf = komma((d.gf / d.games),1);
-    const avgGa = komma((d.ga / d.games),1);
-    const facts = [
-      { label:'Ø Tore', value:avgGf, color:'var(--acid)' },
-      { label:'Ø Gegentore', value:avgGa, color:'var(--red)' },
-    ];
-    // Eine Kachel „Zu Null": daneben stand „10:0" mit derselben Zahl — eine
-    // Partie bis zehn ohne Gegentor IST ein 10:0.
-    if(d.shutouts > 0) facts.push({ label:'Zu Null', value:d.shutouts+'×', color:'var(--blue)' });
-    if(d.topScore) facts.push({ label:'Häufigster Stand', value:d.topScore, color:'var(--purple)', sub:d.topScoreCount+'×' });
-    const cols = facts.length >= 4 ? 'repeat(4,1fr)' : 'repeat('+facts.length+',1fr)';
-    funFactsHtml = `
-      <div style="margin-bottom:18px">
-        ${blattAbschnittHtml('chartBar', 'In Zahlen')}
-        <div style="display:grid;grid-template-columns:${cols};gap:8px">
-          ${facts.map(f => `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 6px;text-align:center">
-            <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:15px;color:${f.color};line-height:1">${f.value}</div>
-            <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px">${f.label}</div>
-            ${f.sub?`<div style="font-size:9px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace">${f.sub}</div>`:''}
-          </div>`).join('')}
-        </div>
-      </div>`;
+    const balken = (l, v, kl) => `<div class="paar-tore"><span>${l}</span><i class="${kl}"><i style="width:${Math.min(100, v * 10).toFixed(1)}%"></i></i><b class="num">${komma(v, 1)}</b></div>`;
+    const fakten = [
+      d.shutouts > 0 && {v:d.shutouts + '×', l:'Zu Null'},
+      d.topScore && {v:d.topScore, l:'Häufigster Stand', d:d.topScoreCount + '×'},
+    ].filter(Boolean);
+    zahlenHtml = balken('Ø Tore', d.gf / d.games, 'auf') + balken('Ø Gegentore', d.ga / d.games, 'ab') + (fakten.length ? rcpZahlenHtml(fakten) : '');
   }
 
-  const highlights=[
-    highlightRow(d.biggestWin,'win'),
-    highlightRow(d.biggestUpset,'upset'),
-    highlightRow(d.biggestLoss,'loss')
-  ].filter(Boolean).join('');
+  // ─── GEGNER ───
+  const gegner = (g, wort, kl) => { const p = g && pm[g.oid]; return !p ? '' : `<div class="rcp-zeile klick" data-detail="${esc(p.id)}">
+    <span class="rcp-zeile-av">${avGr(p, 38)}</span>
+    <span class="rcp-zeile-tx"><span class="paar-geg ${kl}">${wort}</span><span class="rcp-zeile-n">${esc(p.name)}</span>
+      <span class="rcp-zeile-s">${g.g} ${g.g === 1 ? 'Partie' : 'Partien'} gegeneinander</span></span>
+    <span class="paar-geg-b"><span class="num"><b class="auf">${g.w}</b> · <b class="ab">${g.g - g.w}</b></span>${paarLeisteHtml(g.w, g.g - g.w)}</span></div>`; };
+  const gegnerHtml = gegner(d.nemesis, 'Erzgegner', 'ab') + gegner(d.favorite, 'Lieblingsgegner', 'auf');
 
-  // Letzte 10 Matches (vorher 5) — slice in teamDetail bereits auf 10 erweitert
-  const recentRows=d.recent.map(r=>{
-    const m=r.m;
-    const oppIds=r.onA?[m.b1,m.b2]:[m.a1,m.a2];
-    const o1=pm[oppIds[0]], o2=pm[oppIds[1]];
-    const won=r.won;
-    return `<div class="rrow" data-match="${esc(m.id)}" style="padding:10px 13px;display:flex;align-items:center;gap:10px">
-      <div style="width:24px;height:24px;border-radius:50%;background:${won?'rgba(190,242,100,.12)':'rgba(240,86,106,.12)'};color:${won?'var(--acid)':'var(--red)'};display:grid;place-items:center;flex-shrink:0">
-        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          ${won?'<polyline points="4,12 10,18 20,6"/>':'<path d="M6 6L18 18M6 18L18 6"/>'}
-        </svg>
-      </div>
-      <div style="flex:1;min-width:0">
-        <div style="font-size:12px;line-height:1.2">vs <span style="color:var(--ink2)">${esc((o1?o1.name:'?')+' & '+(o2?o2.name:'?'))}</span></div>
-        <div class="num" style="font-size:10px;color:var(--muted);margin-top:2px">${datumFmt(m.created_at, 'tmx')}</div>
-      </div>
-      <div class="num" style="font-size:13px;font-weight:600;color:var(--ink);flex-shrink:0">${standFuer(m, won).replace(':', ' : ')}</div>
-    </div>`;
-  }).join('');
+  // ─── HÖHEPUNKTE UND DIE LETZTEN ───
+  // Jede Zeile nennt ihren Tag; die Überraschung stand als einzige ohne ihn
+  // da und nannte nur die Erwartung.
+  const gegen = m => { const a = [m.a1, m.a2], wir = a.includes(p1Id) && a.includes(p2Id); return 'vs ' + esc((wir ? [m.b1, m.b2] : a).map(pname).join(' & ')); };
+  const hoehe = (e, art) => { if(!e) return '';
+    const [wort, ic, kl] = {win:['Höchster Sieg', 'explosion', 'auf'], upset:['Größte Überraschung', 'tornado', 'lila'], loss:['Schlimmste Niederlage', 'skull', 'ab']}[art];
+    return paarZeileHtml({m:e.m, won:art !== 'loss', ic, name:`<em class="paar-h ${kl}">${wort}</em>${gegen(e.m)}`, stand:e.score, ton:art === 'loss' ? 'ab' : 'auf',
+      sub:datumFmt(e.m.created_at, 'tmx') + (art === 'upset' ? ` · Erwartung ${Math.round(e.expected * 100)}\u00A0%` : '')}).replace('paar-e auf', 'paar-e ' + kl); };
+  const hoehen = hoehe(d.biggestWin, 'win') + hoehe(d.biggestUpset, 'upset') + hoehe(d.biggestLoss, 'loss');
+  const letzte = d.recent.map(r => paarZeileHtml({m:r.m, won:r.won, name:gegen(r.m), sub:datumFmt(r.m.created_at, 'tmx'), stand:standFuer(r.m, r.won)})).join('');
+  const liste = h => h && `<div class="rcp-liste">${h}</div>`;
 
-  openSheet(`
-    <div style="text-align:center;margin-bottom:18px">
-      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Duo</div>
-      <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px">
-        <div data-detail="${esc(pA.id)}" style="cursor:pointer">${avBig(pA)}</div>
-        <div style="font-family:'Archivo Black',sans-serif;font-size:18px;color:var(--muted)">&amp;</div>
-        <div data-detail="${esc(pB.id)}" style="cursor:pointer">${avBig(pB)}</div>
-      </div>
-      <div style="font-family:'Archivo Black',sans-serif;font-size:20px;letter-spacing:-.02em;line-height:1.1;margin-top:14px">${esc(pA.name)} &amp; ${esc(pB.name)}</div>
-    </div>
-
+  openSheet(`${kopf}
     ${kennzahlenHtml}
-
-    ${teamAwardsHtml}
-    ${titlesHtml}
-    ${lineupHtml}
-    ${funFactsHtml}
-
-    ${d.nemesis?oppRow(d.nemesis,'Erzgegner'):''}
-    ${d.favorite?oppRow(d.favorite,'Lieblingsgegner'):''}
-
-    ${highlights?`
-    <div style="margin-bottom:18px">
-      ${blattAbschnittHtml('star', 'Höhepunkte')}
-      <div style="display:flex;flex-direction:column;gap:6px">${highlights}</div>
-    </div>`:''}
-
-    ${recentRows?`
-    <div>
-      ${blattAbschnittHtml('clock', d.recent.length === 1 ? 'Letzte Partie' : 'Letzte ' + Math.min(10,d.recent.length) + ' Partien')}
-      <div style="display:flex;flex-direction:column;gap:6px">${recentRows}</div>
-    </div>`:''}
-  `);
-
-  // Innerhalb des Sheets klickbar machen
-  const sheetEl=document.getElementById('sheet');
-  if(sheetEl){
-    sheetEl.querySelectorAll('[data-detail]').forEach(el=>{
-      el.onclick=()=>{const pid=el.dataset.detail; sheetNav(()=>showPlayer(pid));};
-    });
-    sheetEl.querySelectorAll('[data-match]').forEach(el=>{
-      el.onclick=()=>{const mid=el.dataset.match; sheetNav(()=>showMatchDetail(mid));};
-    });
-    // Team-Award-Chips: Klick öffnet Award-Detail-Sheet
-    sheetEl.querySelectorAll('[data-team-award]').forEach(el=>{
-      el.onclick=()=>{const key=el.dataset.teamAward; sheetNav(()=>{ awPeriod='all'; awSeasonId=null; showAward(key); });};
-    });
-  }
+    ${teamAwards}
+    ${titel}
+    ${rcpKarte(d.bestLineup ? 'Aufstellungs-Vergleich' : 'Typische Aufstellung', aufstellung, {klasse:'auf-karte'})}
+    ${rcpKarte('In Zahlen', zahlenHtml)}
+    ${rcpKarte('Gegner', liste(gegnerHtml))}
+    ${rcpKarte('Höhepunkte', liste(hoehen))}
+    ${rcpKarte(d.recent.length === 1 ? 'Letzte Partie' : 'Letzte ' + d.recent.length + ' Partien', liste(letzte))}`);
+  paarBinden();
+  document.querySelectorAll('#sheet [data-team-award]').forEach(el => {
+    el.onclick = () => sheetNav(() => { awPeriod = 'all'; awSeasonId = null; showAward(el.dataset.teamAward); });
+  });
 }
 
 function showMatchDetail(mid){

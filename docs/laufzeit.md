@@ -95,6 +95,9 @@ ihr Zeitplan, ihre Zeitgeber, ihr IntersectionObserver und die Teile, die
 noch warten (`wartet`); ein neues Blatt und das Schließen räumen sie
 (`_vorstellungAus`), eine Berührung beendet ihren Auftritt
 (`_vorstellungEnde`), was noch unter dem Rand wartet, bleibt beobachtet.
+Daneben `_wegBeob`, der IntersectionObserver der Kapitelknöpfe eines
+Rückblicks (`rcpWegBinden`): er sagt, welches Kapitel man liest, und endet
+mit dem Blatt an derselben Stelle.
 `_verdeckt` (je Blatt oder Fenster die Elemente, die es angehalten hat;
 das Schließen gibt sie frei) und an jedem dieser Elemente `_steht` (wie oft
 es angehalten ist; bei null verliert es `.steht`), an Story und Auszeichnung

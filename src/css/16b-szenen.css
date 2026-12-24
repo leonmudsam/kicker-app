@@ -5,15 +5,29 @@
    Hauch der Stimmung, die der Anlass hat.
    ALLES WÄCHST ZUSAMMEN: die Zeichnung über ihr `viewBox`, Gesichter und
    Zeichen über `cqi`. Darum sitzt auf 288 px alles, wo es auf 430 sitzt. */
-:is(.sz,.nf-tk,.ff,.ni-b,.sp-rq,.nf-card > :is(.nf-zb,.nf-bil,.nf-ser,.nf-bd,.nf-leiter,.nf-wl,.nf-duell-band)){
+:is(.sz,.nf-tk,.ff,.ni-b,.sp-rq,.nf-card > :is(.nf-zb,.nf-bil,.nf-ser,.nf-bd,.nf-leiter,.nf-duell-band)){
   background:linear-gradient(180deg,transparent,rgba(var(--ton,var(--story-rgb,120,150,135)),.035) 45%,rgba(var(--ton,var(--story-rgb,120,150,135)),.075))}
+/* IN DER KARTE EINE BÜHNE: dunkler als die Karte, oben und unten eine feine
+   Kante, von Rand zu Rand. So steht jedes Bild für sich zwischen Kopf und
+   Satz. Die Verläufe liefen vorher aus dem Kopf heraus in das Bild und
+   brachen unter ihm hart ab. */
+.nf-card :is(.sz,.nf-tk,.ff,.ni-b),.nf-card > :is(.nf-bil,.nf-ser,.nf-bd,.nf-leiter,.nf-duell-band){
+  background:linear-gradient(180deg,rgba(var(--ton,var(--story-rgb,120,150,135)),.045),rgba(var(--ton,var(--story-rgb,120,150,135)),.1)),var(--buehne);
+  box-shadow:inset 0 1px 0 rgba(0,0,0,.35),inset 0 -1px 0 rgba(0,0,0,.35)}
 /* KEINE KARTE AUF DER KARTE: auch was kein `viewBox` hat (Fun Facts, das
    Zeichen, die Runde, Bilanz und Serie), liegt auf dieser Fläche statt in
    einem eigenen Rahmen. Vorher stand in jeder zweiten Karte eine zweite. */
 .nf-card > :is(.nf-zb,.nf-bil,.nf-ser,.nf-bd,.nf-leiter,.nf-wl,.nf-duell-band){--muted:#87958c;border-top:0}
+.nf-card > .nf-zb{background:none;margin:0 14px;border-top:1px solid var(--line2)}
 .nf-tk{padding:14px}
 .sz{--ton:120,150,135;margin:4px 0 0;container-type:inline-size}
-.sz > svg{display:block;width:100%;height:100%}
+.sz-b{position:relative}
+.sz-b > svg{display:block;width:100%;height:100%}
+/* Die Aufschrift über der Zeichnung: links, was sie zeigt, rechts, wie man
+   sie liest [§C33]. Überall dieselbe Stelle und dieselbe Schrift. */
+.sz-ti{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 12px;padding:11px 14px 5px;font:500 11.5px/1.35 'Space Grotesk',sans-serif;color:var(--muted)}
+.sz-ti b{font-weight:600;font-size:12.5px;color:var(--ink2)}
+.ff > .sz-ti{padding:0 0 10px}
 .sz-g,.sz-z{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2)}
 .sp-fk.sz .sz-g .av{--av:var(--g);width:var(--g);height:var(--g);font-size:calc(var(--g)*.36);box-shadow:0 0 0 .55cqi var(--buehne)}
 /* Die Sieger tragen einen Ring mit Luft dazwischen, ohne Schein: um jedes

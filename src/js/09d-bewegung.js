@@ -684,18 +684,13 @@ function _vsKommt(vs, el){
   _vsLicht(el);
 }
 // Licht, wo eine Karte ankommt, die zählt [§C41]: um das Team der Saison in
-// Blau, dazu einmal sein Glanz; in der Tabelle um Platz 1 bis 3 in ihrem
-// Metall. Die Größe meldet der Beobachter mit dem Hereinkommen.
+// Blau, dazu einmal sein Glanz. Die Größe meldet der Beobachter mit dem
+// Hereinkommen.
 function _vsLicht(el){
   const m = el._vsMass, b = m && m.width ? m.width : Math.min(innerWidth, 520) - 40;
   if(el.matches('.rcp-team')){
     kantenlicht(el, 'blau', 'zeichnen', 160, Math.hypot(b, m && m.height ? m.height : 130) + 8);
     _glanzEinmal(el, 520, 'blau');
-  } else if(el.matches('.rcp-tab')){
-    [...el.children].slice(0, 3).forEach((z, i) => {
-      const ton = _metallTon(z, i);
-      kantenlicht(z, ton, 'zeichnen', 300 + PODEST_VERSATZ[ton], Math.hypot(b, 44) + 8);
-    });
   }
 }
 // Was nachkommt (`rcpSpaetLaden`), kommt wie alles darunter beim
@@ -732,6 +727,7 @@ function _vorstellungEnde(){
 }
 // Ein neues Blatt: die alte Vorstellung hört auf, ihr Beobachter auch.
 function _vorstellungAus(sheet){
+  if(sheet && sheet._wegBeob){ sheet._wegBeob.disconnect(); sheet._wegBeob = null; }
   const vs = sheet && sheet._vs;
   if(!vs) return;
   sheet._vs = null;

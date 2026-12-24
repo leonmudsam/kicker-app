@@ -320,7 +320,9 @@ function teamDetail(p1,p2){
     if(!nemesis || wr<nemesis.wr || (wr===nemesis.wr && s.g>nemesis.g)) nemesis={oid,wr,g:s.g,w:s.w};
     if(!favorite || wr>favorite.wr || (wr===favorite.wr && s.g>favorite.g)) favorite={oid,wr,g:s.g,w:s.w};
   });
-  if(nemesis && favorite && nemesis.oid===favorite.oid){ favorite=null; }
+  // Ist es derselbe, weil nur einer oft genug gegenüberstand, entscheidet die
+  // Bilanz: ein 2:0 stand rot als „Erzgegner" im Duo-Blatt.
+  if(nemesis && favorite && nemesis.oid===favorite.oid){ if(nemesis.wr > .5) nemesis=null; else favorite=null; }
 
   // Upset nur zeigen wenn tatsächlich ein Underdog-Sieg (Erwartung < 45%)
   if(biggestUpset && biggestUpset.expected>=0.45) biggestUpset=null;

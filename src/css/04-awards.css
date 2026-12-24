@@ -125,6 +125,12 @@
     color:var(--awc);background:rgba(var(--awc-rgb),.10);
     box-shadow:inset 0 0 0 1px rgba(var(--awc-rgb),.30)}
   .aw-t-vier svg{width:20px;height:20px}
+  /* Ohne Träger (Duo-Blatt): die Zahl steht oben, die Zeichnung unten, und
+     die Zahlen einer Reihe liegen auf einer Linie. */
+  .aw-trophy.ohne{padding:12px}
+  .aw-trophy.ohne .aw-t-kopf{min-height:32px}
+  .aw-trophy.ohne .aw-t-val{margin-top:0}
+  .aw-trophy.ohne > .bl-feld,.aw-trophy.ohne > .aw-lauf{margin-top:auto}
 
   /* Die Zahl mit ihrer Sache. Sie steht unten, damit die Zahlen einer
      Reihe auf einer Linie liegen, egal wie lang die Namen darüber sind. */

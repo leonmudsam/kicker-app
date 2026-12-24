@@ -1759,7 +1759,7 @@ function _buildStories(){
     if(biggest && biggest.diff >= 8){
       const _sg = (biggest.m.winner === 'A' ? [biggest.m.a1, biggest.m.a2] : [biggest.m.b1, biggest.m.b2]).filter(Boolean);
       _wochenTeile.push({
-        art: 'blowout', ic: 'thriller', label: 'Klarster Sieg',
+        art: 'blowout', ic: NEWS_WOCHE_IC.blowout, label: 'Klarster Sieg',
         pids: _sg, wert: standFuer(biggest.m), matchId: biggest.m.id,
         satz: `${_sg.map(nameOf).join(' und ')} gewinnen mit ${biggest.diff} Toren Unterschied. Kein Sieg dieser Woche war deutlicher.`
       });
@@ -1794,7 +1794,7 @@ function _buildStories(){
     if(bestUpset){
       const m = bestUpset.m;
       _wochenTeile.push({
-        art: 'upset', ic: 'thriller', label: 'Größte Überraschung',
+        art: 'upset', ic: NEWS_WOCHE_IC.upset, label: 'Größte Überraschung',
         // Der Wert nennt beide Plätze: „Platz 11" allein sagte nicht, wen
         // sie schlugen, und damit nicht, worin die Überraschung lag.
         pids: bestUpset.winners.slice(0, 2), wert: bestUpset.winnerBest + ' schlägt ' + bestUpset.loserBest, matchId: m.id,

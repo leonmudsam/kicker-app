@@ -35,6 +35,7 @@ function _faktBild(s, gross){
   // Die Pause ist kein Fun Fact aus dem Slot, sie trägt ihre Zahlen aber
   // schon im `dataRef` [27-news-generator].
   if(d.type === 'dry_spell') return _ffPause(d);
+  if(d.type === 'season_start') return _ffSpitze(d);
   const b = d.bild;
   if(!b || typeof b !== 'object') return '';
   const f = _FF_FORM[b.f];
@@ -43,8 +44,20 @@ function _faktBild(s, gross){
   try { h = f(b, d) || ''; } catch(e){ h = ''; }
   // Nach unten (`neg`) zeichnet dasselbe Bild in Rot [§C25]: die Klasse
   // gilt auch im Blatt und in der Übersicht, wo keine Karte darum liegt.
-  return h ? `<div class="ff ff-${esc(b.f)}${d.neg ? ' neg' : ''}${gross ? ' gross' : ''}">${h}</div>` : '';
+  const [was, wie] = FF_TITEL[b.f] || [];
+  return h ? `<div class="ff ff-${esc(b.f)}${d.neg ? ' neg' : ''}${gross ? ' gross' : ''}">${was ? `<div class="sz-ti"><b>${was}</b>${wie ? `<span>${wie}</span>` : ''}</div>` : ''}${h}</div>` : '';
 }
+// Was ein Bild misst, wenn es das nicht selbst sagt: dieselbe Aufschrift wie
+// über einem Fuß (`_szMitTitel`) [§C33]. „+18" neben zwei Achsen war die
+// Siegquote, „98 · 98 · 60" waren Siege, und die Karte nannte keins davon.
+// Bilder mit eigener Legende oder Einheit stehen nicht hier.
+const FF_TITEL = {
+  steigung:['Siegquote'], saisons:['Platz je Monat'], berge:['Elo je Monat'], gipfel:['Elo im Monat'], aufwind:['Elo über acht Wochen'],
+  duoringe:['Siegquote als Duo'], posv:['Platz nach jedem Spieltag'], achterbahn:['Elo nach jedem Spieltag'],
+  tempolauf:['Siege nach gleich vielen Partien'], halbzeit:['Siegquote im Monat'], quellen:['Prestige in 14 Tagen'],
+  partnernetz:['Partien als Duo', 'dicke Linie: viele'], duonetz:['Partner der beiden'], karriere:['Elo der Laufbahn'],
+  chronik:['Eintrag je Monat'], insleiter:['Insignien nach Prestige'], anzeige:['Siege und Niederlagen']
+};
 
 // ── Das Rennen: die ersten drei als Balken ──────────────────────────────
 // Die Breite rechnet die Vorlage aus; hier steht nur, wie lang.
@@ -139,17 +152,33 @@ function _ffDuo(b){
 }
 
 // ── Die Pause: ein Feld je Tag seit der letzten Partie ──────────────────
-// Die letzte Partie hell, die Tage danach leer, und wo die längste Pause der
-// Liga endete, eine Marke — so sieht man, ob es knapp wird.
+// Wie in einem Kalender: der Spieltag voll, die stillen Tage danach mit
+// ihrem Datum, dahinter leer, was bis zur längsten Pause der Liga fehlt. Eine
+// kurze Reihe leerer Kästchen stand links in der Karte, und welcher Tag
+// welcher war, stand nirgends.
 function _ffPause(d){
   const n = Math.max(0, d.daysSince | 0), rek = Math.max(0, d.maxGapDays | 0);
   if(!n) return '';
-  const len = Math.min(28, Math.max(n, rek) + 1);
-  const zellen = Array.from({length:len}, (_, i) => i === 0 ? '<i class="sp"></i>'
-    : `<i class="${i <= n ? 'still' : ''}${i === rek && rek < len ? ' pz-max' : ''}"></i>`).join('');
-  return `<div class="ff ff-pause"><span class="ff-zl">${zellen}</span>`
-    + `<div class="ff-pz-l"><span>letzte Partie</span>`
-    + (rek && rek !== n ? `<span>längste Pause: <b class="num">${rek}</b> Tage</span>` : '') + `</div></div>`;
+  const len = Math.min(28, Math.max(n, rek) + 1), sp = len <= 14 ? len : Math.ceil(len / 2);
+  const m = d.lastMatchId ? _spMatch(d.lastMatchId) : null, ab = m ? new Date(m.created_at) : null;
+  const tag = i => ab ? new Date(ab.getFullYear(), ab.getMonth(), ab.getDate() + i).getDate() : '';
+  const zellen = Array.from({length:len}, (_, i) =>
+    `<i class="${i === 0 ? 'sp' : i <= n ? 'still' : 'frei'}${i === rek && rek < len ? ' pz-max' : ''}" style="--k:${i}">${tag(i)}</i>`).join('');
+  const fehlt = rek - n;
+  return `<div class="ff ff-pause"><span class="ff-pz" style="--n:${sp}">${zellen}</span>`
+    + `<div class="ff-pz-l"><span class="a">letzte Partie</span>`
+    + (rek ? `<span class="e">${fehlt > 0 ? `<b class="num">${fehlt}</b> ${fehlt === 1 ? 'Tag' : 'Tage'} bis zum Rekord` : fehlt ? 'neuer Rekord' : 'Rekord eingestellt'}</span>` : '') + `</div></div>`;
+}
+
+// ── Die Spitze des Monats: der Erste, der Zweite, der Abstand ───────────
+// „Dezember 2026 hat eine Tabelle" trug eine graue Zahl und kein Gesicht
+// [§C33]. Jetzt stehen die beiden da, um die es geht, der Erste größer, und
+// zwischen ihnen, was sie trennt.
+function _ffSpitze(d){
+  const pm = pmap(), a = d.leader, b = d.second;
+  if(!a || !b || !pm[a.pid] || !pm[b.pid]) return '';
+  const seite = (x, px, k) => `<span class="ff-spi-p ${k}">${avHtml(pm[x.pid], '', {ins:true, px, feuer:0})}${_ffNm(x.pid)}<b class="num">${esc(String(x.elo))} Elo</b></span>`;
+  return `<div class="ff ff-spitze">${seite(a, 76, 'eins')}<span class="ff-spi-m"><b class="num">${d.gap > 0 ? '+' + esc(String(d.gap)) : '±0'}</b><small>${d.gap > 0 ? 'Vorsprung' : 'gleichauf'}</small></span>${seite(b, 56, 'zwei')}</div>`;
 }
 
 // ── Die Vitrine: jede Auszeichnung des Katalogs als Feld ────────────────

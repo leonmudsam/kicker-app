@@ -593,38 +593,6 @@ function autoShowSeasonRecap(){
   }, 600);
 }
 
-// v9: Kompakte Kurven-Vorschau des Saison-Positionsverlaufs für den Recap.
-// Baut ein kleines Multi-Line-SVG (Rang 1 oben) aus getSeasonPositionHistory.
-// Gecacht per Saison + matches.length + _cache.version → einmal pro Saison
-// gebaut, danach reiner String-Return. Leerer String, wenn zu wenig Daten.
-function _recapPosMiniSVG(ph){
-  if(!ph || ph.empty) return '';
-  const key = 'recapPosMini_'+ph.seasonId+'_'+ph.lastDay+'_'+matches.length+'_'+_cache.version;
-  if(_cache._recapPosMiniKey === key) return _cache._recapPosMini;
-  const W=78, H=38, padX=3, padY=4;
-  const N = ph.activeIds.length, days = ph.lastDay;
-  let svg = '';
-  if(days >= 2 && N >= 1){
-    const xOf = d => padX + (d/(days-1))*(W-2*padX);
-    const yOf = rank => padY + ((rank-1)/Math.max(1,N-1))*(H-2*padY); // Rang 1 = oben
-    let lines = '';
-    for(const pid of ph.activeIds){
-      const arr = ph.positionsByDay[pid] || [];
-      const pts = [];
-      for(let d=0; d<arr.length; d++){ if(arr[d]!=null) pts.push([xOf(d), yOf(arr[d])]); }
-      if(pts.length < 2) continue;
-      const col = (ph.colorOf && ph.colorOf[pid]) || '#94a3b8';
-      lines += `<path d="${glattPfad(pts)}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>`;
-      const last = pts[pts.length-1];
-      lines += `<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="1.7" fill="${col}"/>`;
-    }
-    if(lines) svg = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${lines}</svg>`;
-  }
-  _cache._recapPosMiniKey = key;
-  _cache._recapPosMini = svg;
-  return svg;
-}
-
 // Saison-Rückblick. Der ausführlichste der drei: er erzählt einen ganzen
 // Monat, und die Reihenfolge ist die Erzählung — wer gewonnen hat, mit wem,
 // wie der Monat lief und wie die Tabelle am Ende stand, wie es zum Titel
@@ -678,19 +646,18 @@ function showSeasonRecap(season, opts){
   // ─── Der Monat in Zahlen ───────────────────────────────────────────
   // Der Kalender zeigt, wann gespielt wurde, die Zahlen darunter, wie viel —
   // mit dem Unterschied zum Vormonat.
-  const zahlenHtml = rcpAbschnitt('Der Monat in Zahlen')
-    + rcpKalenderHtml(ms, seasonStart(sid), seasonEnd(sid).getDate())
+  const zahlenHtml = rcpKarte('Der Monat in Zahlen', rcpKalenderHtml(ms, seasonStart(sid), seasonEnd(sid).getDate())
     + rcpZahlenHtml([
         {v:ms.length, l:'Partien', d:unterschied(ms.length, vorMs.length)},
         {v:tage, l:'Spieltage', d:unterschied(tage, new Set(vorMs.map(mdayKey)).size)},
         {v:spielerImMonat.size, l:'Spieler', d:unterschied(spielerImMonat.size, vorSpieler)},
         {v:tore, l:'Tore', d:unterschied(tore, vorTore)}])
-    + (vorMs.length ? `<div class="rcp-z-bezug">Unterschied zum ${esc(seasonLabel(vorSid))}</div>` : '');
+    + (vorMs.length ? `<div class="rcp-z-bezug">Unterschied zum ${esc(seasonLabel(vorSid))}</div>` : ''));
 
   // ─── Die Tabelle ───────────────────────────────────────────────────
   const tabelleHtml = rang.length
-    ? rcpAbschnitt('Die Tabelle', rang.length) + rcpTabelleHtml(rang, platzVor)
-      + (platzVor ? `<div class="rcp-z-bezug rcp-tab-bezug">Bewegung gegenüber ${esc(seasonLabel(vorSid))}</div>` : '')
+    ? rcpKarte('Die Tabelle', rcpTabelleHtml(rang, platzVor)
+      + (platzVor ? `<div class="rcp-z-bezug">Bewegung gegenüber ${esc(seasonLabel(vorSid))}</div>` : ''))
     : '';
 
   // ─── Wie es zum Titel kam [§C31] ───────────────────────────────────
@@ -704,19 +671,15 @@ function showSeasonRecap(season, opts){
     const drei = rang.slice(0, 3).map(e => e.id);
     if(drei.length >= 2){
       const rn = saisonRennenHtml(sid, drei), sp = saisonSpitzeHtml(sid, drei), zl = saisonZellenHtml(sid, drei[0]);
-      rennenHtml = (rn ? rcpAbschnitt('Das Titelrennen') + `<div class="rcp-block">${rn}</div>` : '')
-        + (sp ? rcpAbschnitt('Tage an der Spitze') + `<div class="rcp-block">${sp}</div>` : '')
-        + (zl ? rcpAbschnitt('Die Saison des Meisters', pname(drei[0])) + `<div class="rcp-block">${zl}</div>` : '');
+      rennenHtml = rcpKarte('Das Titelrennen', rn) + rcpKarte('Tage an der Spitze', sp)
+        + rcpKarte('Die Saison des Meisters', zl, {n:pname(drei[0])});
     }
   } catch(err){}
   try {
-    const mini = _recapPosMiniSVG(getSeasonPositionHistory(sid));
-    if(mini){
-      rennenHtml += `<button type="button" class="rcp-posmini" data-poshist="${esc(sid)}">
-        <span class="rcp-posmini-chart">${mini}</span>
-        <span class="rcp-posmini-tx"><span class="rcp-posmini-tt">Positionsverlauf</span><span class="rcp-posmini-su">Wer wann wo stand</span></span>
-      </button>`;
-    }
+    // Dieselbe Vorschau wie unter der Rangliste [§C27]. Hier stand eine
+    // eigene Zeichnung in 78 mal 38 Pixeln, in der zwölf Linien ein Knäuel waren.
+    const bild = posvVorschauHtml(sid);
+    if(bild) rennenHtml += `<button type="button" class="rcp-karte rcp-verlauf" data-poshist="${esc(sid)}">${rcpAbschnitt('Positionsverlauf')}${bild}</button>`;
   } catch(err){}
 
   // ─── Die Wirkung auf die Laufbahn ──────────────────────────────────
@@ -731,10 +694,7 @@ function showSeasonRecap(season, opts){
     const zuege = rcpZeichenZuege(daten);
     const lb = rcpLaufbahnHtml(daten);
     const eh = rcpEhrungHtml(daten);
-    return (zuege.length ? rcpAbschnitt('Neue Zeichen', zuege.length)
-        + `<div class="rcp-is nd-is nd-is-viele">${_insBewegungenHtml(zuege)}</div>` : '')
-      + (lb ? rcpAbschnitt('Wirkung auf die Laufbahn') + lb : '')
-      + (eh.html ? rcpAbschnitt('Auszeichnungen', eh.zahl) + eh.html : '');
+    return rcpKapitel({...RCP_KAP_LAUFBAHN, html:rcpLaufbahnKarten(zuege, lb, eh, 'Auszeichnungen')});
   };
 
   // ─── Awards der Saison ─────────────────────────────────────────────
@@ -750,15 +710,14 @@ function showSeasonRecap(season, opts){
     ['scorer','wall','streaks','perfect','clutch','plusMinus','underdog','biggest','weekKing','dayKing','grinder','upset'],
     ['worstWr','lossStreaks','pechvogel'],
     key => `data-award="${key}"`);
-  const awardsHtml = kacheln.length
-    ? rcpAbschnitt('Awards der Saison', kacheln.length) + awVitrineHtml(kacheln, '') : '';
+  const awardsHtml = kacheln.length ? awVitrineHtml(kacheln, '') : '';
 
   // ─── Chronik, Rekorde ──────────────────────────────────────────────
   let chronikHtml='';
   try {
     const bn = rcpBeinamenHtml(seasonTitles(sid));
-    if(bn.html) chronikHtml = rcpAbschnitt('Chronik der Saison', bn.zahl) + bn.html
-      + `<div class="rcp-mehr klick" data-stafel="${esc(sid)}">Die ganze Tafel</div>`;
+    if(bn.html) chronikHtml = rcpKarte('', bn.html
+      + `<div class="rcp-mehr klick" data-stafel="${esc(sid)}">Die ganze Tafel</div>`);
   } catch(err){}
 
   // Nicht die Rekordliste von heute, sondern der Unterschied zwischen dem
@@ -766,8 +725,7 @@ function showSeasonRecap(season, opts){
   let rekordHtml='';
   try {
     const REK = saisonRekorde(sid);
-    if(REK.length) rekordHtml = rcpAbschnitt('Rekorde dieser Saison', REK.length)
-      + rcpRekordArtenHtml(REK) + rcpRekordWandHtml(REK);
+    if(REK.length) rekordHtml = rcpKarte('', rcpRekordArtenHtml(REK) + rcpRekordWandHtml(REK));
   } catch(err){}
 
   // ─── Saison-Wähler im Kopf ─────────────────────────────────────────
@@ -775,6 +733,16 @@ function showSeasonRecap(season, opts){
   // hat keinen Rückblick.
   const vergangene = seasons.filter(s => s.id !== currentSeason().id)
     .map(s => s.id).sort().reverse();
+
+  // Erst der Sport des Monats, dann die Laufbahnen: was sich bewegt hat, und
+  // darunter die Quellen in der Reihenfolge und Farbe ihrer Legende.
+  const vorn = [
+      {id:'liga', ic:'users', weg:'Liga', titel:'Der Monat der Liga', html:zahlenHtml + tabelleHtml},
+      {id:'titel', ic:'crown', weg:'Titel', titel:'Der Weg zum Titel', html:rennenHtml},
+      {id:'awards', ic:'trophy', weg:'Awards', titel:'Awards der Saison', html:awardsHtml}],
+    hinten = [
+      {id:'chronik', ic:'scroll', weg:'Chronik', titel:'Chronik der Saison', html:chronikHtml},
+      {id:'rekorde', ic:'rekord', weg:'Rekorde', titel:'Rekorde dieser Saison', html:rekordHtml}];
 
   openSheet(
     // Ein Monat ohne gespeicherten Saison-Eintrag (noch nicht abgeschlossen
@@ -790,11 +758,8 @@ function showSeasonRecap(season, opts){
     // Bildschirms.
     + (podestHtml ? `<div class="nf-meister rcp-buehne"><span class="nf-ms-strahl" aria-hidden="true"></span>${podestHtml}</div>` : '')
     + rcpTeamHtml(sid, ms)
-    // Erst der Sport des Monats — Zahlen, Tabelle, Titelrennen, Awards —,
-    // dann die Laufbahnen: was sich bewegt hat, und darunter die drei
-    // Quellen in der Reihenfolge und Farbe ihrer Legende.
-    + zahlenHtml + tabelleHtml + rennenHtml + awardsHtml
-    + rcpSpaetHtml() + chronikHtml + rekordHtml
+    + rcpWegHtml([...vorn, {...RCP_KAP_LAUFBAHN, spaet:true}, ...hinten])
+    + vorn.map(rcpKapitel).join('') + rcpSpaetHtml() + hinten.map(rcpKapitel).join('')
     + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closeRecapBtn"'}]),
     // Eine Vorstellung [§C43]: der Meister groß, dann auf seinem Platz,
     // dann das Team, dann der Rest.
@@ -842,6 +807,7 @@ function showSeasonRecap(season, opts){
   };
   bindeIn(wurzel);
   _chronMehrBinden(wurzel);
+  rcpWegBinden(wurzel);
   rcpSpaetLaden(wurzel, spaet, bindeIn);
 }
 

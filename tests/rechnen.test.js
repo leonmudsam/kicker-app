@@ -1091,7 +1091,7 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
     // und gegeneinander zusammen und nannte es wie eine dritte Art.
     const html = require('fs').readFileSync(require('./ziel.js'), 'utf8');
     ok(html.includes('miteinander und gegeneinander') && !html.includes('gemeinsame Begegnungen')
-      && html.includes("'Partie':'Partien'} gegeneinander") && !html.includes('${opp.g} Begegnungen'),
+      && html.includes("'Partie' : 'Partien'} gegeneinander") && !html.includes('${opp.g} Begegnungen'),
       'Direktvergleich und Duo nennen, was sie zählen: Partien miteinander und gegeneinander');
   }
   {

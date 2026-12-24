@@ -188,7 +188,17 @@ function fingerRadarSvg(pid){
         class="fa-ax">${esc(a.name.toUpperCase())}</text>`;
   }).join('');
 
-  return `<svg class="fa-radar" viewBox="0 0 300 300" aria-hidden="true">${g}</svg>`;
+  return `<svg class="fa-radar" viewBox="0 22 300 256" aria-hidden="true">${g}</svg>`;
+}
+
+// Sechseck und Feld in der Farbe der Rangstufe, für Laufbahn und Abschied
+// [§C27]. Im Abschied fehlte die Farbe: der eigene Punkt auf jeder Linie war
+// durchsichtig, und man sah nur die anderen.
+function fingerKarteHtml(pid){
+  const radar = fingerRadarSvg(pid);
+  if(!radar) return '';
+  const t = rangTon(pid);
+  return `<div class="fa-karte" style="--tt:${t.c};--ttr:${t.rgb}">${radar}${fingerFeldZeilen(pid)}</div>`;
 }
 
 // Woher die Form kommt: je Achse das ganze Feld als Punktreihe, der

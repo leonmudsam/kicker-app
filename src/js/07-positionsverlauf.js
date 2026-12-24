@@ -1,8 +1,8 @@
 // ╔═══ §3.7 ─── SAISON-POSITIONSVERLAUF (§C21 UI) ──────────────────────╗
-//     Bottom-Sheet mit Liniendiagramm der Tabellenpositionen über die
-//     Tage der aktuellen Saison. Hervorhebung per Tap auf Linie/Endpunkt-
-//     Avatar — Detail-Karte zeigt selektierten Spieler. CSS-Toggle für
-//     Highlight, kein Re-Render der SVG-Lines bei jedem Tap.
+//     Blatt mit den Tabellenplätzen einer Saison: eine Spalte je Spieltag,
+//     eine Linie je Spieler. Ein Tippen auf Linie, Gesicht oder Zeile hebt
+//     einen Spieler hervor und zeigt ihn darunter im Einzelnen; die Linien
+//     bleiben dabei stehen, nur Klassen wechseln.
 // ╚═════════════════════════════════════════════════════════════════════════╝
 
 // Avatar-Helper für SVG: liefert ein <g>-Element mit Emoji ODER Initialen-Kreis.
@@ -47,102 +47,117 @@ function _posvJetzt(data, pid){
   return null;
 }
 
-// Baut das komplette SVG für den Positionsverlauf. Eine Funktion, ein String —
-// kein DOM-Build aus Performance-Gründen. Highlight wird via CSS-Klassen-Toggle
-// nachträglich angewendet.
-//
-// Die Linien sind Kurven von Tag zu Tag, wie eine Tabelle über die Zeit
-// gelesen wird: gerade Linien kreuzten sich in Spitzen, und bei acht
-// Spielern war nicht zu sehen, wer wen überholt. Am Ende steht das Gesicht
-// und die Bewegung seit dem letzten Spieltag; der Name stand dort mit „…"
-// gekürzt und steht jetzt ganz in der Tabelle darunter [§C33]. Die Tage mit
-// Partie tragen eine Marke auf der Achse: ohne sie sah ein Tag ohne Spiel
-// aus wie einer, an dem sich nichts bewegt hat.
-function _buildPositionChartSvg(data){
-  const N = data.activeIds.length;
-  const ML = 24, MR = 62, MT = 12, MB = 34;
-  // Zweiundzwanzig Einheiten je Platz sind das Gesicht am Ende der Linie. In
-  // einer festen Höhe lagen bei einundzwanzig Spielern alle übereinander.
-  const VB_W = 360, VB_H = Math.max(280, MT + MB + (N - 1) * 22);
-  const PW = VB_W - ML - MR;
-  const PH = VB_H - MT - MB;
-  const D = data.lastDay;
-  const xOf = day => ML + (D <= 1 ? PW/2 : (day-1)/(D-1) * PW);
-  const yOf = pos => MT + (N <= 1 ? PH/2 : (pos-1)/(N-1) * PH);
-
-  let grid = '';
-  for(let p=1; p<=N; p++){
-    const y = yOf(p);
-    grid += `<line x1="${ML}" y1="${y}" x2="${ML+PW}" y2="${y}"/>`;
-  }
-  let yTicks = '';
-  for(let p=1; p<=N; p++){
-    yTicks += `<text class="posv-y-tick${p === 1 ? ' eins' : ''}" x="${ML-7}" y="${yOf(p)}">${p}</text>`;
-  }
-  // ── X-Achse Ticks: bei ≤7 Tagen jeder Tag, sonst 1,5,10,15,…
-  const tickDays = [];
-  if(D <= 7){
-    for(let d=1; d<=D; d++) tickDays.push(d);
-  } else {
-    tickDays.push(1);
-    for(let d=5; d<=D; d+=5) tickDays.push(d);
-    // Endpunkt immer — und der Fünferschritt davor fällt weg, wenn er zu
-    // nah daran liegt: am 26. standen „25" und „26" als „2526" übereinander.
-    if(tickDays[tickDays.length-1] !== D){
-      if(D - tickDays[tickDays.length-1] < 3) tickDays.pop();
-      tickDays.push(D);
-    }
-  }
-  const seenTicks = new Set();
-  let xTicks = '';
-  tickDays.filter(d => !seenTicks.has(d) && seenTicks.add(d)).forEach(d => {
-    xTicks += `<text class="posv-x-tick" x="${xOf(d)}" y="${MT+PH+24}">${d}</text>`;
+// ── Die Farbe einer Linie ist die des Gesichts ───────────────────────
+// Vorher verteilte eine eigene Liste zwölf Farben nach der Kennung: Leon
+// trug ein magentafarbenes Gesicht und eine türkise Linie, und die
+// magentafarbene Linie daneben gehörte Maxi. Wer der Farbe folgte, folgte
+// dem Falschen. Teilen sich zwei Spieler eine Gesichtsfarbe, trägt der
+// zweite sie heller, der dritte dunkler: die Linie bleibt in der Farbe des
+// Gesichts, und die zwei sind auseinanderzuhalten. Nach der sortierten
+// Kennung, damit niemand die Farbe wechselt, wenn sich die Tabelle dreht.
+function posvFarben(ids){
+  const mal = {}, farben = {};
+  const misch = (hex, ziel, t) => '#' + [1, 3, 5].map(i => {
+    const v = parseInt(hex.slice(i, i + 2), 16);
+    return Math.round(v + (ziel - v) * t).toString(16).padStart(2, '0');
+  }).join('');
+  ids.slice().sort().forEach(id => {
+    const c = avColor(id), k = mal[c] = (mal[c] || 0) + 1;
+    farben[id] = k === 1 ? c : k % 2 === 0 ? misch(c, 255, Math.min(.8, .3 + k * .12)) : misch(c, 0, Math.min(.6, .1 + k * .1));
   });
-  const spieltage = (data.spielTage || []).map(d => `<circle class="posv-st" cx="${xOf(d).toFixed(1)}" cy="${MT+PH+10}" r="2.2"/>`).join('');
+  return farben;
+}
 
-  const playersByEndPos = data.activeIds
+// Der Platz an jedem Spieltag statt an jedem Kalendertag. Die Tabelle
+// bewegt sich nur, wo gespielt wird: über den Dezember mit fünf Spieltagen
+// liefen zwölf Tage gerade Linien, und die fünf Tage, um die es ging,
+// drängten sich links. `null` vor dem ersten eigenen Spieltag.
+function _posvPlaetze(data, pid){
+  const arr = data.positionsByDay[pid] || [];
+  return (data.spielTage || []).map(d => arr[d - 1] == null ? null : arr[d - 1]);
+}
+// Wer an welchem Spieltag am Tisch stand, mit Siegen und Niederlagen in
+// der Folge der Partien: {Kennung: {Tag: [true, false, …]}}.
+function _posvEinsaetze(data){
+  const o = {};
+  matchesInSeason(data.seasonId).slice().sort((a, b) => mts(a) - mts(b)).forEach(m => {
+    const tag = new Date(mts(m)).getDate();
+    [[m.a1, 'A'], [m.a2, 'A'], [m.b1, 'B'], [m.b2, 'B']].forEach(([id, seite]) => {
+      if(!id) return;
+      const je = o[id] || (o[id] = {});
+      (je[tag] || (je[tag] = [])).push(m.winner === seite);
+    });
+  });
+  return o;
+}
+
+// Die Zeichnung: eine Spalte je Spieltag, darunter sein Datum, eine Kurve
+// je Spieler und am Ende sein Gesicht mit der Bewegung seit dem letzten
+// Spieltag. Ein Punkt steht, wo der Spieler gespielt hat; läuft die Linie
+// ohne Punkt durch eine Spalte, haben andere ihn bewegt. Auf Platz eins
+// trägt der Punkt Gold. Die ersten drei laufen voll, der Rest leiser, wie
+// in der Vorschau unter der Rangliste: elf gleich starke Linien waren ein
+// Knäuel, in dem keine zu verfolgen war. Zwei Einheiten Luft bleiben
+// zwischen zwei Gesichtern, auch bei einundzwanzig Spielern.
+function _buildPositionChartSvg(data, einsaetze){
+  const N = data.activeIds.length, st = data.spielTage || [], S = st.length;
+  const ML = N >= 10 ? 28 : 24, MR = 62, MT = 16, MB = 34;
+  const VB_W = 360, VB_H = Math.max(236, MT + MB + (N - 1) * 25);
+  const PW = VB_W - ML - MR, PH = VB_H - MT - MB;
+  const xOf = i => ML + (S <= 1 ? PW - 8 : 6 + i / (S - 1) * (PW - 14));
+  const yOf = pos => MT + (N <= 1 ? PH / 2 : (pos - 1) / (N - 1) * PH);
+  const f = v => v.toFixed(1);
+
+  const spalten = st.map((d, i) => `<line x1="${f(xOf(i))}" x2="${f(xOf(i))}" y1="${MT - 8}" y2="${f(MT + PH + 10)}"/>`).join('');
+  let yTicks = '';
+  for(let p = 1; p <= N; p++) yTicks += `<text class="posv-y-tick${p === 1 ? ' eins' : ''}" x="${ML - 12}" y="${f(yOf(p))}">${p}</text>`;
+  // Die Daten von rechts: der letzte Spieltag trägt seins immer, davor
+  // jedes, das noch Platz hat. Von links gezählt standen „25" und „26" als
+  // „2526" übereinander.
+  let xTicks = '', frei = Infinity;
+  for(let i = S - 1; i >= 0; i--){
+    if(frei - xOf(i) < 22) continue;
+    frei = xOf(i);
+    xTicks = `<text class="posv-x-tick" x="${f(xOf(i))}" y="${f(MT + PH + 25)}">${st[i]}.</text>` + xTicks;
+  }
+
+  const folge = data.activeIds
     .map(id => ({id, lastPos:_posvJetzt(data, id)}))
     .filter(o => o.lastPos !== null)
-    .sort((a,b)=> a.lastPos - b.lastPos);
-
+    .sort((a, b) => a.lastPos - b.lastPos);
+  const pm = pmap(), rp = S > 14 ? 2.3 : 3.1;
   let lines = '', hits = '', dots = '', ends = '';
-  const pm = pmap();
-  playersByEndPos.forEach((o, k) => {
-    const pid = o.id;
-    const color = data.colorOf[pid] || '#888';
-    const arr = data.positionsByDay[pid];
+  // Von hinten nach vorn: die Linie des Ersten liegt oben.
+  folge.slice().reverse().forEach(o => {
+    const pid = o.id, k = folge.indexOf(o), leise = k > 2 ? ' leise' : '';
+    const color = data.colorOf[pid] || '#888', plaetze = _posvPlaetze(data, pid);
+    const war = (einsaetze || {})[pid] || {};
     const pts = [];
-    for(let i=0; i<arr.length; i++){
-      if(arr[i] !== null) pts.push({x: xOf(i+1), y: yOf(arr[i])});
-    }
-    if(pts.length === 0) return;
+    plaetze.forEach((p, i) => { if(p !== null) pts.push({x:xOf(i), y:yOf(p), p, tag:st[i]}); });
+    if(!pts.length) return;
     const d = _posvPfad(pts);
-    lines += `<path class="posv-line" data-pid="${esc(pid)}" d="${d}" stroke="${color}" pathLength="1" style="--k:${k}"/>`;
-    hits  += `<path class="posv-line-hit" data-pid="${esc(pid)}" d="${d}"/>`;
-    // Ein Punkt je Spieltag, nicht je Kalendertag: an einem Tag ohne Partie
-    // gibt es nichts zu markieren.
-    const st = new Set(data.spielTage || []);
-    for(let i=0; i<arr.length; i++){
-      if(arr[i] === null || (!st.has(i + 1) && i !== arr.length - 1)) continue;
-      const last = i === arr.length - 1;
-      dots += `<circle class="posv-dot" data-pid="${esc(pid)}" cx="${xOf(i+1).toFixed(1)}" cy="${yOf(arr[i]).toFixed(1)}" r="${last ? 3.2 : 2}" fill="${color}"/>`;
-    }
-    const xEnd = pts[pts.length-1].x, yEnd = pts[pts.length-1].y;
-    const avX = Math.min(xEnd + 16, VB_W - 46);
-    ends += `<g transform="translate(${avX.toFixed(1)},${yEnd.toFixed(1)})">${_posvAvSvg(pm[pid], color, pid)}</g>`;
+    lines += `<path class="posv-line${leise}" data-pid="${esc(pid)}" d="${d}" stroke="${color}" pathLength="1" style="--k:${k}"/>`;
+    hits += `<path class="posv-line-hit" data-pid="${esc(pid)}" d="${d}"/>`;
+    pts.forEach(q => {
+      if(!war[q.tag]) return;
+      dots += `<circle class="posv-dot${leise}${q.p === 1 ? ' eins' : ''}" data-pid="${esc(pid)}" cx="${f(q.x)}" cy="${f(q.y)}" r="${q.p === 1 ? rp + .7 : rp}" fill="${color}"/>`;
+    });
+    const e = pts[pts.length - 1], avX = VB_W - 42;
+    if(avX - e.x > 14) lines += `<path class="posv-line zum${leise}" data-pid="${esc(pid)}" d="M${f(e.x)} ${f(e.y)}L${f(avX - 11)} ${f(e.y)}" stroke="${color}" pathLength="1" style="--k:${k}"/>`;
+    ends += `<g transform="translate(${f(avX)},${f(e.y)})">${_posvAvSvg(pm[pid], color, pid)}</g>`;
     const bw = _posvBewegung(data, pid);
     const txt = !bw ? '' : bw.neu ? 'neu' : bw.d > 0 ? '▲' + bw.d : bw.d < 0 ? '▼' + Math.abs(bw.d) : '';
-    if(txt) ends += `<text class="posv-end-d ${!bw || bw.neu ? '' : bw.d > 0 ? 'auf' : 'ab'}" data-pid="${esc(pid)}" x="${(avX + 15).toFixed(1)}" y="${yEnd.toFixed(1)}">${txt}</text>`;
+    if(txt) ends += `<text class="posv-end-d ${!bw || bw.neu ? '' : bw.d > 0 ? 'auf' : 'ab'}" data-pid="${esc(pid)}" x="${f(avX + 16)}" y="${f(e.y)}">${txt}</text>`;
   });
 
-  return `<svg class="posv-svg" viewBox="0 0 ${VB_W} ${VB_H}" preserveAspectRatio="xMinYMin meet" xmlns="http://www.w3.org/2000/svg">
-    <g class="posv-grid">${grid}</g>
+  return `<svg class="posv-svg" viewBox="0 0 ${VB_W} ${f(VB_H)}" preserveAspectRatio="xMinYMin meet" xmlns="http://www.w3.org/2000/svg">
+    <g class="posv-grid">${spalten}</g>
     ${yTicks}
-    ${spieltage}
     ${xTicks}
     <g>${hits}</g>
     <g>${lines}</g>
     <g>${dots}</g>
+    <g class="posv-wahl-g" data-ml="${ML}"></g>
     <g>${ends}</g>
   </svg>`;
 }
@@ -182,17 +197,20 @@ function posvVorschauHtml(sid){
 // ein Fun Fact „Stand des Monats" denselben Verlauf wie die Karte unter der
 // Rangliste [§C27], aus dem Stand seines Tages und nicht aus dem von heute.
 // `o.r` ist nach dem Platz am letzten Tag geordnet: [id, Plätze je Tag ab
-// dem ersten (0 = noch nicht gespielt), Farbe]. `o.hl` hebt Spieler hervor,
-// die übrigen der ersten drei bleiben voll, der Rest leise. `o.nummern`
-// stellt den Platz vor den Namen der Legende; ein Fun Fact lässt ihn weg,
-// weil sein Titel den Platz schon nennt.
+// dem ersten (0 = noch nicht gespielt), Farbe]; gezeichnet werden davon nur
+// die Spieltage (`o.st`), eine Spalte je Tag wie im Blatt. `o.hl` hebt
+// Spieler hervor, die übrigen der ersten drei bleiben voll, der Rest leise.
+// `o.nummern` stellt den Platz vor den Namen der Legende; ein Fun Fact lässt
+// ihn weg, weil sein Titel den Platz schon nennt.
 function posvMiniSvg(o){
   const N = Math.max(1, o.N | 0), D = Math.max(1, o.D | 0), r = o.r || [];
+  const st = (o.st || []).filter(d => d >= 1 && d <= D);
+  if(!st.length) st.push(D);
   // Links steht die letzte Platzzahl: „12" ragte bei 16 Pixeln Rand aus
   // der Grafik, sobald die Liga zweistellig wurde.
-  const W = 320, H = 132, ML = N >= 10 ? 22 : 16, MR = 10, MT = 8, MB = 16;
+  const W = 320, H = 132, ML = N >= 10 ? 24 : 18, MR = 8, MT = 8, MB = 8, S = st.length;
   const PW = W - ML - MR, PH = H - MT - MB;
-  const xOf = day => ML + (D <= 1 ? PW / 2 : (day - 1) / (D - 1) * PW);
+  const xOf = i => ML + (S <= 1 ? PW / 2 : i / (S - 1) * PW);
   const yOf = pos => MT + (N <= 1 ? PH / 2 : (pos - 1) / (N - 1) * PH);
   const hl = new Set(o.hl || []), platz = id => r.findIndex(z => z[0] === id) + 1;
   const vorn = id => hl.size ? hl.has(id) || platz(id) <= 3 : platz(id) <= 3;
@@ -200,15 +218,14 @@ function posvMiniSvg(o){
   // Von hinten nach vorn gezeichnet: die Linie des Ersten liegt oben.
   r.slice().reverse().forEach(([id, arr, c]) => {
     const pts = [];
-    (arr || []).forEach((p, i) => { if(p > 0) pts.push({x:xOf(i + 1), y:yOf(p)}); });
+    st.forEach((d, i) => { const p = (arr || [])[d - 1]; if(p > 0) pts.push({x:xOf(i), y:yOf(p)}); });
     if(!pts.length) return;
     const v = vorn(id), k = v ? '' : ' leise';
     linien += `<path class="posv-mini-l${k}${hl.has(id) ? ' hl' : ''}" d="${_posvPfad(pts)}" stroke="${c}"/>`;
     const e = pts[pts.length - 1];
     punkte += `<circle class="posv-mini-p${k}" cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="${v ? 3.4 : 2.2}" fill="${c}"/>`;
   });
-  const st = (o.st || []).map(d => `<circle class="posv-st" cx="${xOf(d).toFixed(1)}" cy="${H - 5}" r="1.8"/>`).join('');
-  const raster = Array.from({length:N}, (_, i) => `<line x1="${ML}" x2="${ML + PW}" y1="${yOf(i + 1).toFixed(1)}" y2="${yOf(i + 1).toFixed(1)}"/>`).join('');
+  const raster = st.map((_, i) => `<line x1="${xOf(i).toFixed(1)}" x2="${xOf(i).toFixed(1)}" y1="2" y2="${H - 2}"/>`).join('');
   const pm = pmap();
   // Höchstens vier Namen; die Genannten zuerst gewählt, dann die ersten
   // drei, gezeigt in der Reihenfolge der Plätze: mit drei vorn und zwei
@@ -219,79 +236,143 @@ function posvMiniSvg(o){
     + (o.nummern === false ? '' : `<b class="num">${platz(id)}.</b>`) + `${esc((pm[id] || {}).name || '?')}</span>`).join('');
   return `<span class="posv-mini"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`
     + `<g class="posv-mini-r">${raster}</g>`
-    + `<text class="posv-mini-y eins" x="${ML - 6}" y="${yOf(1).toFixed(1)}">1</text>`
-    + `<text class="posv-mini-y" x="${ML - 6}" y="${yOf(N).toFixed(1)}">${N}</text>`
-    + `${st}${linien}${punkte}</svg><span class="posv-mini-lg">${legende}</span></span>`;
+    + `<text class="posv-mini-y eins" x="${ML - 9}" y="${yOf(1).toFixed(1)}">1</text>`
+    + `<text class="posv-mini-y" x="${ML - 9}" y="${yOf(N).toFixed(1)}">${N}</text>`
+    + `${linien}${punkte}</svg><span class="posv-mini-lg">${legende}</span></span>`;
 }
 
 // Der Verlauf eines Spielers in einer Zeile der Tabelle, so klein wie ein
-// Wort: dieselbe Kurve wie oben, ohne Achsen.
-function _posvSpark(data, pid){
-  const arr = data.positionsByDay[pid] || [], N = Math.max(2, data.activeIds.length), D = data.lastDay;
-  const pts = [];
-  arr.forEach((p, i) => { if(p !== null) pts.push([D <= 1 ? 28 : 2 + i / (D - 1) * 52, 2 + (p - 1) / (N - 1) * 14]); });
-  if(pts.length < 2) return `<svg class="posv-spark" viewBox="0 0 56 18" aria-hidden="true"></svg>`;
-  return `<svg class="posv-spark" viewBox="0 0 56 18" aria-hidden="true"><path d="${glattPfad(pts)}" stroke="${data.colorOf[pid] || '#888'}"/>`
-    + `<circle cx="${pts[pts.length - 1][0].toFixed(1)}" cy="${pts[pts.length - 1][1].toFixed(1)}" r="2" fill="${data.colorOf[pid] || '#888'}"/></svg>`;
+// Wort: eine Säule je Spieltag, so hoch wie sein Platz, golden, wo er vorn
+// lag, leise, wo er nicht gespielt hat. Eine zweite Linie sagte dasselbe wie
+// die Grafik darüber und war mit 56 Pixeln Breite nur ein Strich mit Knick.
+function _posvSaeulen(data, pid, war){
+  const N = Math.max(1, data.activeIds.length), pl = _posvPlaetze(data, pid), S = pl.length;
+  if(!S) return '<svg class="posv-sl" viewBox="0 0 72 22" aria-hidden="true"></svg>';
+  const schritt = 72 / Math.max(S, 6), b = Math.max(1.6, Math.min(7, schritt - 2)), x0 = 72 - S * schritt;
+  const f = v => v.toFixed(1);
+  return `<svg class="posv-sl" viewBox="0 0 72 22" aria-hidden="true">${pl.map((p, i) => {
+    const x = f(x0 + i * schritt + (schritt - b));
+    if(p === null) return `<rect class="leer" x="${x}" y="20" width="${f(b)}" height="2" rx="1"/>`;
+    const h = 4 + (N <= 1 ? 18 : (N - p) / (N - 1) * 18);
+    return `<rect class="${p === 1 ? 'eins' : ''}${war[data.spielTage[i]] ? '' : ' still'}" x="${x}" y="${f(22 - h)}" width="${f(b)}" height="${f(h)}" rx="${f(Math.min(2, b / 2))}"/>`;
+  }).join('')}</svg>`;
+}
+function _posvBwHtml(bw){
+  return !bw ? '' : bw.neu ? '<span class="posv-bw neu">neu</span>'
+    : bw.d > 0 ? `<span class="posv-bw auf num">▲${bw.d}</span>`
+    : bw.d < 0 ? `<span class="posv-bw ab num">▼${Math.abs(bw.d)}</span>` : '<span class="posv-bw num">–</span>';
 }
 
 // Die Tabelle des letzten Stands: Platz, Gesicht, Name, Verlauf, Bewegung
 // und Elo. Sie ist zugleich die Wahl des Spielers — ein Hinweis „Linie
 // antippen" erklärte vorher, wie man die Grafik bedient.
-function _posvTabelle(data){
+function _posvTabelle(data, einsaetze){
   const pm = pmap();
   const ids = data.activeIds.filter(id => _posvJetzt(data, id) !== null)
     .sort((a, b) => _posvJetzt(data, a) - _posvJetzt(data, b));
   return `<div class="posv-tab">${ids.map((id, k) => {
-    const bw = _posvBewegung(data, id);
-    const bew = !bw ? '' : bw.neu ? '<span class="posv-bw neu">neu</span>'
-      : bw.d > 0 ? `<span class="posv-bw auf num">▲${bw.d}</span>`
-      : bw.d < 0 ? `<span class="posv-bw ab num">▼${Math.abs(bw.d)}</span>` : '<span class="posv-bw num">–</span>';
     const elo = data.finalElo[id];
     return `<div class="posv-row${_posvJetzt(data, id) === 1 ? ' eins' : ''}" data-pid="${esc(id)}" style="--k:${k};--c:${data.colorOf[id] || '#888'}">`
-      + `<b class="posv-pl num">${_posvJetzt(data, id)}.</b>${pm[id] ? avHtml(pm[id], '', {px:26}) : ''}`
-      + `<span class="posv-nm">${esc((pm[id] || {}).name || '?')}</span>${_posvSpark(data, id)}${bew}`
+      + `<b class="posv-pl num">${_posvJetzt(data, id)}.</b>${pm[id] ? avHtml(pm[id], '', {px:28}) : ''}`
+      + `<span class="posv-nm">${esc((pm[id] || {}).name || '?')}</span>${_posvSaeulen(data, id, einsaetze[id] || {})}${_posvBwHtml(_posvBewegung(data, id))}`
       + `<span class="posv-elo num">${elo === undefined ? '–' : mitMinus(Math.round(elo))}</span></div>`;
   }).join('')}</div>`;
 }
 
-// Der gewählte Spieler: Wappen und Name, die Zahlen der Saison als
-// Zahlenreihe [§C31], sein Platz an jedem Tag als Zelle — Gold, wo er vorn
-// lag — und seine Partien als Lauf [§C27]. Vorher stand hier ein leerer
-// Kasten mit „Hier stehen die Einzelheiten, sobald ein Spieler gewählt ist".
-function _renderPosvDetail(el, data, hlId){
+// Der größte Sprung und der tiefste Fall von einem Spieltag auf den
+// nächsten. In elf Linien sucht man sie; hier stehen sie mit Gesicht, und
+// ein Tippen hebt die Linie hervor. Ein einzelner Platz ist kein Sprung,
+// und wer an seinem ersten Spieltag einsteigt, ist nicht gesprungen. Bei
+// Gleichstand der jüngere.
+function _posvSpruenge(data){
+  let auf = null, ab = null;
+  data.activeIds.forEach(pid => {
+    const pl = _posvPlaetze(data, pid);
+    for(let i = 1; i < pl.length; i++){
+      if(pl[i] === null || pl[i - 1] === null) continue;
+      const z = {pid, von:pl[i - 1], zu:pl[i], tag:data.spielTage[i], d:pl[i - 1] - pl[i]};
+      if(z.d >= 2 && (!auf || z.d > auf.d || (z.d === auf.d && z.tag > auf.tag))) auf = z;
+      if(z.d <= -2 && (!ab || z.d < ab.d || (z.d === ab.d && z.tag > ab.tag))) ab = z;
+    }
+  });
+  return {auf, ab};
+}
+function _posvSprungHtml(data){
+  const {auf, ab} = _posvSpruenge(data), pm = pmap();
+  const monat = String(seasonLabel(data.seasonId)).split(' ')[0];
+  const karte = (z, cls, titel) => !z || !pm[z.pid] ? '' : `<button type="button" class="posv-zug ${cls}" data-pid="${esc(z.pid)}">
+      <span class="posv-zug-k">${titel}</span>
+      <span class="posv-zug-m">${avHtml(pm[z.pid], '', {px:30})}<span class="posv-zug-t"><b>${esc(pm[z.pid].name)}</b>
+        <small>am ${z.tag}. ${esc(monat)}</small></span></span>
+      <span class="posv-zug-w num"><i>${z.von}.</i><svg viewBox="0 0 24 10" aria-hidden="true"><path d="M1 5h20M17 1l4 4-4 4"/></svg><b>${z.zu}.</b></span>
+    </button>`;
+  const html = karte(auf, 'auf', 'Größter Sprung') + karte(ab, 'ab', 'Tiefster Fall');
+  return html ? `<div class="posv-zuege">${html}</div>` : '';
+}
+
+// Der gewählte Spieler: Wappen und Name führen in sein Profil, daneben die
+// vier Zahlen der Saison, darunter ein Feld je Spieltag mit Platz, Datum
+// und seinen Siegen und Niederlagen dieses Tages. Vorher standen „Platz" und
+// „Platz 2 von 8" zweimal da, der Platz an jedem Kalendertag füllte den
+// halben Bildschirm mit Tagen ohne Spiel, und die Partien der Saison liefen
+// darunter als Reihe, ohne Bezug zu dem Tag, an dem sie gespielt wurden.
+function _renderPosvDetail(el, data, hlId, einsaetze){
   if(!hlId){ el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
-  const p = pmap()[hlId];
+  const p = pmap()[hlId], war = (einsaetze || {})[hlId] || {};
   const s = getSeasonPlayerStats(data.seasonId)[hlId] || {wins:0, losses:0, games:0};
-  const arr = data.positionsByDay[hlId] || [];
-  const st = new Set(data.spielTage || []);
-  const jetzt = _posvJetzt(data, hlId);
-  const best = Math.min(...arr.filter(x => x !== null));
-  const vorn = (data.spielTage || []).filter(d => arr[d - 1] === 1).length;
-  const elo = data.finalElo[hlId];
-  const zellen = arr.map((pos, i) => `<span class="${pos === null ? 'leer' : pos === 1 ? 'eins' : ''}${st.has(i + 1) ? ' gespielt' : ''}" style="--k:${i}">`
-    + `${pos === null ? '' : `<b class="num">${pos}</b>`}<small class="num">${i + 1}</small></span>`).join('');
-  el.innerHTML = `<div class="posv-dk">${p ? avHtml(p, '', {ins:true, px:48, feuer:0}) : ''}
-      <div class="posv-dk-t"><b>${esc(p ? p.name : '?')}</b><small>Platz ${jetzt} von ${data.activeIds.length}</small></div>
-      <i class="posv-dk-c" style="background:${data.colorOf[hlId] || '#888'}"></i></div>`
+  const pl = _posvPlaetze(data, hlId), da = pl.filter(x => x !== null);
+  const jetzt = _posvJetzt(data, hlId), elo = data.finalElo[hlId];
+  const vorn = pl.filter(x => x === 1).length;
+  const zellen = pl.map((pos, i) => {
+    const sp = war[data.spielTage[i]] || [];
+    return `<span class="posv-tag${pos === null ? ' leer' : pos === 1 ? ' eins' : ''}${sp.length ? ' gespielt' : ''}" style="--k:${i}">`
+      + `<small class="num">${data.spielTage[i]}.</small><b class="num">${pos === null ? '–' : pos}</b>`
+      + `<em>${sp.map(w => `<i class="${w ? 'w' : 'l'}"></i>`).join('')}</em></span>`;
+  }).join('');
+  el.style.setProperty('--c', data.colorOf[hlId] || '#888');
+  el.innerHTML = `<button type="button" class="posv-dk" title="Profil öffnen">${p ? avHtml(p, '', {ins:true, px:48, feuer:0}) : ''}
+      <span class="posv-dk-t"><b>${esc(p ? p.name : '?')}</b><small>Platz ${jetzt} von ${data.activeIds.length}${
+        vorn ? ' · ' + (vorn === 1 ? 'ein Spieltag' : vorn + ' Spieltage') + ' vorn' : ''}</small></span>${svgI('chevron')}</button>`
     + rcpZahlenHtml([
-        {v:jetzt + '.', l:'Platz', ton:jetzt === 1 ? 'gold' : ''},
         {v:elo === undefined ? '–' : mitMinus(Math.round(elo)), l:'Elo'},
         {v:s.wins + '–' + s.losses, l:'Bilanz'},
-        {v:s.games ? Math.round(s.wins / s.games * 100) + ' %' : '–', l:'Siegquote'},
-        {v:best + '.', l:'Bester Platz'},
-        {v:String(vorn), l:vorn === 1 ? 'Spieltag vorn' : 'Spieltage vorn'}
+        {v:s.games ? Math.round(s.wins / s.games * 100) + '\u00A0%' : '–', l:'Siegquote'},
+        {v:da.length ? Math.min(...da) + '.' : '–', l:'Bester Platz', ton:vorn ? 'gold' : ''}
       ])
-    + `<div class="nd-section">Platz an jedem Tag</div><div class="posv-tz">${zellen}</div>`
-    + `<div class="nd-section">Die Partien der Saison</div>${saisonZellenHtml(data.seasonId, hlId)}`;
+    + `<div class="nd-section">Spieltag für Spieltag</div><div class="posv-tz">${zellen}</div>`;
+  const kopf = el.querySelector('.posv-dk');
+  if(kopf && p) kopf.onclick = () => sheetNav(() => showPlayer(hlId));
+}
+
+// Die gewählte Linie trägt ihren Platz in jedem Punkt, an dem er sich
+// geändert hat, dazu am ersten und am letzten Spieltag: die Achse steht
+// links, und am rechten Rand musste man sie über die ganze Breite
+// zurückverfolgen. Ist es enger als ein Punkt, fällt die Zahl weg.
+function _posvWahlPunkte(g, data, pid, svg){
+  if(!g) return;
+  if(!pid){ g.innerHTML = ''; return; }
+  const linie = svg.querySelector(`.posv-line[data-pid="${CSS.escape(pid)}"]`);
+  const pl = _posvPlaetze(data, pid), S = pl.length, N = data.activeIds.length;
+  if(!linie || !S){ g.innerHTML = ''; return; }
+  const vb = svg.viewBox.baseVal, ML = +g.dataset.ml, PW = vb.width - ML - 62, PH = vb.height - 16 - 34;
+  const c = data.colorOf[pid] || '#888', erster = pl.findIndex(x => x !== null);
+  let frei = -99, out = '';
+  pl.forEach((p, i) => {
+    if(p === null || !(i === erster || i === S - 1 || p !== pl[i - 1])) return;
+    const x = ML + (S <= 1 ? PW - 8 : 6 + i / (S - 1) * (PW - 14)), y = 16 + (N <= 1 ? PH / 2 : (p - 1) / (N - 1) * PH);
+    if(x - frei < 17) return;
+    frei = x;
+    out += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="8" fill="${c}"/><text>${p}</text></g>`;
+  });
+  g.innerHTML = out;
 }
 
 // Highlight-Logik: zentraler Click-Handler auf das Sheet-Root via Event-Delegation,
 // damit wir keine pro-Element-Listener leaken müssen und SVG-Elemente innerhalb
-// nachträglich gewechselt werden können. Die Zeilen der Tabelle wählen
-// denselben Spieler wie Linie und Gesicht.
-function _attachPosvHighlight(rootEl, data){
+// nachträglich gewechselt werden können. Die Zeilen der Tabelle, Sprung und
+// Fall wählen denselben Spieler wie Linie und Gesicht.
+function _attachPosvHighlight(rootEl, data, einsaetze){
   const chartHost = rootEl.querySelector('.posv-chart-host');
   const detailEl  = rootEl.querySelector('#posvDetail');
   let curHl = null;
@@ -300,12 +381,18 @@ function _attachPosvHighlight(rootEl, data){
     if(pid && pid === curHl) pid = null; // gleiche Linie nochmal → reset
     curHl = pid;
     chartHost.classList.toggle('posv-dim', !!pid);
-    rootEl.querySelectorAll('.posv-chart-host .hl, .posv-row.hl').forEach(el => el.classList.remove('hl'));
+    rootEl.querySelectorAll('.posv-chart-host .hl, .posv-row.hl, .posv-zug.hl').forEach(el => el.classList.remove('hl'));
     if(pid){
-      rootEl.querySelectorAll(`.posv-chart-host [data-pid="${CSS.escape(pid)}"], .posv-row[data-pid="${CSS.escape(pid)}"]`)
+      const q = `[data-pid="${CSS.escape(pid)}"]`;
+      rootEl.querySelectorAll(`.posv-chart-host ${q}, .posv-row${q}, .posv-zug${q}`)
         .forEach(el => el.classList.add('hl'));
     }
-    _renderPosvDetail(detailEl, data, pid);
+    _posvWahlPunkte(chartHost.querySelector('.posv-wahl-g'), data, pid, chartHost.querySelector('.posv-svg'));
+    _renderPosvDetail(detailEl, data, pid, einsaetze);
+    // Aus der Tabelle gewählt steht die Grafik samt Einzelheiten oft über
+    // dem Rand: ohne das änderte ein Tippen auf Platz neun nichts, was man sah.
+    if(pid && chartHost.getBoundingClientRect().bottom < 120)
+      chartHost.scrollIntoView({behavior:_bewegungRuhig() ? 'auto' : 'smooth', block:'start'});
   }
 
   rootEl.addEventListener('click', (e) => {
@@ -314,7 +401,7 @@ function _attachPosvHighlight(rootEl, data){
     let target = e.target;
     let pid = null;
     while(target && target !== rootEl){
-      if(target.dataset && target.dataset.pid && (chartHost.contains(target) || target.classList.contains('posv-row'))){ pid = target.dataset.pid; break; }
+      if(target.dataset && target.dataset.pid && (chartHost.contains(target) || target.classList.contains('posv-row') || target.classList.contains('posv-zug'))){ pid = target.dataset.pid; break; }
       target = target.parentNode;
     }
     if(pid){
@@ -370,16 +457,16 @@ function showPositionHistory(seasonId, wahlOffen){
     return;
   }
 
-  const headerDate = new Date().toLocaleString('de-DE',{hour:'2-digit',minute:'2-digit'});
-  const subInfo = data.isCurrent
-    ? `${sLabel}, Tag\u00A0${data.lastDay}\u00A0von\u00A0${data.totalDays}`
-    : `${sLabel} · Saison abgeschlossen`;
   const n = (data.spielTage || []).length;
+  // Der Monat steht als Titel und nicht im Kleingedruckten: „Aktuelle
+  // Saison" darüber und „Dezember 2026, Tag 22 von 31" in zwei Zeilen
+  // darunter nannten zuerst, was der Name des Monats schon sagt.
+  const subInfo = data.isCurrent ? `läuft, Tag ${data.lastDay} von ${data.totalDays}` : 'abgeschlossen';
   // Die Tage an der Spitze als Balken — dasselbe Bauteil wie im
   // Saison-Rückblick und auf der Meisterbühne [§C27].
   const podium = data.activeIds.filter(id => _posvJetzt(data, id) !== null)
     .sort((a, b) => _posvJetzt(data, a) - _posvJetzt(data, b)).slice(0, 3);
-  const spitze = saisonSpitzeHtml(seasonId, podium);
+  const spitze = saisonSpitzeHtml(seasonId, podium), einsaetze = _posvEinsaetze(data);
 
   openSheet(`
     <div style="padding:0 0 8px">
@@ -391,7 +478,7 @@ function showPositionHistory(seasonId, wahlOffen){
           <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         </div>
         <div class="posv-info-text">
-          <div class="posv-info-title">${data.isCurrent ? 'Aktuelle Saison' : 'Vergangene Saison'}</div>
+          <div class="posv-info-title">${esc(sLabel)}</div>
           <div class="posv-info-sub">${esc(subInfo)}</div>
         </div>
         <div class="posv-info-n"><b class="num">${n}</b><small>${n === 1 ? 'Spieltag' : 'Spieltage'}</small></div>
@@ -400,43 +487,19 @@ function showPositionHistory(seasonId, wahlOffen){
       ${wahl ? `<div class="posv-wahl"${wahlOffen ? '' : ' hidden'}>${wahl}</div>` : ''}
 
       <div class="posv-chart-host" id="posvChartHost">
-        <div class="posv-chart-axislabel">Position</div>
-        ${_buildPositionChartSvg(data)}
+        <div class="posv-chart-axislabel"><span>Platz je Spieltag</span><span class="p"><i></i>gespielt</span></div>
+        ${_buildPositionChartSvg(data, einsaetze)}
       </div>
 
       <div class="posv-detail" id="posvDetail" hidden></div>
+      ${_posvSprungHtml(data)}
 
       <div class="nd-section">Die Tabelle</div>
-      ${_posvTabelle(data)}
-      ${spitze ? `<div class="nd-section">Tage an der Spitze</div>${spitze}` : ''}
-
-      <div class="posv-update">
-        <span>Stand: heute, ${headerDate}</span>
-        <button class="posv-refresh" id="posvRefreshBtn" title="Aktualisieren">
-          <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5"/></svg>
-        </button>
-      </div>
+      ${_posvTabelle(data, einsaetze)}
+      ${spitze ? `<div class="nd-section">Tage an der Spitze</div><div class="posv-spitze">${spitze}</div>` : ''}
     </div>
   `);
 
-  const sheet = document.getElementById('sheet');
-  _attachPosvHighlight(sheet, data);
+  _attachPosvHighlight(document.getElementById('sheet'), data, einsaetze);
   wahlBinden();
-
-  // Refresh: kurze Spin-Animation + Sheet neu rendern (Cache wird nicht hart
-  // invalidiert — neuer Build via aktualisiertem Zeitstempel reicht, alle Daten
-  // sind durch invalidateCache(['global', …]) nach jedem Match eh schon frisch).
-  const refreshBtn = sheet.querySelector('#posvRefreshBtn');
-  if(refreshBtn){
-    refreshBtn.onclick = (e) => {
-      e.stopPropagation();
-      refreshBtn.classList.add('spin');
-      setTimeout(()=>{
-        refreshBtn.classList.remove('spin');
-        showPositionHistory(seasonId);
-      }, 380);
-    };
-  }
 }
-
-

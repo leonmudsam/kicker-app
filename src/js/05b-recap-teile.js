@@ -79,7 +79,8 @@ function rcpAvHtml(pid, px, o){
 }
 
 // Zwei Avatare als Paar. Ein Duo hat keinen Rang, also auch kein Wappen —
-// zwei überlappende Chips, wie in jeder Duo-Tabelle. Teilen sich mehr einen
+// zwei Gesichter nebeneinander, wie in jeder Duo-Tabelle [§C27]. Sie lagen
+// aufeinander, und vom hinteren fehlte ein Fünftel. Teilen sich mehr einen
 // Titel, steht jeder da: ab dem vierten stand ein Chip „+1".
 function rcpPaarHtml(ids, px){
   return `<span class="rcp-paar" style="--rav:${px}px">${
@@ -152,7 +153,10 @@ function rcpHeldHtml(o){
 function rcpZahlenHtml(zellen){
   const lang = t => t.length > 11 ? ' sehrlang' : t.length > 8 ? ' lang' : '';
   const n = zellen.filter(Boolean).length;
-  return `<div class="rcp-z${n === 4 ? ' vier' : ''}">${zellen.filter(Boolean).map(z => {
+  // In einer Karte stehen die Zahlen in Spalten (`--zn`): vier, wo ihre Zahl
+  // durch vier geht, sonst drei — keine steht allein in der letzten Reihe.
+  const spalten = n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : Math.min(n, 5);
+  return `<div class="rcp-z${n === 4 ? ' vier' : ''}" style="--zn:${spalten}">${zellen.filter(Boolean).map(z => {
     const t = String(z.v);
     return `<div class="rcp-z-s"><div class="rcp-z-v${z.ton ? ' ' + z.ton : ''}${
       lang(t)} num">${esc(t)}</div><div class="rcp-z-l">${esc(z.l)}</div>${
@@ -165,6 +169,77 @@ function rcpZahlenHtml(zellen){
 function rcpAbschnitt(t, n){
   return `<div class="rcp-section">${esc(t)}${
     n ? `<span class="rcp-section-n num">${esc(String(n))}</span>` : ''}</div>`;
+}
+
+// ── Kapitel, Karten und der Weg dazwischen [§C31] ───────────────────
+// Ein Rückblick hatte bis zu vierzehn Abschnitte, alle gleich laut: kleine
+// graue Überschrift, Inhalt, nächste Überschrift. Ein Teil stand auf einer
+// Fläche, ein Teil lose auf dem Blatt, und wo die Liga aufhörte und die
+// Laufbahnen anfingen, sah man nicht. Jetzt gliedern ihn höchstens sechs
+// Kapitel (`rcpKapitel`: Zeichen und große Überschrift), darin steht je
+// Frage eine Karte (`rcpKarte`), und in einer Karte steht alles flach, durch
+// feine Linien getrennt: keine Karte liegt auf einer Karte. Nur was selbst
+// aus Kacheln besteht (Awards, Momente), steht ohne sie. Alles liegt weiter
+// nebeneinander im Blatt und nicht in einer Hülle je Kapitel: die
+// Vorstellung (`_vorstellung`) bringt jeden Teil für sich herein.
+function rcpKarte(t, html, o){
+  if(!html) return '';
+  o = o || {};
+  return `<section class="rcp-karte${o.klasse ? ' ' + o.klasse : ''}">${t ? rcpAbschnitt(t, o.n) : ''}${html}</section>`;
+}
+function rcpKapitel(k){
+  return k && k.html ? `<div class="rcp-kap" data-kap="${k.id}"><span class="rcp-kap-ic">${svgI(k.ic)}</span><h4>${esc(k.titel)}</h4></div>${k.html}` : '';
+}
+// Der Weg durch den Rückblick: ein Knopf je Kapitel, unter dem Sieger und
+// beim Scrollen oben unter der Leiste. Der Saison-Rückblick ist sieben
+// Bildschirme lang, und wer nur die Rekorde sehen wollte, wischte durch
+// alles. Ab vier Kapiteln: eine Laufbahn aus drei Partien sieht man mit einem
+// Wisch. `spaet` heißt: das Kapitel
+// kommt nach (`rcpSpaetLaden`). Bringt der Zeitraum dort nichts, fällt sein
+// Knopf weg.
+function rcpWegHtml(kapitel){
+  const l = kapitel.filter(k => k && (k.html || k.spaet));
+  return l.length < 4 ? '' : `<nav class="rcp-weg" aria-label="Kapitel">${
+    l.map(k => `<button type="button" class="nf-chip-f" data-weg="${k.id}">${esc(k.weg)}</button>`).join('')}</nav>`;
+}
+// Welches Kapitel vor einem liegt, sagt ein Beobachter, der sich meldet,
+// wenn eine Überschrift bei den Knöpfen ankommt, wie beim Titel in der
+// Leiste (`_titelBeobachten`), nicht in jedem Bild. Seine Fläche ist alles
+// ÜBER dieser Linie: gegen den sichtbaren Teil gemessen übersprang ein
+// schneller Wisch ganze Kapitel, und die Markierung blieb stehen. Nach einem Tippen
+// gilt, was getippt ist: das letzte Kapitel ist oft zu kurz, um oben
+// anzukommen, und die Markierung sprang auf das davor.
+const RCP_WEG_TIEFE = 100;
+function rcpWegBinden(wurzel){
+  const weg = wurzel && wurzel.querySelector('.rcp-weg');
+  if(!weg) return;
+  if(wurzel._wegBeob) wurzel._wegBeob.disconnect();
+  const kopf = id => wurzel.querySelector(`.rcp-kap[data-kap="${id}"]`), box = wurzel.querySelector('[data-rcp-spaet]');
+  if(!box) weg.querySelectorAll('[data-weg]').forEach(b => { if(!kopf(b.dataset.weg)) b.remove(); });
+  const knoepfe = [...weg.querySelectorAll('[data-weg]')];
+  const an = id => knoepfe.forEach(b => {
+    const ja = b.dataset.weg === id;
+    if(ja === b.classList.contains('on')) return;
+    b.classList.toggle('on', ja);
+    if(ja){ b.setAttribute('aria-current', 'true'); weg.scrollLeft = b.offsetLeft - (weg.clientWidth - b.offsetWidth) / 2; }
+    else b.removeAttribute('aria-current');
+  });
+  let getippt = 0;
+  knoepfe.forEach(b => { b.onclick = () => {
+    const ziel = kopf(b.dataset.weg) || wurzel.querySelector('[data-rcp-spaet]');
+    if(!ziel) return;
+    getippt = performance.now() + 1200; an(b.dataset.weg);
+    wurzel.scrollTo({top:wurzel.scrollTop + ziel.getBoundingClientRect().top - wurzel.getBoundingClientRect().top - RCP_WEG_TIEFE,
+      behavior:_bewegungRuhig() ? 'auto' : 'smooth'});
+  }; });
+  if(typeof IntersectionObserver !== 'function') return;
+  const koepfe = knoepfe.map(b => kopf(b.dataset.weg)).filter(Boolean), vorbei = new Set();
+  const io = wurzel._wegBeob = new IntersectionObserver(e => {
+    e.forEach(x => vorbei[x.isIntersecting ? 'add' : 'delete'](x.target));
+    const da = koepfe.filter(k => vorbei.has(k)).pop();
+    if(performance.now() > getippt) an(da ? da.dataset.kap : null);
+  }, {root:wurzel, rootMargin:`99999px 0px ${RCP_WEG_TIEFE + 12 - wurzel.clientHeight}px 0px`});
+  koepfe.forEach(k => io.observe(k));
 }
 
 // Eine Kachel: Auszeichnung, Höhepunkt, Rekord. `leer` zeigt sie gestrichelt
@@ -771,9 +846,11 @@ function rcpKalenderHtml(ms, von, tage){
 }
 
 // ── Die Tabelle eines Monats ─────────────────────────────────────────
-// Jede Zeile ein Balken, so lang wie die Saison-Elo im Feld, dazu die
-// Bewegung gegenüber dem Vormonat, die Bilanz als geteilter Strich und die
-// Elo. Vorher stand jeder als große Ranglistenkarte mit Wappen da, zwölf
+// Jede Zeile trägt unten eine Linie, so lang wie die Saison-Elo im Feld, dazu
+// die Bewegung gegenüber dem Vormonat, die Bilanz als geteilter Strich und
+// die Elo. Der Balken lag vorher als Fläche hinter der ganzen Zeile, jede in
+// ihrem eigenen Rahmen, und zwölf getönte Rahmen untereinander waren
+// lauter als die Namen darin. Vorher stand jeder als große Ranglistenkarte mit Wappen da, zwölf
 // Karten über anderthalb Bildschirme, und der größte Sprung und der tiefste
 // Fall standen als zwei eigene Kacheln darunter. Hier stehen sie in ihrer
 // Zeile, hervorgehoben. Das Wappen trägt das Podest darüber; in einer
@@ -829,7 +906,7 @@ function rcpTeamHtml(sid, ms){
   try { elo = Math.round((((getGlobalSim().seasonTeamElo || {})[sid]) || {})[paarKey(a, b)] || 0); } catch(e){ elo = 0; }
   return `<div class="rcp-team klick" data-team="${esc(paarKey(a, b))}">
     <div class="rcp-team-l">${svgI('users')}Team der Saison</div>
-    <div class="rcp-team-m">${rcpPaarHtml([a, b], 46)}
+    <div class="rcp-team-m">${rcpPaarHtml([a, b], 38)}
       <span class="rcp-team-t"><b>${esc(pname(a))} &amp; ${esc(pname(b))}</b>
         <small class="num">${zusammen.length} Partien · ${w}:${l}</small></span>
       <span class="rcp-team-e"><b class="num ${vorzTon(elo, 'auf', 'ab')}">${mitVorz(elo)}</b><small>Elo zusammen</small></span>
@@ -867,6 +944,7 @@ function rcpSpaetLaden(wurzel, bau, binden){
     box.replaceWith(da);
     _vorstellungNach(da, box);
     if(binden) binden(da);
+    rcpWegBinden(wurzel);
   }, Math.max(RCP_SPAET_MS, _vorstellungRest(wurzel)));
 }
 
@@ -966,6 +1044,15 @@ function rcpLaufbahnHtml(daten, o){
       + (o && o.summe === false ? '' : ` <b class="num">${mitVorz(summe[k])}</b>`) + `</span>`).join('')}</div>`;
 }
 
+// Das Kapitel der Laufbahnen in Saison und Woche: die neuen Zeichen, was
+// an Prestige kam und ging, und die Auszeichnungen darin.
+const RCP_KAP_LAUFBAHN = {id:'laufbahn', ic:'stepsUp', weg:'Laufbahn', titel:'Die Laufbahnen'};
+function rcpLaufbahnKarten(zuege, laufbahn, ehrung, titel){
+  return rcpKarte('Neue Zeichen', zuege.length ? `<div class="rcp-is nd-is nd-is-viele">${_insBewegungenHtml(zuege)}</div>` : '', {n:zuege.length, klasse:'lila'})
+    + rcpKarte('Wirkung auf die Laufbahn', laufbahn)
+    + rcpKarte(titel, ehrung.html, {n:ehrung.zahl});
+}
+
 // ── Die Rekorde eines Zeitraums nach ihren Haltern ───────────────────
 // Wer in diesem Monat welche Liga-Rekorde geholt hat, je Spieler eine
 // Gruppe: das Gesicht, die Zahl, darunter jeder Rekord mit seinem Zeichen
@@ -986,7 +1073,9 @@ function rcpRekordWandHtml(liste){
   const ids = Object.keys(je).sort((a, b) => je[b].length - je[a].length || pname(a).localeCompare(pname(b), 'de'));
   if(!ids.length) return '';
   const max = je[ids[0]].length;
-  return `<div class="rcp-rw">${ids.map((pid, i) => `<div class="rcp-rw-p" style="--i:${i}">
+  // Wer einen einzigen Rekord holte, steht in einer Zeile: mit Kopf, Balken
+  // und halbleerem Raster darunter war er so hoch wie einer mit vier.
+  return `<div class="rcp-rw">${ids.map((pid, i) => `<div class="rcp-rw-p${je[pid].length === 1 ? ' eins' : ''}" style="--i:${i}">
     <div class="rcp-rw-k" data-detail="${esc(pid)}">${rcpAvHtml(pid, 28, {})}<b>${esc(pname(pid))}</b>
       <span class="rcp-rw-s" style="--w:${(je[pid].length / max * 100).toFixed(1)}%"><i></i></span>
       <em class="num">${je[pid].length}</em></div>

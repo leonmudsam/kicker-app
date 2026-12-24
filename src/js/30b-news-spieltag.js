@@ -1743,7 +1743,8 @@ function _spOccasionBild(v){
 }
 function _spFussBild(key, data){
   const art = data && SP_FUSS_ART[data.art], bild = SP_FUSS_BILD[key];
-  return (art && art.key === key && art.bild(data)) || (bild && data ? bild(data) : '') || '';
+  const titel = data && SP_FUSS_TITEL[key];
+  return _szMitTitel((art && art.key === key && art.bild(data)) || (bild && data ? bild(data) : '') || '', titel && titel(data));
 }
 // Der Satz einer Partie nannte überall dieselben zwei Zahlen — „Die
 // Siegchance lag vor dem Anstoß bei 73 %, für Maxi bringt der Sieg +13
@@ -1933,7 +1934,7 @@ function _newsRundeHtml(s, isRead){
   const ps = d.matchIds || [];
   return `<div class="nf-card nf-s-spiel nf-runde nfc-${esc(s.cat || 'fun')}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
     <div class="nf-top"><span class="nf-rub"><i>${svgI('users')}</i><b>DIE RUNDE</b></span>
-      <span class="nf-when">${svgI('clock')}${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
+      <span class="nf-when">${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div><div class="nf-d">${_newsBetont(s.desc || '')}</div></div>
       <span class="nf-chev">${svgI('chevron')}</span></div>
     ${_spRundeKurz(d.spieler || [])}${_spRundeStreifen(ps)}</div>`;

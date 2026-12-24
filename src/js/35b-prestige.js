@@ -1500,7 +1500,6 @@ function showLaufbahn(pid){
   //     sagt, WIE er spielt. Beides gehört auf dieselbe Seite, und beides
   //     trägt hier dieselbe Farbe: die des Rangs.
   const _fa = fingerabdruck(pid);
-  const _faTon = rangTon(pid);
 
   // Ein Rekord öffnet seine Chronik, eine Auszeichnung ihre Detailansicht:
   // wann sie kam, in welchen Partien oder an welchem Schluss [§8.5].
@@ -1576,10 +1575,7 @@ function showLaufbahn(pid){
           darunter zeigen das Feld schon, Spieler für Spieler [§C45]. */''}
     ${_fa ? `<div class="pp-sec-title" style="margin-top:18px">
       <div class="l"><h4>Der Fingerabdruck</h4></div></div>
-    <div class="fa-karte" style="--tt:${_faTon.c};--ttr:${_faTon.rgb}">
-      ${fingerRadarSvg(pid)}
-      ${fingerFeldZeilen(pid)}
-    </div>` : ''}
+    ${fingerKarteHtml(pid)}` : ''}
 
     ${/* „Posten für Posten · 17“ zählte die Zeilen darunter, und „Wie die
           Punkte entstehen“ stand als erste Zeile zwischen Kopf und Posten.

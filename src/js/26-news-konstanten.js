@@ -57,6 +57,11 @@ const NEWS_CATEGORIES = {
 // Vollfarben. So unterscheiden sich Liga-Zahl, Form, Duell und Laufbahn schon
 // beim Ueberfliegen, ohne den Feed bunt oder eine Zahl faelschlich golden zu
 // machen [§C25]. `ton` ist zugleich der kontrollierte CSS-Klassensuffix.
+// Das Zeichen je Wertung der Woche. Der klarste Sieg und die größte
+// Überraschung trugen beide das der knappen Partie, und drei Zeilen der
+// Wochenkarte sahen gleich aus. Gelesen wird auch beim Zeichnen: gespeicherte
+// Karten tragen noch das alte.
+const NEWS_WOCHE_IC = {blowout:'explosion', upset:'underdog'};
 const NEWS_AMBIENT_STIL = {
   liga:         {label:'LIGA IN ZAHLEN',    ton:'liga'},
   persoenlich:  {label:'SPIELER IM FOKUS',  ton:'persoenlich'},

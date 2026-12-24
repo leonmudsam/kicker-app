@@ -490,7 +490,8 @@ function _newsIstNegativ(s){
   // Ein Fun Fact nach unten (`neg`, `zweiseitig` [28-news-ambient]) ist
   // negativ wie eine Pleite: rote Kante, nie Karte des Tages, kein Glanz.
   if(typ === 'ambient') return !!d.neg;
-  return /loss|dry_spell/.test(typ) || d.rarity === 'negative';
+  // Eine Pause ist keine Niederlage: niemand verliert dabei etwas.
+  return /loss/.test(typ) || d.rarity === 'negative';
 }
 
 // Die Farbe einer Story ist die ihrer Karte [§C25]: Sorte, Ton der Tafel,
@@ -502,7 +503,8 @@ function _newsIstNegativ(s){
 function _newsTonKlassen(s, wo){
   const sorte = _newsSorte(s), d = s.dataRef || {};
   const tafel = sorte === 'tafel' ? _newsTafelTon(s) : '';
-  const fakt = sorte === 'fakt' && d.type === 'ambient' ? (NEWS_AMBIENT_STIL[d.ambientRubrik] || NEWS_AMBIENT_STIL.liga).ton : '';
+  const fakt = sorte !== 'fakt' ? '' : d.type === 'season_start' ? 'saison'
+    : d.type === 'ambient' ? (NEWS_AMBIENT_STIL[d.ambientRubrik] || NEWS_AMBIENT_STIL.liga).ton : 'liga';
   return wo === 'nf'
     ? `nf-s-${sorte}${tafel ? ' nf-tafel-' + tafel : ''}${fakt ? ' nf-fakt-' + fakt : ''}`
     : `nd-s-${sorte}${tafel ? ' nd-tafel-' + tafel : ''}${fakt ? ' nd-fakt-' + fakt : ''}`;
@@ -683,19 +685,16 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     kopf = _newsMeisterKopf(d);
     fuss = _newsMeisterFuss(d);
   } else if(sorte === 'held' && d.type === 'karriereende'){
-    // Die Bühne des Abschieds und darunter die Zahlen, die die Karte bei
-    // ihrer Entstehung trug — der Stand von damals, nicht von heute.
+    // Die Bühne des Abschieds, darunter der Weg der Laufbahn. Partien, Quote
+    // und Rekorde oder Elo standen als Zahlenband noch einmal unter dem Satz,
+    // der genau sie nennt [§C45].
     kopf = _newsAbschiedKopf(d);
-    fuss = _newsZahlband([
-      {v: d.spiele != null ? _spZahl(d.spiele) : null, l:'Partien'},
-      {v: d.quote != null ? Math.round(d.quote * 100) + ' %' : null, l:'Siegquote'},
-      {v: d.rekorde ? d.rekorde : (d.elo != null ? d.elo : null), l: d.rekorde ? (d.rekorde === 1 ? 'Rekord' : 'Rekorde') : 'Karriere-Elo', f: d.rekorde ? 'g' : ''}
-    ]);
+    fuss = laufbahnWegHtml(d.pid, d);
   } else if(sorte === 'held' && d.type === 'karriererueckkehr'){
-    // Dieselbe Bühne; darunter, womit die Laufbahn weitergeht. Wie lange die
-    // Pause war, sagt der Satz darüber.
+    // Die Tür, der Weg mit der Lücke und womit die Laufbahn weitergeht. Drei
+    // Zahlen ohne Überschrift lasen sich wie der Ertrag der Rückkehr.
     kopf = _newsAbschiedKopf(d);
-    fuss = _newsZahlband([
+    fuss = laufbahnWegHtml(d.pid, d) + '<div class="sz-ti nf-zb-ti"><b>Vor der Pause</b></div>' + _newsZahlband([
       {v: d.spiele != null ? _spZahl(d.spiele) : null, l:'Partien'},
       {v: d.quote != null ? Math.round(d.quote * 100) + ' %' : null, l:'Siegquote'},
       {v: d.elo != null ? d.elo : null, l:'Karriere-Elo'}
@@ -759,7 +758,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     // sagen vor dem Lesen nicht, welche davon der Spieler der Woche ist.
     fuss = `<div class="nf-wl">${teile.map(t =>
       `<div class="nf-wl-z${t.held ? ' held' : ''}">`
-      + (t.ic ? `<em class="nf-wl-i">${svgI(t.ic)}</em>` : '')
+      + (t.ic ? `<em class="nf-wl-i">${svgI(NEWS_WOCHE_IC[t.art] || t.ic)}</em>` : '')
       + `<span>${esc(t.label || '')}</span>`
       + `<i>${esc(_namenKurz((t.pids || []).map(p => (pm[p] || {}).name || '').filter(Boolean), 2))}</i>`
       + `<b>${esc(t.wert || '')}</b></div>`).join('')}</div>`;
@@ -863,7 +862,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     ${balken}
     <div class="nf-top">
       <span class="nf-rub"><i>${svgI(_newsSorteIcon(sorte, s))}</i><b>${esc(_newsRubrik(sorte, s))}</b></span>
-      <span class="nf-when">${svgI('clock')}${esc(_newsUhrzeit(s.when))}${isRead?'':'<span class="nf-dot"></span>'}</span>
+      <span class="nf-when">${esc(_newsUhrzeit(s.when))}${isRead?'':'<span class="nf-dot"></span>'}</span>
     </div>
     ${kopf}
     <div class="nf-gr${gesicht?' mit-l':''}">

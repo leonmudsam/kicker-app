@@ -46,11 +46,11 @@ function _tagRing(d){
   const p = d.partien, n = p.length, h = 184, r = 78, um = 2 * Math.PI * r, l = n > 1 ? Math.min(7, um / n * .3) : 0;
   return _szene('tagring sp-kopf', h, _szSchein(98, 92, 116, 'G')
     + p.map((x, i) => `<circle class="sz-segment" style="--i:${i}" cx="98" cy="92" r="${r}" fill="none" stroke="var(--${x.w ? 'acid' : 'red'})" stroke-width="6" stroke-dasharray="${_sz1(um / n - l)} ${_sz1(um)}" transform="rotate(${_sz1(i * 360 / n - 90)} 98 92)"/>`).join('')
-    + _szVz(d.elo, 272, 108, Math.min(56, 146 / _szB(_spVz(d.elo), 1)), 'middle') + _szE(272, 131, 'Elo', 'middle'), [[d.pid, 98, 92, 122, 'ins']]);
+    + _szVz(d.elo, 272, 112, Math.min(56, 146 / _szB(_spVz(d.elo), 1)), 'middle'), [[d.pid, 98, 92, 122, 'ins']]);
 }
 const SP_TAG_ART = [_tagWeg, _tagSaeulen, _tagRing];
 function _spTagBild(d){
-  return d && d.partien.length ? SP_TAG_ART[(d.nr || 0) % SP_TAG_ART.length](d) : '';
+  return d && d.partien.length ? _szMitTitel(SP_TAG_ART[(d.nr || 0) % SP_TAG_ART.length](d), ['Elo an diesem Tag', 'Partie für Partie']) : '';
 }
 
 // ── Die Ehrung ───────────────────────────────────────────────────────
@@ -89,7 +89,7 @@ function _ehVorn(vorn, rest){
     + (rest ? _szT(ort[l.length] ? ort[l.length][0] : 306, (ort[l.length] || ort[3] || ort[1])[1] + 8, 20, '+' + rest, 'var(--muted)', 'middle') : ''),
     [[e.pid, 86, y, 128, 'ins']].concat(l.map((x, i) => [x.pid, ort[i][0], ort[i][1], gr, 'ins'])));
 }
-function _ehrungKompaktBild(vorn, rest, nr){ return nr % 2 === 1 && vorn.length > 1 ? _ehVorn(vorn, rest) : _ehStapel(vorn, rest); }
+function _ehrungKompaktBild(vorn, rest, nr){ return _szMitTitel(nr % 2 === 1 && vorn.length > 1 ? _ehVorn(vorn, rest) : _ehStapel(vorn, rest), ['Prestige', 'durch Auszeichnungen']); }
 
 // ── Die Ewige Tafel ──────────────────────────────────────────────────
 // Oben, was sich änderte, unten, was es an Prestige bewegte.
@@ -166,5 +166,5 @@ function _tafelBilanz(s){
     g.push([x.pid, px, p ? y0 - k - gr / 2 - 5 : y0 + k + gr / 2 + 5, gr, p ? 'ring' : 'aus']);
     return `<rect class="sz-hoch${p ? '' : ' um'}" style="--i:${i}" x="${_sz1(px - w / 2)}" y="${_sz1(p ? y0 - k : y0)}" width="${_sz1(w)}" height="${_sz1(k)}" rx="3" fill="var(--${p ? 'gold' : 'red'})"${p ? '' : ' opacity=".8"'}/>`
       + _szT(px, p ? y0 + (eng ? 17 : 20) : y0 - (eng ? 8 : 22), eng ? 12 : 16, _spVz(x.d), p ? 'var(--gold)' : 'var(--red)', 'middle') + (eng ? '' : `<text class="sz-m" x="${_sz1(px)}" y="${_sz1(p ? y0 + 35 : y0 - 8)}" text-anchor="middle">${esc(_spName(x.pid))}</text>`); }).join('');
-  return _szene('bilanz', Math.round(h), `<path d="M0 ${_sz1(y0)}H360" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/>` + svg, g);
+  return _szMitTitel(_szene('bilanz', Math.round(h), `<path d="M0 ${_sz1(y0)}H360" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/>` + svg, g), ['Prestige', 'durch die Ewige Tafel']);
 }

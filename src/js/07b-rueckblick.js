@@ -93,11 +93,10 @@ function showPotwRecap(opts){
     let R;
     try { R = awardRankings('week'); } finally { awWeekStart = vorherWoche; }
 
-    // Die Woche als Zahlen: was die Kopfzeile nicht schon sagt (Partien,
-    // Spieler, Tore).
+    // Die Woche als Zahlen.
     const spieltage = _spieltageIn(ms);
     const eng = ms.filter(m => Math.abs((m.score_a || 0) - (m.score_b || 0)) <= 2).length;
-    const duos = new Set(ms.flatMap(m => [paarKey(m.a1, m.a2), paarKey(m.b1, m.b2)])).size;
+    const zuNull = ms.filter(m => Math.min(m.score_a || 0, m.score_b || 0) === 0).length;
 
     // ─── Darstellung [§C31] ──────────────────────────────────────────
     // Dieselben Bauteile wie im Saison- und im Tages-Rückblick. Vorher
@@ -126,11 +125,8 @@ function showPotwRecap(opts){
       const lb = rcpLaufbahnHtml(daten);
       const eh = rcpEhrungHtml(daten);
       const REK = rekordeImZeitraum(wkStartMs, wkEndMs);
-      return (zuege.length ? rcpAbschnitt('Neue Zeichen', zuege.length)
-          + `<div class="rcp-is nd-is nd-is-viele">${_insBewegungenHtml(zuege)}</div>` : '')
-        + (lb ? rcpAbschnitt('Wirkung auf die Laufbahn') + lb : '')
-        + (eh.html ? rcpAbschnitt('Auszeichnungen der Woche', eh.zahl) + eh.html : '')
-        + (REK.length ? rcpAbschnitt('Rekorde der Woche', REK.length) + rcpRekordArtenHtml(REK) + rcpRekordWandHtml(REK) : '');
+      return rcpKapitel({...RCP_KAP_LAUFBAHN, html:rcpLaufbahnKarten(zuege, lb, eh, 'Auszeichnungen der Woche')})
+        + rcpKapitel({...KAP_REKORDE, html:REK.length ? rcpKarte('', rcpRekordArtenHtml(REK) + rcpRekordWandHtml(REK)) : ''});
     };
 
     const serieHtml = mainPotwStats.bestStreak >= 3
@@ -140,10 +136,35 @@ function showPotwRecap(opts){
       : '';
 
     const geteilt = potwWinners.length > 1;
+    const duos = new Set(ms.flatMap(m => [paarKey(m.a1, m.a2), paarKey(m.b1, m.b2)])).size;
+    const KAP_REKORDE = {id:'rekorde', ic:'rekord', weg:'Rekorde', titel:'Rekorde der Woche'};
+    const kapitel = [
+      // Wann die Woche gewonnen wurde und gegen wen [§C31]: die Bilanz
+      // allein sagte nicht, ob sie an einem Tag fiel oder über sieben. Die
+      // Elo-Linie zeigt dazu, in welcher Reihenfolge.
+      geteilt ? null : {id:'sieger', ic:'weekKing', weg:'Sieger', titel:'Die Woche von ' + pname(mainPotwPlayerId),
+        html:rcpKarte('Tag für Tag', rcpWocheHtml(ms, mainPotwPlayerId, weekStart))
+          + rcpKarte('Partie für Partie', rcpEloBahnHtml(ms, mainPotwPlayerId))},
+      // Die Woche der Liga: an welchen Tagen wie viel gespielt wurde, als
+      // Kalender wie im Saison-Rückblick, darunter ihre Zahlen. Partien,
+      // Spieler und Tore standen im Kopf, und dort brach die Zeile um.
+      {id:'liga', ic:'users', weg:'Liga', titel:'Die Woche der Liga',
+        html:rcpKarte('Die Woche in Zahlen', rcpKalenderHtml(ms, weekStart, 7)
+          + rcpZahlenHtml([
+              {v:ms.length,                        l:ms.length === 1 ? 'Partie' : 'Partien'},
+              {v:spieltage,                        l:spieltage === 1 ? 'Spieltag' : 'Spieltage'},
+              {v:uniquePlayers.size,               l:'Spieler'},
+              {v:duos,                             l:'Duos'},
+              {v:totalGoals,                       l:'Tore'},
+              {v:komma(totalGoals / ms.length, 1), l:'Tore je Partie'},
+              {v:eng,                              l:'Enge Partien'},
+              {v:zuNull,                           l:'Zu Null'}]))
+          + rcpKarte('Das Feld der Woche', rcpFeldHtml(ms, mainPotwPlayerId))},
+      {id:'awards', ic:'trophy', weg:'Awards', titel:'Awards der Woche', html:hlKacheln.length ? awVitrineHtml(hlKacheln, '') : ''},
+      {...RCP_KAP_LAUFBAHN, spaet:true}, {...KAP_REKORDE, spaet:true}];
     openSheet(
       rcpKopfHtml({ic:'weekly', titel:weekLabel, marke:'Wochen-Rückblick',
-        meta: rcpMeta([dateRange, ms.length+' Partien', uniquePlayers.size+' Spieler',
-                       totalGoals ? totalGoals+' Tore' : ''])})
+        meta: dateRange})
       + rcpHeldHtml({
           pid: mainPotwPlayerId,
           pids: geteilt ? potwWinners.map(w => w[0]) : null,
@@ -157,24 +178,7 @@ function showPotwRecap(opts){
             {v:winrate+'\u00A0%',          l:'Siegquote'},
             {v:eloDeltaStr,          l:'Elo', ton:eloDelta>=0 ? 'gruen' : 'rot'}
           ])})
-      + serieHtml
-      // Wann die Woche gewonnen wurde und gegen wen [§C31]: die Bilanz
-      // allein sagte nicht, ob sie an einem Tag fiel oder über sieben. Die
-      // Elo-Linie zeigt dazu, in welcher Reihenfolge.
-      + (geteilt ? '' : rcpAbschnitt('Die Woche von ' + pname(mainPotwPlayerId))
-          + rcpWocheHtml(ms, mainPotwPlayerId, weekStart) + rcpEloBahnHtml(ms, mainPotwPlayerId))
-      // Die Woche der Liga: an welchen Tagen wie viel gespielt wurde, als
-      // Kalender wie im Saison-Rückblick, darunter ihre Zahlen.
-      + rcpAbschnitt('Die Woche in Zahlen')
-      + rcpKalenderHtml(ms, weekStart, 7)
-      + rcpZahlenHtml([
-          {v:spieltage,                        l:spieltage === 1 ? 'Spieltag' : 'Spieltage'},
-          {v:komma(totalGoals / ms.length, 1), l:'Tore je Partie'},
-          {v:eng,                              l:'Enge Partien'},
-          {v:duos,                             l:'Duos'}])
-      + rcpAbschnitt('Das Feld der Woche') + rcpFeldHtml(ms, mainPotwPlayerId)
-      + (hlKacheln.length ? rcpAbschnitt('Awards der Woche', hlKacheln.length) + awVitrineHtml(hlKacheln, '') : '')
-      + rcpSpaetHtml()
+      + serieHtml + rcpWegHtml(kapitel) + kapitel.map(rcpKapitel).join('') + rcpSpaetHtml()
       + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closePotwBtn"'}]),
       // Eine leise Vorstellung [§C43]: der Spieler der Woche mit Licht,
       // dann der Rest; kein großer Auftritt wie beim Meister.
@@ -216,6 +220,7 @@ function showPotwRecap(opts){
       _bpBinden(root);
     };
     bindeIn(wurzel);
+    rcpWegBinden(wurzel);
     rcpSpaetLaden(wurzel, spaet, bindeIn);
   } catch(e){
     console.error('POTW Recap Fehler:',e);
@@ -503,9 +508,8 @@ function showPotdRecap(opts){
       + serieHtml
       // Wie der Tag zustande kam und gegen wen [§C31]: die Bahn ist
       // dasselbe Bild wie im Blatt der Story [§C27].
-      + rcpAbschnitt('Der Tag von ' + pname(potdId))
-      + _ndTagesbahn(potdId, dayMatches, true) + rcpEloBahnHtml(dayMatches, potdId)
-      + rcpAbschnitt('Das Feld des Tages') + rcpFeldHtml(dayMatches, potdId)
+      + rcpKarte('Der Tag von ' + pname(potdId), _ndTagesbahn(potdId, dayMatches, true) + rcpEloBahnHtml(dayMatches, potdId))
+      + rcpKarte('Das Feld des Tages', rcpFeldHtml(dayMatches, potdId))
       + rcpAbschnitt('Höhepunkte des Tages')
       + `<div class="rcp-awards${tagKacheln.length%2 ? ' ungerade' : ''}">${tagKacheln.join('')}</div>`
       + blattFussHtml([{label:'Schließen', zu:true, attr:'id="closePotdBtn"'}]),

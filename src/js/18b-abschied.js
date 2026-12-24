@@ -88,35 +88,93 @@ function abschiedDaten(pid){
 // darüber im Kopf; auf der Bühne ein zweites Mal sagte er nichts Neues. Dieselbe Bühne für Story und Blatt [§C27].
 // `zeit` nennt einen anderen Zeitraum: die Karte eines Karriereendes, nach dem
 // er zurückkam, endet bei ihrem Tag, die einer Rückkehr zeigt die Pause.
-function abschiedBuehneHtml(pid, zeit){
+// Die Rückkehr hat ihr eigenes Licht (`_abTuer`). `zahlen` stehen mit auf
+// der Bühne: als eigener Kasten darunter waren sie die zweite Fläche für
+// dieselbe Person, wie beim Sieger im Rückblick nie.
+function abschiedBuehneHtml(pid, zeit, zahlen){
   const d = abschiedDaten(pid);
   if(!d) return '';
-  const pr = d.prestige;
-  return `<div class="ab-buehne" data-pid="${esc(pid)}">
-    <div class="ab-strahl" aria-hidden="true"></div>
+  const pr = d.prestige, zurueck = !!(zeit && zeit.von);
+  return `<div class="rcp-karte ab-buehne${zurueck ? ' zurueck' : ''}" data-pid="${esc(pid)}">
+    ${zurueck ? _abTuer() : '<div class="ab-strahl" aria-hidden="true"></div>'}
     <div class="ab-av">${rcpAvHtml(pid, 132, {band:true, titel:d.titel})}</div>
     <div class="ab-rang">${rankBadgeHtml(pid, 'sm')}<span>${esc(pr.insignie.name)} · ${_spZahl(pr.punkte)} Prestige</span></div>
     <div class="ab-zeit num">${esc(datumFmt((zeit && zeit.von) || mts(d.erste), 'tmj'))}<i></i>${esc(datumFmt((zeit && zeit.bis) || d.ende, 'tmj'))}</div>
+    ${zahlen || ''}
   </div>`;
+}
+// Die offene Tür: durch sie kommt zurück, wer die Karriere fortsetzt. Ende
+// und Rückkehr standen vor demselben Strahlenkranz und waren im Feed nur am
+// Satz zu unterscheiden.
+function _abTuer(){
+  return `<svg class="ab-tuer" viewBox="0 0 360 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+      <linearGradient id="abTuerL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acid)" stop-opacity=".05"/><stop offset="1" stop-color="var(--acid)" stop-opacity=".34"/></linearGradient>
+      <linearGradient id="abTuerB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acid)" stop-opacity=".3"/><stop offset="1" stop-color="var(--acid)" stop-opacity="0"/></linearGradient></defs>
+    <path d="M0 146H360" stroke="var(--line2)" stroke-width="1.4"/><path class="ab-tuer-b" d="M118 146H242L306 180H54Z" fill="url(#abTuerB)"/>
+    <path d="M118 146V12H242V146Z" fill="url(#abTuerL)" stroke="var(--line2)" stroke-width="2"/>
+    <path d="M118 12L82 26V164L118 146Z" fill="var(--surface2)" stroke="var(--line2)" stroke-width="1.6" stroke-linejoin="round"/><circle cx="91" cy="96" r="2.6" fill="var(--silber)"/></svg>`;
+}
+
+// ── Der Weg der Laufbahn [§C40] ─────────────────────────────────────
+// Eine Säule je Saison, so hoch wie ihre Partien, ein Titel in Gold; eine
+// Saison ohne Partien ist ein gestricheltes Feld. Am Ende steht, was der Tag
+// brachte: die Sanduhr beim Karriereende, die Tür bei der Rückkehr. Karte
+// und Blatt zeigen dieselbe Zeichnung, gezählt bis zu dem Tag, von dem sie
+// handeln. Mehr als zwei Jahre wären auf einem Telefon Striche: gezeigt
+// werden dann die letzten vierundzwanzig Saisons.
+function laufbahnWegHtml(pid, d){
+  const zurueck = d.type === 'karriererueckkehr', bis = zurueck ? d.bis : Date.parse(d.retiredAt);
+  const ms = isFinite(bis) ? matchesOfPlayer(pid, matches).filter(m => mts(m) < bis) : [];
+  if(!ms.length) return '';
+  const je = {}, ab = new Date(mts(ms[0])), ende = seasonOf(new Date(bis)).id, alle = [];
+  ms.forEach(m => { const s = seasonOf(new Date(mts(m))).id; je[s] = (je[s] || 0) + 1; });
+  for(let i = 0; i < 600; i++){
+    const sid = seasonOf(new Date(ab.getFullYear(), ab.getMonth() + i, 1, 12)).id;
+    if(sid > ende) break;
+    alle.push(sid);
+  }
+  // Ohne Partien im letzten Monat steht dort nur das Zeichen, kein leeres Feld.
+  if(alle.length > 1 && !je[ende]) alle.pop();
+  const l = alle.slice(-24), n = l.length + 1, sw = Math.min(46, 332 / n), b = Math.min(28, sw * .64), x0 = 180 - n * sw / 2;
+  const mx = Math.max(...l.map(s => je[s] || 0), 1), titel = new Set(abschiedDaten(pid).saisons.filter(s => s.meister).map(s => s.sid));
+  const kurz = sid => { const [mon, jahr] = seasonLabel(sid).split(' '); return esc(mon.slice(0, 3) + ' ' + String(jahr || '').slice(-2)); };
+  const felder = l.map((sid, i) => {
+    const x = x0 + i * sw + (sw - b) / 2, z = je[sid] || 0, h = 8 + 46 * z / mx;
+    if(!z) return `<rect class="lw-leer" x="${_sz1(x)}" y="68" width="${_sz1(b)}" height="20" rx="3"/>`;
+    return _szSaeule(x, 88 - h, b, h, titel.has(sid) ? 'G' : 'M', true, i)
+      + (n <= 12 || z === mx ? _szT(x + b / 2, 82 - h, 12.5, _spZahl(z), 'var(--ink2)', 'middle', 'sz-e') : '');
+  }).join('');
+  const links = Math.min(x0 + 2, 124), rechts = Math.max(x0 + n * sw - 2, 236), cx = x0 + (n - .5) * sw;
+  const svg = `<path d="M${_sz1(x0)} 88H${_sz1(x0 + n * sw)}" stroke="var(--line2)" stroke-width="1.6" stroke-linecap="round"/>${zurueck ? _szSchein(cx, 70, 38, 'A') : ''}${felder}`
+    + (l[0] !== ende ? _szE(links, 107, kurz(l[0])) : '') + (l.length > 1 ? _szE(rechts, 107, kurz(ende), 'end') : _szE(180, 107, kurz(ende), 'middle'));
+  return _szMitTitel(_szene('laufbahn', 114, svg, [], `<span class="sz-z lw-z${zurueck ? ' auf' : ''}" style="left:${_sz1(cx / 3.6)}%;top:${_sz1(73 / 1.14)}%;--g:${(Math.min(26, sw * .8) / 3.6).toFixed(2)}cqi">${svgI(zurueck ? 'doorReturn' : 'hourglass')}</span>`),
+    ['Laufbahn', 'Partien je Saison' + (l.some(s => !je[s]) ? ', gestrichelt: Pause' : '')]);
 }
 
 // Die Zahlen der Laufbahn in einer Reihe.
 // Im Blatt einer Story sind es drei: das Blatt ist schmaler, und eine
 // vierte Zelle stand allein in einer zweiten Reihe.
 function _abZahlen(d, drei){
+  // Mit Titel sechs, sonst vier: beides geht in volle Reihen auf.
+  const titel = d.titel && !drei;
   return rcpZahlenHtml([
     {v:_spZahl(d.spiele), l:'Partien'}, {v:_spZahl(d.siege), l:'Siege'},
     {v:Math.round(d.quote * 100) + ' %', l:'Siegquote'}, drei ? null : {v:d.elo, l:'Karriere-Elo'},
-    d.titel && !drei ? {v:d.titel, l:'Titel', ton:'gold'} : null]);
+    titel ? {v:d.titel, l:'Titel', ton:'gold'} : null, titel ? {v:d.saisons.length, l:d.saisons.length === 1 ? 'Saison' : 'Saisons'} : null]);
 }
 
 // Saison für Saison: ein Feld je Monat, der Platz groß, die Elo darunter.
 // Der Titel trägt Gold [§C25], die Plätze zwei und drei ihr Metall.
 function _abSaisonenHtml(d){
   if(!d.saisons.length) return '';
-  const MET = ['', 'gold', 'silber', 'bronze'];
-  return `<div class="ab-sz">${d.saisons.map((s, k) => `<div class="ab-sz-f ${MET[s.platz] || ''}" style="--k:${k}">
-    <span class="ab-sz-m">${esc(seasonLabel(s.sid).split(' ')[0].slice(0, 3))}</span>
+  const MET = ['', 'gold', 'silber', 'bronze'], n = d.saisons.length;
+  // Drei oder vier Spalten, je nachdem, wo weniger frei bleibt: von fünf
+  // Saisons stand eine allein in der zweiten Reihe. Das Jahr steht dabei,
+  // sobald es zwei sind — zwei Felder hießen sonst beide „Okt".
+  const spalten = n <= 4 ? n : (4 - n % 4) % 4 <= (3 - n % 3) % 3 ? 4 : 3;
+  const jahre = new Set(d.saisons.map(s => s.sid.slice(0, 4))).size > 1;
+  return `<div class="ab-sz" style="--sz:${spalten}">${d.saisons.map((s, k) => `<div class="ab-sz-f ${MET[s.platz] || ''}" style="--k:${k}">
+    <span class="ab-sz-m">${esc(seasonLabel(s.sid).split(' ')[0].slice(0, 3))}${jahre ? ' ' + s.sid.slice(2, 4) : ''}</span>
     <b class="num">${s.platz ? s.platz + '.' : '–'}</b>
     <span class="ab-sz-e num">${s.elo}</span>
     <span class="ab-sz-n num">${s.n} Partien</span></div>`).join('')}</div>`;
@@ -143,14 +201,16 @@ function _abMomenteHtml(d){
   return k.length ? `<div class="rcp-awards ab-momente${k.length % 2 ? ' ungerade' : ''}">${k.join('')}</div>` : '';
 }
 
-// Ein Duo als Zeile: beide Gesichter, die Namen, die Bilanz als Balken.
-function _abDuoHtml(pid, x, art){
+// Ein Duo als Zeile: beide Gesichter, die Namen, die Bilanz als Balken. `was`
+// steht klein über dem Namen: Lieblingsgegner und Angstgegner hatten eine
+// eigene Überschrift über je einer Zeile.
+function _abDuoHtml(pid, x, art, was){
   const g = art === 'team' ? x.teamG : x.oppG, w = art === 'team' ? x.teamW : x.oppW;
   const q = g ? Math.round(w / g * 100) : 0;
   const attr = art === 'team' ? `data-team="${esc(paarKey(pid, x.oid))}"` : `data-h2h="${esc(pid + '|' + x.oid)}"`;
   return `<div class="ab-duo klick" ${attr}>
     ${art === 'team' ? rcpPaarHtml([pid, x.oid], 36) : rcpAvHtml(x.oid, 36)}
-    <span class="ab-duo-t"><b>${esc(art === 'team' ? pname(pid) + ' & ' + pname(x.oid) : pname(x.oid))}</b>
+    <span class="ab-duo-t">${was ? `<small>${esc(was)}</small>` : ''}<b>${esc(art === 'team' ? pname(pid) + ' & ' + pname(x.oid) : pname(x.oid))}</b>
       <span class="ab-duo-b"><i style="width:${q}%"></i></span></span>
     <span class="ab-duo-z num"><b>${q} %</b><small>${w}–${g - w}</small></span></div>`;
 }
@@ -160,17 +220,16 @@ function _abDuoHtml(pid, x, art){
 function abschiedMitteHtml(pid, kurz, karte){
   const d = abschiedDaten(pid);
   if(!d) return '';
-  const ab = (t, html, n) => html ? rcpAbschnitt(t, n) + html : '';
-  // Kurz für das Blatt einer Story: die Kacheln wurden dort gekürzt, und der
-  // ganze Abschied steht einen Knopf weiter.
-  if(kurz) return _abZahlen(karte && karte.spiele != null
-    ? Object.assign({}, d, {spiele:karte.spiele, siege:karte.siege, quote:karte.quote}) : d, true);
-  const momente = ab('Besondere Momente', _abMomenteHtml(d));
+  // Kurz für das Blatt einer Story: der Weg bis zu ihrem Tag und die Zahlen
+  // der Karte; der ganze Abschied steht einen Knopf weiter.
+  if(kurz) return rcpKarte('', laufbahnWegHtml(pid, karte || {}), {klasse:'ab-weg'})
+    + rcpKarte(karte && karte.type === 'karriererueckkehr' ? 'Vor der Pause' : 'Zum Abschied', _abZahlen(karte && karte.spiele != null
+      ? Object.assign({}, d, {spiele:karte.spiele, siege:karte.siege, quote:karte.quote}) : d, true));
   const partner = d.partner.length ? `<div class="ab-duos">${d.partner.map(x => _abDuoHtml(pid, x, 'team')).join('')}</div>` : '';
-  const gegner = [d.liebling ? `<div class="ab-gg"><span class="ab-gg-l">Lieblingsgegner</span>${_abDuoHtml(pid, d.liebling, 'gegner')}</div>` : '',
-    d.angst && (!d.liebling || d.angst.oid !== d.liebling.oid) ? `<div class="ab-gg"><span class="ab-gg-l">Angstgegner</span>${_abDuoHtml(pid, d.angst, 'gegner')}</div>` : ''].join('');
+  const gegner = [d.liebling ? _abDuoHtml(pid, d.liebling, 'gegner', 'Lieblingsgegner') : '',
+    d.angst && (!d.liebling || d.angst.oid !== d.liebling.oid) ? _abDuoHtml(pid, d.angst, 'gegner', 'Angstgegner') : ''].join('');
   let staerken = '';
-  try { const r = fingerRadarSvg(pid), z = fingerFeldZeilen(pid); if(r) staerken = `<div class="ab-fa">${r}</div>${z}`; } catch(e){ staerken = ''; }
+  try { staerken = fingerKarteHtml(pid); } catch(e){ staerken = ''; }
   const rekorde = d.rekorde.length ? `<div class="rcp-liste">${d.rekorde.map(r => {
     const h = (r.holders || []).find(x => x.pid === pid) || r;
     // Der erste Teil des Belegs ist der Wert, nach dem sortiert wird [§C35];
@@ -181,19 +240,24 @@ function abschiedMitteHtml(pid, kurz, karte){
     rcpZeileHtml({ic:c.ic, ton:c.tone, name:c.name, sub:String(c.ev || '').split(' · ')[0], rechts:seasonLabel(c.sid), attr:`data-stafel="${esc(c.sid)}"`})).join('')}</div>` : '';
   const legende = d.legendaer.length ? `<div class="ab-lg">${d.legendaer.map(b =>
     `<span class="ab-lg-c">${svgI(b.ic || 'trophyStar')}${esc(b.name)}${(b.count || 1) > 1 ? `<b class="num">${b.count}×</b>` : ''}</span>`).join('')}</div>` : '';
-  const auszeichnungen = d.auszeichnungen ? rcpZahlenHtml([
-    {v:d.auszeichnungen, l:'Verliehen'}, {v:d.klasse.legendary, l:'Legendär', ton:d.klasse.legendary ? 'gold' : ''},
-    {v:d.klasse.rare, l:'Selten'}, {v:d.klasse.common, l:'Gewöhnlich'}]) + legende : '';
-  return _abZahlen(d)
-    + ab('Saison für Saison', _abSaisonenHtml(d), d.saisons.length)
-    + ab('Karrierepausen', karrierePausenHtml(pid))
-    + momente
-    + ab('Die besten Partner', partner)
-    + ab('Gegenüber', gegner)
-    + ab('Die Stärken', staerken)
-    + ab('Rekorde beim Abschied', rekorde, d.rekorde.length)
-    + ab('Monatschroniken', chroniken, d.chroniken.length)
-    + ab('Auszeichnungen', auszeichnungen);
+  // Eine Klasse ohne Auszeichnung fehlt: „0 Legendär" las sich als Mangel. Und
+  // bei nur einer Klasse stand dieselbe Zahl zweimal da.
+  const klassen = [d.klasse.legendary ? {v:d.klasse.legendary, l:'Legendär', ton:'gold'} : null,
+    d.klasse.rare ? {v:d.klasse.rare, l:'Selten'} : null, d.klasse.common ? {v:d.klasse.common, l:'Gewöhnlich'} : null].filter(Boolean);
+  const auszeichnungen = d.auszeichnungen ? rcpZahlenHtml(klassen.length === 1 ? klassen
+    : [{v:d.auszeichnungen, l:'Verliehen'}, ...klassen]) + legende : '';
+  // Die Laufbahn in Kapiteln wie Saison und Woche [§C31].
+  const kapitel = [
+    {id:'saisons', ic:'calendar', weg:'Saisons', titel:'Die Laufbahn',
+      html:rcpKarte('Saison für Saison', _abSaisonenHtml(d)) + rcpKarte('Karrierepausen', karrierePausenHtml(pid))},
+    {id:'momente', ic:'star', weg:'Momente', titel:'Besondere Momente', html:_abMomenteHtml(d)},
+    {id:'mitspieler', ic:'handshake', weg:'Mitspieler', titel:'Mit und gegen',
+      html:rcpKarte('Die besten Partner', partner) + rcpKarte('Gegenüber', gegner && `<div class="ab-duos">${gegner}</div>`)},
+    {id:'staerken', ic:'target', weg:'Stärken', titel:'Die Stärken', html:rcpKarte('', staerken)},
+    {id:'erfolge', ic:'trophy', weg:'Erfolge', titel:'Was bleibt',
+      html:rcpKarte('Rekorde beim Abschied', rekorde)
+        + rcpKarte('Monatschroniken', chroniken) + rcpKarte('Auszeichnungen', auszeichnungen)}];
+  return rcpWegHtml(kapitel) + kapitel.map(rcpKapitel).join('');
 }
 
 // Was die Rückkehr oder das Karriereende in der Liga verschiebt, im Blatt der
@@ -218,8 +282,8 @@ function karriereWirkungHtml(w, pid){
     return rcpZeileHtml({bild:rcpAvHtml(l.pid, 30), name:pm[l.pid].name, sub:t.join(' · ') || lage(l.nach) + ' bleibt',
       rechts:d ? _spZahl(l.nach.punkte) + ' (' + (d > 0 ? '+' : '−') + _spZahl(Math.abs(d)) + ')' : _spZahl(l.nach.punkte)});
   }).join('');
-  return (rek ? rcpAbschnitt('Rekorde wechseln') + `<div class="rcp-liste ab-wirkung">${rek}</div>` : '')
-    + (leute ? rcpAbschnitt('Zeichen, Rang und Prestige') + `<div class="rcp-liste ab-wirkung">${leute}</div>` : '');
+  return rcpKarte('Rekorde wechseln', rek && `<div class="rcp-liste ab-wirkung">${rek}</div>`)
+    + rcpKarte('Zeichen, Rang und Prestige', leute && `<div class="rcp-liste ab-wirkung">${leute}</div>`);
 }
 
 // Die Pausen einer Laufbahn als Zeilen: von wann bis wann, wie lange und
@@ -254,13 +318,14 @@ function zeigeAbschied(pid, opts){
   const p = pmap()[pid];
   openSheet(
     rcpKopfHtml({ic:'hourglass', marke:'Karriereende', titel:p.name, metall:true})
-    + abschiedBuehneHtml(pid)
+    + abschiedBuehneHtml(pid, null, _abZahlen(abschiedDaten(pid)))
     + abschiedMitteHtml(pid)
     + blattFussHtml([{label:'Zum Profil', ic:'user', attr:`data-detail="${esc(pid)}"`},
         {label:'Schließen', zu:true, attr:'id="abFertig"'}]),
     {protectMs: opts.auto ? 2500 : 0});
   const merken = () => _recapMarkSeen(_abschiedSchluessel(pid), 'abschied:' + pid);
   const wurzel = document.getElementById('sheet');
+  rcpWegBinden(wurzel);
   const fertig = document.getElementById('abFertig');
   if(fertig) fertig.onclick = () => { merken(); closeSheet(); };
   const binden = (sel, fn) => wurzel.querySelectorAll(sel).forEach(el => {

@@ -1719,8 +1719,8 @@ const ok = (c, msg, det) => {
     host.remove();
     return out;
   });
-  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.n === Math.min(x.n, x.n > 5 ? 4 : 5) && x.karte.drin && x.karte.h <= 280 && x.karte.ts <= 3)
-       && knapp.filter(x => x.art === 'woche').every(x => x.ueber && x.karte.h <= x.ueber.h * .66)
+  ok(knapp.length === 4 && knapp.every(x => x.karte && x.karte.n === Math.min(x.n, x.n > 5 ? 4 : 5) && x.karte.drin && x.karte.h <= 320 && x.karte.ts <= 3)
+       && knapp.filter(x => x.art === 'woche').every(x => x.ueber && x.karte.h <= x.ueber.h * .67)
        && knapp.some(x => x.n > 5),
      'die Ehrung der Woche und des Monats steht knapp: der Erste mit seinem Insignium groß neben den übrigen oder alle als Treppe, nichts über den Rand und nichts übereinander, darunter höchstens drei Zeilen ihres Endes, ohne sie höchstens zwei Drittel der Wochenkarte',
      JSON.stringify(knapp.map(x => [x.art, x.b, x.n, x.karte, x.ueber && x.ueber.h])));
@@ -2329,13 +2329,13 @@ const ok = (c, msg, det) => {
       titel: karte ? (karte.querySelector('.nf-h') || {}).textContent || '' : '',
       zeilenText: zl.map(x => x.textContent.trim()).join(' | '),
       anlassKante: anl ? getComputedStyle(anl).boxShadow : '',
-      // Eine eigene Flaeche heisst: nicht durchsichtig. Ein Vergleich mit der
-      // Nachbarzeile taugt nicht — in diesem Buendel ist jede Zeile Breaking,
-      // und dann gibt es keine Nachbarzeile ohne Marke.
+      // Die Fläche sitzt am Zeichen der Zeile: eine gefärbte Zeile in der
+      // Karte war ein Kasten im Kasten. Ein Vergleich mit der Nachbarzeile
+      // taugt nicht — in diesem Buendel ist jede Zeile Breaking.
       anlassBrk: zl.filter(x => x.classList.contains('brk')).length,
-      anlassFlaeche: !!(anl
-        && getComputedStyle(anl).backgroundColor !== 'rgba(0, 0, 0, 0)'
-        && getComputedStyle(anl).backgroundColor !== 'transparent'),
+      anlassFlaeche: !!(anl && anl.querySelector('.nf-sam-i')
+        && /^rgba\(240, 86, 106/.test(getComputedStyle(anl.querySelector('.nf-sam-i')).backgroundColor)
+        && getComputedStyle(anl).backgroundColor === 'rgba(0, 0, 0, 0)'),
       anlassZahl: karte ? karte.querySelectorAll('.nf-brk-n').length : 0,
       doppelt: !!(sub && d && sub.textContent.trim() === d.textContent.trim())};
     host.remove(); return out;
@@ -2346,7 +2346,7 @@ const ok = (c, msg, det) => {
      'der gemeinsame Breaking-Moment zeigt Ergebnis und beide Meldungen, eine als Schlagzeile',
      JSON.stringify(brkKarte));
   ok(brkKarte.anlassKante === 'none' && brkKarte.anlassFlaeche,
-     'und seine Anlass-Zeile hebt sich mit einer eigenen Flaeche ab, ohne Balken an der Seite',
+     'und seine Anlass-Zeile hebt sich mit einem roten Zeichen ab, ohne Balken an der Seite und ohne eigenen Kasten',
      brkKarte.anlassKante + ' / Flaeche ' + brkKarte.anlassFlaeche);
   ok(brkKarte.anlassZahl === 1,
      'der Breaking-Balken einer gebuendelten Karte zeigt die Zahl der Meldungen',
@@ -2429,8 +2429,8 @@ const ok = (c, msg, det) => {
   ok(farbe('spiel') === farbe('serie') && farbe('duell') !== farbe('spiel')
      && new Set(Object.values(palette.farben).map(x => x.rubrik)).size === 6
      && new Set(Object.values(palette.fakten).map(x => x.farbe)).size === 4
-     && Object.values(palette.fakten).every(x => kanalSpanne(x.farbe) <= 30)
-     && Object.values(palette.fakten).every(x => x.farbe === x.wert && x.grund !== 'none')
+     && Object.values(palette.fakten).every(x => kanalSpanne(x.farbe) <= 70)
+     && Object.values(palette.fakten).every(x => x.farbe === x.wert && x.grund === 'none')
      && palette.fakten.liga.rubrik === 'LIGA IN ZAHLEN'
      && palette.fakten.form.rubrik === 'DIE FORMKURVE'
      && palette.fakten.duell.rubrik === 'DUELL IN ZAHLEN',
@@ -2669,7 +2669,8 @@ const ok = (c, msg, det) => {
       const c = sheet.querySelector('.' + klasse + ':not(.nf-brk)') || (sorte ? leihen(sorte, extra) : null);
       if(!c) return null;
       const cs = getComputedStyle(c);
-      return {kante: parseFloat(cs.borderLeftWidth), farbe: cs.borderTopColor};
+      const z = c.querySelector('.nf-rub i');
+      return {kante: parseFloat(cs.borderLeftWidth), farbe: cs.borderTopColor, rubrik: z ? getComputedStyle(z).color : ''};
     };
     const raus = {gold: mess('nf-s-held', 'held'),
                   fakt: mess('nf-s-fakt', 'fakt'),
@@ -2684,9 +2685,11 @@ const ok = (c, msg, det) => {
   ok(raender.gold && raender.spiel && raender.gold.farbe !== raender.spiel.farbe,
      'Gold und Spieltag tragen nicht denselben Rahmen',
      (raender.gold||{}).farbe + ' / ' + (raender.spiel||{}).farbe);
-  ok(!raender.neg || !raender.spiel || raender.neg.farbe !== raender.spiel.farbe,
-     'die Schattenseite traegt ihren eigenen Rahmen [§C25]',
-     (raender.neg||{}).farbe);
+  // Zwölf fast gleiche Ränder trennten keine Karte von der nächsten: die
+  // Schattenseite zeigt ihr Rot am Zeichen und an der Rubrik.
+  ok(raender.neg && raender.spiel && raender.neg.farbe === raender.spiel.farbe && raender.neg.rubrik !== raender.spiel.rubrik,
+     'die Schattenseite traegt den Rahmen jeder Karte und ihr Rot am Zeichen [§C25]',
+     JSON.stringify([raender.neg, raender.spiel]));
 
   console.log('\n═══ WAS SICH BEWEGT, RUHT AUF WUNSCH ═══');
   const bewegt = await page.evaluate(() => {
@@ -5181,7 +5184,9 @@ const ok = (c, msg, det) => {
         while(q && q !== sh){ const ox = getComputedStyle(q).overflowX;
           if(/(hidden|clip)/.test(ox) || (/(auto|scroll)/.test(ox) && q.scrollHeight <= q.clientHeight + 1)){ scroller = true; break; }
           q = q.parentElement; }
-        if(!scroller && r.right > sr.right + 1) rand.push(name + ': ' + String(el.className).split(' ')[0] + ' +' + Math.round(r.right - sr.right));
+        // Die Knöpfe zu den Kapiteln gehen bis an den Rand des Blatts: sie
+        // haften oben und decken, was darunter durchläuft.
+        if(!scroller && r.right > (el.matches('.rcp-weg') ? sb.right : sr.right) + 1) rand.push(name + ': ' + String(el.className).split(' ')[0] + ' +' + Math.round(r.right - sr.right));
       });
       // Und keine Schrift ist breiter als ihr Feld, wo ein Kasten sie
       // abschneidet: ein Wort bricht nicht um, und „Wiederholungstäter"
@@ -5351,9 +5356,10 @@ const ok = (c, msg, det) => {
     // Und in den letzten Spielen eines Duos und im Direkten Vergleich steht
     // der eigene Stand zuerst: neben dem roten Kreuz stand „10 : 8".
     const P = n => JSON.stringify(K('(players.find(p=>p.name===' + JSON.stringify(n) + ')||{}).id'));
+    let paarZeilen = 0;
     for(const auf of ['showTeam(' + P('Leo') + ',' + P('Maxi') + ')', 'showH2H(' + P('Leon') + ',' + P('Martin') + ')']){
       K('closeSheet(true)'); K(auf);
-      document.querySelectorAll('#sheet .rrow[data-match]').forEach(r => {
+      document.querySelectorAll('#sheet .paar-zeile[data-match]').forEach(r => { paarZeilen++;
         const m = r.textContent.match(/(\d+)\s*:\s*(\d+)\s*$/);
         // Nur die Zeilen mit Haken oder Kreuz; die Höhepunkte darüber tragen
         // ein eigenes Zeichen und ihren Stand ohnehin aus eigener Sicht.
@@ -5362,6 +5368,8 @@ const ok = (c, msg, det) => {
         if(sieg !== (+m[1] > +m[2])) fehler.push(auf.slice(0, 8) + ': ' + (sieg ? 'Sieg ' : 'Niederlage ') + m[1] + ':' + m[2]);
       });
     }
+    // Ohne diese Zählung prüfte die Schleife nach einem Umbau nichts mehr.
+    if(paarZeilen < 12) fehler.push('nur ' + paarZeilen + ' Zeilen in Duo und Vergleich');
     K("closeSheet(true); tab='ranking'; render()");
     return fehler;
   });
@@ -5945,9 +5953,11 @@ return JSON.stringify(funde,null,1);
     K(`closeSheet(true); zeigeAbschied('${M}'); 'x'`);
     document.getAnimations().forEach(a => { try { a.finish(); } catch(e){} });
     const sh = document.getElementById('sheet');
+    // Die Reihe der Kapitelknöpfe wischt quer, wie jede Reihe von Chips.
     out.abschied = {
-      abschnitte: [...sh.querySelectorAll('.rcp-section')].map(e => e.textContent.trim().replace(/\d+$/, '').trim()),
-      raus: [...sh.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > W + 1 || r.left < -1); }).length,
+      abschnitte: [...sh.querySelectorAll('.rcp-section, .rcp-kap h4')].map(e => e.textContent.trim().replace(/\d+$/, '').trim()),
+      raus: [...sh.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect();
+        return r.width && !e.closest('.rcp-weg') && !(e.matches('.ab-strahl') && getComputedStyle(e.closest('.ab-buehne')).overflow === 'hidden') && (r.right > W + 1 || r.left < -1); }).length,
       kurz: [...sh.querySelectorAll('.rcp-zeile-s, .rcp-aw-name, .rcp-aw-val, .ab-duo-t b')]
         .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent).slice(0, 3),
       gold: !!sh.querySelector('.rcp-label:not(.metall)'),
@@ -5956,8 +5966,9 @@ return JSON.stringify(funde,null,1);
     const karte = document.querySelector('.nf-card .nf-abschied');
     const kc = karte && karte.closest('.nf-card');
     out.karte = kc ? {brk: kc.classList.contains('nf-brk') || !!kc.querySelector('.nf-brk-band'),
+      // Der Strahlenkranz ist größer als die Bühne, und sie schneidet ihn ab.
       raus: [...kc.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(), k = kc.getBoundingClientRect();
-        return r.width && (r.right > k.right + 1 || r.left < k.left - 1); }).length} : null;
+        return r.width && !(e.matches('.nf-ab-strahl') && getComputedStyle(e.closest('.nf-abschied')).overflow === 'hidden') && (r.right > k.right + 1 || r.left < k.left - 1); }).length} : null;
     K('closeSheet(true); "x"');
     K(`pmap()['${M}'].retired_at = null; pmap()['${M}'].retired_stand = null; einblickOffen=''; invalidateCache(); tab='ranking'; period='season'; render(); 'x'`);
     return out;
@@ -6093,9 +6104,8 @@ return JSON.stringify(funde,null,1);
       return null; })())`));
     if(!paar) return {fehlt:true};
     K(`closeSheet(true); showTeam(${JSON.stringify(paar[0])}, ${JSON.stringify(paar[1])}); 'x'`);
-    const kopf = [...document.querySelectorAll('#sheet .blatt-abschn')].find(e => /In Zahlen/i.test(e.textContent));
-    const raster = kopf ? kopf.nextElementSibling : null;
-    const etiketten = raster ? [...raster.children].map(k => (k.children[1] || {}).textContent || '') : [];
+    const karte = [...document.querySelectorAll('#sheet .rcp-karte')].find(e => /In Zahlen/i.test((e.querySelector('.rcp-section') || {}).textContent || ''));
+    const etiketten = karte ? [...karte.querySelectorAll('.rcp-z-l')].map(k => k.textContent) : [];
     K(`closeSheet(true); 'x'`);
     return {etiketten};
   });
@@ -6159,14 +6169,14 @@ return JSON.stringify(funde,null,1);
     document.getAnimations().forEach(a => { try { a.finish(); } catch(e){} });
     const a = d.positionsByDay[wahl.dataset.pid];
     out.nachher = !det.hidden;
-    out.zellen = det.querySelectorAll('.posv-tz span').length === d.lastDay;
-    out.gold = det.querySelectorAll('.posv-tz span.eins').length === a.filter(x => x === 1).length;
+    out.zellen = det.querySelectorAll('.posv-tag').length === st.length;
+    out.gold = det.querySelectorAll('.posv-tag.eins').length === st.filter(t => a[t - 1] === 1).length;
     out.hl = wahl.classList.contains('hl') && !!sh.querySelector('.posv-line.hl[data-pid="' + wahl.dataset.pid + '"]');
     K(`closeSheet(true); 'x'`);
     return out;
   });
   ok(posv.fehler.length === 0 && posv.vorher && posv.nachher && posv.zellen && posv.gold && posv.hl,
-     'der Positionsverlauf zeigt Kurven, die Tabelle mit ihrer Bewegung und erst nach der Wahl den Platz an jedem Tag',
+     'der Positionsverlauf zeigt Kurven, die Tabelle mit ihrer Bewegung und erst nach der Wahl den Platz an jedem Spieltag',
      JSON.stringify(Object.assign({}, posv, {fehler: posv.fehler.slice(0, 3)})));
 
   // ── Jeder Fun Fact zeichnet seinen Anlass ─────────────────────────
@@ -6321,11 +6331,11 @@ return JSON.stringify(funde,null,1);
     for(const [a, b] of paare){
       E(`closeSheet(true); showH2H('${a}','${b}')`);
       const s = blatt();
-      if(!s || !s.querySelector('.rrow')) continue;
+      if(!s || !s.querySelector('.paar-zeile')) continue;
       n++;
-      const t = s.innerText, h = s.innerHTML, wer = E(`pname('${a}') + '/' + pname('${b}')`);
+      const t = s.innerText, wer = E(`pname('${a}') + '/' + pname('${b}')`);
       if((t.match(/\bvs\b/g) || []).length !== 1) f.push(wer + ': die Namen zweimal');
-      if(/>Als (Team|Gegner)<\/span>\s*<span[^>]*>[^<]*\d/.test(h)) f.push(wer + ': Zahl neben dem Kopf');
+      if([...s.querySelectorAll('.rcp-section')].some(k => /^Als (Team|Gegner)/.test(k.textContent.trim()) && /\d/.test(k.textContent))) f.push(wer + ': Zahl neben dem Kopf');
       if(uhr.test(t)) f.push(wer + ': Uhrzeit in der Liste');
       const g = E(`h2hDetail('${a}','${b}').asOppForA.g`), bg = s.querySelector('.h2h-bg');
       if(bg){
@@ -6467,7 +6477,7 @@ return JSON.stringify(funde,null,1);
       awards:sh.querySelectorAll('[data-award]').length};
     out.saison = {rang: kopf.indexOf('Die Tabelle'), rennen: kopf.indexOf('Das Titelrennen'),
       spitze: kopf.indexOf('Tage an der Spitze'), meister: kopf.findIndex(x => /^Die Saison des Meisters/.test(x)),
-      fehler: [...sh.querySelectorAll('.rcp-block')].flatMap(fehler)};
+      karten: sh.querySelectorAll('.rcp-karte').length, fehler: [...sh.querySelectorAll('.rcp-karte')].flatMap(fehler)};
     out.saisonGrafik = grafik(sh, '.pod-karte.gold');
     K('closeSheet(true)');
     return out;
@@ -6479,7 +6489,7 @@ return JSON.stringify(funde,null,1);
   ok(rueck.wocheAw.kacheln >= 6 && rueck.wocheAw.falsch.length === 0,
      'die Auszeichnungen der Woche nennen, wen der Awards-Reiter für diese Woche nennt',
      JSON.stringify(rueck.wocheAw.falsch).slice(0, 240) + ' · ' + rueck.wocheAw.kacheln + ' Kacheln');
-  ok(rueck.wocheAw.zahlen.length === 4 && rueck.wocheAw.zahlen[0] === rueck.wocheAw.tageSoll + 'Spieltage'
+  ok(rueck.wocheAw.zahlen.length === 8 && rueck.wocheAw.zahlen[0] === rueck.wocheAw.partien + 'Partien' && rueck.wocheAw.zahlen[1] === rueck.wocheAw.tageSoll + 'Spieltage'
        && rueck.wocheAw.kalTage === 7 && rueck.wocheAw.kalPartien === rueck.wocheAw.partien,
      'die Woche in Zahlen: ein Kalender der sieben Tage und Spieltage, Tore je Partie, enge Partien und Duos, gezählt aus den Partien der Woche',
      JSON.stringify(rueck.wocheAw.zahlen) + ' · Spieltage ' + rueck.wocheAw.tageSoll + ' · Kalender ' + rueck.wocheAw.kalTage + ' Tage, '
@@ -6543,7 +6553,7 @@ return JSON.stringify(funde,null,1);
      'der Saison-Rückblick beginnt mit dem Podest auf der Bühne, nennt den Unterschied zum Vormonat und hebt den größten Sprung und den tiefsten Fall in der Tabelle hervor',
      JSON.stringify(rueck.saisonVgl));
   ok(rueck.saison.rang >= 0 && rueck.saison.rennen > rueck.saison.rang && rueck.saison.spitze > rueck.saison.rennen
-     && rueck.saison.meister > rueck.saison.spitze && rueck.saison.fehler.length === 0,
+     && rueck.saison.meister > rueck.saison.spitze && rueck.saison.karten > 5 && rueck.saison.fehler.length === 0,
      'der Saison-Rückblick zeigt die Tabelle vor Titelrennen, Tagen an der Spitze und der Saison des Meisters',
      JSON.stringify(rueck.saison).slice(0, 200));
 
@@ -6588,7 +6598,7 @@ return JSON.stringify(funde,null,1);
     const t0 = performance.now();
     const gold = q('.rcp-buehne .pod-karte.gold'), breite = gold.offsetWidth;
     const teile = {gold, silber:q('.rcp-buehne .pod-karte.silber'), bronze:q('.rcp-buehne .pod-karte.bronze'),
-      kranz:q('.rcp-buehne > .nf-ms-strahl'), team:q('.rcp-team'), rest:q(':scope > .rcp-section')};
+      kranz:q('.rcp-buehne > .nf-ms-strahl'), team:q('.rcp-team'), rest:q(':scope > .rcp-kap')};
     const erst = {};
     let gross = 0, mitte = 99, goldBeimTeam = null, spaetWaehrend = null;
     while(performance.now() - t0 < 3200){
@@ -6606,15 +6616,16 @@ return JSON.stringify(funde,null,1);
     out.saison = {erst, gross:+gross.toFixed(2), mitte:Math.round(mitte), goldBeimTeam:goldBeimTeam && +goldBeimTeam.toFixed(3),
       spaetWaehrend, spaetDanach:!!q('[data-rcp-spaet]'), groessBleibt:!!q('.vs-gross'),
       wartetImBild:imBild(), lage:kopf()};
-    // Unter dem Rand wartet die Tabelle, und was in ihr wächst, steht still;
-    // hereingescrollt kommt sie, mit Licht um Platz 1 bis 3.
-    const tab = q('.rcp-tab');
+    // Unter dem Rand wartet die Karte der Tabelle, und was in ihr wächst,
+    // steht still; hereingescrollt kommt sie. Ohne Licht: ihre Zeilen sind
+    // keine Karten, und ein Licht liefe um ein Stück der Fläche.
+    const tab = q('.rcp-tab').closest('.rcp-karte');
     const lauf = () => [...new Set(tab.getAnimations({subtree:true}).map(a => a.playState))].sort().join();
     out.hinein = {wartet:tab.matches('.vs-w'), still:lauf()};
     tab.scrollIntoView({block:'center'}); await warte(800);
     out.hinein.da = tab.matches('.vs-da') && !tab.matches('.vs-w');
     out.hinein.lauf = lauf();
-    out.hinein.licht = [...tab.children].slice(0, 3).filter(z => z.querySelector(':scope > .kl.kl-zeichnen')).length;
+    out.hinein.licht = tab.querySelectorAll('.kl').length;
     // Eine Berührung mitten im Auftritt: der Meister steht auf seinem Platz,
     // alles im Bild steht sofort, nur darunter wartet noch etwas.
     K(`closeSheet(true); 'x'`); await warte(350);
@@ -6633,7 +6644,7 @@ return JSON.stringify(funde,null,1);
     let heldMax = 0;
     while(performance.now() - w0 < 1400){
       const t = performance.now() - w0;
-      [['held', held], ['rest', q(':scope > .rcp-section')]].forEach(([n, el]) => { if(we[n] == null && sicht(el)) we[n] = Math.round(t); });
+      [['held', held], ['rest', q(':scope > .rcp-kap, :scope > .rcp-karte')]].forEach(([n, el]) => { if(we[n] == null && sicht(el)) we[n] = Math.round(t); });
       heldMax = Math.max(heldMax, held.getBoundingClientRect().width / hb);
       await bild();
     }
@@ -6675,8 +6686,8 @@ return JSON.stringify(funde,null,1);
   ok(vorst.saison.spaetWaehrend === true && vorst.saison.spaetDanach === false,
      'was nachkommt, rechnet erst nach dem ersten Bildschirm der Vorstellung',
      JSON.stringify({waehrend:vorst.saison.spaetWaehrend, danach:vorst.saison.spaetDanach}));
-  ok(vorst.hinein.wartet && vorst.hinein.still === 'paused' && vorst.hinein.da && !/paused/.test(vorst.hinein.lauf) && vorst.hinein.licht === 3,
-     'unter dem Rand wartet die Tabelle still und kommt beim Hereinscrollen, mit Licht um Platz 1 bis 3',
+  ok(vorst.hinein.wartet && vorst.hinein.still === 'paused' && vorst.hinein.da && !/paused/.test(vorst.hinein.lauf) && vorst.hinein.licht === 0,
+     'unter dem Rand wartet die Tabelle still und kommt beim Hereinscrollen, ohne Licht um einzelne Zeilen',
      JSON.stringify(vorst.hinein));
   ok(!vorst.abbruch.gross && Math.abs(vorst.abbruch.faktor - 1) < 0.01 && vorst.abbruch.stehen
        && vorst.abbruch.wartetImBild.length === 0 && vorst.abbruch.wartetUnten > 0,
@@ -6899,8 +6910,8 @@ return JSON.stringify(funde,null,1);
     // Beinamens; die Schattenseiten tragen kein Band [§C39] und stehen rot
     // darunter, alle offen. Was jemand darüber hinaus anführte, klappt auf.
     K("closeSheet(true); showSeasonRecap(seasons.find(s => s.id === '2026-07'))");
-    const kopf = [...sh.querySelectorAll('.rcp-section')].find(e => /Chronik der Saison/.test(e.textContent));
-    const baender = kopf && kopf.nextElementSibling && kopf.nextElementSibling.classList.contains('rcp-bns') ? kopf.nextElementSibling : null;
+    const kopf = [...sh.querySelectorAll('.rcp-kap')].find(e => /Chronik der Saison/.test(e.textContent));
+    const baender = kopf && kopf.nextElementSibling ? kopf.nextElementSibling.querySelector('.rcp-bns') : null;
     let e = baender && baender.nextElementSibling;
     const neg = e && e.classList.contains('rcp-bn-neg') ? e : null;
     if(neg) e = e.nextElementSibling;

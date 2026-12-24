@@ -625,7 +625,9 @@ function saisonWaehlerHtml(id, gewaehlt, opts){
 // die Seite oder das Blatt senkrecht.
 function saisonWaehlerZeigen(root){
   if(!root) return;
-  root.querySelectorAll('.saisonwahl').forEach(el => {
+  // Dieselbe Regel für die Seiten der News: „Liga“ steht ganz rechts, und
+  // nach dem Tippen stand die Reihe wieder am Anfang.
+  root.querySelectorAll('.saisonwahl, .nf-chips').forEach(el => {
     const on = el.querySelector('button.on');
     if(!on || el.scrollWidth <= el.clientWidth) return;
     el.scrollLeft = Math.max(0, on.offsetLeft - el.offsetLeft - (el.clientWidth - on.offsetWidth) / 2);

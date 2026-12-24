@@ -482,12 +482,6 @@ function getRankSnapshots(){
 // Tag für die Sortierung. Bei 12 Spielern × 30 Tagen × 200 Matches ≈ 1500 Ops.
 // Cache-Key bindet an matches.length + _cache.version → invalidiert automatisch
 // nach jedem Match (doSaveMatch ruft invalidateCache(['global', ...])).
-const POSV_COLORS = [
-  '#BEF264', '#ff7849', '#56b4e8', '#f7cf4a',
-  '#a78bfa', '#4ade80', '#f0566a', '#22d3ee',
-  '#fb923c', '#e879f9', '#fde047', '#94a3b8'
-];
-
 function getSeasonPositionHistory(seasonId){
   if(!seasonId) seasonId = currentSeason().id;
   const isCurrent = (seasonId === currentSeason().id);
@@ -586,11 +580,8 @@ function getSeasonPositionHistory(seasonId){
     if(gespielt) spielTage.push(day);
   }
 
-  // Eindeutiges Farb-Mapping: über alphabetisch sortierte ID-Liste → 12 Farben
-  // (bei ≤12 Spielern garantiert eindeutig; bei >12 wiederholt sich die Palette).
-  const sortedIds = [...activeIds].sort();
-  const colorOf = {};
-  sortedIds.forEach((id, i) => colorOf[id] = POSV_COLORS[i % POSV_COLORS.length]);
+  // Die Linie in der Farbe des Gesichts (`posvFarben`).
+  const colorOf = posvFarben(activeIds);
 
   const result = {
     seasonId, isCurrent, totalDays, lastDay,

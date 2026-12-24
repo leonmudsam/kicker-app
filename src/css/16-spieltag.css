@@ -29,13 +29,11 @@
 /* Die Textstelle unter einer Grafik: so breit wie die Karte, Namen fett. */
 .sp-rd-n b{font-weight:600;color:var(--ink2)}
 .sp-chips{display:flex;flex:0 0 auto;gap:4px}
-.nf-runde .av,.sp-rd-tafel .av,.sp-rd-p .av{--av:20px;width:20px;height:20px;font-size:8px;box-shadow:0 0 0 2px var(--surface);flex:0 0 auto}
+.nf-runde .av,.sp-rd-tafel .av,.sp-rd-p .av{--av:20px;width:20px;height:20px;font-size:8px;box-shadow:none;flex:0 0 auto}
 /* Eine Zahl bricht nicht um, aus 12.345 würde sonst „12." über „345". */
 .nf-card .num,.nd .num{white-space:nowrap}
 
 /* Unter dem Text steht schon dessen Polster. */
-.nf-card > .nf-gr + :is(.nf-abs-l,.nf-gegen){margin-top:0}
-.nf-card > .nf-gr + .ni-zs{margin-top:-6px}
 /* Der Kopf einer Tafel-Karte (`_newsWertKopf`): die Zahl, wer beteiligt ist. */
 .nf-tk{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .nf-tk-w{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;min-width:0}
@@ -68,13 +66,19 @@
    legendär, Violett selten. */
 .nf-gegen,.nd-gegen,.nf-abs{--zr:var(--red-rgb);position:relative;display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:var(--r-xs);
   font-size:11.5px;line-height:1.35;color:var(--muted);background:rgba(var(--zr),.08)}
-.nf-gegen{margin:8px 10px 10px}
 .nd-gegen{margin:0 0 8px;cursor:pointer}
 :is(.nf-gegen,.nd-gegen,.nf-abs) > span:not(.av):not(.zk){flex:1 1 auto;min-width:0}
 :is(.nf-gegen,.nd-gegen,.nf-abs) b{color:var(--ink);font-weight:600}
 :is(.nf-gegen,.nd-gegen) b.r{font-family:'Sometype Mono',monospace;color:var(--red);white-space:nowrap}
 :is(.nf-gegen,.nd-gegen,.nf-abs) .av{--av:22px;width:22px;height:22px;font-size:8.5px;flex:0 0 auto}
-.nf-abs-l{display:flex;flex-direction:column;gap:6px;margin:8px 10px 10px}
+.nf-abs-l{display:flex;flex-direction:column;gap:6px}
+/* In der Karte sind es Zeilen wie jede andere, getrennt durch eine Linie:
+   als getönter Kasten stand hier eine Karte in der Karte. */
+.nf-card .nf-abs-l{gap:0}
+.nf-card > :is(.nf-abs-l,.ni-zs){margin:0 14px;padding:0 0 6px}
+.nf-card > .nf-gegen{margin:0 14px 6px}
+.nf-card :is(.nf-gegen,.nf-abs){padding:10px 0;border-radius:0;background:none;border-top:1px solid var(--line2);font-size:12px}
+.nf-card .nf-sam + .nf-gegen{margin-top:-6px}
 .nf-abs-l.im-blatt{margin:0 0 8px}
 .nf-abs-l.im-blatt .nf-abs{cursor:pointer}
 .nf-abs.gold{--zr:var(--gold-rgb)}
@@ -170,7 +174,6 @@
    Feldern und die Partien als Streifen aus Uhrzeit und Stand, ohne Kleinschrift
    über der Schlagzeile. Leiser als eine Partie-Karte: ohne Schein,
    denn sie bündelt, was darunter schon steht. */
-.nf-runde{--tint:0;background:var(--surface)}
 .sp-rq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 10px}
 .sp-rq-f{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 3px;min-width:0}
 .sp-rq-f + .sp-rq-f{border-left:1px solid var(--line)}
@@ -664,9 +667,8 @@
    was passiert ist, die beiden Zeichen klein — tiefer links, höher rechts,
    der Pfeil vom alten zum neuen. Zwischen den Zeilen eine Linie, kein
    Kasten: es ist eine Karte, keine Liste von Karten. */
-.ni-zs{display:flex;flex-direction:column;margin-top:4px;padding:0 13px 2px}
-.ni-z{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:12px;color:var(--ink2);cursor:pointer;min-width:0}
-.ni-z + .ni-z{border-top:1px solid var(--line)}
+.ni-zs{display:flex;flex-direction:column}
+.ni-z{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line2);font-size:12px;color:var(--ink2);cursor:pointer;min-width:0}
 .ni-z-t{flex:1;min-width:0;line-height:1.3}
 .ni-z-t b{color:var(--ink)}
 .ni-z.ni-ab .ni-z-t{color:color-mix(in srgb,var(--red) 35%,var(--ink2))}
@@ -886,14 +888,24 @@
   .ff-zl i.ziel{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
   .ff-zl.dicht i{width:6px;height:9px}
 
-  .ff-pause .ff-zl{margin-top:0}
-  .ff-pause .ff-zl i{width:9px;height:16px;position:relative}
-  .ff-pause .ff-zl i.sp{background:var(--ink)}
-  .ff-pause .ff-zl i.still{background:transparent;box-shadow:inset 0 0 0 1px rgba(var(--story-rgb),.7)}
-  .ff-pause .ff-zl i.pz-max::after{content:'';position:absolute;top:-4px;bottom:-4px;right:-3px;width:2px;
-    border-radius:1px;background:var(--muted)}
-  .ff-pz-l{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted);margin-top:6px}
+  .ff-pz{display:grid;grid-template-columns:repeat(var(--n),minmax(0,38px));justify-content:center;gap:4px}
+  .ff-pz i{display:grid;place-items:center;height:32px;border-radius:var(--r-chip);
+    font:600 11.5px/1 'Sometype Mono',monospace;font-style:normal;color:var(--ink2);background:rgba(var(--story-rgb),.17)}
+  .ff-pz i.sp{color:#0a0c0b;background:var(--acid)}
+  .ff-pz i.frei{color:var(--muted);background:none;box-shadow:inset 0 0 0 1px var(--line2)}
+  .ff-pz i.pz-max{box-shadow:inset 0 0 0 1.5px rgb(var(--story-rgb))}
+  .ff-pz-l{display:flex;justify-content:space-between;gap:12px;font-size:11.5px;color:var(--muted);margin-top:10px}
   .ff-pz-l b{color:var(--ink)}
+  .ff-pz-l span::before{content:'';display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px;background:var(--acid)}
+  .ff-pz-l .e::before{background:none;box-shadow:inset 0 0 0 1.5px rgb(var(--story-rgb))}
+
+  .ff-spitze{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px;padding:18px 14px 16px}
+  .ff-spi-p{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
+  .ff-spi-p .ff-nm{margin-top:4px;font-size:13px}
+  .ff-spi-p > b{font:500 11.5px 'Sometype Mono',monospace;color:var(--muted)}
+  .ff-spi-p.eins > b{color:var(--gold)}
+  .ff-spi-m{align-self:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .ff-spi-m b{font:400 28px/1 'Archivo Black',sans-serif;letter-spacing:-.03em;color:var(--ink)}
 
   .ff-vt-k{display:flex;align-items:center;gap:8px;margin-bottom:7px}
   .ff-vt-k>b{margin-left:auto;font-family:'Archivo Black',sans-serif;font-size:15px;color:var(--ink);white-space:nowrap}
@@ -1969,9 +1981,7 @@
    der Klassen. Tag, Woche und Monat in Gold, der Familie der Karten über
    ihnen [§C25]. Die Säulen mit Namen machten die Karte der Woche höher als
    einen Bildschirm, die Zeilen je Geehrtem die des Spielers des Tages. */
-.nf-card.nf-ehrung-zr{--story:var(--gold);--story-rgb:247,207,74;--tint:rgba(247,207,74,.06);
-  --rahmen:rgba(247,207,74,.25)}
-.nf-card.nf-ehrung-zr.zr-monat{--tint:rgba(247,207,74,.085)}
+.nf-card.nf-ehrung-zr{--story:var(--gold);--story-rgb:247,207,74;--rahmen:rgba(var(--gold-rgb),.34)}
 .nf-ehrung-kp .nf-gr{padding-bottom:7px}
 /* Der Zeitraum in einer Zeile: untereinander kostete er die Höhe einer
    Reihe Gesichter. */
@@ -1980,7 +1990,6 @@
 /* Was jede Klasse an Prestige brachte, als Balken, darunter in einer Zeile,
    wie viele Auszeichnungen es waren. Der Balken war die Unterkante der
    ganzen Karte und las sich dort als Rand. */
-.nf-ehrung-kp .nf-gegen{margin-top:10px}
 /* Breaking: der Name der Ehrung im Balken weicht der Uhrzeit, bevor sie
    umbricht. */
 .nf-ehrung-kp .nf-brk-n{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -168,8 +168,10 @@
      und der Inhalt beim Umschalten nicht springt. Die Fläche reicht bis
      unter Titel und Knöpfe (50 px) und über den Innenabstand des Blatts:
      die Leiste selbst ist nur so hoch wie der Griff, und über einem
-     Rekord-Blatt liefen die Linien der Grafik durch den Titel. */
-  .sheet-leiste::before{content:'';position:absolute;left:-20px;right:-20px;top:0;height:50px;z-index:-1;
+     Rekord-Blatt liefen die Linien der Grafik durch den Titel. Oben zwei
+     Pixel darüber: beim Scrollen blitzte sonst an der Kante eine Zeile vom
+     Inhalt durch. */
+  .sheet-leiste::before{content:'';position:absolute;left:-20px;right:-20px;top:-2px;height:52px;z-index:-1;
     pointer-events:none;background:var(--bg2);opacity:0;transition:opacity .16s}
   .sheet-leiste::after{content:'';position:absolute;left:-20px;right:-20px;top:50px;height:14px;pointer-events:none;
     background:linear-gradient(180deg,var(--bg2),rgba(15,19,17,0));opacity:0;transition:opacity .16s}

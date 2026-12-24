@@ -9,6 +9,10 @@ function _newsRubrik(sorte, s){
   const d = (s && s.dataRef) || {};
   if(_isBreaking(s)) return 'BREAKING';
   if(d.type === 'runde') return 'DIE RUNDE';
+  // Die Pause und die Tabelle des Monats sind keine Zahlen aus dem Pool der
+  // Fun Facts: unter „LIGA IN ZAHLEN" sahen sie aus wie einer.
+  if(d.type === 'dry_spell') return 'DIE PAUSE';
+  if(d.type === 'season_start') return 'DIE SAISON';
   // Die Ehrung eines Zeitraums trägt über dem Blatt denselben Namen wie auf
   // der Karte (`EH_ART`): das Blatt hieß „DIE EHRUNG", die Karte darüber
   // „EHRUNG DES TAGES".
@@ -39,6 +43,7 @@ function _newsRubrik(sorte, s){
 
 // Ein Zeichen je Sorte. Es steht immer an derselben Stelle und ist damit die
 // zweite Ablesehilfe neben der Bauform.
+const NEWS_EIGENES_ZEICHEN = new Set(['ambient', 'dry_spell', 'season_start']);
 function _newsSorteIcon(sorte, s){
   if(_isBreaking(s)) return 'sirene';
   switch(sorte){
@@ -59,7 +64,10 @@ function _newsSorteIcon(sorte, s){
     // schon an einer anderen Rubrik [§C27].
     case 'spieler':return 'medalTrio';
     case 'erfolg': return 'users';
-    default:       return 'chartBar';
+    // Ein Fun Fact trägt das Zeichen seiner Frage, dasselbe wie sein Blatt:
+    // die Serie die Flamme, das Duell die Klingen. Mit einem Balkendiagramm
+    // für alle sahen fünf Karten untereinander gleich aus.
+    default:       return NEWS_EIGENES_ZEICHEN.has(((s || {}).dataRef || {}).type) && s.ic ? s.ic : 'chartBar';
   }
 }
 
@@ -840,13 +848,14 @@ function _newsTorKopf(d, gross){
     + `<div class="rek-tor-z num"><span><b>${n}</b> Partien der Liga</span><span>${
       d.gesamt ? `${Number(d.gesamt) - (Number(d.vergeben) || 0)} noch offen` : ''}</span></div></div>`;
 }
-// Der Kopf der Karte eines Karriereendes: dasselbe Wappen wie im Blatt,
-// kleiner — 84 px, darunter bliebe vom Band nichts [§6].
+// Der Kopf der Karte eines Karriereendes und einer Rückkehr: dasselbe
+// Wappen wie im Blatt, kleiner, vor dem Strahlenkranz oder in der offenen Tür.
 function _newsAbschiedKopf(d){
   const p = pmap()[d.pid];
   if(!p) return '';
-  return `<div class="nf-abschied" data-pid="${esc(d.pid)}"><span class="nf-ab-strahl" aria-hidden="true"></span>`
-    + `${rcpAvHtml(d.pid, 84, {band:true, titel:d.titel || 0})}</div>`;
+  const zurueck = d.type === 'karriererueckkehr';
+  return `<div class="nf-abschied${zurueck ? ' zurueck' : ''}" data-pid="${esc(d.pid)}">${zurueck ? _abTuer() : '<span class="nf-ab-strahl" aria-hidden="true"></span>'}`
+    + `${rcpAvHtml(d.pid, 108, {band:true, titel:d.titel || 0})}</div>`;
 }
 // ── Die Meisterbühne im Feed [§C31] ─────────────────────────────────
 // Das Podest kommt aus derselben Rangliste wie im Saison-Rückblick
@@ -1276,6 +1285,7 @@ function _renderNewsFeed(){
   `);
   const sheetEl = document.getElementById('sheet');
   if(!schonOffen) _feedLicht(sheetEl);
+  saisonWaehlerZeigen(sheetEl);
   const liste = sheetEl.querySelector('.nf-liste');
   _feedKartenSicht(liste);
   if(liste) _feedTagOben(liste);

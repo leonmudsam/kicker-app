@@ -284,22 +284,22 @@
     /* Was hereinkommt: die Linie einer Überschrift zieht sich auf, Zahlen
        springen auf, Zeilen gleiten von links herein, Kacheln heben sich,
        der stärkste Tag leuchtet einmal auf. */
-    .rcp-section.vs-da::after{transform-origin:left;animation:vsLinie .7s cubic-bezier(.2,.8,.2,1) .12s backwards}
-    .rcp-z.vs-da > .rcp-z-s{animation:rcpZahlKommt .5s cubic-bezier(.2,.8,.3,1.25) backwards}
-    .rcp-z.vs-da > .rcp-z-s:nth-child(2){animation-delay:.06s}
-    .rcp-z.vs-da > .rcp-z-s:nth-child(3){animation-delay:.12s}
-    .rcp-z.vs-da > .rcp-z-s:nth-child(4){animation-delay:.18s}
-    .rcp-z.vs-da > .rcp-z-s:nth-child(5){animation-delay:.24s}
-    :is(.rcp-tab,.rcp-feld,.rcp-lb).vs-da > *{animation:vsZeile .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 32ms)}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > *{animation:vsKachel .5s cubic-bezier(.2,.8,.3,1.15) backwards}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > :nth-child(2){animation-delay:45ms}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > :nth-child(3){animation-delay:90ms}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > :nth-child(4){animation-delay:135ms}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > :nth-child(5){animation-delay:180ms}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > :nth-child(6){animation-delay:225ms}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > :nth-child(7){animation-delay:270ms}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > :nth-child(8){animation-delay:315ms}
-    :is(.aw-vitrine,.rcp-rw,.rcp-bns).vs-da > :nth-child(n+9){animation-delay:360ms}
+    .rcp-karte.vs-da > .rcp-section::after{transform-origin:left;animation:vsLinie .7s cubic-bezier(.2,.8,.2,1) .12s backwards}
+    .rcp-karte.vs-da .rcp-z-s{animation:rcpZahlKommt .5s cubic-bezier(.2,.8,.3,1.25) backwards}
+    .rcp-karte.vs-da .rcp-z-s:nth-child(2){animation-delay:.06s}
+    .rcp-karte.vs-da .rcp-z-s:nth-child(3){animation-delay:.12s}
+    .rcp-karte.vs-da .rcp-z-s:nth-child(4){animation-delay:.18s}
+    .rcp-karte.vs-da .rcp-z-s:nth-child(n+5){animation-delay:.24s}
+    .vs-da > :is(.rcp-tab,.rcp-feld,.rcp-lb) > *{animation:vsZeile .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0) * 32ms)}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > *{animation:vsKachel .5s cubic-bezier(.2,.8,.3,1.15) backwards}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > :nth-child(2){animation-delay:45ms}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > :nth-child(3){animation-delay:90ms}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > :nth-child(4){animation-delay:135ms}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > :nth-child(5){animation-delay:180ms}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > :nth-child(6){animation-delay:225ms}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > :nth-child(7){animation-delay:270ms}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > :nth-child(8){animation-delay:315ms}
+    :is(.aw-vitrine.vs-da,.vs-da > .rcp-rw,.vs-da > .rcp-bns) > :nth-child(n+9){animation-delay:360ms}
     .rcp-kal.vs-da .rcp-kal-t.max::after{animation:vsPuls 1.3s ease-out .5s backwards}
   }
   @keyframes vsKommt{from{opacity:0;transform:translateY(14px)}}

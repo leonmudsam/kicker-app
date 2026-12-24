@@ -248,7 +248,7 @@ const ok=(c,s)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+s);}
       if(anders) anders.click();await warte(500);
       const on=sheet.querySelector('.posv-wahl [data-posvsaison].on');
       r.gewaehlt=!!on&&on.dataset.posvsaison===r.sid;
-      r.titel=(sheet.querySelector('.posv-info-sub')||sheet.querySelector('.posv-empty')||{}).textContent||'';
+      r.titel=(sheet.querySelector('.posv-info-text')||sheet.querySelector('.posv-empty')||{}).textContent||'';
       r.label=r.sid?seasonLabel(r.sid):'';
       r.offen=!!feld()&&!feld().hidden;
       closeSheet(true);return r;})()`);

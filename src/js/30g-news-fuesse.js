@@ -9,13 +9,24 @@
 // 360 px nebeneinander passt, passt auch auf 288.
 
 const _sz1 = v => (Math.round(v * 10) / 10).toString();
-// `g`: Gesichter als [Id, x, y, Größe, Klasse]; `mehr`: Markup darüber.
+// `g`: Gesichter als [Id, x, y, Größe, Klasse]; `mehr`: Markup darüber. Die
+// Zeichnung hat ihr eigenes Maß (`.sz-b`): darüber passt eine Aufschrift
+// (`_szMitTitel`), ohne dass ein Gesicht verrutscht.
 function _szene(cls, h, svg, g, mehr){
   const pm = pmap();
-  return `<div class="sp-fk sz szk-${cls}" style="aspect-ratio:360/${h}"><svg viewBox="0 0 360 ${h}" aria-hidden="true">${svg}</svg>`
+  return `<div class="sp-fk sz szk-${cls}"><div class="sz-b" style="aspect-ratio:360/${h}"><svg viewBox="0 0 360 ${h}" aria-hidden="true">${svg}</svg>`
     + (g || []).filter(x => x && pm[x[0]]).map(([id, x, y, gr, kl], i) => kl === 'ins' ? _szWappen(id, x, y, h, gr) :
       `<span class="sz-g${kl ? ' ' + kl : ''}" style="left:${_sz1(x / 3.6)}%;top:${_sz1(y / h * 100)}%;--g:${(gr / 3.6).toFixed(2)}cqi;--i:${i}">${_spChip(id)}</span>`).join('')
-    + (mehr || '') + `</div>`;
+    + (mehr || '') + `</div></div>`;
+}
+// DIE AUFSCHRIFT [§C33]: links, was das Bild zeigt, rechts, wie man es liest.
+// Ein geteiltes Feld mit „14" und „6" war die Bilanz zweier Spieler, eine
+// Zahl mit Balken die Elo eines Monats, und keins von beiden sagte es. Jeder
+// Fuß trägt sie an derselben Stelle, auch der einer alten Karte: gespeichert
+// sind nur Daten, die Worte kommen beim Zeichnen dazu.
+function _szMitTitel(html, titel){
+  const [t, z] = titel || [];
+  return html && t ? html.replace(/^<div class="sp-fk sz[^>]*>/, x => x + `<div class="sz-ti"><b>${esc(t)}</b>${z ? `<span>${esc(z)}</span>` : ''}</div>`) : html;
 }
 // Eine Zahl oder ein kurzes Wort in der Szene: x, Grundlinie, Größe, Farbe.
 function _szT(x, y, gr, text, f, an, kl){
@@ -129,11 +140,12 @@ function _szSchub(d){
 }
 
 // ── Pleiten und die Wende ────────────────────────────────────────────
-// Die Linie fällt, dann geht die Sonne auf.
+// Die Linie fällt, dann geht die Sonne auf. Ihr höchster Punkt liegt bei 42:
+// dort sitzt das Gesicht, und bei 26 ragte es in die Aufschrift.
 function _szMorgen(d){
   const v = (d.werte || []).map(w => w.v);
   if(v.length < 3) return '';
-  const p = _szPunkte(v, 18, 300, 26, 106, Math.min(...v), Math.max(...v)), e = p[p.length - 1], z = _spVz(d.d), v1 = p[p.length - 2];
+  const p = _szPunkte(v, 18, 300, 42, 106, Math.min(...v), Math.max(...v)), e = p[p.length - 1], z = _spVz(d.d), v1 = p[p.length - 2];
   return _szene('morgen', 146, _szSchein(e[0], e[1], 92, 'A') + `<path d="${_szPfad(p.slice(0, -1))}L${_sz1(v1[0])} 146L18 146Z" fill="url(#szFR)"/><path class="sz-linie" pathLength="1" d="${_szPfad(p.slice(0, -1))}" stroke="var(--red)"/>`
     + `<path class="sz-linie auf" pathLength="1" d="M${_sz1(v1[0])} ${_sz1(v1[1])}L${_sz1(e[0])} ${_sz1(e[1])}" stroke="var(--acid)"/>` + _szT(20, 132, 38, z, 'var(--acid)'), [[d.pid, e[0] + 12, Math.min(104, e[1]), 76, 'ins']]);
 }
@@ -486,4 +498,46 @@ const SP_FUSS_ART = {
   domino:{key:'wende', bild:_szDomino}, lorbeer:{key:'marken', bild:_szSkala}, meilenstein:{key:'marken', bild:_szStein},
   anteil:{key:'gegner', bild:d => d && d.fluch ? _szFlaeche(d) : ''},
   sonnenlauf:{key:'tagesring', bild:_szSonnenlauf}, gross:{key:'medaille', bild:_szMedGross}, sockel:{key:'medaille', bild:_szMedSockel}
+};
+
+// ── Was über jedem Fuß steht ─────────────────────────────────────────
+// [was es zeigt, wie man es liest], je Zeichnung eine Zeile. Die Schlagzeile
+// und die Zeile darüber sagen, was los war; hier steht nur, was gezeichnet
+// ist. Kein Fuß ohne Eintrag: `tests/rueckblick` geht die Tafel durch.
+const _szMonat = sid => sid ? String(seasonLabel(sid)).split(' ')[0] : '';
+const _szSerieMass = d => !d.liga ? '' : d.laenge >= d.liga ? 'Rekord der Liga' : `Rekord der Liga: ${_spZahl(d.liga)}`;
+const _szZeit = z => `${String(Math.floor(z / 60) % 24).padStart(2, '0')}:${String(z % 60).padStart(2, '0')}`;
+const SP_FUSS_TITEL = {
+  spitze:() => ['Saison-Rangliste', 'nach dieser Partie'],
+  rang:() => ['Saison-Rangliste', 'nach dieser Partie'],
+  ueberholt:() => ['Saison-Rangliste', 'vor und nach dieser Partie'],
+  gipfel:() => ['Saison-Rangliste', 'vor dieser Partie'],
+  serie:d => ['Laufende Serie', _szSerieMass(d)],
+  riss:() => ['Gerissene Serie', 'Siege in Folge'],
+  teamserie:() => ['Laufende Serie als Duo'],
+  duoserie:() => ['Duo gegen Duo', 'jüngste Partie rechts'],
+  wende:d => d.art === 'domino' ? ['Niederlagen vor dem Sieg', _spZahl(d.n)] : ['Elo der letzten Partien', 'diese Partie rechts'],
+  duell:() => ['Direkter Vergleich', 'Siege, jüngstes Duell rechts'],
+  kippt:() => ['Direkter Vergleich', 'Siege im Verlauf'],
+  gegner:() => ['Direkter Vergleich', 'Siege'],
+  revanche:() => ['Dieses und das letzte Duell', 'letztes oben'],
+  plus:() => ['Elo an diesem Tag', 'Partie für Partie'],
+  hoehe:() => ['Elo an diesem Tag', 'Partie für Partie'],
+  monatsbest:d => [`Elo-Stand${d.sid ? ' im ' + _szMonat(d.sid) : ''}`, 'Partie für Partie'],
+  halb:d => [`Siegquote${d.sid ? ' im ' + _szMonat(d.sid) : ''}`],
+  hoch:() => ['Höchster Elo-Stand', 'Partie für Partie'],
+  medaille:d => ['Auszeichnung', d.klasse === 'legendary' ? 'Legendär' : d.klasse === 'rare' ? 'Selten' : ''],
+  marken:() => ['Runde Zahl', 'in der Laufbahn'],
+  zaehlwerk:d => ['Runde Zahl', d.wer ? 'in der Laufbahn' : 'der Liga'],
+  woche:() => ['Siegquote der Woche'],
+  partner:() => ['Bester Partner', 'Siegquote zusammen'],
+  premiere:() => ['Erster gemeinsamer Sieg'],
+  chemie:() => ['Gemeinsame Partien', 'jüngste rechts'],
+  nerven:() => ['Ein Tor Unterschied', 'Siege : Niederlagen'],
+  verteilung:() => ['Ergebnisse der Liga', 'wie oft bisher'],
+  aussenseiter:() => ['Siegchance vor dieser Partie'],
+  rolle:d => ['Ungewohnte Position', d.r === 'atk' ? 'sonst Abwehr' : 'sonst Sturm'],
+  rueckkehr:() => ['Erste Partie nach der Pause'],
+  tagesring:() => ['Siege an diesem Tag', 'Partie für Partie'],
+  uhr:d => ['Partien an diesem Tag', (d.zeiten || []).length > 1 ? `${_szZeit(d.zeiten[0])} bis ${_szZeit(d.zeiten[d.zeiten.length - 1])}` : '']
 };

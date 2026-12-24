@@ -437,9 +437,9 @@
      sind zwölf gleich laute Linien ein Knäuel. */
   .posv-mini{display:block;margin-top:12px}
   .posv-mini svg{display:block;width:100%;height:auto;overflow:visible}
-  .posv-mini-r line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
-  .posv-mini-l{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-  .posv-mini-l.leise{stroke-width:1.5;opacity:.32}
+  .posv-mini-r line{stroke:var(--line);stroke-width:1;stroke-dasharray:1.5 4;stroke-linecap:round}
+  .posv-mini-l{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+  .posv-mini-l.leise{stroke-width:1.6;opacity:.34}
   .posv-mini-p.leise{opacity:.45}
   .posv-mini-y{font-family:'Sometype Mono',monospace;font-size:10px;fill:var(--muted);
     text-anchor:end;dominant-baseline:central}
@@ -509,7 +509,9 @@
   .nf-chip-f i{font-style:normal;color:var(--faint);margin-left:5px}
   .nf-chip-f.on{border-color:var(--ink2);color:var(--ink);background:var(--surface2)}
   .nf-chip-f.on i{color:var(--muted)}
-  .nf-chip-f.brk{border-color:rgba(240,86,106,.45);color:var(--red);background:rgba(240,86,106,.07)}
+  /* Rot am Zeichen und am Wort. Mit rotem Rand und roter Fläche sah der
+     Knopf neben „Alle“ gewählt aus, wenn er es nicht war. */
+  .nf-chip-f.brk{color:var(--red)}
   .nf-chip-f.brk.on{border-color:var(--red);background:rgba(240,86,106,.14)}
 
   /* ── Der Tageskopf ────────────────────────────────────────────────
@@ -522,11 +524,9 @@
      mit Rahmen und Fuellung sah er aus wie eine ungeoeffnete Story und stand
      mit den Karten darunter auf einer Ebene. Jetzt traegt er nur das Datum,
      die Bilanz und eine Linie, die bis zum Rand durchlaeuft. */
-  .nf-tag{margin:26px 0 10px;padding:0 0 9px;border-bottom:1px solid var(--line2);
+  .nf-tag{margin:34px 0 14px;padding:0 0 10px;border-bottom:1px solid var(--line2);
     position:relative}
-  .nf-tag:first-child{margin-top:6px}
-  .nf-tag::after{content:"";position:absolute;left:0;bottom:-1px;width:44px;height:2px;
-    background:var(--ink2)}
+  .nf-tag:first-child{margin-top:8px}
   .nf-tag-z1{display:flex;align-items:baseline;gap:10px}
   /* Ein Balken vor dem Wochentag. Der Tageskopf ist eine Marke auf dem
      Zeitstrahl und keine Karte — ein Strich reicht, ein Rahmen waere eine
@@ -546,21 +546,19 @@
     letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 
   /* M2-Karte — getönt, Pill-Chip, Glow bei wichtigen News */
-  .nf-feed{display:flex;flex-direction:column;gap:8px}
-  /* Die Kategorie steht als Kante links, nicht als Farbfläche über der
-     ganzen Karte. Zehn getönte Karten untereinander ergaben einen
-     Farbverlauf, in dem keine Farbe mehr etwas bedeutet hat. */
-  /* Der Grund der Karte hat zwei Stellschrauben: `--neu` ist der Anlauf von
-     links, solange sie ungelesen ist, `--tint` der Schein aus der Ecke in der
-     Farbe ihrer Rubrik. Beide als Variable, weil sonst die Sorte den
-     Ungelesen-Zustand ueberschrieben haette — und das ist der wichtigere. */
-  .nf-card{position:relative;--tint:rgba(255,255,255,.028);--neu:transparent;
-    background:linear-gradient(90deg,var(--neu),transparent 55%),
-      radial-gradient(190px 120px at 4% 0%,var(--tint),transparent 72%),
-      radial-gradient(240px 120px at 98% -12%,rgba(var(--story-rgb,185,196,189),.035),transparent 72%),
-      var(--surface);
-    border:1px solid rgba(var(--story-rgb,185,196,189),.18);
-    border-radius:var(--r);padding:12px;cursor:pointer;transition:.15s}
+  /* Sechzehn Pixel zwischen zwei Karten: mit acht lief der Fuß der einen in
+     den Kopf der nächsten, und beide waren fast gleich dunkel. */
+  .nf-feed{display:flex;flex-direction:column;gap:16px}
+  /* ── Eine Fläche, eine Bühne ───────────────────────────────────────
+     Die Karte ist eine ruhige Fläche, heller als das Blatt; was Bild ist,
+     steht auf der Bühne (`--buehne`, 16b-szenen.css) dunkler darin. Kopf,
+     Bild, Satz und Zeilen sind damit zu trennen, ohne dass etwas in einem
+     Kasten steht. Vorher lagen drei Verläufe über jeder Karte, zwei Lichter
+     in den Ecken und ein grüner Anlauf von links: Kopf, Bild und Satz
+     gingen ineinander über, und die Karte hob sich kaum vom Blatt ab.
+     Die Farbe der Sorte tragen Zeichen, Rubrik und Bild, sonst nichts. */
+  .nf-card{position:relative;background:var(--surface2);border:1px solid var(--line2);
+    border-radius:var(--r);padding:0;overflow:hidden;isolation:isolate;cursor:pointer;transition:.15s}
   .nf-card:active{transform:scale(.992)}
   /* Der Feed hat rund siebzig Karten und 4600 Knoten, und das Layout kostete
      bei jedem Öffnen und bei jedem Zurück aus einem Story-Blatt gemessen
@@ -569,12 +567,8 @@
      Breaking und die Karte des Tages sind ausgenommen: ihr Schein liegt
      außerhalb der Fläche, und die Eindämmung schnitte ihn ab. */
   .nf-card:not(.nf-brk):not(.nf-gross){content-visibility:auto;contain-intrinsic-size:auto 190px}
-  /* Eine Lichtkante oben. Ohne sie sass die Karte flach auf dem Grund und
-     zehn davon untereinander waren ein einziges dunkles Feld. */
-  .nf-card{box-shadow:inset 0 1px 0 rgba(255,255,255,.045)}
-  /* Ungelesenes sieht man: heller Anlauf von links, gruene Uhrzeit. Gelesen
-     ist die Karte ruhig. Vorher unterschied sie nur ein Punkt von 8 px. */
-  .nf-card:not(.read){--neu:rgba(190,242,100,.05)}
+  /* Ungelesenes sieht man: der Punkt in der Farbe der Sorte und die helle
+     Uhrzeit. Gelesen ist die Karte ruhig. */
   .nf-card:not(.read) .nf-when{color:var(--acid)}
   /* Breaking bleibt an seinem Platz in der Chronologie und traegt einen roten
      Kopfbalken statt eines Heros am Kopf des Feeds. Sieben Anlaesse sind
@@ -600,7 +594,7 @@
   .nf-brk{border:1.5px solid rgba(var(--brk-rgb),.55);border-radius:var(--r);position:relative;
     background:
       radial-gradient(220px 130px at 8% 112%,rgba(var(--brk-rgb),.16),transparent 68%),
-      linear-gradient(168deg,rgba(var(--brk-rgb),.09),var(--surface) 46%);
+      linear-gradient(168deg,rgba(var(--brk-rgb),.09),var(--surface2) 46%);
     box-shadow:0 10px 30px -18px rgba(var(--brk-rgb),.5)}
   .nf-brk-band{display:flex;align-items:center;gap:8px;padding:8px 13px;
     background:rgba(var(--brk-rgb),.16);font-family:'Sometype Mono',monospace;
@@ -683,20 +677,8 @@
      Sorte und Rubrik behalten dabei ihre eigene Familie [§C25]. */
   .nf-gross{border-radius:var(--r)}
   .nf-card.read{opacity:.82}
-  /* „Wichtig" verstärkt die Kante, es umrandet nicht die ganze Karte. Als
-     Vollrahmen leuchtete die halbe Liste gold — und was die halbe Liste
-     trägt, hebt nichts mehr hervor. */
-  /* „Wichtig" leuchtet, es verbreitert nicht. Die Kante gehoert der SORTE
-     — als „wichtig" sie auf vier Pixel setzte, trug ein Fun Fact denselben
-     Rand wie ein Liga-Rekord, und der Rand sagte nichts mehr ueber das
-     Gewicht der Karte. */
-  .nf-card.important{box-shadow:inset 0 1px 0 rgba(255,255,255,.045),
-    -7px 0 20px -12px rgba(var(--story-rgb,185,196,189),.42)}
-  .nf-card.read.important{box-shadow:inset 0 1px 0 rgba(255,255,255,.045),
-    -7px 0 18px -14px rgba(var(--story-rgb,185,196,189),.2)}
-  /* Nach `important`, damit der allgemeine Wichtigkeits-Schein die goldene
-     Tagesauswahl nicht wieder überschreibt. `--rahmen` greift auch dann,
-     wenn die gemeinsame Kartenregel weiter unten die Border setzt. */
+  /* `--rahmen` greift auch dann, wenn die gemeinsame Kartenregel weiter
+     unten die Border setzt. */
   .nf-card.nf-gross{--rahmen:rgba(247,207,74,.3);
     box-shadow:inset 0 0 0 1px rgba(247,207,74,.055),
       0 10px 30px -16px rgba(247,207,74,.62),
@@ -713,7 +695,7 @@
   .nf-face-paar{flex-wrap:wrap;justify-content:center;width:63px;gap:3px}
   .nf-face-paar > .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
     font-family:'Archivo Black',sans-serif;font-size:11px;color:#0a0c0b;
-    border:2px solid var(--surface)}
+    border:0}
   .nf-face-mehr{background:var(--surface3);color:var(--muted);
     font-family:'Sometype Mono',monospace;font-size:10px}
 
@@ -729,7 +711,6 @@
      `content-visibility` ohnehin, Breaking und die großen Karten nicht — dort
      gehörten diese Ebenen dem Feed, und Safari musste jede, die es auf eine
      eigene Grafikebene legt, von außen am runden Rand der Karte schneiden. */
-  .nf-card{padding:0;overflow:hidden;border-radius:4px var(--r) var(--r) 4px;isolation:isolate}
   /* Dieselbe Variable steuert Kante, Rubrik, Zeichen und Schimmer auf Karte
      UND Blatt. Damit kann kein Teil einer Story versehentlich wieder Gold
      tragen, während der Rest schon seiner Familie folgt [§C27]. */
@@ -763,24 +744,24 @@
      zehn Farben untereinander waren ein Farbverlauf ohne Aussage. Das Band
      ist LEISE: es sagt, woher die Nachricht kommt, und ueberlaesst der
      Schlagzeile den Platz. */
-  .nf-top{display:flex;align-items:center;gap:8px;padding:7px 13px;
-    border-bottom:1px solid var(--line);
-    background:linear-gradient(96deg,rgba(var(--story-rgb,185,196,189),.075),
-      rgba(var(--story-rgb,185,196,189),.018) 52%,transparent 80%)}
+  .nf-top{display:flex;align-items:center;gap:8px;padding:10px 14px}
   .nf-rub{display:inline-flex;align-items:center;gap:6px;min-width:0;
     font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;
     letter-spacing:.17em;color:var(--story,var(--muted));line-height:1}
   /* Das Zeichen sitzt in einer eigenen Kachel, wie eine Rubrikmarke in einer
      Zeitung. Frei stehend war es ein Strich von elf Pixeln neben der Schrift
      und von ihr kaum zu unterscheiden. */
-  .nf-rub i{width:20px;height:20px;border-radius:6px;flex:0 0 auto;display:grid;
-    place-items:center;background:rgba(var(--story-rgb,185,196,189),.09);
-    box-shadow:inset 0 0 0 1px rgba(var(--story-rgb,185,196,189),.17)}
-  .nf-rub svg{width:11px;height:11px;flex-shrink:0;fill:none;stroke:currentColor;
+  .nf-rub i{width:24px;height:24px;border-radius:var(--r-chip);flex:0 0 auto;display:grid;
+    place-items:center;background:rgba(var(--story-rgb,185,196,189),.13)}
+  .nf-rub svg{width:14px;height:14px;flex-shrink:0;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
   .nf-rub b{font-size:9px;font-weight:700;overflow:hidden;text-overflow:ellipsis;
     white-space:nowrap;letter-spacing:.17em}
-  .nf-gr{display:grid;grid-template-columns:1fr;gap:12px;padding:11px 13px 12px;align-items:start}
+  .nf-gr{display:grid;grid-template-columns:1fr;gap:12px;padding:14px 14px 15px;align-items:start}
+  /* Ohne Bild folgt der Satz gleich auf den Kopf: dessen Polster reicht. */
+  .nf-top + .nf-gr{padding-top:2px}
+  /* Bei Breaking ist der Kopf ausgeblendet, und darüber steht das Band. */
+  .nf-brk .nf-top + .nf-gr{padding-top:14px}
   .nf-gr.mit-l{grid-template-columns:auto minmax(0,1fr)}
   .nf-gr-l{display:flex;align-items:center;gap:6px;padding-top:1px}
   /* Ein Wert UND ein Bild standen nebeneinander, und die Spalte war damit so
@@ -914,26 +895,27 @@
   .nf-zb span{display:block;font-size:9px;color:var(--muted);margin-top:4px;line-height:1.3}
 
   /* Sorte 5 Woche: die Wertungen als Zeilen, drei davon als Vorschau. */
-  .nf-wl{border-top:1px solid var(--line)}
+  .nf-wl{padding:0 14px 6px}
   /* Die Wertung, darunter wer sie holte, rechts der Wert. In einer Zeile
      brach „Maxi und Leo" neben „Größte Überraschung" in drei Zeilen. */
-  .nf-wl-z{display:grid;grid-template-columns:15px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:1px;
-    padding:7px 12px;border-bottom:1px solid rgba(255,255,255,.075);font-size:11.5px}
-  .nf-wl-z:last-child{border-bottom:0}
+  .nf-wl-z{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:1px;
+    padding:9px 0;border-top:1px solid var(--line2);font-size:12px}
   /* Das Zeichen der Wertung. Gold nur beim Spieler der Woche — die übrigen
      sind Metall [§C25]. */
-  .nf-wl-i{grid-row:1 / span 2;width:15px;height:15px;display:grid;place-items:center;color:var(--muted)}
+  .nf-wl-i{grid-row:1 / span 2;width:24px;height:24px;border-radius:var(--r-chip);display:grid;place-items:center;
+    background:rgba(255,255,255,.06);color:var(--ink2)}
   .nf-wl-i svg{width:14px;height:14px;display:block}
-  .nf-wl-z.held .nf-wl-i{color:var(--gold)}
+  .nf-wl-z.held .nf-wl-i{color:var(--gold);background:rgba(var(--gold-rgb),.13)}
   .nf-wl-z span{grid-column:2;color:var(--ink);font-weight:600}
   .nf-wl-z i{grid-column:2;grid-row:2;font-style:normal;color:var(--muted);line-height:1.25}
-  .nf-wl-z b{grid-column:3;grid-row:1 / span 2;font-family:'Sometype Mono',monospace;color:var(--gold)}
+  .nf-wl-z b{grid-column:3;grid-row:1 / span 2;font-family:'Sometype Mono',monospace;color:var(--ink)}
+  .nf-wl-z.held b{color:var(--gold)}
 
   /* Das Sammelband: was die Karte ausser ihrer Schlagzeile noch buendelt.
      Es stand vorher nur im Blatt, und wer die Karte ueberflog, sah von der
      zweiten Meldung nichts [§C33]. Leiser als die Schlagzeile, aber mit
      Zeichen — sonst waeren es drei graue Zeilen. */
-  .nf-sam{border-top:1px solid var(--line);display:flex;flex-direction:column}
+  .nf-sam{padding:0 14px 6px;display:flex;flex-direction:column}
   /* Die Bilanz des Prestiges in einer leisen Zeile unter dem Band: je
      Spieler ein Chip aus Gesicht, Name und Betrag, erst wer gewinnt (Gold,
      wie die Zahl im Blatt), dann wer verliert (Rot ist die Richtung [§C25]).
@@ -943,10 +925,11 @@
      grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel. Er
      steht oben an seiner Seite, auch wenn die Chips in mehrere Reihen
      umbrechen. */
-  .nf-sam-z{display:flex;align-items:center;gap:9px;padding:7px 13px;
-    border-bottom:1px solid var(--line);font-size:11px;color:var(--ink2);
+  /* Die Trennlinie steht zwischen den Zeilen und so breit wie der Satz: von
+     Rand zu Rand schnitt sie die Karte in Scheiben. */
+  .nf-sam-z{display:flex;align-items:center;gap:10px;padding:9px 0;
+    border-top:1px solid var(--line2);font-size:12px;line-height:1.4;color:var(--ink2);
     min-width:0}
-  .nf-sam-z:last-child{border-bottom:0}
   /* Die Zeile bricht um, statt mit „…" zu enden: „Leon und Maxi brechen
      Martins …" versteckte gerade den Teil, der die Zeile ausmacht. */
   .nf-sam-z span{min-width:0}
@@ -987,14 +970,11 @@
      derselben grauen Zeile wie fuenf andere. Eine schwache rote
      Flaeche und das Zeichen in Rot [§C25] — damit ist der Anlass
      zu sehen, bevor ein Wort gelesen ist. */
-  .nf-sam-z.brk{color:var(--ink);background:rgba(240,86,106,.07)}
-  .nf-sam-z.brk .nf-sam-i{color:var(--red);background:rgba(240,86,106,.12);
-    border-color:rgba(240,86,106,.4)}
+  .nf-sam-z.brk{color:var(--ink)}
+  .nf-sam-z.brk .nf-sam-i{color:var(--red);background:rgba(var(--red-rgb),.18)}
   /* Eine negative Meldung ist kein Grund fuer eine zweite Matchkarte. Ihre
      Richtung bleibt in der gemeinsamen Zeile trotzdem eindeutig. */
-  .nf-sam-z.neg:not(.brk){color:var(--ink2);background:rgba(240,86,106,.045)}
-  .nf-sam-z.neg:not(.brk) .nf-sam-i{color:var(--red);
-    background:rgba(240,86,106,.09);border-color:rgba(240,86,106,.28)}
+  .nf-sam-z.neg:not(.brk) .nf-sam-i{color:var(--red);background:rgba(var(--red-rgb),.13)}
   .nf-s-tafel .nf-sam-z.brk{--zeile-rgb:240,86,106}
   /* Der Stand einer Partie. Auf der Ergebnis-Karte ist er die Aussage und
      steht deshalb rechts in eigener Spalte, in Ziffernbreite — nicht im
@@ -1004,10 +984,9 @@
     border-radius:5px;background:var(--surface2);border:1px solid var(--line);
     color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.02em;
     font-variant-numeric:tabular-nums;white-space:nowrap}
-  .nf-sam-i{width:20px;height:20px;flex:0 0 auto;border-radius:6px;
-    display:grid;place-items:center;background:var(--surface2);
-    border:1px solid var(--line);color:var(--muted)}
-  .nf-sam-i svg{width:12px;height:12px;fill:none;stroke:currentColor;}
+  .nf-sam-i{width:24px;height:24px;flex:0 0 auto;border-radius:var(--r-chip);
+    display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--ink2)}
+  .nf-sam-i svg{width:14px;height:14px;fill:none;stroke:currentColor;}
   /* Gemischte Tafel-Momente bleiben eine Karte, aber nicht eine graue Liste:
      jede Zeile trägt den dezenten Farbton ihres Inhalts. */
   /* Dieselben Zeilen unter der Ehrung des Tages (`.eh-ts`): was der Schluss
@@ -1028,8 +1007,8 @@
      Tages stand dagegen grau zwischen den anderen Zeilen. Das Licht bewegt
      nur `transform` [§C43] und steht im Feed still, wo die Karte nicht im
      Bild ist. */
-  .eh-ts .nf-sam-z.hoch{position:relative;overflow:hidden;color:var(--ink);
-    background:linear-gradient(90deg,rgba(var(--zeile-rgb),.15),rgba(var(--zeile-rgb),.03) 72%)}
+  .eh-ts .nf-sam-z.hoch{position:relative;overflow:hidden;color:var(--ink);margin:0 -14px;padding-left:14px;padding-right:14px;
+    border-top-color:transparent;background:linear-gradient(90deg,rgba(var(--zeile-rgb),.18),rgba(var(--zeile-rgb),.04) 72%)}
   .eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{content:'';position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.13) 50%,transparent 64%);
     transform:translateX(-100%);animation:nfSweep 5s ease-in-out infinite}
@@ -1039,17 +1018,16 @@
   .eh-ts-b .nw-tz.hoch.gold{--zeile-rgb:247,207,74}
   @media(prefers-reduced-motion:reduce){.eh-ts .nf-sam-z.hoch::after,.eh-ts-b .nw-tz.hoch::after{animation:none;opacity:0}}
   .nf-s-tafel .nf-sam-z .nf-sam-i,.eh-ts .nf-sam-z .nf-sam-i{color:rgb(var(--zeile-rgb));
-    border-color:rgba(var(--zeile-rgb),.22);background:rgba(var(--zeile-rgb),.075);
-    box-shadow:0 0 12px -8px rgba(var(--zeile-rgb),.72)}
+    background:rgba(var(--zeile-rgb),.13)}
   /* Die Zahl der uebrigen Zeilen ist der Weg ins Blatt, also muss man sie
      lesen koennen. Mit 6 px Luft und `--faint` endete sie gerendert 1 px
      ueber der Kartenkante, und die Ecke von 14 px schnitt sie an: „und 13
      weitere" sah aus wie ein Darstellungsfehler. */
-  .nf-sam-m{padding:8px 13px 12px;font-size:10.5px;color:var(--muted);
-    border-top:1px solid var(--line);letter-spacing:.02em}
+  .nf-sam-m{padding:9px 0 8px;font-size:11.5px;color:var(--muted);
+    border-top:1px solid var(--line2)}
   /* Die Überschrift dieser Zeilen auf der Karte des Tages: leise wie die
      Aufschrift einer Ehrung, in Metall — sie ordnet ein [§C25]. */
-  .eh-ts-k{padding:8px 13px 4px;font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
+  .eh-ts-k{padding:10px 0 7px;border-top:1px solid var(--line2);font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
     letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 
   /* Sorte 6 Duo: zwei Wappen nebeneinander, kein Rang [§C27]. */
@@ -1068,38 +1046,15 @@
     letter-spacing:-.03em;color:var(--ink)}
   .nf-duell-vs i{font-style:normal;font-family:'Sometype Mono',monospace;font-size:8.5px;
     letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-  /* Jede Kartenform bekommt ihren eigenen, niedrigen Schimmer. Die Helligkeit
-     variiert innerhalb der Familie; die Fläche bleibt bei allen dunkel. So
-     sind Tafel, Laufbahn und Spieltag beim Scrollen zu trennen, ohne dass
-     zwölf bunte Kartenflächen gegeneinander antreten. */
-  .nf-s-held{--tint:rgba(247,207,74,.09)}
-  .nf-s-woche{--tint:rgba(247,207,74,.06)}
-  .nf-s-tafel{--tint:rgba(var(--story-rgb),.1)}
-  .nf-s-marke{--tint:rgba(194,201,208,.04)}
-  .nf-s-ins,.nf-s-badge{--tint:rgba(167,139,250,.055)}
-  .nf-s-spieler,.nf-s-erfolg{--tint:rgba(167,139,250,.075)}
-  .nf-s-spiel,.nf-s-serie{--tint:rgba(163,230,53,.05)}
-  .nf-s-duell{--tint:rgba(192,132,87,.055)}
-  .nf-card.nf-neg{--tint:rgba(240,86,106,.07)}
-  .nf-card.read{--tint:rgba(var(--story-rgb,185,196,189),.035)}
-
-  /* Eine dünne Kante rundum im Ton der Familie [§C25]. Der Balken links, je
-     Bau zwei oder drei Pixel, stand allein im Feed: keine andere Fläche der
-     App trägt einen. */
-  .nf-card{--rahmen:rgba(var(--story-rgb,185,196,189),.13)}
-  .nf-s-held,.nf-s-woche{--rahmen:rgba(247,207,74,.25)}
-  .nf-s-tafel{--rahmen:rgba(var(--story-rgb),.27)}
-  .nf-s-ins,.nf-s-badge,.nf-s-spieler,.nf-s-erfolg{
-    --rahmen:rgba(var(--story-rgb),.18)}
-  .nf-s-spiel,.nf-s-duell,.nf-s-serie{--rahmen:rgba(var(--story-rgb),.16)}
-  .nf-card.nf-neg{--rahmen:rgba(240,86,106,.24)}
-  /* Der Fun Fact bleibt der leiseste Bau. Sein dünnster Rand folgt
-     seiner Ambient-Rubrik. */
-  .nf-s-fakt{--rahmen:rgba(var(--story-rgb),.1)}
-  .nf-card{border-color:var(--rahmen)}
-  /* Gelesen faellt alles auf das leiseste Mass zurueck: der Feed soll zeigen,
-     was noch offen ist, nicht was schon abgehakt wurde. */
-  .nf-card.read{--rahmen:rgba(var(--story-rgb,185,196,189),.1)}
+  /* Eine Kante rundum, bei jeder Sorte dieselbe [§C25]. Sie trug je Familie
+     einen eigenen Ton und eine eigene Stärke zwischen 10 und 27 %, und zwölf
+     fast gleiche Ränder untereinander trennten keine Karte von der
+     nächsten. Gold trägt sie nur, wo die Karte selbst eine Würdigung ist. */
+  .nf-card{--rahmen:var(--line2);border-color:var(--rahmen)}
+  .nf-s-held,.nf-s-woche{--rahmen:rgba(var(--gold-rgb),.34)}
+  /* Und Breaking trägt seine eigene: Rot, beim Insignium Violett. Die Regel
+     der Karte darüber nahm ihm den Rahmen, und nur das Band war noch rot. */
+  .nf-card.nf-brk{--rahmen:rgba(var(--brk-rgb),.55)}
   /* Sorte 7 Auszeichnung: das Zeichen der Auszeichnung mit ihrer Klasse. */
   .nf-bd{display:flex;align-items:center;gap:10px;padding:10px 12px}
   .nf-bd-ic{width:32px;height:32px;border-radius:var(--r-xs);display:grid;place-items:center;flex:0 0 auto;
@@ -1113,34 +1068,26 @@
   .nf-bd-t i{font-style:normal;font-family:'Sometype Mono',monospace;font-size:9px;
     letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 
-  /* Sorte 8 Fun Fact: eine dunkle Zahlenkarte mit ruhigem Farbschnitt. Die
-     Kategorie sitzt nur an Kante, Rubrik, Zahl und zwei schwachen
-     Lichtfeldern — keine Vollfarbe, kein Gold, kein Regenbogen. */
-  .nf-s-fakt{border-style:solid;
-    background:linear-gradient(90deg,var(--neu),transparent 55%),
-      radial-gradient(190px 115px at 2% 0%,rgba(var(--story-rgb),.058),transparent 72%),
-      radial-gradient(230px 135px at 100% 110%,rgba(var(--story-rgb),.028),transparent 74%),
-      var(--bg2);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.035),
-      -5px 0 18px -16px rgba(var(--story-rgb),.48)}
-  .nf-s-fakt:not(.read){--neu:rgba(255,255,255,.018)}
+  /* Sorte 8 Fun Fact: dieselbe Fläche wie jede Karte, der Ton seiner Rubrik
+     an Zeichen, Aufschrift und Bild. */
   .nf-s-fakt .nf-h{font-size:14px}
-  .nf-s-fakt .nf-wert.metall b{color:var(--story);
-    text-shadow:0 0 12px rgba(var(--story-rgb),.1)}
-  /* Vier nahe beieinanderliegende Metalltöne statt vier Signalfarben. Die
-     Rubrik bleibt erkennbar, der Fun-Fact-Block wirkt wieder wie eine ruhige
-     Nebenstrecke des Feeds. */
+  .nf-s-fakt .nf-wert.metall b{color:var(--story)}
+  /* Je Rubrik ein ruhiger Ton, den man auch sieht: als Metall lagen sie
+     alle zwischen zwei Grautönen, und fünf Karten untereinander waren
+     dieselbe. Leiser als die Farben der übrigen Sorten bleiben sie. */
   .nf-fakt-liga,.nd-fakt-liga,
-  .nf-fakt-chronik,.nd-fakt-chronik{--story:#8fa1a6;--story-rgb:143,161,166}
+  .nf-fakt-chronik,.nd-fakt-chronik{--story:#7fa8b8;--story-rgb:127,168,184}
   .nf-fakt-persoenlich,.nd-fakt-persoenlich,
   .nf-fakt-laufbahn,.nd-fakt-laufbahn,
-  .nf-fakt-auszeichnung,.nd-fakt-auszeichnung{--story:#9b96a3;--story-rgb:155,150,163}
-  .nf-fakt-form,.nd-fakt-form{--story:#94a08e;--story-rgb:148,160,142}
-  .nf-fakt-duell,.nd-fakt-duell{--story:#a19990;--story-rgb:161,153,144}
-  /* Das Duo: ein Rosé im selben Metall, zwischen dem Violett der Spieler
+  .nf-fakt-auszeichnung,.nd-fakt-auszeichnung{--story:#a497c4;--story-rgb:164,151,196}
+  .nf-fakt-form,.nd-fakt-form{--story:#9db583;--story-rgb:157,181,131}
+  .nf-fakt-duell,.nd-fakt-duell{--story:#c09c7e;--story-rgb:192,156,126}
+  /* Das Duo: ein leises Rosé, zwischen dem Violett der Spieler
      und der Bronze des Duells — zwei, die zusammen spielen, sind weder
      einer noch zwei Gegner. */
-  .nf-fakt-duo,.nd-fakt-duo{--story:#a6959e;--story-rgb:166,149,158}
+  .nf-fakt-duo,.nd-fakt-duo{--story:#c094ab;--story-rgb:192,148,171}
+  /* Die Saison: ein Hauch Sand, nie das Gold eines Titels [§C25]. */
+  .nf-fakt-saison,.nd-fakt-saison{--story:#bfb083;--story-rgb:191,176,131}
 
   /* ── Winkel und fette Akzente ─────────────────────────────────────
      Ein Winkel sagt, dass die Karte sich öffnet, und im Satz stehen
@@ -1176,8 +1123,6 @@
   /* Betont wird das Ergebnis, die Zahl und der Name — mehr waere wieder
      gleich laut. */
   .nf-d b{color:var(--ink);font-weight:700}
-  .nf-when svg{width:10px;height:10px;fill:none;stroke:currentColor;
-    stroke-linecap:round;stroke-linejoin:round;opacity:.55}
   /* Wappen oder Wert stehen links für sich; der Abstand trennt sie vom Satz.
      Ein Strich über die ganze Höhe zog den Blick zwischen beide. */
   .nf-gr.mit-l .nf-gr-l{padding-right:2px}
@@ -1254,7 +1199,7 @@
      Ebene darüber, was im Hochpunkt dazukommt. */
   .nf-brk-hof{position:relative;z-index:0;margin:6px -5px}
   .nf-brk-hof::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-    border-radius:4px var(--r) var(--r) 4px;opacity:0;
+    border-radius:var(--r);opacity:0;
     box-shadow:0 0 22px -4px rgba(var(--brk-rgb),.34),0 14px 34px -18px rgba(var(--brk-rgb),.55);
     animation:nfBrkGlut 3.6s ease-in-out infinite}
   @keyframes nfBrkGlut{0%,100%{opacity:0}50%{opacity:1}}

@@ -1453,7 +1453,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
   // Rangliste steht. Vorher zeigte sie die Tabelle selbst, die man beim
   // Öffnen der App ohnehin als Erstes sieht. Gespeichert werden die ersten
   // fünf und die Genannten; `N` ist das ganze Feld, damit die Achse stimmt.
-  // Die Farben wie im Verlauf: nach der sortierten Kennung (`POSV_COLORS`).
+  // Die Farben wie im Verlauf (`posvFarben`).
   const monatsVerlauf = (sid, bisMs, hl) => {
     const ms = lage().bis.filter(m => mts(m) <= bisMs && (seasonOf(m.created_at) || {}).id === sid);
     const D = new Date(bisMs).getDate(), o = {}, pos = {}, st = new Set();
@@ -1472,10 +1472,9 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         .sort((a, b) => b.elo - a.elo || b.w - a.w || nameOf(a.id).localeCompare(nameOf(b.id), 'de'))
         .forEach((x, k) => { (pos[x.id] || (pos[x.id] = new Array(D).fill(0)))[tag - 1] = k + 1; });
     }
-    const ende = Object.keys(pos).sort((a, b) => pos[a][D - 1] - pos[b][D - 1]), alle = Object.keys(pos).sort();
-    const farbe = id => POSV_COLORS[alle.indexOf(id) % POSV_COLORS.length];
+    const ende = Object.keys(pos).sort((a, b) => pos[a][D - 1] - pos[b][D - 1]), farbe = posvFarben(ende);
     return {f:'posv', sid, N:ende.length, D, st:[...st].sort((a, b) => a - b), hl:hl || [],
-      r:ende.filter((id, k) => k < 5 || (hl || []).includes(id)).map(id => [id, pos[id], farbe(id)])};
+      r:ende.filter((id, k) => k < 5 || (hl || []).includes(id)).map(id => [id, pos[id], farbe[id]])};
   };
 
   // Die Karriere-Elo zu einem Zeitpunkt: der Schnitt der Saison-Endstände,
