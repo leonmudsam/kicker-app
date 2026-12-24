@@ -77,7 +77,7 @@ function showPotwRecap(opts){
     const games=mainPotwStats.wins+mainPotwStats.losses;
     const winrate=games?Math.round((mainPotwStats.wins/games)*100):0;
     const eloDelta=Math.round(mainPotwStats.eloDelta);
-    const eloDeltaStr=(eloDelta>=0?'+':'−')+Math.abs(eloDelta);
+    const eloDeltaStr=mitVorz(eloDelta);
 
     const uniquePlayers=new Set();
     ms.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>uniquePlayers.add(id)));
@@ -141,8 +141,7 @@ function showPotwRecap(opts){
 
     const geteilt = potwWinners.length > 1;
     openSheet(
-      rcpKopfHtml({ic:'weekly', titel:weekLabel,
-        marke: geteilt ? 'Players of the Week' : 'Player of the Week',
+      rcpKopfHtml({ic:'weekly', titel:weekLabel, marke:'Wochen-Rückblick',
         meta: rcpMeta([dateRange, ms.length+' Partien', uniquePlayers.size+' Spieler',
                        totalGoals ? totalGoals+' Tore' : ''])})
       + rcpHeldHtml({
@@ -151,7 +150,7 @@ function showPotwRecap(opts){
           // Ohne Banner: im Schild stünde die Ligaposition von heute, und die
           // hat mit dieser Woche nichts zu tun. Der Reif bleibt — er ist die
           // Laufbahn und gehört zur Person [§C31].
-          band:false, px:104, marke:'Player of the Week', strahl:true,
+          band:false, px:104, marke: geteilt ? 'Players of the Week' : 'Player of the Week', strahl:true,
           zahlen: rcpZahlenHtml([
             {v:mainPotwStats.wins,   l:'Siege',       ton:'gruen'},
             {v:mainPotwStats.losses, l:'Niederlagen', ton:'rot'},
@@ -432,13 +431,14 @@ function showPotdRecap(opts){
     // Datum sprachlich aufbereiten
     const [yy,mm,dd]=lastDayKey.split('-').map(Number);
     const dt=new Date(yy,mm-1,dd);
-    const dayStr=dt.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+    // „21. Dezember" bricht nicht: die Zeile endete mit „Montag, 21.".
+    const dayStr=dt.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'}).replace('. ', '.\u00A0');
 
     // Anzeige-Werte
     const games=s.wins+s.losses;
     const winrate=games?Math.round((s.wins/games)*100):0;
     const eloDelta=Math.round(s.eloDelta);
-    const eloDeltaStr=(eloDelta>=0?'+':'−')+Math.abs(eloDelta);
+    const eloDeltaStr=mitVorz(eloDelta);
 
     const uniquePlayers=new Set();
     dayMatches.forEach(m=>[m.a1,m.a2,m.b1,m.b2].forEach(id=>uniquePlayers.add(id)));
@@ -489,7 +489,9 @@ function showPotdRecap(opts){
       : '';
 
     openSheet(
-      rcpKopfHtml({ic:'trophyDay', marke:'Player of the Day', titel:dayStr,
+      // Die Marke nennt den Rückblick: wer vorn liegt, steht auf der
+      // Karte darunter, und dort stand „Player of the Day" ein zweites Mal.
+      rcpKopfHtml({ic:'trophyDay', marke:'Tages-Rückblick', titel:dayStr,
         meta: rcpMeta([dayMatches.length+' Partien', uniquePlayers.size+' Spieler'])})
       + rcpHeldHtml({pid:potdId, band:false, px:104, marke:'Player of the Day', strahl:true,
           zahlen: rcpZahlenHtml([

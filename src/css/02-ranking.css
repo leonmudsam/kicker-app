@@ -9,7 +9,7 @@
   /* search */
   .search{position:relative;margin-bottom:14px}
   .search input{width:100%;font-family:inherit;font-size:14px;background:var(--surface);
-    border:1px solid var(--line);color:var(--ink);padding:13px 14px 13px 40px;border-radius:13px;outline:none;transition:.2s}
+    border:1px solid var(--line);color:var(--ink);padding:13px 14px 13px 40px;border-radius:var(--r-sm);outline:none;transition:.2s}
   .search input:focus{border-color:var(--acid2)}
   .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
 
@@ -77,10 +77,12 @@
     font-family:'Archivo Black',sans-serif;color:var(--bg);text-transform:uppercase;vertical-align:middle;
     /* Ohne `--av` ist jede der drei Angaben ungültig und fällt weg — dann
        misst der Behälter, wie bisher. */
-    width:var(--av);height:var(--av);border-radius:calc(var(--av) / 2);
-    font-size:calc(var(--av) * .36)}
-  .rrow .av{width:40px;height:40px;border-radius:12px;flex-shrink:0;display:grid;place-items:center;
-    font-family:'Archivo Black',sans-serif;font-size:15px;color:var(--bg);text-transform:uppercase}
+    width:var(--av);height:var(--av);border-radius:50%;
+    /* Nie unter 8 px: in den kleinsten Kreisen waren die Initialen nur
+       noch ein Fleck. */
+    font-size:max(8px,calc(var(--av) * .36))}
+  .rrow .av{--av:40px}
+  .duo-av{display:inline-flex;flex-shrink:0;gap:var(--duo)}
   /* Emoji-Avatar: grauer Grund mit Glanz, darauf das Emoji. Glanz und Grund
      sind zwei Hintergründe desselben Kreises, das Emoji ein gewöhnliches
      Kind ohne eigene Ebene, sein Schatten ein Textschatten. Der Glanz lag als
@@ -140,7 +142,7 @@
      Saison war, und dass sie vorbei ist. Metall, kein Acid — hier gibt es
      nichts mehr zu bedienen und nichts mehr zu gewinnen. */
   .saison-abgeschlossen{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
-    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
     padding:11px 14px;margin-bottom:10px}
   .saison-abgeschlossen .sa-l{font-family:'Sometype Mono',monospace;
     font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.15em;
@@ -179,7 +181,7 @@
      Heldenkarte darüber, die Ewige Tafel gar nichts. Drei Formen für
      dieselbe Rolle — und die Leiste unten hat schlicht niemand gesucht. */
   .nw-hero{position:relative;background:var(--surface);
-    border:1px solid var(--line);border-radius:16px;
+    border:1px solid var(--line);border-radius:var(--r);
     padding:12px 14px 12px;margin-bottom:10px;overflow:hidden}
   /* Gold trägt sie nur, wenn sie einen Titel nennt [§C25] — und auch dann
      nur als Kante und Aufschrift, damit die Tabelle die Hauptsache bleibt. */
@@ -223,11 +225,11 @@
      30-zeiliges Inline-Style-Ungetüm im JavaScript. */
   .nw-recap{width:100%;display:flex;align-items:center;gap:12px;
     background:linear-gradient(135deg,rgba(190,242,100,.07),rgba(190,242,100,.02));
-    border:1px solid rgba(190,242,100,.26);border-radius:14px;
+    border:1px solid rgba(190,242,100,.26);border-radius:var(--r-sm);
     padding:11px 13px;margin-bottom:10px;cursor:pointer;
     font-family:inherit;color:var(--ink);text-align:left;transition:.16s}
   .nw-recap:active{transform:scale(.99)}
-  .nw-recap .ic{flex-shrink:0;width:36px;height:36px;border-radius:11px;
+  .nw-recap .ic{flex-shrink:0;width:36px;height:36px;border-radius:var(--r-xs);
     background:rgba(190,242,100,.12);display:grid;place-items:center;color:var(--acid)}
   .nw-recap .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;
     --strich:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -243,7 +245,7 @@
   .sh-chip-av,.sh-chip-pair .sh-chip-av{width:22px;height:22px;border-radius:50%;
     display:grid;place-items:center;font-size:11px;border:1.5px solid var(--surface);
     flex-shrink:0;font-family:'Archivo Black',sans-serif;color:#0a0c0b}
-  .sh-chip-pair .sh-chip-av+.sh-chip-av{margin-left:-7px}
+  .sh-chip-pair .sh-chip-av+.sh-chip-av{margin-left:var(--duo)}
 
   /* Die Tore je Spiel in der Positionsliste: eine eigene Zeile. Hinter
      Bilanz, Balken und Quote brach „Ø 8,8 T…" bei 360 px mitten im Wort ab. */
@@ -271,7 +273,7 @@
     align-items:end;margin-bottom:16px}
   .pod-karte{--m:var(--silber);--mrgb:194,201,208;
     position:relative;background:var(--surface);border:1px solid var(--line);
-    border-radius:16px;padding:12px 4px 12px;text-align:center;cursor:pointer;
+    border-radius:var(--r);padding:12px 4px 12px;text-align:center;cursor:pointer;
     transition:transform .14s,border-color .14s}
   .pod-karte:active{transform:translateY(-2px)}
   .pod-karte.gold  {--m:var(--gold);  --mrgb:247,207,74}
@@ -301,13 +303,10 @@
   .pod-wert{font-family:'Archivo Black',sans-serif;font-size:22px;line-height:1.1;
     margin-top:5px;color:var(--ink)}
   .pod-karte.erster .pod-wert{font-size:30px;color:var(--m)}
-  /* Drei Zahlen nebeneinander, ohne Trennzeichen: sie umbrechen auf den
-     schmalen Karten in eine zweite Zeile, und ein Mittelpunkt, der dabei am
-     Zeilenende hängen bleibt, liest sich als abgeschnitten. Der Abstand
-     trennt genauso gut. Vorher stand hier EINE Zeile mit `nowrap` und
-     Ellipse — die dritte Zahl wäre auf den Seitenkarten stillschweigend
-     verschwunden. */
-  .pod-sub{display:flex;flex-wrap:wrap;justify-content:center;gap:0 7px;
+  /* Drei Zahlen untereinander: nebeneinander brachen sie auf den schmalen
+     Karten um, auf der breiten nicht, und „1 Titel 24 Partien" las sich wie
+     eine Zahl. */
+  .pod-sub{display:flex;flex-direction:column;align-items:center;
     font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--muted);
     margin-top:4px;line-height:1.5}
   .pod-leer{visibility:hidden}
@@ -338,7 +337,7 @@
      andere steht hier — vorher baute rankBadgeHtml sein ganzes Aussehen
      im JavaScript zusammen. */
   .rangab{display:inline-flex;align-items:center;gap:5px;
-    background:var(--surface2);border:1px solid var(--line2);border-radius:20px;
+    background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r);
     padding:3px 10px;font-size:10px;font-weight:700;color:var(--rc,var(--ink))}
   .rangab svg{width:11px;height:11px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}

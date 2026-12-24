@@ -198,19 +198,19 @@ function _bezPaar(liste, wer){
   // Mit gleicher Quote bei allen ist keiner besser als der andere: beide
   // Felder trugen sonst denselben Menschen, und das Profil blendete ihn als
   // Schwächsten wieder aus.
-  // `n` sagt der leeren Karte, woran es liegt: an keinem, an einem einzigen
-  // oder an gleichen Quoten.
-  return n<2 || hoch.wr===tief.wr ? {hoch:null,tief:null,n} : {hoch,tief,n};
+  // `n` sagt der leeren Karte, woran es liegt: an keinem oder an gleichen
+  // Quoten. Ist es genau einer, steht er in `einer`.
+  return n<2 || hoch.wr===tief.wr ? {hoch:null,tief:null,n,einer:n===1?hoch:null} : {hoch,tief,n};
 }
 function bestWorstMate(id, s_param, wer){
   const s= s_param || playerStats(id);
-  const {hoch,tief,n}=_bezPaar(s.mates, wer), m=x=>x&&{mid:x.pid,wr:x.wr,g:x.g};
-  return {best:m(hoch),worst:m(tief),n};
+  const {hoch,tief,n,einer}=_bezPaar(s.mates, wer), m=x=>x&&{mid:x.pid,wr:x.wr,g:x.g};
+  return {best:m(hoch),worst:m(tief),n,einer:m(einer)};
 }
 function nemesis(id, s_param, wer){
   const s= s_param || playerStats(id);
-  const {hoch,tief,n}=_bezPaar(s.opps, wer), o=x=>x&&{oid:x.pid,wr:x.wr,g:x.g};
-  return {nemesis:o(tief),favorite:o(hoch),n};
+  const {hoch,tief,n,einer}=_bezPaar(s.opps, wer), o=x=>x&&{oid:x.pid,wr:x.wr,g:x.g};
+  return {nemesis:o(tief),favorite:o(hoch),n,einer:o(einer)};
 }
 
 

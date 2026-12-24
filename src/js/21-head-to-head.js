@@ -13,12 +13,6 @@ function showH2H(idA, idB){
 
   const d = h2hDetail(idA, idB);
 
-  // Avatar-Helper (konsistent mit showTeam)
-  const avBig = (p) => {
-    const em = p.avatar_id ? avatarEmoji(p.avatar_id) : null;
-    if(em) return `<div style="width:60px;height:60px;border-radius:50%;background:var(--surface3);display:grid;place-items:center;font-size:28px;border:2px solid var(--line2)">${em}</div>`;
-    return `<div style="width:60px;height:60px;border-radius:50%;background:${avColor(p.id)};display:grid;place-items:center;font-size:20px;font-family:'Archivo Black',sans-serif;color:#0a0c0b;border:2px solid var(--line2)">${esc(initials(p.name))}</div>`;
-  };
 
   // Empty state — beide Spieler kennen sich, aber keine gemeinsamen Matches
   if(d.total === 0){
@@ -26,9 +20,9 @@ function showH2H(idA, idB){
       <div style="text-align:center;margin-bottom:18px">
         <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Direkter Vergleich</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px">
-          <div data-detail="${esc(pA.id)}" style="cursor:pointer">${avBig(pA)}</div>
+          <div data-detail="${esc(pA.id)}" style="cursor:pointer">${avGr(pA, 60)}</div>
           <span class="svg-ic" style="color:var(--muted);width:18px;height:18px">${svgI('crossedSwords')}</span>
-          <div data-detail="${esc(pB.id)}" style="cursor:pointer">${avBig(pB)}</div>
+          <div data-detail="${esc(pB.id)}" style="cursor:pointer">${avGr(pB, 60)}</div>
         </div>
         <div style="font-family:'Archivo Black',sans-serif;font-size:18px;letter-spacing:-.02em;line-height:1.1;margin-top:12px">${esc(pA.name)} <span style="color:var(--muted);font-size:14px">vs</span> ${esc(pB.name)}</div>
       </div>
@@ -41,25 +35,23 @@ function showH2H(idA, idB){
   const oppWr   = d.asOppForA.g ? Math.round(d.asOppForA.w / d.asOppForA.g * 100) : 0;
   const teamGdRaw  = d.asTeam.gf - d.asTeam.ga;
   const oppGdRaw   = d.asOppForA.gf - d.asOppForA.ga;
-  // Gleichstand ist ±0 wie im Reiter Teams, nicht „+0“.
-  const vz = v => v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '±0';
-  const teamGd  = vz(teamGdRaw);
-  const oppGd   = vz(oppGdRaw);
+  const teamGd  = mitVorz(teamGdRaw);
+  const oppGd   = mitVorz(oppGdRaw);
   const teamElo = Math.round(d.asTeam.eloDelta);
   const oppElo  = Math.round(d.asOppForA.eloDelta);
-  const teamEloStr = vz(teamElo);
-  const oppEloStr  = vz(oppElo);
+  const teamEloStr = mitVorz(teamElo);
+  const oppEloStr  = mitVorz(oppElo);
   const teamEloCol = teamElo>=0 ? 'var(--acid)' : 'var(--red)';
   const oppEloCol  = oppElo>=0  ? 'var(--acid)' : 'var(--red)';
 
   // ─── ALS-TEAM BLOCK ───
   const teamBlock = d.asTeam.g ? `
-    <div style="background:var(--surface);border:1px solid rgba(86,180,232,.22);border-radius:14px;padding:14px;margin-bottom:12px">
+    <div style="background:var(--surface);border:1px solid rgba(86,180,232,.22);border-radius:var(--r-sm);padding:14px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <span class="svg-ic" style="display:inline-grid;place-items:center;color:var(--blue);width:16px;height:16px">${svgI('handshake')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--blue);font-weight:700;font-family:'Sometype Mono',monospace">Als Team</span>
       </div>
-      <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
+      <div style="display:flex;height:7px;border-radius:999px;overflow:hidden;background:var(--line);margin-bottom:6px">
         <div style="width:${teamWr}%;background:var(--acid)"></div>
         <div style="width:${100-teamWr}%;background:var(--red);opacity:.85"></div>
       </div>
@@ -69,15 +61,15 @@ function showH2H(idA, idB){
         <span style="color:var(--red);font-weight:700">${d.asTeam.g-d.asTeam.w} ${d.asTeam.g-d.asTeam.w === 1 ? 'Niederlage' : 'Niederlagen'}</span>
       </div>
       <div style="display:flex;gap:7px">
-        <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
+        <div style="flex:1;background:var(--bg2);border-radius:var(--r-xs);padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1">${teamGd}</div>
           <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Torbilanz</div>
         </div>
-        <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
+        <div style="flex:1;background:var(--bg2);border-radius:var(--r-xs);padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1;color:${teamEloCol}">${teamEloStr}</div>
           <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Elo zusammen</div>
         </div>
-        <button data-team="${esc(paarKey(idA, idB))}" style="flex:1.2;background:rgba(86,180,232,.1);border:1px solid rgba(86,180,232,.3);border-radius:9px;padding:8px;color:var(--blue);font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
+        <button data-team="${esc(paarKey(idA, idB))}" style="flex:1.2;background:rgba(86,180,232,.1);border:1px solid rgba(86,180,232,.3);border-radius:var(--r-xs);padding:8px;color:var(--blue);font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px">
           Zum Duo
           <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
         </button>
@@ -93,12 +85,12 @@ function showH2H(idA, idB){
   // der Name mit seinen Siegen, und die Leiste ist der Anteil [§C45].
   const vnA = pA.name.split(' ')[0], vnB = pB.name.split(' ')[0];
   const oppBlock = d.asOppForA.g ? `
-    <div style="background:var(--surface);border:1px solid rgba(167,139,250,.22);border-radius:14px;padding:14px;margin-bottom:12px">
+    <div style="background:var(--surface);border:1px solid rgba(167,139,250,.22);border-radius:var(--r-sm);padding:14px;margin-bottom:12px">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
         <span class="svg-ic" style="display:inline-grid;place-items:center;color:var(--purple);width:16px;height:16px">${svgI('crossedSwords')}</span>
         <span style="font-size:10px;text-transform:uppercase;letter-spacing:.14em;color:var(--purple);font-weight:700;font-family:'Sometype Mono',monospace">Als Gegner</span>
       </div>
-      <div style="display:flex;height:7px;border-radius:99px;overflow:hidden;background:var(--line);margin-bottom:6px">
+      <div style="display:flex;height:7px;border-radius:999px;overflow:hidden;background:var(--line);margin-bottom:6px">
         <div style="width:${oppWr}%;background:var(--acid)"></div>
         <div style="width:${100-oppWr}%;background:var(--red);opacity:.85"></div>
       </div>
@@ -107,11 +99,11 @@ function showH2H(idA, idB){
         <span style="color:var(--red);font-weight:700">${d.asOppForA.g-d.asOppForA.w} ${esc(vnB)}</span>
       </div>
       <div style="display:flex;gap:7px">
-        <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
+        <div style="flex:1;background:var(--bg2);border-radius:var(--r-xs);padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1">${oppGd}</div>
           <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Torbilanz</div>
         </div>
-        <div style="flex:1;background:var(--bg2);border-radius:9px;padding:8px;text-align:center">
+        <div style="flex:1;background:var(--bg2);border-radius:var(--r-xs);padding:8px;text-align:center">
           <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:14px;line-height:1;color:${oppEloCol}">${oppEloStr}</div>
           <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Elo für ${esc(vnA)}</div>
         </div>
@@ -154,9 +146,9 @@ function showH2H(idA, idB){
     <div style="text-align:center;margin-bottom:18px">
       <div style="font-size:10px;text-transform:uppercase;letter-spacing:.2em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">Direkter Vergleich</div>
       <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px">
-        <div data-detail="${esc(pA.id)}" style="cursor:pointer">${avBig(pA)}</div>
+        <div data-detail="${esc(pA.id)}" style="cursor:pointer">${avGr(pA, 60)}</div>
         <span class="svg-ic" style="color:var(--muted);width:18px;height:18px">${svgI('crossedSwords')}</span>
-        <div data-detail="${esc(pB.id)}" style="cursor:pointer">${avBig(pB)}</div>
+        <div data-detail="${esc(pB.id)}" style="cursor:pointer">${avGr(pB, 60)}</div>
       </div>
       <div style="font-family:'Archivo Black',sans-serif;font-size:18px;letter-spacing:-.02em;line-height:1.1;margin-top:12px">${esc(pA.name)} <span style="color:var(--muted);font-size:14px">vs</span> ${esc(pB.name)}</div>
       <div style="font-size:11px;color:var(--muted);margin-top:5px;font-family:'Sometype Mono',monospace">${d.total} ${d.total===1?'Partie':'Partien'} miteinander und gegeneinander</div>

@@ -367,8 +367,9 @@ function showDisziplin(tid, sid){
   // Unter den Zellen steht nur „2 von 8" (`kurz`): der ganze Satz steht im
   // Podest darüber, und im Blatt stand er dreimal untereinander [§C45].
   const beleg = reihe.length ? belegHtml({kurz:true,
+    name: eigene[0] ? pname(eigene[0].pid) : reihe[0] ? pname(reihe[0].pid) : '',
     ev: (eigene[0] && eigene[0].ev) || (reihe[0] && reihe[0].wert) || '',
-    zweiter: zweitMA && _belegIstQuote(zweitM.wert, zweitMA) ? {name:pname(zweitM.pid), q:zweitMA.k / zweitMA.n} : null
+    zweiter: zweitMA && _belegIstQuote(zweitM.wert, zweitMA) ? {name:pname(zweitM.pid), q:zweitMA.k / zweitMA.n, n:zweitMA.n} : null
   }) : '';
 
   // Was der Eintrag bringt, steht an seiner Zeile; Klasse, Art, die
@@ -427,7 +428,7 @@ function showDisziplin(tid, sid){
           const p = pmap()[r.pid];
           return `<div class="rvf" data-tplayer="${esc(r.pid)}">
             <span class="p num">${_chronPlatz(reihe, r) || ''}</span>
-            ${p ? avHtml(p, 'width:21px;height:21px;font-size:9px') : ''}
+            ${p ? avGr(p, 21) : ''}
             <span class="n">${esc(p ? p.name : '?')}</span>
             <span class="w num">${esc(_chronKurz(r.wert))}</span>
           </div>`;
@@ -501,9 +502,9 @@ function showChronicle(cid){
   const zweit = rang.find(r => !halterSet.has(r.pid)) || null;
   const zweitA = zweit ? belegAnteil(zweit.ev) : null;
   // Den ganzen Satz trägt die Zeile des Halters; unter den Zellen „k von n".
-  const beleg = rang.length ? belegHtml({kurz:true,
+  const beleg = rang.length ? belegHtml({kurz:true, name: h ? (h.pids || [h.pid]).map(pname).join(' & ') : '',
     ev: h ? h.ev : '',
-    zweiter: zweitA && _belegIstQuote(zweit.ev, zweitA) ? {name:pname(zweit.pid), q:zweitA.k / zweitA.n} : null,
+    zweiter: zweitA && _belegIstQuote(zweit.ev, zweitA) ? {name:pname(zweit.pid), q:zweitA.k / zweitA.n, n:zweitA.n} : null,
     verlauf: cid
   }) : '';
   // Der Weg weiter: ins Profil des Halters, mit seinem Namen auf dem Knopf.
@@ -536,7 +537,7 @@ function showChronicle(cid){
           const p = pmap()[r.pid];
           return `<div class="rvf" data-tplayer="${esc(r.pid)}">
             <span class="p num">${_chronPlatz(rang.map(x => ({v:x.wert})), {v:r.wert}) || i + 4}</span>
-            ${p ? avHtml(p, 'width:21px;height:21px;font-size:9px') : ''}
+            ${p ? avGr(p, 21) : ''}
             <span class="n">${esc(p ? p.name : '?')}</span>
             <span class="w num">${esc(_chronKurz(r.ev))}</span>
           </div>`;
@@ -574,7 +575,7 @@ function _rekordMeta(d, h){
 // es +58 %" stand unter einem Rekord, der Prozentpunkte zählt.
 function _chronKurz(ev){
   const s = String(ev || '').trim();
-  const m = s.match(/^([+\u2212-]?\d[^\s]*(?:\s?%(?:-Punkte)?)?)/);
+  const m = s.match(/^([+\u2212\u00b1-]?\d[^\s]*(?:\s?%(?:-Punkte)?)?)/);
   return m ? m[1] : s;
 }
 
@@ -724,7 +725,7 @@ function ligaRekordeHtml(weit){
     // Die Zahl und ihr Prozentzeichen bleiben zusammen: „47 statt 10“ stand
     // am Ende der Zeile und „% sonst“ allein in der nächsten.
     const ev = String(h.ev || '').replace(/(\d) %/g, '$1\u00a0%');
-    const m = ev.match(/^([+\u2212-]?\d[^\s]*(?:\s?%)?)\s+(.*)$/);
+    const m = ev.match(/^([+\u2212\u00b1-]?\d[^\s]*(?:\s?%)?)\s+(.*)$/);
     // Der Wert steht groß und links, der Rest des Belegs daneben: „6 %"
     // war fett in 13 px und damit nicht größer als der Name darüber.
     const beleg = m ? `<span class="rek-w num">${esc(m[1])}</span><span class="rek-ev">${esc(m[2])}</span>`
@@ -739,7 +740,7 @@ function ligaRekordeHtml(weit){
         <div class="rek-z1"><span class="rek-nt">${esc(d.name)}</span>
           <span class="rek-h">
             ${pids.map(pid => { const p = pmap()[pid];
-              return p ? avHtml(p, 'width:21px;height:21px;font-size:9px') : ''; }).join('')}
+              return p ? avGr(p, 21) : ''; }).join('')}
             <span class="rek-hn">${esc(_chronHolderNames(h))}</span>
           </span></div>
         <div class="rek-wz">${beleg}</div>
@@ -817,7 +818,7 @@ function ligaRekordeHtml(weit){
       <span class="rek-g-satz">${esc(g.def.satz || '')}${vergeben < g.liste.length
         ? ` · ${g.liste.length - vergeben} offen` : ''}</span>
       ${vorn.length ? `<span class="rek-g-vorn">${vorn.map(pid =>
-        `<span data-tplayer="${esc(pid)}">${avHtml(pmap()[pid], 'width:16px;height:16px;font-size:7px')}<b class="num">${n[pid]}</b></span>`).join('')}</span>` : ''}
+        `<span data-tplayer="${esc(pid)}">${avGr(pmap()[pid], 20)}<b class="num">${n[pid]}</b></span>`).join('')}</span>` : ''}
     </div>`;
   };
   return leiste + filter + sicht.map(g => kopfVon(g)
@@ -838,7 +839,7 @@ function ligaRekordeHtml(weit){
 // Lauf von dreizehn Siegen nicht von einer Quote zu unterscheiden.
 function _rekBildHtml(ev, zweiter){
   const t = String(ev || ''), zahl = s => {
-    const m = String(s || '').match(/^[+\u2212-]?(\d+(?:,\d+)?)/);
+    const m = String(s || '').match(/^[+\u2212\u00b1-]?(\d+(?:,\d+)?)/);
     return m ? parseFloat(m[1].replace(',', '.')) : null; };
   const w = zahl(t), z = zahl(zweiter);
   // Ein Lauf: so viele Glieder wie er lang ist. Matt, was der Zweite auch

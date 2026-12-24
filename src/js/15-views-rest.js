@@ -61,16 +61,6 @@ function vTeams(nurErgebnis=false){
   ];
 
   const pm=pmap();
-  const avPair=(idA,idB)=>{
-    const a=pm[idA], b=pm[idB];
-    const one=(p,offset)=>{
-      if(!p) return `<div style="width:32px;height:32px;border-radius:50%;background:var(--surface3);border:2px solid var(--surface);${offset?'margin-left:-9px':''}"></div>`;
-      const em=p.avatar_id?avatarEmoji(p.avatar_id):null;
-      if(em) return `<div style="width:32px;height:32px;border-radius:50%;background:var(--surface3);display:grid;place-items:center;font-size:15px;border:2px solid var(--surface);${offset?'margin-left:-9px':''}">${em}</div>`;
-      return `<div style="width:32px;height:32px;border-radius:50%;background:${avColor(p.id)};display:grid;place-items:center;font-size:11px;font-family:'Archivo Black',sans-serif;color:#0a0c0b;border:2px solid var(--surface);${offset?'margin-left:-9px':''}">${esc(initials(p.name))}</div>`;
-    };
-    return `<div style="display:flex;align-items:center;flex-shrink:0">${one(a,false)}${one(b,true)}</div>`;
-  };
 
   const gSim=getGlobalSim();
 
@@ -109,7 +99,7 @@ function vTeams(nurErgebnis=false){
       mainColor=gd>=0?'var(--acid)':'var(--red)';
     } else if(teamSort==='elo'){
       const eloGainTotal=Math.round(gSim.teamElo[keyTeam]||0);
-      mainValue=(eloGainTotal>=0?'+':'−')+Math.abs(eloGainTotal);
+      mainValue=mitVorz(eloGainTotal);
       mainColor=eloGainTotal>=0?'var(--acid)':'var(--red)';
     }
 
@@ -132,10 +122,10 @@ function vTeams(nurErgebnis=false){
     return `<div class="rrow tm-row${top ? ' tm-top' : ''}" data-team="${esc(t.ids.join('|'))}" style="--tm-rand:${borderColor}">
       <div class="tm-zeile">
         ${rankBlock}
-        ${avPair(t.ids[0],t.ids[1])}
+        ${duoAvHtml(t.ids,28)}
         <div class="tm-mitte">
           <div class="tm-name">${esc(t.ids.map(pname).join(' & '))}</div>
-          <div class="tm-bil num">${t.w}–${t.g-t.w} · ${gd>0?'+':gd<0?'−':'±'}${Math.abs(gd)} ${Math.abs(gd) === 1 ? 'Tor' : 'Tore'}</div>
+          <div class="tm-bil num">${t.w}–${t.g-t.w} · ${mitVorz(gd)} ${Math.abs(gd) === 1 ? 'Tor' : 'Tore'}</div>
           <div class="tm-bar"><i style="width:${(t.w/t.g*100).toFixed(1)}%"></i></div>
         </div>
         <div class="tm-wert" style="color:${i===0&&isTop&&teamSort==='wr'?'var(--gold)':mainColor}">${mainValue}</div>
@@ -200,47 +190,37 @@ function vHistory(){
     [...players].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${p.id}" ${histFilter===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
   
   // ── Die Partie im Verlauf [§C27] ─────────────────────────────────
-  // Beide Teams standen weiß und fett nebeneinander, der Stand grau in der
-  // Mitte: wer gewonnen hat, sah man erst an den Zahlen darunter. Die Regel
-  // `.mteam .won` suchte ein Kind und traf nie — die Klasse sitzt an
-  // `.mteam` selbst. Jetzt stehen Gesichter vor den Namen, der Sieger hell,
-  // der Verlierer leise, und im Stand leuchtet die Zahl des Siegers. Die
-  // Partien eines Tages stehen unter einem Tageskopf mit ihrer Zahl, wie im
-  // Feed, und die Zeile nennt nur noch die Uhrzeit. Die Gestaltung liegt im
-  // CSS; im Markup standen die Marken der Auszeichnungen als Inline-Stil
-  // [§C31].
+  // Links und rechts die Teams, dazwischen der Stand mit der Uhrzeit. Je
+  // Spieler eine Zeile: Gesicht, Name, was die Elo gewann oder verlor, und
+  // darunter seine Auszeichnungen. Jeder Name stand vorher dreimal auf der
+  // Karte (im Team, vor der Elo, an den Auszeichnungen), das zweite Gesicht
+  // lag auf dem ersten, und „bearbeiten" öffnete dasselbe Blatt wie ein
+  // Tippen auf die Karte. Der Sieger steht hell, der Verlierer leise, und
+  // im Stand leuchtet die Zahl des Siegers. Die Partien eines Tages stehen
+  // unter einem Tageskopf mit ihrer Zahl, wie im Feed.
   const proTag={};
   list.forEach(m=>{const k=tagKey(mts(m));proTag[k]=(proTag[k]||0)+1;});
   let tagVorher=null;
   const rows=paginatedList.map(m=>{
     const aWon=m.winner==='A';
-    const team=(ids,w,r)=>`<div class="mteam${r?' r':''} ${w?'won':'lost'}"><span class="mteam-av">${ids.map(id=>{const p=pmap()[id];return p?avHtml(p,'',{}):'';}).join('')}</span>`
-      +`<span class="mteam-n">${esc(pname(ids[0]))} & ${esc(pname(ids[1]))}</span></div>`;
-    const dl=ids=>ids.map(id=>{const d=(m.deltas||{})[id]||0;
-      return `<span><b>${esc(pname(id))}</b> <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></span>`;}).join('');
     const earned=badgesEarnedInMatch(m.id);
-    // Eine Marke je Spieler mit allen Zeichen darin. Mit einer Marke je
-    // Auszeichnung stand derselbe Name bis zu dreimal nebeneinander, und die
-    // Reihe brach in eine zweite Zeile.
     const jeKopf=new Map();
     earned.forEach(e=>{const l=jeKopf.get(e.playerId);if(l)l.push(e.badge);else jeKopf.set(e.playerId,[e.badge]);});
-    const badgeChips=earned.length?`<div class="mrow-bd">${[...jeKopf].map(([pid,bs])=>
-      `<span title="${esc(bs.map(b=>b.name).join(', '))}">${bs.map(b=>badgeIc(b,'12px')).join('')}<span>${esc(pname(pid).split(' ')[0])}</span></span>`
-    ).join('')}</div>`:'';
+    const team=(ids,w,r)=>`<div class="mteam${r?' r':''} ${w?'won':'lost'}">${ids.map(id=>{
+      const p=pmap()[id], d=Math.round((m.deltas||{})[id]||0), bs=jeKopf.get(id)||[];
+      return `<div class="mteam-p">${p?avGr(p,26):''}<div class="mteam-t"><span class="mteam-n">${esc(pname(id))} <span class="delta-v ${vorzTon(d)}">${mitVorz(d)}</span></span>${
+        bs.length?`<span class="mrow-bd" title="${esc(bs.map(b=>b.name).join(', '))}">${bs.map(b=>badgeIc(b,'12px')).join('')}</span>`:''}</div></div>`;}).join('')}</div>`;
     const k=tagKey(mts(m));
     const kopf=k!==tagVorher?`<div class="mtag"><b>${esc(datumFmt(mts(m),'wt'))}</b><span>${esc(datumFmt(mts(m),'tm'))}</span>`
       +`<em class="num">${proTag[k]} ${proTag[k]===1?'Partie':'Partien'}</em></div>`:'';
     tagVorher=k;
     return `${kopf}<div class="mrow" data-match="${m.id}">
-      <div class="mrow-top">
-        ${team([m.a1,m.a2],aWon,false)}
+      ${team([m.a1,m.a2],aWon,false)}
+      <div class="mrow-m">
         <div class="mscore num${aWon?'':' re'}" style="--n:${Math.round(100*m.score_a/((m.score_a+m.score_b)||1))}"><em class="${aWon?'w':''}">${m.score_a}</em><i>:</i><em class="${aWon?'':'w'}">${m.score_b}</em></div>
-        ${team([m.b1,m.b2],!aWon,true)}
+        <span class="mrow-zeit num">${datumFmt(mts(m),'uhr')}</span>
       </div>
-      <div class="mrow-bot"><div class="mdeltas">${dl([m.a1,m.a2,m.b1,m.b2])}</div></div>
-      ${badgeChips}
-      <div class="mrow-bot mrow-fuss"><span>${datumFmt(mts(m),'uhr')}</span>
-        <span data-delmatch="${m.id}" class="mrow-edit">${svgI('edit')} bearbeiten</span></div>
+      ${team([m.b1,m.b2],!aWon,true)}
     </div>`;
   }).join('');
 
@@ -304,8 +284,8 @@ function vMatch(){
     <div class="sval-hinweis">Zahl antippen, um sie direkt einzugeben</div>
     <div id="chanceSlot"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;margin:-4px 0 10px;gap:8px">
-      <button class="btn ghost" id="addPlayerBtn" style="width:auto;flex-shrink:0;padding:8px 14px;font-size:11px;border-radius:10px">+ Spieler anlegen</button>
-      <button class="btn ghost" id="shuffleBtn" style="width:auto;flex-shrink:0;padding:8px 14px;font-size:11px;border-radius:10px">Teams mischen</button>
+      <button class="btn ghost xs" id="addPlayerBtn">+ Spieler anlegen</button>
+      <button class="btn ghost xs" id="shuffleBtn">Teams mischen</button>
     </div>
     <div id="previewSlot"></div>
     <div class="btn-row" style="margin-top:4px">
@@ -356,9 +336,9 @@ function vSettings(){
         Hier lässt sich jederzeit eine eigene Kopie der Liga speichern, falls in der Cloud etwas verloren geht.
       </p>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
-        <button class="btn ghost" id="expXlsxBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('scroll')} Partien als Excel (.xlsx)</button>
-        <button class="btn ghost" id="expSaveBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('sichern')} Sicherung speichern (.json)</button>
-        <button class="btn ghost sm" id="expCsvBtn" style="width:100%;font-size:11px">Stattdessen als CSV</button>
+        <button class="btn ghost" id="expXlsxBtn">${svgI('scroll')} Partien als Excel (.xlsx)</button>
+        <button class="btn ghost" id="expSaveBtn">${svgI('sichern')} Sicherung speichern (.json)</button>
+        <button class="btn ghost sm" id="expCsvBtn" style="font-size:11px">Stattdessen als CSV</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:12px">
         <b style="color:var(--acid)">Excel</b> enthält alle ${tausender(matches.length)} Partien mit Namen, Positionen und Ergebnissen,
@@ -367,7 +347,7 @@ function vSettings(){
         Mit ihr lässt sich die Liga im Ernstfall wieder aufbauen.
       </p>
       <div style="height:1px;background:var(--line);margin:14px 0"></div>
-      <button class="btn" id="impBackupBtn" style="width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('hochladen')} Datei einspielen</button>
+      <button class="btn" id="impBackupBtn">${svgI('hochladen')} Datei einspielen</button>
       <p class="cfg-satz leise" style="margin-top:10px">
         Nimmt .xlsx, .csv und .json. Vorher zeigt eine Vorschau, was dazukommt.
         <b style="color:var(--acid)">Es wird nie etwas gelöscht oder überschrieben</b>, nur fehlende Partien kommen dazu.
@@ -382,7 +362,7 @@ function vSettings(){
           <div style="font-size:12px;color:var(--muted);margin-top:6px" id="hinweiseZahl">${hinweiseWeg().size
             ? (hinweiseWeg().size === 1 ? 'Eine' : hinweiseWeg().size) + ' auf diesem Gerät geschlossen'
             : 'Alle werden gezeigt'}</div></div>
-        <button class="btn ghost sm" id="hinweiseZurueckBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0" ${hinweiseWeg().size?'':'disabled'}>Alle wieder zeigen</button>
+        <button class="btn ghost xs" id="hinweiseZurueckBtn" ${hinweiseWeg().size?'':'disabled'}>Alle wieder zeigen</button>
       </div>
     </div>
 
@@ -390,7 +370,7 @@ function vSettings(){
       <div class="mini-label">Stand der App</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px">
         <div style="font-size:12px;color:var(--ink2);font-family:'Sometype Mono',monospace">${BUILD_VERSION}</div>
-        <button class="btn ghost sm" id="forceReloadBtn" style="width:auto;padding:7px 12px;font-size:11px;flex-shrink:0">Neu laden</button>
+        <button class="btn ghost xs" id="forceReloadBtn">Neu laden</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:10px">
         Neue Fassungen kommen von selbst. Fehlt etwas, hilft „Neu laden“.
@@ -401,7 +381,7 @@ function vSettings(){
     <div class="card cfg-tuer" style="margin-top:14px">
       <div class="mini-label">Feintuning</div>
       <p class="cfg-satz leise" style="margin-top:8px">Die Regler der Elo-Formel. Sie gelten für die ganze Liga und brauchen das Passwort.</p>
-      <button class="btn ghost" id="feintuningBtn" style="margin-top:12px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('lock')} Feintuning öffnen</button>
+      <button class="btn ghost" id="feintuningBtn" style="margin-top:12px">${svgI('lock')} Feintuning öffnen</button>
     </div>`;
   return `
     <div class="view-head"><h2>Einstellungen</h2></div>
@@ -479,7 +459,7 @@ function vSettings(){
         Sollen sie auch für alte Partien gelten, lassen sich alle neu berechnen.
         <b style="color:var(--red)">Dabei ändert sich die Elo jeder Partie.</b>
       </p>
-      <button class="btn" id="recalcBtn" style="margin-top:14px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px">${svgI('neuRechnen')} Alle Partien neu berechnen</button>
+      <button class="btn" id="recalcBtn" style="margin-top:14px">${svgI('neuRechnen')} Alle Partien neu berechnen</button>
     </div>
 
     ${players.filter(p=>p.hidden).length?`
@@ -489,10 +469,10 @@ function vSettings(){
         ${players.filter(p=>p.hidden).map(p=>`
           <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">
             <div style="display:flex;align-items:center;gap:10px">
-              ${avHtml(p,'width:32px;height:32px;font-size:11px')}
+              ${avGr(p, 32)}
               <span style="font-weight:600">${esc(p.name)}</span>
             </div>
-            <button data-unhide="${p.id}" class="btn ghost sm" style="width:auto;padding:7px 12px;font-size:11px">Einblenden</button>
+            <button data-unhide="${p.id}" class="btn ghost xs">Einblenden</button>
           </div>`).join('')}
       </div>
     </div>`:''}
@@ -590,7 +570,7 @@ function updatePreview(){
       <span class="dn">${esc(P[s.id].name)}
         <span class="chip ${s.pos}">${s.pos==='atk'?'STU':'ABW'}</span>
       </span>
-      <span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span>
+      <span class="delta-v ${vorzTon(d)}">${mitVorz(Math.round(d))}</span>
     </div>`;
   };
   // Die Siegchance steht schon unter dem Stand (_matchChanceHtml); hier

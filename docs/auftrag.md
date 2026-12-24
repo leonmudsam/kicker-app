@@ -99,6 +99,11 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   Insignium, keinen erfundenen Kranz [§C27].
 - Ein Stil über alle Reiter, Karten und Blätter: dasselbe Gold, dieselben
   Flächen, dieselben Bewegungen, ohne dass es langweilig wird [§C25, §C27].
+  Gesichter, Abschnittsköpfe, Knöpfe und Ecken gibt es je in einer Form
+  (`tests/einheit`).
+- Navigation bleibt, wo man war: „zurück“ schließt, was oben liegt, und die
+  Liste dahinter steht noch an derselben Stelle; aus der Eingabe führt es in
+  den Reiter, aus dem man kam.
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.

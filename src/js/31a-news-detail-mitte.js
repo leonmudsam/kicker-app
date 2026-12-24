@@ -27,7 +27,7 @@ function _ndMitteRoh(s){
     return `<div class="nd-section">Liga-Rekord · ${esc(CHRON_KINDS[def.kind].label)}</div>${row}
       <div class="nd-stat-row"><div class="nd-stat-label">Bedingung</div>
         <div class="nd-stat-val">${esc(def.cond)}</div></div>
-      <button class="btn ghost sm" data-chron="${esc(def.id)}" style="margin-top:12px;width:100%">Rekord öffnen</button>`;
+      <button class="btn ghost sm" data-chron="${esc(def.id)}" style="margin-top:12px">Rekord öffnen</button>`;
   }
   // ── Was der Rekord der Laufbahn bringt [§C34] ───────────────────
   // Auf einer Rekord-Karte stand nichts darüber, und wer den Grundwert
@@ -112,7 +112,7 @@ function _ndMitteRoh(s){
           ${/* Woraus der Wert der KARTE besteht — ihr gespeicherter Beleg,
                 nicht der von heute [§C33 „Und niemand davor"]. */ belegHtml({ev:d.ev, kurz:true})}
           ${rekordLaufbahn(d.rekordId)}
-          ${def ? `<button class="btn ghost sm" data-chron="${esc(def.id)}" style="margin-top:12px;width:100%">Rekord öffnen</button>` : ''}`;
+          ${def ? `<button class="btn ghost sm" data-chron="${esc(def.id)}" style="margin-top:12px">Rekord öffnen</button>` : ''}`;
       }
       // Die Monatschronik ist EINE Karte je Monat [§C33]. Im Blatt stehen
       // deshalb die Traeger, nicht ein einzelner Eintrag.
@@ -151,7 +151,7 @@ function _ndMitteRoh(s){
           + (podest ? `<div class="nd-section">Dieser Monat</div>${podest}` : '')
           + (erfuellt > 1 ? `<div class="tnote">${erfuellt} erfüllen die Bedingung in diesem Monat.</div>` : '')
           + beitrag
-          + `<button class="btn ghost sm" data-season-table="${esc(d.sid)}" style="margin-top:12px;width:100%">Ganze Tafel öffnen</button>`;
+          + `<button class="btn ghost sm" data-season-table="${esc(d.sid)}" style="margin-top:12px">Ganze Tafel öffnen</button>`;
       }
       // Der Tag, an dem die Monatstafel aufgeht. Sie zeigt die vorläufigen
       // Profileinträge und die echte Punktewirkung — dieselbe Zeile wie beim
@@ -174,7 +174,7 @@ function _ndMitteRoh(s){
             <span>Einträge in der Chronik</span></div>
           ${ids.length ? `<div class="nd-section">Tafel, Profil und Laufbahn</div>`
             + _ndChronikEbenen(d, undefined, ids, monatWert, 'bestand', '') : ''}
-          <button class="btn ghost sm" data-season-table="${esc(d.sid)}" style="margin-top:12px;width:100%">Ganze Tafel öffnen</button>`;
+          <button class="btn ghost sm" data-season-table="${esc(d.sid)}" style="margin-top:12px">Ganze Tafel öffnen</button>`;
       }
       case 'top_clash': {
         // v9.3: Ränge explizit — Platz 1 (Sieger) & Platz 2 (Verfolger),
@@ -530,7 +530,7 @@ function _ndMitteRoh(s){
           </div>
           ${eloChg !== null ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Elo-Veränderung</div>
-            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':'−'}${Math.abs(eloChg)}</div>
+            <div class="nd-stat-val ${vorzTon(eloChg)}">${mitVorz(eloChg)}</div>
           </div>` : ''}
           ${rankInfo ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Tabelle</div>
@@ -591,7 +591,7 @@ function _ndMitteRoh(s){
         return medaille + playersHtml + nemRow
           + (eloChg !== null ? `<div class="nd-stat-row">
             <div class="nd-stat-label">Elo aus dieser Partie</div>
-            <div class="nd-stat-val ${eloChg>=0?'pos':'neg'}">${eloChg>=0?'+':'−'}${Math.abs(eloChg)}</div></div>` : '')
+            <div class="nd-stat-val ${vorzTon(eloChg)}">${mitVorz(eloChg)}</div></div>` : '')
           + (matchHtml ? `<div class="nd-section">Die Partie</div>${matchHtml}` : '');
       }
       // Die gesammelten runden Marken eines Tages. Bei EINER Marke ist das
@@ -741,7 +741,7 @@ function _ndMitteRoh(s){
         let elo = null;
         try { elo = Math.round(((getGlobalSim() || {}).careerElo || {})[d.pid]); } catch(e){}
         return `<div class="nd-gwert ${d.delta >= 0 ? '' : 'rot'}">
-            <b>${d.delta>=0?'+':'−'}${Math.abs(d.delta)}</b><span>Elo an diesem Tag</span></div>
+            <b>${mitVorz(d.delta)}</b><span>Elo an diesem Tag</span></div>
           ${form.strip ? `<div class="nd-section">Die letzten Partien</div>
             <div class="nd-form-strip">${form.strip}</div>` : ''}
           ${elo ? `<div class="nd-stat-row"><div class="nd-stat-label">Stand jetzt</div>

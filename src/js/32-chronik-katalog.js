@@ -1656,7 +1656,7 @@ const DISZIPLINEN = [
       wie:'Es zählt, wie wenig die Tordifferenz von Sturmspiel zu Sturmspiel schwankt. Ob sie hoch oder niedrig ist, spielt keine Rolle.',
       cond:'Gleichmäßigste Tordifferenz im Sturm, ab 40 Sturmspielen',
       val:p => (p.atkSd != null && p.atkG >= 40) ? -p.atkSd : null,
-      ev:p => `${komma(p.atkSd)} Tore Streuung im Sturm · Schnitt ${p.atkMit >= 0 ? '+' : '−'}${komma(Math.abs(p.atkMit))} in ${p.atkG} Partien`
+      ev:p => `${komma(p.atkSd)} Tore Streuung im Sturm · Schnitt ${mitVorz(p.atkMit, 1)} in ${p.atkG} Partien`
     }},
 
   {id:'bedrock', name:'Das Fundament', short:'Statik', ic:'baseLine', tone:'blue',
@@ -1668,7 +1668,7 @@ const DISZIPLINEN = [
       wie:'Es zählt, wie wenig die Tordifferenz von Abwehrspiel zu Abwehrspiel schwankt. Ob sie hoch oder niedrig ist, spielt keine Rolle.',
       cond:'Gleichmäßigste Tordifferenz in der Abwehr, ab 40 Abwehrspielen',
       val:p => (p.defSd != null && p.defG >= 40) ? -p.defSd : null,
-      ev:p => `${komma(p.defSd)} Tore Streuung in der Abwehr · Schnitt ${p.defMit >= 0 ? '+' : '−'}${komma(Math.abs(p.defMit))} in ${p.defG} Partien`
+      ev:p => `${komma(p.defSd)} Tore Streuung in der Abwehr · Schnitt ${mitVorz(p.defMit, 1)} in ${p.defG} Partien`
     }},
 
   {id:'unruffled', name:'Der Unaufgeregte', short:'Ruhe', ic:'flatWave', tone:'acid',

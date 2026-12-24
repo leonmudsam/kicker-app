@@ -7,7 +7,7 @@
      drei Kacheln verschieden breit stünden. */
   .wk-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
     gap:7px;margin-bottom:14px}
-  .wk-hl{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  .wk-hl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
     padding:9px 9px 10px;min-width:0;position:relative;overflow:hidden;cursor:pointer;transition:.16s}
   .wk-hl:active{transform:scale(.985);background:var(--surface2)}
   /* Das Symbol steht in der Kopfzeile, nicht in der Ecke: auf einem Drittel

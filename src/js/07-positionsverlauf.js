@@ -251,7 +251,7 @@ function _posvTabelle(data){
     return `<div class="posv-row${_posvJetzt(data, id) === 1 ? ' eins' : ''}" data-pid="${esc(id)}" style="--k:${k};--c:${data.colorOf[id] || '#888'}">`
       + `<b class="posv-pl num">${_posvJetzt(data, id)}.</b>${pm[id] ? avHtml(pm[id], '', {px:26}) : ''}`
       + `<span class="posv-nm">${esc((pm[id] || {}).name || '?')}</span>${_posvSpark(data, id)}${bew}`
-      + `<span class="posv-elo num">${elo === undefined ? '–' : Math.round(elo)}</span></div>`;
+      + `<span class="posv-elo num">${elo === undefined ? '–' : mitMinus(Math.round(elo))}</span></div>`;
   }).join('')}</div>`;
 }
 
@@ -277,7 +277,7 @@ function _renderPosvDetail(el, data, hlId){
       <i class="posv-dk-c" style="background:${data.colorOf[hlId] || '#888'}"></i></div>`
     + rcpZahlenHtml([
         {v:jetzt + '.', l:'Platz', ton:jetzt === 1 ? 'gold' : ''},
-        {v:elo === undefined ? '–' : String(Math.round(elo)), l:'Elo'},
+        {v:elo === undefined ? '–' : mitMinus(Math.round(elo)), l:'Elo'},
         {v:s.wins + '–' + s.losses, l:'Bilanz'},
         {v:s.games ? Math.round(s.wins / s.games * 100) + ' %' : '–', l:'Siegquote'},
         {v:best + '.', l:'Bester Platz'},
@@ -372,7 +372,7 @@ function showPositionHistory(seasonId, wahlOffen){
 
   const headerDate = new Date().toLocaleString('de-DE',{hour:'2-digit',minute:'2-digit'});
   const subInfo = data.isCurrent
-    ? `${sLabel} · Tag ${data.lastDay} von ${data.totalDays}`
+    ? `${sLabel}, Tag\u00A0${data.lastDay}\u00A0von\u00A0${data.totalDays}`
     : `${sLabel} · Saison abgeschlossen`;
   const n = (data.spielTage || []).length;
   // Die Tage an der Spitze als Balken — dasselbe Bauteil wie im

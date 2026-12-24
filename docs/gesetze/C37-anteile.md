@@ -4,6 +4,7 @@
 
 - Ein Anteil misst gegen die Teilmenge, um die es geht, nicht gegen alle Partien: enge Partien beim Pechvogel und Clutch-Player (`agg.clutch`), enge Partien des Duos bei den Glückspilzen, die Pleiten beim Zirkus, die Außenseiter-Partien beim Underdog-Held.
 - Auf der Kachel steht „x von y", nicht nur der Anteil.
+- Platz 2 und 3 zählen nur in der vorderen Hälfte der Wertung (`awRang`), in Profil und Duo-Blatt: sonst trägt dasselbe Paar in einer kleinen Liga den dritten Platz oben und den dritten Platz unten.
 - Die Mindestzahlen passen zum Zeitraum Saison und Woche und stehen an einer Stelle (`AW_MIN`, keine über fünf); die Erklärung (`AWARD_META.why`) liest ihre Zahl aus `AW_MIN`.
 
 ## Stellen
@@ -12,7 +13,7 @@
 
 ## Prüfung
 
-`tests/tafel` prüft Schwellen und Nenner der Awards und was nach einer vollen Woche leer bleibt.
+`tests/rechnen` prüft, dass niemand zugleich vorn und hinten steht. `tests/tafel` prüft Schwellen und Nenner der Awards und was nach einer vollen Woche leer bleibt.
 
 ## Herleitung
 
@@ -50,3 +51,6 @@ Pechvogel zählte laut Text gegen alle Partien, und der Carry-King nannte
 schwächsten der vier zählt. Die Zahl kommt jetzt aus `AW_MIN` selbst, auch
 die der Positionswertungen (`AW_MIN.position`), die als blanke 2 an vier
 Stellen stand.
+**Und ein dritter Platz von fünf ist keiner.** Das Duo-Blatt nannte ein Paar
+„Bestes Team, Platz 3“ und darunter „Schlechtestes Team, Platz 3“: es war
+das mittlere von fünf.

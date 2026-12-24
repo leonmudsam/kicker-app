@@ -329,7 +329,7 @@ function _feldSichtbar(sofort){
   const el = document.activeElement, vv = window.visualViewport;
   if(!el || !vv || !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && _FELD_TEXT.test(el.type || 'text')))) return;
   const blatt = el.closest('#sheet');
-  if(el.closest('#settingsLockOverlay')) return;
+  if(el.closest('.dlg-bg')) return;
   const r = el.getBoundingClientRect();
   const oben = vv.offsetTop + (blatt ? 12 : 84), unten = vv.offsetTop + vv.height - 16;
   if(r.top >= oben && r.bottom <= unten) return;
@@ -757,16 +757,10 @@ document.getElementById('bpBg').addEventListener('click', (e) => {
   if(e.target.id === 'bpBg') closeBadgePopover();
 });
 document.addEventListener('keydown', (e) => {
-  if(e.key === 'Escape'){
-    // Was oben liegt, schließt zuerst: die Auszeichnung liegt über der
-    // Story, aus deren Blatt sie aufging [§8.5].
-    const bpBg = document.getElementById('bpBg');
-    if(bpBg && bpBg.classList.contains('show')){
-      closeBadgePopover();
-      return;
-    }
-    const ndBg = document.getElementById('ndBg');
-    if(ndBg && ndBg.classList.contains('show')) closeNewsDetail();
-  }
+  // Escape geht denselben Schritt zurück wie die Zurück-Taste [§4.3], was
+  // oben liegt zuerst. Vorher schloss es nur Story und Auszeichnung; ein
+  // Blatt oder eine Frage blieb am Rechner einfach stehen. Den Reiter
+  // wechselt es nicht, und ein Feld, das Escape selbst braucht, behält es.
+  if(e.key === 'Escape' && !e.defaultPrevented && _fensterOffen()) _zurueckSchritt();
 });
 

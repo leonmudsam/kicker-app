@@ -339,7 +339,7 @@ function _einblickNetz(){
 // jetzt aus der Tafel, auf ein Duo aus ihr oder von seiner Linie.
 function _netzTafel(duos, id){
   const nach = duos.slice().sort((a, b) => b[1] - a[1]);
-  const zahl = v => `<b class="num ${v > 3 ? 'w' : v < -3 ? 'l' : 'm'}">${v <= -.05 ? '−' : v >= .05 ? '+' : '±'}${Math.abs(v).toFixed(1).replace('.', ',')}</b>`;
+  const zahl = v => `<b class="num ${v > 3 ? 'w' : v < -3 ? 'l' : 'm'}">${mitVorz(v, 1)}</b>`;
   if(id) return `<div class="netz-k" data-detail="${esc(id)}"><b>${esc(pname(id))}</b><small>Zum Profil</small>${svgI('chevron')}</div>`
     + `<div class="netz-d">${nach.map(([k, v]) => { const p = k.split('|').find(x => x !== id);
       return `<span data-team="${esc(k)}">${rcpAvHtml(p, 20, {})}<i>${esc(pname(p))}</i>${zahl(v)}</span>`; }).join('')}</div>`;

@@ -23,6 +23,7 @@
 // Datei verteilt.
 const AW_MIN = {
   teamSpiele: 3,     // Team-Durchschnitte (Betonmauer, Kaeseteller)
+  teamBilanz: 2,     // Partien eines Duos für Bestes und Schlechtestes Team
   teamEnge: 2,       // enge Team-Partien (Gluueckspilze)
   teamUnter: 2,      // Underdog-Partien eines Duos (Giant Slayer)
   teamPleiten: 2,    // Pleiten eines Duos (Zirkus)
@@ -32,7 +33,8 @@ const AW_MIN = {
   spielerSaldo: 5,   // Tor-Saldo je Spiel — ein 10:0 verzerrt sonst zu stark
   enge: 2,           // enge Partien eines Spielers (Clutch, Pechvogel)
   favorit: 3,        // Partien als Favorit (Favoriten-Versager)
-  unter: 2           // Partien als Aussenseiter (Underdog-Held)
+  unter: 2,          // Partien als Aussenseiter (Underdog-Held)
+  staerkster: 2      // Partien als Stärkster der vier (Leitwolf)
 };
 
 function awardRankings(period, sid){return getCachedAwardRankings(period, sid);}
@@ -302,7 +304,7 @@ function _awardRankingsUncached(period, sid){
   
   // ═══ ABGELEITETE AWARDS ═══
   const mvt=Object.entries(agg.tElo).map(([k,v])=>({ids:k.split('|'),v,g:agg.tGames[k]||0}))
-    .filter(x=>x.g>=2).sort((a,b)=>b.v-a.v);
+    .filter(x=>x.g>=AW_MIN.teamBilanz).sort((a,b)=>b.v-a.v);
   
   const scorer=Object.entries(agg.atkGoals).filter(([,v])=>v>0).map(([id,v])=>({id,v,g:agg.atkGoalGames[id],avg:v/agg.atkGoalGames[id]})).filter(x=>x.g>=AW_MIN.position).sort((a,b)=>b.avg-a.avg||b.v-a.v);
   const wall=Object.entries(agg.defConceded).filter(([id])=>agg.defGames_[id]!==0).map(([id,v])=>({id,v,g:agg.defGames_[id]||1}))
@@ -421,7 +423,7 @@ function _awardRankingsUncached(period, sid){
         pct: p.g / denom              // Sortier-Wert
       };
     })
-    .sort((a,b) => b.pct - a.pct);
+    .sort((a,b) => b.pct - a.pct || b.g - a.g);
   
   // ═══ CLUTCH ═══
   const clutchList=Object.entries(agg.clutch).filter(([,v])=>v.g>=AW_MIN.enge)
@@ -431,7 +433,7 @@ function _awardRankingsUncached(period, sid){
   const carryList=_computeCarry(ms, agg.snapMap);
   const soloList=_computeSolo(ms, agg.snapMap, dabei);
   const formtief=_computeFormtief(ms, dabei);
-  const worstTeam=[...teamStatsFromMatches(ms)].filter(t=>t.g>=2).sort((a,b)=>(a.w/a.g)-(b.w/b.g));
+  const worstTeam=[...teamStatsFromMatches(ms)].filter(t=>t.g>=AW_MIN.teamBilanz).sort((a,b)=>(a.w/a.g)-(b.w/b.g));
   const bestDuo=[...teamStatsFromMatches(ms)].sort((a,b)=>b.g-a.g);
   const onFire=currentStreaks(ms,true);
   const coldStreak=currentStreaks(ms,false);
@@ -608,7 +610,7 @@ function _awardRankingsUncached(period, sid){
         pct: r.g / denom              // Sortier-Wert: Quote der Rivalität
       };
     })
-    .sort((a,b) => b.pct - a.pct);
+    .sort((a,b) => b.pct - a.pct || b.g - a.g);
 
   // ════════════════════════════════════════════════════════════════════
   // FILTER für ALLE Award-Listen (zentral, konsistent)
@@ -705,7 +707,7 @@ function _computeSolo(ms, snapMap, dabei){
       });
     });
   }
-  return Object.entries(result).filter(([,v])=>v.g>=2)
+  return Object.entries(result).filter(([,v])=>v.g>=AW_MIN.staerkster)
     .map(([id,v])=>({id,wr:v.w/v.g,g:v.g,w:v.w})).sort((a,b)=>b.wr-a.wr||b.g-a.g);
 }
 
@@ -812,7 +814,7 @@ function _computeZirkus(ms){
       return { ...z, g, pct: g>0 ? z.v / g : 0 };
     })
     .filter(z => z.g >= AW_MIN.teamPleiten && z.v >= 1)
-    .sort((a,b) => b.pct - a.pct);
+    .sort((a,b) => b.pct - a.pct || b.g - a.g);
 }
 
 function _computeBarstelle(ms){
@@ -1006,7 +1008,6 @@ function _vAwardsCore(){
     html += `<div class="aw-sect gold">
       <span class="aw-sect-dot"></span>
       <span>Award-Sammler</span>
-      <span class="aw-sect-line"></span>
     </div>
     <div class="podest">${_slot(1,false)}${_slot(0,true)}${_slot(2,false)}</div>`;
   }
@@ -1017,7 +1018,6 @@ function _vAwardsCore(){
     html += `<div class="aw-sect ${iconCol}">
       <span class="aw-sect-dot"></span>
       <span>${title}</span>
-      <span class="aw-sect-line"></span>
     </div>` + awVitrineHtml(cards, iconCol);
   };
   // Eine Kachel je Award. OHNE_LEER: eine Serie, die gerade niemand hat,
@@ -1135,7 +1135,7 @@ const AW_IC = {
 //   why   — Knappe Erklärung (1 Satz, idealerweise inkl. Mindestschwellen)
 const AWARD_META={
   wins:        {title:'Meiste Siege',          cls:'gold',  why:`Die meisten gewonnenen Partien im Zeitraum.`},
-  mvt:         {title:'Bestes Team',           cls:'gold',  why:`Das Duo, das im Zeitraum zusammen die meisten Elo-Punkte geholt hat. Ab 2 gemeinsamen Partien.`},
+  mvt:         {title:'Bestes Team',           cls:'gold',  why:`Das Duo, das im Zeitraum zusammen die meisten Elo-Punkte geholt hat. Ab ${AW_MIN.teamBilanz} gemeinsamen Partien.`},
   streaks:     {title:'Längste Siegesserie',   cls:'acid',  why:`Die meisten Siege in Folge im Zeitraum.`},
   onFire:      {title:'On Fire',               cls:'acid',  why:`Die längste Siegesserie, die gerade noch läuft.`},
   scorer:      {title:'Torjäger',              cls:'orange',why:`Die meisten Tore je Partie im Sturm. Ab ${AW_MIN.position} Sturmpartien.`},
@@ -1154,12 +1154,12 @@ const AWARD_META={
   lossStreaks: {title:'Längste Pleitenserie',cls:'red', why:`Die meisten Niederlagen in Folge im Zeitraum.`},
   worstAtk:    {title:'Zahnloser Stürmer',     cls:'red',   why:`Die wenigsten Tore je Partie im Sturm. Ab ${AW_MIN.position} Sturmpartien.`},
   worstDef:    {title:'Löchrigste Abwehr',     cls:'red',   why:`Die meisten Gegentore je Partie in der Abwehr. Ab ${AW_MIN.position} Abwehrpartien.`},
-  worstTeam:   {title:'Schlechtestes Team',    cls:'red',   why:`Das Duo mit der niedrigsten Siegquote. Ab 2 gemeinsamen Partien.`},
+  worstTeam:   {title:'Schlechtestes Team',    cls:'red',   why:`Das Duo mit der niedrigsten Siegquote. Ab ${AW_MIN.teamBilanz} gemeinsamen Partien.`},
   showmaster:  {title:'Showmaster',            cls:'gold',  why:`Die meisten 10:0-Siege im Zeitraum.`},
   // Leitwolf und nicht Einzelkämpfer: so heißt der Liga-Rekord, der den
   // Rückgang der Mitspielerstärke misst. Eine andere Frage, und zwei
   // Einträge unter einem Namen waren nicht auseinanderzuhalten.
-  solo:        {title:'Leitwolf',              cls:'acid',  why:`Die höchste Siegquote in Partien, in denen man vor dem Anpfiff der Stärkste der vier war. Ab 2 solchen Partien.`},
+  solo:        {title:'Leitwolf',              cls:'acid',  why:`Die höchste Siegquote in Partien, in denen man vor dem Anpfiff der Stärkste der vier war. Ab ${AW_MIN.staerkster} solchen Partien.`},
   formtief:    {title:'Formtief',              cls:'red',   why:`Der größte Abstand zwischen dem höchsten und dem aktuellen Elo-Stand innerhalb einer Saison.`},
   zirkus:      {title:'Zirkus',                cls:'red',   why:`Das Duo, bei dem die meisten Niederlagen hoch ausfallen (ab 5 Toren Unterschied), gemessen an allen Niederlagen. Ab ${AW_MIN.teamPleiten} Niederlagen.`},
   baustelle:   {title:'Baustelle',             cls:'red',   why:`Das Duo mit der längsten gemeinsamen Niederlagenserie.`},
@@ -1201,6 +1201,8 @@ const AWARD_META={
 //   gegner   zwei Spieler, die sich gegenüberstehen — kein Duo
 const _awPz = v => Math.round(v * 100) + '\u00A0%';
 const _awN = (n, eins, viele) => n === 1 ? eins : viele;
+// „Als Gegner" entscheidet bei gleicher Quote die Zahl der Duelle: drei von
+// drei standen als Erzfeinde vor sieben von sieben, und beide hießen Platz 1.
 const _awSieger = x => x.m.winner === 'A' ? [x.m.a1, x.m.a2] : [x.m.b1, x.m.b2];
 const AW_WERT = {
   wins:        {l:R=>R.winsList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg','Siege'), b:x=>'aus '+x.g+' Partien'},
@@ -1212,19 +1214,19 @@ const AW_WERT = {
                 b:x=>x.v+' von '+x.n+' als Player of the Week', f:x=>x.q},
   dayKing:     {l:R=>R.dayKingList||[], s:x=>Math.round(x.q*1000), z:x=>_awPz(x.q), e:()=>'der eigenen Spieltage',
                 b:x=>x.v+' von '+x.n+' als Player of the Day', f:x=>x.q},
-  mvt:         {l:R=>R.mvt, s:x=>Math.round(x.v), z:x=>(Math.round(x.v)>=0?'+':'−')+Math.abs(Math.round(x.v)), e:()=>'Elo zusammen', b:x=>x.g+' Partien zusammen'},
+  mvt:         {l:R=>R.mvt, s:x=>Math.round(x.v), z:x=>mitVorz(Math.round(x.v)), e:()=>'Elo zusammen', b:x=>x.g+' Partien zusammen'},
   bestDuo:     {l:R=>R.bestDuo, s:x=>x.g, z:x=>x.g, e:()=>'Partien zusammen', b:x=>x.w+' davon gewonnen', gilt:x=>x.g>=2},
   unstoppable: {l:R=>R.unstoppableList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg in Folge','Siege in Folge'), lauf:true},
   concreteWall:{l:R=>R.concreteWallList, s:x=>-Math.round(x.v*100), z:x=>'Ø '+komma(x.v,2), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Partien zusammen', f:x=>x.v},
   luckyCharm:  {l:R=>R.luckyCharmList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'Ein-Tor-Partien gewonnen', b:x=>x.wins+' von '+x.games+' Partien', f:x=>x.v},
   giantSlayer: {l:R=>R.giantSlayerList, s:x=>Math.round(x.v*1000), z:x=>_awPz(x.v), e:()=>'Siegquote gegen Stärkere', b:x=>x.wins+' von '+x.games+' Partien gewonnen', f:x=>x.v},
   favoritenschreck:{l:R=>R.favoritenschreckList, s:x=>x.v, z:x=>x.v, e:()=>'Elo überwunden', b:x=>standFuer(x.m)+' am '+datumFmt(x.m.created_at, 'tmx')},
-  rivalry:     {l:R=>R.rivalryList, ids:x=>[...x.idsA, ...x.idsB], s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Duelle', f:x=>x.pct},
+  rivalry:     {l:R=>R.rivalryList, ids:x=>[...x.idsA, ...x.idsB], s:x=>Math.round(x.pct*1000)+x.g/1e4, z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Duelle', f:x=>x.pct},
   scorer:      {l:R=>R.scorer, s:x=>Math.round(x.avg*10), z:x=>'Ø '+komma(x.avg,1), e:()=>'Tore je Partie', b:x=>'aus '+x.g+' Sturm\u00adpartien', f:x=>x.avg},
   wall:        {l:R=>R.wall, s:x=>-Math.round(x.v/x.g*10), z:x=>'Ø '+komma(x.v/x.g,1), e:()=>'Gegentore je Partie', b:x=>'aus '+x.g+' Abwehr\u00adpartien', f:x=>x.v/x.g},
   ice:         {l:R=>R.iceList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg zu null','Siege zu null'), b:()=>'in der Abwehr', gilt:x=>x.v>=1},
-  plusMinus:   {l:R=>R.plusMinusList, s:x=>Math.round(x.v*10), z:x=>{ const v=Math.round(x.v*10)/10; return 'Ø '+(v>=0?'+':'−')+komma(Math.abs(v), 1); }, e:()=>'Torbilanz je Partie', b:x=>x.gf+':'+x.ga+' aus '+x.g+' Partien', f:x=>x.v},
-  endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000), z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Begeg\u00adnungen', f:x=>x.pct},
+  plusMinus:   {l:R=>R.plusMinusList, s:x=>Math.round(x.v*10), z:x=>{ const v=Math.round(x.v*10)/10; return 'Ø '+mitVorz(v, 1); }, e:()=>'Torbilanz je Partie', b:x=>x.gf+':'+x.ga+' aus '+x.g+' Partien', f:x=>x.v},
+  endgegner:   {l:R=>R.endgegner, gegner:true, s:x=>Math.round(x.pct*1000)+x.g/1e4, z:x=>_awPz(x.pct), e:()=>'als Gegner', b:x=>x.g+' Begeg\u00adnungen', f:x=>x.pct},
   clutch:      {l:R=>R.clutchList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote in engen Partien', b:x=>x.w+' von '+x.g+' engen Partien gewonnen', f:x=>x.wr},
   carryKing:   {l:R=>R.carryList, s:x=>x.v, z:x=>x.v, e:x=>_awN(x.v,'Sieg mit dem Schwächsten','Siege mit dem Schwächsten'), gilt:x=>x.v>=1},
   solo:        {l:R=>R.soloList, s:x=>Math.round(x.wr*100), z:x=>_awPz(x.wr), e:()=>'Siegquote als Stärkster', b:x=>x.w+' von '+x.g+' Partien gewonnen', f:x=>x.wr},
@@ -1265,13 +1267,15 @@ function awTop(key, R){
 }
 // Der Platz eines Eintrags (0-basiert, gleichauf teilt) unter den ersten
 // drei — oder null. Dieselbe Zählung für Profil, Duo-Blatt und Award-Blatt.
+// Platz 2 und 3 zählen nur in der vorderen Hälfte der Wertung: unter fünf
+// Duos stand dasselbe Paar als drittbestes und als drittschlechtestes da.
 function awRang(key, R, trifft){
-  const l = awListe(key, R), w = AW_WERT[key];
+  const l = awListe(key, R), w = AW_WERT[key], haelfte = Math.floor(l.length / 2);
   let rang = 1;
   for(let i = 0; i < Math.min(l.length, 10); i++){
     if(w.einzeln) rang = i + 1;
     else if(i > 0 && w.s(l[i]) !== w.s(l[i-1])) rang = i + 1;
-    if(rang > 3) break;
+    if(rang > 3 || (rang > 1 && rang > haelfte)) break;
     if(trifft(l[i])) return {rang:rang - 1, x:l[i]};
   }
   return null;

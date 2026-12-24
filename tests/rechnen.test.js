@@ -1072,14 +1072,19 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
     const [b1, b2, n1, b3] = JSON.parse(b);
     ok(b1.best && b1.best.mid === 'b' && b1.worst && b1.worst.mid === 'c',
       'Bester und schwächster Partner erst ab fünf gemeinsamen: ' + JSON.stringify(b1));
+    // Dasselbe Duo stand als drittbestes und als drittschlechtestes von fünf da [§C37].
+    const plaetze = JSON.parse(K(`JSON.stringify([1, 2, 3, 4, 5, 6, 12].map(n => {
+      const l = Array.from({length:n}, (_, i) => ({ids:['a' + i, 'b' + i], w:i, g:20}));
+      return l.filter(x => awRang('worstTeam', {worstTeam:l}, y => y === x)).length; }))`));
+    ok(plaetze.join() === '1,1,1,2,2,3,3', 'Platz 2 und 3 zählen nur in der vorderen Hälfte einer Wertung: ' + plaetze.join(' '));
     ok(!b2.best && !b2.worst && b2.n === 1, 'Mit nur einem Kandidaten gibt es weder besten noch schwächsten Partner: ' + JSON.stringify(b2));
     ok(n1.nemesis && n1.nemesis.oid === 'a' && n1.favorite && n1.favorite.oid === 'b',
       'Angstgegner und Lieblingsgegner nach derselben Schwelle: ' + JSON.stringify(n1));
   ok(!b3.best && !b3.worst && b3.n === 2, 'Mit gleicher Quote bei allen ist keiner der beste und keiner der schwächste: ' + JSON.stringify(b3));
   // Eine leere Karte zeigte nur „–“.
   const leer = require('fs').readFileSync(require('./ziel.js'), 'utf8');
-  ok(leer.includes('noch keiner') && leer.includes('nur einer') && leer.includes('const leerBez'),
-    'Eine leere Beziehungskarte sagt, woran es liegt und ab wann sie sich füllt');
+  ok(leer.includes('noch keiner') && leer.includes('Einziger Partner') && leer.includes('Einziger Gegner') && leer.includes('const leerBez'),
+    'Kommt nur einer in Frage, steht er mit Namen da; eine leere Beziehungskarte sagt, woran es liegt');
   }
   {
     // „gemeinsame Begegnungen" zählte im Direktvergleich Partien miteinander

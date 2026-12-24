@@ -33,7 +33,7 @@
    `!important`, weil `avHtml` das Maß am Element setzt. */
 .sz-w{position:absolute;transform:translate(-50%,-50%)}
 .sz-w .rav{--rav:var(--g)!important}
-.sp-fk .sz-w .av{width:calc(var(--rav)*.46);height:calc(var(--rav)*.46);font-size:calc(var(--rav)*.155);box-shadow:none}
+.sp-fk .sz-w .av{width:calc(var(--rav)*.46);height:calc(var(--rav)*.46);font-size:max(8px,calc(var(--rav)*.155));box-shadow:none}
 .sz-m{font:600 11.5px 'Space Grotesk',sans-serif;fill:var(--ink2)}
 .sz-n{font-family:'Archivo Black','Arial Black',sans-serif;letter-spacing:-.03em}
 .sz-e{font-family:'Space Grotesk',sans-serif;font-weight:700}

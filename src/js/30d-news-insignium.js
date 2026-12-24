@@ -264,12 +264,11 @@ function _ndInsTagBlatt(s){
     const delta = Math.round(Number(w.nach) || 0) - Math.round(Number(w.vor) || 0);
     if(!delta) return '';
     const q = _ndWirkungQuellen(pid, w, tagMs);
-    const vz = v => (v < 0 ? '\u2212' : '+') + Math.abs(v);
     const teile = q ? [[q.mon, 'Monatschroniken'], [q.rek, 'Rekorden'], [q.aus, 'Auszeichnungen']]
       .map(([v, t]) => [Math.round(v), t]).filter(([v]) => v) : [];
     const rest = teile.length === 1 ? `aus ${teile[0][1]}`
-      : teile.map(([v, t]) => `${vz(v)} aus ${t}`).join(' · ');
-    return `<div class="ni-bw-q"><b class="num${delta < 0 ? ' r' : ''}">${vz(delta)} Prestige</b>${rest ? `<span>${esc(rest)}</span>` : ''}</div>`;
+      : teile.map(([v, t]) => `${mitVorz(v)} aus ${t}`).join(' · ');
+    return `<div class="ni-bw-q"><b class="num${delta < 0 ? ' r' : ''}">${mitVorz(delta)} Prestige</b>${rest ? `<span>${esc(rest)}</span>` : ''}</div>`;
   };
   const weg = l.filter(x => pm[x.pid]).map(x => `<div class="ni-bw">${rcpAvHtml(x.pid, 20, {})}`
     + `<b>${esc(pm[x.pid].name)}</b><span>${esc(_insLageName(x.vor))} → ${esc(_insLageName(x.nach))}</span></div>`

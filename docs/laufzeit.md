@@ -124,7 +124,10 @@ einmal verbraucht) und `_zurueckPlan` (der Zeitgeber des Abgleichs, siehe
 Takt). Der Eintrag liegt genau dann im Verlauf, wenn es etwas gibt, wohin
 „zurück" führt: ein Dialog, ein Popover, eine Story, ein Blatt oder ein
 anderer Reiter als die Liga. Ein Neuladen auf dem alten Eintrag ersetzt ihn
-(`replaceState`); sonst wird nichts zurückgesetzt.
+(`replaceState`); sonst wird nichts zurückgesetzt. `_herkunft` merkt den
+Reiter und seine Scrollstelle, aus dem „+" oder das Zahnrad führte, damit
+„zurück" wieder dort endet; ein Tippen auf einen Reiter vergisst sie. Die
+Scrollstelle stellt nie der Browser wieder her (`scrollRestoration`).
 
 Der Stapel der Blätter (`16-sheet-infra.js`, [§6.1]): `_sheetStack` hält je
 Ebene darunter, wie sie sich neu öffnet, wie weit sie gescrollt war und ihren

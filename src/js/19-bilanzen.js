@@ -11,11 +11,6 @@ function showPlayerH2HList(playerId){
   const h2hList = playerH2HList(playerId, 3);
   const pmL = pmap();
 
-  const miniAv = (pp) => {
-    const em = pp.avatar_id ? avatarEmoji(pp.avatar_id) : null;
-    if(em) return `<div style="width:36px;height:36px;border-radius:50%;background:var(--surface3);display:grid;place-items:center;font-size:18px;flex-shrink:0">${em}</div>`;
-    return `<div style="width:36px;height:36px;border-radius:50%;background:${avColor(pp.id)};display:grid;place-items:center;font-size:13px;font-family:'Archivo Black',sans-serif;color:#0a0c0b;flex-shrink:0">${esc(initials(pp.name))}</div>`;
-  };
 
   // Die Bilanz sagt in Worten, wofür sie steht: „39-30T · 116-72G" brauchte
   // eine Legende über der Liste, und die Zahl daneben hieß „257 Sp.".
@@ -29,7 +24,7 @@ function showPlayerH2HList(playerId){
       : '';
     const sep = (teamChip && oppChip) ? `<span style="color:var(--faint);margin:0 6px">·</span>` : '';
     return `<div class="rrow" data-h2h="${esc(playerId+'|'+x.oid)}" style="padding:11px 13px;display:flex;align-items:center;gap:10px;cursor:pointer">
-      ${miniAv(other)}
+      ${avGr(other, 36)}
       <div style="flex:1;min-width:0">
         <div class="rname" style="font-size:13px;line-height:1.15">${esc(other.name)}</div>
         <div class="num" style="font-size:11px;margin-top:3px;font-family:'Sometype Mono',monospace">${teamChip}${sep}${oppChip}</div>

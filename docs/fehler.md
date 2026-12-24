@@ -37,6 +37,9 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
 - „und 1 weitere“ — der eine Rest wird gezeigt (`tests/ambient`).
 - Ein Ruheständler in einem Vergleich, den er nicht mehr spielt — für alles
   Neue `sichtbar` oder `ligaAktiv` entscheiden [§C40].
+- Zwei Gesichter eines Duos aufeinander, ein eckiges neben runden, ein
+  Abschnittskopf oder Knopf mit eigener Größe im Markup — `duoAvHtml`,
+  `.btn`, die Regel der Köpfe [§C27]; `tests/einheit` misst jede Ansicht.
 - Possessivpronomen über einen Spieler, persönliche Ansprache, Rechenwörter
   („über der Erwartung“) — `docs/gesetze/allgemein.md`, `tests/ambient`.
 

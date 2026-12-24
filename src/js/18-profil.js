@@ -80,9 +80,9 @@ function zeigeProfilPosInfo(id){
         zeile('Partien', t.aG, t.dG)}${zeile('Siegquote', quote(t.aWr), quote(t.dWr))}${
         zeile('Gegner, Elo-Abstand', elo(t.aGegAvg), elo(t.dGegAvg))}${
         zeile('Partner, Elo-Abstand', elo(t.aMitAvg), elo(t.dMitAvg))}${
-        zeile('Siege gegen die Erwartung, %-Punkte', pp(t.aPerfAvg), pp(t.dPerfAvg))}${
-        zeile('Tore gegen die Erwartung, %-Punkte', pp(t.aTorAvg), pp(t.dTorAvg))}${
-        zeile('Leistung gegen den eigenen Schnitt', pp(lage.rA), pp(lage.rD))}</div>
+        zeile('Siege gegen die Erwartung, <span class="nw">%-Punkte</span>', pp(t.aPerfAvg), pp(t.dPerfAvg))}${
+        zeile('Tore gegen die Erwartung, <span class="nw">%-Punkte</span>', pp(t.aTorAvg), pp(t.dTorAvg))}${
+        zeile('Leistung gegen den eigenen Schnitt', pp(t.aG ? lage.rA : null), pp(t.dG ? lage.rD : null))}</div>
       <p><b>Elo-Abstand:</b> wie viel stärker (+) oder schwächer (−) Gegner und Partner im Schnitt waren.</p>
       <p><b>Erwartung:</b> was die Elo aller vier vor der Partie erwarten ließ. Gegen starke Gegner ist das weniger, mit einem starken Partner mehr. Siege und Tore zählen dabei gleich viel.</p>
       <p><b>Einstufung:</b> sie richtet sich danach, auf welcher Position jemand besser spielt. Bei wenigen Partien zählt vor allem, wo jemand meist steht.</p>
@@ -99,8 +99,8 @@ function showPlayer(id){
   // noch spielt [§C40]; das Profil eines Ruheständlers zeigt seine Laufbahn,
   // wie sie war.
   const _bezWer = imRuhestand(id) ? sichtbar : ligaAktiv;
-  const {best,worst,n:nMate}=bestWorstMate(id, s, _bezWer);
-  const {nemesis:nem,favorite:fav,n:nOpp}=nemesis(id, s, _bezWer);
+  const {best,worst,n:nMate,einer:einerMate}=bestWorstMate(id, s, _bezWer);
+  const {nemesis:nem,favorite:fav,n:nOpp,einer:einerOpp}=nemesis(id, s, _bezWer);
   const wr=Math.round(s.wr*100);
   // Die Zahl einer Kachel wird kleiner, wenn sie lang ist, statt dass
   // `overflow:hidden` sie an beiden Seiten abschneidet. Bei 14 000 Partien
@@ -187,8 +187,8 @@ function showPlayer(id){
       const last=points[points.length-1];
       // Konsistenz mit der Elo-Anzeige: gerundete Endsumme minus gerundeter Start
       const net=Math.round(series[series.length-1])-Math.round(series[0]);
-      const netCls=net>=0?'pos':'neg';
-      const netTxt=(net>=0?'+':'−')+Math.abs(net);
+      const netCls=vorzTon(net);
+      const netTxt=mitVorz(net);
       // [§C25] Regel 1: Die eigene Elo-Kurve heißt „ich" — sie trägt die
       // Rangfarbe, nicht Grün oder Rot. Die Richtung steht als Vorzeichen
       // im Fuß darunter, wo Regel 3 gilt.
@@ -374,8 +374,8 @@ function showPlayer(id){
     <div class="pp-seasons" id="ppSeasonsRail">
       ${seasonHistory.map((sn, si)=>{
         const cls = sn.place===1?'gold':sn.place===2?'silver':sn.place===3?'bronze':'';
-        const eloCls = sn.eloDelta>=0?'pos':'neg';
-        const eloTxt = (sn.eloDelta>=0?'+':'−')+Math.abs(sn.eloDelta);
+        const eloCls = vorzTon(sn.eloDelta);
+        const eloTxt = mitVorz(sn.eloDelta);
         return `<div class="pp-sn ${cls}">
           <div class="mo">${esc(sn.label)}</div>
           <div class="pl"><span class="n big">${sn.place?sn.place+'.':'–'}</span></div>
@@ -623,7 +623,7 @@ const rankProgHtml = rInfo ? `
               daneben zeigte für dieselbe Sache „Ø −0,4". Die Aufschrift
               sagt nur, was die Zahl ist: das „Ø" davor sagt schon, dass sie je
               Partie zählt, und „Torbilanz je Partie" brach in zwei Zeilen. */''}
-        <div class="pp-k ${s.gd>=0?'pos':'neg'}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Torbilanz</div></div>
+        <div class="pp-k ${vorzTon(s.gd)}">${kachelZahl(AW_WERT.plusMinus.z({v: s.games ? s.gd / s.games : 0}))}<div class="l">Torbilanz</div></div>
       </div>
     </div>
 
@@ -719,13 +719,7 @@ const rankProgHtml = rInfo ? `
   
         ${(()=>{
           // Hilfsfunktion: Mate-/Gegner-Avatar (34 px)
-          const relAv=(pid)=>{
-            const pp=pmap()[pid];
-            if(!pp) return `<div class="av empty">?</div>`;
-            const em=pp.avatar_id?avatarEmoji(pp.avatar_id):null;
-            if(em) return `<div class="av" style="background:var(--surface3);color:inherit">${em}</div>`;
-            return `<div class="av" style="background:${avColor(pid)}">${esc(initials(pp.name))}</div>`;
-          };
+          const relAv=pid=>pmap()[pid]?avGr(pmap()[pid],34):`<div class="av empty">?</div>`;
           // Eine Karte mit Avatar links + Info rechts
           const card=(cls, attr, icKey, label, name, wr, w, g, leer)=>{
             const empty = !name;
@@ -748,29 +742,21 @@ const rankProgHtml = rInfo ? `
           // gemeinsamen Partien wie ein Duo in der Liste (`_bezPaar`).
           // „ab zwei Partnern mit je 5 Sätzen" brach bei 360 px auf drei
           // Zeilen um und machte die Karte fast doppelt so hoch.
-          const leerBez = n => ({wer: n === 0 ? 'noch keiner' : n === 1 ? 'nur einer' : 'alle gleich',
-                                 ab: `ab ${DUOS_AB} Partien`});
-          // Bester Mate
-          const bestAttr  = best?` data-team="${esc(paarKey(id, best.mid))}"`:'';
-          const bestCard  = best
-            ? card('good', bestAttr, 'handshake', 'Bester Partner', {id:best.mid,label:pname(best.mid)}, best.wr, Math.round(best.wr*best.g), best.g)
-            : card('good', '', 'handshake', 'Bester Partner', null, 0, 0, 0, leerBez(nMate));
-          // Schlechtester Mate (nur wenn ≠ Bester)
-          const worstAttr = worst&&best&&worst.mid!==best.mid?` data-team="${esc(paarKey(id, worst.mid))}"`:'';
-          const worstCard = worst&&best&&worst.mid!==best.mid
-            ? card('bad', worstAttr, 'trendDown', 'Schwächster Partner', {id:worst.mid,label:pname(worst.mid)}, worst.wr, Math.round(worst.wr*worst.g), worst.g)
-            : card('bad', '', 'trendDown', 'Schwächster Partner', null, 0, 0, 0, leerBez(nMate));
-          // Lieblingsgegner → klickbar zum Gegnerprofil
-          const favAttr  = fav?` data-detail="${esc(fav.oid)}"`:'';
-          const favCard  = fav
-            ? card('fav', favAttr, 'target', 'Lieblingsgegner', {id:fav.oid,label:pname(fav.oid)}, fav.wr, Math.round(fav.wr*fav.g), fav.g)
-            : card('fav', '', 'target', 'Lieblingsgegner', null, 0, 0, 0, leerBez(nOpp));
-          // Angstgegner (nur wenn ≠ Liebling)
-          const nemAttr  = nem&&fav&&nem.oid!==fav.oid?` data-detail="${esc(nem.oid)}"`:'';
-          const nemCard  = nem&&fav&&nem.oid!==fav.oid
-            ? card('nem', nemAttr, 'crown', 'Angstgegner', {id:nem.oid,label:pname(nem.oid)}, nem.wr, Math.round(nem.wr*nem.g), nem.g)
-            : card('nem', '', 'crown', 'Angstgegner', null, 0, 0, 0, leerBez(nOpp));
-          return bestCard + worstCard + favCard + nemCard;
+          const leerBez = n => ({wer: n === 0 ? 'noch keiner' : 'alle gleich', ab: `ab ${DUOS_AB} Partien`});
+          const bez = (cls, ic, label, x, n, attr) => x
+            ? card(cls, ` ${attr(x.mid || x.oid)}`, ic, label, {id:x.mid || x.oid, label:pname(x.mid || x.oid)}, x.wr, Math.round(x.wr*x.g), x.g)
+            : card(cls, '', ic, label, null, 0, 0, 0, leerBez(n));
+          const zumTeam = oid => `data-team="${esc(paarKey(id, oid))}"`, zumProfil = oid => `data-detail="${esc(oid)}"`;
+          // Kommt nur einer in Frage, steht er allein über die ganze Breite.
+          // Vorher standen zwei leere Karten „nur einer" da, und wer es ist,
+          // sagte keine.
+          const partner = einerMate
+            ? bez('allein ' + (einerMate.wr >= .5 ? 'good' : 'bad'), 'handshake', 'Einziger Partner', einerMate, 1, zumTeam)
+            : bez('good', 'handshake', 'Bester Partner', best, nMate, zumTeam) + bez('bad', 'trendDown', 'Schwächster Partner', worst, nMate, zumTeam);
+          const gegner = einerOpp
+            ? bez('allein ' + (einerOpp.wr >= .5 ? 'fav' : 'nem'), 'target', 'Einziger Gegner', einerOpp, 1, zumProfil)
+            : bez('fav', 'target', 'Lieblingsgegner', fav, nOpp, zumProfil) + bez('nem', 'crown', 'Angstgegner', nem, nOpp, zumProfil);
+          return partner + gegner;
         })()}
       </div>
     </div>
@@ -798,9 +784,7 @@ const rankProgHtml = rInfo ? `
         : Math.max(1, Math.floor((breite - 70) / 33));
       const stripItems = mit.slice(0, zeige).map(x=>{
         const pp = pmL[x.oid];
-        const em = pp.avatar_id ? avatarEmoji(pp.avatar_id) : null;
-        if(em) return `<div style="width:26px;height:26px;border-radius:50%;background:var(--surface3);display:grid;place-items:center;font-size:14px;border:1.5px solid var(--surface);flex-shrink:0">${em}</div>`;
-        return `<div style="width:26px;height:26px;border-radius:50%;background:${avColor(pp.id)};display:grid;place-items:center;font-size:9px;font-family:'Archivo Black',sans-serif;color:#0a0c0b;border:1.5px solid var(--surface);flex-shrink:0">${esc(initials(pp.name))}</div>`;
+        return avGr(pp, 26);
       }).join('') + (mit.length > zeige ? `<span class="pp-mit-mehr num">+${mit.length - zeige} weitere</span>` : '');
       return `
     <div class="pp-sec" style="animation-delay:.5s">
@@ -1159,11 +1143,11 @@ function showRangSystem(){
         ${inRank.map(p=>`<div style="display:flex;justify-content:space-between;
           align-items:center;font-size:12px;padding:4px 0;border-top:1px solid var(--line)">
           <div style="display:flex;align-items:center;gap:8px">
-            ${avHtml(p,'width:24px;height:24px;font-size:9px')}
+            ${avGr(p, 26)}
             <span>${esc(p.name)}</span>
           </div>
           <span style="font-family:'Sometype Mono',monospace;font-size:11px;color:${r.color}">
-            Ø ${avgs[p.id]}
+            Ø ${mitMinus(avgs[p.id])}
           </span>
         </div>`).join('')}
       </div>`:''}    </div>`;

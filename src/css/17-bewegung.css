@@ -15,16 +15,16 @@
      einem Tag ganz rechts (`.geruest i`) prüfte der Browser bei jedem <i>
      der App. Ein einziges Lichtband über allem, keins je Kästchen. */
   .geruest{position:relative;overflow:hidden;pointer-events:none}
-  .gk{display:block;border-radius:7px;background:var(--surface2)}
+  .gk{display:block;border-radius:var(--r-chip);background:var(--surface2)}
   .g-kopf{margin:8px 2px 18px}
   .g-h{width:78px;height:26px}
   .g-s{width:62%;height:11px;margin-top:10px;opacity:.7}
-  .g-switch{height:43px;margin-bottom:12px;padding:4px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
-  .g-sw{width:25%;height:100%;border-radius:10px}
+  .g-switch{height:43px;margin-bottom:12px;padding:4px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line)}
+  .g-sw{width:25%;height:100%;border-radius:var(--r-xs)}
   .g-lauf{height:10px;margin:2px 2px 16px;border-radius:3px;
     background:repeating-linear-gradient(90deg,var(--surface2) 0 7px,transparent 7px 9px)}
   .g-wahl{display:flex;gap:10px;height:28px;margin-bottom:12px}
-  .g-w,.g-w1{width:68px;height:100%;border-radius:9px}
+  .g-w,.g-w1{width:68px;height:100%;border-radius:var(--r-xs)}
   .g-w1{background:var(--surface3)}
   .g-tabs{display:flex;justify-content:space-around;align-items:center;height:35px;margin-bottom:14px;border-bottom:1px solid var(--line)}
   .g-t{width:64px;height:11px}

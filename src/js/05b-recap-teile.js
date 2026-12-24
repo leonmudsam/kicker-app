@@ -175,7 +175,7 @@ function rcpKachelHtml(o){
     <div class="rcp-aw-info">
       <div class="rcp-aw-label">${esc(o.label)}</div>
       <div class="rcp-aw-name">–</div>
-      <div class="rcp-aw-val">Noch nicht vergeben</div>
+      <div class="rcp-aw-val">${esc(o.warum || 'Nicht vergeben')}</div>
     </div>
   </div>`;
   return `<div class="rcp-aw ${o.ton || 'gold'}${o.attr ? ' klick' : ''}" ${o.attr || ''}>
@@ -330,10 +330,14 @@ function belegFeldHtml(eintraege, mitSkala){
 // Eine Zahl, die man abzählen kann, beantwortet sie: zwei Partien.
 function belegLuft(k, n, q2){ return Math.max(0, Math.ceil(k - q2 * n - 1e-9)); }
 const _BELEG_ZAHL = ['keine', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf'];
-function belegLuftHtml(a, zweiter){
+function belegLuftHtml(a, zweiter, name){
   if(!a || !zweiter || zweiter.q == null || !isFinite(zweiter.q)) return '';
   const m = belegLuft(a.k, a.n, zweiter.q);
   const q = a.k / a.n, pz = v => Math.round(v * 100);
+  // Aus wenigen Ergebnissen zählt eine Quote in der Wertung weniger, und
+  // dann liegt der Zweite roh vorn. Dort stand „liegt mit 43 % gleichauf"
+  // unter 41 % und „0 Ergebnisse Vorsprung".
+  const roh = zweiter.q > q + 1e-9 && zweiter.n < a.n;
   const [wort, ton] = m === 0 ? ['gleichauf', 'eng'] : m === 1 ? ['hauchdünn', 'eng']
     : m <= 3 ? ['knapp', 'eng'] : m <= 7 ? ['solide', 'mittel'] : ['deutlich', 'weit'];
   // „Ergebnis" ist sächlich und ein Duo ist zwei: dort stand „Eine der 3
@@ -341,7 +345,9 @@ function belegLuftHtml(a, zweiter){
   // gleichauf".
   const zahl = m === 1 ? 'eines' : _BELEG_ZAHL[m] || String(m);
   const zwei = / & /.test(zweiter.name || '');
-  const satz = m === 0
+  const satz = roh
+    ? `<b>${esc(zweiter.name)}</b> ${zwei ? 'haben' : 'hat'} die höhere Quote, aber aus ${zweiter.n} statt ${a.n} Ergebnissen. Aus wenigen zählt sie weniger.`
+    : m === 0
     ? `${esc(zweiter.name)} ${zwei ? 'liegen' : 'liegt'} mit ${pz(zweiter.q)} % gleichauf.`
     : (a.n === 1 ? 'Das eine Ergebnis' : `${zahl.charAt(0).toUpperCase() + zahl.slice(1)} der ${a.n} Ergebnisse`)
       + ` anders, und <b>${esc(zweiter.name)}</b> ${zwei ? 'lägen' : 'läge'} gleichauf.`;
@@ -351,11 +357,11 @@ function belegLuftHtml(a, zweiter){
   const balken = (wert, name, cls) => `<div class="bl-lz-z ${cls}"><span class="n">${esc(name)}</span>`
     + `<span class="b"><i style="width:${(wert * 100).toFixed(1)}%"></i></span><span class="v num">${pz(wert)} %</span></div>`;
   return `<div class="bl-luft" data-luft="${m}" data-ton="${ton}">
-      <div class="bl-lz-kopf"><span class="bl-lz-zahl num">${m}</span>
+      ${roh ? '' : `<div class="bl-lz-kopf"><span class="bl-lz-zahl num">${m}</span>
         <span class="bl-lz-was">${m === 1 ? 'Ergebnis' : 'Ergebnisse'} Vorsprung</span>
-        <span class="bl-lz-wort">${wort}</span></div>
+        <span class="bl-lz-wort">${wort}</span></div>`}
       ${m ? `<div class="bl-lz-zellen">${zellen}</div>` : ''}
-      ${balken(q, 'Bestwert', 'a')}${balken(zweiter.q, zweiter.name, 'b')}
+      ${balken(q, name || 'Bestwert', 'a')}${balken(zweiter.q, zweiter.name, 'b')}
     </div>
     <div class="bl-satz">${satz}</div>`;
 }
@@ -427,7 +433,8 @@ function belegVerlaufHtml(s){
 // („49 insgesamt", „Monatsenden"): der Satz unter den Zellen und die
 // Achse der Grafik nennen sie schon.
 //   o.ev       der Beleg des Halters („36 von 50 Partien gewonnen")
-//   o.zweiter  {name, q} für die Spanne
+//   o.zweiter  {name, q, n} für die Spanne, o.name der Halter daneben: dort stand
+//              „Bestwert" über „Domi", und wessen Wert das war, sagte nichts
 //   o.verlauf  die id eines Liga-Rekords: sein Verlauf kommt nach dem
 //              Öffnen (belegVerlaufLaden)
 function belegHtml(o){
@@ -435,7 +442,7 @@ function belegHtml(o){
   const teile = [];
   if(a) teile.push(blattAbschnittHtml('chartBar', 'Woraus')
     + `<div class="bl-box">${belegZellenHtml(a, o.kurz)}</div>`);
-  const lz = a && _belegIstQuote(o.ev, a) ? belegLuftHtml(a, o.zweiter) : '';
+  const lz = a && _belegIstQuote(o.ev, a) ? belegLuftHtml(a, o.zweiter, o.name) : '';
   if(lz) teile.push(blattAbschnittHtml('target', 'Wie knapp') + `<div class="bl-box">${lz}</div>`);
   if(o.verlauf) teile.push(blattAbschnittHtml('trendUp', 'Wie es dazu kam')
     + `<div class="bl-box" data-verlauf="${esc(o.verlauf)}"><div class="bl-lade"></div></div>`);
@@ -671,7 +678,7 @@ function rcpFeldHtml(ms, held){
   if(!ids.length) return '';
   const max = Math.max(1, ...ids.map(id => Math.max(z[id].w, z[id].l)));
   const elo = id => { const e = Math.round(z[id].elo);
-    return `<span class="rcp-feld-e num ${e > 0 ? 'auf' : e < 0 ? 'ab' : ''}">${e > 0 ? '+' : e < 0 ? '−' : '±'}${Math.abs(e)}</span>`; };
+    return `<span class="rcp-feld-e num ${e > 0 ? 'auf' : e < 0 ? 'ab' : ''}">${mitVorz(e)}</span>`; };
   return `<div class="rcp-feld">${ids.map((id, i) => `<div class="rcp-feld-z${id === held ? ' held' : ''}" data-detail="${esc(id)}" style="--i:${i}">
     <span class="rcp-feld-n">${rcpAvHtml(id, 20, {})}<span>${esc(pname(id))}</span></span>
     <span class="rcp-feld-b"><i class="l" style="width:${(z[id].l / max * 50).toFixed(1)}%"></i><u></u><i class="w" style="width:${(z[id].w / max * 50).toFixed(1)}%"></i></span>
@@ -721,7 +728,7 @@ function rcpEloBahnHtml(ms, pid){
     <path class="rcp-elo-fl" d="${d}L${x(pts.length - 1)},${null0}L${x(0)},${null0}Z"/>
     <path class="rcp-elo-l" pathLength="1" d="${d}"/>
     ${pts.map((v, i) => i ? `<circle class="${v >= pts[i - 1] ? 'w' : 'l'}" style="--i:${(i / (pts.length - 1)).toFixed(2)}" cx="${x(i)}" cy="${y(v)}" r="3"/>` : '').join('')}
-  </svg><div class="rcp-elo-z num"><span>Erste Partie</span><b class="${s >= 0 ? 'pos' : 'neg'}">${s>=0?'+':'−'}${Math.abs(s)} Elo</b></div></div>`;
+  </svg><div class="rcp-elo-z num"><span>Erste Partie</span><b class="${vorzTon(s)}">${mitVorz(s)} Elo</b></div></div>`;
 }
 
 // ╔═══ §C31 ─── DIE GRAFIKEN DER RÜCKBLICKE ────────────────────────────╗
@@ -825,7 +832,7 @@ function rcpTeamHtml(sid, ms){
     <div class="rcp-team-m">${rcpPaarHtml([a, b], 46)}
       <span class="rcp-team-t"><b>${esc(pname(a))} &amp; ${esc(pname(b))}</b>
         <small class="num">${zusammen.length} Partien · ${w}:${l}</small></span>
-      <span class="rcp-team-e"><b class="num ${elo >= 0 ? 'auf' : 'ab'}">${elo >= 0 ? '+' : '−'}${Math.abs(elo)}</b><small>Elo zusammen</small></span>
+      <span class="rcp-team-e"><b class="num ${vorzTon(elo, 'auf', 'ab')}">${mitVorz(elo)}</b><small>Elo zusammen</small></span>
     </div>
     <div class="srn-z">${zusammen.map((m, i) => `<i class="${sieg(m) ? 'w' : 'l'}" style="--i:${i}"></i>`).join('')}</div>
   </div>`;
@@ -939,25 +946,24 @@ function rcpLaufbahnHtml(daten, o){
   const pct = v => (v / ganz * 100).toFixed(2) + '%';
   const summe = {};
   RCP_QUELLEN.forEach(([k]) => { summe[k] = l.reduce((n, x) => n + x.teile[k], 0); });
-  const vz = v => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v);
   // Jedes Stück steht an seinem Platz auf der ganzen Bahn: rechts der Null
   // aneinander, was dazukam, links davon, was verloren ging.
   const zeile = (x, i) => {
     let stuecke = '', r = M, li = M;
     RCP_QUELLEN.forEach(([k, name]) => {
       const v = x.teile[k];
-      if(v > 0){ stuecke += `<i class="${k}" style="left:${pct(r)};width:${pct(v)}" title="${name} ${vz(v)}"></i>`; r += v; }
-      else if(v < 0){ li += v; stuecke += `<i class="${k} weg" style="left:${pct(li)};width:${pct(-v)}" title="${name} ${vz(v)}"></i>`; }
+      if(v > 0){ stuecke += `<i class="${k}" style="left:${pct(r)};width:${pct(v)}" title="${name} ${mitVorz(v)}"></i>`; r += v; }
+      else if(v < 0){ li += v; stuecke += `<i class="${k} weg" style="left:${pct(li)};width:${pct(-v)}" title="${name} ${mitVorz(v)}"></i>`; }
     });
     return `<div class="rcp-lb-z" data-laufbahn="${esc(x.pid)}" style="--i:${i}">
       ${rcpAvHtml(x.pid, 24, {})}<span class="rcp-lb-n">${esc(pname(x.pid))}</span>
       <span class="rcp-lb-b"><u style="left:${null0.toFixed(2)}%"></u>${stuecke}</span>
-      <b class="rcp-lb-d num ${x.delta > 0 ? 'auf' : x.delta < 0 ? 'ab' : ''}">${vz(x.delta)}</b>
+      <b class="rcp-lb-d num ${x.delta > 0 ? 'auf' : x.delta < 0 ? 'ab' : ''}">${mitVorz(x.delta)}</b>
     </div>`;
   };
   return `<div class="rcp-lb">${l.map(zeile).join('')}</div>
     <div class="rcp-lb-leg">${RCP_QUELLEN.map(([k, name]) => `<span class="${k}"><u></u>${name}`
-      + (o && o.summe === false ? '' : ` <b class="num">${vz(summe[k])}</b>`) + `</span>`).join('')}</div>`;
+      + (o && o.summe === false ? '' : ` <b class="num">${mitVorz(summe[k])}</b>`) + `</span>`).join('')}</div>`;
 }
 
 // ── Die Rekorde eines Zeitraums nach ihren Haltern ───────────────────

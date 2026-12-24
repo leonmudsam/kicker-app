@@ -21,8 +21,8 @@ function showTeam(p1Id,p2Id){
   }
 
   const wr=Math.round(d.wr*100);
-  const gdStr=(d.gd>=0?'+':'−')+Math.abs(d.gd);
-  const eloStr=(d.eloDelta>=0?'+':'−')+Math.abs(d.eloDelta);
+  const gdStr=mitVorz(d.gd);
+  const eloStr=mitVorz(d.eloDelta);
 
   // Die beiden Hälften des Duos, jede im eigenen Wappen [§C27]. Hier stand
   // ein von Hand gebauter Kreis mit eigenem Rand und eigener Schriftgröße —
@@ -32,14 +32,6 @@ function showTeam(p1Id,p2Id){
   // ein Einzelner geholt hat, und stünde hier neben einer Zahl, die zu zweit
   // erspielt wurde.
   const avBig=(p)=>avHtml(p, '', {ins:true, px:96});
-  // Kleines Avatar (für Gegner-Rows, 30px)
-  const avSm=(p,marginLeft)=>{
-    if(!p) return '';
-    const em=p.avatar_id?avatarEmoji(p.avatar_id):null;
-    const ml=marginLeft?'margin-left:-8px;':'';
-    if(em) return `<div style="width:30px;height:30px;border-radius:50%;background:var(--surface3);display:grid;place-items:center;font-size:14px;border:2px solid var(--surface);${ml}">${em}</div>`;
-    return `<div style="width:30px;height:30px;border-radius:50%;background:${avColor(p.id)};display:grid;place-items:center;font-size:11px;font-family:'Archivo Black',sans-serif;color:#0a0c0b;border:2px solid var(--surface);${ml}">${esc(initials(p.name))}</div>`;
-  };
 
   // Gegnerspieler-Karte (einzelner Spieler)
   const oppRow=(opp,label,labelColor)=>{
@@ -47,7 +39,7 @@ function showTeam(p1Id,p2Id){
     return `<div style="margin-bottom:14px">
       ${blattAbschnittHtml('crossedSwords', label)}
       <div class="rrow" data-detail="${esc(op.id)}" style="padding:12px 14px">
-        ${avSm(op,false)}
+        ${avGr(op, 30)}
         <div class="rmid" style="margin-left:11px">
           <div class="rname" style="font-size:13px">${esc(op.name)}</div>
           <div class="rmeta"><span class="num">${opp.g} ${opp.g===1?'Partie':'Partien'} gegeneinander</span></div>
@@ -139,16 +131,16 @@ function showTeam(p1Id,p2Id){
     const niederl = n => n === 0 ? 'noch keine Niederlage' : `${n} ${n === 1 ? 'Niederlage' : 'Niederlagen'}`;
     const serieU = cs > 0 && cs >= lw ? `längste Serie · ${ll ? 'höchstens ' : ''}${niederl(ll)}`
       : cs < 0 && -cs >= ll ? `längste Serie · ${lw ? 'höchstens ' : ''}${siege(lw)}`
-      : `am längsten ${lw} ${lw === 1 ? 'Sieg' : 'Siege'} · ${ll} ${ll === 1 ? 'Niederlage' : 'Niederlagen'}`;
+      : `am längsten ${lw}\u00A0${lw === 1 ? 'Sieg' : 'Siege'}, ${ll}\u00A0${ll === 1 ? 'Niederlage' : 'Niederlagen'}`;
     kennzahlenHtml = `<div class="duo-kz">
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${wr >= 50 ? 'auf' : 'ab'}">${wr} %</b><span>Siegquote</span></div>
         <div class="duo-kz-zellen">${zellen}</div>
-        <div class="duo-kz-s num">${d.wins} ${d.wins === 1 ? 'Sieg' : 'Siege'} · ${d.losses} ${d.losses === 1 ? 'Niederlage' : 'Niederlagen'}${folge.length > 50 ? ' · die letzten 50' : ''}</div></div>
-      <div class="duo-kz-k"><div class="duo-kz-w"><b class="${d.gd >= 0 ? 'auf' : 'ab'}">${gdStr}</b><span>Torbilanz</span></div>
-        <div class="duo-kz-skala"><i class="${jePartie >= 0 ? 'auf' : 'ab'}" style="${jePartie >= 0 ? 'left:50%' : 'right:50%'};width:${bw.toFixed(1)}%"></i></div>
-        <div class="duo-kz-s num">Ø ${jePartie>=0?'+':'−'}${komma(Math.abs(jePartie), 1)} je Partie</div></div>
-      <div class="duo-kz-k"><div class="duo-kz-w"><b class="${d.eloDelta >= 0 ? 'auf' : 'ab'}">${eloStr}</b><span>Elo zusammen</span></div>
-        <svg class="duo-kz-linie ${d.eloDelta >= 0 ? 'auf' : 'ab'}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${pfad}"/></svg>
+        <div class="duo-kz-s num">${d.wins} ${d.wins === 1 ? 'Sieg' : 'Siege'} · ${d.losses} ${d.losses === 1 ? 'Niederlage' : 'Niederlagen'}${folge.length > 50 ? '<br>oben die letzten 50' : ''}</div></div>
+      <div class="duo-kz-k"><div class="duo-kz-w"><b class="${vorzTon(d.gd, 'auf', 'ab')}">${gdStr}</b><span>Torbilanz</span></div>
+        <div class="duo-kz-skala"><i class="${vorzTon(jePartie, 'auf', 'ab')}" style="${jePartie >= 0 ? 'left:50%' : 'right:50%'};width:${bw.toFixed(1)}%"></i></div>
+        <div class="duo-kz-s num">Ø ${mitVorz(jePartie, jePartie && Math.abs(jePartie) < .1 ? 2 : 1)} je Partie</div></div>
+      <div class="duo-kz-k"><div class="duo-kz-w"><b class="${vorzTon(d.eloDelta, 'auf', 'ab')}">${eloStr}</b><span>Elo zusammen</span></div>
+        <svg class="duo-kz-linie ${vorzTon(d.eloDelta, 'auf', 'ab')}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${pfad}"/></svg>
         <div class="duo-kz-s num">aus ${d.games} ${d.games === 1 ? 'Partie' : 'Partien'}, alle Saisons</div></div>
       <div class="duo-kz-k"><div class="duo-kz-w"><b class="${cs > 0 ? 'auf' : cs < 0 ? 'ab' : ''}">${serieZ}</b><span>${serieE}</span></div>
         ${lauf ? `<div class="aw-lauf duo-kz-lauf ${cs > 0 ? 'auf' : 'ab'}">${'<i></i>'.repeat(lauf)}</div>` : ''}
@@ -183,7 +175,7 @@ function showTeam(p1Id,p2Id){
         <div style="font-size:11px;font-weight:600">${esc(player.name)}</div>
       </div>`;
     };
-    return `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:11px 10px">
+    return `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 10px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px">
         <div style="font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace">${label}</div>
         <div style="font-size:9px;color:var(--ink2);font-family:'Sometype Mono',monospace;letter-spacing:.04em">${sublabel}</div>
@@ -242,7 +234,7 @@ function showTeam(p1Id,p2Id){
     lineupHtml = `
       <div style="margin-bottom:18px">
         ${blattAbschnittHtml('users', 'Typische Aufstellung')}
-        <div style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 14px 12px">
+        <div style="background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px 14px 12px">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
             ${renderPlayerLineup(pA, d.posStats[pA.id].dom)}
             <div style="display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:11px">
@@ -306,7 +298,7 @@ function showTeam(p1Id,p2Id){
       <div style="margin-bottom:18px">
         ${blattAbschnittHtml('chartBar', 'In Zahlen')}
         <div style="display:grid;grid-template-columns:${cols};gap:8px">
-          ${facts.map(f => `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center">
+          ${facts.map(f => `<div style="background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 6px;text-align:center">
             <div class="num" style="font-family:'Archivo Black',sans-serif;font-size:15px;color:${f.color};line-height:1">${f.value}</div>
             <div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-top:4px">${f.label}</div>
             ${f.sub?`<div style="font-size:9px;color:var(--muted);margin-top:2px;font-family:'Sometype Mono',monospace">${f.sub}</div>`:''}
@@ -399,7 +391,7 @@ function showMatchDetail(mid){
   const line=(id,pos)=>{
     const d=(m.deltas||{})[id]||0;
     // Die Position als Wort mit Zeichen, nicht als „STU" und „ABW" [§6].
-    return `<div class="delta-row" data-md-spieler="${esc(id)}" style="cursor:pointer"><span class="dn">${esc(pname(id))} <span class="chip ${pos}">${svgI(pos==='atk'?'bolt':'shield')}${pos==='atk'?'Sturm':'Abwehr'}</span></span><span class="delta-v ${d>=0?'pos':'neg'}">${Math.round(d)>=0?'+':'−'}${Math.abs(Math.round(d))}</span></div>`;
+    return `<div class="delta-row" data-md-spieler="${esc(id)}" style="cursor:pointer"><span class="dn">${esc(pname(id))} <span class="chip ${pos}">${svgI(pos==='atk'?'bolt':'shield')}${pos==='atk'?'Sturm':'Abwehr'}</span></span><span class="delta-v ${vorzTon(d)}">${mitVorz(Math.round(d))}</span></div>`;
   };
   // Auszeichnungen durch dieses Match
   const earned=badgesEarnedInMatch(mid);
@@ -448,7 +440,7 @@ function showMatchDetail(mid){
     <div class="preview" style="margin-top:16px"><div class="delta-list">
       ${line(m.a1,m.a1_pos)}${line(m.a2,m.a2_pos)}<div class="delta-div"></div>${line(m.b1,m.b1_pos)}${line(m.b2,m.b2_pos)}
     </div></div>
-    <button class="btn ghost sm" id="showBreakdownBtn" style="margin-top:10px;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:6px">${svgI('chartBar')} Elo-Analyse anzeigen</button>
+    <button class="btn ghost sm" id="showBreakdownBtn" style="margin-top:10px">${svgI('chartBar')} Elo-Analyse anzeigen</button>
     <div id="breakdownSlot"></div>
     ${earnedHtml}
     <div class="blatt-fuss">
@@ -481,7 +473,7 @@ function showMatchDetail(mid){
       // Elo-Analyse zeigt exakte Werte mit 2 Nachkommastellen — keine Rundung wie überall sonst.
       // Ein negativer Posten trägt das Minuszeichen wie jede Elo-Änderung der
       // App; hier stand der Bindestrich, „-23,64“ neben „−24“ in der Tabelle.
-      const sign=v=>v>=0 ? '+'+komma(v,2) : '\u2212'+komma(-v,2);
+      const sign=v=>mitVorz(v,2);
       // Die große Zahl ist die genaue Rechnung, die Summe der Zeilen darunter.
       // Verbucht wird in ganzen Elo; das zeigt die Zeile „40 → 55" darunter,
       // und die Analyse ist dazu da, zu zeigen, was vor dem Runden steht. Eine
@@ -557,7 +549,7 @@ function showMatchDetail(mid){
         ${divergeNote}
       </div>`;
     }).join('');
-    const banner=anyDiverged?`<div style="background:rgba(247,207,74,.08);border:1px solid rgba(247,207,74,.3);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:11.5px;color:var(--gold);line-height:1.5">
+    const banner=anyDiverged?`<div style="background:rgba(247,207,74,.08);border:1px solid rgba(247,207,74,.3);border-radius:var(--r-xs);padding:10px 12px;margin-top:10px;font-size:11.5px;color:var(--gold);line-height:1.5">
       Verbucht wurde, was am Tag der Partie galt; die Zeilen darunter rechnen mit den heutigen Einstellungen. <b>Alle Partien neu berechnen</b> in den Einstellungen bringt beides zusammen.
     </div>`:'';
     slot.innerHTML=`${blattAbschnittHtml('chartBar', 'Elo-Analyse')}${banner}${rows}`;

@@ -6,7 +6,7 @@
      in eine eigene Ebene unter einem Zuschnitt und zog an deren Rand einen
      violetten Strich rechts neben dem Kreis, in jeder Top-5-Liste. */
   .aw-li{display:flex;align-items:center;gap:12px;background:var(--surface);
-    border:1px solid var(--line);border-radius:14px;padding:10px 14px;position:relative;
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;position:relative;
     cursor:pointer;transition:.16s}
   .aw-li:active{transform:scale(.99);background:var(--surface2)}
   /* v9.16: Platz 1 in den Top-Listen der Statistik-Karten hervorheben */
@@ -43,7 +43,9 @@
   .aw-li-av:not(.has-emoji){font-family:'Archivo Black',sans-serif;font-size:12px;color:var(--bg)}
   .aw-li-av.has-emoji .em{font-size:1em;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
   .aw-li-pair{display:flex;flex-shrink:0}
-  .aw-li-pair .aw-li-av+.aw-li-av{margin-left:-10px;border:1.5px solid var(--surface)}
+  .aw-li-pair{gap:var(--duo)}
+  .aw-li-pair .aw-li-av{width:28px;height:28px;font-size:15px}
+  .aw-li-pair .aw-li-av:not(.has-emoji){font-size:10.5px}
   .aw-li-info{flex:1;min-width:0}
   /* Der Name bricht um, statt mit „…" zu enden: bei 360 px bleiben einem Duo
      125 px, und „Johannes & Julian" stand als „Johannes & Jul…" da. */
@@ -57,7 +59,7 @@
   .aw-li.tied{padding:12px 14px;align-items:flex-start}
   .aw-li.tied .aw-li-rank{padding-top:4px}
   .aw-li.tied .aw-li-tied-stack{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
-  .aw-li.tied .aw-li-tied-row{display:flex;align-items:center;gap:10px;min-width:0}
+  .aw-li.tied .aw-li-tied-row{display:flex;align-items:center;gap:10px;min-width:0;min-height:36px}
   .aw-li.tied .aw-li-tied-row .aw-li-av{width:30px;height:30px;font-size:16px}
   .aw-li.tied .aw-li-tied-row .aw-li-av:not(.has-emoji){font-size:11px}
   .aw-li.tied .aw-li-tied-row .aw-li-name{font-size:13.5px}
@@ -69,7 +71,7 @@
      Farbe wird per inline-style --c="R,G,B" gesetzt (aus meta.cls). */
   .aw-winner{position:relative;
     background:linear-gradient(135deg,rgba(var(--c,247,207,74),.14),rgba(var(--c,247,207,74),.04) 60%,var(--surface) 90%);
-    border:1px solid rgba(var(--c,247,207,74),.4);border-radius:20px;
+    border:1px solid rgba(var(--c,247,207,74),.4);border-radius:var(--r);
     padding:20px 18px;margin-top:18px;margin-bottom:8px;
     overflow:hidden;text-align:center;cursor:pointer;transition:.16s}
   .aw-winner:active{transform:scale(.99)}
@@ -81,7 +83,7 @@
     font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
     letter-spacing:.18em;text-transform:uppercase;color:rgb(var(--c,247,207,74));
     padding:4px 11px;background:rgba(var(--c,247,207,74),.10);
-    border:1px solid rgba(var(--c,247,207,74),.3);border-radius:99px;
+    border:1px solid rgba(var(--c,247,207,74),.3);border-radius:999px;
     position:relative;z-index:1}
   .aw-winner-badge svg{width:11px;height:11px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
@@ -98,7 +100,7 @@
   .aw-winner.shame .aw-winner-av{background:linear-gradient(155deg,#3a2528,#231518);filter:saturate(.8)}
   .aw-winner-pair{display:flex;align-items:center;position:relative;z-index:1}
   .aw-winner-pair .aw-winner-av{width:64px;height:64px;font-size:30px}
-  .aw-winner-pair .aw-winner-av+.aw-winner-av{margin-left:-16px;border-color:rgb(var(--c,247,207,74))}
+  .aw-winner-pair{gap:6px}
   /* SVG-Krone: kleiner, in den Avatar-Rand integriert, Farbe matcht das Award (--c).
      Der Schein in der Farbe ist ein Lichthof hinter der Krone, kein
      `filter` an ihr [§C43]. */
@@ -132,15 +134,15 @@
   .aw-winner-tied-entry{display:flex;align-items:center;gap:11px;
     background:rgba(var(--c,247,207,74),.06);
     border:1px solid rgba(var(--c,247,207,74),.22);
-    border-radius:12px;padding:9px 12px;cursor:pointer;transition:.16s;text-align:left}
+    border-radius:var(--r-sm);padding:9px 12px;cursor:pointer;transition:.16s;text-align:left}
   .aw-winner-tied-entry:active{transform:scale(.985);background:rgba(var(--c,247,207,74),.12)}
   .aw-winner-tied-entry .aw-li-av{width:34px;height:34px;font-size:18px;flex-shrink:0;border-radius:50%}
   .aw-winner-tied-entry .aw-li-av:not(.has-emoji){font-size:13px;font-family:'Archivo Black',sans-serif;color:var(--ink);
     display:grid;place-items:center}
   .aw-winner-tied-entry .aw-li-av.has-emoji{display:grid;place-items:center}
   .aw-winner-tied-pair{display:flex;align-items:center;flex-shrink:0}
-  .aw-winner-tied-pair .aw-li-av+.aw-li-av{margin-left:-12px;border:2px solid var(--surface);box-sizing:content-box;width:30px;height:30px}
-  .aw-winner-tied-pair .aw-li-av:first-child{border:2px solid var(--surface);box-sizing:content-box;width:30px;height:30px}
+  .aw-winner-tied-pair{gap:var(--duo)}
+  .aw-winner-tied-pair .aw-li-av{width:30px;height:30px}
   .aw-winner-tied-name{font-family:'Archivo Black',sans-serif;font-size:15px;letter-spacing:-.02em;
     flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.15}
   .aw-winner.shame .aw-winner-tied-entry{background:rgba(220,38,38,.05);border-color:rgba(220,38,38,.2)}
@@ -151,8 +153,8 @@
      über die Tage der Saison. Linien-Hervorhebung per Tap, Detail-Karte zeigt
      den selektierten Spieler. SVG-basiert für Performance + scharfe Skalierung. */
   .posv-info-pill{display:flex;align-items:center;gap:10px;padding:11px 13px;
-    background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:14px}
-  .posv-info-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);margin-bottom:14px}
+  .posv-info-ic{width:32px;height:32px;border-radius:var(--r-xs);display:grid;place-items:center;
     background:var(--acid-deep);color:var(--acid);flex-shrink:0;font-size:16px}
   .posv-info-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   .posv-info-text{flex:1;min-width:0}
@@ -166,10 +168,10 @@
   .posv-info-chev{display:grid;place-items:center;color:var(--muted);flex-shrink:0}
   .posv-info-chev svg{width:14px;height:14px;transform:rotate(90deg);transition:transform .2s}
   .posv-info-pill[aria-expanded="true"] .posv-info-chev svg{transform:rotate(-90deg)}
-  .posv-wahl .saisonwahl{margin-bottom:14px}
+  .posv-wahl .saisonwahl{margin-bottom:8px}
 
   .posv-chart-host{position:relative;width:100%;background:var(--surface);border:1px solid var(--line);
-    border-radius:14px;padding:12px 8px 10px 6px;margin-bottom:10px;overflow:hidden}
+    border-radius:var(--r-sm);padding:12px 8px 10px 6px;margin-bottom:10px;overflow:hidden}
   .posv-chart-axislabel{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.14em;
     font-family:'Sometype Mono',monospace;padding:0 0 4px 10px}
 
@@ -225,7 +227,7 @@
   /* Die Tabelle unter der Grafik ist zugleich die Wahl des Spielers. */
   .posv-tab{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
   .posv-row{display:grid;grid-template-columns:22px 26px minmax(0,1fr) 56px 30px 34px;align-items:center;
-    gap:8px;padding:6px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent;
+    gap:8px;padding:6px 8px;border-radius:var(--r-xs);cursor:pointer;border:1px solid transparent;
     transition:background .15s,border-color .15s}
   .posv-row:active{background:var(--surface)}
   .posv-row.hl{background:var(--surface);border-color:var(--c)}
@@ -240,7 +242,7 @@
   .posv-bw.ab{color:var(--red)}
   .posv-elo{font-size:12px;font-family:'Sometype Mono',monospace;color:var(--ink);text-align:right}
 
-  .posv-detail{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  .posv-detail{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
     padding:12px 14px;margin-bottom:12px}
   .posv-dk{display:flex;align-items:center;gap:12px;margin-bottom:10px}
   .posv-dk-t{flex:1;min-width:0;display:flex;flex-direction:column}
@@ -269,6 +271,6 @@
   .posv-refresh svg{width:13px;height:13px;display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 
   .posv-empty{padding:32px 20px;text-align:center;color:var(--muted);
-    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
     font-size:13px;font-family:'Sometype Mono',monospace}
   .posv-empty-title{color:var(--ink);font-family:'Archivo Black',sans-serif;font-size:15px;margin-bottom:6px}

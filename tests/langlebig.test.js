@@ -284,10 +284,10 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     ok(meta.n > 5 && !meta.basis && !meta.zwei.length, 'Unter einem Rekord stehen Zeitpunkt und Zeitraum in einer Zeile, der Grundwert nur im Blatt', JSON.stringify(meta));
     const marken = await J(`(() => { tab = 'history'; render(); const o = {zeilen:0, doppelt:0, zeichen:0, soll:0};
       document.querySelectorAll('#main .mrow').forEach(z => { const e = badgesEarnedInMatch(z.dataset.match); if(!e.length) return;
-        const m = [...z.querySelectorAll('.mrow-bd:not(.mrow-mz) > span')]; o.zeilen++; o.soll += e.length;
+        const m = [...z.querySelectorAll('.mteam-t > .mteam-n + .mrow-bd')]; o.zeilen++; o.soll += e.length;
         o.zeichen += m.reduce((a, b) => a + b.querySelectorAll('svg').length, 0);
         if(m.length !== new Set(e.map(x => x.playerId)).size) o.doppelt++; }); return o; })()`);
-    ok(marken.zeilen > 0 && !marken.doppelt && marken.zeichen === marken.soll, 'Im Verlauf steht je Spieler eine Marke mit allen seinen Auszeichnungen', JSON.stringify(marken));
+    ok(marken.zeilen > 0 && !marken.doppelt && marken.zeichen === marken.soll, 'Im Verlauf stehen die Auszeichnungen eines Spielers unter seinem Namen, alle in einer Reihe', JSON.stringify(marken));
     const beleg = await J(`(() => { tab = 'awards'; awView = 'awards'; render(); const k = [...document.querySelectorAll('#main .aw-trophy')]
         .map(e => [(e.querySelector('.aw-t-val span') || {}).textContent || '', (e.querySelector('.aw-t-beleg') || {}).textContent || '']).filter(x => /quote/i.test(x[0]) && x[1]);
       return {n:k.length, doppelt:k.filter(x => /gewonnen/.test(x[1])).map(x => x.join(' | '))}; })()`);

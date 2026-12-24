@@ -878,7 +878,7 @@ function _newsMonatBand(d){
     + `<span class="nf-mb-v">${inhalt}</span><small>${sub}</small></div>`;
   const felder = [];
   if(t && Array.isArray(t.pids) && t.pids.every(id => pm[id]))
-    felder.push(feld('team', 'Team der Saison', _spChips(t.pids) + `<b class="num ${t.elo >= 0 ? 'auf' : 'ab'}">${_spVz(Number(t.elo) || 0)}</b>`,
+    felder.push(feld('team', 'Team der Saison', _spChips(t.pids) + `<b class="num ${vorzTon(t.elo, 'auf', 'ab')}">${_spVz(Number(t.elo) || 0)}</b>`,
       `${esc(_namenListe(t.pids.map(_spName)))} · ${t.w}:${t.l}`));
   if(c && c.eintraege){
     const spitze = (c.spitze || []).map(x => x.pid).filter(id => pm[id]);

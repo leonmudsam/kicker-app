@@ -40,7 +40,7 @@
     width:calc(var(--rav) * .46);height:calc(var(--rav) * .46);
     border-radius:50%;display:grid;place-items:center;overflow:hidden;
     font-family:'Archivo Black',sans-serif;color:#0a0c0b;
-    font-size:calc(var(--rav) * .155);line-height:1}
+    font-size:max(8px,calc(var(--rav) * .155));line-height:1}
   .rav > .av .em{font-size:calc(var(--rav) * .25);line-height:1}
   /* Die Glut sitzt auf dem Reif, nicht um den Kranz — Herleitung in
      15-zeichen.css [§C26]. Der Weichzeichner ist Maßstabsausgleich. */
@@ -149,7 +149,7 @@
   .lb-karus{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin-top:10px;container-type:inline-size;
     scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
   .lb-karus::-webkit-scrollbar{display:none}
-  .lb-k-band{display:flex;width:max-content;padding:4px 0 2px}
+  .lb-k-band{display:flex;width:max-content;padding:4px 0 10px}
   .lb-k-band::before,.lb-k-band::after{content:"";
     flex:0 0 calc((min(100vw, 520px) - 196px) / 2);flex:0 0 calc((100cqw - 156px) / 2)}
   /* Antippbar, nicht nur schiebbar — deshalb der Zeigefinger und nicht die
@@ -223,7 +223,7 @@
   .lb-alle-n span{font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--faint)}
   .lb-alle-f{display:flex;gap:3px;min-width:0}
   .lb-feld{flex:1 1 0;min-width:0;max-width:52px;aspect-ratio:1;padding:1px;
-    border:1px solid transparent;border-radius:10px;background:none;cursor:pointer}
+    border:1px solid transparent;border-radius:var(--r-xs);background:none;cursor:pointer}
   .lb-feld svg.ins{display:block;width:100%;height:100%;opacity:.38}
   .lb-feld.da svg.ins{opacity:1}
   .lb-feld.jetzt{border-color:rgba(var(--ak-rgb),.6);background:rgba(var(--ak-rgb),.10)}
@@ -322,7 +322,7 @@
   /* Ohne Mindesthöhe: die Karten tragen nur noch Klasse, Startwerte und die
      Abnahme beim dritten und vierten Mal, und 148 px ließen sie halb leer. */
   .lb-regeln span{min-width:0;padding:12px 9px;border:1px solid var(--line);
-    border-radius:8px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+    border-radius:var(--r-chip);background:var(--surface);display:flex;flex-direction:column;gap:4px}
   .lb-regeln b{font-size:10.5px;line-height:1.2;white-space:nowrap}
   .lb-regeln strong{font-size:10.5px;line-height:1.35;color:var(--ink);font-weight:700}
   .lb-regeln em{font-family:'Sometype Mono',monospace;font-size:9.5px;

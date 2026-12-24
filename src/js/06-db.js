@@ -666,7 +666,7 @@ function showSeasonRecap(season, opts){
   const vorSid = _prevSeasonId(sid);
   const vorMs = vorSid ? matchesInSeason(vorSid) : [];
   const unterschied = (jetzt, vor) => vorMs.length
-    ? (jetzt > vor ? '+' : jetzt < vor ? '−' : '±') + Math.abs(jetzt - vor) : null;
+    ? mitVorz(jetzt - vor) : null;
   let platzVor = null;
   if(vorMs.length){
     platzVor = {};

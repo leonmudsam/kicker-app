@@ -915,7 +915,8 @@ function _ndWirkungsGruende(teile){
 
 // ── Die Siegchance, geteilt zwischen den Paaren ─────────────────────
 // Links die Sieger, rechts die Verlierer, dazwischen ein Balken, der sich
-// nach ihrer Chance teilt; in der Mitte das Wort der Elo-Rechnung [§5.2].
+// nach ihrer Chance teilt; darunter das Wort der Elo-Rechnung [§5.2]. In
+// der Zeile der Gesichter lief es bei 360 px aus dem Blatt.
 // Vorher stand ein einzelner Balken mit drei Strichen da: 49 % sahen aus wie
 // halb voll, und wessen Chance das war, sagte niemand.
 function _ndChanceSkala(chance, m){
@@ -926,8 +927,9 @@ function _ndChanceSkala(chance, m){
   const ton = c < CHANCE_UPSET ? ' r' : (c >= CHANCE_FAVORIT ? ' g' : '');
   const paar = l => m ? `<span class="nd-chance-p">${l.map(id => _spChip(id)).join('')}</span>` : '';
   return `<div class="nd-gr nd-chance${ton}">
-    <div class="nd-chance-z">${m ? paar(_spSieger(m)) : ''}<b class="num">${pct} %</b><span>${esc(chanceWort(c))}</span><b class="num v">${100 - pct} %</b>${m ? paar(_spVerlierer(m)) : ''}</div>
+    <div class="nd-chance-z">${m ? paar(_spSieger(m)) : ''}<b class="num">${pct} %</b><b class="num v">${100 - pct} %</b>${m ? paar(_spVerlierer(m)) : ''}</div>
     <div class="nd-chance-b"><i style="width:${pct}%"></i></div>
+    <div class="nd-chance-w">${esc(chanceWort(c))}</div>
   </div>`;
 }
 
@@ -953,7 +955,7 @@ function _ndEloWirkung(matchId, pids){
       return `<div class="nd-elo" data-pid="${esc(x.pid)}" style="--k:${k}">${_spChip(x.pid)}`
         + `<span class="nd-elo-n">${esc(_spName(x.pid))}${rang}</span>`
         + `<span class="nd-elo-b"><i class="${x.d >= 0 ? 'p' : 'n'}" style="width:${breit}%"></i></span>`
-        + `<span class="nd-elo-v ${x.d >= 0 ? 'g' : 'r'}">${x.d>=0?'+':'−'}${Math.abs(x.d)}</span></div>`;
+        + `<span class="nd-elo-v ${x.d >= 0 ? 'g' : 'r'}">${mitVorz(x.d)}</span></div>`;
     }).join('')}</div>`;
   } catch(e){ return ''; }
 }
@@ -1167,7 +1169,7 @@ function _ndRekordBlatt(s){
     + _newsVerfolger(d.rekordId, neu, d.wert)
     + belegHtml({ev:d.ev, kurz:true})
     + ab('Wirkung auf die Laufbahn', wirkung)
-    + (def ? `<button class="btn ghost sm" data-chron="${esc(def.id)}" style="margin-top:12px;width:100%">Rekord öffnen</button>` : '')};
+    + (def ? `<button class="btn ghost sm" data-chron="${esc(def.id)}" style="margin-top:12px">Rekord öffnen</button>` : '')};
 }
 
 // ── Der Spieler des Tages [§C33] ────────────────────────────────────
@@ -1366,7 +1368,7 @@ function _ndChronikBlatt(s){
     + ab('Das Feld im Monat', podest)
     + ab('Wirkung auf die Laufbahn', wirkung)
     + ab('Tafel, Profil und Laufbahn', ebenen)
-    + `<button class="btn ghost sm" data-season-table="${esc(d.sid)}" style="margin-top:12px;width:100%">Ganze Tafel öffnen</button>`};
+    + `<button class="btn ghost sm" data-season-table="${esc(d.sid)}" style="margin-top:12px">Ganze Tafel öffnen</button>`};
 }
 
 // ── Die Monatstafel als Bild [§C33] ─────────────────────────────────
@@ -1419,7 +1421,7 @@ function _ndMonatBlatt(s){
       + _ndChronikEbenen(d, Number.isFinite(bis) ? bis : undefined, tr, monatWert, 'bestand', '');
   }
   return {kopf, mitte:`<div class="nd-section">Die Tafel an diesem Tag</div><div class="nd-mo-g">${zellen}</div>`
-    + ebenen + `<button class="btn ghost sm" data-season-table="${esc(d.sid)}" style="margin-top:12px;width:100%">Ganze Tafel öffnen</button>`};
+    + ebenen + `<button class="btn ghost sm" data-season-table="${esc(d.sid)}" style="margin-top:12px">Ganze Tafel öffnen</button>`};
 }
 
 // ── Die neue Stufe [§C30] ───────────────────────────────────────────

@@ -818,9 +818,9 @@ function _showImportPreview(filename){
       Es wird nichts gelöscht und nichts überschrieben — nur fehlende Einträge werden ergänzt.
       Danach berechnet die App die Rangliste neu.
     </p>
-    <button class="btn" id="impApply" style="margin-top:14px;width:100%"${canApply ? '' : ' disabled'}>
+    <button class="btn" id="impApply" style="margin-top:14px"${canApply ? '' : ' disabled'}>
       ${canApply ? 'Jetzt ergänzen' : 'Nichts zu ergänzen'}</button>
-    <button class="btn ghost sm" id="impCancel" style="margin-top:8px;width:100%">Abbrechen</button>
+    <button class="btn ghost sm" id="impCancel" style="margin-top:8px">Abbrechen</button>
   `);
   const cancel = document.getElementById('impCancel');
   if(cancel) cancel.onclick = () => { _pendingImport = null; closeSheet(); };

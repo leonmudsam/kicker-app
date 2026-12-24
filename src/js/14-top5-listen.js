@@ -98,7 +98,7 @@ function showTopList(c){
 // Karten, die sie einmal geöffnet haben, gibt es nicht mehr.
 function openTopList(kind){
   const teamRow=t=>({ids:t.ids, name:t.ids.map(pname).join(' & '),
-    val:(Math.round(t.elo)>=0?'+':'−')+Math.abs(Math.round(t.elo))+' Elo', detail:t.w+'/'+t.g+' Siege'});
+    val:mitVorz(Math.round(t.elo))+' Elo', detail:t.w+'/'+t.g+' Siege'});
   if(kind==='periodTeam'){
     return showTopList({title:'Bestes Team', sub:periodLabel(period),
       ic:AW_IC.mvt, cls:'blue', rows:_teamEloRanking(matchesInPeriod(period),1).filter(t=>t.elo>0).map(teamRow),
@@ -212,10 +212,9 @@ function showAward(key){
       // Weitere Rivalitäten
       if(arr.length > 1){
         const rest = arr.slice(1, 7);
-        // Der Platz zählt, wer eine höhere Quote hat: gleichauf mit der
-        // Spitze heißt Platz 1, nicht 2., 3. und 4. — das Profil und der
-        // Award-Sammler zählen diese Rivalitäten längst als geteilte Spitze.
-        const q = x => Math.round(x.pct*1000);
+        // Der Platz zählt, wer weiter vorn liegt, nach demselben Wert wie
+        // Kachel, Profil und Award-Sammler [§5.3d].
+        const q = AW_WERT.rivalry.s;
         const items = rest.map((e, idx) => {
           const platz = arr.filter(x => q(x) > q(e)).length + 1;
           const aN = pname(e.idsA[0]) + ' & ' + pname(e.idsA[1]);
@@ -387,8 +386,9 @@ function showAward(key){
       const zweitE = arr.find(e => e.sort !== top.sort) || null;
       const zA = zweitE ? belegAnteil(zweitE.detail) : null;
       const belegAw = belegHtml({
+        name: top.name,
         ev: top.z + ' ' + (top.detail || ''),
-        zweiter: zA && _belegIstQuote(zweitE.z + ' ' + zweitE.detail, zA) ? {name:zweitE.name, q:zA.k / zA.n} : null
+        zweiter: zA && _belegIstQuote(zweitE.z + ' ' + zweitE.detail, zA) ? {name:zweitE.name, q:zA.k / zA.n, n:zA.n} : null
       });
       const listLabel = isNeg ? 'Weitere Sünder' : 'Weitere Plätze';
       bodyHtml = heroHtml + belegAw + (listItems.length

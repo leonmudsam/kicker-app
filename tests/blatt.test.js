@@ -2898,7 +2898,7 @@ const ok = (c, msg, det) => {
     const em = host.querySelector('.mscore em.w');
     const out = {farbe: won && lost ? getComputedStyle(won).color !== getComputedStyle(lost).color : false,
       kursiv: em ? getComputedStyle(em).fontStyle : 'fehlt', tage: host.querySelectorAll('.mtag').length,
-      gesichter: host.querySelectorAll('.mrow .mteam-av .av').length};
+      gesichter: host.querySelectorAll('.mrow .mteam-p > .av').length};
     host.innerHTML = K('vTeams()');
     const r = host.querySelector('.tm-row'), bar = r && r.querySelector('.tm-bar i');
     const wl = r ? (r.querySelector('.tm-bil').textContent.match(/(\d+)–(\d+)/) || []) : [];

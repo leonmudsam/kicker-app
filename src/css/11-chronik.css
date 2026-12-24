@@ -3,10 +3,10 @@
      für Flächen). Damit reicht EINE Regel für alle sieben Titel-Töne. */
   .tplates{display:flex;flex-direction:column;gap:8px;margin-top:10px}
   .tplate{display:flex;align-items:center;gap:12px;
-    border-radius:14px;padding:11px 13px;position:relative;overflow:hidden}
+    border-radius:var(--r-sm);padding:11px 13px;position:relative;overflow:hidden}
   .tplate.clickable{cursor:pointer}
   .tplate.clickable:active{transform:scale(.985)}
-  .tplate-ic{width:42px;height:42px;flex:0 0 auto;border-radius:12px;
+  .tplate-ic{width:42px;height:42px;flex:0 0 auto;border-radius:var(--r-sm);
     display:flex;align-items:center;justify-content:center;
     background:rgba(var(--ttr,52,66,58),.13);color:var(--tt,var(--ink2));font-size:19px}
   .tplate-ic .ic,.tplate-ic svg{width:20px;height:20px}
@@ -32,7 +32,7 @@
      `text-size-adjust:100%` vergrößert sie nichts mehr. */
   .tnote{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 6px}
   .tnote b{color:var(--ink2);font-weight:700}
-  .tempty{background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  .tempty{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
     padding:11px 13px;font-size:13px;color:var(--ink2);margin-top:8px}
   .tempty span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px;
     font-family:'Sometype Mono',monospace}
@@ -41,7 +41,7 @@
      ganze Breite die Zeile „Am naechsten dran". Rechts neben einem langen
      Namen blieben der Bedingung zwei Woerter je Zeile, und das in 10 px. */
   .tun{display:grid;grid-template-columns:18px auto 1fr;align-items:center;gap:4px 9px;
-    padding:7px 11px;border:1px dashed var(--line2);border-radius:11px;opacity:.62}
+    padding:7px 11px;border:1px dashed var(--line2);border-radius:var(--r-xs);opacity:.62}
   .tun .i{color:var(--faint);display:flex}
   .tun .i svg{width:15px;height:15px}
   .tun .n{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
@@ -135,7 +135,7 @@
   .chron-strip{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;margin:-12px 0 -10px -12px;padding:14px 4px 18px 12px;scroll-padding:0 12px;
     scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .chron-strip::-webkit-scrollbar{display:none}
-  .chron-cell{flex:0 0 auto;width:78px;border-radius:13px;padding:9px 5px;text-align:center;cursor:pointer}
+  .chron-cell{flex:0 0 auto;width:78px;border-radius:var(--r-sm);padding:9px 5px;text-align:center;cursor:pointer}
   .chron-cell:active{transform:scale(.97)}
   .chron-cell .m{font-family:'Sometype Mono',monospace;font-size:9px;letter-spacing:.1em;
     text-transform:uppercase;color:var(--muted)}
@@ -171,7 +171,7 @@
   .chron-rest{display:none;margin-top:8px}
   .chron-rest.open{display:flex}
   .chron-more{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
-    margin-top:8px;padding:9px 12px;border:1px dashed var(--line);border-radius:12px;
+    margin-top:8px;padding:9px 12px;border:1px dashed var(--line);border-radius:var(--r-sm);
     background:transparent;color:var(--muted);cursor:pointer;
     font-family:'Sometype Mono',monospace;font-size:10.5px;font-weight:700;
     letter-spacing:.06em;text-transform:uppercase}
@@ -195,7 +195,7 @@
      der Tabelle, sie federte in ihrem Rahmen, und die Seite blieb stehen
      [§C27]. */
   .lchron-wrap{--nb:114px;--je:3;overflow-x:auto;overflow-y:hidden;margin-top:10px;-webkit-overflow-scrolling:touch;
-    background:var(--surface);border:1px solid var(--line);border-radius:18px;isolation:isolate;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r);isolation:isolate;
     container-type:inline-size;
     scrollbar-width:none;overscroll-behavior-x:contain}
   .lchron-wrap::-webkit-scrollbar{display:none}
@@ -253,7 +253,7 @@
   .lc-zug i[data-kl]{background:var(--kz)}
   .lchron tbody tr:active td{background:var(--surface2)}
   /* Gewertet, ohne Eintrag: ein stiller Platz, kein Loch. */
-  .lc-dash{display:grid;place-items:center;height:48px;width:calc(100% - 2px);max-width:92px;margin:0 auto;border-radius:12px;
+  .lc-dash{display:grid;place-items:center;height:48px;width:calc(100% - 2px);max-width:92px;margin:0 auto;border-radius:var(--r-xs);
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);color:var(--faint);font-family:'Sometype Mono',monospace;font-size:12px}
   .ruhe-ende .lchron-wrap{margin-top:4px}
 
@@ -285,10 +285,10 @@
   .lc-fuss .live::before{border:1px dashed rgba(var(--acid-rgb),.6)}
   .lc-fuss .ohne::before{content:"–";display:grid;place-items:center;line-height:1;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
   /* Die Monate über der Tabelle: das Fenster zeigt, welche im Bild sind. */
-  .lc-leiste{position:relative;display:flex;margin-top:12px;border:1px solid var(--line);border-radius:12px;
+  .lc-leiste{position:relative;display:flex;margin-top:12px;border:1px solid var(--line);border-radius:var(--r-sm);
     background:var(--surface);touch-action:pan-y;user-select:none;-webkit-user-select:none}
   .lc-leiste[hidden]{display:none}
-  .lc-leiste > i{position:absolute;top:3px;bottom:3px;left:0;border-radius:9px;background:var(--surface3);
+  .lc-leiste > i{position:absolute;top:3px;bottom:3px;left:0;border-radius:var(--r-xs);background:var(--surface3);
     box-shadow:inset 0 0 0 1px var(--line2),inset 0 -2px 0 var(--acid);will-change:transform}
   .lc-leiste button{position:relative;flex:1 1 0;min-width:0;padding:11px 0;border:0;background:none;cursor:pointer;
     font:600 10px 'Sometype Mono',monospace;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);
@@ -297,10 +297,10 @@
   .lc-leiste + .lchron-wrap{margin-top:8px}
 
   .lc-cell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:48px;
-    border-radius:12px;cursor:pointer;width:calc(100% - 2px);max-width:92px;margin:0 auto;overflow:hidden;isolation:isolate}
+    border-radius:var(--r-xs);cursor:pointer;width:calc(100% - 2px);max-width:92px;margin:0 auto;overflow:hidden;isolation:isolate}
   .lc-cell:active{transform:scale(.95)}
   /* Was derselbe Spieler im selben Monat noch hält: eine Lasche in der Ecke. */
-  .lc-mehr{position:absolute;top:0;right:0;padding:3px 5px 2.5px 5px;border-radius:0 0 0 7px;background:rgba(var(--ttr),.2);
+  .lc-mehr{position:absolute;top:0;right:0;padding:3px 5px 2.5px 5px;border-radius:0 0 0 var(--r-chip);background:rgba(var(--ttr),.2);
     font-style:normal;font-size:8.5px;font-weight:700;line-height:1;color:var(--tt)}
   /* Läuft noch: gestrichelt statt fest gerahmt. */
   .lc-cell.live{box-shadow:none;outline:1.2px dashed rgba(var(--ttr),.62);outline-offset:-1.2px}
@@ -379,12 +379,12 @@
   /* ── Der eine Liga-Rekord: eine Karte, keine Liste ────────────────── */
   .chron-one{display:flex;align-items:center;gap:12px;
     background:linear-gradient(100deg,rgba(var(--ttr),.11),rgba(var(--ttr),.02) 62%,var(--surface));
-    border:1px solid rgba(var(--ttr),.24);border-radius:14px;padding:12px 13px;
+    border:1px solid rgba(var(--ttr),.24);border-radius:var(--r-sm);padding:12px 13px;
     cursor:pointer;position:relative;overflow:hidden}
   .chron-one:active{transform:scale(.99)}
   .chron-one::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;
     background:var(--tt);box-shadow:0 0 10px rgba(var(--ttr),.7)}
-  .chron-one .ic{width:36px;height:36px;flex:0 0 auto;border-radius:12px;
+  .chron-one .ic{width:36px;height:36px;flex:0 0 auto;border-radius:var(--r-xs);
     display:grid;place-items:center;color:var(--tt);
     background:rgba(var(--ttr),.13);box-shadow:inset 0 0 0 1px rgba(var(--ttr),.18)}
   .chron-one .ic svg{width:19px;height:19px;fill:none;stroke:currentColor;
@@ -416,14 +416,14 @@
     background:var(--tt);opacity:.75}
   .chrows-empty{font-size:11.5px;color:var(--muted);line-height:1.6;
     background:var(--surface);border:1px dashed var(--line);
-    border-radius:13px;padding:12px 13px}
+    border-radius:var(--r-sm);padding:12px 13px}
 
   /* Rekord-Liste im Liga-Chronik-Sheet: eine Zeile je Rekord, bewusst schmal */
   .chlist{display:flex;flex-direction:column;gap:2px;
     background:var(--surface);border:1px solid var(--line);
-    border-radius:13px;padding:5px;overflow:hidden}
+    border-radius:var(--r-sm);padding:5px;overflow:hidden}
   .chline{display:flex;align-items:center;gap:9px;padding:7px 7px;
-    border-radius:9px;cursor:pointer}
+    border-radius:var(--r-xs);cursor:pointer}
   .chline:active{background:var(--surface2)}
   .chline .ic{width:20px;height:20px;flex:0 0 auto;color:var(--tt);display:grid;place-items:center}
   .chline .ic svg{width:15px;height:15px;fill:none;stroke:currentColor;

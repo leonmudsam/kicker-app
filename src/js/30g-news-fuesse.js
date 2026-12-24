@@ -28,7 +28,7 @@ function _szZE(x, y, gr, z, wort, f, an){
   return `<text x="${_sz1(x)}" y="${_sz1(y)}"${an ? ` text-anchor="${an}"` : ''}><tspan class="sz-n" font-size="${gr}" fill="${f}">${z}</tspan><tspan class="sz-e" dx="6" font-size="13" fill="var(--ink2)">${wort}</tspan></text>`;
 }
 // Wie breit eine Zahl in Archivo Black steht, damit ihre Einheit danebenpasst.
-function _szB(text, gr){ return [...String(text)].reduce((s, c) => s + (/[.,:]/.test(c) ? .34 : c === '1' ? .56 : /[+−]/.test(c) ? .66 : .7), 0) * gr; }
+function _szB(text, gr){ return [...String(text)].reduce((s, c) => s + (/[.,:]/.test(c) ? .34 : c === '1' ? .56 : /[+−±]/.test(c) ? .66 : .7), 0) * gr; }
 function _szSchein(x, y, r, ton, o){ return `<circle cx="${_sz1(x)}" cy="${_sz1(y)}" r="${_sz1(r)}" fill="url(#szL${ton})"${o ? ` opacity="${o}"` : ''}/>`; }
 // Der Ton einer Szene als Farbe der App [§C25].
 const SZ_FARBE = {A:'acid', G:'gold', O:'orange', R:'red', S:'ink2', V:'purple', B:'blue', M:'silber', Z:'bronze'};

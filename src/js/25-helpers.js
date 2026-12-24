@@ -52,6 +52,16 @@ function tagImSatz(when){
 function mitMinus(n){
   return n < 0 ? '\u2212' + Math.abs(n) : String(n);
 }
+// Eine Zahl mit Richtung: „+8", „−8" und bei Gleichstand „±0". Die Regel
+// stand an vierzig Stellen ausgeschrieben, und an der Hälfte war Null ein
+// Plus: der Direkte Vergleich sagte „±0", das Duo darunter „+0". `n` sind
+// die Stellen nach dem Komma; was gerundet Null ist, ist Null.
+function mitVorz(v, n = 0){
+  const b = komma(Math.abs(v), n);
+  return (/[1-9]/.test(b) ? (v > 0 ? '+' : '\u2212') : '\u00b1') + b;
+}
+// Dazu die Farbe: Grün, Rot, und Null hat keine.
+const vorzTon = (v, auf = 'pos', ab = 'neg') => v > 0 ? auf : v < 0 ? ab : '';
 function wannImSatz(when, bezug){
   if(bezug != null && tagKey(when) === tagKey(bezug)) return `am selben Tag um ${datumFmt(when, 'uhr')} Uhr.`;
   return 'am ' + tagImSatz(when);
@@ -320,13 +330,16 @@ function toast(msg, kind, o){
 // schreibt und bei dem der zerstörende Knopf „OK" heißt. Der Dialog nennt,
 // was verloren geht, der sichere Knopf steht links, der zerstörende rechts
 // und rot. Er liegt über einem offenen Blatt und nicht darin.
+//   o.feld  {typ, platz, falsch, pruef}: ein Textfeld, und „ja" gilt erst,
+//           wenn `pruef(wert)` zustimmt; sonst steht `falsch` darunter.
 function bestaetigen(o){
   return new Promise(fertig => {
     const bg = document.createElement('div');
     bg.className = 'dlg-bg';
     bg.innerHTML = `<div class="dlg" role="alertdialog" aria-modal="true">
       ${zkHtml(o.ic || 'alert', 'g', o.gefahr ? 'rot' : '')}
-      <h4></h4><p></p>
+      <h4></h4><p></p>${o.feld ? `<input class="text-in" type="${o.feld.typ}" placeholder="${esc(o.feld.platz)}"
+        aria-label="${esc(o.feld.platz)}" autocomplete="off"><div class="dlg-fehler" role="alert"></div>` : ''}
       <div class="blatt-fuss"><button type="button" class="btn ghost" data-dlg="0"></button>
         <button type="button" class="btn ${o.gefahr ? 'gefahr' : ''}" data-dlg="1"></button></div></div>`;
     bg.querySelector('h4').textContent = o.titel;
@@ -335,9 +348,20 @@ function bestaetigen(o){
     bg.querySelector('[data-dlg="1"]').textContent = o.ja || 'Bestätigen';
     const zu = ja => { bg.classList.remove('show'); setTimeout(() => bg.remove(), 200); _zurueckAbgleichen(); fertig(ja); };
     bg.onclick = e => { if(e.target === bg) zu(false); };
-    bg.querySelectorAll('[data-dlg]').forEach(b => b.onclick = () => zu(b.dataset.dlg === '1'));
+    const feld = bg.querySelector('input'), fehler = bg.querySelector('.dlg-fehler');
+    const ja = async () => {
+      if(feld && !await o.feld.pruef(feld.value)){ fehler.textContent = o.feld.falsch; feld.value = ''; feld.focus(); return; }
+      zu(true);
+    };
+    bg.querySelector('[data-dlg="0"]').onclick = () => zu(false);
+    bg.querySelector('[data-dlg="1"]').onclick = ja;
     document.body.appendChild(bg);
     void bg.offsetWidth; bg.classList.add('show');
+    if(feld){
+      feld.oninput = () => { fehler.textContent = ''; };
+      feld.onkeydown = e => { if(e.key === 'Enter') ja(); };
+      feld.focus();
+    }
     _zurueckAbgleichen();
   });
 }

@@ -76,6 +76,12 @@ function avHtml(player, extraStyle, opts){
   if(opts && opts.zn) return znWrap(player.id, inner, opts);
   return inner;
 }
+// Ein Gesicht in einer festen Größe, und zwei nebeneinander für ein Duo
+// [§C27]. Teams, Bilanzen, Direkter Vergleich und Profil bauten den Kreis je
+// selbst als Inline-Stil, und im Duo lag das zweite Gesicht auf den Initialen
+// des ersten: aus „LE" und „MA" wurde „LMA".
+const avGr = (player, px) => avHtml(player, `--av:${px}px;`);
+const duoAvHtml = (ids, px) => `<span class="duo-av">${ids.map(id => avGr(pmap()[id], px)).join('')}</span>`;
 function initials(n){return n.trim().slice(0,2).toUpperCase();}
 
 // ╔═══ §4.2 ─── AWARD AVATAR HELPER (Hero/Mini/Li) ─────────────────────╗
@@ -181,7 +187,16 @@ function renderNav(){
 function _reiterSetzen(id){
   tab=id;teamSearch='';ligaSeasonId=null;ligaSicht='spieler';
   awPeriod='season';awSeasonId=null;awWeekStart=null;rekKammer='';chronikJahr='';chronikNur='';einblickOffen='';
-  window.scrollTo(0,0);_renderNachEingabe();
+  _herkunft=null;window.scrollTo(0,0);_renderNachEingabe();
+}
+// Eingabe und Einstellungen stehen nicht in der Leiste: man geht aus einem
+// Reiter dorthin und mit „zurück" wieder in ihn, an dieselbe Stelle und mit
+// denselben Filtern. Vorher landete, wer aus dem Verlauf auf „+" tippte und
+// es sich anders überlegte, oben in der Liga.
+let _herkunft = null;   // {reiter, y}
+function _nebenReiter(id){
+  if(NAV.some(n => n[0] === tab)) _herkunft = {reiter:tab, y:window.scrollY};
+  tab = id; _renderNachEingabe(); window.scrollTo(0, 0);
 }
 
 // ── Die Zurück-Taste ─────────────────────────────────────────────────
@@ -208,9 +223,12 @@ function _zurueckZeigt(id){
 // es gar nicht und ging 600 ms nach einem Datenabruf über das Bearbeiten
 // einer Partie auf, das Formular war weg; Woche und Abschied sahen nur nach
 // dem Blatt.
-function _etwasOffen(){
+function _fensterOffen(){
   return !!document.querySelector('.dlg-bg.show') || _zurueckZeigt('bpBg') || _zurueckZeigt('ndBg')
-    || _zurueckZeigt('sheetBg') || _eingabeOffen();
+    || _zurueckZeigt('sheetBg');
+}
+function _etwasOffen(){
+  return _fensterOffen() || _eingabeOffen();
 }
 function _zurueckOffen(){
   return _etwasOffen() || tab !== 'ranking';
@@ -232,16 +250,25 @@ function _zurueckAbgleichen(){
 }
 // Ein Schritt, von oben nach unten: was zuletzt aufging, schließt zuerst.
 // Ein Blatt geht eine Ebene zurück wie sein Schließknopf, ein Dialog
-// antwortet „nein", ein anderer Reiter führt zur Liga.
+// antwortet „nein", Eingabe und Einstellungen führen dorthin, woher man kam
+// (`_nebenReiter`), ein anderer Reiter zur Liga.
 function _zurueckSchritt(){
   const nein = document.querySelector('.dlg-bg.show [data-dlg="0"]');
   if(nein){ nein.click(); return; }
   if(_zurueckZeigt('bpBg')){ closeBadgePopover(); return; }
   if(_zurueckZeigt('ndBg')){ closeNewsDetail(); return; }
   if(_zurueckZeigt('sheetBg')){ closeSheet(); return; }
-  if(tab !== 'ranking') _reiterSetzen('ranking');
+  if(NAV.some(n => n[0] === tab)) { if(tab !== 'ranking') _reiterSetzen('ranking'); return; }
+  if(!_herkunft){ _reiterSetzen('ranking'); return; }
+  const {reiter, y} = _herkunft; _herkunft = null;
+  tab = reiter; render(); window.scrollTo(0, y);
 }
 try {
+  // Die Scrollstelle hält die App, nicht der Browser. Er stellte beim
+  // Zurückgehen die Stelle wieder her, an der der Eintrag entstand, und das
+  // ist der Moment, in dem der Reiter aufging: wer im Verlauf weit unten ein
+  // Blatt öffnete und mit der Taste schloss, stand danach ganz oben.
+  history.scrollRestoration = 'manual';
   // Nach einem Neuladen kann die Seite auf dem alten Eintrag stehen; er
   // gehört dem vorigen Lauf und ist hier nichts, wohin zurück führt.
   if(history.state && history.state.kicker) history.replaceState(null, '');

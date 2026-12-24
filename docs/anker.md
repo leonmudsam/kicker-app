@@ -725,7 +725,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 - **05-nav-sheet.css**
   - §C10 HISTORY
   - §C11 MODAL / SHEET
-  - §C27 .
   - §C12 BOTTOM NAV
   - §C13 FAB
   - §C14 TOAST
@@ -798,7 +797,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §C25 DAS FARBGESETZ
     - Eine Fläche für alles, was einen Ton trägt [§C27]
     - Das Licht kommt vom Zeichen
-    - Eine Linie unter jeder Überschrift
+    - Die Linie jeder Überschrift
     - 2 · Gold gehört den Titeln
     - 1 · Die Rangfarbe trägt, was „ich" heißt
     - 4 · Alles Übrige ist Metall

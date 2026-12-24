@@ -1,12 +1,9 @@
   /* ============ [§C8] AWARDS ============ */
 
   /* ─── Section label ─── */
-  .aw-sect{display:flex;align-items:center;gap:8px;margin:24px 4px 12px;letter-spacing:.18em;
-    text-transform:uppercase;font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
-    color:var(--muted)}
+  .aw-sect{margin:24px 4px 12px}
   .aw-sect:first-of-type{margin-top:8px}
   .aw-sect-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
-  .aw-sect-line{flex:1;height:1px;background:linear-gradient(to right,var(--line),transparent)}
   .aw-sect.gold{color:var(--gold)}
   .aw-sect.blue{color:var(--blue)}
   .aw-sect.purple{color:var(--purple)}
@@ -21,7 +18,7 @@
      Schandtafel ist eine Gruppe wie sie, ihr Gewicht trägt das Rot und die
      Linie zu beiden Seiten, nicht ein Pixel mehr Schrift. */
   .aw-shame-divider .lbl{display:flex;align-items:center;gap:7px;font-family:'Sometype Mono',monospace;
-    font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+    font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
   .aw-shame-divider .lbl svg{width:14px;height:14px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
 
@@ -72,7 +69,7 @@
      Stichprobe in der Mitte; ob 72 % aus fünf oder aus fünfzig Partien
      kamen, stand erst im Blatt. Der Träger trägt dasselbe Wappen wie in der
      Ranglistenzeile [§C27], die Kachel misst am Reif (52 px). */
-  .aw-trophy{border-radius:16px;padding:11px 11px 12px;
+  .aw-trophy{border-radius:var(--r);padding:11px 11px 12px;
     position:relative;cursor:pointer;transition:transform .15s;min-width:0;
     display:flex;flex-direction:column;gap:9px;text-align:left}
   .aw-trophy:active{transform:translateY(-2px)}
@@ -88,7 +85,7 @@
      Breite, und „Tageskönig" brach mitten im Wort. */
   .aw-t-gleich{position:absolute;top:-8px;right:10px;z-index:1;font-family:'Sometype Mono',monospace;
     font-size:9.5px;font-weight:700;color:var(--ink2);background:var(--surface2);
-    border:1px solid rgba(var(--awc-rgb),.35);border-radius:7px;padding:1px 6px;white-space:nowrap;line-height:1.4}
+    border:1px solid rgba(var(--awc-rgb),.35);border-radius:var(--r-chip);padding:1px 6px;white-space:nowrap;line-height:1.4}
 
   /* Der Träger mit Name und Stichprobe daneben. */
   .aw-t-held{display:flex;align-items:center;gap:8px;min-height:52px;min-width:0}
@@ -117,11 +114,11 @@
   .aw-t-leer{width:40px;height:40px;border-radius:50%;
     border:1px dashed var(--line2);display:grid;place-items:center;
     color:var(--faint);font-family:'Sometype Mono',monospace;font-size:15px}
-  /* Zwei Gesichter für ein Duo: sie überlappen, damit sie als EIN Ding
-     lesen. Ein Duo hat keinen Rang, also auch kein Wappen [§C27]. */
+  /* Zwei Gesichter für ein Duo, nebeneinander. Ein Duo hat keinen Rang,
+     also auch kein Wappen [§C27]. */
   .aw-t-paar{display:inline-flex;align-items:center}
-  .aw-t-paar .av{--av:32px;box-shadow:0 0 0 2px var(--bg2)}
-  .aw-t-paar .av + .av{margin-left:-9px}
+  .aw-t-paar .av{--av:28px}
+  .aw-t-paar .av + .av{margin-left:var(--duo)}
   /* Erzfeinde: vier Spieler. Vier Gesichter passen nicht auf eine halbe
      Kachel, und drei davon wären dann zu klein, um jemanden zu erkennen. */
   .aw-t-vier{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
@@ -257,7 +254,7 @@
      und die letzten beiden lagen hinter dem Rand. */
   :is(.rek-kammern,.lc-bilanz){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 4px}
   :is(.rek-kammern,.lc-bilanz) button{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;
-    padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
     font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}
   @media (max-width:340px){ :is(.rek-kammern,.lc-bilanz) button{padding:9px 8px;gap:4px;font-size:12px} }
   :is(.rek-kammern button.on,.lc-bilanz button[aria-pressed="true"]){color:var(--ink);background:var(--surface2);border-color:var(--line2);
@@ -295,7 +292,7 @@
 
   .rek-liste{display:flex;flex-direction:column;gap:8px}
   .rek{display:grid;grid-template-columns:34px 1fr;gap:11px;
-    border-radius:16px;padding:12px 13px;--ttr:247,207,74;
+    border-radius:var(--r);padding:12px 13px;--ttr:247,207,74;
     cursor:pointer;transition:transform .12s,border-color .12s;--rt:var(--gold)}
   .rek:active{transform:scale(.99);border-color:var(--line2)}
   .rek.fuegung{--ttr:194,201,208;--rt:var(--silber)}
@@ -304,7 +301,7 @@
      nicht weggelassen — dieselbe Regel wie bei nicht vergebenen
      Auszeichnungen. */
   .rek.offen{background:transparent;border-style:dashed;border-color:var(--line2)}
-  .rek-ic{width:34px;height:34px;flex:0 0 auto;border-radius:11px;
+  .rek-ic{width:34px;height:34px;flex:0 0 auto;border-radius:var(--r-xs);
     background:rgba(247,207,74,.09);border:1px solid rgba(247,207,74,.18);
     display:grid;place-items:center;color:var(--gold)}
   .rek.fuegung .rek-ic{background:rgba(194,201,208,.08);
@@ -336,7 +333,6 @@
      „Ella, Clara, Ida, Fi…“, und wer gekürzt wurde, hielt ihn nicht mehr. */
   .rek-h{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px 5px;flex:0 1 auto;max-width:100%;min-width:0;margin-left:auto}
   .rek-h .rav,.rek-h .av{flex:0 0 auto}
-  .rek-h .rav+.rav,.rek-h .av+.av{margin-left:-9px}
   .rek-hn{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2);
     min-width:0;text-align:right;text-wrap:balance}
   .rek.offen .rek-hn{font-style:italic;color:var(--faint)}
@@ -355,7 +351,7 @@
      das Podest darüber; vorher stand der Halter in einer eigenen Karte über
      dem Podest und darin noch einmal. */
   .rek-halt{display:flex;flex-direction:column;gap:7px;margin:-4px 0 12px;padding:10px 13px;
-    border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+    border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
   .rek-halt-z{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;cursor:pointer;
     font-size:13px;color:var(--ink)}
   .rek-halt-z > b{font-weight:700}

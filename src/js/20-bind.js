@@ -145,10 +145,7 @@ function bind(){
 
   // history filter
   const hs=document.getElementById('histSel');if(hs)hs.onchange=()=>{histFilter=hs.value;_histPage=0;_renderNachEingabe();};
-  main.querySelectorAll('[data-match]').forEach(el=>el.onclick=e=>{
-    if(e.target.dataset.delmatch)return; showMatchDetail(el.dataset.match);});
-  main.querySelectorAll('[data-delmatch]').forEach(el=>el.onclick=e=>{
-    e.stopPropagation(); showMatchDetail(el.dataset.delmatch);});
+  main.querySelectorAll('[data-match]').forEach(el=>el.onclick=()=>showMatchDetail(el.dataset.match));
 
   // ═══ PAGINIERUNGS-BUTTONS FÜR VERLAUFSTAB ═══
   const prevPageBtn = document.getElementById('prevPageBtn');

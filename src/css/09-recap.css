@@ -2,7 +2,7 @@
   .rcp-head{text-align:center;margin-bottom:18px}
   .rcp-label{display:inline-flex;align-items:center;gap:6px;font-family:'Sometype Mono',monospace;
     font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);
-    padding:5px 12px;background:rgba(247,207,74,.10);border:1px solid rgba(247,207,74,.3);border-radius:99px}
+    padding:5px 12px;background:rgba(247,207,74,.10);border:1px solid rgba(247,207,74,.3);border-radius:999px}
   .rcp-label svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   /* Über die Marke fährt beim Öffnen einmal ihr Glanz (`_vorstellung`). */
   .rcp-label{position:relative}
@@ -15,14 +15,11 @@
      justify-content: eine mittige Leiste, die überläuft, ragt auf beiden
      Seiten hinaus, und den linken Teil erreicht kein Wischen. Bei dreißig
      Saisons fehlten so die jüngsten fünfzehn. */
-  .rcp-head .saisonwahl{margin:10px 0 0}
+  .rcp-head .saisonwahl{margin:3px 0 -6px}
   .rcp-head .saisonwahl > :first-child{margin-left:auto}
   .rcp-head .saisonwahl > :last-child{margin-right:auto}
 
-  .rcp-section{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
-    letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:4px 2px 10px;
-    display:flex;align-items:center;gap:8px}
-  .rcp-section::after{content:"";flex:1;height:1px;background:var(--line)}
+  .rcp-section{padding:4px 2px 10px}
   /* Nach einer Liste ohne eigenen Abstand klebte die nächste Überschrift an
      der letzten Zeile — „Gegenüber Juni" stand direkt unter Platz 12. */
   .rlist + .rcp-section,.rcp-liste + .rcp-section{margin-top:14px}
@@ -34,10 +31,10 @@
      Aufmerksamkeit ringen, gewinnt sonst das Lauteste statt des Wichtigsten.
      Die Farbe steckt jetzt nur noch in den Kurven selbst. */
   .rcp-posmini{display:flex;align-items:center;gap:12px;margin:0 0 16px;width:100%;
-    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r);
     padding:10px 13px;cursor:pointer;transition:.16s;text-align:left;color:var(--ink)}
   .rcp-posmini:active{transform:scale(.98);background:var(--surface2)}
-  .rcp-posmini-chart{width:78px;height:38px;flex:none;border-radius:8px;overflow:hidden}
+  .rcp-posmini-chart{width:78px;height:38px;flex:none;border-radius:var(--r-chip);overflow:hidden}
   .rcp-posmini-chart svg{width:100%;height:100%;display:block}
   .rcp-posmini-tx{flex:1;min-width:0}
   .rcp-posmini-tt{font-family:'Archivo Black',sans-serif;font-size:12.5px;letter-spacing:-.01em;display:block;line-height:1.1}
@@ -47,7 +44,7 @@
     transform:rotate(45deg);border-radius:1px}
 
   .rcp-awards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-  .rcp-aw{background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  .rcp-aw{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);
     padding:12px;display:flex;gap:11px;align-items:center;position:relative;overflow:hidden;
     cursor:pointer;transition:.16s;min-width:0}
   .rcp-aw:active{transform:scale(.985);background:var(--surface2)}
@@ -59,7 +56,7 @@
   .rcp-aw.red::before{background:var(--red)}
   .rcp-aw.gold::before{background:var(--gold)}
   .rcp-aw.metall::before{background:var(--line2)}
-  .rcp-aw-ic{width:32px;height:32px;border-radius:10px;background:var(--surface2);display:grid;place-items:center;flex-shrink:0}
+  .rcp-aw-ic{width:32px;height:32px;border-radius:var(--r-xs);background:var(--surface2);display:grid;place-items:center;flex-shrink:0}
   .rcp-aw-ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   .rcp-aw.orange .rcp-aw-ic{color:var(--orange)}
   .rcp-aw.purple .rcp-aw-ic{color:var(--purple)}
@@ -99,7 +96,7 @@
   .rcp-held{position:relative;text-align:center;overflow:hidden;
     background:radial-gradient(120% 80% at 50% -8%,rgba(247,207,74,.09),transparent 62%),
       var(--surface);
-    border:1px solid var(--line2);border-radius:20px;
+    border:1px solid var(--line2);border-radius:var(--r);
     padding:16px 16px 14px;margin-bottom:14px}
   /* Ein eigener Stapel: der Strahlenkranz der Bühne liegt mit z-index
      hinter dem Wappen, und die Karte schneidet rund ab [§C43]. */
@@ -141,7 +138,7 @@
      jede Zahl in ihrer eigenen Zeile, ab 336 px drei und eine darunter. */
   .rcp-held .rcp-z.vier{gap:8px}
   .rcp-z-s{flex:1 1 78px;min-width:78px;text-align:center;background:var(--surface);
-    border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+    border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 6px}
   .rcp-held .rcp-z-s{background:none;border:none;padding:0}
   /* Vier Zellen: in einer Reihe, wo sie passen (ab 336 px), sonst zwei mal
      zwei — der Wert in der Mitte ist negativ, sobald die Reihe breit genug
@@ -192,7 +189,7 @@
   .rcp-av{position:relative;flex-shrink:0;width:var(--rav);height:var(--rav);
     display:inline-grid;place-items:center}
   .rcp-av > .av{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;
-    font-family:'Archivo Black',sans-serif;font-size:calc(var(--rav) * .34);color:#0a0c0b}
+    font-family:'Archivo Black',sans-serif;font-size:max(8px,calc(var(--rav) * .34));color:#0a0c0b}
   .rcp-av > .av .em{font-size:calc(var(--rav) * .54);line-height:1}
   .rcp-av.leer{border-radius:50%;background:var(--surface3);color:var(--muted);
     font-family:'Sometype Mono',monospace;font-size:calc(var(--rav) * .3);font-weight:700}
@@ -219,7 +216,7 @@
 
   /* Der Hinweisstreifen. */
   .rcp-notiz{display:flex;align-items:center;gap:10px;margin-bottom:12px;
-    background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+    background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);
     padding:10px 13px;transition:background .14s}
   .rcp-notiz.klick:active{background:var(--surface2)}
   .rcp-notiz-ic{flex:0 0 auto;display:grid;place-items:center;color:var(--acid)}
@@ -232,12 +229,12 @@
      den Farbton der Auszeichnung — sechs bunte Plaketten untereinander
      waren sechs Farben für eine einzige Aussage. */
   .rcp-liste{display:flex;flex-direction:column;border:1px solid var(--line);
-    border-radius:16px;overflow:hidden;background:var(--surface)}
+    border-radius:var(--r);overflow:hidden;background:var(--surface)}
   .rcp-zeile{display:flex;align-items:center;gap:11px;padding:11px 13px;min-width:0;
     transition:background .12s}
   .rcp-zeile + .rcp-zeile{border-top:1px solid rgba(255,255,255,.045)}
   .rcp-zeile.klick:active{background:var(--surface2)}
-  .rcp-zeile-ic{flex:0 0 auto;width:30px;height:30px;border-radius:10px;
+  .rcp-zeile-ic{flex:0 0 auto;width:30px;height:30px;border-radius:var(--r-xs);
     display:grid;place-items:center;color:var(--tt,var(--muted));
     background:var(--surface2)}
   .rcp-zeile-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;
@@ -258,7 +255,7 @@
   /* „Mehr davon" unter einem gekürzten Abschnitt. Kein Knopf: der Rückblick
      hat schon einen, und zwei verschieden gewichtete Knöpfe untereinander
      lesen sich als zwei Auswege aus derselben Ansicht. */
-  .rcp-mehr{margin:8px 2px 16px;padding:9px 12px;border-radius:11px;
+  .rcp-mehr{margin:8px 2px 16px;padding:9px 12px;border-radius:var(--r-xs);
     border:1px dashed var(--line2);background:none;color:var(--muted);
     font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
     letter-spacing:.1em;text-transform:uppercase;text-align:center;
@@ -274,7 +271,7 @@
   /* ── Der Beleg [§C27] ─────────────────────────────────────────────
      Vier Formen in einem ruhigen Kasten. Gold trägt nur der Halter [§C25],
      alles andere ist Metall; die Zellen sind Richtung (grün und rot). */
-  .bl-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .bl-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px}
   .bl-satz{font-size:12px;color:var(--ink2);line-height:1.45;margin-top:8px}
   .bl-satz b{color:var(--ink);font-weight:700}
   .bl-zellen{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px}
@@ -345,7 +342,7 @@
   .bl-legende .seit::before{width:7px;height:7px;border-radius:50%;background:var(--gold);vertical-align:1px}
   /* Bis der Verlauf gerechnet ist, steht ein Schimmer in seiner Höhe: ein
      leerer Kasten liest sich als Fehler, ein springender als Ruckeln. */
-  .bl-lade{height:84px;border-radius:8px;
+  .bl-lade{height:84px;border-radius:var(--r-chip);
     background:linear-gradient(100deg,var(--surface2) 30%,var(--surface3) 50%,var(--surface2) 70%) 0 0/300% 100%;
     animation:bl-schimmer 1.3s linear infinite}
   @keyframes bl-schimmer{from{background-position:100% 0}to{background-position:0 0}}
@@ -355,7 +352,7 @@
      Vier Kacheln, jede mit ihrer Zeichnung. Grün und Rot sind hier
      Richtung [§C25]: über oder unter der Hälfte, über oder unter null. */
   .duo-kz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 4px}
-  .duo-kz-k{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 11px 10px;
+  .duo-kz-k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 11px 10px;
     display:flex;flex-direction:column;gap:8px;min-width:0}
   .duo-kz-w{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px}
   .duo-kz-w b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
@@ -372,7 +369,7 @@
   .duo-kz-skala i.auf{background:var(--acid)}
   .duo-kz-skala i.ab{background:var(--red)}
   .duo-kz-linie{display:block;width:100%;height:26px}
-  .duo-kz-linie path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+  .duo-kz-linie path{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
   .duo-kz-linie.auf path{stroke:var(--acid)}
   .duo-kz-linie.ab path{stroke:var(--red)}
   .duo-kz-lauf.auf i{background:var(--acid)}
@@ -411,7 +408,7 @@
   .nf-mb{display:grid;gap:8px;margin-top:10px}
   .nf-mb-r{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
   .nf-mb-r.ein{grid-template-columns:minmax(0,1fr)}
-  .nf-mb-f{display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px 10px 10px;border-radius:12px;
+  .nf-mb-f{display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px 10px 10px;border-radius:var(--r-sm);
     background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
   .nf-mb-f.team{background:radial-gradient(120% 90% at 0% 0%,rgba(86,180,232,.12),transparent 62%),var(--bg2);
     box-shadow:inset 0 0 0 1px rgba(86,180,232,.3)}
@@ -486,8 +483,8 @@
    Nur Tokens der App [§C25]: Grün und Rot sind die Richtung, Gold gehört
    dem Helden. Bewegt wird nur transform und Deckkraft; bei Bewegungsruhe
    steht alles. Der Name im Feld bricht um, statt mit „…" zu enden. */
-.rcp-feld{display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
-.rcp-feld-z{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr) auto 38px;align-items:center;gap:8px;cursor:pointer}
+.rcp-feld{display:flex;flex-direction:column;margin:-4px 0 12px}
+.rcp-feld-z{display:grid;grid-template-columns:minmax(0,32%) minmax(0,1fr) auto 38px;align-items:center;gap:8px;min-height:32px;cursor:pointer}
 .rcp-feld-n{display:flex;align-items:center;gap:7px;min-width:0;font-size:12px;line-height:1.25;color:var(--ink2);overflow-wrap:anywhere}
 .rcp-feld-n > .rcp-av{flex:none}
 .rcp-feld-e{font-size:11px;font-weight:700;color:var(--muted);text-align:right;white-space:nowrap}
@@ -583,7 +580,7 @@
   /* Saison für Saison: ein Feld je Monat. */
   .ab-sz{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:7px;margin:0 0 16px}
   .ab-sz-f{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;
-    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
     animation:abHeben .6s calc(var(--k,0) * 60ms) both}
   .ab-sz-f b{font-family:'Archivo Black',sans-serif;font-size:22px;line-height:1.05;color:var(--ink)}
   .ab-sz-m{font-family:'Sometype Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -596,7 +593,7 @@
   /* Partner und Gegner: zwei Gesichter, der Name, die Bilanz als Balken. */
   .ab-duos{display:grid;gap:8px;margin:0 0 16px}
   .ab-duo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;
-    padding:10px 12px;border:1px solid var(--line);border-radius:13px;background:var(--surface);cursor:pointer}
+    padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);cursor:pointer}
   .ab-duo:active{background:var(--surface2)}
   .ab-duo-t{display:flex;flex-direction:column;gap:6px;min-width:0}
   .ab-duo-t b{font-size:13.5px;font-weight:700;color:var(--ink)}
@@ -618,7 +615,7 @@
 
   /* Die legendären Auszeichnungen als Plaketten. */
   .ab-lg{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 16px}
-  .ab-lg-c{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;
+  .ab-lg-c{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r-xs);
     border:1px solid rgba(247,207,74,.35);background:rgba(247,207,74,.07);font-size:12px;color:var(--gold)}
   .ab-lg-c .ic{width:14px;height:14px}
   .ab-lg-c b{font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--ink2)}
@@ -648,7 +645,7 @@
 .rcp-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 12px}
 .rcp-kal-w{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:.12em;
   text-transform:uppercase;color:var(--faint);text-align:center;padding-bottom:1px}
-.rcp-kal-t{position:relative;height:40px;border-radius:9px;display:grid;place-items:center;min-width:0;
+.rcp-kal-t{position:relative;height:40px;border-radius:var(--r-xs);display:grid;place-items:center;min-width:0;
   background:rgba(194,201,208,var(--kal-a,.04));box-shadow:inset 0 0 0 1px rgba(194,201,208,var(--kal-r,.1))}
 .rcp-kal-t small{position:absolute;left:5px;top:3px;font-size:8px;color:var(--faint);line-height:1}
 /* Auf den hellen Feldern steht die Tageszahl hell: `--faint` hatte dort
@@ -669,8 +666,8 @@
 /* Die Tabelle: jede Zeile ein Balken in der Länge ihrer Elo. */
 .rcp-tab{display:flex;flex-direction:column;gap:4px;margin:0 0 16px}
 .rcp-tab-r{position:relative;isolation:isolate;display:flex;align-items:center;gap:8px;min-width:0;
-  padding:7px 10px 7px 6px;border-radius:11px;background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
-.rcp-tab-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);z-index:-1;border-radius:11px;
+  padding:7px 10px 7px 6px;border-radius:var(--r-xs);background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer}
+.rcp-tab-r::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);z-index:-1;border-radius:var(--r-xs);
   background:linear-gradient(90deg,rgba(var(--tab-m,194,201,208),.02),rgba(var(--tab-m,194,201,208),.10))}
 .rcp-tab-r:active{background:var(--surface)}
 .rcp-tab-r.gold{--tab-m:247,207,74;box-shadow:inset 0 0 0 1px rgba(247,207,74,.38)}
@@ -702,7 +699,7 @@
 
 /* Das Team der Saison: Blau ist, was zu zweit geholt wurde, wie im
    Awards-Reiter [§C25]. */
-.rcp-team{position:relative;margin:0 0 18px;padding:12px 14px 13px;border-radius:16px;cursor:pointer;
+.rcp-team{position:relative;margin:0 0 18px;padding:12px 14px 13px;border-radius:var(--r);cursor:pointer;
   background:radial-gradient(120% 90% at 0% 0%,rgba(86,180,232,.11),transparent 60%),var(--surface);
   box-shadow:inset 0 0 0 1px rgba(86,180,232,.24)}
 .rcp-team::before{content:"";position:absolute;left:16px;right:16px;top:0;height:2px;border-radius:0 0 2px 2px;
@@ -726,7 +723,7 @@
    was dazukam, in der Farbe seiner Quelle, links rot gestreift, was
    verloren ging. Darüber die neuen Zeichen auf einer Fläche im Violett der
    Insignien [§C25]. */
-.rcp-is{margin:0 0 14px;padding:14px 6px 12px;border-radius:16px;gap:12px 6px;
+.rcp-is{margin:0 0 14px;padding:14px 6px 12px;border-radius:var(--r);gap:12px 6px;
   background:radial-gradient(120% 90% at 50% 0%,rgba(167,139,250,.12),transparent 64%),var(--surface);
   box-shadow:inset 0 0 0 1px rgba(167,139,250,.22)}
 /* Drei in einer Reihe: mit den 84 px des Blatts standen bei 360 px nur zwei
@@ -761,17 +758,17 @@
 
 /* Die Rekorde nach ihren Haltern. */
 .rcp-rw-arten{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.rcp-rw-arten span{font-size:11px;color:var(--ink2);padding:4px 10px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.rcp-rw-arten span{font-size:11px;color:var(--ink2);padding:4px 10px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 .rcp-rw-arten b{font-family:'Archivo Black',sans-serif;font-weight:400;color:var(--ink);margin-right:2px}
 .rcp-rw{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}
-.rcp-rw-p{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:10px 10px 10px 11px}
+.rcp-rw-p{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);border-radius:var(--r-sm);padding:10px 10px 10px 11px}
 .rcp-rw-k{display:flex;align-items:center;gap:9px;cursor:pointer;min-width:0}
 .rcp-rw-k b{flex:0 1 auto;min-width:0;font-size:13.5px;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
 .rcp-rw-s{flex:1 1 30px;height:4px;border-radius:2px;background:rgba(255,255,255,.04);overflow:hidden}
 .rcp-rw-s i{display:block;height:100%;width:var(--w);border-radius:2px;background:linear-gradient(90deg,rgba(194,201,208,.25),var(--silber))}
 .rcp-rw-k em{flex:none;font-style:normal;font-family:'Archivo Black',sans-serif;font-size:17px;color:var(--ink);min-width:20px;text-align:right}
 .rcp-rw-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:9px}
-.rcp-rw-r{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 7px 5px 5px;border-radius:10px;background:var(--bg2);cursor:pointer}
+.rcp-rw-r{display:flex;align-items:center;gap:7px;min-width:0;padding:5px 7px 5px 5px;border-radius:var(--r-xs);background:var(--bg2);cursor:pointer}
 .rcp-rw-r:active{background:var(--surface2)}
 /* Die Zeichenkachel ist auch ein `span`: als Spalte gesetzt, stand das
    Zeichen oben in der Kachel, 6,5 px über der Mitte. Gemeint ist nur der
@@ -785,7 +782,7 @@
 
 /* Die Beinamen auf ihrem Band, ohne Lauflicht. */
 .rcp-bns{display:flex;flex-direction:column;gap:7px;margin:0 0 10px}
-.rcp-bn{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px 10px 10px;border-radius:14px;cursor:pointer;
+.rcp-bn{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px 10px 10px;border-radius:var(--r-sm);cursor:pointer;
   background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
 .rcp-bn:active{background:var(--surface2)}
 .rcp-bn > .rav,.rcp-bn > .rcp-av{flex:none}
@@ -796,7 +793,7 @@
 .rcp-bn-t small{font-size:10.5px;color:var(--muted);line-height:1.35;padding-left:2px}
 .rcp-bn-t small b{color:var(--ink2);font-weight:700}
 .rcp-bn-neg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-.rcp-bn-neg > span{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 10px 5px 5px;border-radius:10px;cursor:pointer;
+.rcp-bn-neg > span{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:5px 10px 5px 5px;border-radius:var(--r-xs);cursor:pointer;
   background:rgba(240,86,106,.05);box-shadow:inset 0 0 0 1px rgba(240,86,106,.24)}
 .rcp-bn-neg > span > span:not(.zk){display:flex;flex-direction:column;gap:1px;min-width:0}
 .rcp-bn-neg b{font-size:11px;font-weight:700;color:var(--ink)}
@@ -812,7 +809,7 @@
 /* Der Platzhalter für das, was nachkommt: still, ohne Schimmer — er steht
    eine halbe Sekunde, meist unter dem Rand des Bildschirms. */
 .rcp-spaet{display:grid;gap:9px;margin:4px 0 22px}
-.rcp-spaet i{display:block;height:22px;border-radius:7px;background:rgba(255,255,255,.035)}
+.rcp-spaet i{display:block;height:22px;border-radius:var(--r-chip);background:rgba(255,255,255,.035)}
 .rcp-spaet i:first-child{width:46%;height:11px;margin-bottom:4px}
 
 @media (prefers-reduced-motion:no-preference){
