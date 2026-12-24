@@ -392,7 +392,7 @@
       radial-gradient(120% 80% at 50% -10%,rgba(var(--mrgb),.10),transparent 62%),
       var(--surface);
     box-shadow:0 14px 34px -18px rgba(var(--mrgb),.55)}
-  .pod-platz{position:absolute;left:9px;top:7px;z-index:1;
+  .pod-platz{position:absolute;left:9px;top:7px;z-index:4;
     font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;font-weight:700;
     letter-spacing:0;color:var(--m);font-variant-numeric:tabular-nums}
   .pod-av{margin-bottom:9px}
@@ -6967,7 +6967,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.24.7d5ecdc5';
+const BUILD_VERSION='2026.12.24.7ac61407';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());

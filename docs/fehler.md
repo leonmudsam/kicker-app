@@ -42,6 +42,10 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   `.btn`, die Regel der Köpfe [§C27]; `tests/einheit` misst jede Ansicht.
 - Possessivpronomen über einen Spieler, persönliche Ansprache, Rechenwörter
   („über der Erwartung“) — `docs/gesetze/allgemein.md`, `tests/ambient`.
+- Eine Ziffer auf der Kante einer Karte unter dem Kantenlicht: die Linie lief
+  durch die Zahl, erst an der News-Pille, dann in jedem Podest. Was auf einer
+  Kante sitzt, liegt über `.kl` (Ebene 3) [§C43]; `tests/bewegung` fährt jede
+  Karte ab.
 
 ## Schwellen und Daten
 

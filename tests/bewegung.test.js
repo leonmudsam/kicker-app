@@ -389,6 +389,27 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
       einblickOffen='';tab='ranking';render();return JSON.stringify(r);})()`));
     ok(netz.duos>3&&netz.soll>1&&netz.hell===netz.soll&&!netz.fremd&&netz.partner===netz.soll&&netz.blass&&netz.profil&&!netz.blatt&&netz.zurueck,
       'Ein Tipp auf ein Gesicht im Netz der Duos hebt seine Duos hervor und nennt jeden Partner, ein zweiter nimmt es zurück '+JSON.stringify(netz));
+    // Was auf der Kante einer Karte sitzt, liegt vor dem Licht, das um sie
+    // fährt. Die Linie lief durch die Zahl der News-Pille, und als die behoben
+    // war, noch immer durch die Platzziffern jedes Podests.
+    const kante=JSON.parse(await K(`(async()=>{const vor=[tab,period,awView],aus=new Set(),wo={},st=document.createElement('style');
+      st.textContent='*{pointer-events:auto!important}.kl i{animation:none!important;opacity:1!important}';document.head.append(st);
+      const ruhe=async()=>{await new Promise(f=>setTimeout(f,60));document.querySelectorAll('.kl,.kl-schein').forEach(e=>e.remove());document.getAnimations().forEach(a=>{try{a.finish()}catch(e){}});};
+      const pruefe=async(name,wurzel)=>{await ruhe();wo[name]=0;
+        for(const el of wurzel.querySelectorAll('.pod-karte,.rrow.top1,.rrow.top2,.rrow.top3,.rrow.tm-top,.rek-besitz,.rek,.rcp-held,.rcp-team,.nf-card,#newsBtn,#fab,.logo-mark')){
+          el.scrollIntoView({block:'center',behavior:'instant'});const r=el.getBoundingClientRect();if(!r.width||wo[name]>40)continue;
+          const ring=kantenlicht(el,'gold','zeichnen',0,Math.hypot(r.width,r.height)+8,el.matches('.nf-card,.rcp-held,.logo-mark'));if(!ring)continue;
+          for(const e of el.querySelectorAll('*')){if(!e.textContent.trim()||ring.contains(e))continue;const q=e.getBoundingClientRect();if(!q.width||q.width>r.width*.5)continue;
+            const x=(q.left+q.right)/2,y=(q.top+q.bottom)/2,p=q.top<r.top-2&&q.bottom>r.top+2?[x,r.top+.4]:q.top<r.bottom-2&&q.bottom>r.bottom+2?[x,r.bottom-.6]:q.left<r.left-2&&q.right>r.left+2?[r.left+.4,y]:q.left<r.right-2&&q.right>r.right+2?[r.right-.6,y]:null;
+            if(!p)continue;const l=document.elementsFromPoint(...p),i=l.findIndex(z=>z===ring||ring.contains(z)),j=l.indexOf(e);if(j<0)continue;wo[name]++;if(i>=0&&i<j)aus.add(name+': „'+e.textContent.trim().slice(0,12)+'“');}
+          el.querySelectorAll(':scope>.kl,:scope>.kl-schein').forEach(e=>e.remove());}};
+      const zu=()=>{for(let i=0;i<4;i++)closeSheet(true);},main=document.getElementById('main'),blatt=document.getElementById('sheet');zu();
+      const zahl=document.getElementById('newsBtnBadge'),z0=zahl.style.display;zahl.style.display='';await pruefe('Kopf',document.querySelector('.appbar'));zahl.style.display=z0;
+      tab='ranking';period='season';render();await pruefe('Liga',main);period='all';render();await pruefe('Ewige Tafel',main);
+      tab='awards';awView='awards';render();await pruefe('Awards',main);awView='rekorde';render();await pruefe('Rekorde',main);
+      showSeasonRecap(seasons[seasons.length-1]);await pruefe('Rückblick',blatt);zu();showChronicle(CHRONICLES[0].id);await pruefe('Chronik',blatt);zu();
+      st.remove();[tab,period,awView]=vor;render();return JSON.stringify({wo,aus:[...aus]});})()`));
+    ok(!kante.aus.length&&['Kopf','Ewige Tafel','Awards','Rückblick','Chronik'].every(k=>kante.wo[k]>0),'Eine Ziffer auf der Kante liegt vor dem Kantenlicht, in jedem Podest und an der News-Pille '+JSON.stringify(kante));
     ok(errors.length===0,'Keine Browserfehler beim Zeichentakt und bei Eingaben');
   }finally{await browser.close();}
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);

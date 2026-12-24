@@ -272,7 +272,9 @@
     box-shadow:0 14px 34px -18px rgba(var(--mrgb),.55)}
   /* Die Ziffer steht in der Ecke, nicht über dem Kopf: dort lag sie unter
      der Flamme, sobald jemand auf einer Serie ist. */
-  .pod-platz{position:absolute;left:9px;top:7px;z-index:1;
+  /* Die Münze sitzt auf der Oberkante, um die das Kantenlicht fährt (`.kl`,
+     Ebene 3): eine Ebene darüber, sonst läuft die Linie durch die Ziffer. */
+  .pod-platz{position:absolute;left:9px;top:7px;z-index:4;
     font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;font-weight:700;
     letter-spacing:0;color:var(--m);font-variant-numeric:tabular-nums}
   /* Der Avatar sitzt im Wappen — dasselbe Bauteil wie in jeder
