@@ -202,8 +202,8 @@ Story und die Blätter fand dasselbe Muster an 699 Gesichtern und in zehn
 weiteren Behältern: das große Gesicht im Profil und die Auswahl der
 Gesichter, Zeichen mit Schein auf den Auszeichnungskarten, Teile im Profil,
 der Strich auf dem Balken der Siegchance, die stehende
-Namensspalte der Chronik und die Teile der Karten ohne `content-visibility`
-(Breaking, große Karten). Chromium zeichnet all das richtig, deshalb fiel
+Namensspalte der Chronik und die Teile der Karten, die damals ohne
+`content-visibility` lagen (Breaking, große Karten). Chromium zeichnet all das richtig, deshalb fiel
 es in keiner Suite auf; geprüft wird jetzt das Muster selbst.
 
 Der Stapel allein half den Zeichen nicht. Auf den goldenen Karten im Blatt

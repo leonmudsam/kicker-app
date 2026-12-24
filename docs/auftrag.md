@@ -122,10 +122,18 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Meistertitel im Profilkopf stehen bis zehn als einzelne Sterne
   nebeneinander, leicht gekrümmt und nie in zwei Reihen; ab elf steht die
   Zahl in der Mitte, mit fünf Sternen links und fünf rechts [§C26].
-- Karten im Feed und Blätter sind klar voneinander abgegrenzt: eine Fläche
-  je Sache, genug Luft dazwischen, keine Karte auf einer Karte
+- Der Feed ist ein zusammenhängendes Bild mit dennoch klar getrennten
+  Storys: ein Tag eine Fläche, jede Story mit ihrem Farbstreifen, keine
+  Karte auf einer Karte. Blätter bleiben klar abgegrenzt
   [§C33](gesetze/C33-feed.md). Rückblicke zeigen weiter alles, aber in
   Kapiteln [§C31](gesetze/C31-rueckblicke.md).
+- Breaking betont nur den Anlass selbst, dezent und doch auffällig, nie die
+  ganze Karte mit ihren übrigen Meldungen [§C33](gesetze/C33-feed.md).
+- In Storys steht entweder das ganze Zeichen (Avatar, Insignium, Sterne)
+  oder nur der Avatar, je nachdem, was an der Stelle passt
+  [§C26](gesetze/C26-das-zeichen.md).
+- Seltene Anlässe wie zu null haben die hochwertigsten Bilder
+  [§C33](gesetze/C33-feed.md).
 - Jeder Fuß einer Karte sagt, was er zeigt [§C33](gesetze/C33-feed.md).
 - Kein Bild ist nur Schmuck um eine Zahl: Kopf und Fuß zeigen etwas über
   die Partie, das man auf einen Blick versteht [§C33](gesetze/C33-feed.md).

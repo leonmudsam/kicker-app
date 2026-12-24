@@ -5,13 +5,17 @@
 // Teil der Liga die Nachricht kommt, und ist an der Sorte ablesbar — die
 // elf Kategorien der Datenbank waren eine Sortierhilfe fuer den, der sie
 // gebaut hat, und standen als „Badge & Awards" ueber einer Auszeichnung.
+const NEWS_RUBRIK_SELTEN = {season_recap:'DER MEISTER', season_endgame:'SCHLUSSSPURT', karriereende:'KARRIEREENDE', karriererueckkehr:'DIE RÜCKKEHR'};
 function _newsRubrik(sorte, s){
   const d = (s && s.dataRef) || {};
-  if(_isBreaking(s)) return 'BREAKING';
   if(d.type === 'runde') return 'DIE RUNDE';
   // Die Pause ist keine Zahl aus dem Pool der Fun Facts: unter „LIGA IN
   // ZAHLEN" sah sie aus wie eine.
   if(d.type === 'dry_spell') return 'DIE PAUSE';
+  // Vier seltene Karten der Saison und der Laufbahn: sie hießen im Kopf nur
+  // „BREAKING", und ohne eigenen Namen stünde über dem Meister „PLAYER OF
+  // THE DAY".
+  if(NEWS_RUBRIK_SELTEN[d.type]) return NEWS_RUBRIK_SELTEN[d.type];
   // Die Ehrung eines Zeitraums trägt über dem Blatt denselben Namen wie auf
   // der Karte (`EH_ART`): das Blatt hieß „DIE EHRUNG", die Karte darüber
   // „EHRUNG DES TAGES".
@@ -44,7 +48,7 @@ function _newsRubrik(sorte, s){
 // zweite Ablesehilfe neben der Bauform.
 const NEWS_EIGENES_ZEICHEN = new Set(['ambient', 'dry_spell']);
 function _newsSorteIcon(sorte, s){
-  if(_isBreaking(s)) return 'sirene';
+  if(NEWS_RUBRIK_SELTEN[((s || {}).dataRef || {}).type] && icPfad(s.ic)) return s.ic;
   switch(sorte){
     // Der Spieltag trug gekreuzte Klingen, das Duell trägt Klingen — im
     // Feed untereinander war das zweimal fast dieselbe Zeichnung.
@@ -70,6 +74,25 @@ function _newsSorteIcon(sorte, s){
   }
 }
 
+// ── Breaking steht an seinem Anlass [§C33] ──────────────────────────
+// Die ganze Karte war rot gerahmt, mit Balken, Schein und breiter als jede
+// andere, auch wo nur eine von vier Meldungen Breaking war: das 10:7 daneben
+// und „beendet eine Serie" sahen genauso dringend aus. Die Marke steht jetzt
+// am Anlass selbst, an der Schlagzeile oder an der einen Zeile, wie in der
+// Ehrung (`_ehrungZeileHoch`). Der Grund trägt die Farbe der Sache [§C25]:
+// Gold für Titel und legendäre Auszeichnung, Violett fürs Zeichen, Orange
+// für die Serie, Metall für Abschied und Tafel, Grün für die Rückkehr.
+const BRK_TON = {badge_unlocked:'gold', season_recap:'gold', season_endgame:'gold', insignium_stufe:'viol', insignium_tag:'viol',
+  streak_record:'feuer', karriereende:'metall', rekorde_eroeffnet:'metall', karriererueckkehr:'gruen'};
+function _brkTon(x){ return 'brk-' + (BRK_TON[(x && (x.typ || x.type)) || ((x && x.dataRef) || {}).type] || 'gold'); }
+function _brkMarke(){ return '<span class="nf-brk-m"><i class="nf-brk-punkt"></i>Breaking</span>'; }
+// Welcher Teil eines Bündels die Schlagzeile stellt: trägt er das Breaking,
+// steht die Marke dort. Ein altes Bündel mit Gruppentitel hat keinen.
+function _brkKopfTeil(s){
+  const kt = String(s.title || '').trim();
+  return (((s.dataRef || {}).teile) || []).find(t => t && String(t.titel || '').trim() === kt) || null;
+}
+
 // ── Fette Akzente ───────────────────────────────────────────────────
 // Der Kartentext trug alles in derselben Stärke, und das Auge fand darin
 // weder das Ergebnis noch den Namen. Betont wird genau dreierlei: das
@@ -77,7 +100,7 @@ function _newsSorteIcon(sorte, s){
 // Liga. Mehr wäre wieder gleich laut.
 //
 // Es ist eine Ableitung aus dem Text, keine Änderung an ihm — genau wie
-// `_isBreaking` und `_displayCat` [§C33]. Persistierte Karten gewinnen sie
+// `_isBreaking` [§C33]. Persistierte Karten gewinnen sie
 // deshalb ohne Umschreiben mit.
 function _newsBetont(txt){
   // Was in „…“ steht, ist ein Name — eine Auszeichnung, ein Rekord — und
@@ -167,8 +190,8 @@ function _newsSammelBand(teile, kopfTitel, vollstaendig, fz){
   const kt = (Array.isArray(kopfTitel) ? kopfTitel : [kopfTitel])
     .map(x => String(x || '').trim()).filter(Boolean);
   const rest = alle.filter(t => kt.indexOf(String(t.titel || '').trim()) < 0);
-  const fussZeile = fz && fz.titel ? `<div class="nf-sam-z sp-fz" data-story-id="${esc(fz.id || '')}"><i class="nf-sam-i">${svgI(fz.ic || 'chartBar')}</i>`
-    + `<span>${_newsBetont(fz.titel)}</span></div>` : '';
+  const fussZeile = fz && fz.titel ? `<div class="nf-sam-z sp-fz${fz.brk ? ' brk ' + _brkTon(fz) : ''}" data-story-id="${esc(fz.id || '')}"><i class="nf-sam-i">${svgI(fz.ic || 'chartBar')}</i>`
+    + `<span>${fz.brk ? _brkMarke() : ''}${_newsBetont(fz.titel)}</span></div>` : '';
   if(!rest.length) return fussZeile ? `<div class="nf-sam">${fussZeile}</div>` : '';
   // Drei Zeilen und dahinter die Zahl. Eine Sammelkarte zeigt mehr, aber
   // nicht alles: gemessen trug ein Tafel-Moment neunzehn Zeilen, und die
@@ -198,15 +221,11 @@ function _newsSammelBand(teile, kopfTitel, vollstaendig, fz){
   // im Blatt [§C32]: auf der Karte brach sie die Zeile, zu der sie gehörte.
   return `<div class="nf-sam">${zeige.map(t => {
     const ton = _tafelTon(t);
-    // ── Der Anlass des Breaking traegt eine Marke ─────────────────
-    // Die Karte bricht die Spalte, weil EINE ihrer Zeilen Breaking ist. Sie
-    // stand zuletzt und ohne jedes Zeichen: die lauteste Karte des Feeds
-    // behauptete eine Dringlichkeit, die sie selbst nicht belegte. Sie
-    // steht jetzt zuerst [§C33] und sagt es auch — Rot, weil das die
-    // Richtung von Breaking ist [§C25].
-    return `<div class="nf-sam-z${ton ? ' nf-sam-'+ton : ''}${t.neg ? ' neg' : ''}${t.brk ? ' brk' : ''}" data-story-id="${esc(t.id || '')}"><i class="nf-sam-i">${svgI(t.ic || 'chartBar')}</i>`
-    + `<span>${_newsBetont(t.titel || '')}</span>`
-    + (t.brk ? `<b class="nf-sam-brk">Der Anlass</b>` : '')
+    // ── Der Anlass des Breaking trägt die Marke ───────────────────
+    // Er steht zuerst [§C33] und ist die einzige betonte Stelle der Karte:
+    // eine Fläche in der Farbe seiner Sache, ein Licht darüber, die Marke.
+    return `<div class="nf-sam-z${ton ? ' nf-sam-'+ton : ''}${t.neg ? ' neg' : ''}${t.brk ? ' brk ' + _brkTon(t) : ''}" data-story-id="${esc(t.id || '')}"><i class="nf-sam-i">${svgI(t.ic || 'chartBar')}</i>`
+    + `<span>${t.brk ? _brkMarke() : ''}${_newsBetont(t.titel || '')}</span>`
     // Die Klasse einer seltenen Auszeichnung: Violett, die Familie der
     // Auszeichnungen [§C25] — Gold waere ein Titel, Rot eine Richtung.
     + (t.klasse ? `<b class="nf-sam-kl">${esc(t.klasse)}</b>` : '')

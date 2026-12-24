@@ -160,32 +160,38 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     await zu();
     await K(`(() => { matches = __alt.matches; __alt.p.forEach(x => { const p = players.find(q => q.id === x.id); p.retired_at = x.a; p.retired_stand = x.s; }); invalidateCache(); _cache._stories = _buildStories(); _cache._consolFrom = null; _cache._frischVon = null; })();0`);
 
-    // ── Karten im Feed: klar getrennt, das Bild auf seiner Bühne ───────
+    // ── Ein Tag, ein Bild: eine Fläche mit schmalen Fugen [§C33] ────────
     await K(`openNewsFeed(); _newsFeedRest(true);0`); await still();
     const feed = await page.evaluate(() => {
-      const f = [], hell = c => { const m = String(c).match(/[\d.]+/g).map(Number); return m[0] * .3 + m[1] * .59 + m[2] * .11; };
+      const f = [], px = v => parseFloat(v) || 0;
       const alle = [...document.querySelectorAll('#sheet .nf-card')]; alle.forEach(k => { k.style.contentVisibility = 'visible'; });
-      const r = alle.map(k => (k.closest('.nf-brk-huelle') || k).getBoundingClientRect());
-      r.forEach((x, i) => { if(i && x.top - r[i - 1].bottom < 13) f.push('Luft ' + Math.round(x.top - r[i - 1].bottom)); });
-      const ecken = [...new Set(alle.map(k => getComputedStyle(k).borderTopLeftRadius))];
-      let buehnen = 0; alle.forEach(k => { const z = k.querySelector('.sz,.ff,.nf-tk,.ni-b'); if(!z) return; buehnen++;
-        const s = getComputedStyle(k), grund = s.backgroundColor !== 'rgba(0, 0, 0, 0)' ? s.backgroundColor : (s.backgroundImage.match(/rgb\([^)]*\)/g) || []).pop();
-        if(grund && hell(getComputedStyle(z).backgroundColor) >= hell(grund)) f.push('Bühne nicht dunkler: ' + z.className); });
-      // Breaking trägt seinen Rahmen, und der Satz klebt nicht am Band.
-      let brk = 0; alle.filter(k => k.matches('.nf-brk')).forEach(k => { brk++; const b = k.querySelector('.nf-brk-band').getBoundingClientRect(), g = k.querySelector('.nf-gr');
-        const c = (getComputedStyle(k).borderTopColor.match(/[\d.]+/g) || []).map(Number); if(!(c[0] === 240 && c[1] === 86) && !(c[0] === 167 && c[1] === 139)) f.push('Rahmen ' + c);
-        if(g){ const oben = Math.min(...[...g.querySelectorAll('.nf-h,.av')].map(e => e.getBoundingClientRect().top)); if(oben - b.bottom < 9) f.push('Satz am Band ' + Math.round(oben - b.bottom)); } });
-      return {f, n:alle.length, ecken, buehnen, brk};
+      let tage = 0, fugen = 0, bilder = 0;
+      document.querySelectorAll('#sheet .nf-feed').forEach(t => { tage++; const ks = [...t.children].filter(k => k.matches('.nf-card'));
+        ks.forEach((k, i) => { const s = getComputedStyle(k), wo = (k.dataset.sid || '').slice(0, 18), erste = !i, letzte = i === ks.length - 1;
+          if(!erste){ fugen++; const l = k.getBoundingClientRect().top - ks[i - 1].getBoundingClientRect().bottom; if(l < 2 || l > 5) f.push('Fuge ' + l.toFixed(1) + ' ' + wo); }
+          const o = px(s.borderTopLeftRadius), u = px(s.borderBottomLeftRadius);
+          if(erste ? o < 18 : o > 9) f.push('Ecke oben ' + o + ' ' + wo); if(letzte ? u < 18 : u > 9) f.push('Ecke unten ' + u + ' ' + wo);
+          if(px(s.borderTopWidth) || /(^|, )rgba?\([^)]*\) 0px 0px [1-9]\d*px [\d.]+px(,|$)/.test(s.boxShadow)) f.push('Rahmen oder Schein ' + wo);
+          // Wo eine Story beginnt, sagt ihr Kopf: ein Streifen in ihrer Farbe.
+          const top = k.querySelector(':scope > .nf-top'); if(!top || !/gradient/.test(getComputedStyle(top).backgroundImage)) f.push('kein Farbstreifen ' + wo); }); });
+      // Die Szene ist kein dunkler Kasten in der Karte, sondern ihr Licht.
+      alle.forEach(k => { const z = k.querySelector('.sz,.ff,.nf-tk,.ni-b'); if(!z) return; bilder++; const s = getComputedStyle(z);
+        if(s.backgroundColor !== 'rgba(0, 0, 0, 0)' || /inset/.test(s.boxShadow)) f.push('Kasten: ' + z.className); });
+      const brk = [...document.querySelectorAll('#sheet .nf-gr.brk')].map(g => Math.round(g.querySelector('.nf-h').getBoundingClientRect().top - g.querySelector('.nf-brk-m').getBoundingClientRect().bottom));
+      if(brk.some(x => x < 5)) f.push('Schlagzeile klebt an der Marke ' + brk);
+      return {f:[...new Set(f)].slice(0, 6), n:alle.length, tage, fugen, bilder, brk:brk.length};
     });
-    ok(!feed.f.length && feed.n > 20 && feed.ecken.length === 1 && feed.buehnen > 15, 'Im Feed steht jede Karte für sich, alle mit derselben Rundung, ihr Bild auf einer dunkleren Bühne, und Breaking mit seinem Rahmen', JSON.stringify(feed));
+    ok(!feed.f.length && feed.n > 20 && feed.fugen > 10 && feed.tage > 1 && feed.bilder > 15, 'Ein Tag im Feed ist eine Fläche: schmale Fugen, große Ecken nur außen, jede Story beginnt mit ihrem Farbstreifen, kein Bild steht im Kasten', JSON.stringify(feed));
     // Wie hoch eine Karte ist: gemessen je Sorte die mittlere und die höchste.
     // Eine Ehrung nahm vorher eine halbe Bildschirmhöhe, die Ewige Tafel fast
     // eine ganze, und zwischen zwei Partien lag eine Seite Wischen.
+    // Seit die Karten bis zwölf Pixel an den Rand reichen, ist auch ihr Bild
+    // größer; dafür liegen zwischen zwei Stories drei Pixel statt sechzehn.
     await page.setViewportSize({width:390, height:844}); await still();
     const hoch = await page.evaluate(() => { const o = {}; document.querySelectorAll('#sheet .nf-card').forEach(k => { const id = k.dataset.sid || '',
         art = (id.match(/^(tagesehrung|ehrung_der_woche|potd|sammel_spiel|spiel_|sammel_tafel|ambient)/) || [])[1]; if(art) (o[art] = o[art] || []).push(Math.round(k.getBoundingClientRect().height)); });
       return Object.fromEntries(Object.entries(o).map(([k, l]) => { l.sort((a, b) => a - b); return [k, [l[l.length >> 1], l[l.length - 1]]]; })); });
-    const grenze = {tagesehrung:[260, 380], ehrung_der_woche:[260, 260], potd:[270, 330], spiel_:[460, 480], sammel_spiel:[440, 640], sammel_tafel:[510, 510], ambient:[270, 350]}, zuHoch = Object.entries(grenze).filter(([k, [mitte, max]]) => !hoch[k] || hoch[k][0] > mitte || hoch[k][1] > max).map(([k]) => k);
+    const grenze = {tagesehrung:[260, 390], ehrung_der_woche:[260, 260], potd:[270, 330], spiel_:[460, 500], sammel_spiel:[455, 640], sammel_tafel:[530, 530], ambient:[270, 350]}, zuHoch = Object.entries(grenze).filter(([k, [mitte, max]]) => !hoch[k] || hoch[k][0] > mitte || hoch[k][1] > max).map(([k]) => k);
     ok(!zuHoch.length, 'Die Karten im Feed bleiben kompakt: Ehrung, Partie, Spieler des Tages und Tafel unter ihrer Höhe', JSON.stringify({hoch, zuHoch}));
     await page.setViewportSize({width:360, height:844});
     const zeichen = await J(`(() => { const l = _cache._stories.filter(s => (s.dataRef || {}).type === 'ambient'), f = [];

@@ -404,19 +404,19 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Ein erstmals vergebener Liga-Rekord ist kein Breaking
     - Eine Gruppe ist so negativ wie ihre Mitglieder
     - Ein Schimmer für das, was selten ist [§C25]
-    - Eine gebuendelte Breaking-Karte sagt, wie viel sie traegt
     - Das Ergebnis steht nicht als Zeile unter seinem eigenen Band
     - Je Sorte ein eigener Kopf und ein eigener Fuß
     - Die Meisterbühne [§C31]
     - Was oben steht, steht unten nicht noch einmal
 - **30a-news-karte.js**
   - §11.6d — Die Bausteine einer Karte im Feed
+    - Breaking steht an seinem Anlass [§C33]
     - Fette Akzente
     - Der Bilanzbalken
     - Der Serienlauf
     - Das Sammelband
     - Ein Ausbau steht nicht auf der Karte
-    - Der Anlass des Breaking traegt eine Marke
+    - Der Anlass des Breaking trägt die Marke
     - Was die Tafel jemandem gab oder nahm
     - Was die Zeichnung zeigt, sagt der Satz nicht [§C33]
     - Der Faden [§C33]
@@ -474,7 +474,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - Das Rennen: die ersten drei als Balken
   - Das Podest: Platz zwei, eins, drei, die Höhe nach dem Platz
   - Die Sammlung: jeder Titel ein Feld
-  - Die Sterne: Meistertitel wie am Zeichen [§C26]
+  - Die Meistertitel: wer die meisten hat, im ganzen Zeichen
   - Das Tauziehen zweier Spieler
   - Die Pause: ein Feld je Tag seit der letzten Partie
   - Die Vitrine: jede Auszeichnung des Katalogs als Feld
@@ -499,7 +499,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - Der Stand des Monats als Verlauf der Plätze
   - Die Ewige Tafel: das Podest der Karriere-Elo mit Wappen
   - Die Aufholjagd: zwei Bahnen auf einer gezoomten Achse
-  - Die Meister: je Monat der Stern, das Gesicht, der Abstand
+  - Die Meister: je Monat das Gesicht und der Abstand
   - Die Leiter: Bahnen des Prestiges mit den Stufen als Sprossen
   - Die Serie: je Sieg ein Feld, dahinter die Bestmarken
   - Der Gipfel: die Elo des Monats gegen den höchsten Stand davor
@@ -746,8 +746,8 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Badge-Detail-Popover (Layer ÜBER Sheet und Story)
     - Der Zeitungskopf
     - Der Tageskopf
-    - Eine Fläche, eine Bühne
-    - Breaking ist das Seltenste, also darf es das Lauteste sein
+    - Ein Tag, ein Bild [§C33]
+    - Breaking steht an seinem Anlass [§C33]
     - Die Karte des Tages
   - §C27 .
     - Zwölf Sorten, zwölf Bauformen
@@ -758,7 +758,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Der Bilanzbalken
     - Der Serienlauf
     - Der Faden [§C33]
-    - Breaking bricht die Spalte
     - Das Blatt: die Zeilen der Wochen- und Sammelkarte
     - Der Held im Blatt
     - Das Medaillon
@@ -843,13 +842,13 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §C25 .
   - §C33
   - §C30
+  - §C33 DAS BILD EINES FUN FACTS
     - Spieler des Tages
     - Endspurt
     - Die Woche
-  - §C33 DAS BILD EINES FUN FACTS
+  - §C33 : sechs Bilder mit derselben Legende.
     - Die acht Fragen [§C33]
     - Die zweite Runde [§C33]
-  - §C33 : sechs Bilder mit derselben Legende.
     - Die vierte Runde [§C33]
     - Die Ehrung [§11.6f]
     - Die Ehrung eines Tages, einer Woche, eines Monats: knapp [§11.6f]

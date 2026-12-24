@@ -300,25 +300,24 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
       'Die linke Spalte jeder Karte trägt ihre Form als Klasse '+JSON.stringify(spalten));
     // Keine Karte auf der Karte: jede Zeichnung liegt auf der Fläche der Karte
     // und reicht bis an ihre Kanten. Vorher stand in jeder zweiten Karte ein
-    // zweiter Kasten mit eigenem Grund, Rand und eigener Rundung. Der Grund ist
-    // die Bühne, von Rand zu Rand: dieselbe in jeder Karte, nur oben und unten
-    // eine Kante [§C33].
+    // zweiter Kasten mit eigenem Grund, Rand und eigener Rundung. Einen
+    // eigenen Grund hat sie nicht, nur das Licht ihres Anlasses [§C33].
     const buehne=JSON.parse(await K(`(()=>{_cache._stories=_buildStories();_cache._consolFrom=null;_cache._frischVon=null;openNewsFeed();_newsFeedRest(true);
-      const RAHMEN='.sz,.nf-tk,.ff,.ni-b,.sp-rq',probe=document.createElement('i');probe.style.backgroundColor='var(--buehne)';document.body.append(probe);const grund=getComputedStyle(probe).backgroundColor;probe.remove();const z={n:0,falsch:[],ohneNamen:0,motiv:document.querySelectorAll('.nf-motiv,.nd-motiv').length,doppelt:0};
+      const RAHMEN='.sz,.nf-tk,.ff,.ni-b,.sp-rq',z={n:0,falsch:[],ohneNamen:0,motiv:document.querySelectorAll('.nf-motiv,.nd-motiv').length,doppelt:0};
       document.querySelectorAll('#sheet .nf-card').forEach(c=>{c.style.contentVisibility='visible';const k=c.getBoundingClientRect();
         [...c.querySelectorAll(RAHMEN)].filter(x=>!x.parentElement.closest(RAHMEN)).forEach(x=>{const s=getComputedStyle(x),r=x.getBoundingClientRect();z.n++;
           if(x.classList.contains('sp-kopf')&&/^spiel_/.test(c.dataset.storyId||c.dataset.id||'')&&!(x.nextElementSibling&&x.nextElementSibling.classList.contains('sp-nz')))z.ohneNamen++;
-          if(s.backgroundColor!==(x.classList.contains('sp-rq')?'rgba(0, 0, 0, 0)':grund)||(s.boxShadow.match(/rgb/g)||[]).length!==(s.boxShadow.match(/inset/g)||[]).length||parseFloat(s.borderLeftWidth)||parseFloat(s.borderRightWidth)||parseFloat(s.borderTopLeftRadius)||Math.abs(r.left-k.left)>2||Math.abs(k.right-r.right)>2)z.falsch.push(x.className);});
+          if(s.backgroundColor!=='rgba(0, 0, 0, 0)'||(s.boxShadow.match(/rgb/g)||[]).length!==(s.boxShadow.match(/inset/g)||[]).length||parseFloat(s.borderLeftWidth)||parseFloat(s.borderRightWidth)||parseFloat(s.borderTopLeftRadius)||Math.abs(r.left-k.left)>2||Math.abs(k.right-r.right)>2)z.falsch.push(x.className);});
         // Wer im Kopf der Ewigen Tafel steht, steht nicht noch einmal daneben.
         if(c.querySelector('.nf-tk .av,.sz.sp-kopf .av')&&c.querySelector('.nf-gr-l .av,.nf-face .av'))z.doppelt++;});
-      // Die Karte selbst hat eine Kante rundum, keinen Balken an einer Seite.
+      // Die Karte selbst hat keinen Balken an einer Seite.
       z.balken=[...document.querySelectorAll('#sheet .nf-card')].filter(c=>{const s=getComputedStyle(c);return s.borderLeftWidth!==s.borderRightWidth||s.borderLeftColor!==s.borderRightColor;}).length;
       closeSheet(true);const p=players.map(x=>x.id),koepfe=h=>(h.match(/class="av/g)||[]).length;
       const fuenf=_newsWertKopf({v:12,l:'Wechsel'},p.slice(0,5)),sieben=_newsWertKopf({v:12,l:'Wechsel'},p.slice(0,7));
       z.kopf=[koepfe(fuenf),/nf-tk-m/.test(fuenf),koepfe(sieben),(sieben.match(/nf-tk-m num">([^<]*)</)||[])[1]];
       return JSON.stringify(z);})()`));
     ok(buehne.n>20&&!buehne.falsch.length&&!buehne.ohneNamen&&!buehne.motiv&&!buehne.balken,
-      'Keine Karte auf der Karte: jede Zeichnung liegt randlos auf ihrer Karte, ohne Kasten, und die Karte trägt rundum dieselbe Kante '+JSON.stringify(buehne));
+      'Keine Karte auf der Karte: jede Zeichnung liegt randlos auf ihrer Karte, ohne Kasten, und keine Karte trägt einen Balken an der Seite '+JSON.stringify(buehne));
     ok(!buehne.doppelt&&buehne.kopf.join()==='5,false,4,+3','Der Kopf mit einem Wert zeigt bis fünf Gesichter, darüber vier und die Zahl der übrigen, und keines zweimal '+JSON.stringify(buehne.kopf));
     // Jeder Kopf ist eine eigene Zeichnung, und in keiner Szene liegt etwas
     // auf etwas anderem: kein Gesicht auf einem Gesicht, keine Zahl unter

@@ -4198,13 +4198,13 @@ const _zeichenSchluss = _schlussAm(new RealDate(2026, 5, 8, 8, 0, 0).getTime(), 
     weg:/eh-ins"><span class="rcp-av[\\s\\S]*?Martin<\\/b> steigt auf[\\s\\S]*?ni-z-z alt[\\s\\S]*?ni-z-pf[\\s\\S]*?class="ni-z-z"/.test(karte),
     blatt:/Am Ende der Woche[\\s\\S]*Martin steigt auf/.test(blatt),
     gross:/Am Ende der Woche<\\/div><div class="eh-zb"><div class="ni-b ni-grad"[\\s\\S]*?ni-sz[\\s\\S]*?ni-spur[\\s\\S]*?Martin steigt auf[\\s\\S]*?Prestige<\\/span><\\/div><div class="nd-is-g"/.test(blatt)
-      && !/BREAKING/.test(blatt) && blatt.indexOf('Am Ende der Woche') > blatt.indexOf('Wer was geholt hat'),
+      && !/nf-brk-m/.test(blatt) && blatt.indexOf('Am Ende der Woche') > blatt.indexOf('Wer was geholt hat'),
     brk:(() => { if(!e) return false;
       const e2 = Object.assign({}, e, {dataRef:JSON.parse(JSON.stringify(d))});
       const q = e2.dataRef.wochenschluss.find(x => x.wer[0] === '${_M}');
       q.fall = 'auf'; delete q.wieder; q.nach.stufe += 1; q.nach.grad = 0; q.text = 'Martin erreicht den ' + INSIGNIEN[q.nach.stufe].name;
       const b = (_ndEhrungBlatt(e2) || {}).mitte || '';
-      return /^<div class="nd-section">Am Ende der Woche<\\/div><div class="eh-zb brk"><div class="nf-brk-band">[\\s\\S]*?BREAKING[\\s\\S]*?ni-b ni-auf/.test(b)
+      return /^<div class="nd-section">Am Ende der Woche<\\/div><div class="eh-zb brk brk-viol"><div class="ni-b ni-auf[\\s\\S]*?<div class="eh-zb-s"><b><span class="nf-brk-m">/.test(b)
         && b.indexOf('Wer was geholt hat') > b.indexOf('eh-zb brk') && !_isBreaking(e2) && !/nf-brk/.test(_newsCardHtmlM2(e2, false, false, '')); })(),
     desc:e ? e.desc : '', potw:(d.spieler || []).some(x => x.posten.some(q => q.id === 'potw'))};`);
 ok(!_zeichenSchluss.zeichen && _zeichenSchluss.zeile === 'insignium:grad' && /^Martin steigt auf /.test(_zeichenSchluss.text),
@@ -9081,10 +9081,8 @@ const _anlass = JSON.parse(K.eval(`JSON.stringify((function(){
     reihe:t.map(x => (x.brk ? '*' : '') + x.titel),
     ersteBrk:!!(t[0] || {}).brk,
     nurEine:t.filter(x => x.brk).length,
-    marke:html.indexOf('nf-sam-brk') >= 0 || t.some(x => x.brk && x.titel === sam.title),
-    // Die Zahl der gebuendelten Meldungen steht im Breaking-Balken: die
-    // Karte sah sonst aus wie eine einzelne Nachricht.
-    zahlImBalken:html.indexOf('class="nf-brk-n">3 Meldungen<') >= 0,
+    // Die Marke steht einmal, an der Schlagzeile oder an ihrer Zeile.
+    marke:html.split('class="nf-brk-m"').length - 1,
     sub:String(sub || ''), subFremd:String(sub || '') !== String(sam.desc || ''),
     subImHtml:html.indexOf('nf-brk-sub') >= 0, desc:sam.desc};
 })())`));
@@ -9094,9 +9092,7 @@ ok(_anlass.sam && _anlass.breaking && _anlass.n === 3,
 ok(_anlass.ersteBrk && _anlass.nurEine === 1,
    'der Anlass des Breaking steht als erste Zeile',
    _anlass.reihe.join(' | '));
-ok(_anlass.marke, 'und ist die Schlagzeile oder als Anlass gekennzeichnet');
-ok(_anlass.zahlImBalken,
-   'der Breaking-Balken nennt die Zahl der gebuendelten Meldungen');
+ok(_anlass.marke === 1, 'und nur er trägt die Marke, an der Schlagzeile oder an seiner Zeile', String(_anlass.marke));
 // Auf der Karte einer Partie erklärt der Satz den Hauptanlass selbst; ein
 // Nachsatz darunter nannte die Spitze nach Schlagzeile und Tabelle ein
 // drittes Mal [§C33].

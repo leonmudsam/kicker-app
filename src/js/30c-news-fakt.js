@@ -96,16 +96,19 @@ function _ffSammlung(b){
   }).join('');
 }
 
-// ── Die Sterne: Meistertitel wie am Zeichen [§C26] ─────────────────────
-// Höchstens fünf, dann die Zahl — dieselbe Regel wie unter dem Wappen.
+// ── Die Meistertitel: wer die meisten hat, im ganzen Zeichen ───────────
+// Sterne gibt es nur an einem Wappen [§C26]: der Erste steht mit Avatar,
+// Insignium und seinen Sternen, die übrigen als Avatar mit ihrer Zahl. In
+// der Liste standen lose Sterne neben nackten Gesichtern, und es sah aus,
+// als fehlte das Wappen.
 function _ffSterne(b){
-  const r = (b.r || []).filter(x => pmap()[x.p]);
+  const pm = pmap(), r = (b.r || []).filter(x => pm[x.p]);
   if(!r.length) return '';
-  const stern = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z"/></svg>';
   return r.map((x, k) => {
-    const n = Math.max(0, x.n | 0);
-    return `<div class="ff-sn${k === 0 ? ' eins' : ''}" style="--k:${k}">${_ffChip(x.p)}${_ffNm(x.p)}`
-      + `<span class="ff-sn-s">${stern.repeat(Math.min(5, n))}${n > 5 ? `<b class="num">${n}</b>` : ''}</span></div>`;
+    const n = Math.max(0, x.n | 0), z = Math.min(n, 12);
+    return `<div class="ff-sn${k === 0 ? ' eins' : ''}" style="--k:${k}">${k === 0 ? avHtml(pm[x.p], '', {ins:true, px:54, feuer:0}) : _ffChip(x.p)}`
+      + `<span class="ff-r-m">${_ffNm(x.p)}<span class="ff-zl">${'<i class="w"></i>'.repeat(z)}${n > z ? '<i class="mehr"></i>' : ''}</span></span>`
+      + `<b class="num">${n}</b></div>`;
   }).join('');
 }
 
@@ -639,9 +642,10 @@ const _FF_FORM = (() => {
       + `<div class="ff-leg"><span class="g">heute</span><span class="e">vor 30 Tagen</span></div>`;
   };
 
-  // ── Die Meister: je Monat der Stern, das Gesicht, der Abstand ──────
+  // ── Die Meister: je Monat das Gesicht und der Abstand ─────────────
   // Gold, denn es ist ein Titel [§C25]; wer sie gesammelt hat, steht hell.
-  const STERN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.7l-5.6 3.1 1.3-6.2L3 9.3l6.3-.7z"/></svg>';
+  // Ein goldener Ring statt eines Sterns: Sterne trägt nur ein Wappen
+  // [§C26], und für sechs Wappen nebeneinander ist hier kein Platz.
   const meister = b => {
     const m = (b.m || []).filter(x => pm()[x[1]]);
     if(m.length < 2) return '';
@@ -652,7 +656,7 @@ const _FF_FORM = (() => {
     const davor = a && a[0] > 0 ? `<span>Davor ${a[0] === 1 ? 'ein Monat' : a[0] + ' Monate'}`
       + (wer ? `, ${a[1] ? (a[1] === 1 ? 'ein Titel' : a[1] + ' Titel') : 'kein Titel'} für ${esc(wer)}` : '') + `</span>` : '';
     return `<div class="ff-ms" style="--n:${m.length}">` + m.map((x, i) => `<span class="ff-ms-c${!b.hl || x[1] === b.hl ? ' hl' : ''}" style="--k:${i}">`
-      + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0].slice(0, 3))}</small>${STERN}${gesicht(x[1], 30)}${_ffNm(x[1])}`
+      + `<small>${esc(String(seasonLabel(x[0])).split(' ')[0].slice(0, 3))}</small>${gesicht(x[1], 32)}${_ffNm(x[1])}`
       + `<b class="num">${zahl(x[2])}</b>${x[4] != null ? `<i class="num">+${zahl(x[2] - x[4])}</i>` : ''}</span>`).join('') + `</div>`
       + `<div class="ff-leg"><span>Elo zum Monatsende und Vorsprung</span>${davor}</div>`;
   };

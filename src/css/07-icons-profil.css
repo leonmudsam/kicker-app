@@ -455,15 +455,12 @@
      Kategorie-Pille und der Popover-Layer. Geblieben ist, was der Feed
      wirklich benutzt. */
   .nf-empty{padding:32px 20px;text-align:center;color:var(--muted);font-size:12px;line-height:1.5}
-  /* Der Kopf des Story-Blatts tönt sein Zeichen, wenn die Story Breaking ist. */
-  .nd-ic.nv-cat-breaking{background:rgba(255,90,77,.14);color:#ff5a4d}
 
   /* ════════ NEWS-FEED v9 — „Matchday"-Layout (Variante M2) ════════
      Eigene .nf-* Klassen, damit Mini-Popup (.nv-*) unberührt bleibt.
      Die Datenkategorie liefert nur noch einen Rückfall-Akzent; im Feed
      entscheidet die sichtbare Kartenform über Farbe und Schimmer. So wird
      eine Tafelgeschichte nicht golden, nur weil sie als Highlight gilt. */
-  .nfc-breaking  {--story:var(--red);   --story-rgb:240,86,106}
   .nfc-highlight {--story:var(--gold);  --story-rgb:247,207,74}
   .nfc-badge     {--story:var(--purple);--story-rgb:167,139,250}
   .nfc-comeback  {--story:var(--acid2); --story-rgb:163,230,53}
@@ -481,13 +478,13 @@
      macht das anders: der Name gross und gesperrt, darunter das Datum
      der Ausgabe, dazwischen ein Strich. Das kostet keine Fläche und
      sagt sofort, was man vor sich hat. */
-  .nf-wrap{padding:6px 16px 4px}
-  /* Unter 340 px frassen Blattrand (20) und Zeitungsrand (16) je Seite 36 px:
-     bei 288 px blieben der Karte 214, und Zahlen einer Partie liefen
-     ineinander, die Zeit des Breaking stand ausserhalb der Karte und
-     „Player of the Day" endete in drei Punkten. */
-  @media (max-width:340px){ .nf-wrap{padding:6px 0 4px;margin:0 -10px} }
-  .nf-kopf{border-bottom:2px solid var(--line2);padding-bottom:8px;margin-bottom:10px}
+  /* Zwölf Pixel vom Rand, auf jeder Breite. Blattrand (20) und Zeitungsrand
+     (16) addierten sich vorher auf 36 je Seite: auf 390 px blieben der Karte
+     316, und nur unter 340 px war die Zugabe weg. Geschrieben wird weiter auf
+     der Linie des Blatts (20): Kopf, Filter und Tageskopf rücken um die acht
+     wieder ein, die der Feed breiter ist. */
+  .nf-wrap{--feed-auf:8px;margin:0 calc(-1*var(--feed-auf));padding:6px 0 4px}
+  .nf-kopf{border-bottom:2px solid var(--line2);padding:0 var(--feed-auf) 8px;margin-bottom:10px}
   /* Der Gelesen-Knopf steht neben der Zahl, die ihn erklaert. Stand er in einer
      eigenen Leiste darunter, kostete er eine ganze Zeile fuer zwei Woerter. */
   .nf-kopf-tafel{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -510,7 +507,7 @@
   .nf-weiter button:active{transform:scale(.94)}
   .nf-weiter svg{width:22px;height:22px;transform:rotate(90deg);transition:transform .25s}
   .nf-weiter .auf svg{transform:rotate(-90deg)}
-  .nf-chips{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 0 12px;margin-top:-8px;
+  .nf-chips{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px var(--feed-auf) 12px;margin-top:-8px;
     -ms-overflow-style:none;scrollbar-width:none}
   .nf-chips::-webkit-scrollbar{display:none}
   .nf-chip-f{flex-shrink:0;font-family:'Sometype Mono',monospace;font-size:10px;
@@ -534,7 +531,7 @@
      mit Rahmen und Fuellung sah er aus wie eine ungeoeffnete Story und stand
      mit den Karten darunter auf einer Ebene. Jetzt traegt er nur das Datum,
      die Bilanz und eine Linie, die bis zum Rand durchlaeuft. */
-  .nf-tag{margin:34px 0 14px;padding:0 0 10px;border-bottom:1px solid var(--line2);
+  .nf-tag{margin:34px 0 14px;padding:0 var(--feed-auf) 10px;border-bottom:1px solid var(--line2);
     position:relative}
   .nf-tag:first-child{margin-top:8px}
   .nf-tag-z1{display:flex;align-items:baseline;gap:10px}
@@ -556,60 +553,59 @@
     letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 
   /* M2-Karte — getönt, Pill-Chip, Glow bei wichtigen News */
-  /* Sechzehn Pixel zwischen zwei Karten: mit acht lief der Fuß der einen in
-     den Kopf der nächsten, und beide waren fast gleich dunkel. */
-  .nf-feed{display:flex;flex-direction:column;gap:16px}
-  /* ── Eine Fläche, eine Bühne ───────────────────────────────────────
-     Die Karte ist eine ruhige Fläche, heller als das Blatt; was Bild ist,
-     steht auf der Bühne (`--buehne`, 16b-szenen.css) dunkler darin. Kopf,
-     Bild, Satz und Zeilen sind damit zu trennen, ohne dass etwas in einem
-     Kasten steht. Vorher lagen drei Verläufe über jeder Karte, zwei Lichter
-     in den Ecken und ein grüner Anlauf von links: Kopf, Bild und Satz
-     gingen ineinander über, und die Karte hob sich kaum vom Blatt ab.
-     Die Farbe der Sorte tragen Zeichen, Rubrik und Bild, sonst nichts. */
-  .nf-card{position:relative;background:var(--surface2);border:1px solid var(--line2);
-    border-radius:var(--r);padding:0;overflow:hidden;isolation:isolate;cursor:pointer;transition:.15s}
+  /* ── Ein Tag, ein Bild [§C33] ──────────────────────────────────────
+     Die Stories eines Tages liegen auf einer Fläche: außen große Ecken,
+     zwischen zwei Stories eine dunkle Fuge mit kleinen Ecken. Mit sechzehn
+     Pixeln Luft und einem Rahmen je Karte zerfiel der Tag in Kästen; ganz
+     ohne Fuge (acht Pixel, jede Karte mit eigenem Verlauf) lief der Fuß der
+     einen in den Kopf der nächsten. Wo eine Story beginnt, sagt ihr Kopf:
+     ein Streifen in der Farbe ihrer Sorte. */
+  .nf-feed{--fuge:3px;--ecke:var(--r);display:flex;flex-direction:column;gap:var(--fuge)}
+  .nf-feed > .nf-card:first-child{border-top-left-radius:var(--ecke);border-top-right-radius:var(--ecke)}
+  .nf-feed > .nf-card:last-child{border-bottom-left-radius:var(--ecke);border-bottom-right-radius:var(--ecke)}
+  /* Bild und Satz stehen auf derselben Fläche: die Szene läuft weich aus
+     der Karte heraus und in sie zurück (16b-szenen.css). `--buehne` ist ihr
+     Grund, denn aus ihm sind die Ränder der Gesichter gestanzt. */
+  .nf-card{--karte:var(--surface);--buehne:var(--karte);position:relative;background:var(--karte);
+    border-radius:var(--r-chip);padding:0;overflow:hidden;isolation:isolate;cursor:pointer;transition:transform .15s}
   .nf-card:active{transform:scale(.992)}
   /* Der Feed hat rund siebzig Karten und 4600 Knoten, und das Layout kostete
      bei jedem Öffnen und bei jedem Zurück aus einem Story-Blatt gemessen
      110 bis 140 ms — das Parsen des Markups nur zehn. Karten außerhalb des
      Bildschirms werden erst gelegt, wenn sie hineinkommen: gemessen 35 ms.
-     Breaking und die Karte des Tages sind ausgenommen: ihr Schein liegt
-     außerhalb der Fläche, und die Eindämmung schnitte ihn ab. */
-  .nf-card:not(.nf-brk):not(.nf-gross){content-visibility:auto;contain-intrinsic-size:auto 190px}
+     Es gilt für jede Karte: seit kein Schein mehr über ihren Rand ragt,
+     schneidet die Eindämmung nichts ab. */
+  .nf-card{content-visibility:auto;contain-intrinsic-size:auto 190px}
   /* Ungelesenes sieht man: der Punkt in der Farbe der Sorte und die helle
      Uhrzeit. Gelesen ist die Karte ruhig. */
   .nf-card:not(.read) .nf-when{color:var(--acid)}
-  /* Breaking bleibt an seinem Platz in der Chronologie und traegt einen roten
-     Kopfbalken statt eines Heros am Kopf des Feeds. Sieben Anlaesse sind
-     erlaubt, das sind wenige Karten pro Saison — die duerfen den Platz kosten. */
-  /* ── Breaking ist das Seltenste, also darf es das Lauteste sein ────
-     Sieben Anlaesse sind erlaubt, das sind wenige Karten pro Saison. Vorher
-     unterschied sie ein duenner roter Rahmen von jeder anderen Karte, und im
-     Feed ging sie unter. Jetzt: voller Rahmen, ein Balken mit pulsierendem
-     Punkt, ein warmer Schein von links unten und eine Schlagzeile, die die
-     Karte traegt. Die Dramatik steckt in der Zeile, nicht im Hintergrund. */
-  /* Die Farbe von Breaking steht in drei Variablen, nicht in jeder Regel:
-     Rot meldet hier ein Ereignis, das die Liga angeht — und dasselbe Rot heißt
-     auf einer Insignium-Karte „Rückfall" [§C25]. Die erste volle Stufe kam
-     deshalb rot herein und las sich auf den ersten Blick wie ein Abstieg.
-     Eine Insignium-Karte trägt ihr Breaking in Violett, der Farbe ihrer Sorte;
-     Form, Puls und Schein bleiben dieselben [§C27]. Die Hülle trägt die
-     Variablen mit, weil ihr Schein außerhalb der Karte liegt. */
-  .nf-brk,.nd-brk,.nf-brk-hof{--brk:var(--red);--brk-rgb:240,86,106;
-    --brk-hell-rgb:255,138,138;--brk-blass:#ffdde1;--brk-pille:#ffb4b4;--brk-fett:#ffd2d7}
-  .nf-brk.nf-s-ins,.nd-brk.nd-s-ins,.nf-brk-hof-ins,.eh-zb.brk{--brk:var(--purple);
-    --brk-rgb:167,139,250;--brk-hell-rgb:196,178,255;--brk-blass:#ece6ff;
-    --brk-pille:#d6cbff;--brk-fett:#e4dcff}
-  .nf-brk{border:1.5px solid rgba(var(--brk-rgb),.55);border-radius:var(--r);position:relative;
-    background:
-      radial-gradient(220px 130px at 8% 112%,rgba(var(--brk-rgb),.16),transparent 68%),
-      linear-gradient(168deg,rgba(var(--brk-rgb),.09),var(--surface2) 46%);
-    box-shadow:0 10px 30px -18px rgba(var(--brk-rgb),.5)}
-  .nf-brk-band{display:flex;align-items:center;gap:8px;padding:8px 13px;
-    background:rgba(var(--brk-rgb),.16);font-family:'Sometype Mono',monospace;
-    font-size:10px;letter-spacing:.22em;color:rgb(var(--brk-hell-rgb));font-weight:700;
-    border-bottom:1px solid rgba(var(--brk-rgb),.24)}
+  /* ── Breaking steht an seinem Anlass [§C33] ────────────────────────
+     Eine kleine Marke mit pulsierendem Punkt, dahinter eine Fläche in der
+     Farbe der Sache und ein Licht, das über sie zieht: an der Schlagzeile,
+     wenn sie der Anlass ist, sonst an der einen Zeile. Vorher trug die ganze
+     Karte Rot: Rahmen, Balken, Schein und mehr Breite, auch für die drei
+     Meldungen daneben, die keins waren. Die Marke ist rot wie der Chip im
+     Filter; am Insignium violett, weil Rot dort „Rückfall“ heißt [§C25]. */
+  .brk-gold{--an-rgb:var(--gold-rgb)}
+  .brk-viol{--an-rgb:var(--purple-rgb);--brk:#7c5ce6}
+  .brk-feuer{--an-rgb:255,138,76}
+  .brk-metall{--an-rgb:194,201,208}
+  .brk-gruen{--an-rgb:var(--acid-rgb)}
+  .nf-brk-m{display:inline-flex;align-items:center;gap:6px;height:18px;padding:0 8px 0 7px;border-radius:5px;background:var(--brk,#d63a52);
+    font:700 9.5px/1 'Sometype Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#fff;white-space:nowrap;vertical-align:1px}
+  .nf-top + .nf-gr.brk{margin-top:0;padding-top:13px;box-shadow:none}
+  .nf-gr.brk .nf-brk-m{margin:0 0 8px}
+  .nf-sam-z .nf-brk-m,.nw-zeile .nf-brk-m,.eh-zb-s .nf-brk-m{margin-right:7px}
+  .nf-gr.brk,.nf-sam-z.brk,.nw-zeile.brk{position:relative;overflow:hidden}
+  .nf-gr.brk{margin-top:10px;box-shadow:inset 0 1px 0 rgba(var(--an-rgb),.28);padding-top:13px;padding-bottom:14px;background:linear-gradient(100deg,rgba(var(--an-rgb),.2),rgba(var(--an-rgb),.07) 58%,rgba(var(--an-rgb),.02))}
+  .nf-gr.brk .nf-h{font-size:19px;line-height:1.1;-webkit-line-clamp:5}
+  .nf-gr.brk .nf-d{color:var(--ink)}
+  .nf-d + .nf-brk-sub{margin-top:5px}
+  .nf-gr.brk::after,.nf-sam-z.brk::after,.nw-zeile.brk::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.12) 50%,transparent 62%);
+    transform:translateX(-100%);animation:nfSweep 5s ease-in-out infinite}
+  @keyframes nfSweep{0%{transform:translateX(-100%)}60%,100%{transform:translateX(105%)}}
+  @media(prefers-reduced-motion:reduce){.nf-gr.brk::after,.nf-sam-z.brk::after,.nw-zeile.brk::after{animation:none;opacity:0}}
   /* Der Punkt pulst als Ring, der wächst und vergeht. Vorher wuchs ein
      `box-shadow`: jedes Bild des Pulses verlangte einen vollen Takt des
      Hauptthreads über den ganzen Feed — gemessen mit vierfach gedrosselter
@@ -619,38 +615,20 @@
      Stelle (Radius 3,5 → 10,5 px) mit derselben Deckkraft, und beides
      rechnet die Grafikkarte. Innen deckt die Scheibe den Punkt in dessen
      eigener Farbe. */
-  .nf-brk-punkt{width:7px;height:7px;border-radius:50%;background:var(--brk,var(--red));position:relative}
+  .nf-brk-punkt{width:6px;height:6px;border-radius:50%;background:#fff;position:relative}
   .nf-brk-punkt::before{content:"";position:absolute;inset:0;border-radius:50%;
-    background:rgb(var(--brk-rgb,240,86,106));opacity:0;animation:nfPuls 2.4s ease-out infinite}
+    background:#fff;opacity:0;animation:nfPuls 2.4s ease-out infinite}
   @keyframes nfPuls{
     0%{transform:scale(1);opacity:.55}
     70%{transform:scale(3);opacity:0}
     100%{transform:scale(1);opacity:0}}
   @media(prefers-reduced-motion:reduce){.nf-brk-punkt::before{animation:none}}
-  .nf-brk-zeit{margin-left:auto;letter-spacing:.06em;color:rgba(var(--brk-hell-rgb,255,138,138),.7)}
-  /* Wie viel die gebuendelte Karte traegt. Sie trug denselben Balken wie eine
-     einzelne Breaking-Karte, und die fuenf Meldungen darunter sah nur, wer
-     weiterlas. Kleiner als das Wort und in einer eigenen Pille: sie zaehlt,
-     sie ruft nicht. */
-  .nf-brk-n{flex:0 0 auto;padding:1px 6px;border-radius:5px;
-    background:rgba(var(--brk-rgb,240,86,106),.18);border:1px solid rgba(var(--brk-rgb,240,86,106),.34);
-    font-size:9px;letter-spacing:.1em;color:var(--brk-pille,#ffb4b4)}
-  /* Die Schlagzeile traegt die Karte: sie ist der Grund, warum Breaking
-     ueberhaupt Breaking heisst. */
-  .nf-brk .nf-h{font-size:21px;line-height:1.06;-webkit-line-clamp:5}
-  .nf-brk .nf-d{font-size:12.5px}
-  .nf-brk .nf-top{display:none}
-  .nf-brk-sub{padding:9px 13px 12px;font-size:11.5px;line-height:1.45;color:var(--ink2);
-    border-top:1px solid var(--line)}
-  .nf-brk.read{opacity:.82}
-
   /* ── Die Karte des Tages ──────────────────────────────────────────
      Sie steht groß und traegt einen Streifen. Vorher stand ihre Schlagzeile
      im Tageskopf und gleich darunter noch einmal auf der Karte selbst. Der
      Grund des Streifens bleibt Metall; goldener Lauf, Rahmen und äußerer
      Schein kennzeichnen die Auswahl, ohne ihre eigentliche Sorte zu ersetzen
      [§C25]. */
-  .nf-gross{border-color:var(--line2);padding-top:0}
   /* Die Karte des Tages traegt ein Band mit Stern. Sie ist die eine Karte,
      an der der Blick haengen bleiben soll; der Rest des Tages steht ruhig
      darunter. */
@@ -682,17 +660,11 @@
   .nf-gross .nf-d{font-size:12.5px;-webkit-line-clamp:6}
   .nf-gross .nf-wert b{font-size:34px}
   .nf-gross .nf-zb b{font-size:17px}
-  /* Die Karte des Tages trägt Gold nicht nur im Band, sondern als echten
-     Schein HINTER der ganzen Karte: dieselbe Tiefe wie Breaking, nur ruhiger.
-     Sorte und Rubrik behalten dabei ihre eigene Familie [§C25]. */
-  .nf-gross{border-radius:var(--r)}
+  /* Ihr Gold liegt innen, an der Kante und als Licht hinter dem Band: ein
+     Schein nach außen legte sich über die Story darüber und darunter. */
+  .nf-card.nf-gross{box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.34)}
+  .nf-card.nf-gross .nf-gross-band{background:linear-gradient(96deg,rgba(var(--gold-rgb),.2),rgba(var(--gold-rgb),.04) 72%);border-bottom:0}
   .nf-card.read{opacity:.82}
-  /* `--rahmen` greift auch dann, wenn die gemeinsame Kartenregel weiter
-     unten die Border setzt. */
-  .nf-card.nf-gross{--rahmen:rgba(247,207,74,.3);
-    box-shadow:inset 0 0 0 1px rgba(247,207,74,.055),
-      0 10px 30px -16px rgba(247,207,74,.62),
-      0 0 28px -19px rgba(247,207,74,.92)}
   .nf-when{margin-left:auto;display:flex;align-items:center;gap:7px;font-family:'Sometype Mono',monospace;
     font-size:9.5px;color:var(--muted);letter-spacing:.04em;white-space:nowrap}
   .nf-dot{width:8px;height:8px;border-radius:50%;background:var(--story,var(--ink2));
@@ -745,8 +717,7 @@
   .nf-tafel-schatten,.nd-tafel-schatten{--story:#b88188;--story-rgb:184,129,136}
   .nf-tafel-insignium,.nd-tafel-insignium{--story:#a48ac4;--story-rgb:164,138,196}
   .nf-tafel-mix,.nd-tafel-mix{--story:#87a8b2;--story-rgb:135,168,178}
-  .nf-card.nf-neg,.nd.nd-neg,.nf-card.nf-brk,.nd.nd-brk{
-    --story:var(--brk,var(--red));--story-rgb:var(--brk-rgb,240,86,106)}
+  .nf-card.nf-neg,.nd.nd-neg{--story:var(--red);--story-rgb:var(--red-rgb)}
   /* ── Das Rubrikband ───────────────────────────────────────────────
      Wie in einer Zeitung steht die Rubrik ueber dem Artikel, nicht als Pille
      darin. Vorher trug jede Karte einen gefaerbten Chip mit dem
@@ -754,7 +725,11 @@
      zehn Farben untereinander waren ein Farbverlauf ohne Aussage. Das Band
      ist LEISE: es sagt, woher die Nachricht kommt, und ueberlaesst der
      Schlagzeile den Platz. */
-  .nf-top{display:flex;align-items:center;gap:8px;padding:7px 14px}
+  /* Hier beginnt eine Story: ein Streifen in ihrer Farbe mit einer hellen
+     Oberkante. Er ersetzt den Rahmen, der sie von der nächsten trennte. */
+  .nf-top{display:flex;align-items:center;gap:8px;padding:6px 14px;
+    background:linear-gradient(90deg,rgba(var(--story-rgb,185,196,189),.17),rgba(var(--story-rgb,185,196,189),.045) 78%);
+    box-shadow:inset 0 1px 0 rgba(var(--story-rgb,185,196,189),.22)}
   .nf-rub{display:inline-flex;align-items:center;gap:6px;min-width:0;
     font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;
     letter-spacing:.17em;color:var(--story,var(--muted));line-height:1}
@@ -768,10 +743,7 @@
   .nf-rub b{font-size:9px;font-weight:700;overflow:hidden;text-overflow:ellipsis;
     white-space:nowrap;letter-spacing:.17em}
   .nf-gr{display:grid;grid-template-columns:1fr;gap:12px;padding:10px 14px 11px;align-items:start}
-  /* Ohne Bild folgt der Satz gleich auf den Kopf: dessen Polster reicht. */
-  .nf-top + .nf-gr{padding-top:2px}
-  /* Bei Breaking ist der Kopf ausgeblendet, und darüber steht das Band. */
-  .nf-brk .nf-top + .nf-gr{padding-top:12px}
+  .nf-top + .nf-gr{padding-top:9px}
   .nf-gr.mit-l{grid-template-columns:auto minmax(0,1fr)}
   .nf-gr-l{display:flex;align-items:center;gap:6px;padding-top:1px}
   /* Ein Wert UND ein Bild standen nebeneinander, und die Spalte war damit so
@@ -963,29 +935,16 @@
     border:1px solid rgba(167,139,250,.38);color:var(--purple);
     font-size:9px;font-weight:700;letter-spacing:.06em;
     text-transform:uppercase;white-space:nowrap}
-  .nf-sam-z b.nf-sam-k + b.nf-sam-kl,
-  .nf-sam-z.brk b.nf-sam-kl{margin-left:6px}
-  /* Der Anlass des Breaking. Rot ist die Richtung von Breaking [§C25], und
-     die Zeile bekommt dieselbe Kante: die Karte bricht die Spalte wegen
-     dieser einen Zeile, und die stand zuletzt und ohne jedes Zeichen. */
-  .nf-sam-z b.nf-sam-brk{flex:0 0 auto;margin-left:auto;padding:1px 6px;
-    border-radius:5px;background:rgba(240,86,106,.12);
-    border:1px solid rgba(240,86,106,.32);color:var(--red);
-    font-size:9px;font-weight:700;letter-spacing:.06em;
-    text-transform:uppercase;white-space:nowrap}
-  .nf-sam-z.brk b.nf-sam-k{margin-left:6px}
-  /* Und die Zeile selbst traegt die Kante. Die Marke am rechten Rand war zu
-     leise: die Karte hatte einen vollen roten Rahmen, einen pulsierenden
-     Punkt und einen Schein hinter der Flaeche und nannte ihren Grund in
-     derselben grauen Zeile wie fuenf andere. Eine schwache rote
-     Flaeche und das Zeichen in Rot [§C25] — damit ist der Anlass
-     zu sehen, bevor ein Wort gelesen ist. */
-  .nf-sam-z.brk{color:var(--ink)}
-  .nf-sam-z.brk .nf-sam-i{color:var(--red);background:rgba(var(--red-rgb),.18)}
+  .nf-sam-z b.nf-sam-k + b.nf-sam-kl{margin-left:6px}
+  /* Die Zeile des Anlasses reicht von Kante zu Kante, wie die hervorgehobene
+     Zeile einer Ehrung (`.hoch`). */
+  .nf-sam-z.brk{color:var(--ink);margin:0 -14px;padding:8px 14px;border-top-color:transparent;
+    background:linear-gradient(90deg,rgba(var(--an-rgb),.2),rgba(var(--an-rgb),.05) 74%)}
+  .nf-sam-z.brk + .nf-sam-z{border-top-color:transparent}
+  .nf-sam-z.brk .nf-sam-i{color:rgb(var(--an-rgb));background:rgba(var(--an-rgb),.18)}
   /* Eine negative Meldung ist kein Grund fuer eine zweite Matchkarte. Ihre
      Richtung bleibt in der gemeinsamen Zeile trotzdem eindeutig. */
   .nf-sam-z.neg:not(.brk) .nf-sam-i{color:var(--red);background:rgba(var(--red-rgb),.13)}
-  .nf-s-tafel .nf-sam-z.brk{--zeile-rgb:240,86,106}
   /* Der Stand einer Partie. Auf der Ergebnis-Karte ist er die Aussage und
      steht deshalb rechts in eigener Spalte, in Ziffernbreite — nicht im
      Satz, der sich kürzt. Metall wie die Marke: er zeichnet niemanden aus
@@ -1033,7 +992,7 @@
      lesen koennen. Mit 6 px Luft und `--faint` endete sie gerendert 1 px
      ueber der Kartenkante, und die Ecke von 14 px schnitt sie an: „und 13
      weitere" sah aus wie ein Darstellungsfehler. */
-  .nf-sam-m{padding:6px 0 5px;font-size:11.5px;color:var(--muted);
+  .nf-sam-m{padding:6px 0 7px;font-size:11.5px;color:var(--muted);
     border-top:1px solid var(--line2)}
   /* Die Überschrift dieser Zeilen auf der Karte des Tages: leise wie die
      Aufschrift einer Ehrung, in Metall — sie ordnet ein [§C25]. */
@@ -1056,15 +1015,10 @@
     letter-spacing:-.03em;color:var(--ink)}
   .nf-duell-vs i{font-style:normal;font-family:'Sometype Mono',monospace;font-size:8.5px;
     letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-  /* Eine Kante rundum, bei jeder Sorte dieselbe [§C25]. Sie trug je Familie
-     einen eigenen Ton und eine eigene Stärke zwischen 10 und 27 %, und zwölf
-     fast gleiche Ränder untereinander trennten keine Karte von der
-     nächsten. Gold trägt sie nur, wo die Karte selbst eine Würdigung ist. */
-  .nf-card{--rahmen:var(--line2);border-color:var(--rahmen)}
-  .nf-s-held,.nf-s-woche{--rahmen:rgba(var(--gold-rgb),.34)}
-  /* Und Breaking trägt seine eigene: Rot, beim Insignium Violett. Die Regel
-     der Karte darüber nahm ihm den Rahmen, und nur das Band war noch rot. */
-  .nf-card.nf-brk{--rahmen:rgba(var(--brk-rgb),.55)}
+  /* Kein Rahmen: wo eine Story beginnt, sagt ihr Kopf, und wo der Tag
+     endet, seine große Ecke. Eine Würdigung trägt Gold als feine Kante innen
+     [§C25]. */
+  .nf-s-held,.nf-s-woche{box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.26)}
   /* Sorte 7 Auszeichnung: das Zeichen der Auszeichnung mit ihrer Klasse. */
   .nf-bd{display:flex;align-items:center;gap:10px;padding:10px 12px}
   .nf-bd-ic{width:32px;height:32px;border-radius:var(--r-xs);display:grid;place-items:center;flex:0 0 auto;
@@ -1187,46 +1141,6 @@
      Rahmen: dort ist keine Karte, unter der sie hängen könnten. */
   .nd-faeden{display:flex;flex-direction:column;gap:6px;margin:14px 0 4px}
   .nd-faeden .nf-faden{border:1px dashed var(--line2);border-radius:var(--r-sm);padding:9px 11px}
-
-  /* ── Breaking bricht die Spalte ───────────────────────────────────
-     Es ist das Seltenste im Feed, also darf es das Lauteste sein. Vorher
-     unterschied es sich durch einen roten Rahmen, und beim Scrollen ging es
-     unter. Jetzt steht die Karte breiter als jede andere — daran ist sie
-     erkannt, bevor ein Wort gelesen ist. */
-  /* Breaking traegt immer den vollen Rahmen — auch wenn seine Sorte sonst
-     gestrichelt ist. */
-  .nf-brk{border-width:2px;border-style:solid}
-  /* Der Rahmen glimmt. Ein stehender roter Rahmen war beim Scrollen ein
-     Farbton unter vielen; ein Schein, der kommt und geht, ist ein Signal.
-     Der Schein liegt auf einer eigenen Ebene HINTER der Karte, in einer
-     Hülle (`.nf-brk-hof`, sie trägt den Rand der Karte), und kommt und geht
-     per `opacity`. Vorher wechselte die Karte selbst ihren `box-shadow`:
-     jedes Bild verlangte einen Takt des Hauptthreads über den ganzen Feed,
-     gemessen rund 240 ms je Sekunde bei vierfach gedrosselter CPU, solange
-     der Feed offen stand. In der Karte selbst ging es nicht: sie schneidet
-     ab, was über ihren Rand ragt. Die Karte trägt den ruhigen Schein, die
-     Ebene darüber, was im Hochpunkt dazukommt. */
-  .nf-brk-hof{position:relative;z-index:0;margin:6px -5px}
-  .nf-brk-hof::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
-    border-radius:var(--r);opacity:0;
-    box-shadow:0 0 22px -4px rgba(var(--brk-rgb),.34),0 14px 34px -18px rgba(var(--brk-rgb),.55);
-    animation:nfBrkGlut 3.6s ease-in-out infinite}
-  @keyframes nfBrkGlut{0%,100%{opacity:0}50%{opacity:1}}
-  /* Der ruhige Schein steht, wo die Animation stand: sie überschrieb jede
-     andere Angabe, auch die von `.important` und `.read.important` —
-     deshalb dieses Gewicht. */
-  @media(prefers-reduced-motion:no-preference){
-    .nf-brk-hof > .nf-card.nf-brk{box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 14px 34px -22px rgba(var(--brk-rgb),.5)}}
-  @media(prefers-reduced-motion:reduce){.nf-brk-hof::before{animation:none}}
-  .nf-brk-band{background:linear-gradient(90deg,rgba(var(--brk-rgb),.34),rgba(var(--brk-rgb),.08));
-    color:var(--brk-blass);font-size:10.5px;letter-spacing:.26em;position:relative;overflow:hidden}
-  .nf-brk-band::after{content:'';position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.14) 50%,transparent 62%);
-    transform:translateX(-100%);animation:nfSweep 4.2s ease-in-out infinite}
-  @keyframes nfSweep{0%{transform:translateX(-100%)}60%,100%{transform:translateX(105%)}}
-  @media(prefers-reduced-motion:reduce){.nf-brk-band::after{animation:none;opacity:0}}
-  .nf-brk .nf-h{font-size:22px}
-  .nf-brk .nf-d b{color:var(--brk-fett)}
 
   /* Die Filterchips tragen dasselbe Zeichen wie das Rubrikband der Karten,
      zu denen sie filtern [§C27]. */
@@ -1410,10 +1324,13 @@
   .nd-when{display:flex;align-items:center;gap:6px}
   .nd-when svg{width:10px;height:10px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round;opacity:.6}
-  /* Breaking bleibt auch im Blatt Breaking: derselbe Balken, derselbe Puls. */
-  .nd.nd-brk{border-color:rgba(var(--brk-rgb),.5);
-    background:radial-gradient(240px 150px at 6% 0%,rgba(var(--brk-rgb),.13),transparent 70%),var(--bg2)}
-  .nd-brk .nf-brk-band{margin:-18px -20px 14px;border-radius:var(--r) var(--r) 0 0}
+  /* Im Blatt dieselbe Marke an derselben Stelle: am Kopf, wenn die
+     Schlagzeile der Anlass ist, sonst an seiner Zeile. */
+  .nd-head.brk .nd-ic{color:rgb(var(--an-rgb));background:rgba(var(--an-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--an-rgb),.3)}
+  .nd-head .nf-brk-m{margin:2px 0 6px}
+  .nw-zeile.brk{background:linear-gradient(90deg,rgba(var(--an-rgb),.17),rgba(var(--an-rgb),.04) 74%)}
+  .nw-zeile.brk .nw-ic{color:rgb(var(--an-rgb));background:rgba(var(--an-rgb),.16)}
+  .nw-zt > .nf-brk-m{margin:0 0 5px}
   /* Story-Detail-Popover (Layer auf z-index 140, ÜBER Mini-Popup 130) */
   /* Nur die Deckkraft wechselt, also wird nur sie genannt: `transition:.2s`
      stellte jede Eigenschaft zur Animation, auch den `backdrop-filter`.
@@ -1437,13 +1354,10 @@
     box-shadow:inset 0 0 0 1px rgba(var(--story-rgb,185,196,189),.2)}
   /* Dieselbe Familie wie die Rubrikkachel auf der Karte [§C27]: das Blatt
      setzt fort, was die Karte angefangen hat. */
-  .nd-brk .nd-ic{background:rgba(var(--brk-rgb),.14);box-shadow:inset 0 0 0 1px rgba(var(--brk-rgb),.3);
-    color:var(--brk)}
   /* Eine Haarlinie in der Farbe der Sorte am Kopf des Blatts. */
   .nd::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;z-index:2;
     border-radius:var(--r) var(--r) 0 0;
     background:linear-gradient(90deg,var(--story,var(--line2)),transparent 78%)}
-  .nd-brk::before{background:linear-gradient(90deg,var(--brk),transparent 70%)}
   .nd-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;--strich:1.75;stroke-linecap:round;stroke-linejoin:round}
   .nd-title-wrap{flex:1;min-width:0}
   .nd-cat{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;

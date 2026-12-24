@@ -29,7 +29,7 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
       await K(AUF); await K('_newsFeedRest(true);0'); await page.waitForTimeout(700);
       const lage=await page.evaluate(()=>{
         const r=document.querySelector('#sheet').getBoundingClientRect(),falsch=[];let nah=0,fern=0;
-        document.querySelectorAll('.nf-liste .nf-card:not(.nf-brk):not(.nf-gross)').forEach(c=>{
+        document.querySelectorAll('.nf-liste .nf-card').forEach(c=>{
           const q=c.getBoundingClientRect(),l=c.getAnimations({subtree:true}).filter(a=>/^ruhe/.test(a.animationName));
           if(q.top>innerHeight+400&&l.some(a=>a.playState==='running')) falsch.push(c.dataset.sid);
           if(q.top>innerHeight+400) fern++; else if(q.bottom>r.top+40&&q.top<innerHeight-40) nah++;
@@ -71,8 +71,10 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
       ok(b.sid===alt&&b.scroll>2000&&b.frei>=40&&b.rest>120&&!b.da,`Ein Tipp führt zur ältesten ungelesenen Story, und dort geht der Pfeil (${JSON.stringify(b)})`);
       await page.evaluate(id=>document.querySelector(`.nf-liste [data-sid="${id}"]`).click(),alt); await page.waitForTimeout(500); await K('closeNewsDetail();0');
       await page.evaluate(()=>{document.querySelector('#sheet').scrollTop=0;}); await warte(page,()=>document.querySelector('#nfWeiter.da'));
-      const c=await page.evaluate(LAGE), ziel=await K('_nfWeiter.sid');
-      ok(ziel===c.sid&&ziel!==alt&&c.da,`Ist sie gelesen, zeigt er auf die nächste (${alt} → ${ziel})`);
+      // Auf einem vollen Rechner schließt das Blatt später; gefragt wird, wenn der
+      // Pfeil sein neues Ziel hat, und bleibt es das alte, fällt die Prüfung.
+      let c, ziel; for(let i=0;i<40;i++){ c=await page.evaluate(LAGE); ziel=await K('_nfWeiter.sid'); if(ziel!==alt&&ziel===c.sid&&c.da) break; await page.waitForTimeout(100); }
+      ok(ziel===c.sid&&ziel!==alt&&c.da,`Ist sie gelesen, zeigt er auf die nächste (${alt} → ${ziel}, im Feed ${c.sid})`);
       await K(`(()=>{const l=_nfWeiter.cards;_newsMarkSeen(l.slice(4));document.querySelectorAll('.nf-liste .nf-card').forEach((k,i)=>{if(i>3)k.classList.add('read')});_nfWeiterStellen();})()`);
       await page.waitForTimeout(300); // der Beobachter hat gemeldet, dann geht es in einem Zug über die Karte hinweg
       await page.evaluate(()=>{const s=document.querySelector('#sheet');s.scrollTop=s.scrollHeight;}); await warte(page,()=>document.querySelector('#nfWeiter.da.auf'));
@@ -93,7 +95,67 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
       ok(n===0&&l.scroll>2000&&!l.da,`Bei Bewegungsruhe steht alles still, und der Pfeil springt ohne Fahrt (${n} Bewegungen)`);
     }finally{await browser.close();}
   };
-  await Promise.all([lebt(),pfeil(),ruhig()]);
+  // Der Rand des Feeds auf jeder Breite, samt gedrehtem Telefon: die Karte
+  // steht zwölf Pixel vom Blattrand, auch Breaking und die Karte des Tages, die
+  // Schrift auf der Linie des Blatts. Vorher gingen je Seite 36 verloren.
+  const raender=async()=>{
+    const {browser,page,K}=await createHarness({vorApp});
+    try{
+      await page.addStyleTag({content:'.nf-card{content-visibility:visible!important}'});
+      await K(AUF); await K('_newsFeedRest(true);0'); await page.waitForTimeout(500);
+      const falsch=[]; let karten=0;
+      for(const [width,height] of [[320,640],[375,812],[390,844],[430,932],[844,390],[1024,1366]]){
+        await page.setViewportSize({width,height}); await page.waitForTimeout(250);
+        const r=await page.evaluate(()=>{
+          const s=document.querySelector('#sheet'),q=s.getBoundingClientRect(),li=q.left+s.clientLeft,re=li+s.clientWidth,f=[];let n=0;
+          document.querySelectorAll('.nf-liste .nf-card').forEach(c=>{ n++;
+            const r=c.getBoundingClientRect(),a=r.left-li,b=re-r.right;
+            if(Math.abs(a-b)>.6||Math.abs(a-12)>.6) f.push(`Rand ${a.toFixed(0)}/${b.toFixed(0)}`);
+            const w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT);
+            for(let t;(t=w.nextNode());){ if(!t.data.trim()) continue; const R=document.createRange(); R.selectNodeContents(t); const x=R.getBoundingClientRect();
+              if(x.width&&(x.left<r.left+2||x.right>r.right-2)) f.push('Text am Rand: '+t.data.trim().slice(0,24)); }
+          });
+          for(const x of ['.nf-masthead','.nf-chips button','.nf-tag-z1']){ const a=document.querySelector('#sheet '+x).getBoundingClientRect().left-li; if(Math.abs(a-20)>.6) f.push(`${x} bei ${a.toFixed(0)}`); }
+          if(s.scrollWidth>s.clientWidth) f.push('das Blatt schiebt sich quer');
+          return {n,f:[...new Set(f)]};
+        });
+        karten=r.n; if(r.f.length) falsch.push(width+' px: '+r.f.slice(0,3).join(', '));
+      }
+      ok(karten>15&&!falsch.length,`Karten stehen auf jeder Breite zwölf Pixel vom Rand, die Schrift auf der Linie des Blatts, nichts läuft über (${falsch.join(' ; ')||karten+' Karten, sechs Breiten'})`);
+    }finally{await browser.close();}
+  };
+  // Sterne stehen nur an einem Wappen [§C26]: in zwei Bildern der Fun Facts
+  // lagen sie neben und über nackten Gesichtern, und es sah aus, als fehlte
+  // der Ring. Dazu der Kopf einer Partie zu null: nichts liegt auf der Zahl,
+  // und was sich bewegt, streift auf seinem ganzen Weg kein Gesicht.
+  const bilder=async()=>{
+    const {browser,page,K}=await createHarness({vorApp});
+    try{
+      const html=JSON.parse(await K(`(()=>{const p=players.filter(ligaAktiv).map(x=>x.id),z=/padel/i.test(document.title)?6:10;
+        const karte=b=>_newsCardHtmlM2({id:'bild_'+b.f,cat:'history',ic:'trophy',title:'T',desc:'',when:new Date(),dataRef:{type:'ambient',key:'titel_sterne',bild:b}},false);
+        const kopf=aw=>'<div class="nf-card nf-s-spiel im-bild">'+_skBild('zunull',{aw,A:[p[0],p[1]],B:[p[2],p[3]],hoch:z,tief:0})+'</div>';
+        return JSON.stringify({meister:karte({f:'meister',hl:p[0],m:[['2026-04',p[0],210,p[1],180],['2026-05',p[1],160,p[0],150],['2026-06',p[0],320,p[1],280]],alt:null}),
+          titel:karte({f:'sterne',r:p.slice(0,4).map((x,i)=>({p:x,n:[14,3,1,1][i]}))}),links:kopf(true),rechts:kopf(false)});})()`));
+      const r=await page.evaluate(async html=>{
+        const w=document.createElement('div');w.style.cssText='position:absolute;left:0;top:0;width:366px;z-index:9999';document.body.append(w);
+        const o={},q=e=>e.getBoundingClientRect(),stern=e=>/^M12 2\.8l2\.7/.test(e.getAttribute('d')||'')||/zn-ti/.test(e.className.baseVal||e.className);
+        for(const k of ['meister','titel']){ w.innerHTML=html[k]; const g=[...w.querySelectorAll('.ff .av')];
+          o[k]={gesichter:g.length,wappen:w.querySelectorAll('.ff .rav').length,lose:[...w.querySelectorAll('.ff path,.ff [class*="zn-ti"]')].filter(e=>stern(e)&&!e.closest('.rav')).length}; }
+        for(const k of ['links','rechts']){ w.innerHTML=html[k]; await new Promise(f=>setTimeout(f,60)); w.getAnimations({subtree:true}).forEach(a=>{ if(a.effect.getComputedTiming().iterations!==Infinity) a.finish(); });
+          const f=[],g=[...w.querySelectorAll('.sz-g')].map(q),zahl=[...w.querySelectorAll('.sz-satt text')].map(q),nah=(a,b,l)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>l&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>l;
+          if(g.length!==4||!zahl.length) f.push('unvollständig'); if(g.some(a=>zahl.some(b=>nah(a,b,1)))) f.push('Gesicht auf der Zahl');
+          const ball=w.querySelector('.sz-ball'),glanz=w.querySelector('.sz-glanz'); if(!ball&&!glanz) f.push('nichts bewegt sich');
+          if(ball){ const a=ball.getAnimations()[0]; a.pause(); let weg=0; const start=q(ball).left;
+            for(let i=0;i<=60;i++){ a.currentTime=a.effect.getComputedTiming().delay+6800*i/60; const b=q(ball); weg=Math.max(weg,Math.abs(b.left-start)); const kreis=x=>Math.hypot((x.left+x.right-b.left-b.right)/2,(x.top+x.bottom-b.top-b.bottom)/2)<(x.width+b.width)/2; if(g.some(kreis)) f.push('Ball im Gesicht'); if(zahl.some(z=>nah(b,z,1))) f.push('Ball auf der Zahl'); }
+            if(weg<8) f.push('der Ball bleibt liegen'); }
+          if(glanz){ glanz.getAnimations().forEach(a=>a.cancel()); const a=q(glanz),b=q(w.querySelector('.sz-ziel circle')),m=Math.hypot(a.left+a.right-b.left-b.right,a.top+a.bottom-b.top-b.bottom)/2; if(m>3||a.width<b.width*.9||a.width>b.width*1.5) f.push('Licht neben dem Bagel '+[m,a.width,b.width].map(Math.round)); if(g.some(c=>nah(a,c,6))) f.push('Licht im Gesicht'); }
+          o[k]=[...new Set(f)]; }
+        w.remove(); return o; },html);
+      ok(r.meister.lose===0&&r.meister.wappen===0&&r.meister.gesichter===3&&r.titel.lose===0&&r.titel.wappen===1&&r.titel.gesichter===4,`Sterne stehen nur an einem Wappen: die Meister als Avatar, in der Liste der Titel nur der Erste mit seinem Zeichen (${JSON.stringify([r.meister,r.titel])})`);
+      ok(!r.links.length&&!r.rechts.length,`Der Kopf einer Partie zu null: vier Gesichter frei neben der Zahl, und was sich bewegt, streift keines (${r.links.concat(r.rechts).join(', ')||'beide Seiten'})`);
+    }finally{await browser.close();}
+  };
+  await Promise.all([lebt(),pfeil(),ruhig(),raender(),bilder()]);
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
   if(fails)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});

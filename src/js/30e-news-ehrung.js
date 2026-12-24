@@ -724,10 +724,9 @@ function _ehrungZeichenBuehnen(z){
     const pid = x.wer[0], brk = _ehrungZeileHoch(x), p = zahl(x.nach.punkte);
     const zug = {pid, art:x.fall, vor:x.vor, nach:x.nach, ...(x.wieder ? {wieder:true} : {})};
     const weg = p !== null ? _insWegHtml(pid, p, zahl(x.vor.punkte)) : '';
-    return {x, brk, html:`<div class="eh-zb${brk ? ' brk' : ''}">`
-      + (brk ? '<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING</div>' : '')
+    return {x, brk, html:`<div class="eh-zb${brk ? ' brk brk-viol' : ''}">`
       + _newsInsTagKopf({dataRef:{zuege:[zug]}})
-      + `<div class="eh-zb-s"><b>${esc(x.text)}</b>${p !== null ? `<span class="num">${Math.round(p)} Prestige</span>` : ''}</div>`
+      + `<div class="eh-zb-s"><b>${brk ? _brkMarke() : ''}${esc(x.text)}</b>${p !== null ? `<span class="num">${Math.round(p)} Prestige</span>` : ''}</div>`
       + weg + '</div>'};
   });
 }

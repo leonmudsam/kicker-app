@@ -686,21 +686,16 @@
 .nf-sam-z.eh-ins .ni-z-w{margin-left:auto}
 /* Im Blatt einer Ehrung steht ein Zeichen vom Ende groß, mit der Bühne der
    Insignium-Karte; darunter Satz und Prestige, dann der Weg durch die Stufe.
-   Eine erste volle Stufe trägt Rahmen, Schein und Band des Breaking in
-   Violett (`--brk` aus §C25), wie die eigene Karte, die sie unter Tags hätte. */
+   Eine erste volle Stufe trägt die Marke des Breaking und liegt auf einer
+   Fläche in Violett, wie der Anlass auf einer Karte [§C33]. */
 .eh-zb{display:flex;flex-direction:column;gap:8px;margin:0 0 14px;min-width:0}
 .eh-zb .ni-b{margin:0;cursor:default}
 .eh-zb-s{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px;min-width:0}
 .eh-zb-s b{font-size:15px;font-weight:700;color:var(--ink);line-height:1.25;min-width:0}
 .eh-zb-s .num{flex:0 0 auto;font-size:12px;color:var(--purple)}
-.eh-zb.brk{position:relative;overflow:hidden;padding:0 10px 12px;border-radius:var(--r);
-  border:1.5px solid rgba(var(--brk-rgb),.55);
-  background:radial-gradient(220px 130px at 8% 112%,rgba(var(--brk-rgb),.16),transparent 68%),
-    linear-gradient(168deg,rgba(var(--brk-rgb),.09),transparent 46%);
-  box-shadow:0 10px 30px -18px rgba(var(--brk-rgb),.5)}
-.eh-zb.brk .nf-brk-band{margin:0 -10px 2px}
-/* Im Rahmen des Breaking steht die Bühne ohne eigenen: zwei Rahmen ineinander lasen sich als Kasten im Kasten. */
-.eh-zb.brk .ni-b{box-shadow:none}
+.eh-zb.brk{padding:0 10px 12px;border-radius:var(--r);
+  background:linear-gradient(170deg,rgba(var(--an-rgb),.16),rgba(var(--an-rgb),.04) 70%)}
+.eh-zb.brk .ni-b{background:none;box-shadow:none}
 .ni-bw{display:flex;align-items:center;gap:8px;margin:12px 0 2px;font-size:12px}
 .ni-bw b{color:var(--ink)}
 .ni-bw span{color:var(--muted)}
@@ -1042,12 +1037,14 @@
   .ff-sm .ff-zl i.mehr::after{content:'+';position:absolute;inset:-3px 0 0;font-size:11px;font-style:normal;color:var(--muted)}
   .ff-sm>b{font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink);white-space:nowrap}
 
-  .ff-sn{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:3px 0}
+  .ff-sn{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:3px 0}
+  .ff-sn.eins{grid-template-columns:auto minmax(0,1fr) auto;padding-bottom:9px}
   .ff-sn:not(.eins) .ff-nm{color:var(--muted);font-weight:500}
-  .ff-sn-s{display:flex;align-items:center;gap:2px}
-  .ff-sn-s svg{width:14px;height:14px;fill:var(--gold);stroke:none;filter:none}
-  .ff-sn:not(.eins) .ff-sn-s svg{opacity:.55}
-  .ff-sn-s b{font-family:'Archivo Black',sans-serif;font-size:12px;color:var(--gold);margin-left:3px}
+  .ff-sn:not(.eins) .ff-r-m{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .ff-sn .ff-zl i.w{background:var(--gold)}
+  .ff-sn:not(.eins) .ff-zl i.w{opacity:.5}
+  .ff-sn>b{font-family:'Sometype Mono',monospace;font-size:13px;color:var(--ink)}
+  .ff-sn.eins>b{font:400 24px 'Archivo Black',sans-serif;color:var(--gold)}
 
   .ff-zw-m>span.ff-zw-p{display:flex;align-items:center;gap:6px}
   .nd-ff{padding:12px}
@@ -1317,14 +1314,14 @@
   .ff-aj-b u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink)}
   .ff-aj .ff-hz-k{margin-bottom:4px}
 
-  /* Die Meister: je Monat eine Säule mit Stern, Gesicht, Elo. */
+  /* Die Meister: je Monat eine Säule mit Gesicht und Elo. */
   .ff-ms{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
   .ff-ms-c{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center;
     padding:8px 2px 7px;border-radius:var(--r-xs);background:var(--surface2)}
   .ff-ms-c.hl{background:linear-gradient(180deg,rgba(var(--gold-rgb),.16),rgba(var(--gold-rgb),.03));box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.3)}
   .ff-ms-c>small{font-size:10px;}
-  .ff-ms-c>svg{width:16px;height:16px;fill:var(--gold);stroke:none;opacity:.5}
-  .ff-ms-c.hl>svg{opacity:1;filter:drop-shadow(0 0 4px rgba(var(--gold-rgb),.5))}
+  .ff-ms-c .av{margin:3px 0 2px;box-shadow:0 0 0 2px var(--buehne),0 0 0 3.5px rgba(var(--gold-rgb),.45)}
+  .ff .ff-ms .ff-ms-c.hl .av{box-shadow:0 0 0 2px var(--buehne),0 0 0 4px var(--gold),0 0 12px rgba(var(--gold-rgb),.4)}
   .ff-ms-c .ff-nm{font-size:11px}
   .ff-ms-c:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
   .ff-ms-c>b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink)}
@@ -1973,7 +1970,7 @@
    der Klassen. Tag, Woche und Monat in Gold, der Familie der Karten über
    ihnen [§C25]. Die Säulen mit Namen machten die Karte der Woche höher als
    einen Bildschirm, die Zeilen je Geehrtem die des Spielers des Tages. */
-.nf-card.nf-ehrung-zr{--story:var(--gold);--story-rgb:247,207,74;--rahmen:rgba(var(--gold-rgb),.34)}
+.nf-card.nf-ehrung-zr{--story:var(--gold);--story-rgb:247,207,74;box-shadow:inset 0 0 0 1px rgba(var(--gold-rgb),.26)}
 .nf-ehrung-kp .nf-gr{padding-bottom:7px}
 /* Der Zeitraum in einer Zeile: untereinander kostete er die Höhe einer
    Reihe Gesichter. */
@@ -1982,10 +1979,6 @@
 /* Was jede Klasse an Prestige brachte, als Balken, darunter in einer Zeile,
    wie viele Auszeichnungen es waren. Der Balken war die Unterkante der
    ganzen Karte und las sich dort als Rand. */
-/* Breaking: der Name der Ehrung im Balken weicht der Uhrzeit, bevor sie
-   umbricht. */
-.nf-ehrung-kp .nf-brk-n{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nf-ehrung-kp .nf-brk-zeit{white-space:nowrap}
 
 /* Das Lauflicht über einer legendären Auszeichnung, wie im Profil [§C27];
    bei Bewegungsruhe nimmt 06-misc.css es weg. */

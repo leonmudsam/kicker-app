@@ -10,7 +10,7 @@
 - Groß Vektor, klein Bild (`_insZeichnung`, `insBild`, `INS_VEKTOR_PX`); das Bild unter einer kurzen Blob-Adresse (`insBildHref`). Keine Zeichnung trägt einen Filter, keine Ebene darüber einen Filter oder eine Skalierung.
 - Die Raute am Fuß trägt die Ligaposition (`_insFuss`); die Sterne stehen darüber auf Radius `INS_STERN_R`; dahinter die Aura [§C36].
 - Verläufe und Zeichnungen stehen je einmal im Topf `<svg id="insDefs">` außerhalb von `#app` und des Blatts (`insigniumRef`, Gruppe in `<defs>`, kein `<symbol>`); `{eigen:true}` liefert das volle Markup.
-- Leistung des Feeds und der Blätter: `content-visibility:auto` an `.nf-card` (außer Breaking und Karte des Tages), zuerst die sichtbaren Karten (`NEWS_FEED_SOFORT`, `_newsFeedRest`), ein geschlossenes Blatt ist leer (`_sheetForceClose`), der Zug-Lauscher nur, wenn die Geste schließen kann, kein `backdrop-filter` an stillstehenden Leisten, `will-change:transform` am Blatt.
+- Leistung des Feeds und der Blätter: `content-visibility:auto` an jeder `.nf-card`, zuerst die sichtbaren Karten (`NEWS_FEED_SOFORT`, `_newsFeedRest`), ein geschlossenes Blatt ist leer (`_sheetForceClose`), der Zug-Lauscher nur, wenn die Geste schließen kann, kein `backdrop-filter` an stillstehenden Leisten, `will-change:transform` am Blatt.
 - Die Lage auf der Leiter ist eine Zahl (`insigniumPos`: Stufe mal drei plus Grad, auf jeder Stufe gleich, Ordensstern III ist 20); damit vergleicht die Insignium-Karte des Tages, ob jemand so hoch noch nie stand [§C33].
 - Die kleine Leiter (`_newsLeiter`), die Spur der Insignium-Karte (`_insSpur`) und die Laufbahn (Vitrine `.lb-karus`, ganze Leiter `#lbAlle`) zeigen die echten Zeichen; die Liga erfährt den Stand als Fun Fact (`insignium_stand`, gespeichert in `dataRef.leiter`).
 
@@ -224,8 +224,8 @@ fehlendes Symbol zeigt und dass viele Wappen wenige Zeichnungen teilen.
 `.nf-card`). Rund siebzig Karten und 4600 Knoten kosteten beim Öffnen und
 bei jedem Zurück aus einem Story-Blatt 110 bis 140 ms Layout — das Parsen
 des Markups nur zehn, das Bauen der Karten fünfzehn. Gemessen jetzt rund
-35 ms. Breaking und die Karte des Tages sind ausgenommen: ihr Schein liegt
-außerhalb der Fläche, und die Eindämmung schnitte ihn ab. `tests/blatt`
+35 ms. Breaking und die Karte des Tages waren ausgenommen, solange ihr Schein
+außerhalb der Fläche lag; den gibt es nicht mehr. `tests/blatt`
 misst die Geometrie der Karten deshalb mit abgeschalteter Regel — so, wie
 eine Karte auf dem Bildschirm liegt — und prüft die Regel selbst getrennt.
 **Und er zeichnet zuerst, was man sieht** (`NEWS_FEED_SOFORT`,

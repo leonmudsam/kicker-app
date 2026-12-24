@@ -2,6 +2,7 @@
 
 ## Regel
 
+- Sterne stehen nur an einem Wappen: Avatar, Insignium und Sterne zusammen, oder der Avatar allein [§C33].
 - Sterne zählen Ligatitel: fünf Plätze in einem Bogen um die Reifmitte, der mittlere am größten. Bis fünf Titel ein Stern je Titel, ab sechs steht auf dem mittleren Platz die Zahl und daneben bleiben vier Sterne. Der Profilkopf hat Platz für zehn: bis zehn Titel stehen alle Sterne nebeneinander, ab elf die Zahl in der Mitte und fünf Sterne auf jeder Seite (`INS_STERNE_KOPF`). Eine Anordnung (`_titelPlaetze`) für die Liste (`_znSterneSvg`, Bogen unten) und das Zeichen mit Band (`_insSterne`, Bogen oben). Jeder Stern ist facettiert, eine helle und eine dunkle Hälfte je Zacke (`_znSternHell`), und eine dunkle Kante löst Sterne und Zahl vom Untergrund, auch von der Aura.
 - Feuer hinter dem Avatar heißt laufende Siegesserie in drei Stufen (3–4, 5–6, ab 7), Stop-Motion ohne JS-Timer, und nur dort. Neben dem Namen steht allein die Niederlagenserie (`lossStreakInline`, Tropfen bei 3, 5, 7).
 - Das Feuer trägt überall die Rangfarbe (`insAvWrap` setzt `--zn-c`), mit demselben hellen Kern wie im Profilkopf. Wie weit eine Stufe schlagen darf, sagt `spitze`, je Stufe überschreibbar.

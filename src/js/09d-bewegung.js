@@ -935,7 +935,7 @@ function _feedKartenSicht(liste){
     e.target.classList.toggle('im-bild', e.isIntersecting);
   }), {rootMargin:'80px'});
   _kartenBeobachtet.forEach(k => { if(!k.isConnected){ _kartenSicht.unobserve(k); _kartenBeobachtet.delete(k); } });
-  liste.querySelectorAll('.nf-card:not(.nf-brk):not(.nf-gross)').forEach(k => {
+  liste.querySelectorAll('.nf-card').forEach(k => {
     if(_kartenBeobachtet.has(k)) return;
     _kartenBeobachtet.add(k); _kartenSicht.observe(k);
   });

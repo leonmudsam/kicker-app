@@ -363,9 +363,11 @@ function _ndMitteRoh(s){
           if(!_ndNeu(t.titel) && !_ndNeu(t.text) && String(t.text || '').trim()) return '';
           const titel = _ndNeu(t.titel) ? t.titel : (_ndNeu(t.text) || t.titel);
           const text = titel === t.text ? '' : t.text;
-          return `<div class="nw-zeile${t.neg ? ' neg' : ''}"${ziel ? ziel + ' style="cursor:pointer"'
+          // Ist er schon die Schlagzeile, trägt der Kopf die Marke.
+          const an = t.brk && _ndNeu(t.titel);
+          return `<div class="nw-zeile${t.neg ? ' neg' : ''}${an ? ' brk ' + _brkTon(t) : ''}"${ziel ? ziel + ' style="cursor:pointer"'
               : (t.pids && t.pids[0]) ? ` data-pid="${esc(t.pids[0])}" style="cursor:pointer"` : ''}>
-              ${t.ic ? `<i class="nw-ic">${svgI(t.ic)}</i>` : ''}<div class="nw-zt"><div class="nw-zeile-kopf"><span class="nw-label">${
+              ${t.ic ? `<i class="nw-ic">${svgI(t.ic)}</i>` : ''}<div class="nw-zt">${an ? _brkMarke() : ''}<div class="nw-zeile-kopf"><span class="nw-label">${
                 esc(titel || '')}</span>${
                 t.klasse ? `<b class="nw-kl">${esc(t.klasse)}</b>` : ''}${
                 t.marke ? `<b class="nw-mk">${esc(t.marke)}</b>` : ''}${

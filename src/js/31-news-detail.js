@@ -46,8 +46,7 @@ function openNewsDetail(sid){
       return;
     }
   }
-  // v9: Breaking-Stories im Detail ebenfalls in der Breaking-Optik anzeigen.
-  const dcat = _displayCat(s);
+  const dcat = s.cat || 'fun';
   const cat = NEWS_CATEGORIES[dcat] || NEWS_CATEGORIES.fun;
   // Body-HTML dynamisch je Typ — nutzt vorhandene Avatar/Stat-Helper
   const body = _newsDetailBody(s);
@@ -90,9 +89,12 @@ function openNewsDetail(sid){
   // Kategorienname aus der Datenbank („Badge & Awards"), den es auf der
   // Karte seit dem Rubrikband nicht mehr gibt.
   const sorte = _newsSorte(s);
-  const brk = _isBreaking(s);
+  // Wie auf der Karte: die Marke am Kopf, wenn die Schlagzeile der Anlass
+  // ist, sonst an seiner Zeile unter „Was dazu gehört".
+  const brk = _isBreaking(s), haupt = brk ? _brkKopfTeil(s) : null;
+  const brkKopf = brk && (body.indexOf('nf-brk-m') < 0 || !!(haupt && haupt.brk));
   const negativ = _newsIstNegativ(s);
-  nd.className = 'nd ' + _newsTonKlassen(s, 'nd') + (negativ ? ' nd-neg' : '') + (brk ? ' nd-brk' : '');
+  nd.className = 'nd ' + _newsTonKlassen(s, 'nd') + (negativ ? ' nd-neg' : '');
   // #nd ist der Scrollbehälter, nicht der Feed darunter. Eine Öffnung ist
   // immer ein neuer Lesestart, auch bei derselben Story oder einem Faden
   // aus dem offenen Blatt. Vor dem Markup zurücksetzen: kein Zwischenlayout
@@ -100,11 +102,10 @@ function openNewsDetail(sid){
   nd.scrollTop = 0;
   nd._sid = sid;
   nd.innerHTML = `
-    ${brk ? '<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING</div>' : ''}
-    <div class="nd-head">
+    <div class="nd-head${brkKopf ? ' brk ' + _brkTon(haupt || s) : ''}">
       <div class="nd-ic nv-cat-${dcat}">${svgI(icPfad(s.ic) ? s.ic : cat.ic)}</div>
       <div class="nd-title-wrap">
-        <div class="nd-cat">${esc(_newsRubrik(sorte, s))}</div>
+        <div class="nd-cat">${esc(_newsRubrik(sorte, s))}</div>${brkKopf ? _brkMarke() : ''}
         <div class="nd-title">${esc(s.title)}</div>
         <div class="nd-when">${svgI('clock')}${esc(_newsWhenLabel(s.when))}</div>
       </div>

@@ -14,7 +14,7 @@
 - **Wer im Mittelpunkt steht, trägt sein Insignium**, in der Szene wie überall: kein Kranz, keine Krone, keine Strahlen darum. Mitspieler und Gegner stehen als Gesicht daneben, die Sieger mit einem dünnen Ring in der Akzentfarbe, die Verlierer blasser. Kein Gesicht liegt auf einem anderen, auf einer Zahl oder auf einem Strich.
 - **Ein Kasten, viele Motive:** Schrift, Strichstärke, Ringe und der Grund sind in allen Szenen gleich, das Motiv gehört dem Anlass. Ein Kopf, ein Fuß und das Bild eines Fun Facts sind an ihrer Form zu erkennen, nicht an einer eigenen Farbe oder Fläche.
 - Der Kopf einer Karte mit einem Wert (`_newsWertKopf`): links die Zahl mit ihrem Wort, rechts bis fünf Gesichter, darüber vier und „+n“; dieselben Gesichter stehen nicht noch einmal neben dem Satz.
-- Licht und Rand: Breaking bricht die Spalte und glimmt; die Karte des Tages schimmert leise golden; der Lichtlauf (`glanzZug`, ohne eigenes Abschneiden auf seiner Bahn `glanzBahn`) nur dort, wo EINER einen goldenen Titel trägt, und im Profil über allem Gewonnenen — jedem Liga-Titel, jedem gehaltenen Rekord, Platz 1 einer Saison, als Welle über den legendären Auszeichnungen —, versetzt (`glanzBahn(verzug)`), sodass er durch eine Reihe wandert; das Seltene trägt einen leisen Lauf in seiner Familienfarbe (`_newsGlanz`); der Rand ist überall 1 px und bei jeder Sorte derselbe, golden nur bei Tages- und Wochensieger, bei Breaking 2 px in Rot, beim Insignium in Violett; negativ trägt `.nf-neg` am Zeichen und an der Rubrik.
+- Licht und Rand: Breaking trägt seine Marke und ein Licht nur an seinem Anlass (`_brkMarke`); die Karte des Tages schimmert leise golden, innen; der Lichtlauf (`glanzZug`, ohne eigenes Abschneiden auf seiner Bahn `glanzBahn`) nur dort, wo EINER einen goldenen Titel trägt, und im Profil über allem Gewonnenen — jedem Liga-Titel, jedem gehaltenen Rekord, Platz 1 einer Saison, als Welle über den legendären Auszeichnungen —, versetzt (`glanzBahn(verzug)`), sodass er durch eine Reihe wandert; das Seltene trägt einen leisen Lauf in seiner Familienfarbe (`_newsGlanz`); keine Karte im Feed trägt einen Rahmen, Tages- und Wochensieger, Ehrung und Karte des Tages innen eine feine goldene Kante; negativ trägt `.nf-neg` am Zeichen und an der Rubrik.
 - Metall statt Bewegung: Platz 1 bis 3 tragen ihr Metall als feste Veredelung — ein Rahmen im Verlauf von Gold, Silber oder Bronze (`border-box` unter `padding-box`), eine Lichtkante oben, ein Schein darunter, die Platzziffer mit Glanz; kein Strich an der Kante, nichts in einer Liste bewegt sich ohne Anlass. Bewegung nur auf eine Handlung hin, und sie endet von selbst: der gewählte Reiter federt (`reiterStoss`) und leuchtet fest, ein Blatt blendet beim Öffnen ein (`blattEin`), und beim Öffnen der App und beim ersten Betreten eines Reiters fährt das Kantenlicht (`kantenlicht`, `.kl`) im Metall um Platz 1 bis 3 und verlischt nach gut vier Sekunden [§C43]. Der Profilkopf trägt Kante und Hof im Rangton fest im Hintergrund und lebt sonst von Aura und Insignium; um seinen Rand läuft beim Öffnen und dann alle zehn Sekunden ein Licht in Rangfarbe (`.pp-rand`). Im Profil bewegt sich außerdem, was gewonnen ist oder gerade läuft: die Elo-Kurve zeichnet sich einmal, die Form springt auf, der laufende Monat und der eigene Rang atmen.
 - Kein Textfeld unter der Tastatur: das Blatt rückt um ihre Höhe nach oben (`--tastatur`, `_sheetTastatur`), die Seite bekommt unten so viel Platz, und ein Feld mit Fokus wird zwischen die Leiste oben und die Tastatur geholt, ein Feld mit Vorschlagsliste nach oben (`_feldSichtbar`); die Passwortabfrage steht mittig über ihr. Das Namensfeld eines neuen Spielers lag unter der Tastatur, und ein Feld am Ende der Seite ließ sich nicht über sie schieben.
 - Was sich an der Tafel ändert, hat eine Zeile, wo immer es steht: Eintrag links, darunter wer und was, rechts die Gesichter und beim Insignium sein Zeichen, das Tippen öffnet den Eintrag (`.nw-tz`, `_ndTafelZiel`) — im Blatt der Tafel wie unter „Am Ende des Tages“ in der Ehrung (`_ehrungSchlussBlattHtml`). Dort stand vorher eine Satzliste in eigenem Aussehen, und ein Aufstieg auf der Leiter sah aus wie eine Fußnote.
@@ -234,12 +234,13 @@ nicht mehr: der Knopf öffnet seit langem direkt den vollen Feed. Der Feed
 ist an `.nf-wrap` erkennbar; `_isNewsFeedOpen` fragte nach der Popup-Klasse
 `.nv-list-flat`, war damit immer falsch, und eine Story, die per Realtime
 hereinkam, erschien erst beim nächsten Öffnen.
-**Breaking bricht die Spalte**: die Karte steht breiter als jede andere und
-ist daran erkannt, bevor ein Wort gelesen ist; ihr Rahmen glimmt, weil ein
-stehender roter Rahmen beim Scrollen ein Farbton unter vielen war. Die
+**Breaking brach die Spalte**: die Karte stand breiter als jede andere, mit
+rotem Rahmen, Balken und glimmendem Schein. Das betonte auch, was an ihr
+kein Breaking war; heute trägt der Anlass die Marke [§C33]. Die
 **Karte des Tages** bewegt sich leiser: Ein goldener Auswahlschimmer wandert
 einmal alle sieben Sekunden durch ihr Band, der goldene Stern atmet und ein
-warmer Goldschein liegt wie bei Breaking hinter der gesamten Karte. Ihre
+warmes Gold liegt als Kante innen: ein Schein nach außen legte sich über
+die Story darüber und darunter. Ihre
 eigentliche Familie bleibt gleichzeitig an Kante und Rubrik sichtbar;
 eine Tafelgeschichte wird durch die Auswahl also nicht vollständig golden.
 Beides ruht bei
@@ -804,8 +805,8 @@ Ebenen, die kommen und gehen oder fahren, rechnet die Grafikkarte: 3 ms.
 Dasselbe galt für den Lichtlauf auf dem Podest des Awards-Reiters (160 ms
 je Sekunde) und auf dem Helden der Rückblicke; dort schneidet die Fläche
 nicht ab — das Wappen ragt heraus —, also trägt der Lauf seine eigene Bahn.
-Der Schein von Breaking liegt dafür auf einer Hülle hinter der Karte
-(`.nf-brk-hof`), weil die Karte abschneidet, was über ihren Rand ragt.
+Kein Schein ragt mehr über den Rand einer Karte: die Stories eines Tages
+liegen auf einer Fläche, und jeder fiele auf die nächste [§C33].
 
 Das Metall der ersten drei ist fest und nicht bewegt. Zwei Fassungen mit
 Bewegung kamen aus dem Entwurf `mockup/aufwertung-6/` und gingen wieder

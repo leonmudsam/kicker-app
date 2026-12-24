@@ -406,9 +406,7 @@ function _isBreaking(s){
       return false;
   }
 }
-// Anzeige-Kategorie: Breaking überschreibt die echte cat NUR fürs Styling.
-function _displayCat(s){ return _isBreaking(s) ? 'breaking' : ((s && s.cat) || 'fun'); }
-// Wichtige Karten bekommen den farbigen Glow-Rahmen (nur solange ungelesen).
+// Was beim Hinweis auf neue Stories vorgeht.
 function _isImportant(s){
   const d = (s && s.dataRef) || {};
   return _isBreaking(s) || (s && s.cat === 'highlight') || d.rarity === 'legendary' || d.rarity === 'rare';
@@ -570,32 +568,13 @@ function _newsGlanzVersatz(id){
 function _newsCardHtmlM2(s, isRead, istTagesKarte){
   if(((s && s.dataRef) || {}).type === 'runde') return _newsRundeHtml(s, isRead);
   if(((s && s.dataRef) || {}).type === 'ehrung') return _newsEhrungHtml(s, isRead);
-  const dcat = _displayCat(s);
   const d = s.dataRef || {};
   const sorte = _newsSorte(s);
   const brk = _isBreaking(s);
-  const imp = (_isImportant(s) && !isRead) ? ' important' : '';
   // Die Karte des Tages steht groß, mit einem Streifen darüber. Vorher stand
   // ihre Schlagzeile im Tageskopf und gleich darunter noch einmal auf der
   // Karte selbst.
   const gross = istTagesKarte && !brk;
-  // Breaking sprang bisher als Hero an den Kopf des Feeds und damit aus der
-  // Chronologie. Es bleibt jetzt an seinem Platz und trägt stattdessen einen
-  // roten Kopfbalken mit Punkt und Zeitstempel [§11.6b].
-  // ── Eine gebuendelte Breaking-Karte sagt, wie viel sie traegt ────
-  // Sie sah aus wie jede andere Breaking-Karte: derselbe Balken, dasselbe
-  // Wort. Dass unter der Schlagzeile noch fuenf weitere Meldungen desselben
-  // Moments stehen, stand nur im Sammelband darunter — und wer die Karte
-  // ueberflog, las „BREAKING" und hielt sie fuer eine einzelne Nachricht.
-  // Die Zahl steht deshalb im Balken, neben dem Wort, das sie erklaert.
-  const brkTeile = (brk && d.type === 'sammel' && Array.isArray(d.teile))
-    ? d.teile.length : 0;
-  const balken = brk
-    ? `<div class="nf-brk-band"><span class="nf-brk-punkt"></span>BREAKING`
-      + (brkTeile > 1
-          ? `<span class="nf-brk-n">${brkTeile} Meldungen</span>` : '')
-      + `<span class="nf-brk-zeit">${esc(_newsWhenLabel(s.when))}</span></div>`
-    : '';
   // Eine Sammelkarte hat einen eigenen Gruppenkopf. Darunter stehen ALLE
   // verbundenen Einzelereignisse im Band; keines wird zum heimlichen Kopf
   // und keines hinter „weitere" versteckt [§C33].
@@ -851,29 +830,28 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     if(String(h || '').trim() !== String(s.desc || '').trim()) brkSub = h;
   }
   const glanz = !negativ && !brk && !gross && _newsGlanz(s, sorte, sorte === 'spiel' && d.matchId ? (_spBild(s).glanz ? 'form' : _spBild(s).key) : '');
-  // Breaking steht in einer Hülle, die seinen Schein trägt: die Karte
-  // schneidet ab, was über ihren Rand ragt, und ein Schein, der per
-  // `box-shadow` atmete, kostete jedes Bild einen Takt über den ganzen Feed.
-  // Die Hülle trägt die Sorte Insignium als eigene Klasse, weil ihr Schein
-  // deren Farbe trägt [§C25]; ein `:has()` an ihrer Stelle ließ Chromium nach
-  // jeder Änderung im Dokument nachsehen, auch in der ruhenden Rangliste.
-  return (brk ? '<div class="nf-brk-hof' + (sorte === 'ins' ? ' nf-brk-hof-ins' : '') + '">' : '') + `<div class="nf-card ${_newsTonKlassen(s, 'nf')} nfc-${dcat}${negativ?' nf-neg':''}${brk?' nf-brk':''}${gross?' nf-gross':''}${glanz?' nf-glanz':''}${isRead?' read':''}${imp}" data-sid="${esc(s.id)}"${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
+  // Breaking betont seinen Anlass, nicht die Karte (`_brkMarke`): die eine
+  // Zeile, und wo die Schlagzeile selbst der Anlass ist, deren Block. Nennt
+  // keine Zeile ihn (eine Karte mit nur einer Nachricht, ein altes Bündel),
+  // steht die Marke an der Schlagzeile: ohne sie wäre die Karte unter dem
+  // Chip „Breaking" und sagte nicht, warum.
+  const haupt = brk ? _brkKopfTeil(s) : null;
+  const brkKopf = brk && (sammelBand.indexOf('nf-brk-m') < 0 || !!(haupt && haupt.brk));
+  return `<div class="nf-card ${_newsTonKlassen(s, 'nf')} nfc-${esc(s.cat || 'fun')}${negativ?' nf-neg':''}${gross?' nf-gross':''}${glanz?' nf-glanz':''}${isRead?' read':''}" data-sid="${esc(s.id)}"${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
     ${gross ? '<div class="nf-gross-band">' + svgI('funkeln') + 'DIE KARTE DES TAGES</div>' : ''}
-    ${balken}
     <div class="nf-top">
       <span class="nf-rub"><i>${svgI(_newsSorteIcon(sorte, s))}</i><b>${esc(_newsRubrik(sorte, s))}</b></span>
       <span class="nf-when">${esc(_newsUhrzeit(s.when))}${isRead?'':'<span class="nf-dot"></span>'}</span>
     </div>
     ${kopf}
-    <div class="nf-gr${gesicht?' mit-l':''}">
+    <div class="nf-gr${gesicht?' mit-l':''}${brkKopf ? ' brk ' + _brkTon(haupt || s) : ''}">
       ${_newsSpalte(gesicht)}
-      <div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${satz ? `<div class="nf-d">${_newsBetont(satz)}</div>` : ''}</div>
+      <div class="nf-gr-r">${brkKopf ? _brkMarke() : ''}<div class="nf-h">${esc(s.title)}</div>${satz ? `<div class="nf-d">${_newsBetont(satz)}</div>` : ''}${brkSub ? `<div class="nf-d nf-brk-sub">${_newsBetont(brkSub)}</div>` : ''}</div>
       <span class="nf-chev">${svgI('chevron')}</span>
     </div>
     ${sammelBand}
     ${sorte === 'tafel' ? _tafelBilanz(s) : ''}
     ${fuss}
-    ${brkSub ? `<div class="nf-brk-sub">${esc(brkSub)}</div>` : ''}
-  </div>` + (brk ? '</div>' : '');
+  </div>`;
 }
 

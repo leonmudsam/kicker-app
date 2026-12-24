@@ -161,8 +161,24 @@ function _skFeld(d, l){
 }
 // Zu null: das eigene Tor blieb leer.
 function _skZunull(d, l){
-  return _szene('zunull', [14, 144], _szSchein(180, 80, 120, 'G') + `<g stroke="#fff" stroke-opacity=".09" stroke-width="1">${Array.from({length:11}, (_, i) => `<path d="M${114 + i * 13.2} 30V136"/>`).join('')}${Array.from({length:8}, (_, i) => `<path d="M104 ${42 + i * 13}H256"/>`).join('')}</g><path d="M14 138H346" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/><path class="sz-steht" d="M102 138V26H258V138" fill="none" stroke="var(--gold)" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>`
-    + _skStand(l, 180, 102, 50) + `<g fill="none" stroke="var(--ink2)" stroke-opacity=".6" stroke-width="1.6">${[[284, 131], [299, 131], [314, 131], [329, 131], [291.5, 118], [306.5, 118], [321.5, 118]].map(([x, y]) => `<circle cx="${l.X(x)}" cy="${y}" r="6.200"/>`).join('')}</g>`, _skPaar(l, true, 32, 52, 46, 34, 48).concat(_skPaar(l, false, 332, 42, 42, -42, 34)));
+  // Das Tor von vorn mit Tiefe: vorn der Rahmen aus Metall, dahinter Dach,
+  // Seiten und Rückwand des Netzes, unten der Boden, auf dem es sich
+  // spiegelt. Vorher lag ein flaches Gitter zwischen zwei Strichen, und die
+  // seltenste Partie der Liga trug die schlichteste Zeichnung.
+  const F = [100, 26, 260, 134], H = [126, 43, 234, 115], q = (a, b, t) => a + (b - a) * t, r = _sz1;
+  const pf = (n, f) => Array.from({length:n + 1}, (_, i) => f(i / n)).join('');
+  const rueck = pf(9, t => `M${r(q(H[0], H[2], t))} ${H[1]}V${H[3]}`) + pf(6, t => { const y = q(H[1], H[3], t); return `M${H[0]} ${r(y)}Q180 ${r(y + 5 * (1 - t))} ${H[2]} ${r(y)}`; });
+  const dach = pf(9, t => `M${r(q(F[0], F[2], t))} ${F[1]}L${r(q(H[0], H[2], t))} ${H[1]}`) + pf(2, t => `M${r(q(F[0], H[0], t))} ${r(q(F[1], H[1], t))}H${r(q(F[2], H[2], t))}`);
+  const seite = (v, h) => pf(6, t => `M${v} ${r(q(F[1], F[3], t))}L${h} ${r(q(H[1], H[3], t))}`) + pf(3, t => { const x = r(q(v, h, t)); return `M${x} ${r(q(F[1], H[1], t))}V${r(q(F[3], H[3], t))}`; });
+  return _szene('zunull', [8, 150], `<path d="M${F[0]} ${F[1]}H${F[2]}L${F[2]} ${F[3]}H${F[0]}Z" fill="url(#szTb)"/><path d="M${F[0]} ${F[3]}H${F[2]}L${H[2]} ${H[3]}H${H[0]}Z" fill="var(--gold)" fill-opacity=".1"/>`
+    + `<path class="sz-kegel" d="M150 30H210L250 134H110Z" fill="url(#szKG)" opacity=".42"/>` + _szSchein(180, 80, 69, 'G')
+    + `<g class="sz-netz" fill="none" stroke="#fff"><path d="${rueck}" stroke-opacity=".17"/><path d="${dach + seite(F[0], H[0]) + seite(F[2], H[2])}" stroke-opacity=".28"/></g>`
+    + `<path d="M-14 136H374" stroke="#fff" stroke-opacity=".16" stroke-width="1.4"/><path d="M${F[0] - 3.5} 138h7v12h-7ZM${F[2] - 3.5} 138h7v12h-7Z" fill="url(#szSp)"/>`
+    + `<g class="sz-rahmen"><rect x="${F[0] - 4}" y="24" width="8" height="114" rx="4" fill="url(#szMg)"/><rect x="${F[2] - 4}" y="24" width="8" height="114" rx="4" fill="url(#szMg)"/><rect x="${F[0] - 4}" y="22" width="${F[2] - F[0] + 8}" height="8" rx="4" fill="url(#szMq)"/></g>`
+    + `<g class="sz-ziel sz-satt">${_skStand(l, 180, 104, 56)}</g>`,
+    // Der Ball gehört den Verlierern: er liegt neben dem Tor, und wenn er
+    // fliegt, trifft er den Pfosten.
+    _skPaar(l, true, 28, 50, 50, 34, 44).concat(_skPaar(l, false, 340, 40, 42, -32, 36)), `<i class="sz-ball${l.aw ? '' : ' um'}" style="${_szOrt(l.X(287), 130, [8, 150], 14)}"></i>`);
 }
 // Zehn Ausgänge, zehn Punkte, so hell wie oft es sie gab. Einer leuchtet.
 function _skLampen(d, l){

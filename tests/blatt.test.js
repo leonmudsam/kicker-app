@@ -1020,7 +1020,7 @@ const ok = (c, msg, det) => {
     karten.forEach(c => {
       const r = c.querySelector('.nf-rub');
       const h = c.querySelector('.nf-h');
-      if(!r){ if(!c.classList.contains('nf-brk')) ohneRubrik++; return; }
+      if(!r){ ohneRubrik++; return; }
       // Das Zeichen sitzt in einer eigenen Kachel: frei stehend war es ein
       // Strich von elf Pixeln neben der Schrift.
       if(!r.querySelector('i svg')) ohneKachel++;
@@ -1186,9 +1186,9 @@ const ok = (c, msg, det) => {
         return s ? _newsCardHtmlM2(s,false,false) : '';
       })()`);
       const host = document.createElement('div'); host.className = 'nf-wrap';
-      // So breit wie eine Karte im Feed: Bildschirm minus Zeitleiste und
-      // Ränder, ohne den Innenabstand von `.nf-wrap`.
-      host.style.cssText = 'position:absolute;left:0;top:0;padding:0;width:' + (innerWidth - 74) + 'px';
+      // Schmaler als eine Karte im Feed (Bildschirm minus 26): was hier
+      // passt, passt dort auf jeder Breite.
+      host.style.cssText = 'position:absolute;left:0;top:0;margin:0;padding:0;width:' + (innerWidth - 74) + 'px';
       host.innerHTML = markup; document.body.appendChild(host);
       const karte = host.querySelector('.nf-card'), b = host.querySelector('.ni-b');
       if(!karte || !b){ host.remove(); return {fehlt:true}; }
@@ -2312,43 +2312,29 @@ const ok = (c, msg, det) => {
     const d = karte ? karte.querySelector('.nf-d') : null;
     const sub = karte ? karte.querySelector('.nf-brk-sub') : null;
     // ── Der Anlass ist zu SEHEN, nicht nur zu lesen ────────────────
-    //     Die Karte bricht die Spalte wegen EINER ihrer Zeilen, und die stand
-    //     in derselben grauen Zeile wie die uebrigen — nur eine kleine Marke
-    //     am rechten Rand sagte es. Gemessen wird deshalb die Zeile selbst:
-    //     eine eigene Kante und eine eigene Flaeche.
     const zl = karte ? [].slice.call(karte.querySelectorAll('.nf-sam-z')) : [];
     const anl = zl.filter(x => x.classList.contains('brk'))[0] || null;
     const rest = zl.filter(x => !x.classList.contains('brk'))[0] || null;
     const out = {fehlt:false,
-      brk: !!(karte && karte.classList.contains('nf-brk')),
+      brk: karte ? karte.querySelectorAll('.nf-gr.brk .nf-brk-m').length : 0,
       // Das Ergebnis steht im Kopf der Partie, der ihrem Anlass folgt [§11.6c].
       band: karte ? karte.querySelectorAll('.sz.sp-kopf').length : 0,
       zeilen: zl.length,
       titel: karte ? (karte.querySelector('.nf-h') || {}).textContent || '' : '',
       zeilenText: zl.map(x => x.textContent.trim()).join(' | '),
-      anlassKante: anl ? getComputedStyle(anl).boxShadow : '',
-      // Die Fläche sitzt am Zeichen der Zeile: eine gefärbte Zeile in der
-      // Karte war ein Kasten im Kasten. Ein Vergleich mit der Nachbarzeile
-      // taugt nicht — in diesem Buendel ist jede Zeile Breaking.
-      anlassBrk: zl.filter(x => x.classList.contains('brk')).length,
-      anlassFlaeche: !!(anl && anl.querySelector('.nf-sam-i')
-        && /^rgba\(240, 86, 106/.test(getComputedStyle(anl.querySelector('.nf-sam-i')).backgroundColor)
-        && getComputedStyle(anl).backgroundColor === 'rgba(0, 0, 0, 0)'),
-      anlassZahl: karte ? karte.querySelectorAll('.nf-brk-n').length : 0,
+      anlassFlaeche: anl ? getComputedStyle(anl).backgroundImage : '',
+      anlassMarke: anl ? anl.querySelectorAll('.nf-brk-m').length : 0,
       doppelt: !!(sub && d && sub.textContent.trim() === d.textContent.trim())};
     host.remove(); return out;
   });
   // Die stärkere Meldung ist die Schlagzeile, die andere ihre Zeile [§C33].
-  ok(!brkKarte.fehlt && brkKarte.brk && brkKarte.band === 1 && brkKarte.zeilen === 1
+  ok(!brkKarte.fehlt && brkKarte.brk === 1 && brkKarte.band === 1 && brkKarte.zeilen === 1
      && /Serien-Rekord/.test(brkKarte.titel + brkKarte.zeilenText) && /Absoluter Sieger/.test(brkKarte.titel + brkKarte.zeilenText),
      'der gemeinsame Breaking-Moment zeigt Ergebnis und beide Meldungen, eine als Schlagzeile',
      JSON.stringify(brkKarte));
-  ok(brkKarte.anlassKante === 'none' && brkKarte.anlassFlaeche,
-     'und seine Anlass-Zeile hebt sich mit einem roten Zeichen ab, ohne Balken an der Seite und ohne eigenen Kasten',
-     brkKarte.anlassKante + ' / Flaeche ' + brkKarte.anlassFlaeche);
-  ok(brkKarte.anlassZahl === 1,
-     'der Breaking-Balken einer gebuendelten Karte zeigt die Zahl der Meldungen',
-     brkKarte.anlassZahl + ' Pille');
+  // Beide Meldungen sind hier Breaking: jede trägt ihre Marke auf ihrer Fläche.
+  ok(brkKarte.anlassMarke === 1 && /linear-gradient/.test(brkKarte.anlassFlaeche),
+     'und seine zweite Anlass-Zeile trägt die Marke auf einer Fläche in der Farbe ihrer Sache', JSON.stringify(brkKarte));
   ok(brkKarte.doppelt === false,
      'und seinen Teaser nur einmal, nicht als Nachsatz ein zweites Mal',
      String(brkKarte.doppelt));
@@ -2664,11 +2650,11 @@ const ok = (c, msg, det) => {
       return hilf.querySelector('.nf-card');
     };
     const mess = (klasse, sorte, extra) => {
-      const c = sheet.querySelector('.' + klasse + ':not(.nf-brk)') || (sorte ? leihen(sorte, extra) : null);
+      const c = sheet.querySelector('.' + klasse) || (sorte ? leihen(sorte, extra) : null);
       if(!c) return null;
       const cs = getComputedStyle(c);
       const z = c.querySelector('.nf-rub i');
-      return {kante: parseFloat(cs.borderLeftWidth), farbe: cs.borderTopColor, rubrik: z ? getComputedStyle(z).color : ''};
+      return {kante: parseFloat(cs.borderLeftWidth), farbe: (cs.boxShadow.match(/rgba?\([^)]*\)[^,]*inset/) || ['keine'])[0], rubrik: z ? getComputedStyle(z).color : ''};
     };
     const raus = {gold: mess('nf-s-held', 'held'),
                   fakt: mess('nf-s-fakt', 'fakt'),
@@ -2677,16 +2663,17 @@ const ok = (c, msg, det) => {
     hilf.remove();
     return raus;
   });
-  ok(raender.gold && raender.fakt && raender.gold.kante === 1 && raender.fakt.kante === 1 && raender.spiel.kante === 1 && raender.gold.farbe !== raender.fakt.farbe,
-     'jede Karte traegt dieselbe duenne Kante, nur ihr Ton unterscheidet sie',
-     JSON.stringify(raender));
-  ok(raender.gold && raender.spiel && raender.gold.farbe !== raender.spiel.farbe,
-     'Gold und Spieltag tragen nicht denselben Rahmen',
+  // Eine Fläche je Tag [§C33]: kein Rahmen je Karte; nur eine Würdigung
+  // trägt innen eine feine goldene Kante.
+  ok(raender.gold && raender.fakt && raender.spiel && [raender.gold, raender.fakt, raender.spiel, raender.neg].every(x => x.kante === 0),
+     'keine Karte im Feed trägt einen Rahmen', JSON.stringify(raender));
+  ok(/247, 207, 74/.test(raender.gold.farbe) && raender.spiel.farbe === 'keine' && raender.fakt.farbe === 'keine',
+     'eine Würdigung trägt innen eine goldene Kante, Spieltag und Fakt keine',
      (raender.gold||{}).farbe + ' / ' + (raender.spiel||{}).farbe);
   // Zwölf fast gleiche Ränder trennten keine Karte von der nächsten: die
   // Schattenseite zeigt ihr Rot am Zeichen und an der Rubrik.
   ok(raender.neg && raender.spiel && raender.neg.farbe === raender.spiel.farbe && raender.neg.rubrik !== raender.spiel.rubrik,
-     'die Schattenseite traegt den Rahmen jeder Karte und ihr Rot am Zeichen [§C25]',
+     'die Schattenseite steht wie jede andere Karte und traegt ihr Rot am Zeichen [§C25]',
      JSON.stringify([raender.neg, raender.spiel]));
 
   console.log('\n═══ WAS SICH BEWEGT, RUHT AUF WUNSCH ═══');
@@ -2798,7 +2785,7 @@ const ok = (c, msg, det) => {
     window.__k.eval('_cache._stories = _buildStories().slice().sort((a,b)=>new Date(b.when)-new Date(a.when)); _cache._consolFrom = null; openNewsFeed(); _newsFeedRest()');
     const ks = [...document.querySelectorAll('#sheet .nf-card.nf-glanz')];
     return {n: ks.length, alle: document.querySelectorAll('#sheet .nf-card').length,
-      falsch: ks.filter(k => k.matches('.nf-neg,.nf-brk,.nf-gross,.nf-s-held,.nf-s-woche')
+      falsch: ks.filter(k => k.matches('.nf-neg,.nf-gross,.nf-s-held,.nf-s-woche') || k.querySelector('.nf-brk-m')
         || /247,\s*207,\s*74/.test(getComputedStyle(k, '::after').backgroundImage)).map(k => k.dataset.sid)};
   });
   ok(gl.selten === 'glanzZug' && glFeed.n >= 3 && glFeed.n <= glFeed.alle / 3 && !glFeed.falsch.length,
@@ -3233,81 +3220,44 @@ const ok = (c, msg, det) => {
      'im Feed steht kein Faden; das Blatt der Tafel-Karte öffnet die frühere, und deren Blatt zeigt, wo es weitergeht',
      JSON.stringify(fadenAuf));
 
-  console.log('\n═══ BREAKING BRICHT DIE SPALTE ═══');
+  console.log('\n═══ BREAKING STEHT AN SEINEM ANLASS ═══');
+  // Die ganze Karte war rot gerahmt und breiter als jede andere, auch wo nur
+  // eine von vier Meldungen Breaking war [§C33]. Betont ist genau eine
+  // Stelle: der Block der Schlagzeile, wenn sie der Anlass ist, sonst seine
+  // eine Zeile. Die Karte selbst steht wie jede andere.
   const brk = await page.evaluate(() => {
-    // Kein Breaking im Fenster: eines nachbauen und in denselben Feed haengen.
-    const sheet = document.getElementById('sheet');
-    const feed = sheet.querySelector('.nf-feed');
-    if(!feed) return {ok:false};
-    const roh = window.__k.eval('_buildStories()');
-    const basis = roh[0];
-    const fake = Object.assign({}, basis, {dataRef: Object.assign({}, basis.dataRef || {},
-      {type:'streak_record'})});
-    const html = window.__k.eval('_newsCardHtmlM2')(fake, false, false);
-    const huelle = document.createElement('div');
-    huelle.innerHTML = html;
-    // Breaking steht in einer Hülle, die seinen Schein trägt.
-    const aussen = huelle.firstElementChild;
-    const karte = aussen.matches('.nf-card') ? aussen : aussen.querySelector('.nf-card');
-    feed.appendChild(aussen);
-    const bb = karte.getBoundingClientRect();
-    const andere = [...feed.querySelectorAll('.nf-card:not(.nf-brk)')]
-      .map(c => c.getBoundingClientRect().width);
-    const band = karte.querySelector('.nf-brk-band');
-    const res = {istBrk: karte.classList.contains('nf-brk'), breite: bb.width,
-                 maxAndere: Math.max.apply(null, andere), band: !!band,
-                 rahmen: getComputedStyle(karte).borderTopStyle,
-                 schein: aussen.classList.contains('nf-brk-hof') ? getComputedStyle(aussen, '::before').animationName : 'keine Hülle'};
-    aussen.remove();
-    return res;
-  });
-  ok(brk.istBrk, 'ein Breaking-Anlass macht die Karte zur Breaking-Karte');
-  ok(brk.breite > brk.maxAndere, 'Breaking steht breiter als jede andere Karte',
-     brk.breite + ' gegen ' + brk.maxAndere);
-  ok(brk.band, 'Breaking traegt seinen Balken');
-  ok(brk.rahmen === 'solid', 'Breaking traegt immer den vollen Rahmen', brk.rahmen);
-  ok(brk.schein === 'nfBrkGlut', 'der Schein von Breaking glimmt auf der Hülle hinter der Karte', brk.schein);
-
-  // Breaking einer Insignium-Karte trägt Lila, die Farbe ihrer Sorte, nicht
-  // Rot [§C25]: Rot heißt auf dieser Karte Rückfall, und die erste volle
-  // Stufe las sich auf den ersten Blick wie ein Abstieg. Gemessen an Band,
-  // Rahmen, Punkt und Schein der Hülle.
-  const brkFarbe = await page.evaluate(() => {
-    const feed = document.querySelector('#sheet .nf-feed');
-    if(!feed) return {ok:false};
-    const basis = window.__k.eval('_buildStories()')[0];
-    const mk = (typ, extra) => Object.assign({}, basis, {id: 'brkfarbe-' + typ,
-      dataRef: Object.assign({}, basis.dataRef || {}, {type: typ}, extra || {})});
-    const zug = {art: 'auf', wieder: false, pid: basis.dataRef && basis.dataRef.pid,
-      vor: {stufe: 3, ebene: 3}, nach: {stufe: 4, ebene: 1}};
-    const messen = s => {
-      const h = document.createElement('div');
-      h.innerHTML = window.__k.eval('_newsCardHtmlM2')(s, false, false);
-      const aussen = h.firstElementChild;
-      feed.appendChild(aussen);
-      const karte = aussen.matches('.nf-card') ? aussen : aussen.querySelector('.nf-card');
-      const cs = (el, pe) => el ? getComputedStyle(el, pe) : {};
-      const r = {brk: karte.classList.contains('nf-brk'), ins: karte.classList.contains('nf-s-ins'),
-        band: cs(karte.querySelector('.nf-brk-band')).backgroundImage || '',
-        rahmen: cs(karte).borderTopColor || '',
-        punkt: cs(karte.querySelector('.nf-brk-punkt')).backgroundColor || '',
-        schein: aussen.classList.contains('nf-brk-hof') ? cs(aussen, '::before').boxShadow : ''};
-      aussen.remove();
-      return r;
+    const E = window.__k ? (c => window.__k.eval(c)) : window.__perfEval;
+    const basis = E('_buildStories()')[0], pid = E('players[0].id');
+    const platz = document.createElement('div'); platz.className = 'nf-feed'; platz.style.width = '360px';
+    document.getElementById('main').appendChild(platz);
+    const mess = (typ, extra, titel) => {
+      const s = Object.assign({}, basis, {id:'brk-' + typ, title:titel || basis.title, dataRef:Object.assign({}, basis.dataRef || {}, {type:typ, teile:null}, extra || {})});
+      platz.innerHTML = '<div class="nf-card nf-s-spiel"></div>' + E('_newsCardHtmlM2')(s, false, false);
+      const [vgl, k] = platz.children, cs = (el, p) => el ? getComputedStyle(el, p) : {}, m = [...k.querySelectorAll('.nf-brk-m')], ort = m[0] && m[0].closest('.brk'), c = cs(k);
+      return {marken:m.length, ort:ort ? (ort.matches('.nf-gr') ? 'kopf' : 'zeile') : '', text:ort ? ort.textContent.replace(/\s+/g, ' ').trim() : '', stellen:k.querySelectorAll('.brk').length,
+        breit:Math.abs(k.getBoundingClientRect().width - vgl.getBoundingClientRect().width) < .5, rahmen:c.borderTopWidth + ' ' + c.outlineStyle, schein:/(^|\) )-?\d+px -?\d+px [1-9]\d*px/.test(c.boxShadow) && !/inset/.test(c.boxShadow),
+        grund:cs(ort).backgroundImage || '', licht:cs(ort, '::after').animationName || '', farbe:cs(m[0]).backgroundColor || '', rubrik:(k.querySelector('.nf-rub') || {}).textContent || ''};
     };
-    const ins = messen(mk('insignium_tag', {zuege: [zug]}));
-    const rot = messen(mk('streak_record'));
-    return {ok: true, ins, rot};
+    const teil = (titel, extra) => Object.assign({titel, typ:'win_streak', ic:'flame', id:'t' + titel, pids:[pid]}, extra || {});
+    const legende = {typ:'badge_unlocked', ic:'crown', brk:true};
+    const o = {kopf:mess('badge_unlocked', {rarity:'legendary', matchId:null}), serie:mess('streak_record', {matchId:null}),
+      zeichen:mess('insignium_tag', {zuege:[{art:'auf', wieder:false, pid, vor:{stufe:3, grad:3}, nach:{stufe:4, grad:0}}], matchId:null}),
+      zeile:mess('sammel', {quelle:'tafel', breaking:true, matchId:null, teile:[teil('Der Hauptanlass'), teil('Die Legende', legende), teil('Noch etwas')]}, 'Der Hauptanlass'),
+      haupt:mess('sammel', {quelle:'tafel', breaking:true, matchId:null, teile:[teil('Die Legende', legende), teil('Der andere Anlass')]}, 'Die Legende'),
+      ohne:mess('win_streak', {matchId:null})};
+    platz.remove(); return o;
   });
-  const _lila = v => /167, 139, 250/.test(v) && !/240, 86, 106/.test(v);
-  const _rot = v => /240, 86, 106/.test(v) && !/167, 139, 250/.test(v);
-  ok(brkFarbe.ok && brkFarbe.ins.brk && brkFarbe.ins.ins
-     && _lila(brkFarbe.ins.band) && _lila(brkFarbe.ins.rahmen) && _lila(brkFarbe.ins.punkt) && _lila(brkFarbe.ins.schein),
-     'Breaking einer Insignium-Karte trägt Lila in Band, Rahmen, Punkt und Schein, kein Rot',
-     JSON.stringify(brkFarbe.ins));
-  ok(brkFarbe.ok && brkFarbe.rot.brk && _rot(brkFarbe.rot.band) && _rot(brkFarbe.rot.rahmen)
-     && _rot(brkFarbe.rot.punkt) && _rot(brkFarbe.rot.schein),
-     'jedes andere Breaking bleibt rot', JSON.stringify(brkFarbe.rot));
+  const brkAlle = ['kopf', 'serie', 'zeichen', 'zeile', 'haupt'].map(k => brk[k]);
+  ok(brkAlle.every(x => x.marken === 1 && x.stellen === 1) && brk.ohne.marken === 0 && brk.ohne.stellen === 0,
+     'jede Breaking-Karte trägt die Marke genau einmal, eine andere keine', JSON.stringify(brkAlle.map(x => [x.marken, x.stellen])));
+  ok(brk.kopf.ort === 'kopf' && brk.haupt.ort === 'kopf' && brk.zeile.ort === 'zeile' && /Die Legende/.test(brk.zeile.text) && !/Hauptanlass|Noch etwas/.test(brk.zeile.text),
+     'sie steht an der Schlagzeile, wenn die der Anlass ist, sonst an seiner Zeile und nur dort', JSON.stringify([brk.haupt.ort, brk.zeile.text]));
+  ok(brkAlle.every(x => x.breit && /^0px/.test(x.rahmen) && !x.schein && !/BREAKING/i.test(x.rubrik)),
+     'die Karte selbst steht so breit wie jede andere, ohne Rahmen und Schein, und ihr Kopf nennt ihre Sorte', JSON.stringify(brkAlle.map(x => [x.breit, x.rahmen, x.schein, x.rubrik])));
+  ok(brkAlle.every(x => x.licht === 'nfSweep') && /247, 207, 74/.test(brk.kopf.grund) && /255, 138, 76/.test(brk.serie.grund) && /167, 139, 250/.test(brk.zeichen.grund) && !/240, 86, 106/.test(brk.zeichen.grund),
+     'die Stelle trägt die Farbe ihrer Sache und ein Licht: Gold, Orange, am Insignium Violett', JSON.stringify(brkAlle.map(x => x.grund.slice(0, 60))));
+  ok(brk.kopf.farbe === 'rgb(214, 58, 82)' && brk.zeichen.farbe === 'rgb(124, 92, 230)',
+     'die Marke ist rot, am Insignium violett: Rot hieße dort Rückfall [§C25]', brk.kopf.farbe + ' / ' + brk.zeichen.farbe);
 
   // Der Tag des Feeds läuft klein oben links in der Leiste mit: erst wenn
   // ein Tageskopf unter ihr verschwindet, dann immer der letzte davon, auch
@@ -3370,7 +3320,7 @@ const ok = (c, msg, det) => {
     const b = [...platz.querySelectorAll('.eh-ts-b .nw-tz')].map(el => ({k:el.className,
       licht:getComputedStyle(el, '::after').animationName, ton:getComputedStyle(el.querySelector('.nw-ic')).color}));
     platz.remove();
-    return {brk:!!(karte && karte.classList.contains('nf-brk')), z, b};
+    return {brk:!!(karte && karte.querySelector('.nf-brk-m')), z, b};
   });
   {
     const [g, v, r] = hochZeile.z, [bg, bv, br] = hochZeile.b;
@@ -3411,7 +3361,7 @@ const ok = (c, msg, det) => {
   // vor jeder Antwort eines Beobachters.
   const fern = await page.evaluate(async () => {
     const warte = ms => new Promise(r => setTimeout(r, ms));
-    const karten = () => [...document.querySelectorAll('#sheet .nf-liste .nf-card:not(.nf-brk):not(.nf-gross)')];
+    const karten = () => [...document.querySelectorAll('#sheet .nf-liste .nf-card')];
     const endlos = c => c.getAnimations({subtree:true}).filter(a => a.effect.getComputedTiming().iterations === Infinity);
     window.__k.eval('closeSheet(true); _cache._consolFrom = null; openNewsFeed(); _newsFeedRest(true)');
     const hoch = innerHeight, laufend = [];
@@ -3423,9 +3373,8 @@ const ok = (c, msg, det) => {
       endlos(c).forEach(a => { if(a.playState === 'running') laufend.push(a.animationName + ' ' + Math.round(r.top) + ' px'); });
     });
     await warte(1200);
-    // Stehen oben nur Breaking und große Karten, wird bis zur ersten
-    // gewöhnlichen gescrollt: geprüft wird, dass sie im Bild läuft, nicht,
-    // welche Karte zuoberst steht.
+    // Welche Karte zuoberst steht, ist gleich: geprüft wird, dass sie im
+    // Bild läuft.
     const sicht = () => karten().filter(c => { const r = c.getBoundingClientRect(); return r.bottom > -80 && r.top < hoch + 80; });
     if(!sicht().length && karten()[0]){ karten()[0].scrollIntoView({block:'center'}); await warte(1200); }
     const imBild = sicht().map(c => c.classList.contains('im-bild'));
@@ -5171,7 +5120,8 @@ const ok = (c, msg, det) => {
           gesicht.push(name + ': ' + a.textContent.trim() + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
       });
       const sh = document.getElementById('sheet'), sb = sh.getBoundingClientRect();
-      const sr = {right: sb.right - parseFloat(getComputedStyle(sh).paddingRight)};
+      // Der Feed reicht mit Absicht weiter: zwölf Pixel vor den Rand [§C33].
+      const sr = {right: sb.right - (name === 'Feed' ? 12 : parseFloat(getComputedStyle(sh).paddingRight))};
       sh.querySelectorAll('*').forEach(el => {
         const r = el.getBoundingClientRect();
         if(!r.width || !r.height) return;
@@ -5375,17 +5325,14 @@ const ok = (c, msg, det) => {
      [...new Set(awBlatt)].slice(0, 6).join(' | ') || 'alle');
   // Der Feed legt nur, was zu sehen ist: rund siebzig Karten und 4600
   // Knoten kosteten beim Öffnen und bei jedem Zurück aus einem Story-Blatt
-  // 110 bis 140 ms Layout. Breaking und die Karte des Tages sind
-  // ausgenommen — ihr Schein liegt außerhalb der Fläche.
+  // 110 bis 140 ms Layout. Es gilt für jede Karte: kein Schein ragt mehr
+  // über den Rand der einen hinaus.
   const cv = await page.evaluate(async () => {
     const aus = document.getElementById('cv-aus'); if(aus) aus.disabled = true;
     window.__k.eval('closeSheet(true); openNewsFeed(); _newsFeedRest()');
     await new Promise(r => requestAnimationFrame(r));
     const karten = [...document.querySelectorAll('#sheet .nf-card')];
-    const falsch = karten.filter(k => {
-      const soll = (k.classList.contains('nf-brk') || k.classList.contains('nf-gross')) ? 'visible' : 'auto';
-      return getComputedStyle(k).contentVisibility !== soll;
-    }).map(k => k.className.split(' ').slice(0, 2).join('.'));
+    const falsch = karten.filter(k => getComputedStyle(k).contentVisibility !== 'auto').map(k => k.className.split(' ').slice(0, 2).join('.'));
     window.__k.eval('closeSheet(true)');
     if(aus) aus.disabled = false;
     return {n: karten.length, falsch};
@@ -5963,7 +5910,7 @@ return JSON.stringify(funde,null,1);
     K(`closeSheet(true); _cache._stories = _buildStories().slice().sort((a,b)=>new Date(b.when)-new Date(a.when)); openNewsFeed(); _newsFeedRest(); 'x'`);
     const karte = document.querySelector('.nf-card .nf-abschied');
     const kc = karte && karte.closest('.nf-card');
-    out.karte = kc ? {brk: kc.classList.contains('nf-brk') || !!kc.querySelector('.nf-brk-band'),
+    out.karte = kc ? {brk: kc.querySelectorAll('.nf-brk-m').length === 1,
       // Der Strahlenkranz ist größer als die Bühne, und sie schneidet ihn ab.
       raus: [...kc.querySelectorAll('*')].filter(e => { const r = e.getBoundingClientRect(), k = kc.getBoundingClientRect();
         return r.width && !(e.matches('.nf-ab-strahl') && getComputedStyle(e.closest('.nf-abschied')).overflow === 'hidden') && (r.right > k.right + 1 || r.left < k.left - 1); }).length} : null;
@@ -7578,7 +7525,8 @@ return JSON.stringify(funde,null,1);
             zeilen:teil.flatMap(x => [...x.querySelectorAll('.nw-zeile.nw-tz')]).map(z => ({label:(z.querySelector('.nw-label') || {}).textContent || '',
               wer:(z.querySelector('.nw-tz-t small') || {}).textContent || '', zeichen:!!z.querySelector('.nd-tz-z svg'),
               ziel:z.getAttributeNames().filter(a => a.indexOf('data-') === 0).join(',')})),
-            buehnen:teil.filter(x => x.classList.contains('eh-zb')).map(x => ({text:(x.querySelector('.eh-zb-s b') || {}).textContent || '',
+            buehnen:teil.filter(x => x.classList.contains('eh-zb')).map(x => ({text:((x.querySelector('.eh-zb-s b') || {}).lastChild || {}).textContent || '',  // vor dem Satz steht die Marke
+             
               brk:x.classList.contains('brk'), zeichen:!!x.querySelector('.ni-sz svg')})),
             nachWer:w >= 0 && k[w + 1] ? k[w + 1].className + '|' + k[w + 1].textContent : '',
             regel:k.length && k[k.length - 1].matches('details.bl-regel:not([open])') ? k[k.length - 1].textContent : '',
