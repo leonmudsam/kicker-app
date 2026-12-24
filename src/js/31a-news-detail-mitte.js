@@ -313,7 +313,7 @@ function _ndMitteRoh(s){
       // Hauptanlass [§C33]. Darunter stehen alle Teile gleichrangig; keines
       // wird hervorgehoben, auch nicht der Hauptanlass.
       case 'sammel': {
-        const teile = Array.isArray(d.teile) ? d.teile : [];
+        const teile = _brkEinmal(Array.isArray(d.teile) ? d.teile : [], !!(_brkKopfTeil(s) || {}).brk);
         // Die Ergebnis-Karte handelt von zwei Partien, und eine Partie sieht
         // man am Ergebnis. Auf der Karte ist dafuer kein Platz [§C27], im
         // Blatt schon: jede Zeile bekommt ihr eigenes Band. Ohne das stand

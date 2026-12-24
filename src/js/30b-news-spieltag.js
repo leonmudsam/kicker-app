@@ -1354,12 +1354,14 @@ function _spVisualHash(v){
   return h >>> 0;
 }
 // Ein besonderer Ausgang hat immer dasselbe Bild und geht nach seinem
-// Vorrang: Außenseitersieg, Zu null, ein Tor Abstand, klarer Sieg. Ein 10:0
-// ist auch ein klarer Sieg, und das Zu null trägt ihn.
+// Vorrang: Zu null, Außenseitersieg, ein Tor Abstand, klarer Sieg. Ein 10:0
+// ist auch ein klarer Sieg, und das Zu null trägt ihn. Es steht vorn, weil
+// es Breaking ist und jedes Mal die Schlagzeile stellt: unter der Wippe des
+// Außenseiters stand „Absoluter Sieger".
 function _spScoreSpezial(m){
   const c = _spChance(m), diff = Math.abs(m.score_a - m.score_b);
-  if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(Math.min(m.score_a, m.score_b) === 0) return {key:'zunull', x:{}};
+  if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(diff === 1) return {key:'herz', x:{}};
   if(diff >= 6) return {key:'deutlich', x:{}};
   return null;
@@ -1385,7 +1387,9 @@ function _spScoreKandidaten(m){
 // Die Wahl des Kopfs, in einem chronologischen Durchlauf je Datenstand.
 // Ein besonderer Ausgang ist selbst die Geschichte und steht oben, außer
 // derselbe stand auf einer der zwei Karten davor: der klare Sieg trifft auf
-// jede fünfte Partie zu und stand sonst viermal hintereinander. Sonst kommt
+// jede fünfte Partie zu und stand sonst viermal hintereinander. Zu null
+// trägt sein Bild immer: über dem zweiten 10:0 eines Tages stand ein
+// gewöhnlicher Kopf, und die Karte ist Breaking. Sonst kommt
 // die Grundansicht, die am längsten nicht dran war, bei Gleichstand die
 // erste des Katalogs. Vorher gewann ein Befund nach Gewicht und Abschlägen,
 // und drei Ansichten (Tacho, Klapptafel, Band) standen auf fast der Hälfte
@@ -1459,7 +1463,7 @@ function _spScoreWahl(m){
     FB.scoreBis = j;
     const publiziert = FB.scorePublished.get(x.id);
     if(publiziert) w = {key:publiziert.score.key, x:{}};
-    else if(spezial && !spur.slice(-2).map(_spAusgang).includes(spezial.key)){
+    else if(spezial && (spezial.key === 'zunull' || !spur.slice(-2).map(_spAusgang).includes(spezial.key))){
       const zwei = SP_KOPF_PAAR[spezial.key];
       w = zwei && spur.lastIndexOf(zwei) < spur.lastIndexOf(spezial.key) ? Object.assign({}, spezial, {key:zwei}) : spezial;
     }

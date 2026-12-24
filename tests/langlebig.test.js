@@ -88,8 +88,10 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
         const lage = () => { const x = b.getBoundingClientRect(), y = g.getBoundingClientRect(); return [y.left - x.left, x.right - y.right].map(Math.round); };
         const li = lage(); w.scrollLeft = 1e4; await warte(120); const re = lage();
         // Gewartet wird auf das Ziel, höchstens fünf Sekunden: „steht 90 ms still"
-        // galt unter Last auch, bevor das Scrollen überhaupt begonnen hatte.
-        const da0 = () => w.querySelector('th[data-season-table]').getBoundingClientRect().left >= w.querySelector('th').getBoundingClientRect().right - 2 && monat[0].classList.contains('on');
+        // galt unter Last auch, bevor das Scrollen überhaupt begonnen hatte. Und
+        // das Ziel ist der Anfang selbst: zwei Pixel davor lief das Scrollen noch,
+        // und die nächste Breite maß eine Spalte, die am Rand hereinschaute.
+        const da0 = () => w.scrollLeft < .5 && monat[0].classList.contains('on');
         monat[0].click(); for(let i = 0; i < 50 && !da0(); i++) await warte(100);
         const erster = w.querySelector('th[data-season-table]').getBoundingClientRect(), nb = w.querySelector('th').getBoundingClientRect().right;
         return {n, f, lage:li + ' ' + re, bahn:!b.hidden && li[0] <= 1 && li[1] > 8 && re[1] <= 1 && re[0] > 8 && monat.length === w.querySelectorAll('th[data-season-table]').length,

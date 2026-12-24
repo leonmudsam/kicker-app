@@ -595,10 +595,17 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   // Auch die Karte einer Partie ohne weitere Meldung: ihr Fuß hat eine Zeile.
   const spZeilen = partieBuendel || (d.type === 'spiel' && d.matchId && !d.bandFremd)
     ? _spZeilen(d.teile || [], s.title, _spBild(s).occ) : null;
-  const sammelTeile = spZeilen ? spZeilen.zeilen : d.teile;
+  // Welche Zeile die Schlagzeile stellt, und dass die Marke einmal steht.
+  const haupt = brk ? _brkKopfTeil(s) : null;
+  let sammelTeile = spZeilen ? spZeilen.zeilen : d.teile;
   // Die Zeile des Fußes steht als letzte der Liste über ihm, nur wenn es
   // einen Fuß gibt, den sie erklärt.
-  const fz = spZeilen && spZeilen.unter && _spBild(s).fuss ? spZeilen.unter : null;
+  let fz = spZeilen && spZeilen.unter && _spBild(s).fuss ? spZeilen.unter : null;
+  if(brk && Array.isArray(sammelTeile)){
+    const l = _brkEinmal(sammelTeile.concat(fz || []), !!(haupt && haupt.brk));
+    if(fz) fz = l.pop();
+    sammelTeile = l;
+  }
   const sammelBand = (d.type === 'sammel' || fz)
     ? _newsSammelBand(d.type === 'sammel' ? sammelTeile : [], [s.title], !spZeilen, fz) : '';
 
@@ -835,7 +842,6 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   // keine Zeile ihn (eine Karte mit nur einer Nachricht, ein altes Bündel),
   // steht die Marke an der Schlagzeile: ohne sie wäre die Karte unter dem
   // Chip „Breaking" und sagte nicht, warum.
-  const haupt = brk ? _brkKopfTeil(s) : null;
   const brkKopf = brk && (sammelBand.indexOf('nf-brk-m') < 0 || !!(haupt && haupt.brk));
   return `<div class="nf-card ${_newsTonKlassen(s, 'nf')} nfc-${esc(s.cat || 'fun')}${negativ?' nf-neg':''}${gross?' nf-gross':''}${glanz?' nf-glanz':''}${isRead?' read':''}" data-sid="${esc(s.id)}"${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
     ${gross ? '<div class="nf-gross-band">' + svgI('funkeln') + 'DIE KARTE DES TAGES</div>' : ''}

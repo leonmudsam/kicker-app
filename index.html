@@ -6674,7 +6674,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.24.4c0a1ee1';
+const BUILD_VERSION='2026.12.24.e94f951e';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -26232,8 +26232,14 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   const partieBuendel = d.type === 'sammel' && d.quelle === 'spiel' && d.matchId && !d.bandFremd;
   const spZeilen = partieBuendel || (d.type === 'spiel' && d.matchId && !d.bandFremd)
     ? _spZeilen(d.teile || [], s.title, _spBild(s).occ) : null;
-  const sammelTeile = spZeilen ? spZeilen.zeilen : d.teile;
-  const fz = spZeilen && spZeilen.unter && _spBild(s).fuss ? spZeilen.unter : null;
+  const haupt = brk ? _brkKopfTeil(s) : null;
+  let sammelTeile = spZeilen ? spZeilen.zeilen : d.teile;
+  let fz = spZeilen && spZeilen.unter && _spBild(s).fuss ? spZeilen.unter : null;
+  if(brk && Array.isArray(sammelTeile)){
+    const l = _brkEinmal(sammelTeile.concat(fz || []), !!(haupt && haupt.brk));
+    if(fz) fz = l.pop();
+    sammelTeile = l;
+  }
   const sammelBand = (d.type === 'sammel' || fz)
     ? _newsSammelBand(d.type === 'sammel' ? sammelTeile : [], [s.title], !spZeilen, fz) : '';
 
@@ -26358,7 +26364,6 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     if(String(h || '').trim() !== String(s.desc || '').trim()) brkSub = h;
   }
   const glanz = !negativ && !brk && !gross && _newsGlanz(s, sorte, sorte === 'spiel' && d.matchId ? (_spBild(s).glanz ? 'form' : _spBild(s).key) : '');
-  const haupt = brk ? _brkKopfTeil(s) : null;
   const brkKopf = brk && (sammelBand.indexOf('nf-brk-m') < 0 || !!(haupt && haupt.brk));
   return `<div class="nf-card ${_newsTonKlassen(s, 'nf')} nfc-${esc(s.cat || 'fun')}${negativ?' nf-neg':''}${gross?' nf-gross':''}${glanz?' nf-glanz':''}${isRead?' read':''}" data-sid="${esc(s.id)}"${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
     ${gross ? '<div class="nf-gross-band">' + svgI('funkeln') + 'DIE KARTE DES TAGES</div>' : ''}
@@ -26431,6 +26436,14 @@ function _brkMarke(){ return '<span class="nf-brk-m"><i class="nf-brk-punkt"></i
 function _brkKopfTeil(s){
   const kt = String(s.title || '').trim();
   return (((s.dataRef || {}).teile) || []).find(t => t && String(t.titel || '').trim() === kt) || null;
+}
+function _brkEinmal(teile, kopf){
+  let frei = !kopf;
+  return (teile || []).map(t => {
+    if(!t || !t.brk) return t;
+    if(frei){ frei = false; return t; }
+    return Object.assign({}, t, {brk:false});
+  });
 }
 
 function _newsBetont(txt){
@@ -28241,8 +28254,8 @@ function _spVisualHash(v){
 }
 function _spScoreSpezial(m){
   const c = _spChance(m), diff = Math.abs(m.score_a - m.score_b);
-  if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(Math.min(m.score_a, m.score_b) === 0) return {key:'zunull', x:{}};
+  if(c != null && c < CHANCE_UPSET) return {key:'aussenseiter', x:{c}};
   if(diff === 1) return {key:'herz', x:{}};
   if(diff >= 6) return {key:'deutlich', x:{}};
   return null;
@@ -28304,7 +28317,7 @@ function _spScoreWahl(m){
     FB.scoreBis = j;
     const publiziert = FB.scorePublished.get(x.id);
     if(publiziert) w = {key:publiziert.score.key, x:{}};
-    else if(spezial && !spur.slice(-2).map(_spAusgang).includes(spezial.key)){
+    else if(spezial && (spezial.key === 'zunull' || !spur.slice(-2).map(_spAusgang).includes(spezial.key))){
       const zwei = SP_KOPF_PAAR[spezial.key];
       w = zwei && spur.lastIndexOf(zwei) < spur.lastIndexOf(spezial.key) ? Object.assign({}, spezial, {key:zwei}) : spezial;
     }
@@ -32928,7 +32941,7 @@ function _ndMitteRoh(s){
           <div class="nd-wo">${zeilen}</div>`;
       }
       case 'sammel': {
-        const teile = Array.isArray(d.teile) ? d.teile : [];
+        const teile = _brkEinmal(Array.isArray(d.teile) ? d.teile : [], !!(_brkKopfTeil(s) || {}).brk);
         const jeZeileBand = d.quelle === 'ergebnis';
         const zeileStand = t => {
           if(!t.matchId || t.matchId === d.matchId) return '';

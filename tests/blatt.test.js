@@ -2332,9 +2332,10 @@ const ok = (c, msg, det) => {
      && /Serien-Rekord/.test(brkKarte.titel + brkKarte.zeilenText) && /Absoluter Sieger/.test(brkKarte.titel + brkKarte.zeilenText),
      'der gemeinsame Breaking-Moment zeigt Ergebnis und beide Meldungen, eine als Schlagzeile',
      JSON.stringify(brkKarte));
-  // Beide Meldungen sind hier Breaking: jede trägt ihre Marke auf ihrer Fläche.
-  ok(brkKarte.anlassMarke === 1 && /linear-gradient/.test(brkKarte.anlassFlaeche),
-     'und seine zweite Anlass-Zeile trägt die Marke auf einer Fläche in der Farbe ihrer Sache', JSON.stringify(brkKarte));
+  // Beide Meldungen sind hier Breaking: die Marke steht einmal, an der
+  // Schlagzeile. Vorher trug die Zeile darunter eine zweite.
+  ok(brkKarte.anlassMarke === 0 && !brkKarte.anlassFlaeche && /Legendär/.test(brkKarte.zeilenText),
+     'und seine zweite Anlass-Zeile trägt keine zweite Marke, nur ihre Klasse', JSON.stringify(brkKarte));
   ok(brkKarte.doppelt === false,
      'und seinen Teaser nur einmal, nicht als Nachsatz ein zweites Mal',
      String(brkKarte.doppelt));
@@ -3234,7 +3235,7 @@ const ok = (c, msg, det) => {
       const s = Object.assign({}, basis, {id:'brk-' + typ, title:titel || basis.title, dataRef:Object.assign({}, basis.dataRef || {}, {type:typ, teile:null}, extra || {})});
       platz.innerHTML = '<div class="nf-card nf-s-spiel"></div>' + E('_newsCardHtmlM2')(s, false, false);
       const [vgl, k] = platz.children, cs = (el, p) => el ? getComputedStyle(el, p) : {}, m = [...k.querySelectorAll('.nf-brk-m')], ort = m[0] && m[0].closest('.brk'), c = cs(k);
-      return {marken:m.length, ort:ort ? (ort.matches('.nf-gr') ? 'kopf' : 'zeile') : '', text:ort ? ort.textContent.replace(/\s+/g, ' ').trim() : '', stellen:k.querySelectorAll('.brk').length,
+      return {marken:m.length, blatt:(String(E('_newsDetailMitte')(s) || '').match(/class="nf-brk-m"/g) || []).length, ort:ort ? (ort.matches('.nf-gr') ? 'kopf' : 'zeile') : '', text:ort ? ort.textContent.replace(/\s+/g, ' ').trim() : '', stellen:k.querySelectorAll('.brk').length,
         breit:Math.abs(k.getBoundingClientRect().width - vgl.getBoundingClientRect().width) < .5, rahmen:c.borderTopWidth + ' ' + c.outlineStyle, schein:/(^|\) )-?\d+px -?\d+px [1-9]\d*px/.test(c.boxShadow) && !/inset/.test(c.boxShadow),
         grund:cs(ort).backgroundImage || '', licht:cs(ort, '::after').animationName || '', farbe:cs(m[0]).backgroundColor || '', rubrik:(k.querySelector('.nf-rub') || {}).textContent || ''};
     };
@@ -3244,12 +3245,19 @@ const ok = (c, msg, det) => {
       zeichen:mess('insignium_tag', {zuege:[{art:'auf', wieder:false, pid, vor:{stufe:3, grad:3}, nach:{stufe:4, grad:0}}], matchId:null}),
       zeile:mess('sammel', {quelle:'tafel', breaking:true, matchId:null, teile:[teil('Der Hauptanlass'), teil('Die Legende', legende), teil('Noch etwas')]}, 'Der Hauptanlass'),
       haupt:mess('sammel', {quelle:'tafel', breaking:true, matchId:null, teile:[teil('Die Legende', legende), teil('Der andere Anlass')]}, 'Die Legende'),
+      zwei:mess('sammel', {quelle:'tafel', breaking:true, matchId:null, teile:[teil('Die Legende', legende), teil('Die zweite', legende), teil('Noch etwas')]}, 'Die Legende'),
+      zweiZeilen:mess('sammel', {quelle:'tafel', breaking:true, matchId:null, teile:[teil('Der Hauptanlass'), teil('Die Legende', legende), teil('Die zweite', legende)]}, 'Der Hauptanlass'),
       ohne:mess('win_streak', {matchId:null})};
     platz.remove(); return o;
   });
   const brkAlle = ['kopf', 'serie', 'zeichen', 'zeile', 'haupt'].map(k => brk[k]);
   ok(brkAlle.every(x => x.marken === 1 && x.stellen === 1) && brk.ohne.marken === 0 && brk.ohne.stellen === 0,
      'jede Breaking-Karte trägt die Marke genau einmal, eine andere keine', JSON.stringify(brkAlle.map(x => [x.marken, x.stellen])));
+  // Zwei Anlässe einer Partie, die beide Breaking sind, trugen die Marke
+  // zweimal untereinander: an der Schlagzeile und an der Zeile darunter.
+  ok([brk.zwei, brk.zweiZeilen].every(x => x.marken === 1 && x.stellen === 1) && brk.zwei.ort === 'kopf' && brk.zwei.blatt === 0
+     && brk.zweiZeilen.ort === 'zeile' && /Die Legende/.test(brk.zweiZeilen.text) && brk.zweiZeilen.blatt === 1,
+     'sind zwei Anlässe einer Karte Breaking, steht die Marke trotzdem einmal, auf der Karte und im Blatt', JSON.stringify([brk.zwei, brk.zweiZeilen].map(x => [x.marken, x.ort, x.blatt])));
   ok(brk.kopf.ort === 'kopf' && brk.haupt.ort === 'kopf' && brk.zeile.ort === 'zeile' && /Die Legende/.test(brk.zeile.text) && !/Hauptanlass|Noch etwas/.test(brk.zeile.text),
      'sie steht an der Schlagzeile, wenn die der Anlass ist, sonst an seiner Zeile und nur dort', JSON.stringify([brk.haupt.ort, brk.zeile.text]));
   ok(brkAlle.every(x => x.breit && /^0px/.test(x.rahmen) && !x.schein && !/BREAKING/i.test(x.rubrik)),

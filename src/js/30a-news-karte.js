@@ -92,6 +92,18 @@ function _brkKopfTeil(s){
   const kt = String(s.title || '').trim();
   return (((s.dataRef || {}).teile) || []).find(t => t && String(t.titel || '').trim() === kt) || null;
 }
+// Trägt eine Partie zwei Anlässe, die Breaking sind („Absoluter Sieger" und
+// mit demselben 10:0 „Dominator"), stand die Marke an beiden. Sie steht
+// einmal: an der Schlagzeile, wenn die es ist (`kopf`), sonst an der ersten
+// Zeile.
+function _brkEinmal(teile, kopf){
+  let frei = !kopf;
+  return (teile || []).map(t => {
+    if(!t || !t.brk) return t;
+    if(frei){ frei = false; return t; }
+    return Object.assign({}, t, {brk:false});
+  });
+}
 
 // ── Fette Akzente ───────────────────────────────────────────────────
 // Der Kartentext trug alles in derselben Stärke, und das Auge fand darin

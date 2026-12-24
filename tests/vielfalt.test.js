@@ -26,7 +26,7 @@ const koepfe = J(`_spBasis().chrono.slice(-280).map(m => _spScoreWahl(m).key)`);
   const meist = Object.entries(zahl).sort((a, b) => b[1] - a[1])[0] || ['', n];
   ok(meist[1] <= n / 7 && Object.keys(zahl).length >= 13,
     `Kein Kopf steht auf mehr als jeder siebten Karte, und es sind mindestens dreizehn verschiedene (${JSON.stringify(koepfe.fehler || zahl)})`);
-  ok(koepfe.every && koepfe.every((k, i) => !i || k !== koepfe[i - 1]), 'Nie derselbe Kopf auf zwei Karten hintereinander');
+  ok(koepfe.every && koepfe.every((k, i) => !i || k !== koepfe[i - 1] || k === 'zunull'), 'Nie derselbe Kopf auf zwei Karten hintereinander, außer zu null');
   const paar = J(`SP_KOPF_PAAR`), falsch = [];
   Object.entries(paar).forEach(([a, b]) => {
     const f = koepfe.filter(k => k === a || k === b);
@@ -34,6 +34,17 @@ const koepfe = J(`_spBasis().chrono.slice(-280).map(m => _spScoreWahl(m).key)`);
   });
   ok(Object.keys(paar).length === 3 && !falsch.length && zahl.berge > 0 && zahl.rennen > 0,
     `Ein klarer Sieg, ein knapper und eine Überraschung wechseln zwischen ihren zwei Köpfen ${falsch.join(' | ')}`);
+}
+// Zu null ist Breaking und trägt immer sein eigenes Bild. Stand auf einer
+// der zwei Karten davor schon eins, kam ein gewöhnlicher Kopf, und bei
+// einem Außenseitersieg die Wippe.
+{
+  const r = J(`(()=>{ const _m = matches;
+    matches = _m.map((m, i) => i < _m.length - 3 ? m : {...m, score_a:10, score_b:0, winner:'A', exp_a:i === _m.length - 1 ? .1 : .5}); invalidateCache();
+    const l = matches.slice(-3), k = l.map(m => _spScoreWahl(m).key), c = _spChance(l[2]) < CHANCE_UPSET;
+    matches = _m; invalidateCache(); return {k, c}; })()`);
+  ok(r.k && r.k.join() === 'zunull,zunull,zunull' && r.c,
+    `Drei Partien 10:0 nacheinander, die letzte ein Außenseitersieg, tragen alle das Bild zu null (${JSON.stringify(r)})`);
 }
 // Jeder Kopf, den die Wahl kennt, hat eine Zeichnung mit dem Stand.
 {
