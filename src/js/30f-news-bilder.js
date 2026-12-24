@@ -159,26 +159,46 @@ function _skFeld(d, l){
     + x.map((X, i) => `<path d="M${X} 44V138" stroke="var(--ink2)" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>`).join('') + _skStand(l, 180, 38, 38),
     s.map((p, i) => [p.id, x[i], 91, 46, p.w ? 'w' : 'aus']));
 }
-// Zu null: das eigene Tor blieb leer.
+// Zu null: alle Bälle liegen im selben Tor, für jedes Tor einer, zum
+// Nachzählen. [x, y, Radius] für Sieger links; der erste ist der, der in den
+// Winkel fliegt und dort herunterfällt, wo er liegt.
+const SK_BAELLE = [[247, 126, 6.4], [118, 126.5, 6.4], [131, 125.5, 6.4], [162, 127, 6.4], [197, 126, 6.4], [210, 127, 6.4],
+  [144, 116.5, 5.4], [174, 117, 5.4], [185, 116, 5.4], [228, 117, 5.4], [155, 115.5, 5.2], [214, 115.5, 5.2]];
+// Ein Ball mit seinem Schatten am Boden. Der letzte hat beides getrennt
+// (`nur`): der Ball fliegt, und der Schatten kommt, wenn er landet.
+function _skBall(x, y, R, nur){
+  return (nur === true ? '' : `<ellipse cx="${_sz1(x)}" cy="${_sz1(y + R)}" rx="${_sz1(R * 1.05)}" ry="${_sz1(R * .28)}" fill="#000" opacity=".55"/>`) + (nur === false ? '' : `<circle cx="${_sz1(x)}" cy="${y}" r="${R}" fill="url(#szBu)"/>`);
+}
 function _skZunull(d, l){
   // Das Tor von vorn mit Tiefe: vorn der Rahmen aus Metall, dahinter Dach,
-  // Seiten und Rückwand des Netzes, unten der Boden, auf dem es sich
-  // spiegelt. Vorher lag ein flaches Gitter zwischen zwei Strichen, und die
-  // seltenste Partie der Liga trug die schlichteste Zeichnung.
-  const F = [100, 26, 260, 134], H = [126, 43, 234, 115], q = (a, b, t) => a + (b - a) * t, r = _sz1;
+  // Seiten und Rückwand des Netzes, unten der Rasen. Der Ball lag einmal
+  // allein neben dem Pfosten und prallte daran ab: draußen lag ein Ball, der
+  // zu keinem Tor gehörte, und das Netz, in dem zehn waren, war leer.
+  const F = [98, 25, 262, 134], H = [125, 43, 235, 114], q = (a, b, t) => a + (b - a) * t, r = _sz1, feld = [6, 152];
   const pf = (n, f) => Array.from({length:n + 1}, (_, i) => f(i / n)).join('');
   const rueck = pf(9, t => `M${r(q(H[0], H[2], t))} ${H[1]}V${H[3]}`) + pf(6, t => { const y = q(H[1], H[3], t); return `M${H[0]} ${r(y)}Q180 ${r(y + 5 * (1 - t))} ${H[2]} ${r(y)}`; });
   const dach = pf(9, t => `M${r(q(F[0], F[2], t))} ${F[1]}L${r(q(H[0], H[2], t))} ${H[1]}`) + pf(2, t => `M${r(q(F[0], H[0], t))} ${r(q(F[1], H[1], t))}H${r(q(F[2], H[2], t))}`);
   const seite = (v, h) => pf(6, t => `M${v} ${r(q(F[1], F[3], t))}L${h} ${r(q(H[1], H[3], t))}`) + pf(3, t => { const x = r(q(v, h, t)); return `M${x} ${r(q(F[1], H[1], t))}V${r(q(F[3], H[3], t))}`; });
-  return _szene('zunull', [8, 150], `<path d="M${F[0]} ${F[1]}H${F[2]}L${F[2]} ${F[3]}H${F[0]}Z" fill="url(#szTb)"/><path d="M${F[0]} ${F[3]}H${F[2]}L${H[2]} ${H[3]}H${H[0]}Z" fill="var(--gold)" fill-opacity=".1"/>`
-    + `<path class="sz-kegel" d="M150 30H210L250 134H110Z" fill="url(#szKG)" opacity=".42"/>` + _szSchein(180, 80, 69, 'G')
-    + `<g class="sz-netz" fill="none" stroke="#fff"><path d="${rueck}" stroke-opacity=".17"/><path d="${dach + seite(F[0], H[0]) + seite(F[2], H[2])}" stroke-opacity=".28"/></g>`
-    + `<path d="M-14 136H374" stroke="#fff" stroke-opacity=".16" stroke-width="1.4"/><path d="M${F[0] - 3.5} 138h7v12h-7ZM${F[2] - 3.5} 138h7v12h-7Z" fill="url(#szSp)"/>`
-    + `<g class="sz-rahmen"><rect x="${F[0] - 4}" y="24" width="8" height="114" rx="4" fill="url(#szMg)"/><rect x="${F[2] - 4}" y="24" width="8" height="114" rx="4" fill="url(#szMg)"/><rect x="${F[0] - 4}" y="22" width="${F[2] - F[0] + 8}" height="8" rx="4" fill="url(#szMq)"/></g>`
-    + `<g class="sz-ziel sz-satt">${_skStand(l, 180, 104, 56)}</g>`,
-    // Der Ball gehört den Verlierern: er liegt neben dem Tor, und wenn er
-    // fliegt, trifft er den Pfosten.
-    _skPaar(l, true, 28, 50, 50, 34, 44).concat(_skPaar(l, false, 340, 40, 42, -32, 36)), `<i class="sz-ball${l.aw ? '' : ' um'}" style="${_szOrt(l.X(287), 130, [8, 150], 14)}"></i>`);
+  // Netz und Stand liegen auf eigenen Lagen über dem Grund: das Netz zittert
+  // beim Einschlag, der Ball fällt hinter der Zahl herunter, und Safari
+  // zeichnet dafür nichts neu.
+  const pfosten = x => `<rect x="${x - 4}" y="23" width="8" height="113" rx="3" fill="url(#szMg)"/>`, um = l.aw ? '' : ' um', [bx, by, bR] = SK_BAELLE[0];
+  const strahlen = Array.from({length:8}, (_, i) => { const w = Math.PI + (i + .5) * Math.PI / 8, z = v => `${r(180 + 230 * Math.cos(v))} ${r(82 + 230 * Math.sin(v))}`; return `M180 82L${z(w - .09)}L${z(w + .09)}Z`; }).join('');
+  // Der Stand: die Zahl der Sieger als Körper, die Null als leerer Umriss, der
+  // Doppelpunkt zwischen beiden, das Ganze auf der Mitte des Tors.
+  const gr = 58, bA = _szB(_spZahl(l.a), gr), bB = _szB(_spZahl(l.b), gr), m = 180 + (bA - bB) / 2;
+  const ziffer = (n, w, x, seite) => `<text class="sz-n ${w ? 'voll' : 'leer'}" x="${r(x)}" y="101" font-size="${gr}" text-anchor="${seite}">${_spZahl(n)}</text>`;
+  return _szene('zunull', feld, `<path class="sz-kegel" d="${strahlen}" fill="url(#szSt)"/>` + _szSchein(l.X(44), 70, 104, 'A', .8)
+    + `<path d="M-14 118H374V152H-14Z" fill="url(#szRa)"/><path d="M${F[0]} ${F[1]}H${F[2]}V${F[3]}H${F[0]}Z" fill="var(--buehne)" fill-opacity=".82"/><path d="M${F[0]} ${F[3]}H${F[2]}L${H[2]} ${H[3]}H${H[0]}Z" fill="url(#szRa)"/>`
+    + `<path class="sz-kegel" d="M146 29H214L254 134H106Z" fill="url(#szKG)" opacity=".5"/>` + _szSchein(180, 82, 74, 'G')
+    + `<path d="M-14 136H${F[0]}M${F[2]} 136H374M66 136L36 152M294 136L324 152" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1.5"/><path d="M${F[0] - 4} 138h8v14h-8ZM${F[2] - 4} 138h8v14h-8Z" fill="url(#szSp)"/>`
+    + `<g class="sz-rahmen">${pfosten(F[0])}${pfosten(F[2])}<rect x="${F[0] - 4}" y="21" width="${F[2] - F[0] + 8}" height="8" rx="4" fill="url(#szMq)"/></g>`
+    + SK_BAELLE.slice(1, Math.min(SK_BAELLE.length, l.hoch)).map(([x, y, R], i) => `<g class="sz-schuss${um}" style="--i:${i}">${_skBall(l.X(x), y, R)}</g>`).join(''),
+    _skPaar(l, true, 27, 48, 50, 33, 45).concat(_skPaar(l, false, 340, 38, 42, -31, 38)),
+    _szLage('sz-netz', feld, `<path d="${rueck}" stroke-opacity=".2"/><path d="${dach + seite(F[0], H[0]) + seite(F[2], H[2])}" stroke-opacity=".3"/>`)
+    + `<i class="sz-treffer" style="${_szOrt(l.X(240), 46, feld, 34)}"></i>` + _szLage('sz-schatten' + um, feld, _skBall(l.X(bx), by, bR, false))
+    + `<i class="sz-ball${um}" style="${_szOrt(l.X(bx), by, feld, 2 * bR)}"><svg viewBox="${-4 * bR} ${-4 * bR} ${8 * bR} ${8 * bR}" aria-hidden="true">${_skBall(0, 0, bR, true)}</svg></i>`
+    + _szLage('sz-ziel', feld, ziffer(l.a, l.aw, m - 9, 'end') + ziffer(l.b, !l.aw, m + 9, 'start') + `<g fill="var(--ink2)"><circle cx="${r(m)}" cy="72" r="4"/><circle cx="${r(m)}" cy="94" r="4"/></g>`));
 }
 // Zehn Ausgänge, zehn Punkte, so hell wie oft es sie gab. Einer leuchtet.
 function _skLampen(d, l){

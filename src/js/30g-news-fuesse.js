@@ -35,7 +35,7 @@ function _szOrt(x, y, h, gr){
 const SZ_RUHE = {
   tafel:'streif', strom:'zerren', perlen:'streif', balken:'atem', ticket:'streif', feld:'schweb', tauziehen:'zerren', kreide:'ring', tacho:'atem',
   muenze:'streif', gefaelle:'schweb', schnuppe:'sterne', lampen:'atem', berge:'sterne', herz:'schlag', rennen:'zerren', welle2:'ring', riese:'atem',
-  wippe:'waage', zunull:'streif', zeile:'ring',
+  wippe:'waage', zunull:'selbst', zeile:'ring',
   thron:'funken', podest:'streif', treppe:'funken', komet:'funken', riss:'schlag', umlauf:'funken', schub:'zerren', morgen:'atem', domino:'ring',
   welle:'waage', fluss:'atem', fluch:'schlag', duelle:'ring', revanche:'waage', gipfel:'sterne', ueberholt:'zerren', wasser:'schweb', hang:'atem',
   stadt:'sterne', halb:'atem', sterne:'sterne', medaille:'streif', medgross:'sterne', sockel:'streif', saeulen:'funken', skala:'streif', stein:'atem',
@@ -51,6 +51,8 @@ function _szRuhe(cls, h, g){
   const name = cls.split(' ')[0], l = (g || []).filter(Boolean), z = l.find(x => ['w', 'ins', 'gold', 'ring', 'viol'].includes(x[4])) || l[0];
   let art = SZ_RUHE[name] || 'ring';
   const beginn = `--rd:${(_spVisualHash(name + (z ? z[0] : '')) % 24) / 10}s`;
+  // Zu null bewegt sich von selbst: der letzte Ball schlägt immer wieder ein.
+  if(art === 'selbst') return ['', ''];
   if(SZ_RUHE_GESICHT.has(art)){ if(l.some(x => x[4] === 'w')) return [` r-${art}" style="${beginn}`, '']; art = 'streif'; }
   if(art === 'streif' || art === 'sterne' || !z) return ['', `<i class="sz-r r-${z ? art : 'streif'}" style="${beginn}"></i>`];
   // Um ein Zeichen statt eines nackten Gesichts geht kein Ring: er schnitte
@@ -65,6 +67,12 @@ function _szene(cls, h, svg, g, mehr){
     + (g || []).filter(x => x && pm[x[0]]).map(([id, x, y, gr, kl], i) => kl === 'ins' ? _szWappen(id, x, y, h, gr) :
       `<span class="sz-g${kl ? ' ' + kl : ''}" style="${_szOrt(x, y, h, gr)};--i:${i}">${_spChip(id)}</span>`).join('')
     + (mehr || '') + `</div></div>`;
+}
+// Eine Lage über der Szene, im selben Maß wie ihre Zeichnung: was sich als
+// Ganzes bewegt (ein Netz) oder vor etwas Bewegtem steht (der Stand). Das
+// SVG steckt in einem HTML-Teil, und nur dieses bewegt sich [§C43].
+function _szLage(kl, [o, u], svg){
+  return `<i class="sz-lage ${kl}"><svg viewBox="${-SZ_RAND} ${_sz1(o)} ${360 + 2 * SZ_RAND} ${_sz1(u - o)}" aria-hidden="true">${svg}</svg></i>`;
 }
 // DIE AUFSCHRIFT [§C33]: links, was das Bild zeigt, rechts, wie man es liest.
 // Ein geteiltes Feld mit „14" und „6" war die Bilanz zweier Spieler, eine

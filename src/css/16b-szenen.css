@@ -70,12 +70,22 @@
 .sz-strich{fill:none;stroke-width:3;stroke-linecap:round}
 /* ZU NULL: der Rahmen aus Metall, das Netz mit Tiefe, die Zahl davor. Der
    Stand trägt eine dunkle Kontur, sonst liefen die Maschen durch die Ziffern. */
-.sz-netz{stroke-width:1}
-.sz-satt text{paint-order:stroke;stroke:rgba(8,11,9,.62);stroke-width:7px;stroke-linejoin:round}
-.sz-satt tspan:nth-child(2){stroke:none}
-.sz-ball{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2);border-radius:50%;--ri:1;
-  background:radial-gradient(circle at 34% 28%,#fff 0 12%,#e9eee9 34%,#9aa69e 72%,#5d6861);box-shadow:0 1.1cqi 1cqi -.3cqi rgba(0,0,0,.6)}
-.sz-ball.um{--ri:-1}
+.sz-lage{position:absolute;inset:0;pointer-events:none}
+.sz-lage > svg{display:block;width:100%;height:100%}
+.sz-netz{fill:none;stroke:#fff;stroke-width:1}
+.sz-ziel .voll{fill:url(#szZi);paint-order:stroke;stroke:#0c1a06;stroke-width:5px;stroke-linejoin:round}
+/* Die Null ist leer: ein Umriss, durch den man das Netz sieht. */
+.sz-ziel .leer{fill:var(--buehne);fill-opacity:.5;stroke:var(--ink2);stroke-width:2px}
+/* Der letzte Ball: er zieht einen Schweif, schlägt im Winkel ein und fällt
+   zu den anderen. Im Ruhezustand liegt er dort. */
+.sz-ball{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2)}
+/* Die Zeichnung ist größer als der Ball: das Gerät rundet ihren Rand auf ganze
+   Pixel, und eine genau passende wurde dabei gestaucht und angeschnitten. */
+.sz-ball > svg{position:absolute;left:-150%;top:-150%;width:400%;height:400%}
+.sz-ball::before{content:"";position:absolute;top:10%;bottom:10%;right:50%;width:18cqi;border-radius:50% 0 0 50%;opacity:0;transform-origin:100% 50%;background:linear-gradient(90deg,transparent,rgba(var(--gold-rgb),.4) 55%,rgba(255,255,255,.85))}
+:is(.sz-ball,.sz-schatten){--ri:1}
+:is(.sz-ball,.sz-schatten).um{--ri:-1}
+.sz-treffer{position:absolute;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2);border-radius:50%;opacity:0;border:.5cqi solid #fff;box-shadow:0 0 5cqi 1.2cqi rgba(var(--gold-rgb),.55);background:radial-gradient(circle,rgba(255,255,255,.8),rgba(var(--gold-rgb),.45) 40%,transparent 72%)}
 /* Der Kopf schließt an die Kopfzeile der Karte an, die Namen an den Kopf. */
 .sz.sp-kopf{margin:0}
 .nf-card .sp-nz,.nd .sp-nz{display:flex;justify-content:space-between;gap:16px;margin:0;padding:7px 14px 0;background:none;box-shadow:none;border-radius:0;
@@ -138,7 +148,6 @@
   .sz-pendel{transform-origin:104px -4px;animation:szPendel 1s ease-out both}
   .sz-z.pendel{transform-origin:50% -15.7cqi;animation:szPendel 1s ease-out both}
   .sz-woge{animation:szWoge 1s ease-out both}
-  .sz-netz{animation:szAn .6s ease-out .25s both}
   .sz-rahmen{animation:szRunter .5s cubic-bezier(.2,1.2,.4,1) both}
 }
 /* ── Danach lebt es leise weiter [§C43] ───────────────────────────────
@@ -169,7 +178,14 @@
   .r-schweb .sz-g > .av{animation:ruheSchweb 5s ease-in-out calc(1.2s + var(--rd) + var(--i,0)*.7s) infinite}
   .r-waage .sz-g.w > .av{animation:ruheSchweb 5.4s ease-in-out calc(1.2s + var(--rd)) infinite}
   .r-waage .sz-g:not(.w) > .av{animation:ruheSinkt 5.4s ease-in-out calc(1.2s + var(--rd)) infinite}
-  .sz-ball{animation:ruheBall 6.8s linear 1.5s infinite}
+  .sz-schuss{animation:szSchuss .34s cubic-bezier(.3,0,.8,.6) calc(var(--i)*.06s) both;--r:1}
+  .sz-schuss.um{--r:-1}
+  /* Ball, Schweif, Einschlag und Netz laufen im selben Takt. */
+  .sz-ball{animation:ruheBall 6.8s linear .75s infinite backwards}
+  .sz-ball::before{animation:ruheSchweif 6.8s linear .75s infinite}
+  .sz-schatten{animation:ruheSchatten 6.8s linear .75s infinite backwards}
+  .sz-treffer{animation:ruheTreffer 6.8s linear .75s infinite}
+  .sz-netz{transform-origin:50% 14%;animation:ruheNetz 6.8s linear .75s infinite}
   .r-zerren .sz-g > .av{animation:ruheRuck 4.4s cubic-bezier(.4,0,.3,1) calc(1.3s + var(--rd)) infinite}
 }
 @keyframes ruheRing{0%{opacity:0;transform:scale(1)}5%{opacity:.6}36%,100%{opacity:0;transform:scale(1.5)}}
@@ -182,12 +198,19 @@
 @keyframes ruheSchweb{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
 @keyframes ruheSinkt{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
 @keyframes ruheRuck{0%,46%,100%{transform:translateX(0)}12%{transform:translateX(-2.4px)}26%{transform:translateX(1.7px)}}
-/* Er trifft den Pfosten, springt ab, tupft auf und liegt wieder. */
-@keyframes ruheBall{0%,62%,100%{transform:none;animation-timing-function:cubic-bezier(.3,.1,.6,1)}5%{transform:translate(calc(var(--ri)*4.6cqi),0);animation-timing-function:cubic-bezier(.3,.4,.6,1)}
-  11%{transform:translate(calc(var(--ri)*-3.6cqi),-7.4cqi);animation-timing-function:cubic-bezier(.2,.5,.7,1)}18%{transform:translate(calc(var(--ri)*.2cqi),-8.8cqi);animation-timing-function:cubic-bezier(.5,0,.9,.6)}
-  29%{transform:translate(calc(var(--ri)*3cqi),0);animation-timing-function:cubic-bezier(.1,.5,.5,1)}35%{transform:translate(calc(var(--ri)*3.4cqi),-3.2cqi);animation-timing-function:cubic-bezier(.5,0,.9,.5)}41%{transform:translate(calc(var(--ri)*3cqi),0)}}
+/* Der letzte Ball: aus der Richtung der Sieger in den fernen Winkel, das Netz
+   fängt ihn, er fällt, tupft zweimal auf und liegt. Danach ist Ruhe. */
+@keyframes ruheBall{0%{opacity:0;transform:translate(calc(var(--ri)*-45cqi),-18.6cqi) scale(1.4)}1%{opacity:1}
+  5.5%{transform:translate(calc(var(--ri)*-2.1cqi),-20.6cqi) scale(.82);animation-timing-function:cubic-bezier(.3,.3,.6,1)}7.5%{transform:translate(calc(var(--ri)*-1.2cqi),-21cqi) scale(.8);animation-timing-function:cubic-bezier(.55,0,.9,.6)}
+  13.5%{transform:none;animation-timing-function:cubic-bezier(.1,.5,.5,1)}16%{transform:translateY(-4.2cqi);animation-timing-function:cubic-bezier(.5,0,.9,.5)}18.5%{transform:none;animation-timing-function:cubic-bezier(.1,.5,.5,1)}
+  20%{transform:translateY(-1.3cqi);animation-timing-function:cubic-bezier(.5,0,.9,.5)}21.5%,96%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ruheSchweif{0%{opacity:0;transform:scaleX(0)}1%{opacity:1}3%,4.6%{opacity:1;transform:scaleX(var(--ri))}6%,100%{opacity:0;transform:scaleX(calc(var(--ri)*.3))}}
+@keyframes ruheSchatten{0%,9%{opacity:0}13.5%{opacity:1}16%{opacity:.5}18.5%{opacity:1}20%{opacity:.8}21.5%,96%{opacity:1}100%{opacity:0}}
+@keyframes ruheTreffer{0%,5%{opacity:0;transform:scale(.5)}5.6%{opacity:1;transform:scale(.8);animation-timing-function:cubic-bezier(.1,.7,.4,1)}14%,100%{opacity:0;transform:scale(1.9)}}
+@keyframes ruheNetz{0%,5.2%,17%,100%{transform:none}6.6%{transform:scale(1.03,1.012)}8.6%{transform:scale(.988,.996)}10.8%{transform:scale(1.012,1.004)}13.4%{transform:scale(.996,1)}}
 @keyframes szDa{from{opacity:0;transform:scale(.55)}}
 @keyframes szAn{from{opacity:0}}
+@keyframes szSchuss{from{opacity:0;transform:translate(calc(var(--r)*-120px),-58px)}30%{opacity:1}}
 @keyframes szHoch{from{opacity:0;transform:translateY(22px)}}
 @keyframes szRunter{from{opacity:0;transform:translateY(-22px)}}
 @keyframes szFaellt{from{opacity:0;transform:translateY(-34px)}}

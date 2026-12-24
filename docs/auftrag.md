@@ -132,7 +132,8 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - In Storys steht entweder das ganze Zeichen (Avatar, Insignium, Sterne)
   oder nur der Avatar, je nachdem, was an der Stelle passt
   [§C26](gesetze/C26-das-zeichen.md).
-- Seltene Anlässe wie zu null haben die hochwertigsten Bilder
+- Seltene Anlässe wie zu null haben die hochwertigsten Bilder; bei 10:0
+  liegen die Bälle im Tor, keiner daneben
   [§C33](gesetze/C33-feed.md).
 - Jeder Fuß einer Karte sagt, was er zeigt [§C33](gesetze/C33-feed.md).
 - Kein Bild ist nur Schmuck um eine Zahl: Kopf und Fuß zeigen etwas über

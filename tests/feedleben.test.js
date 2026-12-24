@@ -142,13 +142,23 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
         for(const k of ['meister','titel']){ w.innerHTML=html[k]; const g=[...w.querySelectorAll('.ff .av')];
           o[k]={gesichter:g.length,wappen:w.querySelectorAll('.ff .rav').length,lose:[...w.querySelectorAll('.ff path,.ff [class*="zn-ti"]')].filter(e=>stern(e)&&!e.closest('.rav')).length}; }
         for(const k of ['links','rechts']){ w.innerHTML=html[k]; await new Promise(f=>setTimeout(f,60)); w.getAnimations({subtree:true}).forEach(a=>{ if(a.effect.getComputedTiming().iterations!==Infinity) a.finish(); });
-          const f=[],g=[...w.querySelectorAll('.sz-g')].map(q),zahl=[...w.querySelectorAll('.sz-satt text')].map(q),nah=(a,b,l)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>l&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>l;
+          const f=[],g=[...w.querySelectorAll('.sz-g')].map(q),zahl=[...w.querySelectorAll('.sz-ziel text')].map(q),nah=(a,b,l)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>l&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>l;
           if(g.length!==4||!zahl.length) f.push('unvollständig'); if(g.some(a=>zahl.some(b=>nah(a,b,1)))) f.push('Gesicht auf der Zahl');
-          const ball=w.querySelector('.sz-ball'),glanz=w.querySelector('.sz-glanz'); if(!ball&&!glanz) f.push('nichts bewegt sich');
-          if(ball){ const a=ball.getAnimations()[0]; a.pause(); let weg=0; const start=q(ball).left;
-            for(let i=0;i<=60;i++){ a.currentTime=a.effect.getComputedTiming().delay+6800*i/60; const b=q(ball); weg=Math.max(weg,Math.abs(b.left-start)); const kreis=x=>Math.hypot((x.left+x.right-b.left-b.right)/2,(x.top+x.bottom-b.top-b.bottom)/2)<(x.width+b.width)/2; if(g.some(kreis)) f.push('Ball im Gesicht'); if(zahl.some(z=>nah(b,z,1))) f.push('Ball auf der Zahl'); }
-            if(weg<8) f.push('der Ball bleibt liegen'); }
-          if(glanz){ glanz.getAnimations().forEach(a=>a.cancel()); const a=q(glanz),b=q(w.querySelector('.sz-ziel circle')),m=Math.hypot(a.left+a.right-b.left-b.right,a.top+a.bottom-b.top-b.bottom)/2; if(m>3||a.width<b.width*.9||a.width>b.width*1.5) f.push('Licht neben dem Bagel '+[m,a.width,b.width].map(Math.round)); if(g.some(c=>nah(a,c,6))) f.push('Licht im Gesicht'); }
+          // Für jedes Tor ein Ball, alle im Tor. Einer lag einmal allein neben dem
+          // Pfosten, und das Netz war leer. Der letzte fliegt aus der Richtung der
+          // Sieger herein, hinter der Zahl vorbei, und liegt danach bei den anderen.
+          const ball=w.querySelector('.sz-ball'),stand=w.querySelector('.sz-ziel'),tor=q(w.querySelector('.sz-rahmen')),drin=x=>x.left>=tor.left&&x.right<=tor.right&&x.bottom<=tor.bottom+1;
+          const lose=[...w.querySelectorAll('.sz-schuss circle')].map(q),soll=Math.max(...[...stand.querySelectorAll('text')].map(x=>+x.textContent));
+          if(!ball||!w.querySelector('.sz-treffer')){ o[k]=['kein Ball schlägt ein']; continue; } if(lose.length+1!==soll) f.push(lose.length+1+' Bälle statt '+soll); if(lose.some(x=>!drin(x))) f.push('ein Ball neben dem Tor');
+          { if(!(ball.compareDocumentPosition(stand)&4)) f.push('der Ball fliegt vor der Zahl'); const a=ball.getAnimations()[0],d=a.effect.getComputedTiming(); a.pause();
+            const bei=t=>{ a.currentTime=d.delay+d.duration*t; return q(ball); },start=bei(.001),tr=q(w.querySelector('.sz-treffer')),mitte=x=>(x.left+x.right)/2;
+            if(k==='links'?mitte(start)>tor.left+4:mitte(start)<tor.right-4) f.push('er kommt nicht von den Siegern');
+            for(let i=1;i<=200;i++){ const b=bei(i/200*.98),kreis=x=>Math.hypot((x.left+x.right-b.left-b.right)/2,(x.top+x.bottom-b.top-b.bottom)/2)<(x.width+b.width)/2; if(g.some(kreis)) f.push('Ball im Gesicht'); }
+            const schlag=bei(.056); if(Math.abs(mitte(schlag)-mitte(tr))>8||!drin(schlag)) f.push('Einschlag neben dem Ball');
+            const ruht=bei(.6); if(!drin(ruht)||lose.some(x=>Math.hypot(mitte(x)-mitte(ruht),x.bottom-ruht.bottom)<ruht.width*.9)||Math.abs(ruht.bottom-Math.max(...lose.map(x=>x.bottom)))>3) f.push('er liegt nicht bei den anderen');
+            // Der bewegte Ball sieht aus wie die übrigen: genau passend gezeichnet, schnitt ihn der gerundete Rand an.
+            const kr=q(ball.querySelector('circle')),bild=q(ball.querySelector('svg')); if(kr.left-bild.left<2||bild.bottom-kr.bottom<2||Math.abs(kr.width-lose[0].width)>.5||Math.abs(kr.width-kr.height)>.1) f.push('der Ball ist angeschnitten');
+            if(['.sz-treffer','.sz-schatten','.sz-netz'].some(s=>{ const x=w.querySelector(s).getAnimations().find(x=>/^ruhe/.test(x.animationName)); return !x||x.effect.getComputedTiming().delay!==d.delay||x.effect.getComputedTiming().duration!==d.duration; })) f.push('Einschlag, Schatten oder Netz laufen nicht im Takt des Balls'); }
           o[k]=[...new Set(f)]; }
         // Der Lichtstreifen endet an seinen Seiten im Nichts: ein schräger Verlauf
         // in einem geraden Kasten tat das nicht und zog eine Kante übers Bild.
@@ -157,7 +167,7 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
         w.remove(); return o; },html);
       ok(r.meister.lose===0&&r.meister.wappen===0&&r.meister.gesichter===3&&r.titel.lose===0&&r.titel.wappen===1&&r.titel.gesichter===4,`Sterne stehen nur an einem Wappen: die Meister als Avatar, in der Liste der Titel nur der Erste mit seinem Zeichen (${JSON.stringify([r.meister,r.titel])})`);
       ok(/^linear-gradient\(90deg, rgba\(0, 0, 0, 0\)[^]*rgba\(0, 0, 0, 0\)( 100%)?\)$/.test(r.streif),`Der Lichtstreifen einer Szene hat keine Kante (${r.streif})`);
-      ok(!r.links.length&&!r.rechts.length,`Der Kopf einer Partie zu null: vier Gesichter frei neben der Zahl, und was sich bewegt, streift keines (${r.links.concat(r.rechts).join(', ')||'beide Seiten'})`);
+      ok(!r.links.length&&!r.rechts.length,`Der Kopf einer Partie zu null: vier Gesichter frei neben der Zahl, für jedes Tor ein Ball darin, und der letzte kommt von den Siegern und streift keines (${r.links.concat(r.rechts).join(', ')||'beide Seiten'})`);
     }finally{await browser.close();}
   };
   await Promise.all([lebt(),pfeil(),ruhig(),raender(),bilder()]);
