@@ -48,8 +48,6 @@ function _geruestHtml(){
 //   zeichnen  einmal herum, dann steht der Rahmen einige Sekunden: eine
 //             Karte, die zählt, ist angekommen;
 //   hinweis   zweimal herum, ohne Rahmen: hier ist etwas neu.
-// (Das Licht, das im Profilkopf kreist, solange der Monat läuft, ist
-// dieselbe Zeichnung mit eigener Bedeutung: es läuft.)
 // Zeichnen und Hinweis enden nicht mit der Runde: das Licht läuft langsamer
 // weiter, ein Schein liegt um die Karte, und nach gut vier Sekunden verlischt
 // beides. Nach gut einer Sekunde war es vorbei, bevor man die Karte angesehen
@@ -104,7 +102,7 @@ function kantenlicht(ziel, ton, art, verzug, d, innen, leise){
 // neuer Ansicht ein leeres Bild, und der Wähler, auf den man eben getippt
 // hatte, verschwand unter dem Finger. Danach trägt kein Teil mehr eine Spur
 // davon: Klasse und Verzögerung gehen wieder.
-const AUFBAU_LISTE = '.rlist, .mlist, .podest, .aw-vitrine, .rek-liste';
+const AUFBAU_LISTE = '.rlist, .mlist, .podest, .aw-vitrine, .rek-liste, .wk-highlights';
 const AUFBAU_KOPF = '.view-head, .ui-switch, .ui-tabs, .saisonwahl, .lauf, .search, .einblick, .mini-label';
 // Eine vergangene Saison steht in `.geschichte` (display:contents, 06b):
 // ein Rahmen ohne eigenen Kasten. Als Teil bewegte er nichts, und die
@@ -119,21 +117,26 @@ const RUHIGE_REITER = new Set(['history']);
 let _aufbauTeile = [];
 let _aufbauAuftrag = 0;
 function _aufbauen(view, start, schritt, hoechstens, ohneKopf){
-  if(!view || _bewegungRuhig()) return;
+  if(!view || _bewegungRuhig()) return 0;
   _aufbauFertig();
-  const teile = [];
   const kinder = [...view.children].flatMap(k => k.matches(AUFBAU_RAHMEN) ? [...k.children] : [k]);
-  for(const kind of kinder){
-    if(teile.length >= hoechstens) break;
-    if(ohneKopf && kind.matches(AUFBAU_KOPF)) continue;
-    const liste = kind.matches(AUFBAU_LISTE) ? kind
-      : (kind.children.length === 1 && kind.firstElementChild.matches(AUFBAU_LISTE) ? kind.firstElementChild : null);
-    if(liste) teile.push(...[...liste.children].slice(0, 7));
-    else teile.push(kind);
-  }
-  _aufbauTeile = teile.slice(0, hoechstens);
+  _aufbauTeile = _aufbauTeileVon(kinder.filter(k => !(ohneKopf && k.matches(AUFBAU_KOPF))), AUFBAU_LISTE, hoechstens);
   _aufbauTeile.forEach((t, i) => { t.classList.add('bau'); t.style.animationDelay = (start + i * schritt) + 'ms'; });
   _aufbauAuftrag = setTimeout(_aufbauFertig, start + _aufbauTeile.length * schritt + 700);
+  return start + _aufbauTeile.length * schritt;
+}
+// Eine Liste kommt Karte für Karte statt als Block, höchstens acht: in zwei
+// Spalten stand mit sieben die letzte allein, und ihre Nachbarin kam nach.
+function _aufbauTeileVon(kinder, listen, hoechstens){
+  const teile = [];
+  for(const kind of kinder){
+    if(teile.length >= hoechstens) break;
+    const liste = kind.matches(listen) ? kind
+      : (kind.children.length === 1 && kind.firstElementChild.matches(listen) ? kind.firstElementChild : null);
+    if(liste) teile.push(...[...liste.children].slice(0, 8));
+    else teile.push(kind);
+  }
+  return teile.slice(0, hoechstens);
 }
 function _aufbauFertig(){
   clearTimeout(_aufbauAuftrag); _aufbauAuftrag = 0;
@@ -288,7 +291,9 @@ function _bewegungNachRender(root, warTab, geruest, behalten){
     kantenlicht(document.querySelector('.logo-mark'), 'acid', 'zeichnen', 120, 60, true);
     const fab = document.getElementById('fab');
     if(fab && fab.style.display !== 'none') kantenlicht(fab, 'weiss', 'zeichnen', 1150, 90);
-    if(!RUHIGE_REITER.has(tab)){ _aufbauen(view, 40, 55, 14); _podestLicht(view, tab, 700); }
+    const ab = RUHIGE_REITER.has(tab) ? 0 : _aufbauen(view, 40, 55, 14);
+    if(ab) _podestLicht(view, tab, 700);
+    _lebenAnkommen(view, ab);
     _leisePlanen();
     return;
   }
@@ -296,18 +301,23 @@ function _bewegungNachRender(root, warTab, geruest, behalten){
   if(_wechselZiel !== tab) return;
   _wechselZiel = '';
   // Hat sich nichts geändert (dieselbe Wahl noch einmal), baut sich nichts auf.
-  if((behalten && warTab === tab) || RUHIGE_REITER.has(tab)) return;
+  if(behalten && warTab === tab) return;
+  // Im Verlauf kommen die Partien nur, wenn man ihn betritt: beim Suchen und
+  // Blättern höbe sich sonst mit jedem Buchstaben die ganze Liste neu.
+  if(RUHIGE_REITER.has(tab)){ if(warTab !== tab) _lebenAnkommen(view); return; }
   // Überschrift, Wähler und Suche stehen; nur was darunter neu ist, kommt.
-  _aufbauen(view, 0, 45, 10, true);
+  const ab = _aufbauen(view, 0, 45, 10, true);
   _podestLicht(view, tab, 380);
+  _lebenAnkommen(view, ab);
 }
-// Wer tippt, wischt oder scrollt, will etwas Bestimmtes: der Aufbau endet
-// sofort, und alles steht, wo es hingehört. Das Licht an den Kanten läuft
+// Wer tippt, wischt oder scrollt, will etwas Bestimmtes: der Aufbau klingt
+// aus (`_ausklingen`, 0,24 s), und alles steht, wo es hingehört. Das Licht an den Kanten läuft
 // zu Ende — es verdeckt nichts und hält nichts auf; wer gleich
 // weiterscrollte, sah es sonst nie.
 function _vorfuehrungEnde(){
   if(_vorfuehrungAuftrag){ clearTimeout(_vorfuehrungAuftrag); _vorfuehrungAuftrag = 0; document.documentElement.classList.remove('aufbau'); }
-  if(_aufbauTeile.length) _aufbauFertig();
+  if(_aufbauTeile.length){ _ausklingen(_aufbauTeile); clearTimeout(_aufbauAuftrag); _aufbauAuftrag = setTimeout(_aufbauFertig, AUSKLANG_MS + 40); }
+  _lebenEnde();
   _vorstellungEnde();
 }
 ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(ev =>
@@ -321,8 +331,8 @@ function _vorfuehrungEnde(){
 // Pille, und auf einem langsamen Telefon blieb die alte gemessen 640 ms
 // stehen, weil auch ihr Umfärben auf das Ende der Rechnung wartete.
 // Die Lage steht in Pixeln am Schlitten selbst, gerechnet aus der Breite
-// des Fensters (die Leiste ist höchstens 520 px breit, 10 px Rand, fünf
-// Knöpfe, 2 px Abstand). Eine vererbte Variable an der Leiste, `offsetLeft`,
+// des Fensters (die Leiste ist höchstens 520 px breit und steht 12 px vom
+// Rand, 6 px Polster, fünf Knöpfe, 2 px Abstand). Eine vererbte Variable an der Leiste, `offsetLeft`,
 // `clientWidth` und Prozente kosteten im Entwurf gemessen bei jedem Wechsel.
 let _schlitten = null;
 function _navSchlitten(sofort){
@@ -336,10 +346,11 @@ function _navSchlitten(sofort){
   const i = NAV.findIndex(n => n[0] === tab);
   _schlitten.style.opacity = i < 0 ? '0' : '';
   if(i < 0) return;
-  const ziel = 'translateX(' + (i * ((Math.min(innerWidth, 520) - 28) / 5 + 2)).toFixed(1) + 'px)';
+  const ziel = 'translateX(' + (i * ((Math.min(innerWidth - 24, 520) - 20) / 5 + 2)).toFixed(1) + 'px)';
   const alt = _schlitten.style.transform;
   if(alt === ziel) return;
   _schlitten.style.transform = ziel;
+  if(alt && !sofort) _reiterHuepft(nav.children[i]);
   if(alt && !sofort && !_bewegungRuhig() && _schlitten.animate)
     _schlitten.animate([{transform:alt}, {transform:ziel}], {duration:360, easing:'cubic-bezier(.3,1.25,.5,1)'});
 }
@@ -535,10 +546,15 @@ function _hinweisBewegung(toast){
 
 // ── Blätter und Fenster ────────────────────────────────────────────────
 // Ein Blatt kommt gestaffelt: die ersten acht Teile 45 ms auseinander, wie
-// eine Ansicht. Trägt ein Rahmen den ganzen Inhalt, zählen seine Kinder; das
-// Profil hat seine eigene Folge. Vorher blendete der Inhalt als ein Block
+// eine Ansicht. Trägt ein Rahmen den ganzen Inhalt, zählen seine Kinder; eine
+// Liste (`BLATT_LISTE`) kommt Karte für Karte, der Feed und die Sammlung der
+// Auszeichnungen (`BLATT_FREI`) stehen, und ihre Karten kommen selbst
+// (`_lebenAnkommen`): als Block blendete der Feed ein und jede Karte darin
+// noch einmal. Das Profil hat seine eigene Folge. Vorher blendete der Inhalt als ein Block
 // ein. Aus `openSheet`.
 const BLATT_TEILE = 8;
+const BLATT_LISTE = '.rlist, .aw-vitrine, .duo-kz';
+const BLATT_FREI = '.nf-liste, .bsh-klassen, .bsh-grid';
 function _blattStaffeln(sheet){
   if(!sheet || _bewegungRuhig()) return;
   // Leiste und Pfeil schweben über dem Inhalt und kommen nicht mit ihm herein.
@@ -548,7 +564,10 @@ function _blattStaffeln(sheet){
     teile[0].classList.add('staffel');
     teile = [...teile[0].children];
   }
-  teile.slice(0, BLATT_TEILE).forEach((k, i) => { k.classList.add('staffel-k'); k.style.animationDelay = i * 45 + 'ms'; });
+  teile = _aufbauTeileVon(teile.filter(k => !k.matches(BLATT_FREI)), BLATT_LISTE, BLATT_TEILE);
+  teile.forEach((k, i) => { k.classList.add('staffel-k'); k.style.animationDelay = i * 45 + 'ms'; });
+  // Zurück aus einem Blatt darüber steht alles, wo man es verlassen hat.
+  if(!_sheetPopping) _lebenAnkommen(sheet, teile.length * 45);
 }
 
 // ── Die Vorstellung eines Rückblicks ───────────────────────────────────
@@ -668,13 +687,17 @@ function _vsDirekt(vs, el, ms){
   vs.zu(ms, () => _vsKommt(vs, el));
 }
 // Was hereinkommt, kommt zu seiner Zeit in der Vorstellung, danach sofort;
-// mehrere zugleich — schnell gescrollt — nacheinander.
+// mehrere zugleich — schnell gescrollt — nacheinander. Wessen eigene Zeit vor
+// der des zuletzt gemeldeten liegt, behält sie: der feste Fuß steht vom ersten
+// Bild an am Rand, wurde vor dem ersten Abschnitt gemeldet und schob ihn und
+// alles danach hinter seine späte Zeit, eine Sekunde nach das Team der Saison.
 function _vsPlanen(vs, el){
   if(el._vsGeplant) return;
   el._vsGeplant = true;
   const jetzt = performance.now();
-  const ab = Math.max(jetzt, vs.laeuft ? el._vsAb : 0, vs.zuletzt + (vs.laeuft ? vs.Z.schritt : 45));
-  vs.zuletzt = ab;
+  const soll = vs.laeuft ? el._vsAb : 0;
+  const ab = soll > jetzt && soll < vs.zuletzt ? soll : Math.max(jetzt, soll, vs.zuletzt + (vs.laeuft ? vs.Z.schritt : 45));
+  vs.zuletzt = Math.max(vs.zuletzt, ab);
   vs.zu(ab - jetzt, () => _vsKommt(vs, el));
 }
 function _vsKommt(vs, el){
@@ -796,6 +819,7 @@ function _verdecken(wer, an){
   if(!an){
     _verdeckt[wer] = null;
     if(Array.isArray(war)) war.forEach(e => { e._steht = Math.max(0, (e._steht || 0) - 1); if(!e._steht) e.classList.remove('steht'); });
+    _lebenPlanen();
     return;
   }
   if(war) return;
@@ -810,38 +834,12 @@ function _verdecken(wer, an){
       .forEach(e => e.remove());
     document.getAnimations().forEach(a => {
       const t = a.effect && a.effect.target;
-      if(t && t.closest && a.playState === 'running' && a.effect.getTiming().iterations === Infinity && t.closest(bereich)) ziele.add(t);
+      if(t && t.closest && a.playState === 'running' && a.effect.getTiming().iterations === Infinity
+         && (t === document.body || t.closest(bereich))) ziele.add(t);
     });
     ziele.forEach(e => { e._steht = (e._steht || 0) + 1; e.classList.add('steht'); });
     _verdeckt[wer] = [...ziele];
   }, 300);
-}
-// Solange ein Blatt, eine Story oder ein Popover hereinfährt, trägt sein
-// Fuß kein Glas (`.faehrt`, 05-nav-sheet.css) [§C43]. Safari zeichnet
-// die Unschärfe eines Knopfs in einem Fenster, das sich gerade skaliert
-// oder schiebt, für ein paar Bilder an der falschen Stelle: die Knöpfe
-// klappten beim Öffnen kurz nach unten aus. Das Glas kommt mit dem Ende
-// des Hereinfahrens (`transitionend`), nicht nach einer festen Zeit: eine
-// Story rechnet vor ihrem ersten Bild länger, als das Fenster fährt, und
-// eine Zeit ab dem Aufruf war schon vorbei, bevor es sich bewegte. Der
-// Zeitgeber fängt nur ein Fenster, das nicht fährt.
-function _fensterFaehrt(el){
-  if(!el) return;
-  el.classList.add('faehrt');
-  clearTimeout(el._faehrt);
-  const fertig = () => { clearTimeout(el._faehrt); el.removeEventListener('transitionend', ende); el.classList.remove('faehrt'); };
-  const ende = e => { if(e.target === el && e.propertyName === 'transform') fertig(); };
-  el.addEventListener('transitionend', ende);
-  // Fährt es gar nicht (ein Blatt, das im selben Zug zu- und wieder
-  // aufging, steht schon), kommt kein `transitionend`: dann stand der
-  // Fuß eine Sekunde ohne Glas. Ein Zeitgeber, kein Bildauftrag: die
-  // Bilder des Blatts gehören seiner Geste (`tests/bewegung` zählt sie), und
-  // `getAnimations` rechnet den Stil ohnehin selbst nach.
-  setTimeout(() => {
-    if(el.classList.contains('faehrt') && el.getAnimations
-       && !el.getAnimations().some(a => a.transitionProperty === 'transform')) fertig();
-  }, 60);
-  el._faehrt = setTimeout(fertig, 1000);
 }
 // Ein geschlossenes Fenster behielt seinen Inhalt — unsichtbar, mit allem,
 // was darin endlos läuft. Nach dem Ausblenden (0,2 s) wird es geleert, wie
@@ -909,7 +907,12 @@ if(_bewegungDa() && typeof IntersectionObserver === 'function')
     const cs = getComputedStyle(el, e.pseudoElement || null);
     const namen = cs.animationName.split(', '), zahl = cs.animationIterationCount.split(', ');
     const i = namen.indexOf(e.animationName);
-    if(i >= 0 && zahl[i % zahl.length] === 'infinite') _bewegungBeobachten(el);
+    if(i < 0 || zahl[i % zahl.length] !== 'infinite') return;
+    _bewegungBeobachten(el);
+    // Beginnt sie erst, wenn schon ein Blatt darüber liegt — neue Daten
+    // zeichnen die Liga darunter neu —, steht sie wie alles dort.
+    Object.keys(VERDECKT).forEach(wer => { if(Array.isArray(_verdeckt[wer]) && el.closest(VERDECKT[wer])){
+      el._steht = (el._steht || 0) + 1; el.classList.add('steht'); _verdeckt[wer].push(el); } });
   }, true);
 // Eine Karte im Feed bewegt sich nur, solange sie im Bild steht
 // (`.im-bild`); bis der Beobachter das sagt, steht alles in ihr still. Die

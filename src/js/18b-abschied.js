@@ -159,7 +159,7 @@ function _abZahlen(d, drei){
   const titel = d.titel && !drei;
   return rcpZahlenHtml([
     {v:_spZahl(d.spiele), l:'Partien'}, {v:_spZahl(d.siege), l:'Siege'},
-    {v:Math.round(d.quote * 100) + ' %', l:'Siegquote'}, drei ? null : {v:d.elo, l:'Karriere-Elo'},
+    {v:Math.round(d.quote * 100) + ' %', l:'Siegquote'}, drei ? null : {v:_stElo(d.elo), l:'Karriere-Elo'},
     titel ? {v:d.titel, l:'Titel', ton:'gold'} : null, titel ? {v:d.saisons.length, l:d.saisons.length === 1 ? 'Saison' : 'Saisons'} : null]);
 }
 
@@ -176,7 +176,7 @@ function _abSaisonenHtml(d){
   return `<div class="ab-sz" style="--sz:${spalten}">${d.saisons.map((s, k) => `<div class="ab-sz-f ${MET[s.platz] || ''}" style="--k:${k}">
     <span class="ab-sz-m">${esc(seasonLabel(s.sid).split(' ')[0].slice(0, 3))}${jahre ? ' ' + s.sid.slice(2, 4) : ''}</span>
     <b class="num">${s.platz ? s.platz + '.' : '–'}</b>
-    <span class="ab-sz-e num">${s.elo}</span>
+    <span class="ab-sz-e num">${_stElo(s.elo)}</span>
     <span class="ab-sz-n num">${s.n} Partien</span></div>`).join('')}</div>`;
 }
 

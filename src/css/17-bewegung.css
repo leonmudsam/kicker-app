@@ -19,18 +19,18 @@
   .g-kopf{margin:8px 2px 18px}
   .g-h{width:78px;height:26px}
   .g-s{width:62%;height:11px;margin-top:10px;opacity:.7}
-  .g-switch{height:43px;margin-bottom:12px;padding:4px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line)}
+  .g-switch{height:43px;margin-bottom:12px;padding:4px;border-radius:var(--r-sm);background:var(--surface);border:1px solid transparent}
   .g-sw{width:25%;height:100%;border-radius:var(--r-xs)}
   .g-lauf{height:10px;margin:2px 2px 16px;border-radius:3px;
     background:repeating-linear-gradient(90deg,var(--surface2) 0 7px,transparent 7px 9px)}
   .g-wahl{display:flex;gap:10px;height:28px;margin-bottom:12px}
   .g-w,.g-w1{width:68px;height:100%;border-radius:var(--r-xs)}
   .g-w1{background:var(--surface3)}
-  .g-tabs{display:flex;justify-content:space-around;align-items:center;height:35px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+  .g-tabs{display:flex;justify-content:space-around;align-items:center;height:35px;margin-bottom:14px;border-bottom:1px solid var(--haar)}
   .g-t{width:64px;height:11px}
   .g-liste{display:flex;flex-direction:column;gap:8px}
   .g-zeile{display:flex;align-items:center;gap:11px;height:84px;padding:10px 14px;border-radius:var(--r);
-    background:var(--surface);border:1px solid var(--line)}
+    background:var(--surface);border:1px solid transparent}
   .g-zeile.g-erste{height:98px}
   .g-pos{width:14px;height:15px;margin:0 4px}
   .g-av{width:52px;height:52px;border-radius:50%;flex-shrink:0}
@@ -201,7 +201,7 @@
      auf dem iPhone schnitt die laufende Ebene dort nicht ab, und solange der
      Start den Hauptthread hielt, stand der Streifen fünf Sekunden lang still
      neben der Pille in der Kopfleiste. */
-  .news-pill.wartet{background:var(--surface2);border-color:var(--line);pointer-events:none}
+  .news-pill.wartet{background:var(--surface2);border-color:transparent;pointer-events:none}
   .news-pill.wartet > *{opacity:0}
   @keyframes pilleInhalt{from{opacity:0;transform:translateX(8px)}}
   /* Die Pille ruft: kommt der Hinweis „x neue Stories", geht einmal ein
@@ -214,8 +214,8 @@
   @keyframes aufbauPop{0%{opacity:0;transform:scale(.5)}60%{opacity:1;transform:scale(1.12)}100%{transform:none}}
   @keyframes aufbauFab{0%{opacity:0;transform:scale(.3) rotate(-90deg)}70%{opacity:1;transform:scale(1.08) rotate(6deg)}100%{transform:none}}
   @keyframes aufbauPing{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.2);opacity:0}}
-  @keyframes bauTeil{from{opacity:0;transform:translateY(16px) scale(.985)}}
-  @keyframes bauPodest{from{opacity:0;transform:translateY(26px) scale(.94)}}
+  @keyframes bauTeil{from{opacity:0;transform:translateY(16px)}}
+  @keyframes bauPodest{from{opacity:0;transform:translateY(22px)}}
   /* Das Band über Gold beim Ankommen: dieselbe Bahn wie über einem Titel
      (06-misc.css), einmal. */
   .glanz-einmal::after{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;

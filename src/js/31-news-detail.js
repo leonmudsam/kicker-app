@@ -119,7 +119,6 @@ function openNewsDetail(sid){
   _zurueckAbgleichen();
   _fensterLicht(nd, 'story');
   _verdecken('nd', true);
-  _fensterFaehrt(nd);
   document.getElementById('ndCloseBtn').onclick = closeNewsDetail;
   document.getElementById('ndXBtn').onclick = closeNewsDetail;
   nd.querySelectorAll('.nf-faden[data-ziel]').forEach(el => {
@@ -1747,14 +1746,14 @@ function _markenUm(wert, min, schritt, fuenfzig){
 }
 function _ndMarkenLeiter(...a){
   const wert = a[0], zeig = _markenUm(...a);
-  return !zeig.length ? '' : `<div class="nd-ml">${zeig.map(v => `<span class="${v < wert ? 'da' : v === wert ? 'jetzt' : 'naechst'}"><b class="num">${_spZahl(v)}</b></span>`).join('<i></i>')}</div>`;
+  return !zeig.length ? '' : `<div class="nd-ml">${zeig.map(v => `<span class="${v < wert ? 'da' : v === wert ? 'jetzt' : 'naechst'}"><b class="num">${_spZahl(v, zeig[zeig.length - 1])}</b></span>`).join('<i></i>')}</div>`;
 }
 // Siege und Niederlagen bis zu einer Partie als ein Balken.
 function _ndBilanzBalken(st){
   if(!st || !(st.wins + st.losses)) return '';
   const n = st.wins + st.losses, w = st.wins / n * 100;
   return `<div class="nd-bb"><span class="nd-bb-b"><i style="width:${w.toFixed(1)}%"></i><u style="width:${(100 - w).toFixed(1)}%"></u></span>`
-    + `<span class="nd-bb-z"><span><b class="num">${_spZahl(st.wins)}</b> Siege</span><span><b class="num">${st.winRate} %</b></span><span><b class="num">${_spZahl(st.losses)}</b> Niederlagen</span></span></div>`;
+    + `<span class="nd-bb-z"><span><b class="num">${_spZahl(st.wins)}</b> ${st.wins === 1 ? 'Sieg' : 'Siege'}</span><span><b class="num">${st.winRate} %</b></span><span><b class="num">${_spZahl(st.losses)}</b> ${st.losses === 1 ? 'Niederlage' : 'Niederlagen'}</span></span></div>`;
 }
 // Die Elo einer Laufbahn bis zu einer Partie als Linie, die Marke gestrichelt.
 function _ndEloLinie(pid, bisId, marke){

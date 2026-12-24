@@ -1,0 +1,288 @@
+  /* ============ [§C46] EIN STIL ============ */
+  /* Was überall gleich aussieht, steht hier einmal: Flächen, Überschriften,
+     Knöpfe, Listen, Blätter, Leiste, Hinweise. Die Dateien davor bauen ihre
+     Teile, diese gibt ihnen das gemeinsame Material: eine Fläche hebt sich
+     durch ihren Ton ab, nicht durch eine Linie um sie; was zusammengehört,
+     liegt auf einer Tafel, getrennt durch Haarlinien; Zahlen stehen in
+     derselben Schrift wie der Text, gleich breit. Vorher trug jede Karte ihren
+     eigenen Rahmen, jede Zeile einer Liste war eine Karte, Überschriften
+     standen in Versalien mit Sperrung, Zahlen in einer Schreibmaschinenschrift,
+     und auf einem Bildschirm lagen vier verschiedene Arten Kasten nebeneinander.
+     `:root` vor jeder Auswahl hebt sie über die Regel des Bauteils, auch wo
+     dieses zwei Klassen nennt; wer ein Bauteil anlegt, setzt hier dazu, zu
+     welcher Fläche es gehört, statt ihm einen Rahmen zu geben. Die Maße und
+     Farben sind Variablen aus 00-tokens.css. Die Regel steht in
+     docs/gesetze/C46-ein-stil.md. */
+
+  /* ── Kopf der App ── */
+  :root .appbar{border-bottom:0}
+  :root .logo-mark{width:40px;height:40px;border-radius:var(--r-xs)}
+  :root .logo-txt h1{font-size:17px;letter-spacing:-.02em}
+  :root .logo-txt .sub{font-size:12px;margin-top:4px}
+  :root .lock-btn{border-radius:999px;background:var(--feld);color:var(--ink2);box-shadow:none}
+  :root .lock-btn:active{background:var(--feld2)}
+  :root .conn-pill{font-size:12px;margin-top:8px}
+  :root .dot.ok{box-shadow:none}
+  /* ── Ansichtskopf ── */
+  :root .view-head{margin:12px 2px 18px}
+  :root .view-head h2{font-size:30px;letter-spacing:-.035em}
+  :root .view-head p{font-size:14px;margin-top:7px}
+  :root .kopf-info{border:0;background:var(--feld);color:var(--ink2);width:26px;height:26px}
+  /* ── Wähler ── */
+  :root .ui-switch{background:var(--feld);border:0;border-radius:999px;padding:4px}
+  :root .ui-switch button{font-size:13.5px;font-weight:600;color:var(--muted);border-radius:999px}
+  :root .ui-switch button.on{color:var(--ink)}
+  :root .ui-switch:not(.roll)::before{top:4px;bottom:4px;border-radius:999px;background:var(--surface3);border:0;box-shadow:var(--licht),0 4px 12px -6px rgba(0,0,0,.6)}
+  :root .ui-switch:not(.roll)::after{display:none}
+  :root .ui-tabs{border-bottom:1px solid var(--haar)}
+  :root .ui-tabs button{font-size:13.5px;font-weight:600}
+  :root .ui-tabs:not(.roll)::after{box-shadow:none}
+  :root .saisonwahl button{font-size:12.5px;font-weight:600;border:0;border-radius:999px}
+  :root .lauf .lauf-t{font-size:12.5px;color:var(--muted)}
+  /* ── Rangliste: drei Karten im Metall ihres Platzes, darunter eine Tafel ── */
+  :root .rlist{gap:8px}
+  :root .rrow{border:0;background:var(--surface);box-shadow:none;border-radius:var(--r);padding:13px 16px;transition:background var(--kurz),transform var(--kurz)}
+  :root .rrow:is(.top1,.top2,.top3){border:0;box-shadow:var(--licht);background:linear-gradient(100deg,rgba(var(--metall),.15),rgba(var(--metall),.035) 46%,transparent 72%),var(--surface)}
+  :root .rrow:is(.top2,.top3){background:linear-gradient(100deg,rgba(var(--metall),.10),rgba(var(--metall),.02) 40%,transparent 66%),var(--surface)}
+  :root .rlist > .rrow:not(.top1,.top2,.top3) + .rrow:not(.top1,.top2,.top3){margin-top:-8px;border-top-left-radius:0;border-top-right-radius:0;box-shadow:inset 0 1px 0 var(--haar)}
+  :root .rlist > .rrow:not(.top1,.top2,.top3):has(+ .rrow:not(.top1,.top2,.top3)){border-bottom-left-radius:0;border-bottom-right-radius:0}
+  :root .rrow .pos{font-size:15px;color:var(--muted);width:24px}
+  :root .rrow:is(.top1,.top2,.top3) .pos{width:26px;height:26px;line-height:26px;margin-inline:-1px;border-radius:50%;font-size:13px;-webkit-text-fill-color:#12100a;color:#12100a;background:linear-gradient(160deg,rgb(var(--metall-hell)),rgb(var(--metall)) 55%,rgba(var(--metall),.72));-webkit-background-clip:border-box;background-clip:border-box}
+  :root .rrow .rname{font-size:16px;font-weight:700;letter-spacing:-.01em}
+  /* Zwei Namen brechen um, statt den zweiten zu kürzen. */
+  :root .rrow.duo .rname,:root .nw-meta{white-space:normal}
+  :root .rrow .rmeta{font-size:12.5px;margin-top:3px}
+  :root .rrow .rval .big{font-size:21px;letter-spacing:-.02em}
+  :root .rrow .rval .small{font-size:11.5px;margin-top:4px;color:var(--muted)}
+  :root .rrow .rval .small.plus{color:var(--acid)}
+  :root .rrow .rval .small.minus{color:var(--red)}
+  :root .rrow .elo-gain-bar{font-size:12px}
+  :root .rrow .held-label{font-size:12px;font-weight:600;color:var(--gold);margin-bottom:1px}
+  :root .rrow.held:not(.top1){background:linear-gradient(100deg,rgba(var(--gold-rgb),.12),transparent 60%),var(--surface)}
+  :root .form-dots .dot{width:7px;height:7px}
+  :root .form-dots .dot.l{background:var(--red);opacity:.75}
+  :root .rrow.ruhe-row{background:transparent;box-shadow:inset 0 0 0 1px var(--haar)}
+  /* ── Karten, Abschnitte, Überschriften ── */
+  :root :is(.card,.st-card,.einblick,.rcp-karte,.pp-rank-card,.pp-bcard,.pp-posprof,.pp-pos-combined,.pp-badges-card,.chlist,.lchron-wrap,.lb-buch,.fa-karte,.posv-chart-host,.posv-tab,.posv-info-pill,.posv-zug,.preview,.score-board,.lb-regel-liste,.rek-besitz){background:var(--surface);border:0;box-shadow:var(--licht);border-radius:var(--r)}
+  :root :is(.blatt-abschn,.pp-sec-title,.rcp-section,.nd-section,.aw-sect,.cfg-section-title,.st-sec,.mini-label:not(.legende)){font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em;text-transform:none}
+  :root .pp-sec-title h4{color:var(--ink);font:inherit}
+  :root :is(.blatt-abschn,.st-sec,.rcp-section,.pp-sec-title) :is(.m,.trend,small,em){font-size:12.5px;font-weight:500;color:var(--muted)}
+  :root .aw-sect{margin:28px 4px 12px}
+  /* ── Knöpfe: vier Arten ── */
+  :root .btn{border-radius:999px;font-weight:700;font-size:15px;letter-spacing:-.005em;box-shadow:none;border:0;min-height:48px;transition:transform var(--kurz) var(--ease),background var(--kurz)}
+  :root .btn:not(.ghost,.gefahr){background:var(--acid);color:#12160a}
+  :root .btn.ghost{background:var(--feld2);color:var(--ink)}
+  :root .btn.gefahr{background:rgba(var(--red-rgb),.14);color:#ff8b9a}
+  :root .btn.sm{min-height:42px;font-size:14px}
+  :root .btn.xs{min-height:36px;font-size:13px}
+  :root :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn{box-shadow:var(--schweb)}
+  :root :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.ghost{background:var(--surface3);color:var(--ink)}
+  :root :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.gefahr{background:#5b2431;color:#ffb3bd}
+  /* Schließen ist nie die Hauptsache: überall derselbe ruhige Kreis. */
+  :root :is(.sheet-zu,.nd-x,.ek-zu,.sheet-aktion){border:0;background:var(--feld2);color:var(--ink2);box-shadow:none}
+  :root :is(.sheet-zu,.nd-x,.ek-zu,.sheet-aktion) svg{stroke:currentColor}
+  /* ── Blatt ── */
+  :root .sheet{background:var(--bg2);border:0;border-top:1px solid rgba(255,255,255,.08);border-radius:var(--r-gross) var(--r-gross) 0 0;box-shadow:none;transition:transform var(--mittel) var(--ease)}
+  :root .sheet-grab{background:rgba(255,255,255,.18);width:36px;height:4px}
+  :root .blatt-kopf{border-bottom:0;padding-bottom:16px;gap:14px}
+  :root .blatt-kopf h3{font-size:22px;letter-spacing:-.025em}
+  :root .blatt-kopf .sheet-sub{font-size:13.5px;color:var(--muted);margin-top:4px}
+  /* ── Erklärkarte: leise ── */
+  :root .erklaer{border:0;background:var(--feld);box-shadow:none;border-radius:var(--r)}
+  :root .erklaer .ek-ic{background:none;color:var(--ink2);border:0;width:auto}
+  :root .erklaer p,:root .erklaer li{font-size:14px;color:var(--ink2)}
+  /* ── Tableiste und Plus ── */
+  :root .botnav{left:12px;right:12px;bottom:calc(10px + var(--safe-bot));padding:6px;border:0;border-radius:var(--r-gross);background:var(--surface2);box-shadow:var(--licht),var(--schweb)}
+  :root .botnav button{padding:7px 2px 6px;border-radius:var(--r);gap:2px}
+  :root .botnav button .lb{font-size:11px;font-weight:600}
+  :root .botnav button.on{color:var(--ink)}
+  :root .botnav button.on .ic{color:var(--acid)}
+  :root .nav-schlitten{top:6px;left:6px;height:calc(100% - 12px);width:calc((100% - 20px) / 5)}
+  :root .nav-schlitten::before{left:0;width:100%;margin:0;height:100%;border-radius:var(--r);background:var(--feld2);box-shadow:none}
+  :root .fab{bottom:calc(96px + var(--safe-bot));border-radius:var(--r);background:var(--acid);color:#12160a;box-shadow:0 14px 30px -10px rgba(0,0,0,.8)}
+  /* ── Hinweise ── */
+  :root .toast{background:var(--surface3);border:0;border-radius:var(--r-sm);box-shadow:var(--licht),var(--schweb);bottom:calc(166px + var(--safe-bot))}
+  :root .toast-tx b{font-size:14px}
+  :root .toast-tx span{font-size:12.5px}
+  :root .toast-akt{border:0;background:var(--feld2);color:var(--ink);border-radius:999px;padding:9px 14px;font-size:13px}
+  :root .news-toast{background:var(--surface3);border:0;box-shadow:var(--licht),var(--schweb);border-radius:var(--r-sm)}
+  :root .news-toast::before{background:var(--surface3);border:0}
+  :root .dlg{background:var(--surface2);border:0;border-radius:var(--r-gross);box-shadow:var(--licht),0 30px 70px -20px #000;padding:24px 20px 20px}
+  :root .dlg h4{font-size:20px}
+  :root .dlg p{font-size:14.5px;color:var(--ink2)}
+
+  /* ── Felder ── */
+  :root :is(.text-in,.sel,select,input[type=text],input[type=password],input[type=number]){background:var(--feld);border:1.5px solid transparent;border-radius:var(--r-sm)}
+  :root :is(.text-in,input):focus{border-color:var(--acid);outline:0;box-shadow:none}
+  :root body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(96px + var(--safe-bot));z-index:49;pointer-events:none;background:linear-gradient(0deg,var(--bg) 22%,transparent)}
+
+  /* Zeichenkacheln */
+  :root .blatt-kopf .zk,:root .zk{border:0;box-shadow:none}
+  /* Auszeichnungen */
+  :root .bsh-card{background:var(--surface);border-radius:var(--r);box-shadow:var(--licht)}
+  :root .bsh-card::before,:root .bsh-card::after{display:none}
+  :root .av-opt.on,:root .av-opt.sel,:root .av-opt[aria-pressed=true]{box-shadow:0 0 0 2px var(--bg2),0 0 0 4.5px var(--acid)}
+  /* ── Eine Liste ist eine Tafel: gleiche Fläche, Haarlinien, keine Einzelkarten ── */
+  :root :is(.tplates,.aw-list,.rek-liste,.mlist){gap:0}
+  :root :is(.tplate,.aw-li,.mrow,.rek){background:var(--surface);border:0;border-radius:0;box-shadow:inset 0 1px 0 var(--haar)}
+  :root :is(.tplate,.aw-li,.mrow,.rek)::before,:root :is(.tplate,.rek,.aw-trophy,.lc-cell,.chron-cell)::after{display:none}
+  :root :is(.tplates > .tplate:first-child,.aw-list > .aw-li:first-child,.rek-liste > .rek:first-child,.mtag + .mrow){border-radius:var(--r) var(--r) 0 0;box-shadow:var(--licht)}
+  :root :is(.tplates > .tplate:last-child,.aw-list > .aw-li:last-child,.rek-liste > .rek:last-child,.mrow:last-child,.mrow:has(+ .mtag)){border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r)}
+  :root .tplates + .tplates{margin-top:0}
+  :root .tplates:has(+ .tplates.open) > .tplate:last-child{border-bottom-left-radius:0;border-bottom-right-radius:0}
+  :root .tplates + .tplates > .tplate:first-child{border-radius:0;box-shadow:inset 0 1px 0 var(--haar)}
+  :root .tplate{padding:14px 16px;gap:14px}
+  :root .aw-li{padding:13px 16px}
+  :root .mrow{padding:14px 15px}
+  :root .rek{padding:15px 16px}
+  :root .tplate .tplate-t{color:var(--ink);font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:15.5px;letter-spacing:-.01em}
+  :root .tplate .tplate-e{font-size:13px;color:var(--muted)}
+  :root .tplate .tplate-ic,:root .rek .rek-ic{width:40px;height:40px;border:0;border-radius:var(--r-xs);background:rgba(var(--ttr,185,196,189),.13);box-shadow:none}
+  :root .rek{grid-template-columns:40px 1fr;gap:14px}
+  :root .rek.offen .rek-ic{background:var(--feld)}
+  :root .aw-li .aw-li-rank{color:var(--muted);font-size:14px}
+  :root .aw-li .aw-li-name{font-size:15.5px}
+  :root .aw-li .aw-li-val{font-size:16px}
+  :root .mtag{padding:20px 4px 10px}
+  :root .mtag:first-child{padding-top:4px}
+  :root .mtag b{font-size:17px;letter-spacing:-.02em}
+  :root .mtag span,:root .mtag em{font-size:13px;color:var(--muted)}
+  :root .mrow .mscore{background:none;border:0;font-size:21px;padding:0} 
+  :root .rek-g-n{font-size:15px;font-weight:700;color:var(--ink)}
+  :root .rek-g-z{margin-left:auto;color:var(--muted)}
+  :root .rek-g-satz{font-size:13px}
+  :root .chron-more{border:0;background:var(--feld);border-radius:999px;color:var(--ink2);font-size:13.5px;font-weight:600;margin-top:10px;min-height:44px}
+  /* ── Podest ── */
+  :root .pod-karte{border:0;background:linear-gradient(180deg,rgba(var(--mrgb),.13),transparent 46%),var(--surface);box-shadow:var(--licht);border-radius:var(--r);padding-top:24px}
+  :root .pod-karte.erster{background:linear-gradient(180deg,rgba(var(--mrgb),.20),rgba(var(--mrgb),.03) 58%),var(--surface2);padding-top:32px;box-shadow:var(--licht),0 24px 40px -30px rgba(var(--mrgb),.5)}
+  :root .pod-platz{left:50%;top:-11px;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-family:'Archivo Black',sans-serif;color:#12100a;background:rgb(var(--mrgb));box-shadow:0 0 0 4px var(--bg)}
+  :root .sheet .pod-platz{box-shadow:0 0 0 4px var(--bg2)}
+  :root .podest{padding-top:12px;overflow:visible}
+  :root .pod-name{font-size:15px}
+  :root .pod-sub{font-size:12px}
+  :root .pod-wert{font-size:23px}
+  :root .pod-karte.erster .pod-wert{font-size:29px}
+  /* ── Award-Kacheln ── */
+  :root .aw-trophy{border:0;background:var(--surface);box-shadow:var(--licht);padding:15px 15px 16px}
+  @media(max-width:374px){:root .aw-trophy:not(.gross){padding-inline:12px}}
+  :root .aw-trophy.empty{background:transparent;box-shadow:inset 0 0 0 1px var(--haar)}
+  :root .aw-t-kopf{gap:9px}
+  :root .aw-t-lbl{font-size:13.5px;color:var(--ink2);font-weight:600}
+  /* Ein langes Wort („Favoritenschreck“) steht kleiner, statt zu brechen. */
+  :root .aw-t-lbl.sehrlang{font-size:clamp(11px,3.15vw,13px)}
+  :root .aw-t-kopf .zk{background:rgba(var(--awc-rgb),.14)}
+  :root .aw-t-gleich{background:var(--surface3);color:var(--ink2)}
+  :root .aw-t-val b{letter-spacing:-.02em}
+  :root .aw-t-val span{font-size:12.5px}
+  :root .zk{background:rgba(var(--ztr),.13);border-radius:var(--r-xs)}
+  :root .zk.k{border-radius:var(--r-chip)}
+  :root .blatt-kopf .zk.g{--z:50px;border-radius:var(--r-sm)}
+  :root .aw-shame-divider .lbl{font-size:14px;font-weight:600;color:var(--ink2)}
+  :root .aw-shame-divider .line{background:var(--haar)}
+  :root .aw-winner{border:0;box-shadow:var(--licht);border-radius:var(--r-gross)}
+  :root .aw-winner-badge{border:0;font-size:12.5px}
+  :root .aw-winner-name{font-size:25px}
+  /* ── Chronik ── */
+  :root .chron-cell{border-radius:var(--r-sm);border:0;box-shadow:none;background:var(--feld)}
+  :root .chron-cell.live,:root .chron-cell.hier{background:rgba(var(--ttr,247,207,74),.14)}
+  :root .chron-cell.hier{box-shadow:inset 0 0 0 2px rgba(var(--ttr,247,207,74),.7)}
+  :root .lc-cell{border-radius:var(--r-xs);border-width:1px}
+  :root .lc-cell.live{border-color:rgba(var(--ttr,185,196,189),.32);border-style:solid;border-width:1px}
+  :root .lc-leiste{border-radius:999px;background:var(--feld)}
+  :root .chron-one{border:0;background:linear-gradient(100deg,rgba(var(--gold-rgb),.16),transparent 70%),var(--surface);border-radius:var(--r)}
+  :root .chron-one::before{display:none}
+  :root .chron-one .n{color:var(--ink)}
+  :root .rek-kammern button{border:0;background:var(--feld);border-radius:var(--r-xs);box-shadow:none}
+  :root .rek-kammern button::after{display:none}
+  /* ── Feed ── */
+  :root .nf-kopf{border:0;padding-bottom:4px}
+  :root .nf-masthead{font-size:28px;letter-spacing:-.035em}
+  :root .nf-datum{font-size:13.5px}
+  :root .nf-gelesen{background:var(--feld2);color:var(--ink);font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:999px;border:0}
+  :root .nf-chip-f{font-size:13px;font-weight:600;background:var(--feld);border-radius:999px;border:0}
+  :root .nf-chip-f.brk:not(.on){color:#ff8b9a}
+  :root .nf-tag{border:0;margin:30px 0 10px;padding:0 var(--feed-auf)}
+  :root .nf-tag-wt{font-size:20px;letter-spacing:-.025em;padding-left:0}
+  :root .nf-tag-wt::before{display:none}
+  :root .nf-tag-dt{font-size:13px}
+  :root .nf-tag-n{font-size:12.5px}
+
+  :root .nf-card:not(.read) .nf-when{color:var(--ink2)}
+
+  /* ── Story ── */
+  :root .nd{border:0;border-radius:var(--r-gross);background:linear-gradient(180deg,rgba(var(--story-rgb,185,196,189),.13),transparent 190px),var(--bg2);box-shadow:var(--licht),0 40px 90px -30px #000}
+
+  :root .nd-ic{border:0;border-radius:var(--r-sm);box-shadow:none}
+  :root .nd-cat{font-size:13px;letter-spacing:0;font-weight:600}
+  :root .nd-title{font-size:19px;letter-spacing:-.025em;line-height:1.15}
+  :root .nd-when{font-size:12.5px}
+  :root .nd-desc{font-size:14.5px;line-height:1.5}
+  :root :is(.nd-gr,.nw-liste,.nd-pzl,.nd > .nd-bk,.nd-li,.nd-auf,.nd-tsp-g,.eh-p,.nd > .sz,.nd > .sp-rd-tafel,.sp-rms,.nd-rd,.nd-buehne){background:var(--surface);border:0;border-radius:var(--r);box-shadow:none}
+  :root .blatt-fuss .btn{flex:1 1 0;padding-inline:12px;white-space:nowrap}
+  /* ── Rückblicke ── */
+  :root .rcp-held{border:0;border-radius:var(--r-gross);box-shadow:var(--licht)} 
+  :root .rcp-label{border:0;font-size:13px;font-weight:600;letter-spacing:0;padding:7px 14px;border-radius:999px}
+  :root .rcp-notiz{border:0;background:var(--feld);border-radius:999px;font-size:13.5px}
+  :root .rcp-weg button{background:var(--feld);border-radius:999px;font-size:clamp(11.5px,3.3vw,13px)}
+  :root .rcp-kap h4{font-size:19px;letter-spacing:-.025em}
+  :root .rcp-kap-ic{border:0;background:var(--feld2)}
+  /* ── Kleine Hinweise ── */
+  :root .ach-toast{background:var(--surface3);border:0;border-radius:var(--r-sm);box-shadow:var(--licht),var(--schweb);bottom:calc(170px + var(--safe-bot))}
+  :root .lock-btn .zahl{background:var(--acid);color:#12160a}
+  /* ── Bühnen ── */
+  :root :is(.buehne,.paar-kopf){border:0;border-radius:var(--r-gross);box-shadow:var(--licht)}
+  :root :is(.wk-hl,.nw-hero,.nw-recap,.duo-kz-k,.pp-k,.pp-st,.pp-r-rich,.pp-aw,.pp-sn,.pp-rd,.rcp-aw,.rek-halt,.bl-box,.bl-regel,.tempty,.rek-verfolger,.bsh-counter){border:0;background:var(--surface);box-shadow:var(--licht);border-radius:var(--r)}
+  :root .sheet :is(.bl-regel){background:var(--feld);box-shadow:none}
+  :root .mrow .mscore::before,:root .mrow .mscore::after{display:none}
+
+  /* Auswahl sieht überall gleich aus */
+  :root :is(.nf-chip-f.on,.rcp-weg button.on,.rcp-weg button[aria-current],.saisonwahl button.on,.rek-kammern button.on){background:var(--surface3)!important;color:var(--ink)!important}
+  :root .nf-weiter button{background:var(--surface3);color:var(--acid);box-shadow:var(--schweb);border:0}
+
+  :root .nd-head{gap:14px}
+  :root .nd-title{text-wrap:pretty}
+  :root .saisonwahl button .sw-live{box-shadow:none}
+  :root .rrow .tmark{border:0;background:rgba(var(--gold-rgb),.12)}
+  :root .rrow .tmark.schatten{background:rgba(var(--red-rgb),.12)}
+
+  /* ── Beim Drücken gibt eine Fläche nach ── */
+  :root :is(.btn,.lock-btn,.st-card,.nf-card,.pod-karte,.aw-trophy,.bsh-card,.fab):active{transform:scale(.975)}
+  :root .news-btn-badge{background:var(--acid)!important;color:#12160a!important;box-shadow:0 0 0 2px var(--bg)!important}
+  :root .rcp-team{border:0;background:linear-gradient(100deg,rgba(86,178,232,.14),transparent 70%),var(--surface);box-shadow:var(--licht)}
+  :root .rcp-team::before,:root .rcp-team::after{display:none}
+  @media(max-width:350px){
+    /* Name der Liga, Pille und Rad stehen nebeneinander; die Pille lag über
+       dem letzten Buchstaben. */
+    :root .logo-mark{width:34px;height:34px}
+    :root .logo-txt h1{font-size:15px}
+    :root .news-pill{padding:0 11px 0 9px;gap:5px}
+    /* Das Fragezeichen bleibt neben der Überschrift. */
+    :root .view-head h2{font-size:26px}
+    /* Beide Zähler bleiben in ihrer Karte: das rechte Plus ragte heraus. */
+    :root .score-board{padding-inline:10px;gap:6px}
+    :root .stepper{gap:4px}
+    :root .stepper button{width:32px;height:32px}
+    :root .stepper .sval{width:38px;font-size:26px}
+    :root .blatt-kopf h3{font-size:19px} :root .blatt-kopf .zk.g{--z:42px} :root .nd-title{font-size:17px;hyphens:auto} :root .nd-head{gap:10px}
+    :root .aw-t-kopf{gap:6px} :root .aw-t-kopf .zk{--z:24px} :root .aw-t-lbl.lang{font-size:11.5px} :root .aw-t-lbl.sehrlang{letter-spacing:-.04em}
+    :root .wk-hl{padding-inline:9px} :root .wk-hl-label{letter-spacing:-.04em}
+  }
+
+  /* ── Kein Text unter 11 px ── */
+  :root :is(.nd-wo-t small,.nd-is-wd,.nd-is-alt small,.nd-is-sp em,.nd-ta-k span,.nd-vt-l span,.ni-t em,.bp-status-label,.bp-rarity,.chron-kose i,.info .l,.n .shared,.nw-val .l,.pp-et-col .label,.pp-rank-elo-lbl,.pp-sn .mo,.rcp-kal-w,.rcp-kal-t small,.rcp-team-e small,.tplate-kl,.lc-leiste button,.sp-rq-f em,.sp-rd-sp em){font-size:12px}
+  :root .nd-ta-k span{font-size:13px}
+  :root :is(.pp-rj-lbl,.buehne-marke,.sp-rm-z,.lc-mehr){font-size:11px}
+  :root dl dt,:root .bp-rarity ~ i{font-size:12px}
+  :root .num > :is(div,span):not([class]){font-size:11px}
+  /* ── Einzelnes ── */
+  :root .av-opt{background:var(--surface2);box-shadow:none}
+  :root .nd-wo{gap:0;border-radius:var(--r);overflow:hidden;background:var(--surface)}
+  :root .nd-wo-z{background:none;border:0;border-radius:0;margin:0;padding:12px 14px}
+  :root .nd-wo-z + .nd-wo-z{box-shadow:inset 0 1px 0 var(--haar)}
+  :root .nd-wo-t b{font-size:14.5px}
+  :root .aw-winner-av{border:0!important}
+  :root .lc-cell .n{font-size:9.5px;letter-spacing:-.03em}
+  @media(max-width:350px){:root .lc-cell .n{font-size:8.5px}
+    :root .pp-rel-grid > .pp-r-rich{padding-inline:9px;gap:8px} :root .pp-r-rich .info .l{font-size:11px;letter-spacing:-.02em;line-height:1.15} :root .pp-r-rich .info .l svg{display:none}}
+  /* „Überraschung“ braucht auf schmalen Telefonen den Platz des Zeichens. */
+  @media(max-width:370px){:root .wk-hl-ic{display:none}}

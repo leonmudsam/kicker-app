@@ -25,7 +25,7 @@
   .aw-trophy,.rek,.tplate,.lc-cell,.chron-cell{
     background:linear-gradient(90deg,transparent,rgba(var(--ttr,52,66,58),.62),transparent) 0 0/100% 1px no-repeat,
       radial-gradient(130% 100% at 0% 0%,rgba(var(--ttr,52,66,58),.13),rgba(var(--ttr,52,66,58),.025) 62%),var(--bg2);
-    border:1px solid rgba(var(--ttr,52,66,58),.24)}
+    border:1px solid transparent}
   .aw-trophy{--ttr:var(--awc-rgb)}
 
   /* ── Das Licht kommt vom Zeichen ──────────────────────────────────
@@ -46,15 +46,10 @@
   .pp-root .pp-k,.pp-root .pp-st,.pp-root .pp-rd,
   .pp-root .pp-tr{box-shadow:inset 0 1px 0 rgba(var(--ak-rgb),.14)}
 
-  /* ── Die Linie jeder Überschrift ──────────────────────────────────
-     In der Rangfarbe und neben dem Titel, wie in jedem anderen Reiter und
-     Blatt [§C27]. Sie lag darunter, und das Profil sah aus wie eine andere
-     App. */
+  /* ── Die Überschrift im Profil ─────────────────────────────────────
+     Wie in jedem anderen Reiter und Blatt [§C27, §C46]; die Rangfarbe trägt
+     nur ihr Zeichen. */
   .pp-root .pp-sec-title{margin-bottom:12px}
-  /* Über eine Variable: ohne Akzent (die Regeln des Prestiges) ist sie
-     ungültig, und die Linie fällt auf die gewöhnliche zurück. Direkt
-     geschrieben fiel sie dort ganz weg. */
-  .pp-root{--abschn-linie:rgba(var(--ak-rgb),.6)}
   .pp-root .pp-sec-title .l .ic.svg-ic{color:var(--ak)}
   .pp-root .pp-sec-title .l > svg{stroke:var(--ak)}
 
@@ -109,7 +104,7 @@
      Leiste darunter sagte damit nicht mehr, welche Klasse wie viel ausmacht.
      Nur „gewöhnlich" bleibt im Profil Metall statt Grün: es ist die größte
      Gruppe, und in Grün wäre das Profil bunt, ohne mehr zu sagen. */
-  .pp-root .pp-bmini.common{color:#9AA2AA;border-color:rgba(154,162,170,.28)}
+  .pp-root .pp-bmini.common{color:#9AA2AA;border-color:transparent}
   .pp-root .pp-bcard-bar .seg.common{background:#7D858D;opacity:.9}
 
   /* Die vier Beziehungskarten sind ZWEI Paare — bester und schlechtester
@@ -141,7 +136,7 @@
   /* Gesamt-Stats */
   .pp-root .pp-k.f{background:radial-gradient(120% 100% at 50% 0%,
       rgba(var(--ak-rgb),.09) 0%,transparent 70%),var(--surface);
-    border-color:rgba(var(--ak-rgb),.22)}
+    border-color:transparent}
   .pp-root .pp-k.f .v{color:var(--ak)}
   .pp-root .pp-k.pos .v{color:var(--ak)}
 

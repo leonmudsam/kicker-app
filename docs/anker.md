@@ -112,6 +112,12 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Blätter und Fenster
     - Die Vorstellung eines Rückblicks
     - Nur, was man sieht, bewegt sich
+- **09e-leben.js**
+  - §4.6 LEBEN (Ankommen, Zahlen, leises Licht, Licht unter dem Finger)
+    - Zahlen zählen hoch
+    - Ankommen beim Scrollen
+    - Leises Licht an dem, was zählt
+    - Licht unter dem Finger
 - **10-elo-engine.js**
   - §3.5 ZENTRALE ELO-ENGINE (simulateElo)
   - §3.5a DB-First Aggregation (default simulateElo)
@@ -708,6 +714,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 
 - **00-tokens.css**
   - §C33 : dunkler als die Karte.
+  - §C43 .
 - **01-shell.css**
   - §C1 APP SHELL
   - §C2 CONTENT
@@ -807,7 +814,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §C25 DAS FARBGESETZ
     - Eine Fläche für alles, was einen Ton trägt [§C27]
     - Das Licht kommt vom Zeichen
-    - Die Linie jeder Überschrift
+    - Die Überschrift im Profil
     - 2 · Gold gehört den Titeln
     - 1 · Die Rangfarbe trägt, was „ich" heißt
     - 4 · Alles Übrige ist Metall
@@ -864,3 +871,36 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die Vorstellung eines Rückblicks (`_vorstellung`)
     - Reiter wechseln
     - Herunterziehen
+- **18-stil.css**
+  - §C46 EIN STIL
+    - Kopf der App
+    - Ansichtskopf
+    - Wähler
+    - Rangliste: drei Karten im Metall ihres Platzes, darunter eine Tafel
+    - Karten, Abschnitte, Überschriften
+    - Knöpfe: vier Arten
+    - Blatt
+    - Erklärkarte: leise
+    - Tableiste und Plus
+    - Hinweise
+    - Felder
+    - Eine Liste ist eine Tafel: gleiche Fläche, Haarlinien, keine Einzelkarten
+    - Podest
+    - Award-Kacheln
+    - Chronik
+    - Feed
+    - Story
+    - Rückblicke
+    - Kleine Hinweise
+    - Bühnen
+    - Beim Drücken gibt eine Fläche nach
+    - Kein Text unter 11 px
+    - Einzelnes
+- **19-leben.css**
+  - §C43 LEBEN
+    - Tiefe: Licht von oben, wo man drückt und wo gewonnen wird
+    - Die Teile, die das Skript setzt
+    - Ankommen (`_lebenAnkommen`)
+    - Leises, das weiterläuft (`LEBEN_SCHMUCK`)
+    - Unter dem Finger
+    - Hinweise und Fragen

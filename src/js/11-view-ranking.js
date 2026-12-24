@@ -653,7 +653,7 @@ function _vRankingCore(){
         .filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
       return `
         <div class="pod-karte ${METALL[platz-1]}${platz===1?' erster':''}" data-detail="${pp.id}">
-          <div class="pod-platz num">${String(platz).padStart(2,'0')}</div>
+          <div class="pod-platz num">${platz}</div>
           ${avWappen}
           <div class="pod-name">${esc(pp.name)}</div>
           <div class="pod-wert num">${entry.e}</div>

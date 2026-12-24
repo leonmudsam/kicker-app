@@ -544,7 +544,7 @@ function _newsEhrungHtml(s, isRead){
   const glanz = sp.some(x => (x.posten || []).some(q => q.klasse === 'legendary'));
   return `<div class="nf-card nf-s-badge nf-ehrung nfc-badge${glanz ? ' nf-glanz' : ''}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}"`
     + `${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
-    <div class="nf-top"><span class="nf-rub"><i>${svgI('medal')}</i><b>DIE EHRUNG</b></span>
+    <div class="nf-top"><span class="nf-rub"><i>${svgI('medal')}</i><b>Die Ehrung</b></span>
       <span class="nf-when">${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     ${_ehrungSaeulen(sp, false)}
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${zr ? `<div class="eh-zr"><span class="eh-zr-k">${esc(zr.vor)}</span> <span class="eh-zr-t">${esc(zr.wann)}</span></div>` : ''}</div>
@@ -575,7 +575,7 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
   const da = sp.filter(x => x && pm[x.pid] && x.summe > 0);
   // Nie „+1": wer als Einziger übrig bliebe, steht mit Gesicht da [§C33].
   const vorn = da.length > EH_KOMPAKT ? da.slice(0, EH_KOMPAKT - 1) : da, rest = da.length - vorn.length;
-  const e = EH_ART[d.periode], art = e ? [e[0], e[1].toUpperCase()] : ['medal', 'DIE EHRUNG'];
+  const e = EH_ART[d.periode], art = e ? [e[0], e[1]] : ['medal', 'Die Ehrung'];
   const gold = d.periode === 'tag' || d.periode === 'woche' || d.periode === 'monat';
   const g = d.gegenstueck;
   // Nie Breaking als ganze Karte: was ihr Schluss Seltenes brachte, steht

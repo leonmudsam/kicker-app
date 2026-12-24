@@ -130,7 +130,7 @@ function seite(keys, karten, fr){
 ${e.desc ? `<p class="satz">${esc(e.desc)}</p>` : ''}${e.bild ? `<p class="weg${e.weiter && e.weiter.length ? '' : ' fehlt'}">${e.weiter && e.weiter.length ? esc(e.weiter.join(' · ')) + ' · ' : 'Kein Weg weiter · '}Schließen</p>` : ''}${e.tag ? `<p class="bsp">Beispiel vom ${tagFmt(e.tag)}</p>` : ''}</div></article>`).join('')}</div></section>`).join('');
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fun Facts · ${APP}</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Sometype+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0a0c0b;--s:#141a16;--ink:#eef3ef;--ink2:#b9c4bd;--mut:#8a978e;--line:#25302a;--acid:${/--acid:(#[0-9a-fA-F]+)/.exec(html)[1]}}
 *{box-sizing:border-box;min-width:0}

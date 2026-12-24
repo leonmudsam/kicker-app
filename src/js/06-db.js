@@ -717,7 +717,7 @@ function showSeasonRecap(season, opts){
   try {
     const bn = rcpBeinamenHtml(seasonTitles(sid));
     if(bn.html) chronikHtml = rcpKarte('', bn.html
-      + `<div class="rcp-mehr klick" data-stafel="${esc(sid)}">Die ganze Tafel</div>`);
+      + `<button type="button" class="chron-more" data-stafel="${esc(sid)}"><span class="tx">Die ganze Tafel</span>${svgI('chevron')}</button>`);
   } catch(err){}
 
   // Nicht die Rekordliste von heute, sondern der Unterschied zwischen dem

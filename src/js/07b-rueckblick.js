@@ -163,7 +163,7 @@ function showPotwRecap(opts){
       {id:'awards', ic:'trophy', weg:'Awards', titel:'Awards der Woche', html:hlKacheln.length ? awVitrineHtml(hlKacheln, '') : ''},
       {...RCP_KAP_LAUFBAHN, spaet:true}, {...KAP_REKORDE, spaet:true}];
     openSheet(
-      rcpKopfHtml({ic:'weekly', titel:weekLabel, marke:'Wochen-Rückblick',
+      rcpKopfHtml({ic:'weekly', titel:weekLabel, marke:'Wochenrückblick',
         meta: dateRange})
       + rcpHeldHtml({
           pid: mainPotwPlayerId,
@@ -496,7 +496,7 @@ function showPotdRecap(opts){
     openSheet(
       // Die Marke nennt den Rückblick: wer vorn liegt, steht auf der
       // Karte darunter, und dort stand „Player of the Day" ein zweites Mal.
-      rcpKopfHtml({ic:'trophyDay', marke:'Tages-Rückblick', titel:dayStr,
+      rcpKopfHtml({ic:'trophyDay', marke:'Tagesrückblick', titel:dayStr,
         meta: rcpMeta([dayMatches.length+' Partien', uniquePlayers.size+' Spieler'])})
       + rcpHeldHtml({pid:potdId, band:false, px:104, marke:'Player of the Day', strahl:true,
           zahlen: rcpZahlenHtml([

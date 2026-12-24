@@ -13,7 +13,7 @@ function paarKopfHtml(o){
   return `<div class="paar-kopf" style="--fa:${avColor(o.a.id)};--fb:${avColor(o.b.id)}">
     <div class="paar-marke">${esc(o.marke)}</div>
     <div class="paar-reihe">${wer(o.a)}<span class="paar-z">${o.gegen ? svgI('crossedSwords') : '&amp;'}</span>${wer(o.b)}</div>
-    <div class="paar-namen">${esc(o.a.name)} <i>${o.gegen ? 'vs' : '&amp;'}</i> ${esc(o.b.name)}</div>
+    <div class="paar-namen">${esc(o.a.name)} <i>${o.gegen ? 'gegen' : '&amp;'}</i> ${esc(o.b.name)}</div>
     ${o.unter ? `<div class="paar-unter num">${esc(o.unter)}</div>` : ''}
   </div>`;
 }

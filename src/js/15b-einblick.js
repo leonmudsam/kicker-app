@@ -177,14 +177,16 @@ function _einblickSchieben(lage, ueber){
 // der Platz geht dorthin, wo die meisten Reihen stehen: in das Band der
 // Gleichstarken oder in die Felder darüber und darunter.
 function _einblickLage(pkt, mehr){
-  const W = 300, H = 270 + mehr * 50, ZEILE = 20, NAME = 12, MX = W / 2, MY = H / 2;
+  // So breit, wie sie auf dem Telefon steht: gerechnet mit 300 px, rückten auf
+  // einem schmalen Namen und Gesichter wieder übereinander.
+  const W = Math.max(220, Math.min(300, (window.innerWidth || 360) - 56)), H = 270 + mehr * 50, ZEILE = 20, NAME = 12, MX = W / 2, MY = H / 2;
   const skala = Math.max(.10, ...pkt.map(p => Math.abs(p.d)));
   const halb = MY - ZEILE - 16 - NAME;
   // Das Band der Gleichstarken ist so hoch, wie seine Gesichter Reihen
   // brauchen, je Hälfte gezählt: mit den Jahren gleichen sich Sturm und
   // Abwehr an, und dann lagen dort zehn Namen in einer Zeile übereinander.
   // Darüber und darunter teilt sich der Rest der Skala den übrigen Platz.
-  const reihen = st => _einblickReihen(pkt.filter(p => p.st === st).map(p => ({rechts:p.a >= .5, b:Math.max(30, pname(p.id).length * 6 + 4) + 3})), MX);
+  const reihen = st => _einblickReihen(pkt.filter(p => p.st === st).map(p => ({rechts:p.a >= .5, b:Math.max(30, pname(p.id).length * 6.6 + 4) + 3})), MX);
   const eng = reihen('beide'), gleich = eng + (eng >= Math.max(reihen('atk'), reihen('def')) ? mehr : 0);
   const band = Math.max(.03 / skala * halb, Math.min(halb * .75, gleich * (30 + NAME) / 2));
   const X = a => 26 + a * (W - 52), Y = d => MY - (Math.abs(d) <= .03 ? d / .03 * band
@@ -193,8 +195,8 @@ function _einblickLage(pkt, mehr){
   // Die Breite des Namens aus der Schrift, die ihn zeichnet; ohne Leinwand
   // (Rechentests ohne Browser) geschätzt.
   let stift = null;
-  try { stift = document.createElement('canvas').getContext('2d'); stift.font = `600 10px ${getComputedStyle(document.body).fontFamily}`; } catch(e){ stift = null; }
-  const breite = t => Math.ceil((stift ? stift.measureText(t).width : t.length * 6.2) * 1.08) + 4;
+  try { stift = document.createElement('canvas').getContext('2d'); stift.font = `600 11px ${getComputedStyle(document.body).fontFamily}`; } catch(e){ stift = null; }
+  const breite = t => Math.ceil((stift ? stift.measureText(t).width : t.length * 6.8) * 1.08) + 4;
   // Das eigene Feld als Kasten: rechts oder links der Mitte, über, in oder
   // unter dem Band. Johannes, knapp unter dem Band, rutschte beim Schieben
   // sonst auf die Nulllinie und las sich als „gleichauf", während die Liste
@@ -220,7 +222,7 @@ function _einblickRollen(){
   // Passen nicht alle nebeneinander, wird die Karte höher: vierzehn lange
   // Namen in derselben Hälfte haben in der flachen keinen Platz.
   let bild;
-  for(let mehr = 0; mehr <= 4; mehr++){ bild = _einblickLage(pkt, mehr); if(bild.frei) break; }
+  for(let mehr = 0; mehr <= 10; mehr++){ bild = _einblickLage(pkt, mehr); if(bild.frei) break; }
   const {W, H, MX, ZEILE, o, u, lage} = bild;
   // Die Felder: oben rechts und unten links spielt jemand meist dort, wo er
   // besser ist; diese beiden sind getönt. Was sie bedeuten, steht darunter
@@ -233,7 +235,7 @@ function _einblickRollen(){
     sv:'Öfter in der Abwehr, im Sturm stärker', sh:'Öfter im Sturm, in der Abwehr stärker', b:'Auf beiden Positionen gleich stark'};
   const liste = ['pv', 'ph', 'sv', 'sh', 'b'].filter(k => gruppen[k].length)
     .map(k => `<span class="f-${k}"><small>${esc(WO[k])}</small><b>${esc(_namenListe(gruppen[k]))}</b></span>`).join('');
-  return `<div class="rk" style="--h:${H}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+  return `<div class="rk" style="--b:${W};--h:${H}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
       <defs><linearGradient id="rkO" x1="1" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset="1" stop-opacity=".15"/></linearGradient>
       <linearGradient id="rkU" x1="0" y1="1" x2="1" y2="0"><stop offset="0"/><stop offset="1" stop-opacity=".15"/></linearGradient></defs>
       <rect class="rk-q" x="${MX}" y="0" width="${MX}" height="${o.toFixed(1)}" fill="url(#rkO)"/>

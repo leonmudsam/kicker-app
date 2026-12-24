@@ -781,7 +781,7 @@ function _showImportPreview(filename){
     canApply = (p.neuM.length + p.neuP.length + p.neuS.length) > 0;
     body = `
       <div class="nd-section">Sicherung</div>
-      ${line('Erstellt', new Date(sp.createdAt).toLocaleString('de-DE'))}
+      ${line('Erstellt', datumFmt(sp.createdAt, 'tmj') + ', ' + datumFmt(sp.createdAt, 'uhr'))}
       ${line('App-Version', sp.build || '—')}
       ${line('Enthält', `${(sp.players||[]).length} Spieler · ${sp.matches.length} ${sp.matches.length === 1 ? 'Partie' : 'Partien'}`)}
       <div class="nd-section">Wird ergänzt</div>
@@ -796,8 +796,8 @@ function _showImportPreview(filename){
     // zehn stand „+ 12 weitere" und „…", und welche Zeile man korrigieren
     // muss, stand dann nirgends.
     const fehlerListe = a.fehler.map(f =>
-      `<div style="font-size:11px;color:var(--ink2);padding:6px 0;border-bottom:1px solid var(--line)">
-         <b style="color:var(--red)">Zeile ${f.zeile}</b> — ${esc(f.grund)}</div>`).join('');
+      `<div style="font-size:12px;color:var(--ink2);padding:6px 0;border-bottom:1px solid var(--haar)">
+         <b style="color:var(--red)">Zeile ${f.zeile}:</b> ${esc(f.grund)}</div>`).join('');
     body = `
       <div class="nd-section">Gefunden</div>
       ${line('Neue Partien', a.neu.length, a.neu.length ? 'var(--acid)' : '')}
@@ -815,7 +815,7 @@ function _showImportPreview(filename){
     ${blattKopfHtml({ic:'hochladen', titel:'Wiederherstellen', unter:filename})}
     <div style="margin-top:14px">${body}</div>
     <p style="font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:14px">
-      Es wird nichts gelöscht und nichts überschrieben — nur fehlende Einträge werden ergänzt.
+      Nichts wird gelöscht oder überschrieben, nur fehlende Einträge kommen dazu.
       Danach berechnet die App die Rangliste neu.
     </p>
     <button class="btn" id="impApply" style="margin-top:14px"${canApply ? '' : ' disabled'}>

@@ -1,6 +1,6 @@
   /* ============ [§C10] HISTORY ============ */
   .mlist{display:flex;flex-direction:column;gap:7px}
-  .mrow{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;cursor:pointer;transition:background .15s;
+  .mrow{background:var(--surface);border:1px solid transparent;border-radius:var(--r);padding:12px 13px;cursor:pointer;transition:background .15s;
     display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
   .mrow:active{background:var(--surface2)}
   .mteam{display:flex;flex-direction:column;gap:9px;min-width:0}
@@ -11,9 +11,9 @@
   .mteam.won{color:var(--ink);font-weight:700} .mteam.lost{color:var(--muted);font-weight:500}
   .mteam.lost .av{opacity:.55}
   .mrow-m{display:flex;flex-direction:column;align-items:center;gap:5px}
-  .mrow-zeit{font-size:10px;color:var(--muted)}
+  .mrow-zeit{font-size:11.5px;color:var(--muted)}
   .mscore{font-family:'Archivo Black',sans-serif;font-size:18px;background:var(--bg2);
-    padding:4px 12px 8px;position:relative;border-radius:var(--r-xs);flex-shrink:0;color:var(--faint);border:1px solid var(--line)}
+    padding:4px 12px 8px;position:relative;border-radius:var(--r-xs);flex-shrink:0;color:var(--faint);border:1px solid transparent}
   /* Wie sich das Ergebnis teilt: hell der Anteil des Siegers. Ein knappes
      und ein klares Ergebnis sahen in der Liste gleich aus. */
   .mscore::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2.5px;border-radius:2px;
@@ -23,18 +23,18 @@
   .mtag{display:flex;align-items:baseline;gap:8px;padding:12px 2px 2px;font-size:12px}
   .mtag:first-child{padding-top:0}
   .mtag b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:13px;color:var(--ink)}
-  .mtag span{font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--muted)}
-  .mtag em{margin-left:auto;font-style:normal;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--faint)}
+  .mtag span{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .mtag em{margin-left:auto;font-style:normal;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
   /* Die Auszeichnungen eines Spielers unter seinem Namen. */
   .mrow-bd{display:flex;flex-wrap:wrap;gap:3px 4px;color:var(--muted)}
   .mteam.won .mrow-bd{color:var(--ink2)}
   .mteam.r .mrow-bd{justify-content:flex-end}
   .mteam-n .delta-v{font-size:11px;white-space:nowrap}
-  .tm-row{background:var(--surface);border:1px solid var(--tm-rand,var(--line));border-radius:var(--r);padding:13px 15px;display:block}
+  .tm-row{background:var(--surface);border:1px solid transparent;border-radius:var(--r);padding:13px 15px;display:block}
   .tm-zeile{display:flex;align-items:center;gap:12px}
   .tm-mitte{flex:1;min-width:0}
   .tm-name{font-family:'Archivo Black',sans-serif;font-size:14px;letter-spacing:-.01em;line-height:1.1}
-  .tm-bil{margin-top:4px;font-size:10.5px;color:var(--muted)}
+  .tm-bil{margin-top:4px;font-size:11.5px;color:var(--muted)}
   .tm-bar{display:flex;height:4px;margin-top:6px;border-radius:2px;overflow:hidden;background:rgba(240,86,106,.45)}
   .tm-bar i{display:block;height:100%;background:var(--acid);border-radius:2px 0 0 2px}
   .tm-wert{font-family:'Archivo Black',sans-serif;font-size:20px;line-height:1;flex-shrink:0}
@@ -51,7 +51,7 @@
   .sheet-bg.show{opacity:1;pointer-events:auto}
   .sheet{
   position:fixed;left:0;right:0;bottom:0;z-index:101;max-width:520px;margin:0 auto;
-  background:var(--bg2);border-radius:26px 26px 0 0;border:1px solid var(--line);border-bottom:none;
+  background:var(--bg2);border-radius:var(--r-gross) var(--r-gross) 0 0;border:1px solid transparent;border-bottom:none;
   padding:10px 20px calc(26px + var(--safe-bot));transform:translateY(100%);
   transition:transform .32s cubic-bezier(.2,.8,.2,1);max-height:88vh;overflow-x:hidden;overflow-y:auto;
   /* Über der Tastatur [§C27]: --tastatur ist ihre Höhe (_sheetTastatur).
@@ -99,16 +99,11 @@
      Wie die Leiste oben gleicht der negative Abstand den Innenabstand des
      Blatts aus, sonst stünde der Fuß über dessen Rand frei. Seitlich bleibt
      er im Innenabstand wie der Inhalt.
-     Der Fuß ist Glas, kein Band: hinter ihm stand ein Verlauf in der Farbe
-     des Blatts, der den Inhalt darunter fast ganz verdeckte, und ein Blatt
-     sah an dieser Stelle zu Ende aus, obwohl darunter noch drei Abschnitte
-     kamen. Jetzt ist die Leiste durchsichtig, und nur die Knöpfe tragen eine
-     halbdurchsichtige Fläche mit Unschärfe: man sieht den nächsten Abschnitt
-     unter ihnen weiterlaufen. Die Unschärfe liegt nur auf den Knöpfen, nicht
-     auf einem Band über die ganze Breite; so bleibt die Fläche, die beim
-     Scrollen in jedem Bild neu gerechnet wird, klein. Die Leiste selbst
-     nimmt keine Berührung an, damit der Inhalt zwischen den Knöpfen
-     erreichbar bleibt. */
+     Hinter den Knöpfen läuft der Inhalt in einem kurzen Verlauf aus
+     (19-leben.css) und bleibt gedämpft zu sehen: ein deckendes Band ließ ein
+     Blatt an dieser Stelle zu Ende aussehen, und ohne eines las man zwischen
+     zwei Knöpfen halbe Wörter weiter. Die Leiste selbst nimmt keine
+     Berührung an, damit der Inhalt zwischen den Knöpfen erreichbar bleibt. */
   .sheet-fuss,.sheet > .blatt-fuss:last-of-type{position:sticky;bottom:calc(-26px - var(--safe-bot));z-index:6;
     margin:6px 0 calc(-26px - var(--safe-bot));padding:22px 0 calc(14px + var(--safe-bot));
     background:none;pointer-events:none}
@@ -117,24 +112,6 @@
     margin:6px 0 -16px;padding:20px 0 14px;background:none;pointer-events:none}
   :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) :is(.btn,button,a){
     pointer-events:auto}
-  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn{
-    border-radius:999px;box-shadow:0 12px 28px -10px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.06) inset}
-  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) :is(.btn.ghost,.btn.gefahr){
-    background:color-mix(in srgb,var(--surface) 46%,transparent);
-    border-color:rgba(255,255,255,.12);color:var(--ink);
-    -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
-  /* Beim Hereinfahren ohne Glas (`_fensterFaehrt`): Safari zeichnete die
-     Unschärfe im skalierenden Fenster kurz versetzt, und die Knöpfe
-     klappten nach unten aus. */
-  :is(.sheet,.nd,.bp).faehrt :is(.sheet-fuss,.blatt-fuss) :is(.btn.ghost,.btn.gefahr){
-    -webkit-backdrop-filter:none;backdrop-filter:none}
-  /* Ohne Übergang: `.btn` gleitet in allem (`transition:.15s`), und das Glas
-     blendete dann beim Hereinfahren aus und danach wieder ein — eine
-     Bewegung der Unschärfe, genau das, was Safari versetzt zeichnet. */
-  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) :is(.btn.ghost,.btn.gefahr){
-    transition:transform .15s,background-color .15s,color .15s}
-  :is(.sheet-fuss,.sheet > .blatt-fuss:last-of-type,.nd > .blatt-fuss:last-of-type,.bp > .blatt-fuss:last-of-type) .btn.gefahr{
-    background:rgba(240,86,106,.18);color:var(--red)}
   /* Das Kreuz sieht aus wie jedes Kreuz (06-misc.css), hier steht nur sein Platz. */
   .sheet-zu{position:absolute;top:6px;right:0}
   /* Eine Aktion des Blatts (im Profil: Bearbeiten) steht links neben dem
@@ -143,7 +120,7 @@
      eckiger Knopf in der Karte darunter sah sie aus wie ein zweites,
      verrutschtes Kreuz. Fehlt oben das Kreuz, rückt sie an seinen Platz. */
   .sheet-aktion{position:absolute;top:6px;right:44px;width:34px;height:34px;padding:0;border-radius:50%;
-    border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--ink2);
+    border:1.5px solid transparent;background:rgba(255,255,255,.06);color:var(--ink2);
     display:grid;place-items:center;cursor:pointer;transition:background .15s ease,transform .15s ease}
   .sheet-aktion svg{width:15px;height:15px}
   .sheet-aktion:is(:hover,:focus-visible){background:rgba(255,255,255,.1);color:var(--ink)}
@@ -182,10 +159,10 @@
      deckenden Fläche wie der Titel; der Griff bleibt in der Mitte. In der
      Schrift des Tageskopfs, kleiner: man erkennt ihn als denselben Tag. */
   .sheet-tag{position:absolute;top:6px;left:0;max-width:calc(50% - 30px);height:34px;line-height:34px;
-    font-family:'Sometype Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s}
+    font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .16s;font-variant-numeric:tabular-nums}
   .sheet-tag b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:12px;color:var(--ink);
-    letter-spacing:.02em;text-transform:uppercase;margin-right:4px}
+    letter-spacing:0;text-transform:none;margin-right:4px}
   .sheet-leiste.tag-an::before,.sheet-leiste.tag-an::after{opacity:1}
   .sheet-leiste.tag-an .sheet-tag{opacity:1}
   /* Neben Aktion und Kreuz rechts bleibt der Titel in der Mitte und weicht beiden. */
@@ -202,19 +179,17 @@
     .sheet.sheet-nudge,.sheet-grab.grab-pulse{animation:none}
   }
   .sheet h3{font-family:'Archivo Black',sans-serif;font-size:23px;letter-spacing:-.02em}
-  .sheet-sub{text-wrap:balance;color:var(--muted);font-size:12px;margin-top:3px;font-family:'Sometype Mono',monospace}
+  .sheet-sub{text-wrap:balance;color:var(--muted);font-size:12px;margin-top:3px;font-family:'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
   .ring{position:relative;width:54px;height:54px;margin:0 auto 6px}
 
   /* Der Kopf eines Abschnitts, in Reiter, Blatt, Profil, Rückblick und Story
-     derselbe [§C27]: Mono in Versalien, davor ein Zeichen oder Punkt, dahinter
-     eine Linie, die ausläuft. Es waren neun Fassungen mit vier Sperrungen,
+     derselbe [§C27], davor ein Zeichen oder Punkt; Größe und Schrift setzt
+     18-stil.css [§C46]. Es waren neun Fassungen mit vier Sperrungen,
      drei Größen und Linien darunter, daneben oder gar nicht. Eine Farbe trägt
      ein Kopf nur, wenn sie etwas sagt (Klasse, Rang). */
   .blatt-abschn,.pp-sec-title,.rcp-section,.nd-section,.aw-sect,.cfg-section-title,.st-sec,.mini-label:not(.legende){
-    display:flex;align-items:center;gap:8px;font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
-    line-height:1.4;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-  .blatt-abschn::after,.pp-sec-title::after,.rcp-section::after,.nd-section::after,.aw-sect::after,.cfg-section-title::after,.st-sec::after,.mini-label:not(.legende)::after{
-    content:"";flex:1 1 14px;min-width:14px;height:1px;background:linear-gradient(90deg,var(--abschn-linie,var(--line2)),transparent)}
+    display:flex;align-items:center;gap:8px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;font-weight:700;
+    line-height:1.4;letter-spacing:0;text-transform:none;color:var(--muted);font-variant-numeric:tabular-nums}
   .blatt-abschn{margin:18px 2px 9px}
   .blatt-abschn .ic{font-size:13px;color:var(--faint)}
   /* Der Titel bricht nicht: neben einer langen Zahl stand „Die
@@ -226,7 +201,7 @@
     padding:8px 10px calc(8px + var(--safe-bot));
     /* Ohne `backdrop-filter`, aus demselben Grund wie die Kopfleiste. */
     background:linear-gradient(0deg,var(--bg) 70%,rgba(10,12,11,.94) 90%,rgba(10,12,11,.6));
-    display:flex;gap:2px;border-top:1px solid var(--line)}
+    display:flex;gap:2px;border-top:1px solid var(--haar)}
   .botnav button{flex:1;background:none;border:none;cursor:pointer;padding:7px 2px;border-radius:var(--r-sm);
     display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);transition:.18s;position:relative}
   /* Das Zeichen des gewählten Reiters sitzt in einer Pille. Der gewählte
@@ -235,7 +210,7 @@
      Farbe des Bedienens. */
   .botnav button .ic{width:52px;height:28px;border-radius:999px;display:grid;place-items:center}
   .botnav button .ic svg{width:21px;height:21px;--strich:1.75}
-  .botnav button .lb{font-size:9.5px;font-weight:600;letter-spacing:.01em}
+  .botnav button .lb{font-size:11px;font-weight:600;letter-spacing:0}
   .botnav button.on{color:var(--acid)}
   .botnav button:active{transform:scale(.9)}
   /* Es ist EINE Pille, die gleitet (`.nav-schlitten`, `_navSchlitten`)
@@ -247,7 +222,7 @@
   .nav-schlitten{position:absolute;z-index:-1;top:15px;left:10px;height:28px;width:calc((100% - 28px) / 5);
     pointer-events:none;will-change:transform;transition:opacity .2s}
   .nav-schlitten::before{content:"";position:absolute;left:50%;top:0;width:52px;height:28px;margin-left:-26px;border-radius:999px;
-    background:rgba(190,242,100,.12);box-shadow:inset 0 0 0 1px rgba(190,242,100,.32),0 0 16px -2px rgba(190,242,100,.38)}
+    background:rgba(190,242,100,.12);box-shadow:inset 0 0 0 1px rgba(190,242,100,.32)}
   @keyframes reiterStoss{0%{transform:scale(.78)}60%{transform:scale(1.1)}100%{transform:none}}
   @media(prefers-reduced-motion:no-preference){
     .botnav button.on .ic svg{animation:reiterStoss .28s cubic-bezier(.2,1.4,.4,1)}}
@@ -256,7 +231,7 @@
   .fab{position:fixed;z-index:55;right:max(18px,calc(50% - 260px + 18px));
     bottom:calc(86px + var(--safe-bot));width:58px;height:58px;border-radius:var(--r);
     background:linear-gradient(135deg,var(--acid),var(--acid2));border:none;cursor:pointer;
-    display:grid;place-items:center;box-shadow:var(--shadow-acid),0 0 0 5px rgba(190,242,100,.08);
+    display:grid;place-items:center;
     transition:transform .26s cubic-bezier(.3,0,.2,1);color:var(--acid-deep)}
   .fab:active{transform:scale(.9) rotate(90deg)}
   @media(prefers-reduced-motion:reduce){.fab{transition:none}}
@@ -269,17 +244,17 @@
     transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
     display:flex;align-items:center;gap:10px;width:max-content;max-width:min(92vw,420px);
     background:rgba(26,34,29,.97);color:var(--ink);padding:9px 14px 9px 9px;border-radius:var(--r-sm);
-    border:1px solid var(--line2);box-shadow:0 14px 40px -10px rgba(0,0,0,.9);
+    border:1px solid transparent;box-shadow:0 14px 40px -10px rgba(0,0,0,.9);
     transition:opacity .3s,transform .3s}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .toast.mit-akt.show{pointer-events:auto}
-  .toast.err{border-color:rgba(240,86,106,.45)}
-  .toast.ok{border-color:rgba(190,242,100,.35)}
+  .toast.err{border-color:transparent}
+  .toast.ok{border-color:transparent}
   .toast-tx{display:flex;flex-direction:column;min-width:0;line-height:1.3}
   .toast-tx b{font-size:13px;font-weight:700}
   .toast-tx span{font-size:11.5px;color:var(--muted)}
   .toast-akt{margin-left:6px;flex-shrink:0;font:700 12px 'Space Grotesk',system-ui,sans-serif;color:var(--acid);
-    background:rgba(190,242,100,.1);border:1px solid rgba(190,242,100,.3);border-radius:var(--r-xs);padding:7px 10px;cursor:pointer}
+    background:rgba(190,242,100,.1);border:1px solid transparent;border-radius:var(--r-xs);padding:7px 10px;cursor:pointer}
 
   /* Die Bestätigung: über allem, auch über einem offenen Blatt. */
   /* Mittig im Teil über der Tastatur [§C27]: mit `inset:0` allein stand ein
@@ -287,7 +262,7 @@
   .dlg-bg{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:20px 20px calc(20px + var(--tastatur,0px));
     background:rgba(0,0,0,.6);opacity:0;transition:opacity .2s}
   .dlg-bg.show{opacity:1}
-  .dlg{width:100%;max-width:340px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r);
+  .dlg{width:100%;max-width:340px;background:var(--surface);border:1px solid transparent;border-radius:var(--r);
     padding:20px 18px 18px;text-align:center;box-shadow:0 30px 60px -20px #000;
     transform:scale(.96);transition:transform .2s}
   .dlg-bg.show .dlg{transform:scale(1)}
@@ -297,14 +272,14 @@
   .dlg-fehler{font-size:12px;color:var(--red);min-height:18px;margin-top:6px}
   .dlg .blatt-fuss{margin-top:16px}
   .dlg .dlg-fehler + .blatt-fuss{margin-top:6px}
-  .btn.gefahr{background:rgba(240,86,106,.14);color:var(--red);border:1px solid rgba(240,86,106,.4)}
+  .btn.gefahr{background:rgba(240,86,106,.14);color:var(--red);border:1px solid transparent}
 
   /* ─── Achievement-Toast: gestapelt über dem normalen Toast, mit Badge-Icon ─── */
   .ach-toast{position:fixed;left:50%;bottom:calc(160px + var(--safe-bot));z-index:201;
     transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
     display:flex;align-items:center;gap:12px;
     background:linear-gradient(135deg,rgba(190,242,100,.14),rgba(247,207,74,.08) 60%,var(--surface) 100%);
-    border:1px solid rgba(190,242,100,.45);
+    border:1px solid transparent;
     padding:11px 14px 11px 11px;border-radius:var(--r-sm);
     box-shadow:0 8px 24px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);
     max-width:88vw;min-width:240px;transition:.35s cubic-bezier(.16,1,.3,1)}
@@ -313,22 +288,22 @@
     background:rgba(190,242,100,.16);display:grid;place-items:center;
     color:var(--acid);flex-shrink:0;font-size:22px;line-height:1;
     /* Schein ohne `filter`. */
-    box-shadow:0 2px 8px -1px rgba(190,242,100,.3)}
+    box-shadow:none}
   .ach-toast-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;--strich:1.75;stroke-linecap:round;stroke-linejoin:round}
   .ach-toast-text{flex:1;min-width:0}
-  .ach-toast-cat{font-size:9px;text-transform:uppercase;letter-spacing:.14em;
-    color:var(--acid);font-family:'Sometype Mono',monospace;font-weight:700;line-height:1}
+  .ach-toast-cat{font-size:11px;text-transform:none;letter-spacing:0;
+    color:var(--acid);font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
   .ach-toast-name{font-size:13px;font-weight:700;line-height:1.2;margin-top:3px;
     color:var(--ink);letter-spacing:-.01em}
-  .ach-toast-sub{font-size:10px;color:var(--muted);font-family:'Sometype Mono',monospace;
-    margin-top:3px;letter-spacing:.02em}
+  .ach-toast-sub{font-size:11.5px;color:var(--muted);font-family:'Space Grotesk',system-ui,sans-serif;
+    margin-top:3px;letter-spacing:0;font-variant-numeric:tabular-nums}
 
   /* ── Kopf, Fuß und Bühne eines Blatts [§C27] ─────────────────────── */
   .blatt-kopf{display:flex;align-items:center;gap:12px;padding:2px 44px 14px 0;
-    border-bottom:1px solid var(--line);margin-bottom:4px}
+    border-bottom:1px solid var(--haar);margin-bottom:4px}
   .blatt-kopf h3{font-size:20px;line-height:1.12}
   .blatt-kopf-t{min-width:0}
-  .blatt-kopf .sheet-sub{text-transform:uppercase;letter-spacing:.08em;font-size:10.5px;margin-top:5px}
+  .blatt-kopf .sheet-sub{text-transform:none;letter-spacing:0;font-size:11.5px;margin-top:5px}
   /* Zwei Knöpfe teilen sich die Zeile; ein langer nimmt sich, was er
      braucht, und passen beide nicht, steht der zweite darunter. In zwei
      gleichen Hälften brach „Zum Saison-Rückblick" um, sein Zeichen klebte
@@ -340,37 +315,37 @@
   .buehne{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;
     padding:14px 10px 12px;border-radius:var(--r);margin-top:14px;
     background:radial-gradient(90% 120% at 20% 0%,rgba(190,242,100,.08),transparent 60%),var(--surface);
-    border:1px solid var(--line)}
+    border:1px solid transparent}
   .buehne-s{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0;cursor:pointer}
   .buehne-s.nied{opacity:.6}
-  .buehne-marke{height:10px;font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;
-    letter-spacing:.16em;text-transform:uppercase;color:var(--acid)}
+  .buehne-marke{height:10px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:10.5px;font-weight:700;
+    letter-spacing:0;text-transform:none;color:var(--acid);font-variant-numeric:tabular-nums}
   .buehne-paar{display:flex}
   .buehne-paar .av{--av:36px}
   .buehne-paar .av + .av{margin-left:var(--duo)}
   .buehne-n{font-size:12px;font-weight:600;color:var(--ink);line-height:1.25;overflow-wrap:anywhere}
   .buehne-stand{font-family:'Archivo Black',sans-serif;font-size:38px;line-height:1;letter-spacing:-.03em;white-space:nowrap}
   .buehne-stand i{font-style:normal;color:var(--faint);margin:0 1px}
-  .buehne-zeile{grid-column:1 / -1;text-align:center;text-wrap:balance;font-size:10.5px;color:var(--muted);margin-top:4px}
+  .buehne-zeile{grid-column:1 / -1;text-align:center;text-wrap:balance;font-size:11.5px;color:var(--muted);margin-top:4px}
   /* Fließtext eines Abschnitts, etwa „So wird gewertet". */
   .blatt-text{font-size:13px;color:var(--ink2);line-height:1.55;padding:0 2px}
   /* Die Regel auf Abruf [§C45]: eine Zeile am Ende des Blatts, die
      aufklappt. Der Pfeil dreht sich nur, er wartet auf nichts [§C43]. */
-  .bl-regel{margin:18px 0 4px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+  .bl-regel{margin:18px 0 4px;border:1px solid transparent;border-radius:var(--r-sm);background:var(--surface)}
   .bl-regel summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 14px;
     font-size:13px;font-weight:600;color:var(--ink2);cursor:pointer}
   .bl-regel summary::-webkit-details-marker{display:none}
   .bl-regel summary .svg-ic,.bl-regel summary svg{width:15px;height:15px;color:var(--muted);flex:0 0 auto}
   .bl-regel summary::after{content:"";margin-left:auto;width:7px;height:7px;flex:0 0 auto;
-    border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+    border-right:1px solid var(--haar);border-bottom:1px solid var(--haar);
     transform:translateY(-2px) rotate(45deg);transition:transform .15s}
   .bl-regel[open] summary::after{transform:translateY(2px) rotate(-135deg)}
   .bl-regel-in{padding:0 14px 13px;font-size:13px;line-height:1.55;color:var(--ink2)}
   .bl-regel-in p{margin:0 0 8px}
   .bl-regel-in dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:10px 0 0;
-    padding-top:10px;border-top:1px solid var(--line)}
+    padding-top:10px;border-top:1px solid var(--haar)}
   .bl-regel-in dl:first-child{margin-top:0;padding-top:0;border-top:0}
-  .bl-regel-in dt{font:700 9.5px/1.9 'Sometype Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .bl-regel-in dt{font:700 9.5px/1.9 'Space Grotesk',system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--muted);font-variant-numeric:tabular-nums}
   .bl-regel-in dd{margin:0;font-size:12.5px;color:var(--ink2)}
   .bl-regel-in dd b{color:var(--gold);font-weight:800}
   .bl-regel-in dd small{display:block;font-size:11px;color:var(--muted);margin-top:2px}

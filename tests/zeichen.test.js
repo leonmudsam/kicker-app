@@ -1234,6 +1234,8 @@ const ok = (c, msg, det) => {
           const tn = [...e.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
           if(tn.length !== 1 || [...e.children].some(c => c.textContent.trim())) return;
           let t = tn[0].textContent.trim(); if(t.length > 3 || !sicht(e)) return;
+          // Das Datum im Kalender steht in der Ecke, wie in jedem Kalender.
+          if(e.closest('.rcp-kal-t')) return;
           const s = getComputedStyle(e); if(s.textTransform === 'uppercase') t = t.toUpperCase();
           const range = document.createRange(); range.selectNodeContents(tn[0]); const lr = range.getBoundingClientRect();
           const k = parseFloat(s.fontSize) / 200;
@@ -1520,9 +1522,6 @@ const ok = (c, msg, det) => {
       for(const [n, auf, sc] of FUSS){
         await lh.K(`closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};0`);
         await lh.page.waitForTimeout(800);
-        // Solange das Fenster fährt, trägt der Fuß kein Glas (`faehrt`): unter
-        // Last dauerte das länger als 800 ms, und die Knöpfe galten als deckend.
-        for(let i = 0; i < 40 && await lh.page.evaluate(sc => { const c = document.querySelector(sc); return !!c && c.classList.contains('faehrt'); }, sc); i++) await lh.page.waitForTimeout(100);
         for(const anteil of [0, .5]){
           const f = await lh.page.evaluate(([sc, anteil]) => {
             const c = document.querySelector(sc), bg = c && c.closest('.sheet-bg, .nd-bg, .bp-bg');
@@ -1538,14 +1537,14 @@ const ok = (c, msg, det) => {
             const hs = k.map(b => b.getBoundingClientRect().height);
             const hoch = Math.max(...hs) - Math.min(...hs) > 1 || Math.max(...hs) > 64 || k.some(b => b.scrollWidth > b.clientWidth + 1)
               ? k.map((b, i) => (b.textContent.trim() || 'Kreuz') + ' ' + Math.round(hs[i])) : [];
-            // Der Fuß ist Glas: hinter ihm steht kein Band, und ein Knopf ohne
-            // eigene Farbe lässt den Inhalt darunter durchscheinen. Ein
-            // deckender Verlauf ließ das Blatt an dieser Stelle zu Ende
-            // aussehen, obwohl darunter noch Abschnitte kamen.
+            // Die Knöpfe sind deckend und ohne Unschärfe; hinter ihnen dämpft ein
+            // kurzer Verlauf den Inhalt, ohne ihn zu verdecken. Ein deckender ließ
+            // das Blatt an dieser Stelle zu Ende aussehen, obwohl darunter noch
+            // Abschnitte kamen; ohne ihn las man zwischen den Knöpfen halbe Wörter.
             const fs = getComputedStyle(fu), alpha = c => { if(c === 'transparent') return 0; let m = c.match(/\/\s*([\d.]+)(%?)\s*\)\s*$/); if(m) return m[2] ? m[1] / 100 : +m[1]; m = c.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)/); return m ? +m[1] : 1; };
-            const band = fs.backgroundImage !== 'none' || alpha(fs.backgroundColor) > 0 ? 'Band hinter dem Fuß' : '';
-            const dicht = k.filter(b => /ghost|gefahr/.test(b.className)).filter(b => { const bs = getComputedStyle(b);
-              return alpha(bs.backgroundColor) > .7 || !/blur/.test(bs.backdropFilter || bs.webkitBackdropFilter || ''); })
+            const vb = getComputedStyle(fu, '::before').backgroundImage, dämpft = [...vb.matchAll(/(?:\/ |, )(0\.\d+)\)/g)].map(m => +m[1]).some(x => x > .7 && x < .95);
+            const band = fs.backgroundImage !== 'none' || alpha(fs.backgroundColor) > 0 ? 'Band hinter dem Fuß' : !dämpft ? 'kein Verlauf hinter dem Fuß: ' + vb : '';
+            const dicht = k.filter(b => { const bs = getComputedStyle(b); return alpha(bs.backgroundColor) < 1 || bs.backdropFilter !== 'none'; })
               .map(b => b.textContent.trim() || 'Kreuz');
             // Das Randlicht eines Fensters läuft über dem Fuß: darunter brach es dort ab.
             let unter = '';
@@ -1557,7 +1556,7 @@ const ok = (c, msg, det) => {
             return {zwei:k.length === 2 && k[1] === zuK && k[1].textContent.trim() === 'Schließen', f:[
               zuK && k.length > 2 ? 'mehr als ein Weg neben Schließen: ' + k.map(b => b.textContent.trim() || 'Kreuz').join(', ') : '',
               aus.length ? 'verdeckt: ' + aus.join(', ') : '', hoch.length ? 'ungleich oder abgeschnitten: ' + hoch.join(', ') : '',
-              band, unter, dicht.length ? 'deckender Knopf: ' + dicht.join(', ') : '',
+              band, unter, dicht.length ? 'durchscheinender Knopf: ' + dicht.join(', ') : '',
               // Trägt der Fuß den Weg hinaus, steht oben kein zweites Kreuz.
               fu.querySelector('[data-zu]') && [...c.querySelectorAll('.sheet-zu')].some(x => x.getClientRects().length) ? 'Kreuz oben und Schließen unten' : '',
               // Eine Story behält ihr Kreuz oben rechts, auch über „Schließen“.
@@ -1666,22 +1665,18 @@ const ok = (c, msg, det) => {
         'Der Stift des Profils steht in der Leiste links neben dem Kreuz, rund, gleich groß und auf gleicher Höhe, und öffnet das Bearbeiten',
         JSON.stringify({akt, aktBearb}));
       await lh.K(`closeSheet(true);0`);
-      // ── Beim Hereinfahren trägt der Fuß kein Glas ────────────────────
+      // ── Der Fuß trägt nie Glas ───────────────────────────────────────
       // Safari zeichnete die Unschärfe der Knöpfe im skalierenden Popover kurz
       // versetzt: die Knöpfe klappten beim Öffnen nach unten aus [§C43].
       const glas = async auf => { await lh.K(`(()=>{closeSheet(true);try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};${auf};return 0})()`);
-        const sofort = await lh.page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
+        const sieh = () => lh.page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
           return b ? getComputedStyle(b).backdropFilter : 'kein Knopf'; });
-        // Bis das Fenster steht, nicht eine feste Zeit: auf einer belegten
-        // Maschine waren 600 ms zu kurz.
-        await lh.page.waitForFunction(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost'); return b && getComputedStyle(b).backdropFilter !== 'none'; }, null, {timeout:5000}).catch(() => {});
-        const dann = await lh.page.evaluate(() => { const b = document.querySelector('.bp-bg.show > #bp > .blatt-fuss:last-of-type .btn.ghost, .nd-bg.show > #nd > .blatt-fuss:last-of-type .btn.ghost');
-          return b ? getComputedStyle(b).backdropFilter : 'kein Knopf'; });
-        return {sofort, dann}; };
+        const sofort = await sieh(); await lh.page.waitForTimeout(600);
+        return {sofort, dann:await sieh()}; };
       const glasBp = await glas(`showBadgePopover(BADGES[0].id, players[0].id)`);
       const glasNd = await glas(`openNewsDetail(getStoriesCache()[0].id)`);
-      ok([glasBp, glasNd].every(g => g.sofort === 'none' && /blur/.test(g.dann)),
-        'Beim Öffnen von Popover und Story trägt der Fuß noch kein Glas, sobald das Fenster steht, trägt er es',
+      ok([glasBp, glasNd].every(g => g.sofort === 'none' && g.dann === 'none'),
+        'Der Fuß von Popover und Story trägt beim Öffnen und danach kein Glas',
         JSON.stringify({glasBp, glasNd}));
       await lh.K(`(()=>{try{closeNewsDetail()}catch(e){};try{closeBadgePopover()}catch(e){};return 0})()`);
     } finally { await lh.browser.close(); }

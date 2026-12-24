@@ -9,25 +9,36 @@
    *  setzen — und in der Landkarte eintragen.
    * ════════════════════════════════════════════════════════════════════════ */
   :root{
-    --bg:#0a0c0b; --bg2:#0f1311; --surface:#141a16; --surface2:#1a221d;
-    --surface3:#222b25; --line:#28332b; --line2:#34423a;
-    --ink:#eef3ef; --ink2:#b9c4bd; --muted:#717f76; --faint:#4a554e;
+    --bg:#070B09; --bg2:#0D130F; --surface:#121B16; --surface2:#19251E;
+    --surface3:#223229; --line:#24342B; --line2:#2F4338;
+    --ink:#F3F8F4; --ink2:#BAC8BF; --muted:#84958A; --faint:#5B6B61;
     --acid:#BEF264; --acid2:#A3E635; --acid-deep:#1A2E08;
     --orange:#ff7849; --blue:#56b4e8; --red:#f0566a; --gold:#f7cf4a; --purple:#a78bfa;
     /* Dieselben Farben als drei Zahlen, für alles, was durchscheint. */
     --acid-rgb:190,242,100; --red-rgb:240,86,106; --gold-rgb:247,207,74; --purple-rgb:167,139,250;
     /* Die Bühne der Zeichnungen [§C33]: dunkler als die Karte. */
-    --buehne:#0d1210;
+    --buehne:#0B110D;
     /* Die drei Metalle [§C26]. Platz 1, 2, 3 tragen sie überall gleich —
        Rangliste, Podeste, Medaillen, Recap. Vorher stand Silber an fünf
        Stellen in vier Tönen und --bronze war gar nicht erst definiert. */
     --silber:#C2C9D0; --bronze:#C08457;
-    /* Die Eckenleiter [§C27]: Karte über die ganze Breite und Fenster, Kachel
-       und Feld, kleine Fläche in einer Kachel, Marke. Ein Knopf ist eine
+    /* Die Eckenleiter [§C27]: Fenster, Bühne und untere Leiste, Karte über die
+       ganze Breite, Kachel und Feld, kleine Fläche in einer Kachel, Marke. Ein Knopf ist eine
        Pille (999px). Die Rundungen standen als Zahl an 180 Stellen in elf
        Werten zwischen 7 und 24 px, und zwei Karten untereinander hatten
        verschiedene Ecken. Darunter (bis 6 px) sind es Balken und Striche. */
-    --r:18px; --r-sm:14px; --r-xs:10px; --r-chip:6px;
+    --r-gross:28px; --r:22px; --r-sm:16px; --r-xs:12px; --r-chip:8px;
+    /* Eine Fläche trägt kein Kästchen aus Linien [§C46]: die Haarlinie trennt
+       zwei Zeilen derselben Tafel, das Licht an der Oberkante hebt eine Karte
+       vom Grund ab, `--feld` ist, worin man tippt oder wählt. */
+    --haar:rgba(255,255,255,.07); --feld:rgba(255,255,255,.045); --feld2:rgba(255,255,255,.09);
+    --licht:inset 0 1px 0 rgba(255,255,255,.085),0 16px 28px -24px rgba(0,0,0,.95);
+    --schweb:0 14px 34px -12px rgba(0,0,0,.75);
+    /* Der Schein hinter der Kopfleiste, in der zweiten Farbe der Liga. */
+    --schein:rgba(120,170,70,.13);
+    /* Drei Längen, eine Kurve, dazu eine mit kleiner Feder [§C43]. */
+    --kurz:.16s; --mittel:.28s; --lang:.56s;
+    --ease:cubic-bezier(.2,.8,.2,1); --feder:cubic-bezier(.3,1.42,.5,1);
     /* Zwei Gesichter eines Duos stehen nebeneinander, nie aufeinander. */
     --duo:3px;
     /* Die Strichstärke der Zeichen [§C27]. Sie stand an 78 Stellen und in
@@ -37,10 +48,12 @@
     --strich:2;
     --safe-top:env(safe-area-inset-top,0px);
     --safe-bot:env(safe-area-inset-bottom,0px);
-    --shadow:0 12px 40px -8px rgba(0,0,0,.6);
-    --shadow-acid:0 8px 28px -6px rgba(190,242,100,.35);
+    --shadow:0 18px 48px -12px rgba(0,0,0,.6);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  /* Keine der beiden Schriften hat einen schrägen Schnitt; der Browser
+     verzerrte sonst den geraden, etwa den Doppelpunkt eines Stands. */
+  i,em{font-style:normal}
   /* Knöpfe reagieren ohne Doppeltipp-Zoom-Geste. Nur die Bedienfläche,
      nicht die Seite: natives Scrollen und Zwei-Finger-Zoom bleiben frei. */
   button,[role="button"]{touch-action:manipulation}
@@ -60,17 +73,13 @@
   body{
     font-family:'Space Grotesk',system-ui,sans-serif;
     background:var(--bg); color:var(--ink);
-    min-height:100vh; line-height:1.45;
+    min-height:100vh; line-height:1.45; letter-spacing:-.003em;
     -webkit-font-smoothing:antialiased;
     text-rendering:optimizeLegibility;
   }
-  /* ambient glow */
-  body::before{
-    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-    background:
-      radial-gradient(700px circle at 85% -5%,rgba(190,242,100,.07),transparent 55%),
-      radial-gradient(600px circle at 10% 105%,rgba(255,120,73,.055),transparent 55%);
-  }
-  .num{font-family:'Sometype Mono',monospace;font-variant-numeric:tabular-nums}
+  /* Der Schein hinter der Kopfleiste, in der zweiten Farbe der Liga. */
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(120% 420px at 50% -120px,var(--schein),transparent 70%)}
+  .num{font-family:'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
   .display{font-family:'Archivo Black',sans-serif;letter-spacing:-.02em}
 

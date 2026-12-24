@@ -3897,7 +3897,7 @@ const _tagSchluss = _schlussAm(FIXED, `
     potd:q.some(y => y.id === 'potd' && y.p > 0),
     gewoehnlich:roh.filter(x => (x.dataRef||{}).type === 'ehrung' && x.dataRef.periode === 'tag')
       .some(x => (x.dataRef.spieler || []).some(y => y.posten.some(z => z.klasse === 'common'))),
-    karte:/nf-ehrung-kp nf-ehrung-zr zr-tag/.test(html) && /EHRUNG DES TAGES/.test(html) && /szk-(ehvorn|stapel)/.test(html),
+    karte:/nf-ehrung-kp nf-ehrung-zr zr-tag/.test(html) && /Ehrung des Tages/.test(html) && /szk-(ehvorn|stapel)/.test(html),
     blatt:/Wer was geholt hat/.test(blatt) && /class="eh-p"/.test(blatt),
     // Der Spieler des Tages zeigt seinen Tag und nicht die Auszeichnungen.
     ohne:!!p && !p.dataRef.ehrung && !/szk-(ehvorn|stapel)|Auszeichnungen für|class="eh-p"/.test(pk + pb),
@@ -4032,7 +4032,7 @@ const _wocheSchluss = _schlussAm(new RealDate(2026, 7, 4, 8, 0, 0).getTime(), `
     balken:/nf-brk/.test(e ? _newsCardHtmlM2(e, false, false, '') : ''),
     kopf:/<div class="eh-ts-k">Am Ende der Woche<\\/div>/.test(e ? _newsCardHtmlM2(e, false, false, '') : ''),
     grund:(((e ? _newsCardHtmlM2(e, false, false, '') : '').match(/<div class="nf-sam-z nf-sam-legendaer hoch">[^]*?<span>([^]*?)<\\/span><b class="nf-sam-kl">Legendär<\\/b>/) || [])[1] || '').replace(/<[^>]+>/g, ''),
-    gold:/nf-ehrung-zr zr-woche/.test(e ? _newsCardHtmlM2(e, false, false, '') : '') && /EHRUNG DER WOCHE/.test(e ? _newsCardHtmlM2(e, false, false, '') : ''),
+    gold:/nf-ehrung-zr zr-woche/.test(e ? _newsCardHtmlM2(e, false, false, '') : '') && /Ehrung der Woche/.test(e ? _newsCardHtmlM2(e, false, false, '') : ''),
     runden:roh.filter(x => (x.dataRef||{}).type === 'ehrung' && !x.dataRef.periode).length};`);
 ok(_wocheSchluss.sammler && _wocheSchluss.potw && _wocheSchluss.zr === 'Geholt vom\u00a027.07. bis\u00a002.08.',
    'die Ehrung der Woche bis 02.08. nennt Julians Award-Sammler, legendaer, den Spieler der Woche und die Woche', JSON.stringify(_wocheSchluss));
@@ -4288,7 +4288,7 @@ const _monatSchluss = _schlussAm(new RealDate(2026, 7, 1, 12, 0, 0).getTime(), `
     zahl:d.zahl, rck, zr:z.vor + ' ' + z.wann,
     gleich:!!e && !!m && new Date(e.when).getTime() === new Date(m.when).getTime(),
     darunter:!!e && !!m && folgen.every(f => f.indexOf(e.id) === f.indexOf(m.id) + 1),
-    karte:/nf-ehrung-zr zr-monat/.test(html) && /EHRUNG DES MONATS/.test(html) && /szk-(ehvorn|stapel)/.test(html) && /class="sz-w/.test(html)
+    karte:/nf-ehrung-zr zr-monat/.test(html) && /Ehrung des Monats/.test(html) && /szk-(ehvorn|stapel)/.test(html) && /class="sz-w/.test(html)
       && !/class="eh-s"/.test(html),
     brk:!!e && _isBreaking(e), recapOhne:!!m && !m.dataRef.abschluss && !/nf-abs/.test(_newsCardHtmlM2(m, false, false, ''))};`);
 ok(_monatSchluss.untouchable === [_L, _M].sort().join(',') && _monatSchluss.meister && _monatSchluss.vize && _monatSchluss.team === 2,
@@ -4346,7 +4346,7 @@ const _groesserMonat = _schlussAm(new RealDate(2026, 6, 1, 12, 0, 0).getTime(), 
   const tag = _ehrungDesTages(new Date(2026, 5, 30, 23, 59).getTime());
   const im = (pid, id) => (((e ? e.dataRef.spieler : []).find(x => x.pid === pid) || {}).posten || []).find(q => q.id === id);
   return {potd:!!p, leer:!!p && !p.dataRef.ehrung, wo:p && p.dataRef.ehrungIn,
-    brk:!!p && _isBreaking(p), karte:p ? /szk-(ehvorn|stapel)|EHRUNG DES TAGES/.test(_newsCardHtmlM2(p, false, false, '')) : true,
+    brk:!!p && _isBreaking(p), karte:p ? /szk-(ehvorn|stapel)|Ehrung des Tages/.test(_newsCardHtmlM2(p, false, false, '')) : true,
     blatt:p ? /Die Ehrung des Tages|Wer was geholt hat/.test(String((_ndPotdBlatt(p) || {}).mitte || '')) : true,
     tag:tag.reduce((n, x) => n + x.posten.length, 0), monat:!!e,
     fehlt:tag.flatMap(x => x.posten.filter(q => { const m = im(x.pid, q.id); return !m || m.mal < q.mal; }).map(q => pname(x.pid) + ' ' + q.id)),
@@ -4472,7 +4472,7 @@ const _tagOhne = _schlussAm(new RealDate(2026, 5, 16, 8, 0, 0).getTime(), `
   const tagIds = st.filter(x => tagKey(x.when) === tg && ((x.dataRef||{}).type === 'ehrung' || (x.dataRef||{}).type === 'elo_swing')).map(x => x.id);
   return {eine:tagIds.length === 1 && tagIds[0] === karte.id, ids:tagIds, gegen:!!k.dataRef.gegenstueck && /class="nf-gegen"/.test(html) && /Der härteste Tag/.test(blatt),
     mit:['ehrung_alt_runde', swing.id].every(id => (k.dataRef.memberIds || []).includes(id)),
-    rubrik:/EHRUNG DES TAGES/.test(html) && /szk-(ehvorn|stapel)/.test(html), brk:_isBreaking(k)};`);
+    rubrik:/Ehrung des Tages/.test(html) && /szk-(ehvorn|stapel)/.test(html), brk:_isBreaking(k)};`);
 ok(_tagOhne.eine && _tagOhne.gegen && _tagOhne.mit && _tagOhne.rubrik && !_tagOhne.brk,
    'ein Tag ohne Spieler des Tages hat eine Karte: die Ehrung des Tages mit dem härtesten Tag und den Ehrungen seiner Runden', JSON.stringify(_tagOhne));
 

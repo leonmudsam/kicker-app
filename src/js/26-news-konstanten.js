@@ -63,21 +63,21 @@ const NEWS_CATEGORIES = {
 // Karten tragen noch das alte.
 const NEWS_WOCHE_IC = {blowout:'explosion', upset:'underdog'};
 const NEWS_AMBIENT_STIL = {
-  liga:         {label:'LIGA IN ZAHLEN',    ton:'liga'},
-  persoenlich:  {label:'SPIELER IM FOKUS',  ton:'persoenlich'},
-  form:         {label:'DIE FORMKURVE',     ton:'form'},
+  liga:         {label:'Liga in Zahlen',    ton:'liga'},
+  persoenlich:  {label:'Spieler im Fokus',  ton:'persoenlich'},
+  form:         {label:'Die Formkurve',     ton:'form'},
   // Wann und wonach jemand gewinnt: die Stelle im Spieltag, der Wochentag,
   // nach Siegen und nach Niederlagen. Eine eigene Rubrik, damit die Sperre
   // der Rubrik davor nie zwei davon hintereinander zieht.
-  gewohnheit:   {label:'GEWOHNHEITEN',      ton:'persoenlich'},
-  duell:        {label:'DUELL IN ZAHLEN',   ton:'duell'},
-  laufbahn:     {label:'AUS DER LAUFBAHN',  ton:'laufbahn'},
-  chronik:      {label:'AUS DER CHRONIK',   ton:'chronik'},
-  auszeichnung: {label:'AUSZEICHNUNGEN',    ton:'auszeichnung'},
+  gewohnheit:   {label:'Gewohnheiten',      ton:'persoenlich'},
+  duell:        {label:'Duell in Zahlen',   ton:'duell'},
+  laufbahn:     {label:'Aus der Laufbahn',  ton:'laufbahn'},
+  chronik:      {label:'Aus der Chronik',   ton:'chronik'},
+  auszeichnung: {label:'Auszeichnungen',    ton:'auszeichnung'},
   // Ein Duo ist kein Spieler im Fokus: die Chemie zweier stand unter dieser
   // Aufschrift und nannte zwei. Gespeicherte Karten mit `persoenlich`
   // behalten ihre Rubrik [§C33].
-  duo:          {label:'DUO IM FOKUS',      ton:'duo'},
+  duo:          {label:'Duo im Fokus',      ton:'duo'},
 };
 
 const NEWS_LS_SEEN  = 'eso_news_seen_v1';

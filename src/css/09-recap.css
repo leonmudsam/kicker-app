@@ -1,14 +1,14 @@
   /* ============ [§C20] SEASON RECAP REDESIGN ============ */
   .rcp-head{text-align:center;margin-bottom:18px}
-  .rcp-label{display:inline-flex;align-items:center;gap:6px;font-family:'Sometype Mono',monospace;
-    font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);
-    padding:5px 12px;background:rgba(247,207,74,.10);border:1px solid rgba(247,207,74,.3);border-radius:999px}
+  .rcp-label{display:inline-flex;align-items:center;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:11.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--gold);
+    padding:5px 12px;background:rgba(247,207,74,.10);border:1px solid transparent;border-radius:999px;font-variant-numeric:tabular-nums}
   .rcp-label svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   /* Über die Marke fährt beim Öffnen einmal ihr Glanz (`_vorstellung`). */
   .rcp-label{position:relative}
-  .rcp-label.metall{color:var(--silber);background:rgba(194,201,208,.08);border-color:rgba(194,201,208,.3)}
+  .rcp-label.metall{color:var(--silber);background:rgba(194,201,208,.08);border-color:transparent}
   .rcp-month{font-family:'Archivo Black',sans-serif;font-size:32px;letter-spacing:-.03em;margin-top:10px;line-height:1}
-  .rcp-meta{font-size:11.5px;color:var(--muted);font-family:'Sometype Mono',monospace;margin-top:6px;letter-spacing:.04em}
+  .rcp-meta{font-size:12px;color:var(--muted);font-family:'Space Grotesk',system-ui,sans-serif;margin-top:6px;letter-spacing:0;font-variant-numeric:tabular-nums}
   /* Der Monatsstreifen steht mittig wie alles andere im Kopf; im Liga-Tab
      beginnt er links, weil er dort am Zeilenanfang eines Fließtextes sitzt. */
   /* Mittig über die Ränder des ersten und letzten Knopfs, nicht über
@@ -29,13 +29,13 @@
   .rcp-kap h4{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:19px;line-height:1.15;letter-spacing:-.02em;
     color:var(--ink);text-wrap:balance}
   .rcp-kap-ic{flex:none;width:32px;height:32px;border-radius:var(--r-xs);display:grid;place-items:center;
-    background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line2);color:var(--silber)}
+    background:var(--surface2);box-shadow:none;color:var(--silber)}
   .rcp-kap-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-  .rcp-karte{display:block;width:100%;margin:0 0 10px;padding:13px 14px 14px;border:1px solid var(--line);border-radius:var(--r);
+  .rcp-karte{display:block;width:100%;margin:0 0 10px;padding:13px 14px 14px;border:1px solid transparent;border-radius:var(--r);
     background:var(--surface);text-align:left;color:var(--ink)}
   .rcp-karte > .rcp-section{padding:0 0 12px}
   .rcp-karte > :last-child,.rcp-karte > :last-child > :last-child{margin-bottom:0}
-  .rcp-karte.lila{border-color:rgba(167,139,250,.24);
+  .rcp-karte.lila{border-color:transparent;
     background:radial-gradient(120% 90% at 50% 0%,rgba(167,139,250,.12),transparent 64%),var(--surface)}
   .rcp-verlauf{cursor:pointer;font:inherit;transition:background .14s}
   .rcp-verlauf:active{background:var(--surface2)}
@@ -54,9 +54,9 @@
      über die ganze Breite, wer oder wie viel. Neben dem Zeichen blieben bei
      390 px 80 px, und Aufschrift wie Name brachen in zwei Zeilen. */
   .rcp-aw{display:grid;grid-template-columns:28px minmax(0,1fr);align-content:start;align-items:center;column-gap:9px;min-width:0;
-    padding:12px 12px 13px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+    padding:12px 12px 13px;border:1px solid transparent;border-radius:var(--r-sm);background:var(--surface)}
   .rcp-aw.klick:active{transform:scale(.985);background:var(--surface2)}
-  .rcp-aw.gold{border-color:rgba(247,207,74,.4)}
+  .rcp-aw.gold{border-color:transparent}
   .rcp-aw-ic{width:28px;height:28px;border-radius:var(--r-xs);background:var(--surface2);display:grid;place-items:center;color:var(--ink2)}
   .rcp-aw-ic svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   .rcp-aw.gold .rcp-aw-ic{color:var(--gold)}
@@ -83,7 +83,7 @@
   .rcp-held{position:relative;text-align:center;overflow:hidden;
     background:radial-gradient(120% 80% at 50% -8%,rgba(247,207,74,.09),transparent 62%),
       var(--surface);
-    border:1px solid var(--line2);border-radius:var(--r);
+    border:1px solid transparent;border-radius:var(--r);
     padding:16px 16px 14px;margin-bottom:14px}
   /* Ein eigener Stapel: der Strahlenkranz der Bühne liegt mit z-index
      hinter dem Wappen, und die Karte schneidet rund ab [§C43]. */
@@ -101,8 +101,8 @@
   @keyframes rcpZahlKommt{from{opacity:0;transform:translateY(8px) scale(.88)}}
   .rcp-held.klick{cursor:pointer;transition:transform .16s}
   .rcp-held.klick:active{transform:scale(.99)}
-  .rcp-held-label{font-family:'Sometype Mono',monospace;font-size:9.5px;
-    font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+  .rcp-held-label{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;
+    font-weight:700;letter-spacing:0;text-transform:none;color:var(--gold);font-variant-numeric:tabular-nums}
   /* Das Wappen mit Banner bleibt in seiner Kachel — die Schwinge greift nur
      seitlich aus. Der Ausgleich, mit dem die Karte früher ein Loch zwischen
      Marke und Schwingen füllte, ist damit hinfällig. */
@@ -119,13 +119,13 @@
      nehmen — abgeschnitten sagt sie nichts. */
   .rcp-z{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
   .rcp-held .rcp-z{justify-content:center;gap:16px;margin:14px 0 0;padding-top:13px;
-    border-top:1px solid var(--line)}
+    border-top:1px solid var(--haar)}
   /* Vier Zellen rechnen ihre Breite mit 8 px Abstand (unten). Mit den 16 px
      der Heldenkarte passten zwei nicht mehr nebeneinander: bei 360 px stand
      jede Zahl in ihrer eigenen Zeile, ab 336 px drei und eine darunter. */
   .rcp-held .rcp-z.vier{gap:8px}
   .rcp-z-s{flex:1 1 78px;min-width:78px;text-align:center;background:var(--surface);
-    border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 6px}
+    border:1px solid transparent;border-radius:var(--r-sm);padding:10px 6px}
   .rcp-held .rcp-z-s{background:none;border:none;padding:0}
   /* Vier Zellen: in einer Reihe, wo sie passen (ab 336 px), sonst zwei mal
      zwei — der Wert in der Mitte ist negativ, sobald die Reihe breit genug
@@ -144,15 +144,15 @@
   /* In einer Karte: Spalten mit feinen Linien statt Kacheln, die Aufschrift
      in Satzschrift — „TORE JE PARTIE" in Versalien brach in drei Zeilen. */
   :is(.rcp-karte,.posv-detail) .rcp-z{display:grid;grid-template-columns:repeat(var(--zn,4),minmax(0,1fr));gap:14px 0;margin:0}
-  :is(.rcp-karte,.posv-detail) .rcp-z .rcp-z-s{min-width:0;padding:0 4px;border:0;border-left:1px solid var(--line);border-radius:0;background:none}
-  :is(.rcp-karte,.posv-detail) .rcp-z:not([style*="--zn:3"]) > :nth-child(4n+1),:is(.rcp-karte,.posv-detail) .rcp-z[style*="--zn:3"] > :nth-child(3n+1){border-left-color:transparent}
-  :is(.rcp-karte,.posv-detail) .rcp-z-l{font-family:inherit;font-size:10.5px;font-weight:500;letter-spacing:0;text-transform:none;line-height:1.2}
-  .rcp-karte .rcp-kal + .rcp-z{margin-top:16px;padding-top:15px;border-top:1px solid var(--line)}
+  :is(.rcp-karte,.posv-detail) .rcp-z .rcp-z-s{min-width:0;padding:0 4px;border:0;border-left:1px solid var(--haar);border-radius:0;background:none}
+  :is(.rcp-karte,.posv-detail) .rcp-z:not([style*="--zn:3"]) > :nth-child(4n+1),:is(.rcp-karte,.posv-detail) .rcp-z[style*="--zn:3"] > :nth-child(3n+1),:is(.rcp-karte,.posv-detail) .rcp-z[style*="--zn:2"] > :nth-child(2n+1){border-left-color:transparent}
+  :is(.rcp-karte,.posv-detail) .rcp-z-l{font-family:inherit;font-size:11.5px;font-weight:500;letter-spacing:0;text-transform:none;line-height:1.2}
+  .rcp-karte .rcp-kal + .rcp-z{margin-top:16px;padding-top:15px;border-top:1px solid var(--haar)}
   .rcp-karte .rcp-z-bezug{margin:12px 0 0}
   .rcp-karte > .nd-bahn{margin-top:0}
-  .rcp-z-d{font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--ink2);margin-top:3px}
-  .rcp-z-bezug{margin:-10px 0 16px;text-align:center;font-family:'Sometype Mono',monospace;
-    font-size:9.5px;letter-spacing:.06em;color:var(--muted)}
+  .rcp-z-d{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;color:var(--ink2);margin-top:3px;font-variant-numeric:tabular-nums}
+  .rcp-z-bezug{margin:-10px 0 16px;text-align:center;font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:11px;letter-spacing:0;color:var(--muted);font-variant-numeric:tabular-nums}
   /* Das Podest des Rückblicks auf der Meisterbühne: der Meister steigt
      zuerst auf, dann Platz 2 und 3, und der Kranz hinter ihm blendet ein,
      wenn er steht. Vorher kamen 3, 2 und 1 nacheinander, der Meister eine
@@ -177,9 +177,9 @@
        Deckkraft — eine Bewegung je Eigenschaft [§C43]. */
     .rcp-buehne .nf-ms-strahl{animation:msDreh 48s linear infinite,rcpDa .9s ease-out .45s both}
   }
-  .rcp-z-l{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;
-    color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:5px;
-    white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  .rcp-z-l{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;font-weight:700;
+    color:var(--muted);text-transform:none;letter-spacing:0;margin-top:5px;
+    white-space:normal;overflow-wrap:anywhere;line-height:1.25;font-variant-numeric:tabular-nums}
 
   /* Avatare ohne Wappen (unter 48 px) und Paare. */
   .rcp-av{position:relative;flex-shrink:0;width:var(--rav);height:var(--rav);
@@ -188,7 +188,7 @@
     font-family:'Archivo Black',sans-serif;font-size:max(8px,calc(var(--rav) * .34));color:#0a0c0b}
   .rcp-av > .av .em{font-size:calc(var(--rav) * .54);line-height:1}
   .rcp-av.leer{border-radius:50%;background:var(--surface3);color:var(--muted);
-    font-family:'Sometype Mono',monospace;font-size:calc(var(--rav) * .3);font-weight:700}
+    font-family:'Space Grotesk',system-ui,sans-serif;font-size:calc(var(--rav) * .3);font-weight:700;font-variant-numeric:tabular-nums}
   .rcp-paar{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px}
 
   /* Der Weiter-Pfeil. Eine Form für Kachel, Zeile und Notiz — als Symbol
@@ -198,18 +198,18 @@
     width:6px;height:6px;margin-left:2px;border-right:2px solid var(--faint);
     border-top:2px solid var(--faint);transform:rotate(45deg);border-radius:1px}
 
-  .rcp-section-n{margin-left:auto;padding-left:8px;font-size:10px;color:var(--faint);
-    font-weight:700;letter-spacing:.08em;order:3}
+  .rcp-section-n{margin-left:auto;padding-left:8px;font-size:11.5px;color:var(--faint);
+    font-weight:700;letter-spacing:0;order:3}
   .rcp-section::after{order:2}
 
   /* Ein leeres Feld liest sich als Fehler: gestrichelt statt durchsichtig. */
-  .rcp-aw.leer{background:none;border-style:dashed;border-color:var(--line);cursor:default}
+  .rcp-aw.leer{background:none;border-style:dashed;border-color:transparent;cursor:default}
   .rcp-aw.leer .rcp-aw-ic{color:var(--faint);opacity:.5;background:none}
   .rcp-aw.leer .rcp-aw-name,.rcp-aw.leer .rcp-aw-val{color:var(--faint)}
 
   /* Der Hinweisstreifen. */
   .rcp-notiz{display:flex;align-items:center;gap:10px;margin-bottom:12px;
-    background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-sm);
+    background:var(--bg2);border:1px solid transparent;border-radius:var(--r-sm);
     padding:10px 13px;transition:background .14s}
   .rcp-notiz.klick:active{background:var(--surface2)}
   .rcp-notiz-ic{flex:0 0 auto;display:grid;place-items:center;color:var(--acid)}
@@ -221,11 +221,11 @@
   /* Die Ereigniszeile: Chronik-Eintrag oder Rekord. Nur das Zeichen trägt
      den Farbton der Auszeichnung — sechs bunte Plaketten untereinander
      waren sechs Farben für eine einzige Aussage. */
-  .rcp-liste{display:flex;flex-direction:column;border:1px solid var(--line);
+  .rcp-liste{display:flex;flex-direction:column;border:1px solid transparent;
     border-radius:var(--r);overflow:hidden;background:var(--surface)}
   .rcp-zeile{display:flex;align-items:center;gap:11px;padding:11px 13px;min-width:0;
     transition:background .12s}
-  .rcp-zeile + .rcp-zeile{border-top:1px solid rgba(255,255,255,.045)}
+  .rcp-zeile + .rcp-zeile{border-top:1px solid var(--haar)}
   .rcp-zeile.klick:active{background:var(--surface2)}
   .rcp-karte .rcp-liste{border:0;border-radius:0;background:none}
   .rcp-karte .rcp-zeile{padding:10px 0}
@@ -244,31 +244,18 @@
   /* Die Unterzeile bricht um, statt mit „…" zu enden [§C33]: „2 von 9
      Spieltagen ohne Niederlage" endete neben einem Monatsnamen bei 360 px
      als „2 von 9 Spieltag…" — und der abgeschnittene Teil war die Aussage. */
-  .rcp-zeile-s{font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--muted);
-    line-height:1.35}
-  .rcp-zeile-r{flex:0 0 auto;font-family:'Sometype Mono',monospace;font-size:9.5px;
-    color:var(--faint);max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rcp-zeile-s{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;color:var(--muted);
+    line-height:1.35;font-variant-numeric:tabular-nums}
+  .rcp-zeile-r{flex:0 0 auto;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;
+    color:var(--faint);max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
 
-  /* „Mehr davon" unter einem gekürzten Abschnitt. Kein Knopf: der Rückblick
-     hat schon einen, und zwei verschieden gewichtete Knöpfe untereinander
-     lesen sich als zwei Auswege aus derselben Ansicht. */
-  .rcp-mehr{margin:8px 2px 16px;padding:9px 12px;border-radius:var(--r-xs);
-    border:1px dashed var(--line2);background:none;color:var(--muted);
-    font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
-    letter-spacing:.1em;text-transform:uppercase;text-align:center;
-    display:flex;align-items:center;justify-content:center;gap:8px;
-    transition:color .14s,border-color .14s}
-  .rcp-mehr.klick{cursor:pointer}
-  .rcp-mehr.klick:active{color:var(--ink2);border-color:var(--line2);background:var(--surface)}
-  .rcp-mehr::after{content:"";width:5px;height:5px;border-right:2px solid currentColor;
-    border-top:2px solid currentColor;transform:rotate(45deg);border-radius:1px}
   /* Eine ungerade Kachel nimmt die ganze Reihe, statt ein Loch zu lassen. */
   .rcp-awards.ungerade > :last-child{grid-column:1 / -1}
 
   /* ── Der Beleg [§C27] ─────────────────────────────────────────────
      Vier Formen in einem ruhigen Kasten. Gold trägt nur der Halter [§C25],
      alles andere ist Metall; die Zellen sind Richtung (grün und rot). */
-  .bl-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px}
+  .bl-box{background:var(--surface);border:1px solid transparent;border-radius:var(--r-sm);padding:12px}
   .bl-satz{font-size:12px;color:var(--ink2);line-height:1.45;margin-top:8px}
   .bl-satz b{color:var(--ink);font-weight:700}
   .bl-zellen{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px}
@@ -282,8 +269,8 @@
   .bl-feld i{position:absolute;top:7px;width:6px;height:6px;margin-left:-3px;border-radius:50%;
     background:rgba(185,196,189,.4)}
   .bl-feld i.er{top:4px;width:12px;height:12px;margin-left:-6px;background:var(--gold);
-    box-shadow:0 0 0 2px var(--surface),0 0 10px rgba(247,207,74,.6)}
-  .bl-feld-l{display:flex;justify-content:space-between;gap:6px;font-size:9.5px;color:var(--faint);margin-top:2px}
+    box-shadow:0 0 0 2px var(--surface)}
+  .bl-feld-l{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--faint);margin-top:2px}
   /* Wie knapp: die Luft als Zahl, als Zellen und als zwei Balken. Die Farbe
      des Worts folgt dem Abstand — eng rot getönt wäre eine Richtung
      [§C25], also bleibt es Gold für den Halter und Metall für den Rest. */
@@ -291,14 +278,14 @@
   .bl-lz-kopf{display:flex;align-items:baseline;gap:8px}
   .bl-lz-zahl{font-family:'Archivo Black',sans-serif;font-size:30px;line-height:1;color:var(--gold)}
   .bl-lz-was{font-size:12px;color:var(--ink2)}
-  .bl-lz-wort{margin-left:auto;font-family:'Sometype Mono',monospace;font-size:10px;letter-spacing:.08em;
-    text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2)}
-  .bl-luft[data-ton="eng"] .bl-lz-wort{border-color:rgba(247,207,74,.45);color:var(--gold)}
-  .bl-luft[data-ton="weit"] .bl-lz-wort{background:rgba(247,207,74,.12);border-color:rgba(247,207,74,.55);color:var(--gold)}
+  .bl-lz-wort{margin-left:auto;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;letter-spacing:0;
+    text-transform:none;padding:3px 8px;border-radius:999px;border:1px solid transparent;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .bl-luft[data-ton="eng"] .bl-lz-wort{border-color:transparent;color:var(--gold)}
+  .bl-luft[data-ton="weit"] .bl-lz-wort{background:rgba(247,207,74,.12);border-color:transparent;color:var(--gold)}
   .bl-lz-zellen{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
   .bl-lz-zellen i{width:14px;height:14px;border-radius:3px;background:linear-gradient(160deg,var(--gold),#b8871f);
-    box-shadow:0 0 8px rgba(247,207,74,.35)}
-  .bl-lz-zellen b{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--gold);margin-left:4px}
+    box-shadow:none}
+  .bl-lz-zellen b{font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;color:var(--gold);margin-left:4px;font-variant-numeric:tabular-nums}
   /* Ein Duo trägt zwei Namen: in 72 px stand der zweite nur halb. Die Spalte
      ist für alle Zeilen gleich breit, damit die Balken bündig beginnen, und
      ein längerer Name bricht um, statt zu enden. */
@@ -306,16 +293,16 @@
   .bl-lz-z .n{color:var(--ink2);line-height:1.25;overflow-wrap:break-word}
   .bl-lz-z .b{height:8px;border-radius:4px;background:var(--surface3);overflow:hidden}
   .bl-lz-z .b i{display:block;height:100%;border-radius:4px;background:var(--muted)}
-  .bl-lz-z.a .b i{background:linear-gradient(90deg,#b8871f,var(--gold));box-shadow:0 0 10px rgba(247,207,74,.45)}
+  .bl-lz-z.a .b i{background:linear-gradient(90deg,#b8871f,var(--gold));box-shadow:none}
   .bl-lz-z.a .n,.bl-lz-z.a .v{color:var(--gold)}
   .bl-lz-z .v{text-align:right;color:var(--ink2)}
   .bl-vl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
   .bl-vl-y{display:flex;flex-direction:column;justify-content:space-between;height:80px;
-    font-size:10px;color:var(--ink2);text-align:right}
+    font-size:11.5px;color:var(--ink2);text-align:right}
   .bl-vl-f{min-width:0}
   .bl-verlauf{display:block;width:100%;height:80px;overflow:visible}
   .bl-verlauf .bl-v-gitter{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3;fill:none;vector-effect:non-scaling-stroke}
-  .bl-vl-x{position:relative;height:14px;margin-top:4px;font-size:9px;color:var(--faint)}
+  .bl-vl-x{position:relative;height:14px;margin-top:4px;font-size:11px;color:var(--faint)}
   .bl-vl-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
   .bl-vl-x span.a{transform:none}
   .bl-vl-x span.e{transform:translateX(-100%)}
@@ -330,7 +317,7 @@
   .bl-verlauf circle.bl-v-p2{fill:var(--silber);stroke:none}
   .bl-verlauf circle.bl-v-p3{fill:var(--bronze);stroke:none}
   .bl-verlauf .bl-v-seit{fill:var(--gold);stroke:var(--surface);stroke-width:2}
-  .bl-legende{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--muted);margin-top:6px}
+  .bl-legende{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;color:var(--muted);margin-top:6px;font-variant-numeric:tabular-nums}
   .bl-legende span::before{content:"";display:inline-block;width:10px;height:2px;border-radius:1px;margin-right:6px;vertical-align:3px;background:var(--muted)}
   .bl-legende .p1::before{background:var(--gold)}
   .bl-legende .p2::before{background:var(--silber)}
@@ -349,21 +336,21 @@
      Der Kopf ist die Bühne: hinter jedem Zeichen der Schein seiner Farbe,
      dazwischen eine feine Linie mit „&“ oder den Schwertern. Darunter je
      Frage eine Karte (.rcp-karte), darin alles flach. */
-  .paar-kopf{position:relative;margin:2px 0 12px;padding:14px 12px 18px;text-align:center;border:1px solid var(--line);border-radius:var(--r);
+  .paar-kopf{position:relative;margin:2px 0 12px;padding:14px 12px 18px;text-align:center;border:1px solid transparent;border-radius:var(--r);
     background:radial-gradient(58% 74% at 24% 44%,color-mix(in srgb,var(--fa) 20%,transparent),transparent 72%),
       radial-gradient(58% 74% at 76% 44%,color-mix(in srgb,var(--fb) 20%,transparent),transparent 72%),var(--buehne)}
-  .paar-marke{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-right:-.2em}
+  .paar-marke{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);margin-right:-.2em;font-variant-numeric:tabular-nums}
   .paar-reihe{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
   .paar-wer{flex:0 1 auto;min-width:0;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
   .paar-z{position:relative;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);
-    border:1px solid var(--line2);font-family:'Archivo Black',sans-serif;font-size:14px;color:var(--ink2)}
+    border:1px solid transparent;font-family:'Archivo Black',sans-serif;font-size:14px;color:var(--ink2)}
   .paar-z::before,.paar-z::after{content:"";position:absolute;top:50%;width:14px;height:1px;background:var(--line2)}
   .paar-z::before{right:100%} .paar-z::after{left:100%}
   .paar-z svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   .paar-namen{margin-top:14px;font-family:'Archivo Black',sans-serif;font-size:21px;line-height:1.12;letter-spacing:-.02em;color:var(--ink);overflow-wrap:anywhere;text-wrap:balance}
   .paar-namen i{font-style:normal;color:var(--muted);font-size:.8em}
   .paar-unter{margin-top:7px;font-size:11px;color:var(--muted)}
-  .rcp-karte.blau{border-color:rgba(86,180,232,.24);
+  .rcp-karte.blau{border-color:transparent;
     background:radial-gradient(120% 90% at 50% 0%,rgba(86,180,232,.10),transparent 64%),var(--surface)}
 
   .paar-leiste{display:flex;gap:2px;height:8px}
@@ -378,9 +365,9 @@
   .paar-bilanz-z .auf b{color:var(--acid)} .paar-bilanz-z .ab b{color:var(--red)}
   .paar-bilanz-z > .paar-bilanz-m{flex:none;font-size:13px;font-weight:700;color:var(--ink)}
   .paar-bilanz .paar-leiste{height:10px}
-  .paar-bilanz + .rcp-z{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
+  .paar-bilanz + .rcp-z{margin-top:15px;padding-top:15px;border-top:1px solid var(--haar)}
   .paar-weiter{width:100%;min-height:42px;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;
-    border:1px solid rgba(86,180,232,.34);background:rgba(86,180,232,.10);color:var(--blue);font-size:13px;font-weight:700;cursor:pointer}
+    border:1px solid transparent;background:rgba(86,180,232,.10);color:var(--blue);font-size:13px;font-weight:700;cursor:pointer}
   .paar-weiter:active{background:rgba(86,180,232,.2)}
   .paar-weiter svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 
@@ -415,7 +402,7 @@
   .paar-tore > i > i{display:block;height:100%;border-radius:5px;background:var(--acid)}
   .paar-tore > i.ab > i{background:var(--red)}
   .paar-tore b{text-align:right;font-size:14px;color:var(--ink)}
-  .paar-tore + .rcp-z{margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
+  .paar-tore + .rcp-z{margin-top:15px;padding-top:15px;border-top:1px solid var(--haar)}
 
   /* Die Aufstellung: das Feld über die ganze Breite der Karte, die beiden
      Zeichen in ihrer Hälfte, darunter Name und Platz. */
@@ -434,7 +421,7 @@
   .auf-wer b{margin-top:9px;max-width:100%;padding:0 4px;font-size:14px;line-height:1.2;color:var(--ink);overflow-wrap:anywhere}
   .auf-wer > span:last-child{display:inline-flex;align-items:center;gap:5px;margin-top:3px}
   .auf-wer > span:last-child svg{width:12px;height:12px}
-  .auf-n{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+  .auf-n{margin-top:14px;padding-top:13px;border-top:1px solid var(--haar)}
   .auf-anteil{display:flex;gap:2px;height:8px}
   .auf-anteil i{flex:1 1 0;min-width:4px;border-radius:4px;background:var(--silber)}
   .auf-anteil i.um{background:var(--surface3)}
@@ -444,7 +431,7 @@
   .auf-zwei::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
   .auf-v{min-width:0;display:flex;flex-direction:column}
   .auf-v-t{margin-bottom:10px;font-size:12px;font-weight:700;color:var(--ink2);text-align:center}
-  .auf-v .auf-wer{font-size:10.5px} .auf-v .auf-wer b{font-size:12.5px}
+  .auf-v .auf-wer{font-size:11.5px} .auf-v .auf-wer b{font-size:12.5px}
   .auf-v-z{margin-top:auto;padding-top:12px;text-align:center;font-size:11px;color:var(--muted)}
   .auf-v-z b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:19px;letter-spacing:-.02em;color:var(--ink)}
   .auf-v-z b.auf{color:var(--acid)}
@@ -454,7 +441,7 @@
      Zeichnung überall auf derselben Linie. Grün und Rot sind hier
      Richtung [§C25]: über oder unter der Hälfte, über oder unter null. */
   .duo-kz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
-  .duo-kz-k{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px 13px 12px;
+  .duo-kz-k{background:var(--surface);border:1px solid transparent;border-radius:var(--r);padding:13px 13px 12px;
     display:flex;flex-direction:column;gap:10px;min-width:0}
   .duo-kz-w{display:flex;flex-direction:column;gap:5px}
   .duo-kz-w b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:25px;line-height:1;letter-spacing:-.02em;color:var(--ink)}
@@ -462,7 +449,7 @@
   .duo-kz-w b.ab{color:var(--red)}
   .duo-kz-w span{font-size:12px;font-weight:600;line-height:1.2;color:var(--ink2)}
   .duo-kz-g{position:relative;height:34px;display:grid;align-items:center}
-  .duo-kz-s{font-size:10.5px;letter-spacing:-.015em;color:var(--muted);line-height:1.4;text-wrap:pretty}
+  .duo-kz-s{font-size:11.5px;letter-spacing:-.015em;color:var(--muted);line-height:1.4;text-wrap:pretty}
   .duo-kz-zellen{display:grid;grid-template-columns:repeat(var(--sp,25),minmax(0,1fr));gap:2px}
   .duo-kz-zellen i{height:clamp(8px,calc(150px / var(--sp,25)),12px);border-radius:2px;background:var(--red);opacity:.62}
   .duo-kz-zellen i.j{background:var(--acid);opacity:1}
@@ -510,7 +497,7 @@
   .nf-podest .pod-karte.erster .pod-name{font-size:14px}
   .nf-podest .pod-wert{font-size:17px}
   .nf-podest .pod-karte.erster .pod-wert{font-size:22px}
-  .nf-podest .pod-platz{font-size:10px}
+  .nf-podest .pod-platz{font-size:11.5px}
   /* Der Monatsabschluss im Fuß (`_newsMonatBand`): das Team der Saison in
      Blau, dem Ton dessen, was zu zweit geholt wurde, die Chronik in Metall —
      Gold trägt auf dieser Karte der Meister [§C25] —, darunter die Zeichen,
@@ -523,13 +510,13 @@
     background:var(--bg2);box-shadow:inset 0 0 0 1px var(--line)}
   .nf-mb-f.team{background:radial-gradient(120% 90% at 0% 0%,rgba(86,180,232,.12),transparent 62%),var(--bg2);
     box-shadow:inset 0 0 0 1px rgba(86,180,232,.3)}
-  .nf-mb-l{font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--muted)}
+  .nf-mb-l{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;font-weight:700;letter-spacing:0;
+    text-transform:none;color:var(--muted);font-variant-numeric:tabular-nums}
   .nf-mb-f.team .nf-mb-l{color:var(--blue)}
   .nf-mb-v{display:flex;align-items:center;gap:8px;min-width:0}
   .nf-mb-v b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:17px;line-height:1;color:var(--ink)}
   .nf-mb-v b.auf{color:var(--acid)} .nf-mb-v b.ab{color:var(--red)}
-  .nf-mb-f small{font-size:10.5px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
+  .nf-mb-f small{font-size:11.5px;line-height:1.3;color:var(--muted);overflow-wrap:anywhere}
   .nf-mb .ni-zs{padding:0 2px;margin-top:0}
 
   .srn{margin:8px 0 2px}
@@ -538,7 +525,7 @@
   .srn-g{stroke:var(--line);stroke-width:1;stroke-dasharray:2 5}
   .srn-l{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
     stroke-dasharray:1;stroke-dashoffset:1;animation:srnZieh 1.6s cubic-bezier(.3,.7,.2,1) .15s forwards}
-  .srn-l.gold{stroke:var(--gold);stroke-width:2.6;filter:drop-shadow(0 0 4px rgba(247,207,74,.55))}
+  .srn-l.gold{stroke:var(--gold);stroke-width:2.6;filter:none}
   .srn-l.silber{stroke:var(--silber);opacity:.75}
   .srn-l.bronze{stroke:var(--bronze);opacity:.75}
   .srn-p{opacity:0;transform-box:fill-box;transform-origin:center;animation:srnDa .35s 1.6s forwards}
@@ -556,11 +543,11 @@
   .srn-band i.gold{background:var(--gold)} .srn-band i.silber{background:var(--silber)}
   .srn-band i.bronze{background:var(--bronze)} .srn-band i.rest{background:var(--faint)}
   .srn-band i.still{opacity:.4}
-  .srn-achse{display:flex;justify-content:space-between;margin-top:3px;font-size:10px;color:var(--muted)}
+  .srn-achse{display:flex;justify-content:space-between;margin-top:3px;font-size:11.5px;color:var(--muted)}
   .srn-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:12px;color:var(--ink2)}
   .srn-leg span{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
   .srn-leg u{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--faint)}
-  .srn-leg .gold u{background:var(--gold);box-shadow:0 0 6px rgba(247,207,74,.6)}
+  .srn-leg .gold u{background:var(--gold);box-shadow:none}
   .srn-leg .silber u{background:var(--silber)} .srn-leg .bronze u{background:var(--bronze)}
   .srn-leg b{color:var(--ink);font-weight:700}
   .srn-leg .gold b{color:var(--gold)}
@@ -573,7 +560,7 @@
   .srn-t .b i{display:block;height:100%;border-radius:4px;background:var(--faint);
     transform-origin:left center;animation:srnWachs .8s cubic-bezier(.3,.7,.2,1) both}
   .srn-t.gold .b i{background:linear-gradient(90deg,rgba(247,207,74,.55),var(--gold));
-    box-shadow:0 0 10px rgba(247,207,74,.4)}
+    box-shadow:none}
   .srn-t.silber .b i{background:var(--silber)} .srn-t.bronze .b i{background:var(--bronze)}
   .srn-t.gold .n,.srn-t.gold .v{color:var(--gold)}
   .srn-t .v{text-align:right;font-weight:700;color:var(--ink)}
@@ -616,15 +603,15 @@
 .rcp-wo-o i{display:block;width:100%;background:var(--acid);border-radius:4px 4px 0 0}
 .rcp-wo-u i{display:block;width:100%;background:var(--red);border-radius:0 0 4px 4px;opacity:.85}
 .rcp-wo-t.leer .rcp-wo-o,.rcp-wo-t.leer .rcp-wo-u{opacity:.4}
-.rcp-wo-l{font-size:10px;color:var(--muted);margin-top:2px}
-.rcp-wo-v{font-size:10px;color:var(--ink2);white-space:nowrap}
+.rcp-wo-l{font-size:11.5px;color:var(--muted);margin-top:2px}
+.rcp-wo-v{font-size:11.5px;color:var(--ink2);white-space:nowrap}
 .rcp-elo{margin:0}
 .rcp-elo svg{display:block;width:100%;height:auto;margin-top:6px}
 .rcp-elo-0{stroke:var(--line2);stroke-dasharray:3 4}
 .rcp-elo-l{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .rcp-elo-fl{fill:rgba(247,207,74,.12)}
 .rcp-elo circle.w{fill:var(--acid)}.rcp-elo circle.l{fill:var(--red)}
-.rcp-elo-z{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:2px}
+.rcp-elo-z{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:2px}
 .rcp-elo-z .pos{color:var(--acid)}.rcp-elo-z .neg{color:var(--red)}
 @media (prefers-reduced-motion:no-preference){
   .rcp-feld-b i{transform-origin:left;animation:rcpWachs .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 40ms)}
@@ -668,7 +655,7 @@
      tragen hier nur, was ohnehin Gold ist: der Titel und die legendären
      Auszeichnungen. */
   .rcp-karte.ab-buehne{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding:20px 14px 18px;background:var(--buehne)}
-  .ab-buehne > .rcp-z{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .ab-buehne > .rcp-z{margin-top:18px;padding-top:16px;border-top:1px solid var(--haar)}
   .ab-tuer{position:absolute;left:0;top:0;z-index:-1;width:100%;height:100%;pointer-events:none}
   .ab-buehne .ab-tuer{height:190px}
   .ab-buehne.zurueck .ab-rang{margin-top:30px}
@@ -684,8 +671,8 @@
   .ab-rang{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:8px;
     font-size:12px;color:var(--ink2);animation:abHeben .9s .2s cubic-bezier(.2,.8,.2,1) both}
   .ab-zeit{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px;
-    font-family:'Sometype Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--muted);
-    animation:abHeben .9s .28s cubic-bezier(.2,.8,.2,1) both}
+    font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;letter-spacing:0;color:var(--muted);
+    animation:abHeben .9s .28s cubic-bezier(.2,.8,.2,1) both;font-variant-numeric:tabular-nums}
   .ab-zeit i{display:block;width:44px;height:1px;background:linear-gradient(90deg,var(--line2),var(--silber),var(--line2))}
   @keyframes abHeben{from{opacity:0;transform:translateY(10px)}}
 
@@ -695,20 +682,20 @@
     border:1px solid transparent;border-radius:var(--r-sm);background:var(--surface2);
     animation:abHeben .6s calc(var(--k,0) * 60ms) both}
   .ab-sz-f b{font-family:'Archivo Black',sans-serif;font-size:22px;line-height:1.05;color:var(--ink)}
-  .ab-sz-m{font-family:'Sometype Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .ab-sz-m{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;letter-spacing:0;text-transform:none;color:var(--muted);font-variant-numeric:tabular-nums}
   .ab-sz-e{font-size:11.5px;color:var(--ink2)}
-  .ab-sz-n{font-size:9.5px;color:var(--muted)}
-  .ab-sz-f.gold{border-color:rgba(247,207,74,.45);background:linear-gradient(180deg,rgba(247,207,74,.12),var(--surface2))}
+  .ab-sz-n{font-size:11px;color:var(--muted)}
+  .ab-sz-f.gold{border-color:transparent;background:linear-gradient(180deg,rgba(247,207,74,.12),var(--surface2))}
   .ab-sz-f.gold b{color:var(--gold)}
   .ab-sz-f.silber b{color:var(--silber)} .ab-sz-f.bronze b{color:var(--bronze)}
 
   /* Partner und Gegner: zwei Gesichter, der Name, die Bilanz als Balken. */
   .ab-duos{margin:0}
   .ab-duo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:11px;padding:11px 0;cursor:pointer}
-  .ab-duo + .ab-duo{border-top:1px solid var(--line)}
+  .ab-duo + .ab-duo{border-top:1px solid var(--haar)}
   .ab-duo:first-child{padding-top:0}
   .ab-duo:last-child{padding-bottom:0}
-  .ab-duo-t > small{font-size:10.5px;color:var(--muted);margin-bottom:-4px}
+  .ab-duo-t > small{font-size:11.5px;color:var(--muted);margin-bottom:-4px}
   .ab-duo:active{background:var(--surface2)}
   .ab-duo-t{display:flex;flex-direction:column;gap:6px;min-width:0}
   .ab-duo-t b{font-size:13.5px;font-weight:700;color:var(--ink)}
@@ -718,16 +705,16 @@
   @keyframes abFuell{from{transform:scaleX(0)}}
   .ab-duo-z{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
   .ab-duo-z b{font-family:'Archivo Black',sans-serif;font-size:16px;color:var(--ink)}
-  .ab-duo-z small{font-size:10.5px;color:var(--muted)}
+  .ab-duo-z small{font-size:11.5px;color:var(--muted)}
   /* Die legendären Auszeichnungen als Plaketten. */
   .ab-lg{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
   /* Die Stärken stehen im Abschied schon in ihrer Karte. */
   .rcp-karte .fa-karte{margin:-6px 0 0;padding:0;border:0;background:none}
   .rcp-karte .fa-row:last-child{padding-bottom:0}
   .ab-lg-c{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:var(--r-xs);
-    border:1px solid rgba(247,207,74,.35);background:rgba(247,207,74,.07);font-size:12px;color:var(--gold)}
+    border:1px solid transparent;background:rgba(247,207,74,.07);font-size:12px;color:var(--gold)}
   .ab-lg-c .ic{width:14px;height:14px}
-  .ab-lg-c b{font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--ink2)}
+  .ab-lg-c b{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
 
   /* Die Karte im Feed: dieselbe Bühne, kleiner. */
   .nf-abschied{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;height:172px;background:var(--buehne);
@@ -757,11 +744,11 @@
 
 /* Der Kalender: hell, wo viel gespielt wurde, die Zahl darin. */
 .rcp-kal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 12px}
-.rcp-kal-w{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:.12em;
-  text-transform:uppercase;color:var(--faint);text-align:center;padding-bottom:1px}
+.rcp-kal-w{font-family:'Space Grotesk',system-ui,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0;
+  text-transform:none;color:var(--faint);text-align:center;padding-bottom:1px;font-variant-numeric:tabular-nums}
 .rcp-kal-t{position:relative;height:40px;border-radius:var(--r-xs);display:grid;place-items:center;min-width:0;
   background:rgba(194,201,208,var(--kal-a,.04));box-shadow:inset 0 0 0 1px rgba(194,201,208,var(--kal-r,.1))}
-.rcp-kal-t small{position:absolute;left:5px;top:3px;font-size:8px;color:var(--faint);line-height:1}
+.rcp-kal-t small{position:absolute;left:5px;top:3px;font-size:10.5px;color:var(--faint);line-height:1}
 /* Auf den hellen Feldern steht die Tageszahl hell: `--faint` hatte dort
    dieselbe Helligkeit wie das Feld, und am stärksten Tag des Monats fehlte
    das Datum. */
@@ -795,7 +782,7 @@
 /* Die Bewegung gegenüber dem Vormonat; die weiteste nach oben und unten
    steht in ihrer Farbe hinterlegt. */
 .rcp-tab-z{flex:none;width:30px;height:19px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;gap:1px;
-  font-family:'Sometype Mono',monospace;font-size:10.5px;font-weight:700;color:var(--faint)}
+  font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}
 .rcp-tab-z svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .rcp-tab-z{--strich:2}
 .rcp-tab-z.auf{color:var(--acid)}
@@ -807,7 +794,7 @@
 .rcp-tab-b{flex:none;width:52px;display:flex;flex-direction:column;gap:3px}
 .rcp-tab-wl{display:block;height:4px;border-radius:2px;background:rgba(240,86,106,.6);overflow:hidden}
 .rcp-tab-wl i{display:block;height:100%;background:var(--acid)}
-.rcp-tab-b small{font-size:9.5px;color:var(--muted);text-align:center;line-height:1}
+.rcp-tab-b small{font-size:11px;color:var(--muted);text-align:center;line-height:1}
 .rcp-tab-e{flex:none;min-width:42px;text-align:right;font-family:'Archivo Black',sans-serif;font-weight:400;font-size:14px;color:var(--ink)}
 
 /* Das Team der Saison: Blau ist, was zu zweit geholt wurde, wie im
@@ -818,18 +805,18 @@
 .rcp-team::before{content:"";position:absolute;left:16px;right:16px;top:0;height:2px;border-radius:0 0 2px 2px;
   background:linear-gradient(90deg,transparent,rgba(86,180,232,.8),transparent)}
 .rcp-team:active{transform:scale(.99)}
-.rcp-team-l{display:flex;align-items:center;gap:6px;font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
-  letter-spacing:.18em;text-transform:uppercase;color:var(--blue)}
+.rcp-team-l{display:flex;align-items:center;gap:6px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:0;text-transform:none;color:var(--blue);font-variant-numeric:tabular-nums}
 .rcp-team-l .ic svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .rcp-team-m{display:flex;align-items:center;gap:12px;margin:10px 0}
 .rcp-team-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .rcp-team-t b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:16px;letter-spacing:-.01em;line-height:1.15;overflow-wrap:anywhere}
-.rcp-team-t small{font-size:10.5px;color:var(--muted)}
+.rcp-team-t small{font-size:11.5px;color:var(--muted)}
 .rcp-team-e{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .rcp-team-e b{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:22px;line-height:1}
 .rcp-team-e b.auf{color:var(--acid)}
 .rcp-team-e b.ab{color:var(--red)}
-.rcp-team-e small{font-family:'Sometype Mono',monospace;font-size:8.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.rcp-team-e small{font-family:'Space Grotesk',system-ui,sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);font-variant-numeric:tabular-nums}
 .rcp-team .srn-z{margin:0}
 
 /* Die Wirkung auf die Laufbahn: je Spieler eine Bahn um die Null, rechts,
@@ -843,9 +830,9 @@
    bei gleicher Spezifität. */
 .rcp-is.nd-is-viele .nd-is-sp{width:88px}
 .rcp-is.nd-is-viele .nd-is-neu,.rcp-is.nd-is-viele .nd-is-z svg{width:72px;height:72px}
-.rcp-is.nd-is-viele .nd-is-av .av{--av:26px;width:26px;height:26px;font-size:10px}
+.rcp-is.nd-is-viele .nd-is-av .av{--av:26px;width:26px;height:26px;font-size:11.5px}
 .rcp-is.nd-is-viele .nd-is-sp b{font-size:12px}
-.rcp-is.nd-is-viele .nd-is-sp small{font-size:10.5px}
+.rcp-is.nd-is-viele .nd-is-sp small{font-size:11.5px}
 .rcp-lb{display:flex;flex-direction:column;gap:7px;margin:2px 0 8px}
 .rcp-lb-z{display:grid;grid-template-columns:24px minmax(0,64px) minmax(0,1fr) 44px;align-items:center;gap:8px;cursor:pointer}
 .rcp-lb-n{font-size:12px;color:var(--ink2);line-height:1.2;overflow-wrap:anywhere}
@@ -872,7 +859,7 @@
 .rcp-rw-arten span{font-size:11px;color:var(--ink2);padding:4px 10px;border-radius:999px;background:var(--surface2)}
 .rcp-rw-arten b{font-family:'Archivo Black',sans-serif;font-weight:400;color:var(--ink);margin-right:2px}
 .rcp-rw{display:flex;flex-direction:column;margin:0}
-.rcp-rw-p{padding:13px 0;border-top:1px solid var(--line)}
+.rcp-rw-p{padding:13px 0;border-top:1px solid var(--haar)}
 .rcp-rw-p:last-child{padding-bottom:0}
 /* Ein einziger Rekord: der Name links, der Rekord rechts in derselben Zeile. */
 .rcp-rw-p.eins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:12px;padding-block:10px}
@@ -892,15 +879,15 @@
    Text daneben — hier und in `.rcp-bn-neg`. */
 .rcp-rw-r > span:not(.zk){display:flex;flex-direction:column;gap:2px;min-width:0}
 .rcp-rw-r b{font-size:11px;font-weight:700;color:var(--ink);line-height:1.2;overflow-wrap:break-word}
-.rcp-rw-r b.lang{font-size:10px;letter-spacing:-.02em}
-.rcp-rw-r b.sehrlang{font-size:9.5px;letter-spacing:-.03em}
-.rcp-rw-r small{font-family:'Sometype Mono',monospace;font-size:9px;color:var(--muted);line-height:1.2}
+.rcp-rw-r b.lang{font-size:11.5px;letter-spacing:-.02em}
+.rcp-rw-r b.sehrlang{font-size:11px;letter-spacing:-.03em}
+.rcp-rw-r small{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;color:var(--muted);line-height:1.2;font-variant-numeric:tabular-nums}
 .rcp-rw-r .zk{flex:none}
 
 /* Die Beinamen auf ihrem Band, ohne Lauflicht. */
 .rcp-bns{display:flex;flex-direction:column;margin:0}
 .rcp-bn{display:flex;align-items:center;gap:12px;min-width:0;padding:11px 0;cursor:pointer}
-.rcp-bn + .rcp-bn{border-top:1px solid var(--line)}
+.rcp-bn + .rcp-bn{border-top:1px solid var(--haar)}
 .rcp-bn:first-child{padding-top:0}
 .rcp-bn:active{background:var(--surface2)}
 .rcp-bn > .rav,.rcp-bn > .rcp-av{flex:none}
@@ -908,18 +895,18 @@
 .rcp-bn .pp-banner{max-width:100%}
 .rcp-bn .pp-title-pill{font-size:12px;padding:4px 12px;white-space:normal;line-height:1.2}
 .rcp-bn .pp-title-pill::after{content:none;animation:none}
-.rcp-bn-t small{font-size:10.5px;color:var(--muted);line-height:1.35;padding-left:2px}
+.rcp-bn-t small{font-size:11.5px;color:var(--muted);line-height:1.35;padding-left:2px}
 .rcp-bn-t small b{color:var(--ink2);font-weight:700}
 /* Die Schattenseiten in zwei Spalten wie die Rekorde darunter. Als einzelne
    rote Kästen verschiedener Breite standen sie im Flattersatz. */
-.rcp-bn-neg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin:2px 0 0;padding-top:13px;border-top:1px solid var(--line)}
+.rcp-bn-neg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin:2px 0 0;padding-top:13px;border-top:1px solid var(--haar)}
 .rcp-bn-neg:first-child{margin:0;padding:0;border:0}
-.rcp-bn-neg + .rcp-liste{margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
+.rcp-bn-neg + .rcp-liste{margin-top:13px;padding-top:13px;border-top:1px solid var(--haar)}
 .rcp-bn-neg > span{display:flex;align-items:center;gap:8px;min-width:0;min-height:32px;border-radius:var(--r-xs);cursor:pointer}
 .rcp-bn-neg > span:active{background:var(--surface2)}
 .rcp-bn-neg > span > span:not(.zk){display:flex;flex-direction:column;gap:2px;min-width:0}
 .rcp-bn-neg b{font-size:11px;font-weight:700;color:var(--ink);line-height:1.2;overflow-wrap:break-word}
-.rcp-bn-neg small{font-size:9.5px;color:var(--muted)}
+.rcp-bn-neg small{font-size:11px;color:var(--muted)}
 
 /* Die Auszeichnungen: die Säulen der Ehrung als eigene Fläche, die Zahlen
    ohne Gold — das trägt im Rückblick der Sieger. */

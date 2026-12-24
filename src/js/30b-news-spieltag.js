@@ -49,8 +49,12 @@
 
 // Eine Zahl mit Tausenderpunkt: aus 21:27 wird mit den Jahren 2.100:2.700.
 // Einmal gebaut, wie `datumFmt`.
-const _SP_ZAHL = new Intl.NumberFormat('de-DE');
-function _spZahl(n){ return _SP_ZAHL.format(Math.abs(Math.round(Number(n) || 0))); }
+// Punkte erst ab fünf Stellen, wie `tausender`: die Karte der Rückkehr schrieb
+// „1.405 Prestige“, das Profil daneben „1405“.
+// Steht die Zahl in einer Reihe, sagt `groesste`, wie die Reihe schreibt:
+// „9000“ neben „10.000“ las sich wie zwei verschiedene Angaben.
+const _SP_ZAHL = {min2:new Intl.NumberFormat('de-DE', {useGrouping:'min2'}), immer:new Intl.NumberFormat('de-DE')};
+function _spZahl(n, groesste = 0){ return _SP_ZAHL[groesste >= 1e4 ? 'immer' : 'min2'].format(Math.abs(Math.round(Number(n) || 0))); }
 function _spVz(v){
   if(v == null) return '';
   return (v > 0 ? '+' : v < 0 ? '−' : '±') + _spZahl(v);
@@ -2002,7 +2006,7 @@ function _newsRundeHtml(s, isRead){
   const d = s.dataRef || {};
   const ps = d.matchIds || [];
   return `<div class="nf-card nf-s-spiel nf-runde nfc-${esc(s.cat || 'fun')}${isRead ? ' read' : ''}" data-sid="${esc(s.id)}">
-    <div class="nf-top"><span class="nf-rub"><i>${svgI('users')}</i><b>DIE RUNDE</b></span>
+    <div class="nf-top"><span class="nf-rub"><i>${svgI('users')}</i><b>Die Runde</b></span>
       <span class="nf-when">${esc(_newsUhrzeit(s.when))}${isRead ? '' : '<span class="nf-dot"></span>'}</span></div>
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div><div class="nf-d">${_newsBetont(s.desc || '')}</div></div>
       <span class="nf-chev">${svgI('chevron')}</span></div>

@@ -69,8 +69,8 @@ mit rotem Wächter oder roter Suite.
 ```
 src/index.html        Gerüst mit den Platzhaltern /*@@CSS*/ und /*@@JS*/
 src/sw.js             der Service Worker; build.mjs setzt seine Fassung [§C42]
-src/css/              19 Dateien
-src/js/               65 Dateien
+src/css/              21 Dateien
+src/js/               66 Dateien
 tools/build.mjs       hängt src/css/* und src/js/* ALPHABETISCH aneinander,
                       ohne Kommentare
 tools/check.mjs       acht Wächter
@@ -129,7 +129,7 @@ Daraus folgen drei harte Regeln:
    `12-insignium.css` stehen, sonst kippt das Wappen in der Ranglistenzeile.
 3. **Ein Bezeichner darf nur einmal auf oberster Ebene stehen.** Getrennte
    Dateien sehen unabhängig aus, teilen sich nach dem Zusammensetzen aber
-   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1862**) — und schlägt auch an, wenn einer
+   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1902**) — und schlägt auch an, wenn einer
    davon nirgends mehr gerufen wird.
 
 ---
@@ -153,7 +153,7 @@ Datei, deren Aufgabe niemand aufgeschrieben hat.
 | Zeichen und Wappen | `02-icons` (SVG-Katalog, `lossStreakInline`) · `09c-zeichen` (Feuer, Sterne, `avHtml`) · `17-badges` · `17b-fingerabdruck` · `35a-insignium-zeichen` (die 21 Zeichnungen der Leiter, `insBild`) · `35b-prestige` (Insignium, Laufbahn) · `35c-titel-aura` (die Aura der Meistertitel, `auraHref`) |
 | News | `26-news-konstanten` (Kategorien, Limits) · `26b-story-fakten` (ein Stand der Liga, der Spieltag als Paar aus Vorher und Nachher, die Punktewirkung, was der Schluss eines Zeitraums als Grund eines Zeichens vergibt, die Bewegungen auf der Leiter, was der Schluss eines Tages an der Tafel ändert, das Tor vor der Rangliste) · `26c-news-bausteine` (Rekorde aller Zeiten, Meilensteinleitern, Aufzählungen) · `27-news-generator` (Ereignisse, Ewige Tafel) · `28-news-ambient` · `29-news-cache` (Konsolidierung, Entzerrung) · `29b-news-sync` (Realtime, Autosync) · `29c-news-worker` (der Generator im Worker, mit demselben Code) · `30-news-ui` (Feed, `_isBreaking`) · `30a-news-karte` (die Bausteine einer Karte) · `30b-news-spieltag` (Kopf und Fuß einer Partie nach ihrem Anlass, die Runde der Vier) · `30c-news-fakt` (das Bild eines Fun Facts nach seinem Anlass) · `30d-news-insignium` (die Insignium-Karte des Tages: Sätze, Bühne, Blatt) · `30e-news-ehrung` (die Ehrung: was Tag, Woche und Monat an Auszeichnungen brachten, je Spieler mit Prestige, als knappe Karte unter der Karte ihres Zeitraums, der Tag mit dem, was sein Schluss an der Tafel änderte; die größere Ehrung trägt den Tag) · `30f-news-bilder` (die Köpfe der Partie-Karten als Szenen, `SK_BILD`, und welche Zeichnung ein Fuß nimmt) · `30g-news-fuesse` (der Bausatz der Szenen `_szene` und die Füße, je Anlass eine Zeichnung, `SP_FUSS_ART`) · `30h-news-tag` (die Szenen des Tages: Player of the Day in drei Bildern, `SP_TAG_ART`, Ehrung, Ewige Tafel und ihre Bilanz) · `31-news-detail` (Kopf und Fuß eines Story-Blatts) · `31a-news-detail-mitte` (die Mitte je Typ) · `31b-news-detail-helfer` |
 | Chronik | `32-chronik-katalog` (`DISZIPLINEN`) · `33-chronik-engine` (Monat) · `34-chronik-rekorde` (Allzeit, `CHRON_KINDS`, `chronicleRang`, `rekordZaehlung`) · `35-chronik-ui` |
-| Bedienung | `09-ui-infra` · `09d-bewegung` (Öffnen, Gerüst, Kantenlicht, Aufbau, Podest-Licht, Wechsel, Vorstellung der Rückblicke [§C43]) · `20-bind` · `23-match-edit` · `24-lock` · `25-helpers` · `36-backup` |
+| Bedienung | `09-ui-infra` · `09d-bewegung` (Öffnen, Gerüst, Kantenlicht, Aufbau, Podest-Licht, Wechsel, Vorstellung der Rückblicke [§C43]) · `09e-leben` (was danach lebt: Ankommen beim Scrollen, zählende Zahlen, leises Licht, Licht unter dem Finger [§C43]) · `20-bind` · `23-match-edit` · `24-lock` · `25-helpers` · `36-backup` |
 
 Bewusst **keine** Zeilenzahlen hier: die veralten bei jeder Änderung.
 `wc -l src/js/* src/css/*` beantwortet das in einer Sekunde.
@@ -185,6 +185,8 @@ und Wächter 7 liest sie hier.
 | `16-spieltag.css` | §C33 | Karten „Am Spieltag" und die Runde der Vier |
 | `16b-szenen.css` | §C33 | Die Szenen: Köpfe und Füße der Partie-Karten, Player of the Day, Ehrung, Ewige Tafel |
 | `17-bewegung.css` | §C43 | Gerüst, Kantenlicht, Aufbau |
+| `18-stil.css` | §C46 | Der gemeinsame Stil: Flächen, Überschriften, Knöpfe, Listen, Blätter |
+| `19-leben.css` | §C43 | Tiefe, Ankommen, leises Licht, Licht unter dem Finger |
 
 ### Zustand, Caching und Takt
 
@@ -281,6 +283,7 @@ die drei Abschnitte und die genannte Suite fest.
 | [§C43](docs/gesetze/C43-bewegung.md) | Bewegung: nie warten, von selbst enden, nur, was man sieht (Öffnen, Wechsel, Aufbau, Kantenlicht) |
 | [§C44](docs/gesetze/C44-positionsprofil.md) | Das Positionsprofil: wo jemand spielt und wo er besser ist (eine Rechnung für Profil, Rollen, Elo-Positionsbonus, „Der Wandler" und Durchwechseln) |
 | [§C45](docs/gesetze/C45-antwort-zuerst.md) | Erst die Antwort, die Regel auf Abruf (Podest vor Erklärung, eine Rangliste einmal, „So wird gezählt“ zugeklappt am Ende, keine Zahl neben einer Überschrift) |
+| [§C46](docs/gesetze/C46-ein-stil.md) | Ein Stil für die ganze App (Flächen ohne Rahmen, eine Tafel je Liste, zwei Schriften in normaler Schreibweise, eine Eckenleiter) |
 
 Dazu die [allgemeinen Regeln](docs/gesetze/allgemein.md) ohne Kürzel: Detail folgt
 der Größe, ein Duo hat keinen Rang, nichts sagt zweimal dasselbe, keine

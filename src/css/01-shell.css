@@ -33,7 +33,7 @@
   .news-toast{position:absolute;right:60px;top:calc(var(--safe-top) + 56px);z-index:45;
     display:none;cursor:pointer;user-select:none;color:var(--ink);white-space:normal;
     max-width:min(264px,calc(100vw - 24px));padding:8px 14px 8px 8px;border-radius:var(--r-sm);
-    background:#141a10;border:1px solid rgba(190,242,100,.26);box-shadow:0 14px 32px -10px rgba(0,0,0,.8);
+    background:#141a10;border:1px solid transparent;box-shadow:0 14px 32px -10px rgba(0,0,0,.8);
     opacity:0;pointer-events:none;
     transform-origin:calc(100% - var(--nt-arrow,18px) - 5px) -6px;transform:translateY(-4px) scale(.82);
     transition:opacity .16s ease-in,transform .22s cubic-bezier(.5,0,.75,0)}
@@ -41,7 +41,7 @@
   .news-toast.show{opacity:1;transform:none;pointer-events:auto;
     transition:opacity .18s ease-out,transform .36s cubic-bezier(.2,.9,.3,1.06)}
   .news-toast::before{content:'';position:absolute;top:-6px;right:var(--nt-arrow,18px);
-    width:10px;height:10px;background:#141a10;border:1px solid rgba(190,242,100,.26);
+    width:10px;height:10px;background:#141a10;border:1px solid transparent;
     border-right:0;border-bottom:0;transform:rotate(45deg);border-radius:2px 0 0 0}
   .news-toast:active{transform:scale(.97)}
   #newsToastTxt{display:block}
@@ -70,7 +70,7 @@
   @keyframes nhPop{from{opacity:0;transform:scale(.7)}}
   @keyframes nhEin{from{opacity:0;transform:translateX(-6px)}}
   .appbar::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;pointer-events:none;
-    background:linear-gradient(180deg,var(--bg),rgba(10,12,11,0))}
+    background:linear-gradient(180deg,var(--bg),rgba(7,11,9,0))}
   .appbar-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .logo{display:flex;align-items:center;gap:10px;min-width:0}
   /* Das Zeichen der Liga [§C43]: 252 px als WebP, 7 kB, in der Seite selbst,
@@ -82,23 +82,23 @@
   .logo-mark{position:relative;width:38px;height:38px;border-radius:var(--r-xs);flex-shrink:0;overflow:hidden}
   .logo-txt{min-width:0}
   .logo-txt h1{font-family:'Archivo Black',sans-serif;font-size:16px;line-height:1;
-    text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap}
-  .logo-txt .sub{font-size:10px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
+    text-transform:none;letter-spacing:-.01em;white-space:nowrap}
+  .logo-txt .sub{font-size:11.5px;color:var(--muted);letter-spacing:0;text-transform:none;margin-top:3px}
   .lock-btn{
-    flex-shrink:0;width:42px;height:42px;border-radius:var(--r-sm);border:1px solid var(--line);
+    flex-shrink:0;width:42px;height:42px;border-radius:var(--r-sm);border:1px solid transparent;
     background:var(--surface);color:var(--ink2);display:grid;place-items:center;cursor:pointer;
     font-size:17px;transition:.2s;
   }
   .lock-btn:active{transform:scale(.92)}
-  .lock-btn.open{background:var(--acid-deep);border-color:var(--acid2);color:var(--acid)}
+  .lock-btn.open{background:var(--acid-deep);border-color:transparent;color:var(--acid)}
 
   .conn-pill{
     display:inline-flex;align-items:center;gap:6px;margin-top:10px;
-    font-size:10.5px;color:var(--muted);font-family:'Sometype Mono',monospace;
+    font-size:11.5px;color:var(--muted);font-family:'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;
   }
   .dot{width:6px;height:6px;border-radius:50%;background:var(--muted);transition:.3s}
-  .dot.ok{background:var(--acid);box-shadow:0 0 8px var(--acid)}
-  .dot.bad{background:var(--red);box-shadow:0 0 8px var(--red)}
+  .dot.ok{background:var(--acid);box-shadow:none}
+  .dot.bad{background:var(--red);box-shadow:none}
   .dot.load{background:var(--gold);animation:pulse 1s infinite}
   @media(prefers-reduced-motion:reduce){.dot.load{animation:none}}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
@@ -120,7 +120,7 @@
   .view-head p{color:var(--muted);font-size:12.5px;margin-top:6px}
   /* Der kleine Knopf neben einer Überschrift, hinter dem die Erklärung steht. */
   .kopf-info{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;vertical-align:4px;
-    border:1px solid var(--line2);border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+    border:1px solid transparent;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
   .kopf-info .ic,.kopf-info svg{width:14px;height:14px}
   /* Eine kleine Fläche ist größer zu treffen, als sie aussieht [§C27]: das
      „?" maß 26 px, ein Grad der Laufbahn 22 mal 19, und der Daumen traf
@@ -138,19 +138,19 @@
   /* Die Zahlen hinter der Einstufung im Profil [§C44]: je Zeile Sturm und
      Abwehr nebeneinander, damit der Abstand gegen die Erwartung abzulesen ist. */
   .pos-info-tab{display:grid;grid-template-columns:1fr auto auto;gap:6px 14px;align-items:baseline;
-    margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-sm);
-    font-family:'Sometype Mono',monospace;font-size:12px;color:var(--ink2);text-align:right}
+    margin:0 0 14px;padding:10px 12px;border:1px solid transparent;border-radius:var(--r-sm);
+    font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;color:var(--ink2);text-align:right;font-variant-numeric:tabular-nums}
   .pos-info-tab .l{text-align:left;color:var(--muted)}
   .pos-info-tab .nw{white-space:nowrap}
 
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:14px}
+  .card{background:var(--surface);border:1px solid transparent;border-radius:var(--r);padding:18px;margin-bottom:14px}
 
   /* ============ [§C3] STAT STRIP ============ */
   .stat-strip{display:flex;gap:8px;margin-bottom:10px}
-  .stat-strip .s{flex:1;background:var(--surface);border:1px solid var(--line);
+  .stat-strip .s{flex:1;background:var(--surface);border:1px solid transparent;
     border-radius:var(--r-sm);padding:8px 10px;text-align:center;position:relative;overflow:hidden}
   .stat-strip .s .v{font-family:'Archivo Black',sans-serif;font-size:16px;color:var(--acid);line-height:1}
-  .stat-strip .s .l{font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:3px}
+  .stat-strip .s .l{font-size:10.5px;color:var(--muted);text-transform:none;letter-spacing:0;margin-top:3px}
 
   /* ── Ein Bedienmuster, mehr nicht ─────────────────────────────────
      Die App hatte vier Varianten für zwei Aufgaben: eine grüne Pille im
@@ -174,7 +174,7 @@
      dieser App die Farbe des Bedienens. Gold gehört Titeln und Rekorden
      [§C25] und hat auf einem Knopf nichts verloren. */
   .ui-switch,.ui-tabs{display:flex;gap:2px;background:var(--bg2);
-    border:1px solid var(--line);border-radius:var(--r-sm);padding:3px;
+    border:1px solid transparent;border-radius:var(--r-sm);padding:3px;
     margin-bottom:12px;position:relative;--n:2;--i:0}
   .ui-switch button,.ui-tabs button{flex:1 1 0;min-width:0;
     font-family:inherit;font-size:13px;font-weight:700;
@@ -214,7 +214,7 @@
   .ui-switch:not(.roll)::before{top:3px;bottom:3px;left:3px;width:var(--seg);
     transform:translateX(calc(var(--i) * (100% + 2px)));
     border-radius:var(--r-xs);background:linear-gradient(180deg,var(--surface3),var(--surface2));
-    box-shadow:inset 0 0 0 1px var(--line2),0 4px 14px -6px rgba(0,0,0,.8)}
+    box-shadow:0 4px 14px -6px rgba(0,0,0,.8)}
   /* Der Strich des äußeren Wählers sitzt unten im Schlitten. */
   .ui-switch:not(.roll)::after{content:"";position:absolute;bottom:6px;z-index:2;height:2px;
     width:var(--seg);border-radius:1px;
@@ -227,11 +227,11 @@
   /* Der Filter ist die innere Ebene: keine Wanne, eine Grundlinie, und der
      Strich wandert unter das gewählte Wort. Zwei Wannen übereinander lasen
      sich als zwei gleich wichtige Entscheidungen. */
-  .ui-tabs{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;
+  .ui-tabs{border:0;border-bottom:1px solid var(--haar);border-radius:0;background:none;
     padding:0 3px;margin-bottom:14px}
   .ui-tabs button{font-size:12.5px;padding:9px 5px 10px}
   .ui-tabs:not(.roll)::after{bottom:-1px;height:2px;border-radius:2px;background:var(--acid);
-    box-shadow:0 0 10px rgba(190,242,100,.55);
+    box-shadow:none;
     left:calc(3px + var(--seg) * .25);width:calc(var(--seg) * .5);
     transform:translateX(calc(var(--i) * (200% + 2px)))}
   /* Ab fünf Reitern wird die Schrift kleiner statt das Wort kürzer:
@@ -250,7 +250,7 @@
   /* Hier kann nichts gleiten — die Knöpfe sind verschieden breit. Die Wahl
      trägt ihren Strich selbst. */
   .ui-tabs.roll button.on::after{content:"";position:absolute;left:25%;right:25%;bottom:0;
-    height:2px;border-radius:2px;background:var(--acid);box-shadow:0 0 10px rgba(190,242,100,.55)}
+    height:2px;border-radius:2px;background:var(--acid);box-shadow:none}
 
   /* ── Der Saisonwähler ─────────────────────────────────────────────
      Er wählt keine ANSICHT und filtert auch nicht innerhalb einer — er
@@ -262,19 +262,19 @@
      Jetzt: kein Kasten, kein Untergrund, nur Monatskürzel in einer Reihe.
      Der gewählte Monat bekommt einen dünnen Rahmen — das ist ruhiger als
      eine Füllung und deutlich genug, um ihn von den Reitern darüber und
-     darunter zu unterscheiden. Monospace, damit „Sep 26" und „Mai 26"
-     gleich breit sind und die Reihe beim Wechseln nicht springt. */
+     darunter zu unterscheiden. Gleich breite Ziffern, damit
+     „Sep 26" und „Sep 25" gleich breit sind und die Reihe beim Wechseln nicht springt. */
   .saisonwahl{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
     margin:-7px 0 6px;padding:8px 2px 9px}
   .saisonwahl::-webkit-scrollbar{display:none}
   .saisonwahl button{flex:0 0 auto;display:flex;align-items:center;gap:5px;
     padding:5px 9px;border:1px solid transparent;border-radius:var(--r-xs);
     background:none;cursor:pointer;color:var(--faint);
-    font-family:'Sometype Mono',monospace;font-size:10.5px;font-weight:700;
-    letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;
-    transition:color .15s,border-color .15s,background .15s}
+    font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;font-weight:700;
+    letter-spacing:0;text-transform:none;white-space:nowrap;
+    transition:color .15s,border-color .15s,background .15s;font-variant-numeric:tabular-nums}
   .saisonwahl button:active{transform:scale(.96)}
-  .saisonwahl button.on{color:var(--ink);border-color:var(--line2);
+  .saisonwahl button.on{color:var(--ink);border-color:transparent;
     background:var(--surface)}
   /* Der Punkt sagt „läuft" — derselbe Punkt wie in der Kopfzeile, wo er
      dasselbe bedeutet. Ohne ihn ist die laufende Saison von einer

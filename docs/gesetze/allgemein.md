@@ -6,7 +6,7 @@
 - Ein Duo hat keinen Rang und kein Wappen: zwei überlappende Chips.
 - Nichts sagt zweimal dasselbe — keine Zahl ein zweites Mal in einer Karte über der Tabelle, keine Rechnung zweimal (wer einen Tag oder eine Woche gewinnt, sagt `_periodeRangliste`); kein Nachsatz, der folgt oder anderswo schon steht (die Klasse hinter „zum 17. Mal“, „noch 2 bis zur 5.“ unter „3. Mal“, die Quote neben ihren zwei Zahlen), keine Summe über ihrer Aufschlüsselung, kein Wert am Sechseck, den die Zeile darunter trägt, und keine zweite Kachel für dieselbe Leistung. Eine Bewegung nennt, um wie viel sich etwas ändert: „rückt Leon um 26 Elo näher“, nicht „rückt 26 Elo an Leon heran“.
 - Keine persönliche Ansprache, keine Possessivpronomen über einen Spieler, kein „Abend".
-- Jede `font-family` endet auf einer Familie (`sans-serif`, `monospace`).
+- Jede `font-family` endet auf einer Familie (`sans-serif`).
 - Dieselbe Sache hat einen Namen (Partie, Siegquote, Partner, Torbilanz, Größte Überraschung, Direkter Vergleich, Player of the Day und Week, Karriere-Elo); kein Befehl in Du-Form, kein Kürzel, Einzahl wo eins steht. Ein englischer Name ist erlaubt und, wo er der bessere ist, erwünscht („Comeback", „On Fire", Player of the Day), aber kein Gemisch mit deutscher Beugung und kein zweiter Name für dieselbe Sache („Win-Rate" neben Siegquote).
 - Eine Erklärung sagt, was zählt, und steht für sich: kein „Der Nenner sind …", kein „Dieselbe Rechnung wie beim …", kein „Das Gegenstück zu …", keine Begründung der Rechnung („damit …", „logarithmisch, weil …"). Die Richtung steht im Wort, nicht im Vorzeichen („12 %-Punkte unter der Rechnung", nicht „−12 %-Punkte über"), und eine Zahl über 100 % ist keine Wahrscheinlichkeit.
 - Ein Text ist so einfach, dass man ihn einmal liest: kurze Hauptsätze (kein Satz über 140 Zeichen im Katalog, höchstens drei Sätze unter einem Fun Fact), Wörter vom Spiel statt vom Rechnen. Es heißt „Es zählt …“, „Dabei ist, wer mindestens …“, „Zum Vergleich steht …“, „als erwartet“ und „Siegchance“, nie „Gesucht ist“, „Gewertet wird“, „Genannt wird“, „gewichtet“, „die Rechnung“ oder „nebeneinander“. Wie die App etwas ausrechnet oder speichert, steht im Kommentar. Fett ist die eine Zahl, auf die es ankommt (`bedingungHtml`).
@@ -69,8 +69,7 @@ Wortlaut zitiert, nicht mit einer Nummer.
   eine App, die offline startet, hat sie nicht. Drei Angaben nannten nur
   `'Space Grotesk'`, und dort fiel der Browser auf eine Serifenschrift
   zurück: im Positions-Profil stand „Verteidiger" in Times. Jede
-  `font-family` endet deshalb auf einer Familie (`sans-serif`, `monospace`,
-  …); `tests/tafel` liest das an der Auslieferung nach.
+  `font-family` endet deshalb auf einer Familie (`sans-serif`); `tests/tafel` liest das an der Auslieferung nach.
 - **Dieselbe Sache hat einen Namen.** Die Siegquote hieß im Profil
   „Siegrate", im Teams-Reiter „Winrate" und in der Chronik „Siegquote";
   der Partner war „Mate", die Tordifferenz „Tordiff" oder „TD", die größte

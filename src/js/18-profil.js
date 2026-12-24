@@ -37,7 +37,7 @@ function playerAwards(id){
     if(key==='rivalry'){
       const gegner=r.x.idsA.includes(id) ? r.x.idsB : r.x.idsA;
       eintrag.partner=null;
-      eintrag.partnerLabel='vs '+gegner.map(pname).join(' & ');
+      eintrag.partnerLabel='gegen '+gegner.map(pname).join(' & ');
     } else if(ids.length===2 && !AW_WERT[key].einzeln && !AW_WERT[key].gegner){
       eintrag.partner=ids.find(x=>x!==id)||null;
     }
@@ -71,9 +71,9 @@ function zeigeProfilPosInfo(id){
   const grenze = Math.round(POS_GRENZE * 100), daempfer = Math.round(POS_DAEMPFER * 100);
   const wirkung = Math.abs(plus[1] - 1) < .0005
     ? 'In der Elo zählen beide Positionen gleich.'
-    : `In der Elo bringt ein Sieg ${plus[0]} ${proz(plus[1])} % mehr, und eine Niederlage dort kostet ${proz(plus[1])} % weniger. `
-      + `${gross(minus[0])} ist es umgekehrt, ${proz(minus[1])} %.`
-      + ` Mehr als ${grenze} % auf der schwächeren und ${daempfer} % auf der stärkeren Position sind es nie.`;
+    : `In der Elo bringt ein Sieg ${plus[0]} ${proz(plus[1])}\u00a0% mehr, und eine Niederlage dort kostet ${proz(plus[1])}\u00a0% weniger. `
+      + `${gross(minus[0])} ist es umgekehrt, ${proz(minus[1])}\u00a0%.`
+      + ` Mehr als ${grenze}\u00a0% auf der schwächeren und ${daempfer}\u00a0% auf der stärkeren Position sind es nie.`;
   openSheet(blattKopfHtml({ic:'info', titel:'So entsteht die Einstufung', unter:pname(id)})
     + `<div class="pos-info">
       <div class="pos-info-tab">${zeile('', '<b>Sturm</b>', '<b>Abwehr</b>')}${
@@ -87,7 +87,7 @@ function zeigeProfilPosInfo(id){
       <p><b>Erwartung:</b> was die Elo aller vier vor der Partie erwarten ließ. Gegen starke Gegner ist das weniger, mit einem starken Partner mehr. Siege und Tore zählen dabei gleich viel.</p>
       <p><b>Einstufung:</b> sie richtet sich danach, auf welcher Position jemand besser spielt. Bei wenigen Partien zählt vor allem, wo jemand meist steht.</p>
       <p>${wirkung}</p>
-      <p><b>${pct(lage.wert)} % Sturm</b> · eingestuft als <b>${esc(posClassify(lage.wert).label)}</b></p></div>`);
+      <p><b>${pct(lage.wert)}\u00a0% Sturm</b> · eingestuft als <b>${esc(posClassify(lage.wert).label)}</b></p></div>`);
 }
 
 function showPlayer(id){
@@ -412,7 +412,7 @@ const rankProgHtml = rInfo ? `
         </div>
       </div>
       <div class="pp-rank-elo-block">
-        <div class="pp-rank-elo">${rInfo.avg}</div>
+        <div class="pp-rank-elo">${_stElo(rInfo.avg)}</div>
         <div class="pp-rank-elo-lbl">Karriere-Elo</div>
       </div>
     </div>
@@ -431,7 +431,7 @@ const rankProgHtml = rInfo ? `
     </div>
   </div>` : `
   <div class="pp-rank-card" id="ppRanksBtn" style="cursor:pointer">
-    <div class="pp-rank-empty">Noch keine Saison-Daten</div>
+    <div class="pp-rank-empty">Noch keine Partie</div>
   </div>`;
 
   // ── Das Farbgesetz [§C25] und die Stufe ──────────────────────────
@@ -542,7 +542,6 @@ const rankProgHtml = rInfo ? `
         ${sparkHtml}
         ${formHtml?`<div class="pp-form">${formHtml}</div>`:''}
       </div>` : ''}
-      <span class="pp-rand" aria-hidden="true"><i></i></span>
     </header>
 
     ${(()=>{
@@ -1131,7 +1130,7 @@ function showRangSystem(){
       const prevR=RANKS[i-1];
       return pct<=(r.pct+0.001)&&(!prevR||pct>(prevR.pct+0.001));
     });
-    return `<div style="background:var(--surface);border:1px solid var(--line);
+    return `<div style="background:var(--surface);box-shadow:var(--licht);
       border-radius:var(--r-sm);padding:10px 12px;margin-bottom:8px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${inRank.length?'8px':'0'}">
         <span style="font-weight:700;color:${r.color};display:inline-flex;align-items:center;gap:6px">
@@ -1141,19 +1140,19 @@ function showRangSystem(){
       </div>
       ${inRank.length?`<div style="display:flex;flex-direction:column;gap:4px">
         ${inRank.map(p=>`<div style="display:flex;justify-content:space-between;
-          align-items:center;font-size:12px;padding:4px 0;border-top:1px solid var(--line)">
+          align-items:center;font-size:12px;padding:4px 0;border-top:1px solid var(--haar)">
           <div style="display:flex;align-items:center;gap:8px">
             ${avGr(p, 26)}
             <span>${esc(p.name)}</span>
           </div>
-          <span style="font-family:'Sometype Mono',monospace;font-size:11px;color:${r.color}">
+          <span style="font-size:12px;color:${r.color};font-variant-numeric:tabular-nums">
             Ø ${mitMinus(avgs[p.id])}
           </span>
         </div>`).join('')}
       </div>`:''}    </div>`;
   }).join('');
   openSheet(`
-    ${blattKopfHtml({ic:'crown', titel:'Rang-System', unter:'Nach Karriere-Elo'})}
+    ${blattKopfHtml({ic:'crown', titel:'Rangstufen', unter:'Nach Karriere-Elo'})}
     <div style="height:12px"></div>
     ${rows}
   `);

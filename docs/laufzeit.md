@@ -108,6 +108,20 @@ mehr im Dokument steht, fällt beim nächsten Beginn heraus), an jedem dieser
 Elemente `_sicht` (seine Gruppe) und `_ausSicht` (ob es gerade außerhalb des
 Bilds steht und dafür `_steht` mitzählt).
 `_lichtSicht` beobachtet die Karte jedes Kantenlichts, bis es endet.
+`09e-leben.js` hält `_lebenBereiche` (je Bereich, der scrollt, zwei
+IntersectionObserver: einer meldet eine Karte mit Vorlauf, einer, wenn sie
+ohne Scrollen ins Bild rückt), `_lebenNah` (gemeldete Karten unter dem Rand
+mit ihrer Lage; was nicht mehr im Dokument steht, fällt beim nächsten Aufbau
+heraus), `_lebenRoll` (Bereich, Lage und Tempo des letzten Scrollens),
+`_lebenDa` (was gerade ankommt, mit seinem Beginn; sein Ende nach 0,9 s oder
+eine Berührung räumt es, sie lässt es in `AUSKLANG_MS` ausklingen), `_zahlLauf` und
+`_zahlBild` (die Zahlen, die gerade zählen, und ihr Bildauftrag, der mit der
+letzten endet), `_lebenAuftrag` (0,9 s nach einer Änderung setzt
+`_lebenSchmuecken` das leise Licht; ein MutationObserver an Ansicht, Blatt,
+Story und Popover plant ihn, ein Aufbau oder eine Vorstellung schiebt ihn
+auf), `_lebenLicht` (IntersectionObserver: Licht erst, wenn der Träger im Bild
+ist, `_geschmueckt` am Element) und `_druckLicht` (das Licht unter dem Finger,
+höchstens 0,64 s).
 `_kartenBeobachtet` (die Karten des Feeds, die der IntersectionObserver
 `_kartenSicht` beobachtet; was nicht mehr im Dokument steht, fällt beim
 nächsten Zeichnen des Feeds heraus) setzt an jeder Karte `.im-bild`, solange
@@ -666,10 +680,7 @@ Kasten in seiner Karte, und ein Zeitgeber je Licht gibt es dann frei
 4 s (`_newsToastHideTimer`); der Ring an der Pille räumt seine Klasse nach
 2,4 s (`_rufAuftrag`); die Pille „News" trägt `.kommt` 1,1 s lang. Das Licht im Feed beobachtet 280 ms nach dem Öffnen, wenn
 das Blatt eingefahren ist, welche Karten im Bild stehen, das an Story und Auszeichnung kommt nach 120 ms; was ein Blatt
-verdeckt, hält nach 300 ms an, wenn es eingefahren ist; der Fuß eines
-Blatts, einer Story oder eines Popovers trägt sein Glas erst, wenn das Fenster
-eingefahren ist (`transitionend`, höchstens 1 s; `_fensterFaehrt`, `.faehrt`), weil Safari die Unschärfe im
-hereinfahrenden Fenster versetzt zeichnete; geschlossene Fenster
+verdeckt, hält nach 300 ms an, wenn es eingefahren ist; geschlossene Fenster
 werden nach 260 ms geleert, wenn sie nicht wieder offen sind. Vom Öffnen
 an plant `_leiseAuftrag` alle 7 bis 12 s ein leises Licht von 6,5 s; es läuft weiter,
 solange die Seite offen ist. Ist die Seite versteckt, steht ein Blatt offen,
@@ -696,6 +707,10 @@ Zeitgeber; ein neues Blatt und das Schließen ebenso (`_vorstellungAus`).
 Einstellungen in Ruhe:
 was man gerade unter den Fingern hat, wird nicht neu gezeichnet. `tests/blatt`
 und `tests/bedienung` messen diese Bedingungen.
+
+Die Chronik-Tabelle merkt sich an ihrem Rahmen den ersten sichtbaren Monat
+(`chronikMatrixScrollen`); ein ResizeObserver stellt ihn wieder an den Rand,
+wenn sich die Breite ändert, und endet mit dem Rahmen.
 
 > **Pflegepflicht.** Kommt ein Zeitgeber dazu oder ändert seine Bedingung,
 > steht das hier.

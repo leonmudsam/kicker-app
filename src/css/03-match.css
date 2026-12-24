@@ -1,44 +1,44 @@
   /* ============ [§C7] MATCH BUILDER ============ */
   .builder{display:flex;flex-direction:column;gap:12px}
-  .team-block{border-radius:var(--r);padding:15px;border:1px solid var(--line);position:relative}
+  .team-block{border-radius:var(--r);padding:15px;border:1px solid transparent;position:relative}
   .team-block.A{background:linear-gradient(180deg,rgba(190,242,100,.05),transparent),var(--surface)}
   .team-block.B{background:linear-gradient(180deg,rgba(255,120,73,.05),transparent),var(--surface)}
   .team-label{display:flex;align-items:center;gap:8px;margin-bottom:13px;font-family:'Archivo Black',sans-serif;
-    font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+    font-size:13px;text-transform:none;letter-spacing:0}
   .team-block.A .team-label{color:var(--acid)}
   .team-block.B .team-label{color:var(--orange)}
-  .team-label .tag{margin-left:auto;font-family:'Sometype Mono',monospace;font-size:10px;
-    color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none}
+  .team-label .tag{margin-left:auto;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;
+    color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none;font-variant-numeric:tabular-nums}
 
   .slot{display:flex;gap:8px;margin-bottom:9px}
   .slot:last-child{margin-bottom:0}
   .slot .psel{flex:1;min-width:0}
   .slot .possel{flex:0 0 96px}
   select{width:100%;font-family:inherit;font-size:13.5px;background:var(--bg2);
-    border:1px solid var(--line);color:var(--ink);padding:12px 11px;border-radius:var(--r-xs);outline:none;
+    border:1px solid transparent;color:var(--ink);padding:12px 11px;border-radius:var(--r-xs);outline:none;
     appearance:none;-webkit-appearance:none;cursor:pointer;transition:.18s}
-  select:focus{border-color:var(--acid2)}
+  select:focus{border-color:transparent}
   .possel select{background:var(--surface3);text-align:center;font-weight:600;font-size:12px}
 
   /* combobox (Spieler-Eingabe per Text) */
   .combo{position:relative}
   .combo input{width:100%;font-family:inherit;font-size:13.5px;background:var(--bg2);
-    border:1px solid var(--line);color:var(--ink);padding:12px 11px;border-radius:var(--r-xs);outline:none;transition:.18s}
-  .combo input:focus{border-color:var(--acid2)}
-  .combo input.filled{border-color:var(--line2);background:var(--surface3)}
+    border:1px solid transparent;color:var(--ink);padding:12px 11px;border-radius:var(--r-xs);outline:none;transition:.18s}
+  .combo input:focus{border-color:transparent}
+  .combo input.filled{border-color:transparent;background:var(--surface3)}
   .combo-list{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:30;
-    background:var(--surface2);border:1px solid var(--line2);border-radius:var(--r-sm);overflow:hidden;
+    background:var(--surface2);border:1px solid transparent;border-radius:var(--r-sm);overflow:hidden;
     box-shadow:var(--shadow);max-height:210px;overflow-x:hidden;overflow-y:auto;display:none}
   .combo-list.show{display:block}
   .combo-opt{padding:11px 13px;font-size:13.5px;cursor:pointer;display:flex;justify-content:space-between;
-    align-items:center;border-bottom:1px solid var(--line)}
+    align-items:center;border-bottom:1px solid var(--haar)}
   .combo-opt:last-child{border-bottom:none}
   .combo-opt:active,.combo-opt.hl{background:var(--surface3)}
-  .combo-opt .ce{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--muted)}
+  .combo-opt .ce{font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
   .combo-opt.empty{color:var(--muted);cursor:default;justify-content:center}
 
   .sval-input{font-family:'Archivo Black',sans-serif;font-size:30px;width:54px;text-align:center;
-    background:var(--bg2);border:1px solid var(--acid2);border-radius:var(--r-xs);color:var(--ink);
+    background:var(--bg2);border:1px solid transparent;border-radius:var(--r-xs);color:var(--ink);
     outline:none;padding:2px 0;-moz-appearance:textfield}
   .sval-input::-webkit-outer-spin-button,.sval-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
   .sval{cursor:pointer;border-radius:var(--r-chip);transition:.15s}
@@ -49,18 +49,18 @@
      .vs` griff im Blatt „Partie bearbeiten“ auf dieses VS. */
   .gegen{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0}
   .gegen .line{flex:1;height:1px;background:var(--line)}
-  .gegen-wort{font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--muted);letter-spacing:.1em}
+  .gegen-wort{font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--muted);letter-spacing:0}
 
   .score-board{display:flex;align-items:stretch;gap:10px;background:var(--surface);
-    border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+    border:1px solid transparent;border-radius:var(--r);padding:14px;margin-bottom:12px}
   /* Der Hinweis zu den Zahlen steht unter ihnen, mittig und für sich:
      neben „Mischen" brach er auf schmalen Telefonen ab. */
-  .sval-hinweis{font-size:10.5px;color:var(--muted);text-align:center;margin:-4px 0 12px}
+  .sval-hinweis{font-size:11.5px;color:var(--muted);text-align:center;margin:-4px 0 12px}
   .score-col{flex:1;text-align:center}
-  .score-col .cl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-weight:600}
+  .score-col .cl{font-size:11.5px;text-transform:none;letter-spacing:0;margin-bottom:8px;font-weight:600}
   .score-col.A .cl{color:var(--acid)} .score-col.B .cl{color:var(--orange)}
   .stepper{display:flex;align-items:center;justify-content:center;gap:8px}
-  .stepper button{width:34px;height:34px;border-radius:var(--r-xs);border:1px solid var(--line);
+  .stepper button{width:34px;height:34px;border-radius:var(--r-xs);border:1px solid transparent;
     background:var(--surface3);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer;
     display:grid;place-items:center;transition:.12s;line-height:1}
   .stepper button:active{transform:scale(.88);background:var(--acid);color:var(--acid-deep)}
@@ -68,26 +68,26 @@
   .score-sep{display:flex;align-items:center;font-family:'Archivo Black',sans-serif;color:var(--faint);font-size:20px}
 
   /* preview */
-  .preview{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r);padding:15px;margin-bottom:12px}
-  .prob{height:34px;border-radius:var(--r-xs);overflow:hidden;display:flex;margin-bottom:6px;border:1px solid var(--line)}
-  .prob>div{display:flex;align-items:center;justify-content:center;font-family:'Sometype Mono',monospace;
-    font-weight:700;font-size:12px;transition:width .4s cubic-bezier(.2,.7,.2,1);min-width:34px}
+  .preview{background:var(--bg2);border:1px solid transparent;border-radius:var(--r);padding:15px;margin-bottom:12px}
+  .prob{height:34px;border-radius:var(--r-xs);overflow:hidden;display:flex;margin-bottom:6px;border:1px solid transparent}
+  .prob>div{display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',system-ui,sans-serif;
+    font-weight:700;font-size:12px;transition:width .4s cubic-bezier(.2,.7,.2,1);min-width:34px;font-variant-numeric:tabular-nums}
   .prob .pa{background:linear-gradient(90deg,var(--acid2),var(--acid));color:var(--acid-deep)}
   .prob .pb{background:linear-gradient(90deg,var(--orange),#ff9068);color:#3a1505}
-  .prob-cap{font-size:10px;color:var(--muted);text-align:center;margin-bottom:12px;letter-spacing:.04em}
+  .prob-cap{font-size:11.5px;color:var(--muted);text-align:center;margin-bottom:12px;letter-spacing:0}
   .delta-list{display:flex;flex-direction:column}
   .delta-row{display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:13px}
   .delta-row .dn{display:flex;align-items:center;gap:7px;color:var(--ink2)}
-  .delta-v{font-family:'Sometype Mono',monospace;font-weight:700;font-size:14px}
+  .delta-v{font-family:'Space Grotesk',system-ui,sans-serif;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
   .delta-v.pos{color:var(--acid)} .delta-v.neg{color:var(--red)}
   .delta-div{height:1px;background:var(--line);margin:3px 0}
 
   .btn{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:700;font-size:15px;background:var(--acid);
     color:var(--acid-deep);border:none;padding:16px;border-radius:999px;cursor:pointer;
-    transition:.15s;letter-spacing:.01em;box-shadow:var(--shadow-acid)}
+    transition:.15s;letter-spacing:0}
   .btn:active{transform:scale(.97)}
   .btn:disabled{opacity:.35;box-shadow:none;cursor:not-allowed}
-  .btn.ghost{background:var(--surface);color:var(--ink2);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost{background:var(--surface);color:var(--ink2);border:1px solid transparent;box-shadow:none}
   .btn.sm{padding:12px;font-size:13px}
   /* Ein kleiner Knopf neben einem Text oder über einer Liste. */
   .btn.xs{width:auto;flex-shrink:0;min-height:36px;padding:7px 14px;font-size:11.5px}
@@ -97,4 +97,4 @@
      dem Balken der Vorschau [§C27]. */
   .m-chance{margin:-2px 0 12px}
   .m-ch-r{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-  .m-ch-w{flex:1;text-align:center;font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+  .m-ch-w{flex:1;text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:0}

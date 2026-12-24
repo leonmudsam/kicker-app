@@ -361,7 +361,7 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
         tab=t;period=p;if(w)awView=w;render();
         for(const wo of [document.getElementById('main'),document.getElementById('botnav')]) for(const e of wo.querySelectorAll('*')){
           if(!e.getClientRects().length||![...e.childNodes].some(n=>n.nodeType===3&&/[A-Za-z0-9+]/.test(n.textContent))) continue;
-          const s=getComputedStyle(e).fontFamily; if(!/^.?(Space Grotesk|Sometype Mono|Archivo Black)/.test(s)) f[t+' '+(e.className||e.tagName)+' '+s.slice(0,14)]=1; } }
+          const s=getComputedStyle(e).fontFamily; if(!/^.?(Space Grotesk|Archivo Black)/.test(s)) f[t+' '+(e.className||e.tagName)+' '+s.slice(0,14)]=1; } }
       tab='history';render();
       const balken=[...document.querySelectorAll('.mrow')].slice(0,30).filter(r=>{const m=matches.find(q=>q.id===r.dataset.match),x=r.querySelector('.mscore'),n=+x.style.getPropertyValue('--n');
         return n!==Math.round(100*m.score_a/(m.score_a+m.score_b))||x.classList.contains('re')!==(m.score_b>m.score_a);}).length;
@@ -370,7 +370,7 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     // Eine Auszeichnung, die noch fehlt, zeigt ihr eigenes Zeichen: vorher trug
     // jede dasselbe Schloss, und die Bedingung stand auf 40 % verblasst.
     const offen=JSON.parse(await K(`(()=>{closeSheet(true);showPlayerBadges(players[players.length-1].id);
-      const k=[...document.querySelectorAll('#sheet .bsh-card')],o=k.filter(x=>x.classList.contains('locked'));
+      const k=[...document.querySelectorAll('#sheet .bsh-card')];k.forEach(x=>x.classList.remove('leb-w'));const o=k.filter(x=>x.classList.contains('locked'));
       const r={n:k.length,offen:o.length,bilder:new Set(k.map(x=>x.querySelector('.bsh-card-ic').innerHTML)).size,blass:o.filter(x=>+getComputedStyle(x).opacity<1).length};
       closeSheet(true);return JSON.stringify(r);})()`));
     ok(offen.n>=40&&offen.offen>0&&offen.bilder>=offen.n*.85&&!offen.blass,'Jede Auszeichnung zeigt ihr eigenes Zeichen, auch eine offene, und deren Bedingung ist nicht verblasst '+JSON.stringify(offen));

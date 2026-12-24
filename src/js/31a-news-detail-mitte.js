@@ -473,7 +473,7 @@ function _ndMitteRoh(s){
           return `<div class="nd-section">${isTeam ? 'Das Duo' : 'Duell'}</div>
             <div class="nd-vs">
               <div class="nd-vs-p" data-pid="${esc(pa)}">${avM(pa)}<div class="nd-vs-name">${esc(nameOf(pa))}</div></div>
-              <div class="nd-vs-mid">${isTeam ? '&amp;' : 'vs'}</div>
+              <div class="nd-vs-mid">${isTeam ? '&amp;' : 'gegen'}</div>
               <div class="nd-vs-p" data-pid="${esc(pb)}">${avM(pb)}<div class="nd-vs-name">${esc(nameOf(pb))}</div></div>
             </div>`;
         }
@@ -630,7 +630,7 @@ function _ndMitteRoh(s){
               <div class="nd-vs-name">${esc(nameOf(d.a))}</div>
               <div class="nd-vs-elo">${esc(_newsRangKurz(d.a) || '')}</div>
             </div>
-            <div class="nd-vs-mid">VS<div class="nd-vs-mid-sub">${d.n} Duelle</div></div>
+            <div class="nd-vs-mid">gegen<div class="nd-vs-mid-sub">${d.n} Duelle</div></div>
             <div class="nd-vs-p" data-pid="${esc(d.b)}">
               ${avM(d.b)}
               <div class="nd-vs-name">${esc(nameOf(d.b))}</div>

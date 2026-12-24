@@ -185,7 +185,7 @@ function fingerRadarSvg(pid){
   g += A.map((a, i) => {
     const [x, y] = _fingerPunkt(M, R + 14, i);
     return `<text x="${x.toFixed(1)}" y="${(y + dy[i]).toFixed(1)}" text-anchor="${anker[i]}"
-        class="fa-ax">${esc(a.name.toUpperCase())}</text>`;
+        class="fa-ax">${esc(a.name)}</text>`;
   }).join('');
 
   return `<svg class="fa-radar" viewBox="0 22 300 256" aria-hidden="true">${g}</svg>`;

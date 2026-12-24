@@ -74,7 +74,7 @@ ok(grenzen.mrz && grenzen.okt && grenzen.mrzVon,
 setNow(B(2026, 2, 30, 0, 30));
 const gestern = JSON.parse(K(`JSON.stringify({key:gesternKey(Date.now()), feed:_newsWhenLabel(${B(2026, 2, 29, 18)}),
   kopf:_newsDayLabel(${B(2026, 2, 29, 18)})})`));
-ok(gestern.key === '2026-03-29' && gestern.feed === 'Gestern, 18:00' && gestern.kopf === 'GESTERN',
+ok(gestern.key === '2026-03-29' && gestern.feed === 'Gestern, 18:00' && gestern.kopf === 'Gestern',
   'Nach der Umstellung auf die Sommerzeit ist „Gestern" auch um 00:30 der Tag davor: ' + JSON.stringify(gestern));
 
 // ── Player of the Week erst ab zwei Spieltagen der Liga ───────────────

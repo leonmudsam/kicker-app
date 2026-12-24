@@ -998,7 +998,7 @@ function _vAwardsCore(){
       const tier = _tierOf(_eRank[idx]);
       const px = mitte ? 84 : 70;
       return `<div class="pod-karte ${tier}${mitte ? ' erster' : ''}" data-detail="${esc(c.id)}">
-        <div class="pod-platz num">${String(_eRank[idx]).padStart(2,'0')}</div>
+        <div class="pod-platz num">${_eRank[idx]}</div>
         ${_avTrophyHtml(c.id, px)}
         <div class="pod-name">${esc(pname(c.id))}</div>
         <div class="pod-wert num">${c.count}</div>
@@ -1006,7 +1006,6 @@ function _vAwardsCore(){
       </div>`;
     };
     html += `<div class="aw-sect gold">
-      <span class="aw-sect-dot"></span>
       <span>Award-Sammler</span>
     </div>
     <div class="podest">${_slot(1,false)}${_slot(0,true)}${_slot(2,false)}</div>`;
@@ -1016,7 +1015,6 @@ function _vAwardsCore(){
   // Die Kacheln landen in der Vitrine darunter (awVitrineHtml).
   const sect = (iconKey, iconCol, title, cards) => {
     html += `<div class="aw-sect ${iconCol}">
-      <span class="aw-sect-dot"></span>
       <span>${title}</span>
     </div>` + awVitrineHtml(cards, iconCol);
   };
@@ -1324,7 +1322,7 @@ function _awNameLang(name){
 }
 function _awNameVon(key, x){
   return key === 'rivalry'
-    ? pname(x.idsA[0])+' & '+pname(x.idsA[1])+' vs '+pname(x.idsB[0])+' & '+pname(x.idsB[1])
+    ? pname(x.idsA[0])+' & '+pname(x.idsA[1])+' gegen '+pname(x.idsB[0])+' & '+pname(x.idsB[1])
     : awIds(key, x).map(pname).join(AW_WERT[key] && AW_WERT[key].gegner ? ' gegen ' : ' & ');
 }
 // ── Die Award-Kachel [§C27] ─────────────────────────────────────────

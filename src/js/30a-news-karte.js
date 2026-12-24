@@ -5,13 +5,13 @@
 // Teil der Liga die Nachricht kommt, und ist an der Sorte ablesbar — die
 // elf Kategorien der Datenbank waren eine Sortierhilfe fuer den, der sie
 // gebaut hat, und standen als „Badge & Awards" ueber einer Auszeichnung.
-const NEWS_RUBRIK_SELTEN = {season_recap:'DER MEISTER', season_endgame:'SCHLUSSSPURT', karriereende:'KARRIEREENDE', karriererueckkehr:'DIE RÜCKKEHR'};
+const NEWS_RUBRIK_SELTEN = {season_recap:'Der Meister', season_endgame:'Schlussspurt', karriereende:'Karriereende', karriererueckkehr:'Die Rückkehr'};
 function _newsRubrik(sorte, s){
   const d = (s && s.dataRef) || {};
-  if(d.type === 'runde') return 'DIE RUNDE';
+  if(d.type === 'runde') return 'Die Runde';
   // Die Pause ist keine Zahl aus dem Pool der Fun Facts: unter „LIGA IN
   // ZAHLEN" sah sie aus wie eine.
-  if(d.type === 'dry_spell') return 'DIE PAUSE';
+  if(d.type === 'dry_spell') return 'Die Pause';
   // Vier seltene Karten der Saison und der Laufbahn: sie hießen im Kopf nur
   // „BREAKING", und ohne eigenen Namen stünde über dem Meister „PLAYER OF
   // THE DAY".
@@ -19,28 +19,28 @@ function _newsRubrik(sorte, s){
   // Die Ehrung eines Zeitraums trägt über dem Blatt denselben Namen wie auf
   // der Karte (`EH_ART`): das Blatt hieß „DIE EHRUNG", die Karte darüber
   // „EHRUNG DES TAGES".
-  if(d.type === 'ehrung') return EH_ART[d.periode] ? EH_ART[d.periode][1].toUpperCase() : 'DIE EHRUNG';
+  if(d.type === 'ehrung') return EH_ART[d.periode] ? EH_ART[d.periode][1] : 'Die Ehrung';
   switch(sorte){
-    case 'spiel':  return 'AM SPIELTAG';
-    case 'tafel':  return 'EWIGE TAFEL';
-    case 'ins':    return 'DAS ZEICHEN';
-    // Derselbe Name wie überall, in Großbuchstaben: das Band sagte noch
+    case 'spiel':  return 'Am Spieltag';
+    case 'tafel':  return 'Ewige Tafel';
+    case 'ins':    return 'Das Zeichen';
+    // Derselbe Name wie überall: das Band sagte noch
     // „SPIELER DES TAGES", als der Titel darunter schon „Player of the Day" hieß.
-    case 'held':   return d.type === 'potw' ? 'PLAYER OF THE WEEK' : 'PLAYER OF THE DAY';
-    case 'woche':  return 'DIE WOCHE';
-    case 'duell':  return 'DAS DUELL';
+    case 'held':   return d.type === 'potw' ? 'Player of the Week' : 'Player of the Day';
+    case 'woche':  return 'Die Woche';
+    case 'duell':  return 'Das Duell';
     case 'serie':  return d.type === 'team_loss_streak' || d.type === 'loss_streak'
-                        ? 'DIE DURSTSTRECKE' : 'DIE SERIE';
-    case 'badge':  return 'AUSZEICHNUNG';
-    case 'marke':  return 'BESTMARKE';
+                        ? 'Die Durststrecke' : 'Die Serie';
+    case 'badge':  return 'Auszeichnung';
+    case 'marke':  return 'Bestmarke';
     // Was diese beiden Karten sind, sagt die Rubrik: einmal ein Spieler, der
     // in einem Moment mehreres holt, einmal ein Erfolg, den mehrere zugleich
     // erreichen.
-    case 'spieler':return 'ALLES AUF EINMAL';
-    case 'erfolg': return 'GEMEINSAM GEHOLT';
+    case 'spieler':return 'Alles auf einmal';
+    case 'erfolg': return 'Gemeinsam geholt';
     default:       return d.type === 'ambient'
       ? (NEWS_AMBIENT_STIL[d.ambientRubrik] || NEWS_AMBIENT_STIL.liga).label
-      : 'LIGA IN ZAHLEN';
+      : 'Liga in Zahlen';
   }
 }
 
@@ -120,14 +120,15 @@ function _newsBetont(txt){
   // des Namens fett wie die Zahl des Satzes.
   const teile = String(txt == null ? '' : txt).split(/(„[^“]*“)/);
   if(teile.length > 1) return teile.map((x, i) => i % 2 ? esc(x) : _newsBetont(x)).join('');
-  let t = esc(teile[0]);
+  // Ein Bindestrich vor einer Zahl ist ein Minus: so stehen ältere Storys gespeichert.
+  let t = esc(teile[0].replace(/(^|[\s(])-(?=\d)/g, '$1−'));
   // Ergebnisse und Daten zuerst: „10:5" darf nicht als zwei einzelne Zahlen
   // zerfallen, und „24.08." verlor sonst seinen Schlusspunkt aus dem Fettdruck.
   t = t.replace(/\b(\d{1,2}\s?:\s?\d{1,2})\b/g, '<b>$1</b>');
   t = t.replace(/\b(\d{1,2}\.\d{1,2}\.?)(?!\d)/g, '<b>$1</b>');
-  // Dann Zahlen mit Einheit und alleinstehende Zahlen, aber nicht die schon
+  // Dann Zahlen mit Vorzeichen und Einheit, aber nicht die schon
   // ausgezeichneten und nicht die in einem Datum.
-  t = t.replace(/(^|[^\d>.,])(\d+(?:[.,]\d+)?\s?%?)(?![\d<]|\.\d)/g,
+  t = t.replace(/(^|[^\d>.,])([+−]?\d+(?:[.,]\d+)?\s?%?)(?![\d<]|\.\d)/g,
     (m, vor, z) => vor + '<b>' + z.replace(/\s%/, '\u00a0%') + '</b>');
   try {
     const namen = Object.keys(pmap()).map(id => pmap()[id].name)
@@ -388,8 +389,8 @@ function _newsSpielSatz(desc, zeigt){
 // Spitzenwechsel und die Fortsetzung einer Serie weg: alle hängen an einer
 // Partie.
 const NEWS_FADEN_ART = {
-  zurueck:  {kap:'RÜCKEROBERUNG', vor:'Folgt auf'},
-  weiter:   {kap:'FORTSETZUNG',   vor:'Setzt fort'},
+  zurueck:  {kap:'Rückeroberung', vor:'Folgt auf'},
+  weiter:   {kap:'Fortsetzung',   vor:'Setzt fort'},
 };
 const _newsFadenMemo = new WeakMap();
 function _newsFaeden(cards){
@@ -789,7 +790,7 @@ function _newsWertBlock(wert, label, farbe){
   const n = String(wert).length;
   const lang = n > 8 ? 2 : (n > 5 ? 1 : 0);
   return `<div class="nf-wert ${farbe || ''}"${lang ? ` data-lang="${lang}"` : ''}>`
-       + `<b>${esc(String(wert))}</b>`
+       + `<b>${esc(String(wert).replace(/^-(?=\d)/, '−'))}</b>`
        + (label ? `<span>${esc(label)}</span>` : '') + `</div>`;
 }
 
@@ -1256,7 +1257,7 @@ function _renderNewsFeed(){
       const kopf = `<div class="nf-tag" data-tag="${esc(g.k)}">
         <div class="nf-tag-z1"><span class="nf-tag-wt">${esc(g.label)}</span>`
         + `<span class="nf-tag-dt">${esc(g.datum)}</span>`
-        + `<span class="nf-tag-n${neu?' neu':''}">${neu ? neu + ' NEU' : g.items.length + (g.items.length===1?' KARTE':' KARTEN')}</span></div>`
+        + `<span class="nf-tag-n${neu?' neu':''}">${neu ? neu + ' neu' : g.items.length + (g.items.length===1?' Karte':' Karten')}</span></div>`
         + `</div>`;
       // Keine fertig gezeichnete zweite Haelfte im Speicher: nur kleine
       // Auftraege. Auch ein einzelner sehr grosser Tag bleibt teilbar.
@@ -1297,7 +1298,7 @@ function _renderNewsFeed(){
   // Ohne offene Stories fällt beides weg.
   const offen = stories.filter(x => !gelesen(x)).length;
   const gelesenKnopf = offen
-    ? `<button class="nf-gelesen" id="nvMarkAllBtn" type="button">ALLES GELESEN <b>${offen}</b></button>`
+    ? `<button class="nf-gelesen" id="nvMarkAllBtn" type="button">Alles gelesen <b>${offen}</b></button>`
     : '';
   // Licht um die ungelesenen Stories nur beim Öffnen, nicht bei jedem
   // Filter im offenen Feed [§C43].
@@ -1305,7 +1306,7 @@ function _renderNewsFeed(){
   openSheet(`
     <div class="nf-wrap">
       <div class="nf-kopf nf-kopf-tafel">
-        <div><div class="nf-masthead">LIGA NEWS</div>
+        <div><div class="nf-masthead">Liga News</div>
         <div class="nf-datum">${esc(datum)}</div></div>
         ${gelesenKnopf}
       </div>
@@ -1384,6 +1385,7 @@ function _newsFeedRest(alles = true){
       ? job.kopf + `<div class="nf-feed" data-feed-tag="${esc(job.tag)}">${html}</div>` : html);
   } while(alles && o.index < o.jobs.length);
   _feedKartenSicht(o.liste);
+  _lebenAnkommen(o.liste);
   _feedTagOben(o.liste);
   if(o.index >= o.jobs.length) _newsFeedOffen = null;
   _nfWeiterStellen();

@@ -1269,7 +1269,7 @@ function _prestigeRegelListe(){
   return zeilen.map(({id, b, r}) => `<div class="lb-regel-z" data-id="${id}" data-kl="${r.klasse}">
       <span><b>${esc(b.name)}</b><em>${esc(b.desc || '')}</em></span>
       <strong>${r.basis} P <i>Start</i></strong>
-      <small>${badgeEinmalig(id) ? 'einmalig' : `3. + 4. Mal −${Math.round(r.abnahme * 100)} %`}</small>
+      <small>${badgeEinmalig(id) ? 'einmalig' : `3. + 4. Mal −${Math.round(r.abnahme * 100)}\u00a0%`}</small>
       <i class="lb-regel-b" style="--w:${Math.round(r.basis / max * 1000) / 10}%"></i>
     </div>`).join('');
 }
@@ -1547,8 +1547,8 @@ function showLaufbahn(pid){
   // die die Liste selbst zählt.
   openSheet(`
    <div class="pp-root lb-root st-${P.insignie.key}" style="--ak:${t.c};--ak-rgb:${t.rgb}">
-    <h3>Die Laufbahn</h3>
-    <div class="sheet-sub num">${esc(p.name)}${P.platz ? ` · Platz ${P.platz} von ${P.von} im Prestige` : ''}</div>
+    ${blattKopfHtml({ic:'leiterAuf', titel:'Die Laufbahn',
+      unter:p.name + (P.platz ? ` · Platz ${P.platz} von ${P.von} im Prestige` : '')})}
 
     <div class="lb-karus" id="lbLeiter">
       <div class="lb-k-band">${karten}</div>

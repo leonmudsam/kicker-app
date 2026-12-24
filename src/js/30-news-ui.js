@@ -324,9 +324,9 @@ function _newsWhenLabel(when){
 // behalten ihr Wort, weil man an ihnen kein Datum nachschlagen will.
 function _newsDayLabel(when){
   const d = new Date(when), now = new Date();
-  if(tagKey(d) === tagKey(now)) return 'HEUTE';
-  if(tagKey(d) === gesternKey(now)) return 'GESTERN';
-  return datumFmt(d, 'wt').toUpperCase();
+  if(tagKey(d) === tagKey(now)) return 'Heute';
+  if(tagKey(d) === gesternKey(now)) return 'Gestern';
+  return datumFmt(d, 'wt');
 }
 // Das Datum unter dem Wochentag. Bei „Heute" und „Gestern" steht es trotzdem
 // da: sonst weiß man beim Zurückblättern nicht, wo man ist.
@@ -844,7 +844,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
   // Chip „Breaking" und sagte nicht, warum.
   const brkKopf = brk && (sammelBand.indexOf('nf-brk-m') < 0 || !!(haupt && haupt.brk));
   return `<div class="nf-card ${_newsTonKlassen(s, 'nf')} nfc-${esc(s.cat || 'fun')}${negativ?' nf-neg':''}${gross?' nf-gross':''}${glanz?' nf-glanz':''}${isRead?' read':''}" data-sid="${esc(s.id)}"${glanz ? ` style="--gv:${_newsGlanzVersatz(s.id)}s"` : ''}>
-    ${gross ? '<div class="nf-gross-band">' + svgI('funkeln') + 'DIE KARTE DES TAGES</div>' : ''}
+    ${gross ? '<div class="nf-gross-band">' + svgI('funkeln') + 'Die Karte des Tages</div>' : ''}
     <div class="nf-top">
       <span class="nf-rub"><i>${svgI(_newsSorteIcon(sorte, s))}</i><b>${esc(_newsRubrik(sorte, s))}</b></span>
       <span class="nf-when">${esc(_newsUhrzeit(s.when))}${isRead?'':'<span class="nf-dot"></span>'}</span>

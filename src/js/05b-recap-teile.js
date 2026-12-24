@@ -606,7 +606,7 @@ function saisonPodestHtml(sid, rang, o){
     // die Zahl, statt zu sagen: dieser Spieler hat noch keinen.
     const sub = titelBis ? titelBis + ' Titel' : (e.wins + e.losses) + (e.wins + e.losses === 1 ? ' Partie' : ' Partien');
     return `<div class="pod-karte ${METALL[platz - 1]}${platz === 1 ? ' erster' : ''}" ${o.attr || 'data-detail'}="${esc(e.id)}">
-      <div class="pod-platz num">${String(platz).padStart(2, '0')}</div>
+      <div class="pod-platz num">${platz}</div>
       ${av}
       <div class="pod-name">${esc(p.name)}</div>
       <div class="pod-wert num">${e.elo}</div>

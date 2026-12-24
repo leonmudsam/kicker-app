@@ -41,14 +41,20 @@ const BLAETTER = [
   ['Positionsverlauf', 'showPositionHistory()'], ['Chronik der Saison', 'showSeasonTable(allSeasonTitles()[0].sid)'],
   ['Eintrag', 'showDisziplin(allSeasonTitles()[0].awarded[0].titleId, allSeasonTitles()[0].sid)'],
   ['Rekord', 'showChronicle(CHRONICLES[0].id)'], ['Einstufung', 'zeigeProfilPosInfo(A)'], ['Hilfe', "zeigeHilfe('liga')"],
+  ['Abschied', 'zeigeAbschied(A)'],
+  ['Sicherung ergänzen', `_pendingImport = {kind:'savepoint', savepoint:{createdAt:new Date().toISOString(), build:'x', players, matches, seasons},
+    neuM:matches.slice(-3), neuP:players.slice(0, 1), neuS:[], konflikte:[], warnungen:[]}; _showImportPreview('liga.json')`],
 ];
+// Dazu das Blatt einer Story je Art: die Karten des Feeds sind verschieden,
+// ihre Blätter folgen demselben Stil.
+const STORYS = `(() => { const o = {}; _cache._stories = _buildStories(); getStoriesCache().forEach(s => { const k = s.cat + '/' + ((s.dataRef || {}).type || ''); if(!o[k]) o[k] = s.id; }); return JSON.stringify(Object.entries(o)); })()`;
 
 // Was an einer offenen Ansicht gemessen wird. `istBlatt` wählt die Wurzel.
 const messen = istBlatt => {
   const w = istBlatt ? [...document.querySelectorAll('.bp-bg.show .bp, .nd-bg.show .nd, .sheet.show')].find(e => e.offsetHeight)
     : document.querySelector('#main');
   if(!w) return null;
-  const o = {n:0, eckig:[], aufeinander:[], kopf:[], knopf:[], klein:[], schrift:[], strich:[], null0:[]};
+  const o = {n:0, eckig:[], aufeinander:[], kopf:[], knopf:[], klein:[], schrift:[], strich:[], null0:[], versal:[], rahmen:[], unsichtbar:[], links:[], offen:[], schraeg:[], punkte:[], prozent:[]};
   const da = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const wo = e => (e.id ? '#' + e.id : '.' + String(e.className.baseVal ?? e.className).trim().split(/\s+/).slice(0, 2).join('.')) + ' „' + e.textContent.trim().slice(0, 18) + '“';
   // Gesichter: rund, und keines auf einem anderen.
@@ -60,11 +66,12 @@ const messen = istBlatt => {
     return {e, x:r.left + r.width / 2, y:r.top + r.height / 2, r:r.width / 2}; });
   kreis.forEach((a, i) => { for(let j = i + 1; j < Math.min(kreis.length, i + 40); j++){ const b = kreis[j];
     if(Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r - 1) o.aufeinander.push(wo(a.e) + ' / ' + wo(b.e) + ' in ' + wo(b.e.parentElement).slice(0, 34)); } });
-  // Abschnittsköpfe: eine Schrift, eine Größe, dahinter die Linie.
+  // Abschnittsköpfe: eine Schrift, eine Größe, in normaler Schreibweise und
+  // ohne Linie dahinter [§C46].
   w.querySelectorAll('.blatt-abschn, .pp-sec-title, .rcp-section, .nd-section, .aw-sect, .cfg-section-title, .st-sec, .mini-label:not(.legende)').forEach(e => {
     if(!da(e)) return; const c = getComputedStyle(e), l = getComputedStyle(e, '::after');
-    if(!/Sometype/.test(c.fontFamily) || c.fontSize !== '10px' || c.fontWeight !== '700' || c.letterSpacing !== '1.6px'
-      || c.textTransform !== 'uppercase' || l.height !== '1px' || !/gradient/.test(l.backgroundImage)) o.kopf.push(wo(e) + ' ' + [c.fontSize, c.letterSpacing, l.height].join(' ')); });
+    if(!/^.?Space Grotesk/.test(c.fontFamily) || c.fontSize !== '15px' || c.fontWeight !== '700' || c.letterSpacing !== '-0.15px'
+      || c.textTransform !== 'none' || (l.content !== 'none' && l.display !== 'none')) o.kopf.push(wo(e) + ' ' + [c.fontSize, c.fontWeight, c.letterSpacing, l.display].join(' ')); });
   // Knöpfe sind Pillen.
   w.querySelectorAll('.btn').forEach(e => { if(da(e) && parseFloat(getComputedStyle(e).borderTopLeftRadius) < e.offsetHeight / 2) o.knopf.push(wo(e)); });
   // Was man antippt, ist mindestens 32 Pixel hoch zu treffen, auch wenn es
@@ -88,8 +95,46 @@ const messen = istBlatt => {
   for(let t; (t = lauf.nextNode());){ const s = t.textContent.trim(); if(!s) continue;
     const p = t.parentElement; if(!p || p.closest('svg, style, script') || !(da(p) || p.tagName === 'OPTION')) continue;
     if(p.tagName !== 'OPTION' && parseFloat(getComputedStyle(p).fontSize) < 7.95) o.schrift.push(wo(p) + ' ' + getComputedStyle(p).fontSize);
+    if(p.tagName !== 'OPTION' && (getComputedStyle(p).textTransform === 'uppercase' || !/Space Grotesk|Archivo/.test(getComputedStyle(p).fontFamily.split(',')[0]))) o.versal.push(wo(p));
     if(/(^|[\s(·Ø])-\d/.test(s)) o.strich.push(s.slice(0, 40));
     if(/(^|[\s(·Ø])[+\u2212]0(,0+)?(?![\d,])/.test(s)) o.null0.push(s.slice(0, 30) + ' in ' + wo(p)); }
+  // Eine Fläche hebt sich durch ihren Ton ab, nicht durch eine Linie um sie
+  // [§C46]: kein Kasten ab Kartengröße trägt rundum einen sichtbaren Rahmen.
+  // Das Metall der ersten drei, ein gestrichelter Platz, der noch leer ist,
+  // und die Karten des Feeds, deren Kante ihre Farbe trägt, sind keiner.
+  w.querySelectorAll('div, section, article, button').forEach(e => {
+    if(!da(e) || e.offsetWidth < 140 || e.offsetHeight < 34 || e.closest('.nf-card, svg, .nd-bg')) return;
+    const c = getComputedStyle(e), sicht = k => parseFloat(c['border' + k + 'Width']) > 0 && c['border' + k + 'Style'] === 'solid'
+      && !/^(transparent|rgba\(.*, 0\))$/.test(c['border' + k + 'Color']);
+    if(['Top', 'Right', 'Bottom', 'Left'].every(sicht)) o.rahmen.push(wo(e) + ' ' + c.borderTopColor); });
+  // Eine Fläche hat nie den Ton dessen, worauf sie liegt [§C46]: `--bg2` ist
+  // die Farbe des Blatts selbst, und darauf waren die Zahlen einer Story, die
+  // Gruppen der Ewigen Tafel und der Knopf zu den Prestige-Regeln Text ohne
+  // Tafel. Dazu, was eine Liste unfertig aussehen lässt: ein Strich vor dem
+  // ersten Feld einer Reihe, ein Ende ohne Rundung, eine gestrichelte Kante,
+  // verzerrte Schrägschrift und ein „%“, das allein in die nächste Zeile fällt.
+  const px = x => parseFloat(x) || 0, durch = c => /, 0\)$/.test(c) || c === 'transparent', dicht = c => /^rgb\(/.test(c);
+  const grund = e => { for(let p = e.parentElement; p; p = p.parentElement){ const c = getComputedStyle(p);
+    if(c.backgroundImage !== 'none' && !p.matches('.nd, .sheet, body, html')) return null;
+    if(dicht(c.backgroundColor)) return c.backgroundColor; } return null; };
+  w.querySelectorAll('*').forEach(e => {
+    if(e.closest('svg') || !da(e)) return;
+    const c = getComputedStyle(e), r = e.getBoundingClientRect(), nachbarn = [...e.parentElement.children].filter(x => x !== e && da(x));
+    // Was beim Scrollen über anderem stehen bleibt, deckt mit dem Ton des
+    // Blatts ab; eine Zeile, die in einer Tafel liegt, trägt deren Ton.
+    if(r.width > 90 && r.height > 18 && c.position !== 'sticky' && c.backgroundImage === 'none' && dicht(c.backgroundColor) && c.boxShadow === 'none'
+      && px(c.borderTopLeftRadius) >= 8 && grund(e) === c.backgroundColor) o.unsichtbar.push(wo(e));
+    if(px(c.borderLeftWidth) >= .8 && c.borderLeftStyle !== 'none' && !durch(c.borderLeftColor) && px(c.borderTopWidth) < .8 && px(c.borderRightWidth) < .8
+      && !nachbarn.some(x => { const q = x.getBoundingClientRect(); return q.right <= r.left + 3 && q.bottom > r.top && q.top < r.bottom; })) o.links.push(wo(e));
+    if(r.width > 140 && dicht(c.backgroundColor) && px(c.borderTopLeftRadius) >= 12 && px(c.borderBottomLeftRadius) === 0){
+      let ende = e; for(let n = e.nextElementSibling; n; n = n.nextElementSibling){ if(!da(n)) continue;
+        if(getComputedStyle(n).backgroundColor !== c.backgroundColor || n.getBoundingClientRect().top > ende.getBoundingClientRect().bottom + 2) break; ende = n; }
+      if(px(getComputedStyle(ende).borderBottomLeftRadius) < 8 && !(ende.nextElementSibling && ende.nextElementSibling.matches('.open'))) o.offen.push(wo(ende)); }
+    if(c.fontStyle === 'italic' && e.textContent.trim()) o.schraeg.push(wo(e));
+    if(/dashed/.test(c.borderTopStyle) && px(c.borderTopWidth) >= .8 && r.width > 90 && !durch(c.borderTopColor)) o.punkte.push(wo(e));
+    e.childNodes.forEach(n => { if(n.nodeType !== 3) return; for(const m of n.nodeValue.matchAll(/\d[ \u00a0]%/g)){
+      const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + 3);
+      const z = [...g.getClientRects()]; if(z.length > 1 && z[z.length - 1].top > z[0].top + 6) o.prozent.push(wo(e)); } }); });
   return o;
 };
 
@@ -100,12 +145,13 @@ const messen = istBlatt => {
   const W = await K(`(() => { const d = new Date(matches[matches.length - 1].created_at); d.setHours(0,0,0,0);
     d.setDate(d.getDate() - (d.getDay() + 6) % 7); return _potwKeyOf(d); })()`);
   const M = await K(`matches.filter(m => [m.a1,m.a2,m.b1,m.b2].includes('${A}')).slice(-1)[0].id`);
-  const funde = {eckig:[], aufeinander:[], kopf:[], knopf:[], klein:[], schrift:[], strich:[], null0:[]};
+  const funde = {eckig:[], aufeinander:[], kopf:[], knopf:[], klein:[], schrift:[], strich:[], null0:[], versal:[], rahmen:[], unsichtbar:[], links:[], offen:[], schraeg:[], punkte:[], prozent:[]};
   let gesichter = 0; const leer = [];
   // Ohne Bewegung: gemessen wird, wo etwas steht, nicht, wohin es fährt.
   await page.emulateMedia({reducedMotion:'reduce'});
-  for(const [liste, istBlatt] of [[ANSICHTEN, false], [BLAETTER, true]]) for(const [name, ruf] of liste){
-    if(istBlatt) await K('closeSheet(true); 0');
+  const storys = JSON.parse(await K(STORYS)).map(([art, id]) => ['Story ' + art, `openNewsDetail('${id}')`]);
+  for(const [liste, istBlatt] of [[ANSICHTEN, false], [BLAETTER, true], [storys, true]]) for(const [name, ruf] of liste){
+    if(istBlatt) await K('closeNewsDetail(); closeSheet(true); 0');
     await K(`(() => { const A='${A}', B='${B}', M='${M}', W='${W}'; ${ruf}; return 0; })()`);
     await page.waitForTimeout(istBlatt ? 260 : 60);
     await page.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch(e) {} }));
@@ -114,12 +160,21 @@ const messen = istBlatt => {
     gesichter += o.n;
     Object.keys(funde).forEach(k => [...new Set(o[k])].forEach(x => funde[k].push(name + ': ' + x)));
   }
+  await K('closeNewsDetail(); closeSheet(true); 0');
+  await page.waitForTimeout(400);
   const zeig = l => l.length ? l.length + ' — ' + l.slice(0, 6).join(' | ') : '';
   console.log('\n═══ JEDER REITER UND JEDES BLATT ═══');
-  ok(!leer.length && gesichter > 150, (ANSICHTEN.length + BLAETTER.length) + ' Ansichten gemessen, ' + gesichter + ' Gesichter', leer.join(', '));
+  ok(!leer.length && gesichter > 150 && storys.length > 8, (ANSICHTEN.length + BLAETTER.length + storys.length) + ' Ansichten gemessen, ' + gesichter + ' Gesichter', leer.join(', '));
   ok(!funde.eckig.length, 'jedes Gesicht ist rund', zeig(funde.eckig));
   ok(!funde.aufeinander.length, 'kein Gesicht liegt auf einem anderen', zeig(funde.aufeinander));
-  ok(!funde.kopf.length, 'jeder Abschnittskopf hat dieselbe Schrift und dahinter die Linie', zeig(funde.kopf));
+  ok(!funde.kopf.length, 'jeder Abschnittskopf hat dieselbe Schrift, ohne Linie dahinter', zeig(funde.kopf));
+  ok(!funde.versal.length, 'keine Aufschrift in Versalien und keine in einer dritten Schrift', zeig(funde.versal));
+  ok(!funde.rahmen.length, 'keine Karte trägt rundum einen Rahmen', zeig(funde.rahmen));
+  ok(!funde.unsichtbar.length, 'keine Fläche hat den Ton dessen, worauf sie liegt', zeig(funde.unsichtbar));
+  ok(!funde.links.length, 'vor dem ersten Feld einer Reihe steht kein Trennstrich', zeig(funde.links));
+  ok(!funde.offen.length, 'jede Tafel endet mit einer Rundung', zeig(funde.offen));
+  ok(!funde.schraeg.length && !funde.punkte.length, 'keine verzerrte Schrägschrift, kein gestrichelter Kasten', zeig([...funde.schraeg, ...funde.punkte]));
+  ok(!funde.prozent.length, 'ein „%“ bleibt in der Zeile seiner Zahl', zeig(funde.prozent));
   ok(!funde.knopf.length, 'jeder Knopf ist eine Pille', zeig(funde.knopf));
   ok(!funde.klein.length, 'was man antippt, ist mindestens 32 Pixel hoch zu treffen', zeig(funde.klein));
   ok(!funde.schrift.length, 'keine Schrift unter 8 Pixeln', zeig(funde.schrift));
@@ -176,11 +231,11 @@ const messen = istBlatt => {
     && await K(`tab === 'settings' && !settingsUnlocked`), 'die Passwortfrage ist eine Frage der App, und „zurück“ schließt nur sie', JSON.stringify([dlg, falsch]));
 
   console.log('\n═══ DIE ECKEN ═══');
-  // Eine Rundung ab 7 Pixeln kommt aus der Leiter in `00-tokens.css`; nur
-  // das Blatt selbst hat eine eigene.
+  // Eine Rundung ab 7 Pixeln kommt aus der Leiter in `00-tokens.css`, auch die des
+  // Blatts.
   const css = fs.readFileSync(require('./ziel.js'), 'utf8');
   const frei = [...css.matchAll(/border[a-z-]*radius:([^;}"'`]*)/g)].map(m => m[1]).filter(x =>
-    [...x.matchAll(/(\d+(?:\.\d+)?)px/g)].some(z => +z[1] >= 7 && +z[1] !== 999) && x !== '26px 26px 0 0');
+    [...x.matchAll(/(\d+(?:\.\d+)?)px/g)].some(z => +z[1] >= 7 && +z[1] !== 999) );
   ok(!frei.length, 'jede Rundung ab 7 Pixeln kommt aus der Leiter', zeig(frei));
   ok(errors.length === 0, 'kein Fehler beim Öffnen', errors[0]);
 

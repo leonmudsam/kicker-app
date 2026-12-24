@@ -997,7 +997,7 @@ const _podGleich = JSON.parse(K.eval(`JSON.stringify((function(){
     if(n > 1) geteilt++;
     let out=''; const echt=openSheet; openSheet=(x)=>{out=x;};
     try { showChronicle(c.id); } catch(e){ out=''; } finally { openSheet=echt; }
-    const erste = (out.match(/pod-platz num">01</g) || []).length;
+    const erste = (out.match(/pod-platz num">1</g) || []).length;
     if(erste !== n) falsch.push(c.id + ': ' + erste + ' statt ' + n);
   });
   return {falsch, geteilt};

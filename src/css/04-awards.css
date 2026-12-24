@@ -3,7 +3,6 @@
   /* ─── Section label ─── */
   .aw-sect{margin:24px 4px 12px}
   .aw-sect:first-of-type{margin-top:8px}
-  .aw-sect-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
   .aw-sect.gold{color:var(--gold)}
   .aw-sect.blue{color:var(--blue)}
   .aw-sect.purple{color:var(--purple)}
@@ -17,8 +16,8 @@
   /* So groß und so weit gesperrt wie die Gruppen darüber (.aw-sect): die
      Schandtafel ist eine Gruppe wie sie, ihr Gewicht trägt das Rot und die
      Linie zu beiden Seiten, nicht ein Pixel mehr Schrift. */
-  .aw-shame-divider .lbl{display:flex;align-items:center;gap:7px;font-family:'Sometype Mono',monospace;
-    font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+  .aw-shame-divider .lbl{display:flex;align-items:center;gap:7px;font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:11.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--red);font-variant-numeric:tabular-nums}
   .aw-shame-divider .lbl svg{width:14px;height:14px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
 
@@ -78,14 +77,14 @@
   .aw-t-kopf{display:flex;align-items:center;gap:8px;min-width:0}
   .aw-t-lbl{font-size:11px;font-weight:700;color:var(--ink2);line-height:1.2;min-width:0;letter-spacing:-.005em;
     overflow-wrap:break-word;hyphens:auto}
-  .aw-t-lbl.lang{font-size:10px;letter-spacing:-.02em}
-  .aw-t-lbl.sehrlang{font-size:9px;letter-spacing:-.025em}
+  .aw-t-lbl.lang{letter-spacing:-.02em}
+  .aw-t-lbl.sehrlang{letter-spacing:-.025em}
   /* Gleichauf oder ein Platz unter der Spitze: eine Marke AUF der oberen
      Kante, nicht im Namen. Im Kopf nahm sie dem Namen ein Drittel der
      Breite, und „Tageskönig" brach mitten im Wort. */
-  .aw-t-gleich{position:absolute;top:-8px;right:10px;z-index:1;font-family:'Sometype Mono',monospace;
-    font-size:9.5px;font-weight:700;color:var(--ink2);background:var(--surface2);
-    border:1px solid rgba(var(--awc-rgb),.35);border-radius:var(--r-chip);padding:1px 6px;white-space:nowrap;line-height:1.4}
+  .aw-t-gleich{position:absolute;top:-8px;right:10px;z-index:1;font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:11px;font-weight:700;color:var(--ink2);background:var(--surface2);
+    border:1px solid transparent;border-radius:var(--r-chip);padding:1px 6px;white-space:nowrap;line-height:1.4;font-variant-numeric:tabular-nums}
 
   /* Der Träger mit Name und Stichprobe daneben. */
   .aw-t-held{display:flex;align-items:center;gap:8px;min-height:52px;min-width:0}
@@ -99,7 +98,7 @@
   /* Trennbar wie der Name: neben zwei Gesichtern ist die Spalte schmal,
      und ein langes Wort des Belegs liefe ungetrennt über den Rand der
      Karte. */
-  .aw-t-beleg{font-size:10.5px;color:var(--muted);line-height:1.3;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4;text-wrap:pretty}
+  .aw-t-beleg{font-size:11.5px;color:var(--muted);line-height:1.3;overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10 4 4;text-wrap:pretty}
   /* Schmale Kacheln: Zeichen und Schrift eine Stufe kleiner, und getrennt
      wird erst ab zehn Buchstaben. „Johan-nes" und „Par-tien" standen
      getrennt da, obwohl die Zeile gereicht hätte. */
@@ -108,12 +107,12 @@
     .aw-trophy:not(.gross) .aw-t-held > .rav{--rav:46px}
     .aw-trophy:not(.gross) .aw-t-name{font-size:12px;letter-spacing:-.01em}
     .aw-trophy:not(.gross) .aw-t-name.mittel{font-size:11.5px;letter-spacing:-.025em}
-    .aw-trophy:not(.gross) .aw-t-name.lang{font-size:10.5px}
-    .aw-trophy:not(.gross) .aw-t-name.sehrlang{font-size:9.5px;letter-spacing:-.04em}
+    .aw-trophy:not(.gross) .aw-t-name.lang{font-size:11.5px}
+    .aw-trophy:not(.gross) .aw-t-name.sehrlang{font-size:11px;letter-spacing:-.04em}
   }
   .aw-t-leer{width:40px;height:40px;border-radius:50%;
     border:1px dashed var(--line2);display:grid;place-items:center;
-    color:var(--faint);font-family:'Sometype Mono',monospace;font-size:15px}
+    color:var(--faint);font-family:'Space Grotesk',system-ui,sans-serif;font-size:15px;font-variant-numeric:tabular-nums}
   /* Zwei Gesichter für ein Duo, nebeneinander. Ein Duo hat keinen Rang,
      also auch kein Wappen [§C27]. */
   .aw-t-paar{display:inline-flex;align-items:center}
@@ -155,9 +154,9 @@
 
   /* Nicht vergeben: gestrichelt, nicht halbdurchsichtig, und mit einem
      Satz, was noch fehlt. Eine blasse Kachel liest sich als Ladefehler. */
-  .aw-trophy.empty{background:none;border-style:dashed;border-color:var(--line2)}
+  .aw-trophy.empty{background:none;border-style:dashed;border-color:transparent}
   .aw-trophy.empty .aw-t-lbl{color:var(--muted)}
-  .aw-trophy.empty .aw-t-beleg{font-style:italic;color:var(--faint);font-size:11px}
+  .aw-trophy.empty .aw-t-beleg{color:var(--faint);font-size:11px}
 
   /* Die Lage im Feld ist der Beleg (.bl-feld); auf der Kachel tragen die
      Halter die Farbe ihrer Rolle statt Gold, und der Rand die der Kachel. */
@@ -189,23 +188,23 @@
      Eine Saeule je gewertetem Spieler. Die Zahlen liegen in
      `chronicleHolders()` laengst vor — gezeigt wurden sie nie, und damit
      beantwortete der Reiter die Frage nicht, fuer die er da ist. */
-  .rek-besitz{background:var(--surface);border:1px solid var(--line);
+  .rek-besitz{background:var(--surface);border:1px solid transparent;
     border-radius:var(--r-sm);padding:11px 12px 9px;margin-bottom:12px}
   .rek-bk{display:flex;align-items:baseline;justify-content:space-between;
     gap:8px;margin-bottom:9px}
-  .rek-bk .l{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
-    letter-spacing:.18em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+  .rek-bk .l{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;font-weight:700;
+    letter-spacing:0;text-transform:none;color:var(--gold);white-space:nowrap;font-variant-numeric:tabular-nums}
   /* Die Zahl neben einer Überschrift steht überall in 10,5 px Mono und
      gedämpft (.pp-sec-title .m, .rek-g-z); hier stand
      sie in 9,5, bei den Gruppen in 11, im Blatt in 10 und blasser. */
-  .rek-bk .r{font-size:10.5px;color:var(--muted)}
+  .rek-bk .r{font-size:11.5px;color:var(--muted)}
   /* Zahl, Säule und Gesicht brauchen zusammen 84 px; bei 62 lief das
      Gesicht unten aus der Karte. */
   .rek-saeulen{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;
     align-items:end;height:84px}
   .rek-sl{display:flex;flex-direction:column;align-items:center;gap:4px;
     justify-content:flex-end;height:100%;cursor:pointer;min-width:0}
-  .rek-sl .z{font-size:9px;font-weight:700;color:var(--ink2)}
+  .rek-sl .z{font-size:11px;font-weight:700;color:var(--ink2)}
   /* Die Säule ist ein Stapel: unten Gold für die Leistung, darüber Silber
      für die Fügung [§C35]. Als eine goldene Säule stand ein Halter von
      fünf Fügungen neben den Besten, als hielte er die Tafel durch sein Spiel. */
@@ -215,12 +214,12 @@
   .rek-sl .b i{min-height:3px}
   .rek-sl .b i.f,.rek-leg i.f{background:var(--silber);opacity:.75}
   .rek-leg{display:flex;gap:12px;align-items:center;margin-top:8px;
-    font-size:10.5px;color:var(--muted)}
+    font-size:11.5px;color:var(--muted)}
   .rek-leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
   .rek-leg i{width:8px;height:8px;border-radius:2px}
   .rek-leg .rest{margin-left:auto}
   .rek-sl .rav,.rek-sl .av{flex:0 0 auto}
-  .rek-sl .av{--av:20px;width:20px;height:20px;font-size:8px;box-shadow:none}
+  .rek-sl .av{--av:20px;width:20px;height:20px;font-size:9.5px;box-shadow:none}
   /* Bis die Liga ihre Partien für die Rekorde hat, steht hier, wie weit sie
      ist: ab wann vergeben wird, stand sonst nirgends, und jede Karte darunter
      sagte nur „noch niemand". Eine Zelle je Partie wie der Kalender eines
@@ -231,19 +230,19 @@
     height:12px;margin:9px 0 6px}
   .rek-tor-zellen i{border-radius:2px;border:1px dashed var(--line2)}
   .rek-tor-zellen i.an{border:0;background:linear-gradient(180deg,var(--gold),#b8952c)}
-  .rek-tor-z{display:flex;justify-content:space-between;gap:8px;font-size:10.5px;color:var(--muted)}
+  .rek-tor-z{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--muted)}
   .rek-tor-z b{color:var(--gold)}
 
   /* ── Die Eröffnung der Rekorde im Feed und im Blatt [§C35] ──
      Dieselbe Leiste wie oben, voll, und darüber die Zahl, um die es geht.
      Gold, weil Rekorde Gold sind [§C25]. Die Zellen leuchten einmal der Reihe nach auf und stehen dann [§C43]. */
   .nf-tor{position:relative;isolation:isolate;overflow:hidden;margin:2px 0 10px;padding:12px 12px 9px;
-    border:1px solid rgba(247,207,74,.32);border-radius:var(--r-sm);
+    border:1px solid transparent;border-radius:var(--r-sm);
     background:linear-gradient(160deg,rgba(247,207,74,.10),var(--surface) 72%)}
   .nf-tor-z{display:flex;align-items:baseline;gap:9px}
   .nf-tor-z b{font-family:'Archivo Black',sans-serif;font-size:38px;line-height:1;color:var(--gold)}
-  .nf-tor-z span{font-family:'Sometype Mono',monospace;font-size:10px;font-weight:700;
-    letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+  .nf-tor-z span{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;font-weight:700;
+    letter-spacing:0;text-transform:none;color:var(--ink2);font-variant-numeric:tabular-nums}
   .nf-tor .rek-tor-zellen{height:14px;margin:11px 0 6px}
   .nf-tor .rek-tor-zellen i.an{animation:torAn .45s calc(var(--k,0) * 22ms) cubic-bezier(.2,.8,.2,1) both}
   @keyframes torAn{from{opacity:.15;transform:scaleY(.4)}}
@@ -260,19 +259,19 @@
      und die letzten beiden lagen hinter dem Rand. */
   :is(.rek-kammern,.lc-bilanz){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 4px}
   :is(.rek-kammern,.lc-bilanz) button{display:flex;align-items:baseline;justify-content:space-between;gap:6px;min-width:0;
-    padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
+    padding:9px 11px;border:1px solid transparent;border-radius:var(--r-sm);background:var(--surface);
     font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;text-align:left}
   @media (max-width:340px){ :is(.rek-kammern,.lc-bilanz) button{padding:9px 8px;gap:4px;font-size:12px} }
-  :is(.rek-kammern button.on,.lc-bilanz button[aria-pressed="true"]){color:var(--ink);background:var(--surface2);border-color:var(--line2);
+  :is(.rek-kammern button.on,.lc-bilanz button[aria-pressed="true"]){color:var(--ink);background:var(--surface2);border-color:transparent;
     box-shadow:inset 0 -2px 0 var(--acid)}
   /* Die Zahl sagt, wie viele Rekorde in der Kammer stehen. Ohne sie war
      nicht zu sehen, ob eine Kammer gefuellt ist. */
-  :is(.rek-kammern .n,.lc-bilanz b){font-family:'Sometype Mono',monospace;font-size:11px;color:var(--faint)}
+  :is(.rek-kammern .n,.lc-bilanz b){font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
   :is(.rek-kammern .on .n,.lc-bilanz [aria-pressed="true"] b){color:var(--ink2)}
 
   .rek-gruppe{display:flex;align-items:center;gap:8px;color:var(--gold);
-    margin:22px 4px 10px;font-family:'Sometype Mono',monospace;
-    font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.18em}
+    margin:22px 4px 10px;font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:11.5px;font-weight:700;text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums}
   .rek-gruppe:first-child{margin-top:6px}
   /* Fuenf Kammern, drei Toene. Gold gehoert dem Koennen, der Form und der
      Bestmarke,
@@ -284,14 +283,13 @@
   .rek-g-ic{display:grid;place-items:center;flex-shrink:0}
   .rek-g-ic svg{width:13px;height:13px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
-  .rek-g-line{flex:1;height:1px;background:linear-gradient(to right,var(--line),transparent)}
-  .rek-g-z{font-size:10.5px;font-weight:400;letter-spacing:normal;color:var(--muted)}
+  .rek-g-z{font-size:11.5px;font-weight:400;letter-spacing:normal;color:var(--muted)}
   .rek-g-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;
     margin:-4px 4px 10px;font-size:11px;color:var(--muted)}
   .rek-g-satz{min-width:0}
   .rek-g-vorn{display:flex;gap:8px;flex:0 0 auto}
   .rek-g-vorn>span{display:inline-flex;align-items:center;gap:3px;cursor:pointer}
-  .rek-g-vorn b{font-size:10.5px;color:var(--ink2)}
+  .rek-g-vorn b{font-size:11.5px;color:var(--ink2)}
   .rek-g-sub.koennen .rek-g-vorn>span:first-child b,
   .rek-g-sub.form .rek-g-vorn>span:first-child b,
   .rek-g-sub.mark .rek-g-vorn>span:first-child b{color:var(--gold)}
@@ -300,22 +298,20 @@
   .rek{display:grid;grid-template-columns:34px 1fr;gap:11px;
     border-radius:var(--r);padding:12px 13px;--ttr:247,207,74;
     cursor:pointer;transition:transform .12s,border-color .12s;--rt:var(--gold)}
-  .rek:active{transform:scale(.99);border-color:var(--line2)}
+  .rek:active{transform:scale(.99);border-color:transparent}
   .rek.fuegung{--ttr:194,201,208;--rt:var(--silber)}
   .rek.schatten{--ttr:240,86,106;--rt:var(--red)}
-  /* Ein Rekord, den noch niemand geholt hat, wird gestrichelt gezeigt und
-     nicht weggelassen — dieselbe Regel wie bei nicht vergebenen
-     Auszeichnungen. */
-  .rek.offen{background:transparent;border-style:dashed;border-color:var(--line2)}
+  /* Ein Rekord, den noch niemand geholt hat, steht gedämpft in der Tafel und
+     wird nicht weggelassen — dieselbe Regel wie bei nicht vergebenen
+     Auszeichnungen. Ohne eigene Fläche riss er ein Loch in die Liste. */
   .rek-ic{width:34px;height:34px;flex:0 0 auto;border-radius:var(--r-xs);
-    background:rgba(247,207,74,.09);border:1px solid rgba(247,207,74,.18);
+    background:rgba(247,207,74,.09);border:1px solid transparent;
     display:grid;place-items:center;color:var(--gold)}
   .rek.fuegung .rek-ic{background:rgba(194,201,208,.08);
-    border-color:rgba(194,201,208,.16);color:var(--silber)}
+    border-color:transparent;color:var(--silber)}
   .rek.schatten .rek-ic{background:rgba(240,86,106,.08);
-    border-color:rgba(240,86,106,.18);color:var(--red)}
-  .rek.offen .rek-ic{background:transparent;border-style:dashed;
-    border-color:var(--line2);color:var(--faint)}
+    border-color:transparent;color:var(--red)}
+  .rek.offen .rek-ic{color:var(--faint)}
   .rek-ic svg{width:17px;height:17px;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
   /* Kein Flex-Container: ein Flex-Kind wird BLOCKIFIZIERT, und damit ist
@@ -339,9 +335,9 @@
      „Ella, Clara, Ida, Fi…“, und wer gekürzt wurde, hielt ihn nicht mehr. */
   .rek-h{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:3px 5px;flex:0 1 auto;max-width:100%;min-width:0;margin-left:auto}
   .rek-h .rav,.rek-h .av{flex:0 0 auto}
-  .rek-hn{font-family:'Sometype Mono',monospace;font-size:11px;color:var(--ink2);
-    min-width:0;text-align:right;text-wrap:balance}
-  .rek.offen .rek-hn{font-style:italic;color:var(--faint)}
+  .rek-hn{font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;color:var(--ink2);
+    min-width:0;text-align:right;text-wrap:balance;font-variant-numeric:tabular-nums}
+  .rek.offen .rek-hn{color:var(--faint)}
   /* Der Beleg ist die Aussage der Karte, also traegt seine Zahl sie auch. */
   /* Wert und Beleg in einer Reihe: der Wert groß in der Farbe der Kammer,
      der Rest des Belegs daneben und darunter umbrechend. */
@@ -351,13 +347,13 @@
     color:var(--gold);letter-spacing:-.01em}
   .rek.fuegung .rek-w{color:var(--silber)}
   .rek.schatten .rek-w{color:var(--red)}
-  .rek.offen .rek-ev{font-style:italic;margin-top:3px}
+  .rek.offen .rek-ev{margin-top:3px}
   /* Der Beleg des Halters unter dem Podest [§C45]: je Halter eine Zeile mit
      Name, Satz und dem, was er an Prestige bringt. Gesicht und Zahl trägt
      das Podest darüber; vorher stand der Halter in einer eigenen Karte über
      dem Podest und darin noch einmal. */
   .rek-halt{display:flex;flex-direction:column;gap:7px;margin:-4px 0 12px;padding:10px 13px;
-    border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+    border:1px solid transparent;border-radius:var(--r-sm);background:var(--surface)}
   .rek-halt-z{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;cursor:pointer;
     font-size:13px;color:var(--ink)}
   .rek-halt-z > b{font-weight:700}
@@ -392,7 +388,7 @@
   .rek-anteil i{position:absolute;left:0;top:5px;height:6px;width:calc(var(--n)*1%);min-width:6px;border-radius:3px;background:var(--rt)}
   .rek-anteil-z{position:absolute;top:2px;width:2px;height:12px;border-radius:1px;transform:translateX(-50%);
     left:calc(var(--v)*1%);background:var(--ink);box-shadow:0 0 0 1.5px var(--surface)}
-  .rek-zw{font-size:10.5px;color:var(--muted);white-space:nowrap;max-width:46vw;
+  .rek-zw{font-size:11.5px;color:var(--muted);white-space:nowrap;max-width:46vw;
     overflow:hidden;text-overflow:ellipsis}
   .rek-zw b{color:var(--ink2);font-weight:700}
   /* Zeitpunkt, Zeitraum, Grundwert und Stand als Pillenzeile. Sie umbricht,
@@ -403,10 +399,10 @@
      in zwei Zeilen um und waren lauter als der Wert. */
   /* Als laufender Text: als Flex-Zeile rutschte „40 P Basis" auf manchen
      Karten allein in eine zweite Zeile, auf anderen nicht. */
-  .rek-meta{margin-top:6px;font-size:9.5px;line-height:1.5}
+  .rek-meta{margin-top:6px;font-size:11px;line-height:1.5}
   .rek-p:not(:last-child){margin-right:10px}
-  .rek-p{font-family:'Sometype Mono',monospace;font-size:9.5px;font-weight:700;
-    letter-spacing:.05em;color:var(--faint);line-height:1.45;max-width:100%}
+  .rek-p{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;font-weight:700;
+    letter-spacing:0;color:var(--faint);line-height:1.45;max-width:100%;font-variant-numeric:tabular-nums}
   /* Nicht `nowrap`: „Ganze Laufbahn, ausgeglichen angesetzte Partien" ist bei
      360 px breiter als die Karte und lief rechts aus dem Bildschirm. Abkürzen
      wäre schlimmer — die Pille ist die einzige Stelle, die den Zeitraum nennt. */
@@ -414,12 +410,12 @@
 
   /* Verfolger unter dem Podest im Rekord- und Chronik-Blatt. */
   .rek-verfolger{margin-top:0;display:flex;flex-direction:column;gap:1px;
-    background:var(--line);border:1px solid var(--line);
+    background:var(--line);border:1px solid transparent;
     border-radius:var(--r-sm);overflow:hidden}
   .rvf{background:var(--surface);display:grid;
     grid-template-columns:20px auto 1fr auto;gap:9px;align-items:center;
     padding:9px 11px;cursor:pointer}
-  .rvf .p{font-size:10px;font-weight:700;color:var(--faint)}
+  .rvf .p{font-size:11.5px;font-weight:700;color:var(--faint)}
   .rvf .n{font-size:12px;color:var(--ink2);min-width:0;overflow:hidden;
     text-overflow:ellipsis;white-space:nowrap}
   .rvf .w{font-size:11.5px;font-weight:700;color:var(--ink2)}

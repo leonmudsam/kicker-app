@@ -85,7 +85,7 @@ function _badgeSchlussZeile(z){
   return `<div class="bp-match"${ziel ? ` data-bp-zeit="${esc(z.art + '|' + z.k)}"` : ''}>
     <div class="bp-match-date">${esc(was)}${z.mal > 1 ? ` <span class="num">×${z.mal}</span>` : ''}</div>
     ${ziel ? `<div class="bp-match-score bp-schluss">${esc(wohin)}</div>
-    <div class="bp-match-arr">›</div>` : ''}
+    <div class="bp-match-arr">${svgI('chevron')}</div>` : ''}
   </div>`;
 }
 // Aus der Detailansicht weiter: sie schließt, und eine offene Story auch —
@@ -381,8 +381,8 @@ function showBadgePopover(badgeId, playerId){
         const col = won ? 'var(--acid)' : 'var(--red)';
         return `<div class="bp-match" data-mid="${esc(m.id)}">
           <div class="bp-match-date">${dateStr}</div>
-          <div class="bp-match-score" style="color:${col}">${myGf} : ${myGa}</div>
-          <div class="bp-match-arr">›</div>
+          <div class="bp-match-score" style="color:${col}">${myGf}:${myGa}</div>
+          <div class="bp-match-arr">${svgI('chevron')}</div>
         </div>`;
       }).join('');
       bodyHtml = `
@@ -492,7 +492,6 @@ function showBadgePopover(badgeId, playerId){
   bp.scrollTop = 0;
   _fensterLicht(bp, 'weiss');
   _verdecken('bp', true);
-  _fensterFaehrt(bp);
   // Eine Partie öffnet ihr Blatt, ein Tag, eine Woche, ein Monat seinen
   // Rückblick, über dem Blatt darunter gestapelt (`_bpWeiter`).
   bp.querySelectorAll('.bp-match[data-mid]').forEach(el => {

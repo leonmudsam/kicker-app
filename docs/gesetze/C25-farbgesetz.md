@@ -13,7 +13,7 @@
 - Die Kammer steht als `data-kammer` an der Karte, nicht als Farbklasse: eine Fügung kann rot sein und bleibt eine Fügung.
 - Die Klassen der Auszeichnungen tragen ihren Namen als Farbe: Gold legendär, Lila selten, Rot negativ; „gewöhnlich" steht im Profil in Metall statt Grün, weil es die größte Gruppe ist und das Profil sonst bunt würde. Die Monatschroniken ebenso (`chronikStufe`, `chronikTon`): Gold legendär, Lila selten, Metall besonders, Rot die Schattenseite — in Matrix, Profilstreifen und Plakette.
 - Die Prestige-Bilanz einer Tafel-Karte trägt ihren Pfeil in der Farbe der Beträge daneben: Gold hinauf, Rot hinab. Ein grüner Pfeil vor goldenen Zahlen war eine Farbe zu viel.
-- Im Profil und in der Laufbahn liegt unter jeder Überschrift eine feine Linie in der Rangfarbe, die nach rechts ausläuft, auf jeder Stufe dieselbe.
+- Im Profil und in der Laufbahn trägt eine Überschrift die Rangfarbe nur in ihrem Zeichen, ohne Linie darunter oder daneben, auf jeder Stufe gleich [§C46].
 
 ## Stellen
 
@@ -21,7 +21,7 @@
 
 ## Prüfung
 
-`tests/blatt` hält Besitzleiste und Podest je Spieler aneinander, misst Farbfamilien und Kanten im Feed, im Profil die Klassenfarben der Auszeichnungen und die Kante unter jeder Überschrift auf jeder Stufe, in der Chronik-Matrix die Farbe jeder Zelle nach ihrer Stufe und den Glanz nur auf Gold; `tests/zeichen` die Farbe des Pfeils der Prestige-Bilanz gegen die Beträge daneben; `tests/blatt` die Farbe von Breaking: Violett auf der Insignium-Karte, Rot auf jeder anderen.
+`tests/blatt` hält Besitzleiste und Podest je Spieler aneinander, misst Farbfamilien und Kanten im Feed, im Profil die Klassenfarben der Auszeichnungen und dass keine Überschrift eine Linie trägt, in der Chronik-Matrix die Farbe jeder Zelle nach ihrer Stufe und den Glanz nur auf Gold; `tests/zeichen` die Farbe des Pfeils der Prestige-Bilanz gegen die Beträge daneben; `tests/blatt` die Farbe von Breaking: Violett auf der Insignium-Karte, Rot auf jeder anderen.
 
 ## Herleitung
 

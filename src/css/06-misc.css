@@ -17,7 +17,7 @@
      (17-bewegung.css). Der Kopf der Karte hieß `.vs-kopf`, und sein
      `display:flex` stellte beim ersten Öffnen eines Rückblicks Marke,
      Monat und Wähler nebeneinander. */
-  .erklaer{position:relative;margin:0 0 16px;padding:16px;border:1px solid var(--line);border-radius:var(--r);
+  .erklaer{position:relative;margin:0 0 16px;padding:16px;border:1px solid transparent;border-radius:var(--r);
     background:var(--surface);transition:opacity .2s ease,transform .2s ease}
   .erklaer.weg{opacity:0;transform:scale(.97)}
   /* Das Kreuz: groß genug für den Daumen und in der Akzentfarbe, damit man
@@ -30,7 +30,7 @@
      „ד — dreimal derselbe Weg hinaus, dreimal anders gezeichnet, und zwei
      davon übersah man. Der Titel läuft nicht darunter. */
   :is(.ek-zu,.sheet-zu,.nd-x){width:34px;height:34px;border-radius:50%;
-    border:1.5px solid rgba(190,242,100,.55);background:rgba(190,242,100,.12);color:var(--acid);
+    border:1.5px solid transparent;background:rgba(190,242,100,.12);color:var(--acid);
     display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 3px rgba(190,242,100,.06);
     transition:background .15s ease,transform .15s ease}
   :is(.ek-zu,.sheet-zu,.nd-x) svg{width:16px;height:16px}
@@ -112,12 +112,12 @@
      und keine Überschrift (`.legende`): in Mono und weit gesperrt bräche
      sie bei 360 px in zwei Zeilen. */
   .mini-label{margin:0 2px 8px}
-  .mini-label.legende{font-size:10px;letter-spacing:.12em;font-weight:600;text-transform:uppercase;color:var(--muted)}
+  .mini-label.legende{font-size:11.5px;letter-spacing:0;font-weight:600;text-transform:none;color:var(--muted)}
 
   .slider-wrap{margin:14px 0}
   .slider-wrap .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
   .slider-wrap .sh .sn{font-size:13px;font-weight:600}
-  .slider-wrap .sh .sv{font-family:'Sometype Mono',monospace;font-size:13px;color:var(--acid);font-weight:700}
+  .slider-wrap .sh .sv{font-family:'Space Grotesk',system-ui,sans-serif;font-size:13px;color:var(--acid);font-weight:700;font-variant-numeric:tabular-nums}
   input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;
     background:var(--surface3);outline:none}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
@@ -138,12 +138,12 @@
 
   .setup{max-width:440px;margin:0 auto;padding:calc(var(--safe-top) + 60px) 24px}
   .setup .card{background:var(--surface)}
-  .code{font-family:'Sometype Mono',monospace;background:var(--bg);border:1px solid var(--line);
-    padding:3px 7px;border-radius:6px;color:var(--acid);font-size:12px}
+  .code{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);border:1px solid transparent;
+    padding:3px 7px;border-radius:6px;color:var(--acid);font-size:12px;font-variant-numeric:tabular-nums}
 
   /* ════════ PROFIL-REDESIGN ════════ */
   .pp-header{position:relative;padding:32px 18px 22px;text-align:center;
-    border-radius:var(--r);border:1px solid rgba(255,255,255,.05);
+    border-radius:var(--r);border:1px solid transparent;
     background:linear-gradient(90deg,transparent,var(--pp-tier-1),transparent) 50% 0/70% 1px no-repeat,
       radial-gradient(70% 55% at 50% 0%, var(--pp-tier-glow) 0%, transparent 100%),
       radial-gradient(140% 90% at 50% 0%, var(--pp-tier-bg) 0%, transparent 55%),
@@ -181,8 +181,7 @@
   .pp-av-ring{position:relative;width:108px;height:108px;border-radius:50%;
     display:grid;place-items:center;padding:3px;
     background:conic-gradient(from 220deg, var(--pp-tier-1), var(--pp-tier-2), var(--pp-tier-1));
-    box-shadow:0 0 0 6px var(--pp-tier-bg2), 0 0 36px var(--pp-tier-glow),
-      0 12px 28px -8px rgba(0,0,0,.6)}
+    box-shadow:0 0 0 6px var(--pp-tier-bg2),0 0 36px var(--pp-tier-glow),0 12px 28px -8px rgba(0,0,0,.6)}
   .pp-av-ring::before{content:"";position:absolute;inset:-8px;border-radius:50%;
     background:radial-gradient(circle, var(--pp-tier-glow) 0%, transparent 60%);
     z-index:-1;animation:ppPulse 3.5s ease-in-out infinite}
@@ -207,8 +206,8 @@
   .pp-form{display:flex;gap:7px;justify-content:center;margin-top:14px;
     animation:ppFadeUp .5s cubic-bezier(.2,.7,.2,1) .25s both}
   .pp-form .pd{width:8px;height:8px;border-radius:50%;background:var(--surface3)}
-  .pp-form .pd.w{background:var(--acid);box-shadow:0 0 9px rgba(190,242,100,.5)}
-  .pp-form .pd.l{background:var(--red);box-shadow:0 0 9px rgba(240,86,106,.4)}
+  .pp-form .pd.w{background:var(--acid);box-shadow:none}
+  .pp-form .pd.l{background:var(--red);box-shadow:none}
 
   .pp-sec{margin-top:18px;animation:ppFadeUp .45s cubic-bezier(.2,.7,.2,1) both}
   /* Das lange Profil wurde beim Öffnen vollständig gezeichnet, auch weit
@@ -223,16 +222,16 @@
   .pp-sec-title{margin-bottom:11px;padding:0 4px}
   .pp-sec-title .l{display:flex;align-items:center;gap:8px}
   .pp-sec-title h4{margin:0;font:inherit;color:var(--ink2)}
-  .pp-sec-title .m{order:2;font-size:10.5px;font-weight:500;letter-spacing:normal;text-transform:none}
+  .pp-sec-title .m{order:2;font-size:11.5px;font-weight:500;letter-spacing:normal;text-transform:none}
 
   .pp-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .pp-k{padding:15px 10px;text-align:center;background:var(--surface);
-    border:1px solid rgba(255,255,255,.05);border-radius:var(--r);
+    border:1px solid transparent;border-radius:var(--r);
     box-shadow:0 6px 16px -10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.03);
     position:relative;overflow:hidden;transition:transform .15s}
   .pp-k:active{transform:scale(.985)}
   .pp-k.f{background:radial-gradient(120% 100% at 50% 0%,rgba(190,242,100,.08) 0%,transparent 70%),var(--surface);
-    border-color:rgba(190,242,100,.18)}
+    border-color:transparent}
   /* Eine Ziffer der Archivo Black ist 0,54 em breit (gemessen); 0,56 je
      Zeichen lässt Luft für Doppelpunkt und Prozentzeichen. Kurze Zahlen
      bleiben bei 24 px. */
@@ -240,25 +239,25 @@
   .pp-k .v{font-family:'Archivo Black',sans-serif;font-size:min(24px, calc(100cqi / (var(--z, 1) * .56)));line-height:1;letter-spacing:-.02em;white-space:nowrap}
   .pp-k.f .v{color:var(--acid)}
   .pp-k.pos .v{color:var(--acid)} .pp-k.neg .v{color:var(--red)}
-  .pp-k .l{margin-top:7px;font-size:9.5px;font-weight:700;letter-spacing:.16em;
-    text-transform:uppercase;color:var(--muted)}
+  .pp-k .l{margin-top:7px;font-size:11px;font-weight:700;letter-spacing:0;
+    text-transform:none;color:var(--muted)}
   /* Bei 320 px stand „MATCHQUOT" in der Kachel: drei Spalten lassen dort
      72 px für die Aufschrift, gesperrt brauchte sie 76. Und die halbe Karte
      der Beziehungen lässt neben dem Bild 65 px, „LIEBLINGS-" brauchte 69. */
   @media (max-width:360px){
     .pp-k{padding-left:4px;padding-right:4px}
-    .pp-k .l{letter-spacing:.06em}
+    .pp-k .l{letter-spacing:0}
     .pp-r-rich .info .l{letter-spacing:0;gap:3px}
   }
 
   /* Positions-Profil-Slider (eigenständig) */
-  .pp-posprof{background:var(--surface);border:1px solid rgba(255,255,255,.05);
+  .pp-posprof{background:var(--surface);border:1px solid transparent;
     border-radius:var(--r);padding:16px;
     box-shadow:0 6px 16px -10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.03)}
   .pp-posprof .pph{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;font-size:12.5px}
   .pp-posprof .pph .lf{color:var(--orange);font-weight:700;display:flex;align-items:center;gap:5px}
   .pp-posprof .pph .rt{color:var(--blue);font-weight:700;display:flex;align-items:center;gap:5px}
-  .pp-posprof .pph .pct{font-family:'Sometype Mono',monospace;font-size:12px;font-weight:600;color:var(--ink2);margin:0 4px}
+  .pp-posprof .pph .pct{font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;font-weight:600;color:var(--ink2);margin:0 4px;font-variant-numeric:tabular-nums}
   .pp-slider{position:relative;height:10px;border-radius:5px;
     background:linear-gradient(90deg,rgba(86,180,232,.15) 0%,rgba(86,180,232,.15) 100%);
     overflow:hidden;isolation:isolate}
@@ -267,15 +266,15 @@
     transition:background 1s cubic-bezier(.2,.8,.2,1)}
   .pp-slider .pp-fill{position:absolute;top:0;left:0;height:100%;border-radius:5px;
     background:linear-gradient(90deg,var(--orange),#ffa078);
-    box-shadow:0 0 12px rgba(255,120,73,.4);
+    box-shadow:none;
     transform-origin:left;animation:ppBarIn 1.2s cubic-bezier(.2,.8,.2,1) .3s both}
   .pp-slider .pp-thumb{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;
     background:#fff;border:3px solid #e5ebe7;
     box-shadow:0 4px 12px rgba(0,0,0,.6),0 0 0 4px rgba(255,255,255,.04);
     transform:translate(-50%,-50%);z-index:2;
     animation:ppSlideThumb .4s ease-out 1s both}
-  .pp-posprof .ppf{margin-top:10px;text-align:center;font-family:'Sometype Mono',monospace;
-    font-size:11px;color:var(--muted);letter-spacing:.02em}
+  .pp-posprof .ppf{margin-top:10px;text-align:center;font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:12px;color:var(--muted);letter-spacing:0;font-variant-numeric:tabular-nums}
   .pp-posprof .ppf .lab{color:var(--ink);font-weight:700;font-family:'Space Grotesk',system-ui,sans-serif;margin-left:4px}
 
   .pp-trophies{display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;margin:0 -16px;padding:4px 16px 4px;
@@ -283,27 +282,27 @@
   .pp-trophies::-webkit-scrollbar{display:none}
   .pp-tr{flex:0 0 130px;scroll-snap-align:start;padding:16px 10px 13px;
     background:linear-gradient(180deg,rgba(247,207,74,.07) 0%,transparent 60%),var(--surface2);
-    border:1px solid rgba(247,207,74,.18);border-radius:var(--r-sm);
+    border:1px solid transparent;border-radius:var(--r-sm);
     text-align:center;position:relative;overflow:hidden;transition:transform .15s;cursor:pointer}
   .pp-tr:active{transform:scale(.97)}
   .pp-tr.team{background:linear-gradient(180deg,rgba(86,180,232,.07) 0%,transparent 60%),var(--surface2);
-    border-color:rgba(86,180,232,.18)}
+    border-color:transparent}
   .pp-tr::before{content:"";position:absolute;inset:0;
     background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.06) 0%,transparent 40%);pointer-events:none}
   /* Der Schein ist ein Textschatten, kein `filter`. */
   .pp-tr .ic{font-size:34px;line-height:1;margin-bottom:7px;display:block;
-    text-shadow:0 4px 9px rgba(247,207,74,.4)}
-  .pp-tr.team .ic{text-shadow:0 4px 9px rgba(86,180,232,.35)}
+    text-shadow:none}
+  .pp-tr.team .ic{text-shadow:none}
   .pp-tr .ti{font-weight:700;font-size:12px;color:var(--ink);line-height:1.25}
-  .pp-tr .su{margin-top:4px;font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--muted)}
+  .pp-tr .su{margin-top:4px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
 
   .pp-awards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
   .pp-aw{padding:9px 6px 8px;background:var(--surface2);
-    border:1px solid rgba(255,255,255,.05);border-radius:var(--r-sm);
+    border:1px solid transparent;border-radius:var(--r-sm);
     text-align:center;cursor:pointer;transition:transform .15s}
   .pp-aw:active{transform:scale(.97)}
   .pp-aw .ic{font-size:18px;line-height:1;margin-bottom:3px;display:block}
-  .pp-aw .nm{font-size:9px;font-weight:600;color:var(--ink2);line-height:1.2}
+  .pp-aw .nm{font-size:11px;font-weight:600;color:var(--ink2);line-height:1.2}
   .pp-aw .num{margin-top:3px;font-family:'Archivo Black',sans-serif;font-size:13px;color:var(--ink)}
   .pp-aw.empty .num{color:var(--faint)}
   .pp-aw.empty .ic{opacity:.35;filter:grayscale(1)}
@@ -312,45 +311,45 @@
     scroll-snap-type:x mandatory;scrollbar-width:none}
   .pp-seasons::-webkit-scrollbar{display:none}
   .pp-sn{flex:0 0 112px;scroll-snap-align:start;padding:12px 10px;
-    background:var(--surface2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r-sm);
+    background:var(--surface2);border:1px solid transparent;border-radius:var(--r-sm);
     cursor:pointer;transition:transform .15s}
   .pp-sn:active{transform:scale(.97)}
   .pp-sn.gold{background:linear-gradient(180deg,rgba(247,207,74,.08),transparent 60%),var(--surface2);
-    border-color:rgba(247,207,74,.22)}
+    border-color:transparent}
   .pp-sn.silver{background:linear-gradient(180deg,rgba(194,201,208,.06),transparent 60%),var(--surface2)}
   .pp-sn.bronze{background:linear-gradient(180deg,rgba(192,132,87,.06),transparent 60%),var(--surface2)}
-  .pp-sn .mo{font-family:'Sometype Mono',monospace;font-size:10px;color:var(--muted);text-align:center}
+  .pp-sn .mo{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
   .pp-sn .pl{display:flex;align-items:baseline;justify-content:center;gap:4px;margin-top:7px}
   .pp-sn .pl .md{font-size:15px} .pp-sn .pl .n{font-family:'Archivo Black',sans-serif;font-size:16px}
   .pp-sn .pl .n.big{font-size:20px}
-  .pp-sn .el{display:block;margin-top:4px;text-align:center;font-family:'Sometype Mono',monospace;
-    font-size:11.5px;font-weight:600}
+  .pp-sn .el{display:block;margin-top:4px;text-align:center;font-family:'Space Grotesk',system-ui,sans-serif;
+    font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
   .pp-sn .el.pos{color:var(--acid)} .pp-sn .el.neg{color:var(--red)}
-  .pp-sn .rc{margin-top:9px;text-align:center;font-family:'Sometype Mono',monospace;font-size:10.5px;
-    color:var(--ink2);padding-top:7px;border-top:1px solid rgba(255,255,255,.05)}
+  .pp-sn .rc{margin-top:9px;text-align:center;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;
+    color:var(--ink2);padding-top:7px;border-top:1px solid var(--haar);font-variant-numeric:tabular-nums}
 
   /* === SPIELERPROFIL REDESIGN === */
   /* Elo-Sparkline im Header */
   .pp-spark{margin:14px auto 4px;max-width:300px;height:42px;position:relative}
   .pp-spark svg{width:100%;height:100%;display:block;overflow:visible}
   .pp-spark-foot{display:flex;justify-content:space-between;align-items:baseline;
-    font-family:'Sometype Mono',monospace;font-size:9.5px;color:var(--muted);letter-spacing:.08em;
-    text-transform:uppercase;margin-top:5px;max-width:300px;margin-left:auto;margin-right:auto}
-  .pp-spark-foot .delta{font-weight:700;letter-spacing:.04em}
+    font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;color:var(--muted);letter-spacing:0;
+    text-transform:none;margin-top:5px;max-width:300px;margin-left:auto;margin-right:auto;font-variant-numeric:tabular-nums}
+  .pp-spark-foot .delta{font-weight:700;letter-spacing:0}
   .pp-spark-foot .delta.pos{color:var(--acid)}
   .pp-spark-foot .delta.neg{color:var(--red)}
 
   /* Combined Position Card (Sturm + Abwehr in einer Karte) */
   /* `isolation` hier und an den Karten darunter: jeder runde Ausschnitt mit
      Ebenen darin ist sein eigener Stapel [§C43]. */
-  .pp-pos-combined{position:relative;background:var(--surface);border:1px solid var(--line);
+  .pp-pos-combined{position:relative;background:var(--surface);border:1px solid transparent;
     border-radius:var(--r-sm);padding:14px;overflow:hidden;isolation:isolate}
   .pp-pos-combined .head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px}
-  .pp-pos-combined .head .t{font-size:9.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);font-weight:700;font-family:'Sometype Mono',monospace}
+  .pp-pos-combined .head .t{font-size:11px;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:700;font-family:'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 
   /* Rollen-Performance: zwei Donut-Diagramme (Sturm orange / Abwehr blau) */
   .pp-roles-donuts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .pp-rd{background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r-sm);
+  .pp-rd{background:var(--bg2);border:1px solid transparent;border-radius:var(--r-sm);
     padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;
     position:relative;overflow:hidden;isolation:isolate}
   .pp-rd::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
@@ -362,33 +361,33 @@
     background:var(--bg2)}
   .pp-rd-inner{position:relative;z-index:1;text-align:center}
   .pp-rd-wr{font-family:'Archivo Black',sans-serif;font-size:20px;line-height:1;color:var(--ink)}
-  .pp-rd-wr small{font-size:10px;color:var(--muted);font-weight:700;margin-left:1px}
-  .pp-rd-lbl{display:flex;align-items:center;gap:6px;font-size:10px;
-    font-family:'Sometype Mono',monospace;text-transform:uppercase;letter-spacing:.14em;
-    font-weight:700;line-height:1}
+  .pp-rd-wr small{font-size:11.5px;color:var(--muted);font-weight:700;margin-left:1px}
+  .pp-rd-lbl{display:flex;align-items:center;gap:6px;font-size:11.5px;
+    font-family:'Space Grotesk',system-ui,sans-serif;text-transform:none;letter-spacing:0;
+    font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
   .pp-rd-lbl .ic{display:grid;place-items:center;width:13px;height:13px}
   .pp-rd-lbl .ic svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
   .pp-rd.atk .pp-rd-lbl{color:var(--orange)}
   .pp-rd.def .pp-rd-lbl{color:var(--blue)}
-  .pp-rd-meta{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.45;
-    font-family:'Sometype Mono',monospace;letter-spacing:.02em}
+  .pp-rd-meta{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.45;
+    font-family:'Space Grotesk',system-ui,sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
   .pp-rd-meta b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-  .pp-rd-empty{font-size:10.5px;color:var(--muted);font-family:'Sometype Mono',monospace;
-    letter-spacing:.06em;text-align:center;padding:8px 0 2px}
+  .pp-rd-empty{font-size:11.5px;color:var(--muted);font-family:'Space Grotesk',system-ui,sans-serif;
+    letter-spacing:0;text-align:center;padding:8px 0 2px;font-variant-numeric:tabular-nums}
   .pp-roles-empty{text-align:center;color:var(--muted);padding:18px 0;
-    font-family:'Sometype Mono',monospace;font-size:11px;letter-spacing:.08em}
+    font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;letter-spacing:0;font-variant-numeric:tabular-nums}
 
   /* Relationship-Cards mit Mate/Gegner-Avatar */
-  .pp-r-rich{padding:11px 12px;background:var(--surface);border:1px solid rgba(255,255,255,.05);
+  .pp-r-rich{padding:11px 12px;background:var(--surface);border:1px solid transparent;
     border-radius:var(--r-sm);display:flex;align-items:center;gap:10px;cursor:pointer;transition:transform .12s}
   .pp-r-rich:active{transform:scale(.985);background:var(--surface2)}
   .pp-r-rich .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex-shrink:0;border:1.5px solid var(--surface);font-family:'Archivo Black',sans-serif;color:#0a0c0b}
   .pp-r-rich .av.empty{background:var(--surface3);color:var(--muted);font-size:14px}
   .pp-r-rich .info{flex:1;min-width:0}
-  .pp-r-rich .l{font-size:8.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-family:'Sometype Mono',monospace;display:flex;align-items:center;gap:4px;line-height:1}
+  .pp-r-rich .l{font-size:10.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--muted);font-family:'Space Grotesk',system-ui,sans-serif;display:flex;align-items:center;gap:4px;line-height:1;font-variant-numeric:tabular-nums}
   .pp-r-rich .l svg{width:10px;height:10px;stroke:currentColor;fill:none;}
   .pp-r-rich .name{font-family:'Archivo Black',sans-serif;font-size:12.5px;letter-spacing:-.01em;margin-top:4px;line-height:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pp-r-rich .stat{font-family:'Sometype Mono',monospace;font-size:10.5px;margin-top:3px;font-weight:600}
+  .pp-r-rich .stat{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;margin-top:3px;font-weight:600;font-variant-numeric:tabular-nums}
   .pp-r-rich.good .stat .v{color:var(--acid)}
   .pp-r-rich.bad  .stat .v{color:var(--red)}
   .pp-r-rich.fav  .stat .v{color:var(--blue)}
@@ -400,32 +399,32 @@
 
   /* Karriere-Rang Hero-Card: prominenter Tier-Name + Ø Saison-Elo + Journey-Bar */
   .pp-rank-card{background:linear-gradient(180deg,var(--surface),var(--bg2));
-    border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;position:relative;isolation:isolate}
+    border:1px solid transparent;border-radius:var(--r-sm);overflow:hidden;position:relative;isolation:isolate}
   .pp-rank-card::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;
     background:linear-gradient(90deg,transparent,var(--pp-tier-1,var(--acid)),transparent);opacity:.65}
   .pp-rank-hero{display:flex;justify-content:space-between;align-items:center;gap:12px;
-    padding:14px 14px 13px;border-bottom:1px solid var(--line)}
+    padding:14px 14px 13px;border-bottom:1px solid var(--haar)}
   .pp-rank-tier-block{display:flex;align-items:center;gap:11px;min-width:0}
   .pp-rank-icon{width:38px;height:38px;border-radius:var(--r-xs);
     background:linear-gradient(135deg,var(--pp-tier-1,var(--acid)),var(--pp-tier-2,var(--acid2)));
     display:grid;place-items:center;flex-shrink:0;
-    box-shadow:0 0 14px var(--pp-tier-glow,rgba(190,242,100,.3))}
+    box-shadow:none}
   .pp-rank-icon svg{width:20px;height:20px;stroke:#0a0c0b;fill:none;--strich:1.75;stroke-linecap:round;stroke-linejoin:round}
   .pp-rank-tier-text{min-width:0}
   .pp-rank-label{font-family:'Archivo Black',sans-serif;font-size:17px;letter-spacing:-.01em;
     color:var(--pp-tier-1,var(--ink));line-height:1;
     text-shadow:0 0 12px var(--pp-tier-glow,transparent)}
-  .pp-rank-sub{font-size:9.5px;color:var(--muted);font-family:'Sometype Mono',monospace;
-    text-transform:uppercase;letter-spacing:.13em;font-weight:700;margin-top:4px;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pp-rank-sub{font-size:11px;color:var(--muted);font-family:'Space Grotesk',system-ui,sans-serif;
+    text-transform:none;letter-spacing:0;font-weight:700;margin-top:4px;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
   .pp-rank-elo-block{text-align:right;flex-shrink:0}
   .pp-rank-elo{font-family:'Archivo Black',sans-serif;font-size:26px;line-height:1;color:var(--ink);
     font-variant-numeric:tabular-nums}
-  .pp-rank-elo-lbl{font-size:8.5px;color:var(--muted);font-family:'Sometype Mono',monospace;
-    text-transform:uppercase;letter-spacing:.13em;font-weight:700;margin-top:4px}
+  .pp-rank-elo-lbl{font-size:10.5px;color:var(--muted);font-family:'Space Grotesk',system-ui,sans-serif;
+    text-transform:none;letter-spacing:0;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
   .pp-rank-card .pp-ranks-journey{margin:6px 0 0}
   .pp-rank-empty{padding:18px 14px;text-align:center;color:var(--muted);
-    font-family:'Sometype Mono',monospace;font-size:11px;letter-spacing:.06em}
+    font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;letter-spacing:0;font-variant-numeric:tabular-nums}
   .pp-rj-track{position:absolute;left:24px;right:24px;top:18px;height:3px;background:var(--surface3);border-radius:999px}
   /* Strahl: links verankert, fließt nach rechts bis zum aktiven Tier (Einsteiger→Legende).
      Erbt --pp-tier-1 / --pp-tier-glow vom Parent (.pp-ranks-journey.pp-tier-…) */
@@ -433,7 +432,7 @@
   .pp-rj-fill{position:absolute;top:0;left:0;height:100%;
     background:linear-gradient(to right,var(--pp-tier-2,var(--pp-tier-1,var(--acid))),var(--pp-tier-1,var(--acid)));
     border-radius:999px;
-    box-shadow:0 0 10px var(--pp-tier-glow,rgba(190,242,100,.35));
+    box-shadow:none;
     transition:width .45s cubic-bezier(.22,.61,.36,1)}
   .pp-rj-tiers{display:flex;justify-content:space-between;position:relative}
   .pp-rj-tier{display:flex;flex-direction:column;align-items:center;width:48px}
@@ -441,22 +440,22 @@
   /* "done" = bereits durchlaufene Tiers (unterhalb des Spielers); werden vom Strahl beleuchtet */
   .pp-rj-tier.done .pp-rj-dot{background:var(--pp-tier-1,var(--surface3));border-color:var(--pp-tier-1,var(--surface3));opacity:.7;box-shadow:0 0 6px var(--pp-tier-glow,transparent)}
   .pp-rj-tier.active .pp-rj-dot{transform:scale(1.4);background:var(--pp-tier-1);border-color:var(--pp-tier-1);box-shadow:0 0 12px var(--pp-tier-glow);z-index:3}
-  .pp-rj-lbl{font-family:'Archivo Black',sans-serif;font-size:8.5px;letter-spacing:.04em;color:var(--faint);margin-top:7px;transition:.2s;white-space:nowrap}
+  .pp-rj-lbl{font-family:'Archivo Black',sans-serif;font-size:10.5px;letter-spacing:0;color:var(--faint);margin-top:7px;transition:.2s;white-space:nowrap}
   .pp-rj-tier.done .pp-rj-lbl{color:var(--pp-tier-1,var(--muted));opacity:.75}
-  .pp-rj-tier.active .pp-rj-lbl{color:var(--pp-tier-1);font-size:9.5px}
+  .pp-rj-tier.active .pp-rj-lbl{color:var(--pp-tier-1);font-size:11px}
 
   /* Section-Title mit Trend (Saisons-Rail) */
-  .pp-sec-title .trend{font-family:'Sometype Mono',monospace;font-size:10.5px;color:var(--acid);font-weight:600;letter-spacing:.04em}
+  .pp-sec-title .trend{font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;color:var(--acid);font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums}
   .pp-sec-title .trend.neg{color:var(--red)}
   .pp-sec-title .trend.neutral{color:var(--muted)}
   /* Erstplatz-Marker im Rail */
   .pp-sn.gold{position:relative}
-  .pp-sn.gold::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:0 0 8px rgba(247,207,74,.6);z-index:2}
+  .pp-sn.gold::before{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:6px;height:6px;background:var(--gold);border-radius:50%;box-shadow:none;z-index:2}
 
   .pp-del{margin-top:18px;text-align:center}
-  .pp-del button{background:transparent;border:1px solid rgba(240,86,106,.2);color:var(--red);
+  .pp-del button{background:transparent;border:1px solid transparent;color:var(--red);
     font-family:'Space Grotesk',system-ui,sans-serif;font-size:11px;font-weight:600;padding:8px 16px;border-radius:999px;
-    letter-spacing:.04em;cursor:pointer}
+    letter-spacing:0;cursor:pointer}
 
   /* Avatar-Picker im Edit-Sheet */
   .av-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:12px}
@@ -470,15 +469,15 @@
     font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Twemoji Mozilla',sans-serif;
     line-height:1;color:#fff}
   .av-opt:active{transform:scale(.92)}
-  .av-opt.selected{border-color:var(--acid);
-    box-shadow:0 0 0 3px rgba(190,242,100,.18),0 4px 14px rgba(190,242,100,.25),inset 0 1px 0 rgba(255,255,255,.05)}
+  .av-opt.selected{border-color:transparent;
+    box-shadow:0 0 0 3px rgba(190,242,100,.18),inset 0 1px 0 rgba(255,255,255,.05)}
   .av-opt.selected::before{content:"✓";position:absolute;top:-2px;right:-2px;width:18px;height:18px;
     background:var(--acid);color:var(--acid-deep);border-radius:50%;font-size:11px;font-weight:900;
     display:grid;place-items:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.4)}
   .av-opt.initials{background:linear-gradient(155deg,#4a5550,#2a322d)}
   .av-opt.initials .em{font-family:'Archivo Black',sans-serif;font-size:18px;color:rgba(255,255,255,.7)}
 
-  .field-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;
+  .field-label{font-size:11.5px;text-transform:none;letter-spacing:0;
     color:var(--muted);font-weight:700;margin:18px 0 8px}
 
   @keyframes ppFadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
@@ -501,19 +500,19 @@
     .pp-header,.pp-av-wrap,.pp-av-ring::before,.pp-name,.pp-form,.pp-sec,
     .pp-slider .pp-fill,.pp-slider .pp-thumb{animation:none}}
 
-  .text-in{width:100%;font-family:inherit;font-size:15px;background:var(--bg2);border:1px solid var(--line);
+  .text-in{width:100%;font-family:inherit;font-size:15px;background:var(--bg2);border:1px solid transparent;
     color:var(--ink);padding:14px;border-radius:var(--r-sm);outline:none;transition:.18s}
-  .text-in:focus{border-color:var(--acid2)}
+  .text-in:focus{border-color:transparent}
 
   /* ── Der Einblick über einer Rangliste [§C27] ────────────────────────
      Eine schmale Zeile, die aufklappt. Zu ist sie so hoch wie eine
      Zeile Text: die Rangliste darunter ist der Grund für den Reiter. */
-  .einblick{margin:0 0 12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
+  .einblick{margin:0 0 12px;border:1px solid transparent;border-radius:var(--r-sm);background:var(--surface)}
   .einblick-k{display:flex;align-items:center;gap:9px;width:100%;padding:9px 12px;border:0;background:none;
     font:inherit;font-size:12.5px;font-weight:600;color:var(--ink2);text-align:left;cursor:pointer}
   .einblick-k > .ic{flex:0 0 auto;width:16px;height:16px;color:var(--muted)}
   .einblick-k > span{flex:1;min-width:0}
-  .einblick-k em{flex:0 0 auto;font-style:normal;font-family:'Sometype Mono',monospace;font-size:10px;color:var(--faint)}
+  .einblick-k em{flex:0 0 auto;font-style:normal;font-family:'Space Grotesk',system-ui,sans-serif;font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums}
   .einblick-pf{flex:0 0 auto;display:grid;place-items:center;width:16px;height:16px;color:var(--muted);transition:transform .2s ease}
   .einblick-pf .ic{width:14px;height:14px}
   .einblick.auf .einblick-pf{transform:rotate(90deg)}
@@ -528,21 +527,21 @@
   .rk,.netz{position:relative;margin-top:4px;border-radius:var(--r-sm);
     background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01) 60%),var(--buehne);
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.075)}
-  .rk{aspect-ratio:300/var(--h,270)}
+  .rk{aspect-ratio:var(--b,300)/var(--h,270)}
   .rk svg,.netz svg{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--r-sm)}
   .rk stop{stop-color:rgba(var(--acid-rgb),.11)}
   .rk-b{fill:rgba(255,255,255,.028)}
   .rk-m{stroke:rgba(255,255,255,.14);vector-effect:non-scaling-stroke}
   /* Die Richtung der senkrechten Achse, je eine Zeile oben und unten, die
      kein Gesicht betritt. */
-  .rk-f{position:absolute;left:0;right:0;text-align:center;font-size:10px;line-height:12px;color:var(--muted);pointer-events:none}
+  .rk-f{position:absolute;left:0;right:0;text-align:center;font-size:11.5px;line-height:12px;color:var(--muted);pointer-events:none}
   .rk-f.o{top:6px}.rk-f.u{bottom:6px}
   .rk-p,.netz-p{position:absolute;display:flex;flex-direction:column;align-items:center;
     transform:translate(-50%,calc(-1 * var(--r,14px)));line-height:0;cursor:pointer}
   .rk-p .rcp-av,.netz-p .rcp-av{box-shadow:0 0 0 2px var(--buehne);border-radius:50%}
-  .rk-p > b,.netz-p > b{margin-top:2px;font-size:9.5px;line-height:11px;font-weight:600;color:var(--ink2);white-space:nowrap;
+  .rk-p > b,.netz-p > b{margin-top:2px;font-size:11px;line-height:11px;font-weight:600;color:var(--ink2);white-space:nowrap;
     text-shadow:0 0 3px var(--buehne),0 0 2px var(--buehne),0 0 1px var(--buehne)}
-  .rk-ax{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:6px}
+  .rk-ax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
   /* Wer in welchem Feld steht: die Lage klein, die Namen darunter. Als Satz
      mit einem Kästchen davor lief die zweite Zeile unter das Kästchen. */
   .rk-l{display:grid;gap:8px;margin-top:12px}
@@ -550,7 +549,7 @@
   .rk-l > span::before{content:"";grid-row:1 / span 2;width:8px;height:8px;margin-top:4px;border-radius:3px;background:rgba(255,255,255,.18)}
   .rk-l > span > *{grid-column:2}
   :is(.rk-l > .f-pv,.rk-l > .f-ph)::before{background:rgba(var(--acid-rgb),.8)}
-  .rk-l small{font-size:10.5px;line-height:1.35;color:var(--muted)}
+  .rk-l small{font-size:11.5px;line-height:1.35;color:var(--muted)}
   .rk-l b{font-size:12.5px;line-height:1.35;font-weight:600;color:var(--ink)}
   .rk-n{margin-top:8px;font-size:11px;line-height:1.4;color:var(--faint)}
   /* Das Netz der Duos */
@@ -563,7 +562,7 @@
   .netz-p.oben > b{margin:0 0 2px}
   .netz-p.still{opacity:.4}
   .netz-l.weg{opacity:.12}.netz-p.weg{opacity:.3}
-  .netz-leg{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:9px;font-size:10.5px;color:var(--muted)}
+  .netz-leg{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:9px;font-size:11.5px;color:var(--muted)}
   .netz-leg span::before{content:"";display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle;background:var(--line2)}
   .netz-leg .w::before{background:var(--acid)}.netz-leg .l::before{background:var(--red)}
   .netz-leg .m::before{background:var(--ink2);opacity:.45}
@@ -571,7 +570,7 @@
   .netz-i{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .netz-i:empty{display:none}
   .netz-e{flex:1 1 130px;display:grid;gap:6px;min-width:0;padding:10px 12px;border-radius:var(--r-sm);background:rgba(255,255,255,.03);cursor:pointer}
-  .netz-e small{font-size:10.5px;color:var(--muted)}
+  .netz-e small{font-size:11.5px;color:var(--muted)}
   .netz-e > i{font-style:normal;font-size:12px;font-weight:600;color:var(--ink);line-height:1.3}
   .netz-e .sp-chips b{margin-left:auto;font-size:18px}
   .netz-i b.num{font-family:'Archivo Black',sans-serif;font-weight:400;color:var(--ink2)}

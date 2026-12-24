@@ -622,8 +622,10 @@ async function neueSeite(ctx){
         .observe(document, {childList:true, subtree:true});
       // Verglichen wird das Markup der Liga, nicht ihr Ankommen: das Licht
       // und der Aufbau [§C43] laufen über die Zeit und gehen von selbst.
-      window.__ohneVorfuehrung = el => { const c = el.cloneNode(true);
-        c.querySelectorAll('.kl, .kl-schein, .glanz-einmal').forEach(e => e.remove());
+      window.__ohneVorfuehrung = el => { window.__K('_vorfuehrungEnde(); 0'); const c = el.cloneNode(true);
+        c.querySelectorAll('.kl, .kl-schein, .glanz-einmal, i[class^="leb-"]').forEach(e => e.remove());
+        c.querySelectorAll('[class*="leb"]').forEach(e => { e.classList.remove('leb', 'leb-w', 'leb-z', 'leb-da', 'leb-auf', 'steht'); if(!e.className) e.removeAttribute('class');
+          e.style.removeProperty('--leb-v'); if(e.getAttribute('style') === '') e.removeAttribute('style'); });
         c.querySelectorAll('.bau').forEach(e => { e.classList.remove('bau'); e.style.animationDelay = '';
           if(e.getAttribute('style') === '') e.removeAttribute('style'); });
         return c.innerHTML; };

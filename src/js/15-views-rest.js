@@ -51,14 +51,9 @@ function vTeams(nurErgebnis=false){
   const arr=showBest?sorted:[...sorted].reverse();
 
 
-  // Top-3 Akzente (Gold/Silber/Bronze) — Border + Rang-Kachel-Hintergrund
-  // Dieselben drei Metalle wie in der Rangliste [§C26]: Gold, Silber, Bronze.
-  // Platz 3 trug vorher Orange — das gehört jetzt allein der Siegesserie.
-  const TOP=[
-    {border:'rgba(247,207,74,.45)', bg:'#f7cf4a', fg:'#1d1700'},
-    {border:'rgba(194,201,208,.38)',bg:'#C2C9D0', fg:'#1a1f1c'},
-    {border:'rgba(192,132,87,.36)', bg:'#C08457', fg:'#241205'}
-  ];
+  // Die Ziffer der ersten drei in Gold, Silber und Bronze, dieselben Metalle
+  // wie in der Rangliste [§C26].
+  const TOP=['var(--gold)','var(--silber)','var(--bronze)'];
 
   const pm=pmap();
 
@@ -106,10 +101,9 @@ function vTeams(nurErgebnis=false){
     
     const isTop=showBest&&i<3&&!_tq&&!ohneRang;
     const top=isTop?TOP[i]:null;
-    const borderColor=top?top.border:'var(--line)';
     // Der Platz als Zahl in Gold, Silber und Bronze, wie in der Liga [§C27];
     // hier stand er in einer gefüllten Kachel.
-    const rankBlock=ohneRang?'':`<div style="width:24px;text-align:center;font-family:'Archivo Black',sans-serif;font-size:${top?17:14}px;color:${top?top.bg:'var(--faint)'};flex-shrink:0">${i+1}</div>`;
+    const rankBlock=ohneRang?'':`<div style="width:24px;text-align:center;font-family:'Archivo Black',sans-serif;font-size:${top?17:14}px;color:${top?top:'var(--faint)'};flex-shrink:0">${i+1}</div>`;
     
     // Die Bilanz als Balken: Siege links in Grün, Niederlagen rechts in Rot
     // [§C25]. Die Zeile nannte „26–4" als Zahl, und ob ein Duo knapp oder
@@ -119,7 +113,7 @@ function vTeams(nurErgebnis=false){
     // App; mit dem Bindestrich stand „-3“ schmaler und tiefer als „+3“.
     // Gleichstand ist ±0 und nicht „+0“, ein einzelnes Tor steht in der
     // Einzahl: die Zeile las „+0 Tore“ und „−1 Tore“.
-    return `<div class="rrow tm-row${top ? ' tm-top' : ''}" data-team="${esc(t.ids.join('|'))}" style="--tm-rand:${borderColor}">
+    return `<div class="rrow tm-row${top ? ' tm-top' : ''}" data-team="${esc(t.ids.join('|'))}">
       <div class="tm-zeile">
         ${rankBlock}
         ${duoAvHtml(t.ids,28)}
@@ -227,11 +221,11 @@ function vHistory(){
   // ═══ PAGINIERUNGS-CONTROLS ═══
   const paginationControls = totalPages > 1 ? `
     <div style="display:flex;align-items:center;gap:8px;margin-top:16px;padding-bottom:20px;width:100%">
-      <button class="btn ghost sm" id="prevPageBtn" style="flex:1;min-width:0;padding:10px 8px;white-space:nowrap" ${currentPage===0?'disabled':''}>← Vorher</button>
-      <div style="flex-shrink:0;color:var(--muted);font-size:11px;font-family:'Sometype Mono',monospace;text-align:center;padding:0 2px;white-space:nowrap">
+      <button class="btn ghost sm" id="prevPageBtn" style="flex:1;min-width:0;padding:10px 8px;white-space:nowrap" ${currentPage===0?'disabled':''}>Zurück</button>
+      <div style="flex-shrink:0;color:var(--muted);font-size:12px;text-align:center;padding:0 2px;white-space:nowrap;font-variant-numeric:tabular-nums">
         <b style="color:var(--ink)">${currentPage+1}</b> / <b style="color:var(--ink)">${totalPages}</b>
       </div>
-      <button class="btn ghost sm" id="nextPageBtn" data-historymax="${totalPages-1}" style="flex:1;min-width:0;padding:10px 8px;white-space:nowrap" ${currentPage>=(totalPages-1)?'disabled':''}>Weiter →</button>
+      <button class="btn ghost sm" id="nextPageBtn" data-historymax="${totalPages-1}" style="flex:1;min-width:0;padding:10px 8px;white-space:nowrap" ${currentPage>=(totalPages-1)?'disabled':''}>Weiter</button>
     </div>
   ` : '';
 
@@ -266,7 +260,7 @@ function vMatch(){
     ${erklaerKarte('eingabe')}
     <div class="builder">
       <div class="team-block A"><div class="team-label">Team A <span class="tag" id="avgA"></span></div>${slot('A',1)}${slot('A',2)}</div>
-      <div class="gegen"><span class="line"></span><span class="gegen-wort">VS</span><span class="line"></span></div>
+      <div class="gegen"><span class="line"></span><span class="gegen-wort">gegen</span><span class="line"></span></div>
       <div class="team-block B"><div class="team-label">Team B <span class="tag" id="avgB"></span></div>${slot('B',1)}${slot('B',2)}</div>
     </div>
     <div class="score-board" style="margin-top:12px">
@@ -369,7 +363,7 @@ function vSettings(){
     <div class="card" style="margin-top:14px">
       <div class="mini-label">Stand der App</div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px">
-        <div style="font-size:12px;color:var(--ink2);font-family:'Sometype Mono',monospace">${BUILD_VERSION}</div>
+        <div style="font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums">${BUILD_VERSION}</div>
         <button class="btn ghost xs" id="forceReloadBtn">Neu laden</button>
       </div>
       <p class="cfg-satz leise" style="margin-top:10px">
@@ -432,24 +426,24 @@ function vSettings(){
       <div class="mini-label">So wirken die Regler</div>${/* Ein Regler auf 0 wirkt nicht: dort stand „bis zu 0 %", als gäbe es
            den Schutz, nur klein. */''}
       <div class="cfg-satz" style="line-height:1.8">
-        <b style="color:var(--acid)">Tempo</b> — Wie stark eine einzelne Partie die Elo verändert. Hoch heißt große Sprünge, niedrig kleine.<br>
-        <b style="color:var(--acid)">Start-Elo</b> — Mit diesem Wert beginnt jeder Spieler eine Saison.<br>
-        <b style="color:var(--acid)">Last des schwächeren Partners</b> — ${c.risk > 0 ? `Ist ein Partner 400 Elo oder mehr schwächer, bewegt sich die Elo des Stärkeren um ${c.risk} % weniger und die des Schwächeren um ${c.risk} % mehr, nach Sieg wie nach Niederlage.` : 'Steht auf 0 und wirkt nicht.'}<br>
-        <b style="color:var(--acid)">Ausgleich der Position</b> — Auf der schwächeren Position bringt ein Sieg mehr und kostet eine Niederlage weniger, höchstens ${Math.round(POS_GRENZE*100)} %. Auf der stärkeren ist es umgekehrt, höchstens ${Math.round(POS_DAEMPFER*100)} %. Welche Position die schwächere ist, steht im Profil. Je höher der Regler, desto schneller ist die Grenze erreicht.<br>
-        <b style="color:var(--acid)">Mehr für Siege</b> — Ein Sieg bringt ${c.winBoost-100} % mehr, als eine Niederlage kostet. So steigt die Elo mit der Zeit.<br>
-        <b style="color:var(--acid)">Tordifferenz bei Niederlagen</b> — Sie zählt bei einer Niederlage nur zu ${c.movDamp} %. Ein 0:10 kostet so nicht dreimal so viel wie ein 5:10.<br>
-        <b style="color:var(--acid)">Zuschlag für Kantersiege</b> — ${c.movMax > 0 ? `Ein 10:0 zählt bis zu ${100+c.movMax} % einer gewöhnlichen Partie.` : 'Steht auf 0 und wirkt nicht.'}<br>
-        <b style="color:var(--acid)">Schutz für Schwächere</b> — ${c.lowDamp > 0 ? `Wer unter dem Elo-Schnitt der Partie liegt, verliert bei einer Niederlage weniger: je weiter darunter, desto weniger, bis zu ${c.lowDamp} %.` : 'Steht auf 0 und wirkt nicht.'}<br>
-        <b style="color:var(--acid)">Zuschlag je Partie</b> — ${c.bonus} Elo für jede Partie, ob Sieg oder Niederlage.<br>
-        <b style="color:var(--acid)">Schutz für Erfahrene</b> — ${c.expProt > 0 ? `Ab der 5. Partie einer Saison kostet eine Niederlage weniger, ab der 30. bis zu ${c.expProt} %.` : 'Steht auf 0 und wirkt nicht.'}<br>
-        <b style="color:var(--acid)">Außenseiter-Zuschlag</b> — ${c.udElo > 0 ? `Wer gegen deutlich Stärkere gewinnt, bekommt bis zu ${c.udElo} % mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
-        <b style="color:var(--acid)">Aufhol-Zuschlag</b> — ${c.udGames > 0 ? `Wer weniger Partien hat als die Gegner, bekommt bis zu ${c.udGames} % mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
-        <b style="color:var(--acid)">Neulinge und Anfänger</b> — In den ersten 5 Partien einer Saison wirkt das Tempo zu ${c.npMult} %, bis zur 14. Partie zu ${c.npMidMult} %.<br>
-        <b style="color:var(--acid)">Spitze</b> — Wer mehr als 400 Elo über dem Start steht, bewegt sich nur mit ${c.vetDamp} % des Tempos.<br>
-        <b style="color:var(--acid)">Saison</b> — Mit jedem Monat beginnt die Elo neu beim Startwert. Die Karriere-Elo ist der Schnitt der Elo am Ende jeder Saison.
+        <b style="color:var(--acid)">Tempo:</b> Wie stark eine einzelne Partie die Elo verändert. Hoch heißt große Sprünge, niedrig kleine.<br>
+        <b style="color:var(--acid)">Start-Elo:</b> Mit diesem Wert beginnt jeder Spieler eine Saison.<br>
+        <b style="color:var(--acid)">Last des schwächeren Partners:</b> ${c.risk > 0 ? `Ist ein Partner 400 Elo oder mehr schwächer, bewegt sich die Elo des Stärkeren um ${c.risk}&nbsp;% weniger und die des Schwächeren um ${c.risk}&nbsp;% mehr, nach Sieg wie nach Niederlage.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Ausgleich der Position:</b> Auf der schwächeren Position bringt ein Sieg mehr und kostet eine Niederlage weniger, höchstens ${Math.round(POS_GRENZE*100)}&nbsp;%. Auf der stärkeren ist es umgekehrt, höchstens ${Math.round(POS_DAEMPFER*100)}&nbsp;%. Welche Position die schwächere ist, steht im Profil. Je höher der Regler, desto schneller ist die Grenze erreicht.<br>
+        <b style="color:var(--acid)">Mehr für Siege:</b> Ein Sieg bringt ${c.winBoost-100}&nbsp;% mehr, als eine Niederlage kostet. So steigt die Elo mit der Zeit.<br>
+        <b style="color:var(--acid)">Tordifferenz bei Niederlagen:</b> Sie zählt bei einer Niederlage nur zu ${c.movDamp}&nbsp;%. Ein 0:10 kostet so nicht dreimal so viel wie ein 5:10.<br>
+        <b style="color:var(--acid)">Zuschlag für Kantersiege:</b> ${c.movMax > 0 ? `Ein 10:0 zählt bis zu ${100+c.movMax}&nbsp;% einer gewöhnlichen Partie.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Schutz für Schwächere:</b> ${c.lowDamp > 0 ? `Wer unter dem Elo-Schnitt der Partie liegt, verliert bei einer Niederlage weniger: je weiter darunter, desto weniger, bis zu ${c.lowDamp}&nbsp;%.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Zuschlag je Partie:</b> ${c.bonus} Elo für jede Partie, ob Sieg oder Niederlage.<br>
+        <b style="color:var(--acid)">Schutz für Erfahrene:</b> ${c.expProt > 0 ? `Ab der 5. Partie einer Saison kostet eine Niederlage weniger, ab der 30. bis zu ${c.expProt}&nbsp;%.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Außenseiter-Zuschlag:</b> ${c.udElo > 0 ? `Wer gegen deutlich Stärkere gewinnt, bekommt bis zu ${c.udElo}&nbsp;% mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Aufhol-Zuschlag:</b> ${c.udGames > 0 ? `Wer weniger Partien hat als die Gegner, bekommt bis zu ${c.udGames}&nbsp;% mehr. Er kostet nie etwas.` : 'Steht auf 0 und wirkt nicht.'}<br>
+        <b style="color:var(--acid)">Neulinge und Anfänger:</b> In den ersten 5 Partien einer Saison wirkt das Tempo zu ${c.npMult}&nbsp;%, bis zur 14. Partie zu ${c.npMidMult}&nbsp;%.<br>
+        <b style="color:var(--acid)">Spitze:</b> Wer mehr als 400 Elo über dem Start steht, bewegt sich nur mit ${c.vetDamp}&nbsp;% des Tempos.<br>
+        <b style="color:var(--acid)">Saison:</b> Mit jedem Monat beginnt die Elo neu beim Startwert. Die Karriere-Elo ist der Schnitt der Elo am Ende jeder Saison.
       </div>
     </div>
-    <div class="card" style="margin-top:14px;border:1px solid rgba(190,242,100,.18);background:linear-gradient(155deg,rgba(190,242,100,.06),var(--surface) 80%)">
+    <div class="card" style="margin-top:14px;background:linear-gradient(155deg,rgba(190,242,100,.06),var(--surface) 80%)">
       <div class="mini-label" style="color:var(--acid);display:flex;align-items:center;gap:6px">${svgI('info')}Wirkung der Regler</div>
       <p class="cfg-satz" style="margin-top:8px">
         Änderungen an den Reglern wirken <b style="color:var(--acid)">nur auf neue Partien</b>.
@@ -467,7 +461,7 @@ function vSettings(){
       <div class="mini-label">Ausgeblendete Spieler</div>
       <div style="display:flex;flex-direction:column;gap:4px;margin-top:10px">
         ${players.filter(p=>p.hidden).map(p=>`
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--haar)">
             <div style="display:flex;align-items:center;gap:10px">
               ${avGr(p, 32)}
               <span style="font-weight:600">${esc(p.name)}</span>
@@ -568,7 +562,7 @@ function updatePreview(){
     const d = c.res[s.id];
     return `<div class="delta-row">
       <span class="dn">${esc(P[s.id].name)}
-        <span class="chip ${s.pos}">${s.pos==='atk'?'STU':'ABW'}</span>
+        <span class="chip ${s.pos}">${s.pos==='atk'?'Sturm':'Abwehr'}</span>
       </span>
       <span class="delta-v ${vorzTon(d)}">${mitVorz(Math.round(d))}</span>
     </div>`;

@@ -223,7 +223,7 @@ function showAward(key){
             <div class="aw-li-rank">${platz}.</div>
             <div class="aw-li-info" style="min-width:0">
               <div class="aw-li-name" style="font-size:12px">${esc(aN)}</div>
-              <div class="aw-li-name" style="font-size:9.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:2px">vs ${esc(bN)}</div>
+              <div class="aw-li-name" style="font-size:12px;color:var(--muted);margin-top:2px">gegen ${esc(bN)}</div>
             </div>
             <div class="aw-li-val">${Math.round(e.pct*100)}\u00A0% · ${e.g}×</div>
           </div>`;
@@ -274,7 +274,7 @@ function showAward(key){
           : `<div class="aw-winner-crown">${svgI('crown')}</div>`;
         const heroBadge = isNeg
           ? `<span class="aw-winner-badge">Schandfleck · #1</span>`
-          : `<span class="aw-winner-badge"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/></svg> Spitze · #1</span>`;
+          : `<span class="aw-winner-badge"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/></svg> Platz 1</span>`;
 
         heroHtml = `
           <div class="aw-winner ${isNeg?'shame':''}" style="--c:${heroRgb}" ${heroClick}>

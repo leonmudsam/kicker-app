@@ -20,7 +20,7 @@
    Zeichen, die Runde, Bilanz und Serie), liegt auf dieser Fläche statt in
    einem eigenen Rahmen. Vorher stand in jeder zweiten Karte eine zweite. */
 .nf-card > :is(.nf-zb,.nf-bil,.nf-ser,.nf-bd,.nf-leiter,.nf-wl,.nf-duell-band){--muted:#87958c;border-top:0}
-.nf-card > .nf-zb{background:none;margin:0 14px;border-top:1px solid var(--line2)}
+.nf-card > .nf-zb{background:none;margin:0 14px;border-top:1px solid var(--haar)}
 .nf-tk{padding:11px 14px}
 .sz{--ton:120,150,135;margin:4px 0 0;container-type:inline-size}
 .sz-b{position:relative}
@@ -84,7 +84,7 @@
 .sp-nz .re{text-align:right}
 .sp-nz b{font-weight:600;color:var(--ink2)}
 .sp-nz .w b{color:var(--ink)}
-.sp-nz em{font:500 11.5px 'Sometype Mono',monospace;font-style:normal;color:var(--red)}
+.sp-nz em{font:500 11.5px 'Space Grotesk',system-ui,sans-serif;font-style:normal;color:var(--red);font-variant-numeric:tabular-nums}
 .sp-nz em.g{color:var(--acid)}
 
 /* Die Stimmung je Anlass: nur der Ton, die Stärke ist überall dieselbe. */

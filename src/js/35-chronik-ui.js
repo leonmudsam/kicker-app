@@ -25,7 +25,7 @@ function _titlePlateHtml(a, opts){
       ${o.ohneName ? '' : `<div class="tplate-w">${av}<span>${esc(p ? p.name : '?')}</span></div>`}
       ${/* Mit einem Blatt dahinter der Kern des Belegs, das Blatt nennt
             ihn ganz; ohne (im Profil) der ganze [§C45]. */
-        a.ev ? `<div class="tplate-e num">${esc(zeig ? belegKern(a.ev) : a.ev)}</div>` : ''}
+        a.ev ? `<div class="tplate-e num">${esc(String(zeig ? belegKern(a.ev) : a.ev).replace(/(\d) %/g, '$1\u00a0%'))}</div>` : ''}
       ${/* Eine überschattete Chronik steht weiter in der Tafel [§C39], und
             ohne diese Zeile sähe sie aus wie eine, die zählt. */
         o.schatten ? `<div class="tplate-e">überschattet von „${esc(o.schatten.name)}“</div>` : ''}
@@ -312,7 +312,7 @@ function _chronPodestHtml(reihe){
     if(!p) return '<div class="pod-leer"></div>';
     const n = _chronPlatz(reihe, r) || i + 1;
     return `<div class="pod-karte ${METALL[Math.min(n, 3) - 1]}${i === 0 ? ' erster' : ''}" data-tplayer="${esc(r.pid)}">
-      <div class="pod-platz num">${String(n).padStart(2, '0')}</div>
+      <div class="pod-platz num">${n}</div>
       ${avHtml(p, '', {ins:true, px:(i === 0 ? 84 : 70), klasse:'pod-av'})}
       <div class="pod-name">${esc(p.name)}</div>
       <div class="pod-sub"><span>${esc(r.wert || '')}</span>${
@@ -811,7 +811,6 @@ function ligaRekordeHtml(weit){
     return `<div class="rek-gruppe ${esc(g.k)}">
       <span class="rek-g-ic">${svgI(g.def.ic)}</span>
       <span class="rek-g-n">${esc(g.def.pl)}</span>
-      <span class="rek-g-line"></span>
       <span class="rek-g-z num">${g.liste.length}</span>
     </div>
     <div class="rek-g-sub ${esc(g.k)}">
@@ -1052,13 +1051,14 @@ function chronikMatrixScrollen(root){
     const vor = lw.previousElementSibling, leiste = vor && vor.classList.contains('lc-leiste') ? vor : null;
     if(!leiste) return;
     const fenster = leiste.firstElementChild, monate = [...leiste.querySelectorAll('button')];
-    let bild = 0, von = -1;
+    let bild = 0, von = -1, amEnde = true, breite = lw.clientWidth;
     // Jedes Mal neu gemessen: wer das Telefon dreht, bekommt andere Spalten.
     const mass = () => { const nb = lw.querySelector('th').offsetWidth, weg = lw.scrollWidth - lw.clientWidth;
       return {weg, spalte:(lw.scrollWidth - nb) / monate.length, anteil:(lw.clientWidth - nb) / Math.max(1, lw.scrollWidth - nb)}; };
     const stand = () => {
       bild = 0;
       const {weg, spalte, anteil} = mass(), x = lw.scrollLeft, erster = Math.round(x / spalte), sicht = Math.round(anteil * monate.length);
+      amEnde = weg - x < 3;
       lw.classList.toggle('links', x > 3);
       leiste.hidden = weg < 8;
       fenster.style.width = (anteil * 100).toFixed(2) + '%';
@@ -1083,6 +1083,15 @@ function chronikMatrixScrollen(root){
     }; });
     if(!chronikJahr) lw.scrollLeft = lw.scrollWidth;
     stand();
+    // Beim Drehen des Telefons werden die Spalten anders breit, und derselbe
+    // Weg in Pixeln stand auf einer halben. Es bleibt der erste Monat im Bild.
+    if(typeof ResizeObserver === 'function') new ResizeObserver(() => {
+      if(!lw.clientWidth || lw.clientWidth === breite) return;
+      const {weg, spalte} = mass();
+      breite = lw.clientWidth;
+      lw.scrollLeft = amEnde ? weg : von * spalte;
+      stand();
+    }).observe(lw);
   });
 }
 

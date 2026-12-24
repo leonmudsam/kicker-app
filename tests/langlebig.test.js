@@ -101,6 +101,16 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     }
     ok(Object.values(breiten).every(s => s.n >= 3 && !s.f.length && s.bahn && s.sprung && !s.zu.length),
       'Die Chronik-Tabelle zeigt nur ganze Monate, die Leiste darüber sagt, wo man steht, und ein Tippen holt einen Monat ins Bild', JSON.stringify(breiten));
+    // Beim Drehen bleibt der erste Monat im Bild stehen: derselbe Weg in
+    // Pixeln lag danach auf einer halben Spalte.
+    await page.setViewportSize({width:320, height:844});
+    await K(`chronikJahr=''; chronikNur=''; tab='awards'; awView='chronik'; render()`);
+    const erster = () => page.evaluate(() => { const w = document.querySelector('.lchron-wrap'), l = w.querySelector('th').getBoundingClientRect().right, t = [...w.querySelectorAll('th[data-season-table]')];
+      const e = t.find(x => x.getBoundingClientRect().right > l + 2); return {monat:t.indexOf(e), rand:Math.round(e.getBoundingClientRect().left - l), rechts:Math.round(w.scrollWidth - w.clientWidth - w.scrollLeft)}; });
+    await page.evaluate(() => { const w = document.querySelector('.lchron-wrap'), t = w.querySelectorAll('th[data-season-table]'); w.scrollLeft = t[1].offsetLeft - t[0].offsetLeft; });
+    await page.waitForTimeout(250); const hoch = await erster();
+    await page.setViewportSize({width:430, height:844}); await page.waitForTimeout(400); const gedreht = await erster();
+    ok(hoch.monat === 1 && gedreht.monat === 1 && Math.abs(gedreht.rand) <= 2, 'Dreht man das Telefon, bleibt der erste Monat im Bild ganz', JSON.stringify([hoch, gedreht]));
 
     // ── Der Finger auf der Tabelle bewegt die Seite ────────────────────
     // Ein Kasten mit `overflow-x:auto` scrollt in beide Richtungen, und der
@@ -202,14 +212,43 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
 
     // ── Landkarte und Netz: vierzehn Köpfe, keiner auf dem anderen ─────
     await K(`tab='positions'; einblickOffen='rollen netz'; render()`);
-    const karte = await page.evaluate(() => {
+    const karteLesen = () => page.evaluate(() => {
       const b = [...document.querySelectorAll('.rk-p')].map(e => ({n:e.textContent.trim(), k:[(e.querySelector('.rav') || e.firstElementChild).getBoundingClientRect(), e.querySelector('b').getBoundingClientRect()]}));
       const ue = (p, q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1.5 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 1.5, r = [];
       b.forEach((x, i) => b.slice(i + 1).forEach(y => { if(x.k.some(p => y.k.some(q => ue(p, q)))) r.push(x.n + '/' + y.n); }));
+      document.querySelectorAll('.rk-f').forEach(f => { const q = f.getBoundingClientRect(); b.forEach(x => { if(x.k.some(p => ue(p, q))) r.push(x.n + '/' + f.textContent); }); });
       return {n:b.length, r, satz:(document.querySelector('.rk-n') || {textContent:''}).textContent};
     });
+    const karte = await karteLesen();
     ok(karte.n === 14 && /14 Spieler mit den meisten Partien/.test(karte.satz), 'Die Rollen-Landkarte zeigt die vierzehn mit den meisten Partien und sagt es darunter', karte.n + ' · ' + karte.satz);
     ok(karte.r.length === 0, 'Auf der Landkarte liegt kein Gesicht und kein Name auf einem anderen', karte.r.join(' ; ') || 'alle frei');
+    // Gerechnet wurde sie mit 300 px Breite, auf einem Telefon mit 320 px ist
+    // sie schmaler: dort lagen Namen unter Gesichtern.
+    await page.setViewportSize({width:320, height:844}); await K('render()'); await page.waitForTimeout(200);
+    const schmal = await karteLesen();
+    ok(schmal.n === 14 && schmal.r.length === 0, 'Auch auf 320 Pixeln liegt auf der Landkarte nichts übereinander', schmal.r.join(' ; ') || 'alle frei');
+
+    // ── 320 Pixel: Kopf, Eingabe, Liga, Teams ──────────────────────────
+    // Der Name der Liga lag unter der Pille, ein Knopf der Eingabe ragte aus
+    // seiner Karte, und zwei Namen standen als einer mit drei Punkten.
+    const eng = {};
+    for(const [n, s] of [['Liga', "tab='ranking'; period='season'; ligaSicht='spieler'"], ['Teams der Saison', "tab='ranking'; period='season'; ligaSicht='duos'"], ['Woche', "tab='ranking'; period='week'"], ['Gesamt', "tab='ranking'; period='all'"], ['Eingabe', "tab='match'"], ['Teams', "tab='teams'"], ['Verlauf', "tab='history'"]]){
+      await K(s + '; render()'); await page.waitForTimeout(120);
+      const f = await page.evaluate(() => { const o = [], text = e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); };
+        const luft = document.querySelector('.news-pill').getBoundingClientRect().left - text(document.querySelector('.logo-txt h1')).right;
+        if(luft < 4) o.push('Titel ' + luft.toFixed(0));
+        const h = document.querySelector('#main .view-head h2'), k = h && h.querySelector('button');
+        if(k && k.getBoundingClientRect().top > h.getBoundingClientRect().top + 24) o.push('Fragezeichen unter der Überschrift');
+        document.querySelectorAll('#main button, #main input').forEach(e => { const q = e.getBoundingClientRect(); if(!q.width || getComputedStyle(e).position === 'absolute') return;
+          for(let x = e.parentElement; x && x.id !== 'main'; x = x.parentElement){ const c = getComputedStyle(x); if(c.overflowX !== 'visible') return;
+            if(parseFloat(c.borderTopLeftRadius) >= 12 && x.offsetWidth > 150){ const z = x.getBoundingClientRect(); if(q.right > z.right + 1 || q.left < z.left - 1) o.push('Knopf ' + Math.round(q.right - z.right)); return; } } });
+        document.querySelectorAll('#main .rrow.duo .rname, #main .nw-meta').forEach(e => { if(e.clientWidth && getComputedStyle(e).textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth + 1) o.push('gekürzt: ' + e.textContent.trim()); });
+        return o; });
+      if(f.length) eng[n] = f.slice(0, 3);
+    }
+    ok(Object.keys(eng).length === 0, 'Auf 320 Pixeln stößt der Name der Liga an nichts, kein Knopf ragt aus seiner Karte, kein Duo ist gekürzt', JSON.stringify(eng));
+    await page.setViewportSize({width:360, height:844}); await K(`tab='positions'; render()`);
+
     const netz = await J(`(() => { const h = _einblickNetz(); return new Set([...h.matchAll(/data-detail="([^"]+)"/g)].map(m => m[1])).size; })()`);
     ok(netz <= 14, 'Das Netz der Duos zeigt dieselben höchstens vierzehn', String(netz));
 
@@ -299,10 +338,10 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
     ok(beleg.n > 0 && !beleg.doppelt.length, 'Neben einer Siegquote sagt die Kachel nicht ein zweites Mal, dass gewonnen wurde', JSON.stringify(beleg));
     const feed = await J(`(() => { _cache._stories = _buildStories(); _cache._consolFrom = null; _cache._frischVon = null; openNewsFeed();
       const d = document.querySelector('#sheet .nf-datum'), k = document.querySelector('#sheet .nf-gelesen'), jahr = /\\d{4}/.test(d.textContent);
-      d.textContent = d.textContent.replace(/^\\S+ \\S+ \\S+$/, x => x.split(' ')[0] + ' 24. September'); const r = d.getBoundingClientRect(), b = k && k.getBoundingClientRect();
+      d.textContent = d.textContent.replace(/^\\S+ \\S+ \\S+$/, x => x.split(' ')[0] + ' 24. September'); const r = d.getBoundingClientRect(), b = k && k.getBoundingClientRect(), zeile = parseFloat(getComputedStyle(d).lineHeight);
       const kopf = document.querySelector('#sheet .nf-kopf').getBoundingClientRect(); closeSheet(true);
-      return {jahr, hoch:Math.round(r.height), luft:b ? Math.round(b.left - r.right) : null, rechts:b ? Math.round(kopf.right - b.right) : 0}; })()`);
-    ok(!feed.jahr && feed.hoch < 18 && feed.luft !== null && feed.luft >= 4 && feed.rechts >= 0, 'Das Datum im Kopf der News steht auf 360 Pixeln in einer Zeile neben „Alles gelesen"', JSON.stringify(feed));
+      return {jahr, hoch:+(r.height / zeile).toFixed(2), luft:b ? Math.round(b.left - r.right) : null, rechts:b ? Math.round(kopf.right - b.right) : 0}; })()`);
+    ok(!feed.jahr && feed.hoch < 1.5 && feed.luft !== null && feed.luft >= 4 && feed.rechts >= 0, 'Das Datum im Kopf der News steht auf 360 Pixeln in einer Zeile neben „Alles gelesen"', JSON.stringify(feed));
     const seit = await J(`(() => { const s = i => belegVerlaufHtml({labels:['Jul', 'Aug', 'heute'], seit:i, reihen:[{name:'A', werte:[1, 2, 3], texte:['1', '2', '3']}]}).match(/vorn seit [^<]*/)[0]; return [s(1), s(2)]; })()`);
     ok(seit[0] === 'vorn seit Aug' && seit[1] === 'vorn seit diesem Monat', 'Wer im laufenden Monat vorbeizog, steht vorn „seit diesem Monat" und nicht „seit heute"', seit.join(' · '));
 

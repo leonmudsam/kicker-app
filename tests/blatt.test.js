@@ -938,7 +938,7 @@ const ok = (c, msg, det) => {
      tafel.koepfe + ' Koepfe, ' + tafel.tage + ' Tage');
   ok(tafel.falscherTag === 0, 'jede Karte steht unter dem Kopf ihres Tages',
      tafel.falscherTag + ' daneben');
-  ok(/^[A-ZÄÖÜ]+$/.test(tafel.wochentag || '') && /\d{2}\.\d{2}\.\d{2}/.test(tafel.datum || ''),
+  ok(/^[A-ZÄÖÜ][a-zäöü]+$/.test(tafel.wochentag || '') && /\d{2}\.\d{2}\.\d{2}/.test(tafel.datum || ''),
      'der Kopf nennt Wochentag und Datum', (tafel.wochentag + ' ' + tafel.datum).trim() || tafel.roh);
   // Jede Karte steht auf genau einer Seite: die Zahlen der fünf Seiten
   // ergeben zusammen „Alle". Vorher gab es nur Tafel und Spieltag, und die
@@ -1159,7 +1159,7 @@ const ok = (c, msg, det) => {
   });
   ok(!achse.fehlt, 'dieselbe Stufe für vier Spieler steht als EINE Insignium-Karte im Feed',
      JSON.stringify(achse));
-  ok(achse.rubrik === 'DAS ZEICHEN', 'sie traegt die Rubrik des Zeichens', achse.rubrik);
+  ok(achse.rubrik === 'Das Zeichen', 'sie traegt die Rubrik des Zeichens', achse.rubrik);
   ok(achse.buehne && achse.gesichter === 4 && achse.zeilen === 3 && !achse.rest,
      'die besonderste Bewegung als Bühne mit Gesicht, jede übrige als Zeile, ohne Rest als Zahl',
      JSON.stringify(achse));
@@ -2416,9 +2416,9 @@ const ok = (c, msg, det) => {
      && new Set(Object.values(palette.fakten).map(x => x.farbe)).size === 4
      && Object.values(palette.fakten).every(x => kanalSpanne(x.farbe) <= 70)
      && Object.values(palette.fakten).every(x => x.farbe === x.wert && x.grund === 'none')
-     && palette.fakten.liga.rubrik === 'LIGA IN ZAHLEN'
-     && palette.fakten.form.rubrik === 'DIE FORMKURVE'
-     && palette.fakten.duell.rubrik === 'DUELL IN ZAHLEN',
+     && palette.fakten.liga.rubrik === 'Liga in Zahlen'
+     && palette.fakten.form.rubrik === 'Die Formkurve'
+     && palette.fakten.duell.rubrik === 'Duell in Zahlen',
      'Spiel, Duell und Fakten bleiben in ruhigen, lesbaren Farbfamilien',
      new Set(Object.values(palette.fakten).map(x => x.farbe)).size + ' Fakten-Familien');
   ok(palette.gross[0] === palette.gross[1]
@@ -4040,7 +4040,7 @@ const ok = (c, msg, det) => {
       + 'return [posFactor(l,"atk",cfg.pos_swing),posFactor(l,"def",cfg.pos_swing)]})()');
     const elo = v => v >= .5 ? '+' + Math.round(v) : v <= -.5 ? '−' + Math.round(-v) : '0';
     const proz = x => { const q = Math.abs(x - 1) * 100; return q >= 9.95 ? String(Math.round(q)) : q.toFixed(1).replace('.', ','); };
-    const text = blatt.textContent;
+    const text = blatt.textContent.replace(/\u00a0/g, ' ');
     K('closeSheet && closeSheet()');
     return {mitKnopf, ohne, offen:/So entsteht die Einstufung/.test(text), zellen, raus, kl, f,
       // je Zeile die Beschriftung, dann Sturm, dann Abwehr: dieselben Zahlen
@@ -4191,13 +4191,13 @@ const ok = (c, msg, det) => {
   // `.btn` und lief 112 px aus den Einstellungen, eine Pille der Rekorde lief
   // aus der Karte, und ein Gesicht ohne eigenen Behälter hatte seine
   // Initialen oben links. Hier wird jeder Reiter einmal ganz gezeichnet.
-  console.log('\n═══ METALL STATT BEWEGUNG ═══');
-  // Platz 1 bis 3 tragen ihr Metall als feste Veredelung [§C27]: ein Rahmen
-  // im Verlauf, ein Schein darunter, die Ziffer mit Glanz — kein Strich an
-  // der Kante und kein Licht, das über die Karte fährt. Ein Lichtband stand
-  // auf dem Telefon beim Scrollen mitten auf der Karte still und sah kaputt
-  // aus. Bewegung gibt es nur auf eine Handlung hin und kurz: der Reiter
-  // federt beim Wechsel, ein Blatt blendet beim Öffnen ein.
+  console.log('\n═══ METALL UND LEISES LICHT ═══');
+  // Platz 1 bis 3 tragen ihr Metall in der Fläche, die Ziffer auf einer
+  // Münze [§C27] — kein Rahmen und kein Strich an der Kante. Im ersten Bild
+  // steht die Liste still; danach zieht hin und wieder ein leises Licht über
+  // Platz 1 [§C43], nur über `transform` und `opacity`. Ein Lichtband, das
+  // der Browser je Bild neu zeichnete, stand auf dem Telefon beim Scrollen
+  // mitten auf der Karte still und sah kaputt aus.
   const metallMess = () => page.evaluate(async () => {
     const K = window.__k.eval.bind(window.__k);
     const bild = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -4205,23 +4205,24 @@ const ok = (c, msg, det) => {
     K("closeSheet(true);tab='ranking';period='season';render()"); await bild();
     const tops = [...document.querySelectorAll('#main .rlist > .rrow.top1, #main .rlist > .rrow.top2, #main .rlist > .rrow.top3')];
     out.tops = tops.length;
-    out.rahmen = tops.filter(r => /border-box/.test(getComputedStyle(r).backgroundClip) && getComputedStyle(r).borderTopColor === 'rgba(0, 0, 0, 0)').length;
-    out.schein = tops.filter(r => /rgba\(/.test(getComputedStyle(r).boxShadow)).length;
+    out.rahmen = tops.filter(r => parseFloat(getComputedStyle(r).borderTopWidth) > 0).length;
+    out.metall = new Set(tops.map(r => getComputedStyle(r).backgroundImage).filter(b => /linear-gradient/.test(b))).size;
     out.striche = tops.map(r => getComputedStyle(r, '::before').content).filter(c => c && c !== 'none' && c !== 'normal').length;
-    out.zifferGlanz = tops.filter(r => getComputedStyle(r.querySelector('.pos')).backgroundClip === 'text').length;
-    // In der Liste bewegt sich nichts von selbst.
-    out.bewegtInListe = document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest
+    out.zifferGlanz = tops.filter(r => { const c = getComputedStyle(r.querySelector('.pos')); return /gradient/.test(c.backgroundImage) && c.borderRadius === '50%' && c.width === c.height; }).length;
+    const inListe = () => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest
       && a.effect.target.closest('#main .rlist')).map(a => a.animationName);
+    out.imErstenBild = inListe();
+    await new Promise(r => setTimeout(r, 1300));
+    out.bewegtInListe = inListe();
     document.querySelector('[data-nav="awards"]').click(); await bild();
     const on = document.querySelector('.botnav button.on .ic');
     out.stoss = getComputedStyle(on.querySelector('svg')).animationName;
     await new Promise(r => setTimeout(r, 450));
     // Die Pille ist EIN Schlitten, der unter den gewählten Knopf gleitet
-    // [§C43]; er leuchtet fest in Acid.
+    // [§C43].
     const sl = document.querySelector('.botnav .nav-schlitten');
     const mitte = e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; };
-    out.reiterSchein = !!sl && /rgba\(190, 242, 100, 0\.38\) 0px 0px 16px/.test(getComputedStyle(sl, '::before').boxShadow)
-      && Math.abs(mitte(sl) - mitte(on)) < 1.5;
+    out.reiterSchein = !!sl && Math.abs(mitte(sl) - mitte(on)) < 1.5;
     K("tab='ranking';render();showPlayer(players[0].id)"); await bild();
     const kind = document.querySelector('#sheet > :not(.sheet-leiste)');
     out.blatt = kind ? getComputedStyle(kind).animationName + '/' + getComputedStyle(kind).animationFillMode : 'fehlt';
@@ -4231,12 +4232,13 @@ const ok = (c, msg, det) => {
     return out;
   });
   const me = await metallMess();
-  ok(me.tops === 3 && me.rahmen === 3 && me.schein === 3,
-     'Platz 1 bis 3 tragen einen Rahmen im Metall und einen Schein darunter', JSON.stringify(me));
+  ok(me.tops === 3 && me.metall === 3 && me.rahmen === 0,
+     'Platz 1 bis 3 tragen ihr Metall in der Fläche, jede ihr eigenes, und keinen Rahmen', JSON.stringify(me));
   ok(me.striche === 0, 'Platz 1 bis 3 tragen keinen Strich an der Kante', me.striche + ' Striche');
-  ok(me.zifferGlanz === 3, 'die Platzziffer von 1 bis 3 ist Metall mit Glanz', me.zifferGlanz + ' von 3');
-  ok(me.bewegtInListe.length === 0, 'in der Rangliste bewegt sich nichts von selbst', me.bewegtInListe.join(', '));
-  ok(me.stoss === 'reiterStoss' && me.reiterSchein, 'der gewählte Reiter federt beim Wechsel, und der leuchtende Schlitten steht unter ihm',
+  ok(me.zifferGlanz === 3, 'die Platzziffer von 1 bis 3 steht auf einer Münze aus Metall', me.zifferGlanz + ' von 3');
+  ok(me.imErstenBild.length === 0 && me.bewegtInListe.length > 0 && me.bewegtInListe.every(n => /^leb/.test(n)),
+     'in der Rangliste bewegt sich im ersten Bild nichts, danach nur das leise Licht', JSON.stringify([me.imErstenBild, me.bewegtInListe]));
+  ok(me.stoss === 'reiterStoss' && me.reiterSchein, 'der gewählte Reiter federt beim Wechsel, und der Schlitten steht unter ihm',
      JSON.stringify([me.stoss, me.reiterSchein]));
   ok(me.blatt === 'blattEin/backwards' && me.blattDanach === 'none',
      'ein Blatt blendet beim Öffnen ein und behält danach keine Verschiebung', me.blatt + ' · ' + me.blattDanach);
@@ -4320,8 +4322,8 @@ const ok = (c, msg, det) => {
     K("tab='ranking'; render()");
     return out;
   });
-  ok(Object.values(erstesBild).every(r => r.darin.every(d => d.length === 0) && r.wartet.every(Boolean) && r.danach.every(n => n >= 2)),
-     'im ersten Bild trägt jede der ersten drei Karten nur ihr eigenes Einblenden; Licht und Band warten ohne Kasten und laufen danach — in Liga, Positionen, Duos und Awards',
+  ok(Object.values(erstesBild).every(r => r.darin.every(d => d.join() === r.darin[0].join()) && r.wartet.every(Boolean) && r.danach.every(n => n >= 2)),
+     'im ersten Bild trägt Platz 1 nicht mehr Bewegung als Platz 2 und 3; Licht und Band warten ohne Kasten und laufen danach — in Liga, Positionen, Duos und Awards',
      JSON.stringify(erstesBild));
   await page.setViewportSize({width:360, height:780});
   // Der leere Zustand einer Ansicht behält seine Form, während sie sich
@@ -4531,6 +4533,8 @@ const ok = (c, msg, det) => {
   // Liste, eines je Platz: das alte wandert nicht mit. Dieselbe Wahl noch
   // einmal und neue Daten bauen nichts auf; dieselbe Ansicht glänzt erst
   // nach der Pause wieder.
+  // Hoch genug für die dritte Zeile: Licht gibt es nur für das, was man sieht.
+  await page.setViewportSize({width:360, height:900});
   const innen = await page.evaluate(async () => {
     const K = window.__k.eval.bind(window.__k);
     const bild = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
@@ -4586,7 +4590,8 @@ const ok = (c, msg, det) => {
     out.rest = document.querySelectorAll('#main .bau, #main .kl, #main .kl-schein, #main .glanz-einmal').length;
     K("period='season';render()"); await bild();
     return out;
-  });
+  });  await page.setViewportSize({width:360, height:780});
+
   ok(weiter.fahrt.length > 0 && weiter.fahrt.every(t => t >= 80 && t < 300),
      'der Schlitten fährt über das Neuzeichnen hinweg weiter, statt neu anzufangen oder zu springen', JSON.stringify(weiter));
   ok(innen.sofort && innen.schleier >= 0 && innen.schleier < 12,
@@ -4617,6 +4622,10 @@ const ok = (c, msg, det) => {
     out.vorher = endlos('#main');
     K('openNewsFeed()'); await bild();
     out.staffel = [...document.querySelectorAll('#sheet .staffel-k')].map(e => e.style.animationDelay).join();
+    await bild();
+    // Die Karten kommen selbst, hinter dem Kopf und keine zweimal: die Liste
+    // darum blendet nicht noch einmal mit.
+    out.karten = [...document.querySelectorAll('#sheet .nf-liste .leb-da')].map(e => parseFloat(e.style.getPropertyValue('--leb-v')));
     await warte(450);
     out.verdeckt = endlos('#main');
     const karten = [...document.querySelectorAll('#sheet .nf-card')].filter(k => k.querySelector(':scope > .kl'));
@@ -4663,7 +4672,7 @@ const ok = (c, msg, det) => {
     K("tab='ranking'; render()"); await bild();
     return out;
   });
-  ok(fenster.staffel === '0ms,45ms' && fenster.feed.licht >= 1 && fenster.feed.licht <= 6 && fenster.feed.story && fenster.feed.imBild && fenster.feed.hoehe,
+  ok(fenster.staffel === '0ms' && fenster.karten.length > 1 && fenster.karten.every((v, i, l) => !i || v - l[i - 1] === 48) && fenster.feed.licht >= 1 && fenster.feed.licht <= 6 && fenster.feed.story && fenster.feed.imBild && fenster.feed.hoehe,
      'der Feed kommt gestaffelt, mit Licht in ihrer Farbe um die ungelesenen Stories im Bild, ohne eine Karte höher zu machen', JSON.stringify(fenster));
   ok(fenster.filter === 0, 'beim Filtern im offenen Feed fährt kein Licht noch einmal', String(fenster.filter));
   ok(fenster.vorher.includes('running') && fenster.verdeckt.length && fenster.verdeckt.every(x => x === 'paused') && fenster.nachher.every(x => x === 'running'),
@@ -4910,6 +4919,10 @@ const ok = (c, msg, det) => {
     // Arbeit der offenen Liga. Abgewartet wird nur, was von selbst endet.
     await page.evaluate(() => Promise.all(document.getAnimations()
       .filter(x => isFinite(x.effect.getComputedTiming().endTime)).map(x => x.finished.catch(() => {}))));
+    // Das leise Licht setzt nacheinander ein (09e-leben.js): gemessen wird,
+    // wenn alles läuft.
+    await page.waitForFunction(() => document.getAnimations().every(a => (a.currentTime || 0) >= a.effect.getComputedTiming().delay), null, {timeout:15000}).catch(() => {});
+    await page.waitForTimeout(400);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Performance.enable');
     const metrik = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value]));
@@ -4921,8 +4934,8 @@ const ok = (c, msg, det) => {
   await page.emulateMedia({reducedMotion: 'reduce'});
   const meRuhig = await metallMess();
   await page.emulateMedia({reducedMotion: 'no-preference'});
-  ok(meRuhig.stoss === 'none' && meRuhig.blatt === 'none/none' && meRuhig.rahmen === 3,
-     'bei prefers-reduced-motion bewegt sich nichts, das Metall bleibt', JSON.stringify([meRuhig.stoss, meRuhig.blatt, meRuhig.rahmen]));
+  ok(meRuhig.stoss === 'none' && meRuhig.blatt === 'none/none' && meRuhig.metall === 3 && meRuhig.bewegtInListe.length === 0,
+     'bei prefers-reduced-motion bewegt sich nichts, das Metall bleibt', JSON.stringify([meRuhig.stoss, meRuhig.blatt, meRuhig.metall, meRuhig.bewegtInListe]));
 
   console.log('\n═══ JEDER REITER BEI 360 PX ═══');
   await page.setViewportSize({width:360, height:780});
@@ -5301,7 +5314,7 @@ const ok = (c, msg, det) => {
       let namen = [...sh.querySelectorAll('.aw-winner-name, .aw-winner-tied-name')].map(e => e.textContent.trim())
         .concat([...sh.querySelectorAll('.buehne-s')].map(buehne));
       if(k === 'rivalry') [...sh.querySelectorAll('.aw-li')].filter(r => r.querySelector('.aw-li-rank').textContent.trim() === '1.')
-        .forEach(r => r.querySelectorAll('.aw-li-name').forEach(n => namen.push(n.textContent.replace(/^vs /i, '').trim())));
+        .forEach(r => r.querySelectorAll('.aw-li-name').forEach(n => namen.push(n.textContent.replace(/^gegen /i, '').trim())));
       if(k === 'upset' || k === 'biggest' || k === 'favoritenschreck')
         namen = [...sh.querySelectorAll('.buehne-s.sieg')].map(buehne);
       const blatt = [...new Set(namen.flatMap(n => n.split(' & ')).map(n => n.trim().toLowerCase()))].sort().join(',');
@@ -6287,7 +6300,7 @@ return JSON.stringify(funde,null,1);
       if(!s || !s.querySelector('.paar-zeile')) continue;
       n++;
       const t = s.innerText, wer = E(`pname('${a}') + '/' + pname('${b}')`);
-      if((t.match(/\bvs\b/g) || []).length !== 1) f.push(wer + ': die Namen zweimal');
+      if(t.replace(/\s+/g, ' ').split(E(`pname('${a}') + ' gegen ' + pname('${b}')`)).length !== 2) f.push(wer + ': die Namen zweimal');
       if([...s.querySelectorAll('.rcp-section')].some(k => /^Als (Team|Gegner)/.test(k.textContent.trim()) && /\d/.test(k.textContent))) f.push(wer + ': Zahl neben dem Kopf');
       if(uhr.test(t)) f.push(wer + ': Uhrzeit in der Liste');
       const g = E(`h2hDetail('${a}','${b}').asOppForA.g`), bg = s.querySelector('.h2h-bg');
@@ -7011,15 +7024,13 @@ return JSON.stringify(funde,null,1);
         document.body.appendChild(fr);
         fr.querySelectorAll('.pp-bmini').forEach(b => { farbe[b.classList[1]] = getComputedStyle(b).color; });
         fr.remove();
-        const kanten = [...sh.querySelectorAll('.pp-sec-title')].filter(e => { const c = getComputedStyle(e, '::after');
-          return !/^linear-gradient/.test(c.backgroundImage) || parseFloat(c.height) !== 1; })
+        const kanten = [...sh.querySelectorAll('.pp-sec-title')].filter(e => getComputedStyle(e, '::after').content !== 'none')
           .map(e => e.textContent.trim().replace(/\\s+/g, ' ').slice(0, 24));
         const stufen = INSIGNIEN.map(x => { const r = document.createElement('div');
           r.className = 'pp-root st-' + x.key; r.style.cssText = '--ak:#fff;--ak-rgb:255,255,255';
           r.innerHTML = '<div class="pp-sec-title"><div class="l"><h4>x</h4></div></div>';
           document.body.appendChild(r);
-          const c = getComputedStyle(r.firstChild, '::after');
-          const ok = /^linear-gradient/.test(c.backgroundImage) && parseFloat(c.height) === 1;
+          const ok = getComputedStyle(r.firstChild, '::after').content === 'none';
           r.remove(); return ok ? '' : x.key; }).filter(Boolean);
         const leiste = sh.querySelector('#ppH2HBtn .pp-mit');
         const kinder = leiste ? [...leiste.children] : [];
@@ -7058,8 +7069,8 @@ return JSON.stringify(funde,null,1);
      'die Auszeichnungen im Profil stehen in Gold, Lila, Grau und Rot nach ihrer Klasse',
      JSON.stringify(p3.farbe));
   ok(p3.kanten.length === 0 && p3.stufen.length === 0,
-     'unter jeder Überschrift des Profils liegt dieselbe feine Linie, auf jeder Stufe',
-     JSON.stringify({ohne:p3.kanten, stufen:p3.stufen}));
+     'keine Überschrift des Profils trägt eine Linie, auf keiner Stufe',
+     JSON.stringify({mit:p3.kanten, stufen:p3.stufen}));
   // Die echten Partien reichen über weniger als sechs Monate; drei Monate
   // davor stehen deshalb je eine Kopie einer Partie des Spielers, nur für
   // diese Prüfung, danach ist der Bestand wieder der alte.
@@ -7129,8 +7140,8 @@ return JSON.stringify(funde,null,1);
       const rel = alle('.pp-r-rich').filter(r => r.querySelector('.stat .v'));
       const geteilt = alle('.chron-one .shared');
       const out = {
-        rand:anim(sh.querySelector('.pp-header .pp-rand i')),
-        randDa:getComputedStyle(sh.querySelector('.pp-header .pp-rand') || document.body).display,
+        randEndlos:document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.pp-header')
+          && /^(ppRand|leb)/.test(a.animationName || '') && a.effect.getTiming().iterations === Infinity).length,
         kurve:anim(sh.querySelector('.pp-spark path[stroke]')),
         laenge:(sh.querySelector('.pp-spark path[stroke]') || {getAttribute:()=>''}).getAttribute('pathLength'),
         ping:anim(sh.querySelector('.pp-spark .pp-ping')),
@@ -7163,10 +7174,10 @@ return JSON.stringify(funde,null,1);
     })())`));
   });
   const pl = await lebt();
-  ok(pl.rand === 'ppRandLauf' && pl.kurve === 'ppKurve' && pl.laenge === '1' && pl.ping === 'ppPing'
+  ok(pl.randEndlos === 0 && pl.kurve === 'ppKurve' && pl.laenge === '1' && pl.ping === 'ppPing'
      && /^(\d+)\/\1$/.test(pl.form) && pl.monat === 'ppAtem' && pl.rang === 'ppRangRing',
-     'im Profil läuft das Licht am Rand, die Kurve zeichnet sich, die Form springt auf, Monat und Rang atmen',
-     JSON.stringify({rand:pl.rand, kurve:pl.kurve, laenge:pl.laenge, ping:pl.ping, form:pl.form, monat:pl.monat, rang:pl.rang}));
+     'im Profil läuft kein Licht am Rand, die Kurve zeichnet sich, die Form springt auf, Monat und Rang atmen',
+     JSON.stringify({rand:pl.randEndlos, kurve:pl.kurve, laenge:pl.laenge, ping:pl.ping, form:pl.form, monat:pl.monat, rang:pl.rang}));
   ok(pl.titel.length > 0 && pl.titel.every(n => n === 'glanzZug') && pl.rekorde.length > 0 && pl.rekorde.every(n => n === 'glanzZug')
      && pl.schatten.every(n => n === 'ohne') && pl.platz1.every(n => n === 'glanzZug') && pl.andereSaison === 0
      && pl.legendaer.length > 0 && pl.legendaer.every(n => n === 'glanzZug') && pl.andereAuszeichnung === 0,
@@ -7181,8 +7192,8 @@ return JSON.stringify(funde,null,1);
   await page.emulateMedia({reducedMotion: 'reduce'});
   const plRuhig = await lebt();
   await page.emulateMedia({reducedMotion: 'no-preference'});
-  ok(plRuhig.imBlatt === 0 && plRuhig.randDa === 'none' && plRuhig.titel.every(n => n === 'none'),
-     'bei Bewegungsruhe steht im Profil alles still', JSON.stringify({laufen:plRuhig.imBlatt, rand:plRuhig.randDa}));
+  ok(plRuhig.imBlatt === 0 && plRuhig.titel.every(n => n === 'none'),
+     'bei Bewegungsruhe steht im Profil alles still', JSON.stringify({laufen:plRuhig.imBlatt, titel:plRuhig.titel}));
 
   // ── Der Ring trägt jedes Zeichen [§13.7] ────────────────────────────
   // Am Avatar stand nur der Zustand mit der höchsten Priorität: wer Player
@@ -7543,7 +7554,7 @@ return JSON.stringify(funde,null,1);
         const p = st.find(x => (x.dataRef||{}).type === 'potd');
         return JSON.stringify({neu:lies(String((_ndEhrungBlatt(s) || {}).mitte || '')), alt:lies(String((_ndEhrungBlatt(alt) || {}).mitte || '')),
           karte:_newsCardHtmlM2(s, false, false, '').replace(/<[^>]+>/g, ' '), kopf:_newsRubrik('badge', s), desc:s.desc,
-          ts:s.dataRef.tagesschluss, potd:p ? p.desc : '', betont:_newsBetont('Leon holt „5er Serie“ zum 4. Mal.')}); })()`));
+          ts:s.dataRef.tagesschluss, potd:p ? p.desc : '', betont:_newsBetont('Leon holt „5er Serie“ zum 4. Mal. Die Karriere-Elo steht bei −90.')}); })()`));
       const n = e.neu || {secs:[], zeilen:[], mal:[]}, ts = e.ts || [];
       ok(n.secs.indexOf('Am Ende des Tages') >= 0 && /Am Ende des Tages/.test(e.karte || '')
          && !/Schluss/.test(n.text || '') && !/Schluss/.test(e.karte || ''),
@@ -7571,10 +7582,10 @@ return JSON.stringify(funde,null,1);
       const MAL = /^(Erstes Mal|\d+\. Mal|\d+\. und \d+\. Mal|\d+\. bis \d+\. Mal)$/;
       ok(n.mal.length > 5 && n.mal.every(m => MAL.test(m)) && n.mal.some(m => / (und|bis) /.test(m)),
          `das wievielte Mal steht in Worten, nicht als „2.–3. Mal“ (${n.mal.filter(m => !MAL.test(m)).slice(0, 3).join(', ') || n.mal.slice(0, 4).join(', ')})`);
-      ok(e.kopf === 'EHRUNG DES TAGES' && !/\bdabei\b/.test(e.desc || ''),
+      ok(e.kopf === 'Ehrung des Tages' && !/\bdabei\b/.test(e.desc || ''),
          `über dem Blatt steht „${e.kopf}“ wie auf der Karte, der Satz darunter ohne „dabei“ (${e.desc})`);
-      ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || ''),
-         `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon (${e.betont})`);
+      ok(/„5er Serie“/.test(e.betont || '') && /<b>4<\/b>/.test(e.betont || '') && /<b>−90<\/b>/.test(e.betont || ''),
+         `eine Zahl im Namen einer Auszeichnung wird nicht fett gesetzt, die Zahl des Satzes schon, ein Minus mit ihr (${e.betont})`);
     }
 
     // In den Einstellungen steht der Knopf zum Eintragen wie überall, und die

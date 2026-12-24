@@ -1,5 +1,7 @@
 // ╔═══ §10.3 ─── HELPERS (Achievement-Toasts, Utils) ───────────────────╗
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+// Zahl und Prozentzeichen bleiben in einer Zeile: „53 / % Sturm“ brach im
+// Profil dazwischen um, und jede Stelle für sich zu flicken vergaß die nächste.
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/(\d) %/g,'$1\u00a0%');}
 // v9.15 PERF: memoisiert + Intl.DateTimeFormat wiederverwendet — toLocaleString
 // baute den Formatter bei JEDEM Aufruf neu (läuft pro History-Zeile/Story).
 const _dateStrFmt=new Intl.DateTimeFormat('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -318,6 +320,12 @@ function toast(msg, kind, o){
     k.className = 'toast-akt'; k.type = 'button'; k.textContent = o.aktion.label;
     k.onclick = () => { t.classList.remove('show'); clearTimeout(tt); o.aktion.fn(); };
     t.appendChild(k);
+    // Wie lange „Rückgängig" noch gilt, sagt eine Linie, die abläuft: der
+    // Hinweis verschwand sonst unter dem Finger.
+    const zeit = document.createElement('i');
+    zeit.className = 'toast-zeit'; zeit.setAttribute('aria-hidden', 'true');
+    zeit.style.setProperty('--tz', (o.ms || 6000) + 'ms');
+    t.appendChild(zeit);
   }
   t.className = 'toast ' + rolle + (o.aktion ? ' mit-akt' : '');
   void t.offsetWidth; t.classList.add('show');

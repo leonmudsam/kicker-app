@@ -191,7 +191,7 @@ function sheetNav(openChild, ueber){
 window.sheetNav = sheetNav;
 
 // Der Kopf eines Abschnitts im Blatt [§C27]: ein leises Zeichen und der
-// Name in Großbuchstaben. Jedes Blatt baute ihn selbst — als Inline-Style im
+// Name. Jedes Blatt baute ihn selbst — als Inline-Style im
 // Duo-Blatt, als `.pp-sec-title` im Rekord-Blatt, als `.aw-list-label` im
 // Award-Blatt — und kein zweites sah aus wie das erste.
 // Eine Zahl daneben nimmt er nicht an [§C45]: „Liga-Titel · 2 Titel“ über
@@ -346,8 +346,6 @@ function openSheet(html, opts){
   // Frischer Root-Open (kein Sheet war offen, kein Pop läuft) → Stack leeren.
   // Bei Navigation/Pop bleibt das Sheet sichtbar → Stack unangetastet.
   if(!bg.classList.contains('show') && !_sheetPopping){ _sheetStack.length = 0; }
-  // Nur ein Blatt, das hereinfährt, wartet mit dem Glas (`_fensterFaehrt`).
-  const _faehrtHerein = !bg.classList.contains('show');
   // Falls bereits ein Sheet offen war (openSheet direkt nach openSheet, ohne
   // closeSheet dazwischen), zuerst dessen Swipe-Listener aufräumen — sonst
   // stapeln sich window-mousemove/mouseup-Listener und lecken.
@@ -400,7 +398,6 @@ function openSheet(html, opts){
   if(opts.vorstellung && !_sheetPopping) _vorstellung(sheet, opts.vorstellung);
   else _blattStaffeln(sheet);
   _verdecken('blatt', true);
-  if(_faehrtHerein) _fensterFaehrt(sheet);
   // ⚠ Schutz-Phase: für auto-getriggerte Pop-Ups (Saison-/POTW-/POTD-Recap)
   // wird der Backdrop-Click für protectMs ms unterdrückt — verhindert
   // versehentliches Schließen bei direkt-nach-App-Start-Scroll-Aktionen.

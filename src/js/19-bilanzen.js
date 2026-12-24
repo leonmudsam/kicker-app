@@ -17,19 +17,19 @@ function showPlayerH2HList(playerId){
   const rows = h2hList.map(x => {
     const other = pmL[x.oid]; if(!other) return '';
     const teamChip = x.teamG
-      ? `<span style="color:var(--blue);font-weight:700">${x.teamW}–${x.teamG-x.teamW}</span><span style="color:var(--muted);font-size:9.5px;margin-left:4px">mit</span>`
+      ? `<span style="color:var(--blue);font-weight:700">${x.teamW}–${x.teamG-x.teamW}</span><span style="color:var(--muted);font-size:11px;margin-left:4px">mit</span>`
       : '';
     const oppChip = x.oppG
-      ? `<span style="color:var(--purple);font-weight:700">${x.oppW}–${x.oppG-x.oppW}</span><span style="color:var(--muted);font-size:9.5px;margin-left:4px">gegen</span>`
+      ? `<span style="color:var(--purple);font-weight:700">${x.oppW}–${x.oppG-x.oppW}</span><span style="color:var(--muted);font-size:11px;margin-left:4px">gegen</span>`
       : '';
     const sep = (teamChip && oppChip) ? `<span style="color:var(--faint);margin:0 6px">·</span>` : '';
     return `<div class="rrow" data-h2h="${esc(playerId+'|'+x.oid)}" style="padding:11px 13px;display:flex;align-items:center;gap:10px;cursor:pointer">
       ${avGr(other, 36)}
       <div style="flex:1;min-width:0">
         <div class="rname" style="font-size:13px;line-height:1.15">${esc(other.name)}</div>
-        <div class="num" style="font-size:11px;margin-top:3px;font-family:'Sometype Mono',monospace">${teamChip}${sep}${oppChip}</div>
+        <div class="num" style="font-size:12px;margin-top:3px;font-variant-numeric:tabular-nums">${teamChip}${sep}${oppChip}</div>
       </div>
-      <div class="num" style="font-size:11px;color:var(--muted);flex-shrink:0;text-align:right;line-height:1.2">${x.total}<div style="font-size:9px">Partien</div></div>
+      <div class="num" style="font-size:11px;color:var(--muted);flex-shrink:0;text-align:right;line-height:1.2">${x.total}<div style="font-size:11px">Partien</div></div>
       <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round" style="flex-shrink:0;opacity:.7"><path d="M9 18l6-6-6-6"/></svg>
     </div>`;
   }).join('');
@@ -40,7 +40,7 @@ function showPlayerH2HList(playerId){
   // Tippen zeigt" und „tippen für".
   openSheet(`
     ${blattKopfHtml({ic:'users', titel:'Bilanzen', unter:p.name + ' · ' + h2hList.length + ' Mitspieler'})}
-    <div style="font-size:12px;line-height:1.5;color:var(--muted);font-family:'Sometype Mono',monospace;letter-spacing:.02em;margin-top:14px;margin-bottom:10px">
+    <div style="font-size:12px;line-height:1.5;color:var(--muted);margin-top:14px;margin-bottom:10px;font-variant-numeric:tabular-nums">
       Siege und Niederlagen <span style="color:var(--blue);font-weight:700">mit</span> und <span style="color:var(--purple);font-weight:700">gegen</span> jeden. Ein Tippen zeigt die Einzelheiten.
     </div>
     ${h2hList.length ? `<div class="rlist">${rows}</div>` : emptyState('crossedSwords','Noch keine Mitspieler ab 3 Begegnungen')}

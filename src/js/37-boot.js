@@ -22,6 +22,7 @@ function _tickVersion(){ if(!document.hidden) checkForUpdate(); }
 // Die Oberfläche steht schon (src/index.html); ab hier wartet sie auf das
 // erste Bild der Liga, höchstens 2,5 s, dann steht das Gerüst [§C43].
 _startBereit();
+_lebenBereit();
 loadAll();
 checkForUpdate();
 // Der Service Worker hält Seite, Schriften und Supabase-Bibliothek auf dem

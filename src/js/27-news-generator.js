@@ -1477,7 +1477,7 @@ function _buildStories(){
         cat: 'season', ic: 'hourglass',
         title: `${p.name} beendet die Karriere${karrierePausen(p).length ? ' erneut' : ''}`,
         desc: `${_spZahl(d.spiele)} Partien, ${_spZahl(d.siege)} Siege und ${Math.round(d.quote * 100)} % Siegquote. `
-            + (rek ? `Beim Abschied ${rek === 1 ? 'steht ein Rekord' : 'stehen ' + rek + ' Rekorde'} in der Ewigen Tafel.` : `Die Karriere-Elo steht bei ${d.elo}.`)
+            + (rek ? `Beim Abschied ${rek === 1 ? 'steht ein Rekord' : 'stehen ' + rek + ' Rekorde'} in der Ewigen Tafel.` : `Die Karriere-Elo steht bei ${_stElo(d.elo)}.`)
             + ` ${karriereWirkungText(wirkung, p.id, true)}`.trimEnd(),
         when: new Date(t),
         prio: STORY_PRIO.karriereende,
