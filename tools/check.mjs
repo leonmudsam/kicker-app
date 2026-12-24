@@ -152,6 +152,11 @@ const keyTot = [...cssGanz.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1])
   .filter(k => (cssGanz.match(new RegExp('(?<![\\w-])' + k + '(?![\\w-])', 'g')) || []).length < 2 && !markupWorte.has(k));
 if (cssTot.length) rot('CSS-Klassen, die kein Markup trägt: ' + cssTot.join(', '));
 if (keyTot.length) rot('Keyframes, die niemand spielt: ' + keyTot.join(', '));
+// Zwei Bewegungen mit demselben Namen: die spätere ersetzt die frühere, ohne
+// dass etwas fehlt. Das Pendel der Revanche spielte so die der Medaille.
+const keyNamen = [...cssGanz.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]);
+const keyDoppelt = [...new Set(keyNamen.filter((k, i) => keyNamen.indexOf(k) !== i))];
+if (keyDoppelt.length) rot('Keyframes, die es zweimal gibt: ' + keyDoppelt.join(', '));
 if (!cssTot.length && !keyTot.length) ok(`${cssKlassen.size} CSS-Klassen, alle getragen`);
 
 // ── 5 ─ die Auslieferung trägt ihren Fingerabdruck ────────────────────

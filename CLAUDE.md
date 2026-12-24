@@ -129,7 +129,7 @@ Daraus folgen drei harte Regeln:
    `12-insignium.css` stehen, sonst kippt das Wappen in der Ranglistenzeile.
 3. **Ein Bezeichner darf nur einmal auf oberster Ebene stehen.** Getrennte
    Dateien sehen unabhängig aus, teilen sich nach dem Zusammensetzen aber
-   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1905**) — und schlägt auch an, wenn einer
+   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1906**) — und schlägt auch an, wenn einer
    davon nirgends mehr gerufen wird.
 
 ---
@@ -205,7 +205,7 @@ ihn dort ein — im selben Commit.
 | 1 Drift | `index.html` oder `sw.js` wurde direkt bearbeitet statt `src/` (oder nicht kopiert) |
 | 2 Parser | Syntaxfehler an einer Dateigrenze — sonst erst im Browser sichtbar |
 | 3 CSS-Klammern | eine offene `{` am Dateiende frisst still die nächste Datei |
-| 4 Bezeichner | derselbe Name auf oberster Ebene in zwei Dateien — **oder** ein Name, den niemand mehr ruft, eine CSS-Klasse, die kein Markup trägt, ein Keyframe, den niemand spielt |
+| 4 Bezeichner | derselbe Name auf oberster Ebene in zwei Dateien — **oder** ein Name, den niemand mehr ruft, eine CSS-Klasse, die kein Markup trägt, ein Keyframe, den niemand spielt oder den es zweimal gibt |
 | 5 Fingerabdruck | die Auslieferung trägt eine Version, die nicht zu ihrem Inhalt gehört, oder `sw.js` eine andere Fassung als die Seite — dann erfährt kein Gerät von einer neuen Fassung |
 | 6 Arbeitsanweisung | diese Datei, die Landkarte (JS und CSS), der Baum oder die Tabelle der Suiten in `tests/README.md` nennen eine Datei nicht, die es gibt, eine, die es nicht gibt, oder eine Zahl, die nicht stimmt |
 | 7 Verweise | ein Kürzel `§Cnn`, ein Link oder ein Pfad in der Doku zeigt auf etwas, das es nicht gibt, ein Gesetz wird nirgends im Code zitiert, eine Abschnittsnummer `§n.m` steht zweimal im Code, ein Zitat `[§n.m]` zeigt auf keinen Abschnitt, oder einem Gesetz fehlt `## Regel`, `## Stellen` oder eine `## Prüfung`, die eine bestehende Suite nennt |

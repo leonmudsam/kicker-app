@@ -135,7 +135,8 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
         const karte=b=>_newsCardHtmlM2({id:'bild_'+b.f,cat:'history',ic:'trophy',title:'T',desc:'',when:new Date(),dataRef:{type:'ambient',key:'titel_sterne',bild:b}},false);
         const kopf=aw=>'<div class="nf-card nf-s-spiel im-bild">'+_skBild('zunull',{aw,A:[p[0],p[1]],B:[p[2],p[3]],hoch:z,tief:0})+'</div>';
         return JSON.stringify({meister:karte({f:'meister',hl:p[0],m:[['2026-04',p[0],210,p[1],180],['2026-05',p[1],160,p[0],150],['2026-06',p[0],320,p[1],280]],alt:null}),
-          titel:karte({f:'sterne',r:p.slice(0,4).map((x,i)=>({p:x,n:[14,3,1,1][i]}))}),links:kopf(true),rechts:kopf(false)});})()`));
+          titel:karte({f:'sterne',r:p.slice(0,4).map((x,i)=>({p:x,n:[14,3,1,1][i]}))}),links:kopf(true),rechts:kopf(false),
+          revanche:[[10,9,10,2,3,'Tagen',1],[10,0,10,0,45,'Minuten',0],[10,8,10,9,14,'Monaten',1]].map(([a,b,c,d,n,e,ab])=>({neu:a-b,alt:c-d,ab,h:'<div class="nf-card nf-s-spiel im-bild">'+_spOccasionBild({key:'revanche',data:{W:[p[0],p[1]],L:[p[2],p[3]],hoch:a,tief:b,vHoch:c,vTief:d,seit:{n,e},awA:!ab}})+'</div>'}))});})()`));
       const r=await page.evaluate(async html=>{
         const w=document.createElement('div');w.style.cssText='position:absolute;left:0;top:0;width:366px;z-index:9999';document.body.append(w);
         const o={},q=e=>e.getBoundingClientRect(),stern=e=>/^M12 2\.8l2\.7/.test(e.getAttribute('d')||'')||/zn-ti/.test(e.className.baseVal||e.className);
@@ -160,6 +161,22 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
             const kr=q(ball.querySelector('circle')),bild=q(ball.querySelector('svg')); if(kr.left-bild.left<2||bild.bottom-kr.bottom<2||Math.abs(kr.width-lose[0].width)>.5||Math.abs(kr.width-kr.height)>.1) f.push('der Ball ist angeschnitten');
             if(['.sz-treffer','.sz-schatten','.sz-netz'].some(s=>{ const x=w.querySelector(s).getAnimations().find(x=>/^ruhe/.test(x.animationName)); return !x||x.effect.getComputedTiming().delay!==d.delay||x.effect.getComputedTiming().duration!==d.duration; })) f.push('Einschlag, Schatten oder Netz laufen nicht im Takt des Balls'); }
           o[k]=[...new Set(f)]; }
+        // Die Revanche: ein Strich je Tor Vorsprung, damals auf der Seite der einen,
+        // jetzt auf der der anderen, und das Pendel schwingt vom alten Ausschlag zum
+        // neuen. Der Stand der Partie stand hier einmal so groß wie im Kopf.
+        o.revanche=[];
+        for(const b of [366,296]) for(const x of html.revanche){ w.style.width=b+'px'; w.innerHTML=x.h; await new Promise(f=>setTimeout(f,60)); const f=[],mitte=e=>{const c=q(e);return [(c.left+c.right)/2,(c.top+c.bottom)/2];};
+          const pendel=w.querySelector('.sz-schwing'),sz=w.querySelector('.sz-b'); if(!pendel){ o.revanche.push('kein Pendel'); continue; }
+          const m=(q(sz).left+q(sz).right)/2,seite=e=>Math.sign(mitte(e)[0]-m),sieg=x.ab?1:-1,rot=[...w.querySelectorAll('.sz-spur[stroke="var(--red)"]')],gruen=[...w.querySelectorAll('.sz-spur[stroke="var(--acid)"]')];
+          if(rot.length!==x.alt||gruen.length!==x.neu) f.push(`${rot.length} und ${gruen.length} Striche statt ${x.alt} und ${x.neu}`); if(rot.some(e=>seite(e)!==-sieg)||gruen.some(e=>seite(e)!==sieg)) f.push('Striche auf der falschen Seite');
+          w.getAnimations({subtree:true}).forEach(a=>{ if(!pendel.contains(a.effect.target)&&a.effect.getComputedTiming().iterations!==Infinity) a.finish(); });
+          const a=pendel.getAnimations()[0],d=a.effect.getComputedTiming(),ball=pendel.querySelectorAll('circle')[1],ring=w.querySelector('circle[stroke-dasharray]'),g=[...w.querySelectorAll('.sz-g')].map(q),text=[...w.querySelectorAll('.sz-b text')].map(q),nah=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>.5&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.5;
+          a.pause(); a.currentTime=d.delay; const s=mitte(ball),r=mitte(ring); if(Math.hypot(s[0]-r[0],s[1]-r[1])>1.5) f.push('das Pendel beginnt nicht beim letzten Mal');
+          for(let i=0;i<=40;i++){ a.currentTime=d.delay+d.duration*i/40; const c=q(ball); if(g.some(v=>nah(v,c))||text.some(v=>nah(v,c))) f.push('das Pendel streift Gesicht oder Text'); }
+          if(seite(ball)!==sieg||d.endTime>1200) f.push('das Pendel endet nicht bei den Siegern'); if(!pendel.querySelector('.sz-schwingt').getAnimations().some(v=>v.effect.getComputedTiming().iterations===Infinity)) f.push('danach steht es still');
+          if(g.length!==4||text.length!==4||text.some(v=>v.height>q(sz).height*.24)) f.push('Stand zu groß'); if(text.some((v,i)=>text.some((z,j)=>j>i&&z.top-v.top<v.height*.5&&nah(v,z))||g.some(z=>nah(v,z))||rot.concat(gruen).some(z=>nah(v,q(z)))||v.bottom>q(sz).bottom-5)) f.push('Text verdeckt oder am Rand');
+          o.revanche.push(...f); }
+        w.style.width='366px'; o.revanche=[...new Set(o.revanche)];
         // Der Lichtstreifen endet an seinen Seiten im Nichts: ein schräger Verlauf
         // in einem geraden Kasten tat das nicht und zog eine Kante übers Bild.
         w.innerHTML='<div class="nf-card im-bild"><div class="sz"><i class="sz-r r-streif"></i></div></div>';
@@ -168,6 +185,7 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
       ok(r.meister.lose===0&&r.meister.wappen===0&&r.meister.gesichter===3&&r.titel.lose===0&&r.titel.wappen===1&&r.titel.gesichter===4,`Sterne stehen nur an einem Wappen: die Meister als Avatar, in der Liste der Titel nur der Erste mit seinem Zeichen (${JSON.stringify([r.meister,r.titel])})`);
       ok(/^linear-gradient\(90deg, rgba\(0, 0, 0, 0\)[^]*rgba\(0, 0, 0, 0\)( 100%)?\)$/.test(r.streif),`Der Lichtstreifen einer Szene hat keine Kante (${r.streif})`);
       ok(!r.links.length&&!r.rechts.length,`Der Kopf einer Partie zu null: vier Gesichter frei neben der Zahl, für jedes Tor ein Ball darin, und der letzte kommt von den Siegern und streift keines (${r.links.concat(r.rechts).join(', ')||'beide Seiten'})`);
+      ok(!r.revanche.length,`Die Revanche ist ein Pendel: je Tor Vorsprung ein Strich, vom letzten Mal herüber zu den Siegern, beide Ergebnisse klein und frei (${r.revanche.join(', ')||'drei Fälle, zwei Breiten'})`);
     }finally{await browser.close();}
   };
   await Promise.all([lebt(),pfeil(),ruhig(),raender(),bilder()]);

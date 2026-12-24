@@ -37,7 +37,7 @@ const SZ_RUHE = {
   muenze:'streif', gefaelle:'schweb', schnuppe:'sterne', lampen:'atem', berge:'sterne', herz:'schlag', rennen:'zerren', welle2:'ring', riese:'atem',
   wippe:'waage', zunull:'selbst', zeile:'ring',
   thron:'funken', podest:'streif', treppe:'funken', komet:'funken', riss:'schlag', umlauf:'funken', schub:'zerren', morgen:'atem', domino:'ring',
-  welle:'waage', fluss:'atem', fluch:'schlag', duelle:'ring', revanche:'waage', gipfel:'sterne', ueberholt:'zerren', wasser:'schweb', hang:'atem',
+  welle:'waage', fluss:'atem', fluch:'schlag', duelle:'ring', revanche:'selbst', gipfel:'sterne', ueberholt:'zerren', wasser:'schweb', hang:'atem',
   stadt:'sterne', halb:'atem', sterne:'sterne', medaille:'streif', medgross:'sterne', sockel:'streif', saeulen:'funken', skala:'streif', stein:'atem',
   zaehler:'streif', woche:'streif', licht:'schweb', puzzle:'schlag', strang:'atem', lichter:'sterne', seil:'waage', front:'ring', rolle:'schweb',
   tuer:'atem', sonne:'atem', uhr:'ring', laufbahn:'sterne', bahnen:'streif', sprung:'atem',
@@ -51,7 +51,7 @@ function _szRuhe(cls, h, g){
   const name = cls.split(' ')[0], l = (g || []).filter(Boolean), z = l.find(x => ['w', 'ins', 'gold', 'ring', 'viol'].includes(x[4])) || l[0];
   let art = SZ_RUHE[name] || 'ring';
   const beginn = `--rd:${(_spVisualHash(name + (z ? z[0] : '')) % 24) / 10}s`;
-  // Zu null bewegt sich von selbst: der letzte Ball schlägt immer wieder ein.
+  // Der letzte Ball bei zu null und das Pendel der Revanche bewegen sich selbst.
   if(art === 'selbst') return ['', ''];
   if(SZ_RUHE_GESICHT.has(art)){ if(l.some(x => x[4] === 'w')) return [` r-${art}" style="${beginn}`, '']; art = 'streif'; }
   if(art === 'streif' || art === 'sterne' || !z) return ['', `<i class="sz-r r-${z ? art : 'streif'}" style="${beginn}"></i>`];
@@ -266,14 +266,29 @@ function _szDuelle(d){
     + (v ? `<path class="sz-linie" pathLength="1" d="M${zug([v, e])}" stroke="var(--acid)"/>` : '') + p.map(marke).join('')
     + _szSiege(X(38), 102, d.n - d.s) + _szSiege(X(318), 102, d.s, true), [[d.l, X(38), 52, 50, 'aus'], [d.w, X(318), 50, 60, 'w']]);
 }
-// Die Revanche: das alte Ergebnis liegt hinten, das neue dreht sich davor.
+// Die Revanche: das Pendel schlägt zurück. Es hing beim letzten Duell auf der
+// Seite derer, die damals gewannen, und schwingt jetzt herüber, je Tor
+// Vorsprung ein Strich weiter. In der Mitte stand hier einmal groß der Stand
+// dieser Partie, den der Kopf schon zeigt; jetzt steht er klein darunter,
+// und das Bild sagt, was der Kopf nicht sagt: wie hoch es zuletzt ausging.
+const SZ_PENDEL = {feld:[-2, 132], y:4, r:65};
 function _szRevanche(d){
-  const ab = d.ab, neu = ab ? [d.tief, d.hoch] : [d.hoch, d.tief], alt = ab ? [d.vHoch, d.vTief] : [d.vTief, d.vHoch], W = d.W || [], L = d.L || [];
-  const paar = (ids, x, k) => ids.map((id, i) => [id, x, i ? 106 : 59, 42, k]);
-  return _szene('revanche', [12, 139], _szSchein(180, 86, 100, 'A') + _szT(180, 32, 19, alt.map(_spZahl).join(':'), 'var(--red)', 'middle', 'sz-n alt') + `<path d="M152 25H208" stroke="var(--red)" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>`
-    + `<g transform="translate(26.100 14.500) scale(.855)"><g class="sz-dreh" style="transform-origin:180px 88px"><path d="M128 74A54 54 0 0 1 230 68" stroke="var(--acid)"/><path d="M232 102A54 54 0 0 1 130 108" stroke="var(--acid)"/><path class="k" d="M234 50L233 72L213 64Z"/><path class="k" d="M126 126L127 104L147 112Z"/></g></g>`
-    + `<text class="sz-n" x="180" y="101" font-size="31" text-anchor="middle"><tspan fill="${ab ? 'var(--muted)' : 'var(--acid)'}">${_spZahl(neu[0])}</tspan><tspan fill="var(--muted)">:</tspan><tspan fill="${ab ? 'var(--acid)' : 'var(--muted)'}">${_spZahl(neu[1])}</tspan></text>`,
-    ab ? paar(L, 52, 'aus').concat(paar(W, 308, 'w')) : paar(W, 52, 'w').concat(paar(L, 308, 'aus')));
+  const {feld, y, r} = SZ_PENDEL, s = d.ab ? 1 : -1, neu = Math.max(1, d.hoch - d.tief), alt = Math.max(1, d.vHoch - d.vTief), mx = Math.max(5, neu, alt);
+  const grad = n => 15 + 58 * (n - 1) / (mx - 1), ort = (g, l) => [180 + l * Math.sin(g * Math.PI / 180), y + l * Math.cos(g * Math.PI / 180)].map(_sz1).join(' ');
+  const wA = -s * grad(alt), wN = s * grad(neu), [nx, ny] = ort(wN, r).split(' ').map(Number), [ax, ay] = ort(wA, r).split(' ');
+  // Die Skala: ein Strich je Tor Vorsprung, links und rechts der Mitte.
+  const strich = (v, i, n, f) => `<path${i < n ? ` class="sz-spur" style="--i:${v * s > 0 ? alt + i : alt - i}"` : ''} d="M${ort(v * grad(i + 1), r + 15)}L${ort(v * grad(i + 1), r + 23)}" stroke="${i < n ? f : 'rgba(255,255,255,.14)'}"/>`;
+  const skala = Array.from({length:mx}, (_, i) => strich(-s, i, alt, 'var(--red)') + strich(s, i, neu, 'var(--acid)')).join('');
+  // Beide Ergebnisse klein auf festen Plätzen: am Ausschlag selbst liefen sie
+  // in die Striche und standen auf jeder Karte woanders.
+  const folge = (h, l) => (d.ab ? [l, h] : [h, l]), n = folge(d.hoch, d.tief), xA = 180 - s * 56, xN = 180 + s * 56;
+  const paar = (ids, v, gr, kl) => (ids || []).map((id, i) => [id, 180 + v * 148, 61 + (i ? 1 : -1) * (gr / 2 + 2.6), gr, kl]), W = paar(d.W, s, 46, 'w'), L = paar(d.L, -s, 40, 'aus');
+  return _szene('revanche', feld, _szSchein(nx, Math.max(56, ny), 58, 'A') + `<g fill="none" stroke-width="3" stroke-linecap="round">${skala}</g>`
+    + `<path d="M180 ${y}L${ax} ${ay}" stroke="#fff" stroke-opacity=".22" stroke-width="1.4" stroke-dasharray="3 5"/><circle cx="${ax}" cy="${ay}" r="9" fill="var(--buehne)" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="3.1 3"/>`
+    + _szT(xA, 108, 17, folge(d.vTief, d.vHoch).map(_spZahl).join(':'), 'var(--ink2)', 'middle') + _szT(xA, 120.5, 11.5, d.seit ? `vor ${_spZahl(d.seit.n)} ${d.seit.e}` : 'zuletzt', 'var(--muted)', 'middle', 'sz-e')
+    + _szStand(xN, 108, 17, n[0], n[1], !d.ab) + _szT(xN, 120.5, 11.5, 'jetzt', 'var(--muted)', 'middle', 'sz-e'),
+    d.ab ? L.concat(W) : W.concat(L),
+    `<i class="sz-lage sz-schwing" style="--von:${_sz1(wN - wA)}deg">${_szLage('sz-schwingt', feld, `<path d="M180 ${y}L${nx} ${ny}" stroke="var(--ink2)" stroke-width="2.2"/><circle cx="180" cy="${y}" r="3.8" fill="var(--ink2)"/>` + _skBall(nx, ny, 10, true))}</i>`);
 }
 // Platz 1 und 2 am selben Tisch: zwei Gipfel, der Sieger steht im Licht.
 function _szGipfel(d){
@@ -589,7 +604,7 @@ const SP_FUSS_TITEL = {
   kippt:() => ['Direkter Vergleich', 'Siege im Verlauf'],
   gegner:d => d.fluch && d.art !== 'anteil' ? ['Niederlagen vor dem Sieg', _spZahl(d.fluch)]
     : ['Letzte Duelle', d.ab ? 'jüngstes rechts' : 'jüngstes links'],
-  revanche:() => ['Dieses und das letzte Duell', 'letztes oben'],
+  revanche:() => ['Tore Vorsprung', 'letztes Duell und dieses'],
   plus:() => ['Elo an diesem Tag', 'Partie für Partie'],
   hoehe:() => ['Elo an diesem Tag', 'Partie für Partie'],
   monatsbest:d => [`Elo-Stand${d.sid ? ' im ' + _szMonat(d.sid) : ''}`, 'Partie für Partie'],

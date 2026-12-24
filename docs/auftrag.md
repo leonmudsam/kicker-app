@@ -136,6 +136,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   liegen die Bälle im Tor, keiner daneben
   [§C33](gesetze/C33-feed.md).
 - Jeder Fuß einer Karte sagt, was er zeigt [§C33](gesetze/C33-feed.md).
+- Der Fuß wiederholt den Stand der Partie nicht groß. Steht er dort noch
+  einmal, dann klein und neben dem, was der Kopf nicht sagt
+  [§C33](gesetze/C33-feed.md).
 - Kein Bild ist nur Schmuck um eine Zahl: Kopf und Fuß zeigen etwas über
   die Partie, das man auf einen Blick versteht [§C33](gesetze/C33-feed.md).
 - Karten im Feed sind kompakt, die Ehrung von Tag und Woche besonders; die
