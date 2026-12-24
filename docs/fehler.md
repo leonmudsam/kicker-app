@@ -25,6 +25,11 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   dauert eine Viertelstunde, und zwei davon sprengen den Speicher des
   Containers. Immer einer nach dem anderen.
 
+- Eine Prüfung an einem Stellvertreter: `tests/einheit` öffnete einen Fun Fact
+  für alle, und in den Blättern von sieben anderen lag das Gesicht als breites
+  Oval hinter dem Namen. Hat eine Art eigene Bilder oder Listen, wird jede
+  geöffnet.
+
 ## Texte
 
 - Ein Tag mitten im Satz trägt einen Punkt, sobald das Jahr dabei ist („am

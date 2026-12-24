@@ -49,12 +49,20 @@ const BLAETTER = [
 // ihre Blätter folgen demselben Stil.
 const STORYS = `(() => { const o = {}; _cache._stories = _buildStories(); getStoriesCache().forEach(s => { const k = s.cat + '/' + ((s.dataRef || {}).type || ''); if(!o[k]) o[k] = s.id; }); return JSON.stringify(Object.entries(o)); })()`;
 
+// Und das Blatt jedes Fun Facts, nicht nur des einen im Feed: jede Frage hat
+// ihre eigene Liste, und in sieben davon lag das Gesicht als breites Oval
+// hinter dem Namen, weil hier nur ein Stellvertreter geöffnet wurde.
+const FAKTEN = `(() => { const o = {}, pm = pmap(), wer = id => (pm[id] || {}).name || '?', ende = Math.max(...matches.map(m => +new Date(m.created_at)));
+  for(let n = 1; n <= 90; n++){ const wann = new Date(ende + 3 * 864e5 - n * 864e5); _ambientTemplatePool(wann, pm, wer).forEach(t => { if(o[t.key]) return; let r = null; try { r = t.make(_ambientRng(1), () => false); } catch(e){}
+    if(r) o[t.key] = {id:'fakt_' + t.key, cat:r.cat, ic:r.ic, title:r.title, desc:r.desc, when:wann, prio:20, dataRef:Object.assign({type:'ambient', sub:t.key}, r.dataRef || {})}; }); }
+  _cache._stories = getStoriesCache().concat(Object.values(o)); return JSON.stringify(Object.keys(o)); })()`;
+
 // Was an einer offenen Ansicht gemessen wird. `istBlatt` wählt die Wurzel.
 const messen = istBlatt => {
   const w = istBlatt ? [...document.querySelectorAll('.bp-bg.show .bp, .nd-bg.show .nd, .sheet.show')].find(e => e.offsetHeight)
     : document.querySelector('#main');
   if(!w) return null;
-  const o = {n:0, eckig:[], aufeinander:[], kopf:[], knopf:[], klein:[], schrift:[], strich:[], null0:[], versal:[], rahmen:[], unsichtbar:[], links:[], offen:[], schraeg:[], punkte:[], prozent:[]};
+  const o = {n:0, eckig:[], aufeinander:[], kopf:[], knopf:[], klein:[], schrift:[], strich:[], null0:[], versal:[], rahmen:[], unsichtbar:[], links:[], offen:[], schraeg:[], punkte:[], prozent:[], licht:[]};
   const da = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const wo = e => (e.id ? '#' + e.id : '.' + String(e.className.baseVal ?? e.className).trim().split(/\s+/).slice(0, 2).join('.')) + ' „' + e.textContent.trim().slice(0, 18) + '“';
   // Gesichter: rund, und keines auf einem anderen.
@@ -107,6 +115,12 @@ const messen = istBlatt => {
     const c = getComputedStyle(e), sicht = k => parseFloat(c['border' + k + 'Width']) > 0 && c['border' + k + 'Style'] === 'solid'
       && !/^(transparent|rgba\(.*, 0\))$/.test(c['border' + k + 'Color']);
     if(['Top', 'Right', 'Bottom', 'Left'].every(sicht)) o.rahmen.push(wo(e) + ' ' + c.borderTopColor); });
+  // Das Licht eines Bilds endet mit seiner Fläche, nicht davor: ein Verlauf
+  // mit Abstand zum Rand steht als eckiger Kasten in der runden Fläche.
+  w.querySelectorAll('.nd-buehne > *').forEach(e => { if(!da(e) || !/gradient/.test(getComputedStyle(e).backgroundImage)) return;
+    const r = e.getBoundingClientRect(), q = e.parentElement.getBoundingClientRect(), eins = e.parentElement.children.length < 2;
+    if(Math.abs(r.left - q.left) > 1 || Math.abs(r.right - q.right) > 1 || (eins && (Math.abs(r.top - q.top) > 1 || Math.abs(r.bottom - q.bottom) > 1)))
+      o.licht.push('.' + String(e.className).split(' ').slice(0, 2).join('.') + ' ' + Math.round(r.width) + ' in ' + Math.round(q.width)); });
   // Eine Fläche hat nie den Ton dessen, worauf sie liegt [§C46]: `--bg2` ist
   // die Farbe des Blatts selbst, und darauf waren die Zahlen einer Story, die
   // Gruppen der Ewigen Tafel und der Knopf zu den Prestige-Regeln Text ohne
@@ -145,31 +159,50 @@ const messen = istBlatt => {
   const W = await K(`(() => { const d = new Date(matches[matches.length - 1].created_at); d.setHours(0,0,0,0);
     d.setDate(d.getDate() - (d.getDay() + 6) % 7); return _potwKeyOf(d); })()`);
   const M = await K(`matches.filter(m => [m.a1,m.a2,m.b1,m.b2].includes('${A}')).slice(-1)[0].id`);
-  const funde = {eckig:[], aufeinander:[], kopf:[], knopf:[], klein:[], schrift:[], strich:[], null0:[], versal:[], rahmen:[], unsichtbar:[], links:[], offen:[], schraeg:[], punkte:[], prozent:[]};
+  const funde = {eckig:[], aufeinander:[], kopf:[], knopf:[], klein:[], schrift:[], strich:[], null0:[], versal:[], rahmen:[], unsichtbar:[], links:[], offen:[], schraeg:[], punkte:[], prozent:[], licht:[]};
   let gesichter = 0; const leer = [];
   // Ohne Bewegung: gemessen wird, wo etwas steht, nicht, wohin es fährt.
   await page.emulateMedia({reducedMotion:'reduce'});
   const storys = JSON.parse(await K(STORYS)).map(([art, id]) => ['Story ' + art, `openNewsDetail('${id}')`]);
-  for(const [liste, istBlatt] of [[ANSICHTEN, false], [BLAETTER, true], [storys, true]]) for(const [name, ruf] of liste){
+  const fakten = JSON.parse(await K(FAKTEN)).map(k => ['Fun Fact ' + k, `openNewsDetail('fakt_${k}')`]);
+  for(const [liste, istBlatt, warte] of [[ANSICHTEN, false, 60], [BLAETTER, true, 260], [storys, true, 260], [fakten, true, 60]]) for(const [name, ruf] of liste){
     if(istBlatt) await K('closeNewsDetail(); closeSheet(true); 0');
     await K(`(() => { const A='${A}', B='${B}', M='${M}', W='${W}'; ${ruf}; return 0; })()`);
-    await page.waitForTimeout(istBlatt ? 260 : 60);
+    await page.waitForTimeout(warte);
     await page.evaluate(() => document.getAnimations().forEach(a => { try { a.finish(); } catch(e) {} }));
     const o = await page.evaluate(messen, istBlatt);
     if(!o){ leer.push(name); continue; }
     gesichter += o.n;
     Object.keys(funde).forEach(k => [...new Set(o[k])].forEach(x => funde[k].push(name + ': ' + x)));
   }
+  // Der gefüllte Knopf neben „Schließen“ führt in den Teil der App, den der
+  // Titel beim Namen nennt: „holt die meisten Auszeichnungen“ führte zu den
+  // Awards, und die sind etwas anderes.
+  const NENNT = [[/Auszeichnung/, /Auszeichnungen/], [/Chronik/, /Chronik/], [/Ewigen? Tafel/, /Ewigen Tafel/], [/Rangliste der Duos|bei den Duos/, /Duos/],
+    [/der Laufbahn/, /Ewigen Tafel|Laufbahn/], [/Drive-Seite/, /Drive/], [/Revés-Seite/, /Revés/], [/^Die Liga hat|^In der Liga ist/, /Verlauf/]];
+  const wege = JSON.parse(await K(`JSON.stringify((getStoriesCache() || []).filter(s => /^fakt_/.test(s.id)).map(s => [s.title, blattFussHtml(_newsWeiterKnoepfe(s).concat({label:'Schließen', zu:true})).split('</button>')[0].replace(/<[^>]+>/g, '').trim()]))`));
+  const falscherWeg = wege.filter(([t, k]) => { const n = NENNT.find(x => x[0].test(t)); return n && !n[1].test(k); }).map(x => x.join(' → '));
+  const benannt = wege.filter(([t]) => NENNT.some(x => x[0].test(t))).length;
+  const [auszId, auszWer] = JSON.parse(await K(`(() => { const s = getStoriesCache().find(x => x.id === 'fakt_auszeichnung_monat'); return JSON.stringify(s ? [s.id, pmap()[s.dataRef.ambientPid].name] : ['', '?']); })()`));
+  if(auszId) await K(`closeNewsDetail(); closeSheet(true); openNewsDetail('${auszId}'); 0`);
+  await page.waitForTimeout(260);
+  const auszBlatt = auszId ? await page.evaluate(async () => { const b = [...document.querySelectorAll('.nd-bg.show .blatt-fuss .btn')].find(x => /Auszeichnungen/.test(x.textContent)); if(!b) return 'kein Knopf';
+    b.click(); await new Promise(r => setTimeout(r, 400)); return ((document.querySelector('#sheet.show .blatt-kopf') || {}).textContent || 'kein Blatt').replace(/\s+/g, ' ').trim(); }) : 'keine Karte';
   await K('closeNewsDetail(); closeSheet(true); 0');
   await page.waitForTimeout(400);
   const zeig = l => l.length ? l.length + ' — ' + l.slice(0, 6).join(' | ') : '';
   console.log('\n═══ JEDER REITER UND JEDES BLATT ═══');
-  ok(!leer.length && gesichter > 150 && storys.length > 8, (ANSICHTEN.length + BLAETTER.length + storys.length) + ' Ansichten gemessen, ' + gesichter + ' Gesichter', leer.join(', '));
+  ok(!leer.length && gesichter > 150 && storys.length > 8 && fakten.length > 20, (ANSICHTEN.length + BLAETTER.length + storys.length + fakten.length) + ' Ansichten gemessen, davon ' + fakten.length + ' Fun Facts, ' + gesichter + ' Gesichter', leer.join(', '));
   ok(!funde.eckig.length, 'jedes Gesicht ist rund', zeig(funde.eckig));
+  // Wo ein Behälter keine Größe nennt, bleibt es ein Kreis.
+  const ohne = await K(`(() => { const d = document.createElement('div'); d.style.cssText = 'display:grid;width:300px'; d.innerHTML = avHtml(players[0], '', {}); document.body.append(d);
+    const r = d.firstElementChild.getBoundingClientRect(); d.remove(); return [r.width, r.height].join('×'); })()`);
+  ok(ohne === '24×24', 'ein Gesicht ohne Größenangabe dehnt sich nicht auf die Zeile', ohne);
   ok(!funde.aufeinander.length, 'kein Gesicht liegt auf einem anderen', zeig(funde.aufeinander));
   ok(!funde.kopf.length, 'jeder Abschnittskopf hat dieselbe Schrift, ohne Linie dahinter', zeig(funde.kopf));
   ok(!funde.versal.length, 'keine Aufschrift in Versalien und keine in einer dritten Schrift', zeig(funde.versal));
   ok(!funde.rahmen.length, 'keine Karte trägt rundum einen Rahmen', zeig(funde.rahmen));
+  ok(!funde.licht.length, 'das Licht eines Bilds reicht bis an den Rand seiner Fläche', zeig(funde.licht));
   ok(!funde.unsichtbar.length, 'keine Fläche hat den Ton dessen, worauf sie liegt', zeig(funde.unsichtbar));
   ok(!funde.links.length, 'vor dem ersten Feld einer Reihe steht kein Trennstrich', zeig(funde.links));
   ok(!funde.offen.length, 'jede Tafel endet mit einer Rundung', zeig(funde.offen));
@@ -193,6 +226,9 @@ const messen = istBlatt => {
   await page.evaluate(() => document.querySelector('#main .mrow').click());
   await page.waitForTimeout(80);
   ok(await K(`!!document.querySelector('#sheet.show, .sheet.show')`), 'ein Tippen auf die Karte öffnet die Partie');
+
+  ok(!falscherWeg.length && benannt > 4, 'der Knopf eines Fun Facts führt zu dem, was sein Titel beim Namen nennt', zeig(falscherWeg) || benannt + ' Titel');
+  ok(/^Auszeichnungen/.test(auszBlatt) && auszBlatt.includes(auszWer), '„holt die meisten Auszeichnungen“ öffnet die Auszeichnungen dieses Spielers', auszBlatt);
 
   const nullen = JSON.parse(await K(`JSON.stringify([mitVorz(8), mitVorz(-8), mitVorz(0), mitVorz(-0.04, 1), mitVorz(-1.25, 2), mitVorz(0, 2),
     vorzTon(3), vorzTon(-3), vorzTon(0), AW_WERT.plusMinus.z({v:.02})])`).catch(() => '[]'));

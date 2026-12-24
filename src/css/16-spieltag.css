@@ -87,9 +87,8 @@
 .nf-abs > i{font-style:normal;font-size:11.5px;font-weight:600;white-space:nowrap;flex:0 0 auto;color:rgb(var(--zr))}
 .nf-abs .zk{flex:0 0 auto}
 
-/* Die Füße der sieben Fakten: Kurve (`_spLinie`) und Rangliste
-   (`_spRangliste`). Über und unter der Bezugslinie Grün und Rot, weil dort
-   eine Richtung getrennt wird; sonst Metall [§C25]. */
+/* Die Kurve der Fakten (`_spLinie`). Über und unter der Bezugslinie Grün und
+   Rot, weil dort eine Richtung getrennt wird; sonst Metall [§C25]. */
 .sp-ln{--fa:var(--acid)}
 .sp-ln.metall{--fa:var(--silber)}
 .sp-ln-s{display:block;width:100%;height:auto;overflow:visible}
@@ -106,23 +105,6 @@
 .sp-ln.metall .sp-ln-p{fill:var(--acid)}
 .sp-ln-w{font:700 9.5px 'Space Grotesk',system-ui,sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
 .sp-ln-fahne{fill:var(--acid);stroke:var(--acid);stroke-width:1.2;stroke-linejoin:round}
-.sp-rl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 14px;font-size:12px;color:var(--ink2)}
-.sp-rl > small{font-size:11.5px;color:var(--muted);text-align:right}
-/* Kopf und Zeilen teilen sich die Spalten; der Kopf rückt an die Zeilen. */
-.sp-rl > small,.sp-rl-h{margin-bottom:-6px}
-.sp-rl-z{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:center;row-gap:6px}
-.sp-rl-z > .num:first-child,.sp-rl-z > .av,.sp-rl-n{grid-row:1;grid-column:1}
-.sp-rl-z > .num:first-child{font:500 10.5px 'Space Grotesk',system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums}
-.sp-rl-z > .av{margin-left:20px}
-.sp-rl-n{padding-left:50px;min-width:0;overflow-wrap:break-word;line-height:1.25}
-.sp-rl-z > b,.sp-rl-z > em{grid-row:1;text-align:right;font:600 11.5px 'Space Grotesk',system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
-.sp-rl-z > b{grid-column:2;color:var(--ink)}
-.sp-rl-z > em{grid-column:3;color:var(--muted)}
-.sp-rl-b{grid-column:1/-1;position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.07)}
-.sp-rl-b i{display:block;height:100%;border-radius:3px;background:rgba(194,201,208,.42)}
-.sp-rl-b u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);box-shadow:0 0 0 1.5px var(--buehne)}
-.sp-rl-z.an .sp-rl-n{color:var(--ink);font-weight:600}
-.sp-rl-z.an .sp-rl-b i{background:var(--acid)}
 /* ── Die Runde der Vier ── */
 .sp-rd-tafel{display:flex;flex-direction:column;gap:8px;padding:12px 13px;
   border-bottom:1px solid var(--haar);background:linear-gradient(180deg,rgba(255,255,255,.025),transparent)}
@@ -201,8 +183,6 @@
   /* Kästchen, Felder, Striche: der Reihe nach. */
   .sp-rd-sp,.sp-rq-f,.sp-rd-p{
     animation:spDa .35s ease-out both;animation-delay:calc(var(--i,0) * 35ms)}
-  /* Balken aus ihrer Achse. */
-  .sp-rl-b i{transform-origin:left;animation:spX .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 30ms)}
   /* Linien von links. */
   .sp-ln-l,.sp-ln-f{animation:spDa .6s ease-out .2s both}
   /* Der Punkt am Ende. */
@@ -815,7 +795,7 @@
   /* Dieselbe Fläche wie unter einer Partie (16b-szenen.css), im Ton ihrer
      Familie. Aufschriften stehen in der Schrift der Sätze. */
   .ff{--muted:#87958c;--faint:#87958c;position:relative;padding:14px 14px 12px}
-  .ff.gross{padding:2px;background:none}
+  .ff.gross{padding:2px}
   .ff .av{--av:22px;flex-shrink:0}
   /* Wer gemeint ist [§C33]: der Genannte eines Bilds (`.hl`) trägt einen
      hellen Ring und seinen Namen voll, die übrigen Gesichter treten einen
@@ -1047,6 +1027,9 @@
 
   .ff-zw-m>span.ff-zw-p{display:flex;align-items:center;gap:6px}
   .nd-ff{padding:12px}
+  /* Das Licht des Bilds reicht bis an den Rand seiner Fläche: mit dem
+     Abstand außen endete es zwölf Pixel davor, als Kasten im Kasten. */
+  .nd .nd-ff > .ff{margin:-12px;padding:14px}
   /* Die Zahlen-Zeilen unter einem Fun Fact: Bezeichnung links, Wert
      rechtsbündig mit Abstand; passen beide nicht in eine Zeile, bricht der
      Wert unter die Bezeichnung. Ohne das stieß „Im Sturm, 104 Partien" an

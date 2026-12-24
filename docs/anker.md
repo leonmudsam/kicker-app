@@ -465,7 +465,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Sechs Formen nur für neue Karten (`v2`)
     - Die Köpfe des Katalogs
     - Die Wahl: abwechslungsreich und trotzdem fest
-    - Ein Liniendiagramm und eine kleine Rangliste
+    - Ein Liniendiagramm
     - Die Füße der sieben Fakten
     - Kopf und Fuß je Anlass
     - Zwei unabhängige Bildebenen je Partie

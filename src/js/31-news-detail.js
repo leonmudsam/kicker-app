@@ -180,6 +180,11 @@ function openNewsDetail(sid){
   // Grafik über der Rangliste ist), die Chronik oder ein Duo. Ein Reiter
   // liegt unter dem Feed, also schließen Blatt und Feed; ein Duo ist ein
   // Blatt und stapelt sich wie ein Profil darüber.
+  // Der Knopf hält das Wort des Titels: „holt die meisten Auszeichnungen"
+  // führt zu den Auszeichnungen des Spielers (`ausz`), nicht zu den Awards,
+  // die etwas anderes sind, „führen die Rangliste der Duos an" zu allen
+  // Duos, eine runde Zahl der Liga zu allen Partien. „Zu den
+  // Auszeichnungen“ wäre zu lang: „Schließen“ rutschte darunter.
   // Ein Reiter öffnet in der Sicht, nach der die Karte fragt: die Ewige
   // Tafel ist die Rangliste über alle Saisons, das Rennen um das Team der
   // Saison die der Duos, der Sturm die Positions-Rangliste des Sturms, die
@@ -198,6 +203,7 @@ function openNewsDetail(sid){
       if(ziel === 'team'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showTeam(a, b)); return; }
       if(ziel === 'h2h'){ const [a, b] = String(mehr || '').split('|'); _ndWeiter(() => showH2H(a, b)); return; }
       if(ziel === 'posv'){ _ndWeiter(() => showPositionHistory(mehr || undefined)); return; }
+      if(ziel === 'ausz'){ _ndWeiter(() => showPlayerBadges(mehr)); return; }
       const se = ziel === 'saison' ? (seasons || []).find(x => x.id === mehr) : null;
       if(ziel === 'saison'){ if(se) _ndWeiter(() => showSeasonRecap(se)); else closeNewsDetail(); return; }
       closeNewsDetail();
@@ -1963,7 +1969,7 @@ function _ndFaktBlatt(s){
         + ab('Die Liga bis zu diesem Tag', su ? (ohne(su[0], 'partien') ? '' : zeile('Partien', _spZahl(su[0])))
           + (ohne(su[1], 'tore') ? '' : zeile('Tore', _spZahl(su[1]))) + zeile('Spieltage', _spZahl(su[2]))
           + zeile('Tore je Partie', komma(su[1] / Math.max(1, su[0]))) : '')
-        + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking"', prim:true}]);
+        + fuss([{label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"', prim:true}]);
     },
     // ── Die zweite Runde [§C33] ──────────────────────────────────────
     // Jede Frage führt in den Teil der App, der sie stellt: die Tabelle
@@ -1989,7 +1995,7 @@ function _ndFaktBlatt(s){
       + fuss([{label:'Zur Ewigen Tafel', ic:'tafelStein', attr:'data-ffziel="ranking:gesamt"', prim:true}, profil((b.hl || [])[0])]),
     aufholjagd:(b, ab) => ab('Vor 30 Tagen und heute', (b.z || []).filter(x => pm[x[0]]).map(x =>
         zeile(pm[x[0]].name, `${_spZahl(x[2])} → ${_spZahl(x[1])}`, x[0])).join(''))
-      + fuss([prim(profil(b.hl)), {label:'Zur Ewigen Tafel', ic:'tafelStein', attr:'data-ffziel="ranking:gesamt"'}]),
+      + fuss([{label:'Zur Ewigen Tafel', ic:'tafelStein', attr:'data-ffziel="ranking:gesamt"', prim:true}, profil(b.hl)]),
     meister:(b, ab) => { const m = (b.m || []).filter(x => pm[x[1]]), letzt = m[m.length - 1];
       return ab('Monat für Monat', m.map(x => zeile(String(seasonLabel(x[0])), `${pm[x[1]].name}, ${x[2]} Elo`, x[1],
           x[3] && pm[x[3]] ? `vor ${pm[x[3]].name} mit ${x[4]}` : '')).join(''))
@@ -2008,7 +2014,7 @@ function _ndFaktBlatt(s){
         ${z.map(x => `<div class="nd-kl-z" data-pid="${esc(x[0])}"><span>${esc(pm[x[0]].name)}</span>${[x[2], x[3], x[4]].map(n =>
           `<b class="num${n > 0 ? '' : ' leer'}">${n | 0}</b>`).join('')}</div>`).join('')}
       </div>` : '')
-      + fuss([prim(profil(b.hl)), {label:'Zu den Awards', ic:'medal', attr:'data-ffziel="awards"'}]); },
+      + fuss([pm[b.hl] ? {label:'Auszeichnungen', ic:'medal', attr:`data-ffziel="ausz:${esc(b.hl)}"`, prim:true} : null, profil(b.hl)]); },
     serie:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     gipfel:(b, ab) => lauf(b.p) + fuss([prim(profil(b.p)), {label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"'}]),
     // Die Monate stehen unter `mo` (30c `saisons`); hier stand `r`, und die
@@ -2043,8 +2049,8 @@ function _ndFaktBlatt(s){
       return ab('Dahinter', (b.pd || []).slice(3).filter(x => pm[x[0]] && pm[x[1]]).map((x, i) =>
           zeile(`${i + 4}. ${pm[x[0]].name} und ${pm[x[1]].name}`, `${x[2]} von ${x[3]}, ${Math.round(x[2] / Math.max(1, x[3]) * 100)}\u00a0%`)).join(''))
         + ab(pm[a1] && pm[a2] ? `Die letzten zehn Partien von ${pm[a1].name} und ${pm[a2].name}` : '', pm[a1] && pm[a2] ? duoLauf(a1, a2) : '')
-        + fuss([pm[a1] && pm[a2] ? {label:'Zum Duo', ic:'duo', attr:`data-ffziel="team:${esc(a1)}|${esc(a2)}"`, prim:true} : null,
-          {label:'Zu allen Duos', ic:'users', attr:'data-ffziel="teams"'}]); },
+        + fuss([{label:'Zu allen Duos', ic:'users', attr:'data-ffziel="teams"', prim:true},
+          pm[a1] && pm[a2] ? {label:'Zum Duo', ic:'duo', attr:`data-ffziel="team:${esc(a1)}|${esc(a2)}"`} : null]); },
     // Das Duo in Serie: seine letzten zehn gemeinsamen Partien. Auch
     // gespeicherte Karten dieser Bildform tragen ihr Duo.
     duoserie:(b, ab) => FF_FRAGEN.duo(b, ab),

@@ -212,6 +212,40 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
         else if(s.title.includes(t)) f.push('sagt dasselbe wie die Schlagzeile: ' + t); });
       return {n, arten:keys.size, f:[...new Set(f)].slice(0, 6)}; })()`);
     ok(fuss.n > (PADEL ? 9 : 20) && fuss.arten > 20 && !fuss.f.length, 'Über jedem Fuß steht, was er zeigt, auch bei einer gespeicherten Karte', JSON.stringify(fuss));
+    // ── Kein Fuß lässt raten, um wen es geht und was eine Zahl zählt ────
+    // Unter „Henry holt den 8. Sieg" stand „+85" ohne Namen und Einheit, von
+    // zehn Säulen war eine beschriftet, und „82 %" sagte nicht, aus wie vielen.
+    const kontext = await J(`(() => { const f = [], [a, b, c, e] = players.filter(p => !p.hidden).slice(0, 4).map(p => p.id), nm = id => pmap()[id].name;
+      const lies = (key, data) => { const d = document.createElement('div'); d.innerHTML = _spOccasionBild({key, data}); const q = x => [...d.querySelectorAll(x)].map(y => y.textContent.trim());
+        const o = {ti:q('.sz-ti').join(' '), tx:q('.sz-b > svg text')}; if(/undefined|NaN|null/.test(d.textContent)) f.push(key + ' mit Lücke: ' + d.textContent.slice(0, 60)); return o; };
+      const nennt = (key, data, ids) => { const o = lies(key, data); ids.forEach(id => { if(!o.ti.includes(nm(id))) f.push(key + ' ohne Namen: ' + o.ti); }); return o; };
+      const steht = (key, o, w) => { if(!(o.ti + ' | ' + o.tx.join(' | ')).includes(w)) f.push(key + ' ohne „' + w + '": ' + o.ti + ' | ' + o.tx.join(' | ')); };
+      const lauf = {pid:a, sid:'2026-06', verlauf:[0, -12, -28, -9, 18]}, folge = [true, false, true, true];
+      steht('plus', nennt('plus', lauf, [a]), 'Elo'); steht('plus', lies('plus', lauf), '−28');
+      steht('hoehe', nennt('hoehe', lauf, [a]), 'Elo'); steht('monatsbest', nennt('monatsbest', lauf, [a]), 'davor −9');
+      steht('hoch', nennt('hoch', {pid:a, kurve:[1, 5, 310], elo:310, alt:299}, [a]), 'zuvor 299');
+      steht('halb', nennt('halb', {pid:a, sid:'2026-06', verlauf:[0, 0, 33, 50]}, [a]), '2 von 4');
+      const wende = {pid:a, n:7, d:27, werte:[8, 2, -9, 18].map(v => ({v}))};
+      steht('wende', nennt('wende', wende, [a]), 'nach 7 Niederlagen'); steht('wende', lies('wende', wende), 'Elo');
+      steht('serie', nennt('serie', {pid:a, laenge:5, eig:9, liga:12}, [a]), 'eigener Rekord: 9');
+      steht('teamserie', nennt('teamserie', {A:a, B:b, laenge:5, w:31, l:14}, [a, b]), '31 von 45');
+      nennt('riss', {opfer:a, laenge:7, brecher:[b, c]}, [a]); nennt('kippt', {w:a, l:b, s:2, n:3, verlauf:[0, -1, 0, 1]}, [a, b]);
+      steht('gegner', nennt('gegner', {w:a, l:b, s:3, n:11, fluch:8, folge}, [a, b]), 'nach 8 Niederlagen');
+      steht('chemie', nennt('chemie', {A:a, B:b, s:25, p:36, folge}, [a, b]), 'von 36');
+      steht('woche', nennt('woche', {pid:a, liste:[{id:a, s:9, n:11, q:82}, {id:b, s:7, n:10, q:70}]}, [a]), '9 von 11');
+      const pa = nennt('partner', {pid:a, mit:b, liste:[{id:b, s:31, n:45, q:69}, {id:c, s:28, n:44, q:64}]}, [a]); steht('partner', pa, '31 von 45'); steht('partner', pa, '64 %');
+      steht('duoserie', lies('duoserie', {W:[a, b], L:[c, e], k:3, n:9, s:6, folge}), '6Siege');
+      steht('medaille', nennt('medaille', {name:'Prüfstein', ic:'trophy', klasse:'rare', wer:a, rang:1, ids:[a, b, c, e], traeger:[a, b], alle:[{pid:a, rang:1}]}, [a]), 'Prüfstein'); 
+      steht('spitze', nennt('spitze', {von:1, zeilen:[{id:a, p:2, q:1}, {id:b, p:1, q:3}]}, [a]), 'davor Platz 2');
+      steht('rolle', nennt('rolle', {pid:a, r:'${PADEL ? 'drive' : 'atk'}', anteil:.14, dort:19, alle:136, w:8}, [a]), '86 %');
+      // Jede Säule der Verteilung trägt ihr Ergebnis und ihre Anzahl.
+      const vd = ${PADEL ? "{l:[{k:'6:4', n:61}, {k:'6:3', n:55}, {k:'6:1', n:18}, {k:'', n:22, andere:true}], dies:'6:1', gesamt:156, so:18}" : "{n:[0, 71, 80, 92, 88, 84, 76, 70, 61, 54, 32], diff:8, gesamt:708, so:147}"};
+      const front = lies('verteilung', vd).tx, liste = _szFrontListe(vd); liste.forEach(x => { if(!front.includes(x.t || 'andere') || !front.includes(String(x.n))) f.push('Säule ohne Angabe: ' + (x.t || 'andere')); });
+      // Alte Karten kennen die Vergleichswerte nicht: ihr Fuß steht trotzdem, ohne Lücke.
+      [['serie', {pid:a, laenge:5}], ['chemie', {A:a, B:b, s:5, folge}], ['woche', {pid:a, liste:[{id:a, q:82}, {id:b, q:70}]}], ['partner', {pid:a, mit:b, liste:[{id:b, q:69}]}], ['duoserie', {W:[a, b], L:[c, e], k:3, folge}],
+        ['medaille', {ic:'trophy', wer:a}], ['rolle', {pid:a, r:'${PADEL ? 'reves' : 'def'}'}], ['hoch', {pid:a, kurve:[1, 5, 9], elo:9}], ['teamserie', {A:a, B:b, laenge:4}], ['serie', {pid:'weg', laenge:5}]].forEach(([k, d]) => { if(!lies(k, d).ti) f.push('alte Karte ohne Fuß: ' + k); });
+      return f.slice(0, 8); })()`);
+    ok(!kontext.length, 'Jeder Fuß nennt, um wen es geht, und zu jeder Zahl, was sie zählt und woran sie sich misst; alte Karten bleiben ohne Lücke', JSON.stringify(kontext));
     const tagFuss = await page.evaluate(() => { const f = []; let n = 0;
       document.querySelectorAll('#sheet .nf-card .sz').forEach(z => { if(z.matches('.sp-kopf') && !/szk-(tag|eh|stapel)/.test(z.className)) return; n++; const t = z.querySelector('.sz-ti');
         if(!t) { f.push(z.className); return; }

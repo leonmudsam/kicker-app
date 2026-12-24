@@ -1164,7 +1164,7 @@ function _spFormBild(m){
 }
 // Ein Zähler zeigt eine Menge, keine Ordnungszahl: „450 Partien der Liga".
 const SP_MEHRZAHL = {Sieg:'Siege', Partie:'Partien', Tor:'Tore', 'Partie der Liga':'Partien der Liga'};
-// ── Ein Liniendiagramm und eine kleine Rangliste ────────────────────
+// ── Ein Liniendiagramm ───────────────────────────────────────────────
 // Für die Fakten des Katalogs [§C33]. Links die Achse mit runden Werten,
 // unten Anfang und Ende, eine Bezugslinie mit ihrem Wert, am Ende Punkt und
 // Wert; die Achse weicht der Bezugslinie aus. Über und unter ihr zwei
@@ -1228,18 +1228,6 @@ function _spLinie(v, o){
     + `<text class="sp-ln-w" x="${r(X(n) + 8)}" y="${r(ey)}">${esc(ende)}</text>`
     + (anfang ? `<text class="sp-ln-x" x="${LI}" y="${H - 3}">${esc(xa)}</text>` : '')
     + `<text class="sp-ln-x re" x="${r(X(n))}" y="${H - 3}">${esc(xe)}</text></svg>`;
-}
-// Platz, Gesicht, Name und Werte in einer Zeile, darunter über die ganze
-// Breite der Balken bis `max`, wahlweise mit einem Strich für den Schnitt.
-// Als Spalte zwischen Name und Wert blieb dem Balken ein Viertel der Karte,
-// und 82 % sahen fast aus wie 70 %. Der Name bricht um.
-function _spRangliste(l, o){
-  return `<div class="sp-rl"><span class="sp-rl-h"></span><small>${esc(o.kopf[0])}</small><small>${esc(o.kopf[1])}</small>`
-    + l.map((q, i) => `<div class="sp-rl-z${q.id === o.hervor ? ' an' : ''}" style="--i:${i}"><span class="num">${_spZahl(i + 1)}.</span>`
-      + `${_spChip(q.id)}<span class="sp-rl-n">${esc(_spName(q.id))}</span><b class="num">${esc(q.zahl)}</b><em class="num">${esc(q.neben)}</em>`
-      + `<span class="sp-rl-b"><i style="width:${Math.min(100, q.wert / o.max * 100).toFixed(1)}%"></i>`
-      + (o.schnitt != null ? `<u style="left:${Math.min(100, o.schnitt / o.max * 100).toFixed(1)}%"></u>` : '') + `</span></div>`).join('')
-    + `</div>`;
 }
 // ── Die Füße der sieben Fakten ──────────────────────────────────────
 // Jeder rechnet aus den Partien bis zu dieser (`…Daten`) und zeichnet nur,

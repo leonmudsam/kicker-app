@@ -323,6 +323,7 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     // auf etwas anderem: kein Gesicht auf einem Gesicht, keine Zahl unter
     // einem Gesicht oder einer zweiten Zahl, nichts über den Rand hinaus.
     // Unter der „10“ eines Tauziehens lief das Seil durch die Ziffern.
+    // Zahl und Einheit stehen in einem Text: es zählt die größere Schrift.
     const szene=JSON.parse(await K(`(async()=>{const da={},w=document.createElement('div');document.body.append(w);
       const nimm=h=>{const k=(String(h||'').match(/szk-([\\w-]+)/)||[])[1];if(k&&(da[k]=da[k]||[]).length<3)da[k].push(h);return k;};
       const kopf={};_spBasis().chrono.forEach(m=>{const v=_spScoreSnapshot(m);if(v){const k=nimm(_spScoreBild(v,m));(kopf[k]=kopf[k]||new Set()).add(v.key);}});
@@ -335,7 +336,7 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
       for(const px of [360,296]){w.style.cssText='position:absolute;left:0;top:0;width:'+px+'px';
         for(const n in da)da[n].forEach(h=>{w.innerHTML='<div class="nf-card" style="content-visibility:visible;border:0">'+h+'</div>';const s=w.querySelector('.sz');s.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(e){}});
           const b=s.getBoundingClientRect(),W=s.querySelector('svg').viewBox.baseVal.width,k=W/b.width,F=[...s.querySelectorAll('.sz-g,.sz-w')].map(e=>{const r=(e.querySelector('.insig-av,.av')||e).getBoundingClientRect();return{x:(r.left+r.width/2-b.left)*k,y:(r.top+r.height/2-b.top)*k,r:r.width/2*k};});
-          const T=[...s.querySelectorAll('svg text')].filter(t=>!t.closest('.sz-g,.sz-w')).map(t=>{const r=t.getBoundingClientRect(),q=parseFloat(t.getAttribute('font-size'))||12,u=(r.bottom-b.top)*k-q*.24;return{t:t.textContent,x0:(r.left-b.left)*k,x1:(r.right-b.left)*k,y1:u,y0:u-q*.72};});
+          const T=[...s.querySelectorAll('svg text')].filter(t=>!t.closest('.sz-g,.sz-w')).map(t=>{const r=t.getBoundingClientRect(),q=Math.max(...[t,...t.children].map(x=>parseFloat(x.getAttribute('font-size'))||0))||12,u=(r.bottom-b.top)*k-q*.24;return{t:t.textContent,x0:(r.left-b.left)*k,x1:(r.right-b.left)*k,y1:u,y0:u-q*.72};});
           F.forEach((f,i)=>{F.slice(i+1).forEach(g=>{if(Math.hypot(f.x-g.x,f.y-g.y)-f.r-g.r<-1)aus.add(n+' '+px+': Gesicht auf Gesicht');});
             if(f.y-f.r<-1||f.y+f.r>b.height*k+1||f.x-f.r<-1||f.x+f.r>W+1)aus.add(n+' '+px+': Gesicht am Rand');
             T.forEach(t=>{if(Math.hypot(Math.max(t.x0-f.x,0,f.x-t.x1),Math.max(t.y0-f.y,0,f.y-t.y1))<f.r-1)aus.add(n+' '+px+': „'+t.t+'“ unter einem Gesicht');});});

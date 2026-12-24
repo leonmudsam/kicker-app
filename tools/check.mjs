@@ -122,8 +122,10 @@ if (doppelt.length) {
 const ohneKommentar = jsGanz
   .replace(/\/\*[\s\S]*?\*\//g, ' ')
   .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
-const gerueste = readFileSync('src/index.html', 'utf8')
-  + readdirSync('src/css').map(f => readFileSync(`src/css/${f}`, 'utf8')).join('\n');
+// Auch in Gerüst und CSS: `_spRangliste` rief niemand mehr, aber ein Kommentar
+// über den Regeln ihrer Zeilen nannte sie, und beide blieben stehen.
+const gerueste = readFileSync('src/index.html', 'utf8').replace(/<!--[\s\S]*?-->/g, ' ')
+  + readdirSync('src/css').map(f => readFileSync(`src/css/${f}`, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, ' ');
 const tot = [];
 for (const [name, v] of wo) {
   const wort = new RegExp('\\b' + name.replace(/\$/g, '\\$') + '\\b', 'g');

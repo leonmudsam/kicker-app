@@ -3,7 +3,8 @@
 // im Kasten, darin Überschrift, Legende, Achsen und drei Nebenzahlen, und
 // was los war, musste man lesen. Jeder ist jetzt eine Szene bis an den Rand
 // der Karte: EIN Motiv, die Gesichter, höchstens eine große Zahl mit ihrer
-// Einheit. Alles Genauere steht in der Zeile darüber und im Blatt.
+// Einheit und klein daneben, woran sie sich misst (`_szNeben`). Alles
+// Genauere steht im Blatt.
 // Eine Szene ist 360 Einheiten breit und so hoch, wie sie es braucht. Sie
 // wächst als Ganzes mit der Karte (`_szene`, 16b-szenen.css): was auf
 // 360 px nebeneinander passt, passt auch auf 288.
@@ -93,6 +94,12 @@ function _szE(x, y, text, an){ return _szT(x, y, 13.6, text, 'var(--ink2)', an, 
 function _szZE(x, y, gr, z, wort, f, an){
   return `<text x="${_sz1(x)}" y="${_sz1(y)}"${an ? ` text-anchor="${an}"` : ''}><tspan class="sz-n" font-size="${gr}" fill="${f}">${z}</tspan><tspan class="sz-e" dx="6" font-size="13" fill="var(--ink2)">${wort}</tspan></text>`;
 }
+// Der Vergleich zur großen Zahl: klein und leise, nie die Hauptsache. „+18"
+// ohne Einheit, eine Quote ohne ihre Partien und Säulen ohne Namen ließen
+// jeden raten; zu jeder Zahl steht jetzt, was sie zählt und woran sie sich
+// misst [§C33].
+function _szNeben(x, y, text, an){ return _szT(x, y, 12, text, 'var(--muted)', an, 'sz-e'); }
+const _szElo = v => (v < 0 ? '−' : '') + _spZahl(v);
 // Wie breit eine Zahl in Archivo Black steht, damit ihre Einheit danebenpasst.
 function _szB(text, gr){ return [...String(text)].reduce((s, c) => s + (/[.,:]/.test(c) ? .34 : c === '1' ? .56 : /[+−±]/.test(c) ? .66 : .7), 0) * gr; }
 function _szSchein(x, y, r, ton, o){ return `<circle cx="${_sz1(x)}" cy="${_sz1(y)}" r="${_sz1(r)}" fill="url(#szL${ton})"${o ? ` opacity="${o}"` : ''}/>`; }
@@ -119,8 +126,8 @@ const _szPfad = p => p.length > 2 ? glattPfad(p) : `M${p.map(q => q.map(_sz1).jo
 function _szThron(d){
   const z = d.zeilen || [], neu = z.find(x => x.q === 1), alt = z.find(x => x.p === 1 && x.q !== 1);
   if(!neu) return _szSprung(d);
-  return _szene('thron', [10, 126], _szSchein(206, 67, 100, 'G') + _szT(36, 110, 116, '1', 'var(--gold)', '', 'sz-n gross')
-    + (alt ? `<path class="sz-fall" d="M258 50C292 45 312 54 317 70" stroke="var(--red)"/>` + _szT(318, 122, 14, _spZahl(alt.q), 'var(--muted)', 'middle') : ''),
+  return _szene('thron', [10, 126], _szSchein(206, 67, 100, 'G') + (neu.p > 1 ? _szT(44, 95, 98, '1', 'var(--gold)', '', 'sz-n gross') + _szNeben(74, 118, `davor Platz ${_spZahl(neu.p)}`, 'middle') : _szT(36, 110, 116, '1', 'var(--gold)', '', 'sz-n gross'))
+    + (alt ? `<path class="sz-fall" d="M258 50C292 45 312 54 317 70" stroke="var(--red)"/>` + _szNeben(318, 122, `Platz ${_spZahl(alt.q)}`, 'middle') : ''),
     [[neu.id, 206, 67, 102, 'ins'], alt && [alt.id, 318, 91, 34, 'aus']]);
 }
 // Das Podest nach dieser Partie; der Pfeil sagt, wer kam und ging.
@@ -154,9 +161,11 @@ function _szKomet(d){
   const oben = [], unten = [];
   for(let i = 0; i <= 12; i++){ const t = i / 12, [x, y] = T(t), b = 1 + 22 * t * t; oben.push([x, y - b]); unten.unshift([x, y + b]); }
   const z = _spZahl(d.laenge), ton = rek ? 'G' : 'O', f = _szF(ton);
+  // Fünf Siege sind für den einen viel, für die andere wenig.
+  const eigen = rek || !d.eig ? '' : _szNeben(24, 82, d.eig > d.laenge ? `eigener Rekord: ${_spZahl(d.eig)}` : 'eigener Rekord');
   return _szene('komet', [8, 124], _szSchein(296, 58, 92, ton) + `<path d="${_szPfad(oben)}L${_szPfad(unten).slice(1)}Z" fill="url(#sz${ton}q)" opacity=".28"/>`
     + Array.from({length:n}, (_, i) => { const t = n < 2 ? 1 : i / n + .02, [x, y] = T(t); return `<circle class="sz-funke" style="--i:${i}" cx="${_sz1(x)}" cy="${_sz1(y)}" r="${_sz1(2.4 + 3.6 * t)}" fill="${f}" opacity="${(.35 + .65 * t).toFixed(2)}"/>`; }).join('')
-    + _szZE(22, 62, 56, z, 'Siege', f), [[d.pid, 298, 58, 92, 'ins']]);
+    + _szZE(22, 62, 56, z, 'Siege', f) + eigen, [[d.pid, 298, 58, 92, 'ins']]);
 }
 // Die Treppe: jeder Sieg eine Stufe; bis zum Rekord der Liga sind sie leer.
 function _szTreppe(d){
@@ -183,14 +192,15 @@ function _szUmlauf(d){
     + Array.from({length:n}, (_, i) => { const [x, y] = pt(i); return `<circle class="sz-funke" style="--i:${i}" cx="${_sz1(x)}" cy="${_sz1(y)}" r="5" fill="var(--orange)"/>`; }).join('')
     + _szT(338, 80, 60, z, 'var(--orange)', 'end') + _szE(338, 102, 'Siege', 'end'), [[d.A, 100, 66, 60, 'ins'], [d.B, 164, 66, 60, 'ins']]);
 }
-// Zwei Duos: die Pfeile schieben, einer je Sieg in Folge; darunter alle
-// Partien dieser vier als Spur.
+// Zwei Duos: die Pfeile schieben, einer je Sieg in Folge; darunter die
+// Bilanz der vier und ihre Partien als Spur.
 function _szSchub(d){
   const n = Math.min(6, d.k), folge = (d.folge || []).slice(-24), re = d.ab, b = 320 / Math.max(8, folge.length), m = 180 - b * folge.length / 2;
   const pf = i => { const u = (i - (n - 1) / 2) * 22, s = re ? -1 : 1; return `<path class="sz-schub" style="--i:${re ? n - 1 - i : i}" d="M${_sz1(180 + u - 7 * s)} 30L${_sz1(180 + u + 7 * s)} 50L${_sz1(180 + u - 7 * s)} 70" stroke-opacity="${(.35 + .65 * (re ? n - i : i + 1) / n).toFixed(2)}"/>`; };
   const W = d.W || [], L = d.L || [], paar = (ids, x, k) => ids.map((id, i) => [id, x + (i ? 25 : -25), 50, 46, k]);
-  return _szene('schub', [20, 112], _szSchein(re ? 288 : 72, 50, 84, 'A') + Array.from({length:n}, (_, i) => pf(i)).join('')
-    + folge.map((w, i) => `<rect class="sz-spur" style="--i:${i}" x="${_sz1(m + i * b + 1.5)}" y="${w ? 88 : 96}" width="${_sz1(b - 3)}" height="${w ? 16 : 8}" rx="3" fill="${w ? 'var(--acid)' : 'var(--red)'}" opacity="${i === folge.length - 1 ? 1 : .5}"/>`).join(''),
+  const X = re ? 288 : 72, u = d.n ? 14 : 0, bilanz = d.n ? _szSiege(X, 92, d.s, true) + _szSiege(360 - X, 92, d.n - d.s) : '';
+  return _szene('schub', [20, 112 + u], bilanz + _szSchein(re ? 288 : 72, 50, 84, 'A') + Array.from({length:n}, (_, i) => pf(i)).join('')
+    + folge.map((w, i) => `<rect class="sz-spur" style="--i:${i}" x="${_sz1(m + i * b + 1.5)}" y="${(w ? 88 : 96) + u}" width="${_sz1(b - 3)}" height="${w ? 16 : 8}" rx="3" fill="${w ? 'var(--acid)' : 'var(--red)'}" opacity="${i === folge.length - 1 ? 1 : .5}"/>`).join(''),
     re ? paar(L, 72, 'aus').concat(paar(W, 288, 'w')) : paar(W, 72, 'w').concat(paar(L, 288, 'aus')));
 }
 
@@ -202,7 +212,7 @@ function _szMorgen(d){
   if(v.length < 3) return '';
   const p = _szPunkte(v, -SZ_RAND, 300, 42, 98, Math.min(...v), Math.max(...v)), e = p[p.length - 1], z = _spVz(d.d), v1 = p[p.length - 2];
   return _szene('morgen', [4, 130], _szSchein(e[0], e[1], 92, 'A') + `<path d="${_szPfad(p.slice(0, -1))}L${_sz1(v1[0])} 146H${-SZ_RAND}Z" fill="url(#szFR)"/><path class="sz-linie" pathLength="1" d="${_szPfad(p.slice(0, -1))}" stroke="var(--red)"/>`
-    + `<path class="sz-linie auf" pathLength="1" d="M${_sz1(v1[0])} ${_sz1(v1[1])}L${_sz1(e[0])} ${_sz1(e[1])}" stroke="var(--acid)"/>` + _szT(20, 122, 36, z, 'var(--acid)'), [[d.pid, e[0] + 12, Math.min(92, e[1]), 72, 'ins']]);
+    + `<path class="sz-linie auf" pathLength="1" d="M${_sz1(v1[0])} ${_sz1(v1[1])}L${_sz1(e[0])} ${_sz1(e[1])}" stroke="var(--acid)"/>` + _szZE(20, 122, 36, z, 'Elo', 'var(--acid)'), [[d.pid, e[0] + 12, Math.min(92, e[1]), 72, 'ins']]);
 }
 // Jede Niederlage ein umgefallener Stein, der Sieg bleibt stehen.
 function _szDomino(d){
@@ -221,7 +231,7 @@ function _szWelle(d){
   return _szene('welle', [4, 130], _szSchein(180, 90, 170, vorn ? 'A' : 'S', .5) + `<path d="M14 90H346" stroke="rgba(255,255,255,.14)" stroke-width="1.2"/>`
     + l.map((s, i) => { const h = 6 + 27 * s.diff / mx, x = 14 + b * (i + .5), w = Math.min(9, b * .62);
       return `<rect class="sz-welle ${s.a ? 'o' : 'u'}${s.jetzt ? ' jetzt' : ''}" style="--i:${i}" x="${_sz1(x - w / 2)}" y="${_sz1(s.a ? 88 - h : 92)}" width="${_sz1(w)}" height="${_sz1(h)}" rx="${_sz1(w / 2)}" fill="${s.a ? 'var(--acid)' : 'var(--ink2)'}"/>`; }).join('')
-    + _szT(62, 42, 36, an, vorn ? 'var(--acid)' : 'var(--ink2)') + _szT(298, 42, 36, bn, vorn ? 'var(--ink2)' : 'var(--acid)', 'end'),
+    + [[62, d.aw, an, vorn], [298, d.gesamt - d.aw, bn, !vorn]].map(([x, k, t, v], i) => _szZE(x, 42, Math.min(36, _sz1(76 / _szB(t, 1))), t, k === 1 ? 'Sieg' : 'Siege', v ? 'var(--acid)' : 'var(--ink2)', i ? 'end' : '')).join(''),
     [[d.A, 34, 30, 42, vorn ? 'w' : ''], [d.B, 326, 30, 42, vorn ? '' : 'w']]);
 }
 // Die Bilanz als Fluss zwischen zwei Ufern; am Ende liegt er drüben.
@@ -229,9 +239,12 @@ function _szFluss(d){
   const v = d.verlauf || [], mx = Math.max(1, ...v.map(Math.abs));
   if(v.length < 3) return '';
   const p = _szPunkte(v, 62, 222, 20, 104, -mx, mx), e = p[p.length - 1], pf = _szPfad(p), l = d.n - d.s;
+  // Die Linie in der Mitte ist der Gleichstand; das Wort steht nur, wo die
+  // Kurve ihm Platz lässt.
+  const gleich = v.slice(0, Math.ceil(v.length * .45)).every(w => w <= 0) ? _szNeben(66, 57, 'gleichauf') : '';
   return _szene('fluss', [5, 119], _szSchein(e[0], e[1], 70, 'A') + `<path d="${pf}L222 62L62 62Z" fill="url(#szFA)" opacity=".8"/><path d="M62 62H222" stroke="rgba(255,255,255,.16)" stroke-width="1.2" stroke-dasharray="3 5"/>`
     + `<path class="sz-linie" pathLength="1" d="${pf}" stroke="url(#szRA)"/><circle class="sz-ziel" cx="${_sz1(e[0])}" cy="${_sz1(e[1])}" r="7" fill="var(--acid)"/>`
-    + _szT(344, 74, 34, `${_spZahl(d.s)}:${_spZahl(l)}`, 'var(--acid)', 'end'), [[d.w, 32, 34, 42, 'w'], [d.l, 32, 90, 42, 'aus']]);
+    + gleich + _szT(344, 74, 34, `${_spZahl(d.s)}:${_spZahl(l)}`, 'var(--acid)', 'end'), [[d.w, 32, 34, 42, 'w'], [d.l, 32, 90, 42, 'aus']]);
 }
 // Unter dem Gesicht steht, was die Zahl zählt: „14 | 6" auf zwei Flächen
 // ließ jeden raten, wovon.
@@ -285,8 +298,8 @@ function _szRevanche(d){
   const paar = (ids, v, gr, kl) => (ids || []).map((id, i) => [id, 180 + v * 148, 61 + (i ? 1 : -1) * (gr / 2 + 2.6), gr, kl]), W = paar(d.W, s, 46, 'w'), L = paar(d.L, -s, 40, 'aus');
   return _szene('revanche', feld, _szSchein(nx, Math.max(56, ny), 58, 'A') + `<g fill="none" stroke-width="3" stroke-linecap="round">${skala}</g>`
     + `<path d="M180 ${y}L${ax} ${ay}" stroke="#fff" stroke-opacity=".22" stroke-width="1.4" stroke-dasharray="3 5"/><circle cx="${ax}" cy="${ay}" r="9" fill="var(--buehne)" stroke="var(--red)" stroke-width="1.8" stroke-dasharray="3.1 3"/>`
-    + _szT(xA, 108, 17, folge(d.vTief, d.vHoch).map(_spZahl).join(':'), 'var(--ink2)', 'middle') + _szT(xA, 120.5, 11.5, d.seit ? `vor ${_spZahl(d.seit.n)} ${d.seit.e}` : 'zuletzt', 'var(--muted)', 'middle', 'sz-e')
-    + _szStand(xN, 108, 17, n[0], n[1], !d.ab) + _szT(xN, 120.5, 11.5, 'jetzt', 'var(--muted)', 'middle', 'sz-e'),
+    + _szT(xA, 108, 17, folge(d.vTief, d.vHoch).map(_spZahl).join(':'), 'var(--ink2)', 'middle') + _szNeben(xA, 120.5, d.seit ? `vor ${_spZahl(d.seit.n)} ${d.seit.e}` : 'zuletzt', 'middle')
+    + _szStand(xN, 108, 17, n[0], n[1], !d.ab) + _szNeben(xN, 120.5, 'jetzt', 'middle'),
     d.ab ? L.concat(W) : W.concat(L),
     `<i class="sz-lage sz-schwing" style="--von:${_sz1(wN - wA)}deg">${_szLage('sz-schwingt', feld, `<path d="M180 ${y}L${nx} ${ny}" stroke="var(--ink2)" stroke-width="2.2"/><circle cx="180" cy="${y}" r="3.8" fill="var(--ink2)"/>` + _skBall(nx, ny, 10, true))}</i>`);
 }
@@ -321,9 +334,11 @@ function _szUeberholt(d){
 function _szWasser(d){
   const v = d.verlauf || [];
   if(v.length < 3) return '';
-  const lo = Math.min(0, ...v), hi = Math.max(1, ...v), s = 66, k = Math.min(48 / Math.max(1, -lo), 3), p = v.map((w, i) => [20 + 268 * i / (v.length - 1), w <= 0 ? s - w * k : s - 14 * w / hi]), e = p[p.length - 1];
-  return _szene('wasser', [10, 124], `<g class="sz-woge"><path d="M-80 66S-40 72 -20 66C0 60 20 60 40 66S80 72 100 66S140 60 160 66S200 72 220 66S260 60 280 66S320 72 340 66S370 62 390 66V146H-20Z" fill="url(#szFB)"/><path d="M-80 66S-40 72 -20 66C0 60 20 60 40 66S80 72 100 66S140 60 160 66S200 72 220 66S260 60 280 66S320 72 340 66S370 62 390 66" fill="none" stroke="var(--blue)" stroke-opacity=".55" stroke-width="1.6"/></g>`
-    + `<path class="sz-linie" pathLength="1" d="${_szPfad(p)}" stroke="url(#szWA)"/>` + _szSchein(e[0] + 10, e[1] - 8, 70, 'A') + _szT(20, 44, 38, _spVz(v[v.length - 1]), 'var(--acid)'), [[d.pid, e[0] + 14, Math.max(50, e[1] - 6), 72, 'ins']]);
+  const lo = Math.min(0, ...v), hi = Math.max(1, ...v), s = 66, k = Math.min(40 / Math.max(1, -lo), 3), p = v.map((w, i) => [20 + 268 * i / (v.length - 1), w <= 0 ? s - w * k : s - 14 * w / hi]), e = p[p.length - 1], t = p[v.indexOf(lo)];
+  // Wie tief es an dem Tag ging, steht am tiefsten Punkt.
+  const tief = lo < 0 ? _szNeben(Math.max(32, Math.min(250, t[0])), t[1] + 14, _spVz(lo), 'middle') : '';
+  return _szene('wasser', [10, 128], `<g class="sz-woge"><path d="M-80 66S-40 72 -20 66C0 60 20 60 40 66S80 72 100 66S140 60 160 66S200 72 220 66S260 60 280 66S320 72 340 66S370 62 390 66V146H-20Z" fill="url(#szFB)"/><path d="M-80 66S-40 72 -20 66C0 60 20 60 40 66S80 72 100 66S140 60 160 66S200 72 220 66S260 60 280 66S320 72 340 66S370 62 390 66" fill="none" stroke="var(--blue)" stroke-opacity=".55" stroke-width="1.6"/></g>`
+    + `<path class="sz-linie" pathLength="1" d="${_szPfad(p)}" stroke="url(#szWA)"/>` + _szSchein(e[0] + 10, e[1] - 8, 70, 'A') + tief + _szZE(20, 44, 38, _spVz(v[v.length - 1]), 'Elo', 'var(--acid)'), [[d.pid, e[0] + 14, Math.max(50, e[1] - 6), 72, 'ins']]);
 }
 // Der beste Tag: der Verlauf ist der Hang, oben steht, wer ihn ging.
 function _szHang(d){
@@ -331,13 +346,13 @@ function _szHang(d){
   if(v.length < 3) return '';
   const lo = Math.min(...v), hi = Math.max(...v), p = _szPunkte(v, -SZ_RAND, 288, 48, 112, lo, hi), e = p[p.length - 1], ab = `C${_sz1(e[0] + 14)} ${_sz1(e[1] + 4)} 326 88 ${360 + SZ_RAND} 116`;
   return _szene('hang', [2, 122], _szSchein(e[0] + 4, e[1] - 6, 88, 'A') + `<path d="${_szPfad(p)}${ab}V150H${-SZ_RAND}Z" fill="url(#szBA)"/><path d="M${_sz1(e[0])} ${_sz1(e[1])}${ab}" fill="none" stroke="var(--acid)" stroke-opacity=".3" stroke-width="1.8"/>`
-    + `<path class="sz-linie" pathLength="1" d="${_szPfad(p)}" stroke="var(--acid)"/>` + _szT(20, 46, 38, _spVz(v[v.length - 1]), 'var(--acid)'), [[d.pid, e[0] + 4, Math.max(40, e[1] - 8), 72, 'ins']]);
+    + `<path class="sz-linie" pathLength="1" d="${_szPfad(p)}" stroke="var(--acid)"/>` + _szZE(20, 46, 38, _spVz(v[v.length - 1]), 'Elo', 'var(--acid)'), [[d.pid, e[0] + 4, Math.max(40, e[1] - 8), 72, 'ins']]);
 }
 // Der höchste Stand des Monats: der jüngste Balken ist der höchste.
 function _szStadt(d){
   const v = (d.verlauf || []).slice(-22), n = v.length;
   if(n < 3) return '';
-  const lo = Math.min(...v), hi = Math.max(...v), b = 344 / n, H = w => 32 + 50 * (w - lo) / Math.max(1, hi - lo), z = _spZahl(v[n - 1]), top = 150 - H(v[n - 1]), gx = 8 + b * (n - .5);
+  const lo = Math.min(...v), hi = Math.max(...v), b = 344 / n, H = w => 32 + 50 * (w - lo) / Math.max(1, hi - lo), z = _szElo(v[n - 1]), top = 150 - H(v[n - 1]), gx = 8 + b * (n - .5);
   return _szene('stadt', [2, 128], _szSchein(gx, top, 84, 'A') + v.map((w, i) => { const h = H(w), l = i === n - 1;
     return `<rect class="sz-hoch" style="--i:${i}" x="${_sz1(9.5 + b * i)}" y="${_sz1(150 - h)}" width="${_sz1(b - 3)}" height="${_sz1(h + 6)}" rx="3" fill="${l ? 'var(--acid)' : 'url(#szBA)'}"/>`; }).join('')
     + _szZE(20, 48, 42, z, 'Elo', 'var(--acid)'), [[d.pid, Math.min(324, gx - 2), top - 33, 62, 'ins']]);
@@ -352,7 +367,7 @@ function _szHalb(d){
 function _szSternenweg(d){
   const v = d.kurve || [];
   if(v.length < 3) return '';
-  const p = _szPunkte(v, -SZ_RAND, 290, 46, 110, Math.min(...v), Math.max(...v)), e = p[p.length - 1], z = (d.elo < 0 ? '−' : '') + _spZahl(d.elo);
+  const p = _szPunkte(v, -SZ_RAND, 290, 46, 110, Math.min(...v), Math.max(...v)), e = p[p.length - 1], z = _szElo(d.elo);
   return _szene('sterne', [4, 124], _szSterne(30, 120) + _szSchein(e[0] + 8, e[1], 92, 'V') + `<path d="${_szPfad(p)}L${_sz1(e[0])} 150H${-SZ_RAND}Z" fill="url(#szFV)"/><path class="sz-linie" pathLength="1" d="${_szPfad(p)}" stroke="url(#szVA)"/>`
     + _szZE(20, 50, 44, z, 'Elo', 'var(--acid)'), [[d.pid, e[0] + 12, e[1], 78, 'ins']]);
 }
@@ -451,16 +466,18 @@ function _szStein(d){
 function _szWoche(d){
   if(!d || !d.liste || d.liste.length < 2) return '';
   const l = d.liste.slice(0, 3), ord = l.length > 2 ? [1, 0, 2] : [0, 1], b = l.length > 2 ? 108 : 130, x0 = 180 - ord.length * b / 2, mx = Math.max(...l.map(q => q.q), 1), y = q => 102 - 38 * Math.pow(q.q / mx, 2);
-  return _szene('woche', [0, 132], ord.map((k, i) => { const q = l[k], X = x0 + b * i + 5, w = b - 10, an = q.id === d.pid;
-    return (an ? _szSchein(X + w / 2, y(q) - 28, 84, 'A') : '') + _szSaeule(X, y(q), w, 164 - y(q), an ? 'A' : 'S', an, k) + _szT(X + w / 2, y(q) + 25, an ? 24 : 18, _spZahl(q.q) + ' %', an ? 'var(--acid)' : 'var(--ink2)', 'middle'); }).join(''),
+  return _szene('woche', [0, 140], ord.map((k, i) => { const q = l[k], X = x0 + b * i + 5, w = b - 10, an = q.id === d.pid;
+    return (an ? _szSchein(X + w / 2, y(q) - 28, 84, 'A') : '') + _szSaeule(X, y(q), w, 164 - y(q), an ? 'A' : 'S', an, k) + _szT(X + w / 2, y(q) + 25, an ? 24 : 18, _spZahl(q.q) + ' %', an ? 'var(--acid)' : 'var(--ink2)', 'middle')
+      + (q.n ? _szNeben(X + w / 2, y(q) + 40, `${_spZahl(q.s)} von ${_spZahl(q.n)}`, 'middle') : ''); }).join(''),
     ord.map((k, i) => { const an = l[k].id === d.pid, gr = an ? 62 : 54; return [l[k].id, x0 + b * (i + .5), y(l[k]) - gr / 2, gr, 'ins']; }));
 }
 // Der beste Partner: der beste am nächsten, die anderen weiter draußen.
 function _szUmlaufbahn(d){
   if(!d || !d.liste || !d.liste.length) return '';
-  const best = d.liste.find(q => q.id === d.mit) || d.liste[0], rest = d.liste.filter(q => q !== best).slice(0, 4), ort = [[250, 32], [274, 96], [314, 46], [338, 104]];
-  return _szene('bahnen', [13, 130], `<g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.2">${[112, 188, 230, 276].map(r => `<circle cx="64" cy="62" r="${r}"/>`).join('')}</g>` + _szSchein(120, 62, 110, 'A')
-    + `<path class="sz-strahlband" d="M104 62H140" stroke="var(--acid)" stroke-width="3" stroke-linecap="round"/>` + _szT(176, 121, 28, _spZahl(best.q) + ' %', 'var(--acid)', 'middle'),
+  const best = d.liste.find(q => q.id === d.mit) || d.liste[0], rest = d.liste.filter(q => q !== best).slice(0, 4), ort = [[250, 30], [276, 90], [314, 42], [336, 96]];
+  return _szene('bahnen', [13, 132], `<g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1.2">${[112, 188, 230, 276].map(r => `<circle cx="64" cy="62" r="${r}"/>`).join('')}</g>` + _szSchein(120, 62, 110, 'A')
+    + `<path class="sz-strahlband" d="M104 62H140" stroke="var(--acid)" stroke-width="3" stroke-linecap="round"/>` + _szZE(176, 121, 28, _spZahl(best.q) + ' %', best.n ? `${_spZahl(best.s)} von ${_spZahl(best.n)}` : '', 'var(--acid)', 'middle')
+    + rest.map((q, i) => _szNeben(ort[i][0], ort[i][1] + 28.5, _spZahl(q.q) + ' %', 'middle')).join(''),
     [[d.pid, 64, 62, 88, 'ins'], [best.id, 176, 62, 68, 'ins']].concat(rest.map((q, i) => [q.id, ort[i][0], ort[i][1], 28, 'aus'])));
 }
 
@@ -472,6 +489,7 @@ function _szPuzzle(d){
     + `<path class="sz-von-r" d="M302 12H184V36C196 30 214 38 214 58S196 86 184 80V104H302Q312 104 312 94V22Q312 12 302 12Z" fill="url(#szBS)" stroke="var(--ink2)" stroke-opacity=".5" stroke-width="2"/>`
     + (n > 1 ? _szZE(180, 129, 24, `${_spZahl(n)}.`, 'Versuch', 'var(--acid)', 'middle') : ''), [[d.A, 104, 58, 78, 'ins'], [d.B, 264, 58, 78, 'ins']]);
 }
+const _szVon = d => d.p ? `von ${_spZahl(d.p)} gewonnen` : 'Siege';
 // Die Chemie als Doppelstrang: jede gemeinsame Partie eine Sprosse.
 function _szStrang(d){
   const l = (d.folge || []).slice(-18), n = l.length;
@@ -479,7 +497,7 @@ function _szStrang(d){
   const Y = (x, s) => 56 + s * 26 * Math.sin((x - 86) / 188 * Math.PI * 3), z = _spZahl(d.s);
   const strang = s => `<path class="sz-linie" pathLength="1" d="${_szPfad(Array.from({length:37}, (_, i) => { const x = 86 + 188 * i / 36; return [x, Y(x, s)]; }))}" stroke="var(--${s > 0 ? 'acid' : 'ink2'})" stroke-opacity="${s > 0 ? 1 : .55}"/>`;
   return _szene('strang', [14, 127], _szSchein(180, 56, 120, 'A') + l.map((w, i) => { const x = 86 + 188 * (i + .5) / n; return `<path class="sz-sprosse" style="--i:${i}" d="M${_sz1(x)} ${_sz1(Y(x, 1))}V${_sz1(Y(x, -1))}" stroke="${w ? 'var(--acid)' : 'var(--red)'}" stroke-opacity="${w ? .45 : .6}"/>`; }).join('')
-    + strang(-1) + strang(1) + _szZE(180, 116, 30, z, 'Siege', 'var(--acid)', 'middle'), [[d.A, 44, 60, 78, 'ins'], [d.B, 316, 60, 78, 'ins']]);
+    + strang(-1) + strang(1) + _szZE(180, 116, 30, z, _szVon(d), 'var(--acid)', 'middle'), [[d.A, 44, 60, 78, 'ins'], [d.B, 316, 60, 78, 'ins']]);
 }
 // Die Lichterkette: jede gemeinsame Partie ein Punkt, Siege leuchten.
 function _szLichter(d){
@@ -488,7 +506,7 @@ function _szLichter(d){
   const P = t => [82 + 196 * t, 34 + 4 * 32 * t * (1 - t)];
   return _szene('lichter', [10, 124], `<path d="${_szPfad(Array.from({length:17}, (_, i) => P(i / 16)))}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.6"/>`
     + l.map((w, i) => { const [x, y] = P((i + .7) / (n + .4)), j = i === n - 1; return `<g class="sz-lampe" style="--i:${i}">${w ? _szSchein(x, y, j ? 26 : 17, j ? 'A' : 'G') : ''}<circle cx="${_sz1(x)}" cy="${_sz1(y)}" r="${j ? 7 : 5}" fill="${w ? `var(--${j ? 'acid' : 'gold'})` : 'var(--surface3)'}"/></g>`; }).join('')
-    + _szZE(180, 113, 30, z, 'Siege', 'var(--gold)', 'middle'), [[d.A, 42, 56, 76, 'ins'], [d.B, 318, 56, 76, 'ins']]);
+    + _szZE(180, 113, 30, z, _szVon(d), 'var(--gold)', 'middle'), [[d.A, 42, 56, 76, 'ins'], [d.B, 318, 56, 76, 'ins']]);
 }
 
 // ── Einer fällt auf ──────────────────────────────────────────────────
@@ -502,13 +520,15 @@ function _szSeil(d){
       + _szT(X[i], 126, 22, `<tspan fill="var(--acid)">${_spZahl(r.w)}</tspan><tspan fill="var(--muted)">:${_spZahl(r.l)}</tspan>`, 'var(--ink)', 'middle')).join(''), l.map((r, i) => [r.id, X[i], Y(X[i]) - 34, 68, 'ins']));
 }
 // Wie selten ein Ergebnis ist: alle als Fenster einer Front, eins leuchtet.
+// Unter jedem Fenster steht das Ergebnis, darüber, wie oft es vorkam: hell
+// war nur eins beschriftet, und die anderen sagten nichts.
 function _szFront(d){
   const l = _szFrontListe(d), n = l.length, mx = Math.max(1, ...l.map(x => x.n)), b = 328 / Math.max(1, n), ix = l.findIndex(x => x.an);
   if(ix < 0) return '';
-  const H = x => 10 + 54 * x.n / mx, X = i => 16 + b * i, Y = 108, gr = 26;
-  const tx = Math.max(44, Math.min(316, X(ix) + b / 2));
-  return _szene('front', [8, 116], _szSchein(X(ix) + b / 2, Y - H(l[ix]), 74, 'A') + l.map((x, i) => `<rect class="sz-hoch" style="--i:${i}" x="${_sz1(X(i) + 3)}" y="${_sz1(Y - H(x))}" width="${_sz1(b - 6)}" height="${_sz1(H(x) + 10)}" rx="4" fill="${x.an ? 'var(--acid)' : 'url(#szBS)'}"/>`).join('')
-    + _szT(tx, Y - Math.max(...l.slice(Math.max(0, ix - 1), ix + 2).map(H)) - 9, gr, esc(l[ix].t), 'var(--acid)', 'middle'));
+  const H = x => 8 + 50 * x.n / mx, X = i => 16 + b * i, Y = 100;
+  const oben = (x, i) => { const z = _spZahl(x.n), br = _szB(z, 1), gr = Math.min(x.an ? 24 : 12, (b + (x.an ? 6 : -3)) / br); return _szT(X(i) + b / 2, Y - H(x) - 5, gr, z, x.an ? 'var(--acid)' : 'var(--ink2)', 'middle'); };
+  const unten = (x, i) => { const t = x.t || 'andere'; return _szT(X(i) + b / 2, Y + 15, x.an ? 13.5 : 12, esc(t), x.an ? 'var(--acid)' : 'var(--ink2)', 'middle', 'sz-e'); };
+  return _szene('front', [12, 123], _szSchein(X(ix) + b / 2, Y - H(l[ix]), 74, 'A') + l.map((x, i) => `<rect class="sz-hoch" style="--i:${i}" x="${_sz1(X(i) + 3)}" y="${_sz1(Y - H(x))}" width="${_sz1(b - 6)}" height="${_sz1(H(x))}" rx="4" fill="${x.an ? 'var(--acid)' : 'url(#szBS)'}"/>${oben(x, i)}${unten(x, i)}`).join(''));
 }
 // Klein gegen Groß: die Wippe. Oben sitzt, wer leichter war und gewann.
 function _szWippe(d, kopf){
@@ -553,13 +573,18 @@ function _szUhr(d){
     + _szT(174, 62, 50, z, 'var(--acid)') + _szE(177, 83, SZ_UHR_WORT), (d.W || []).slice(0, 2).map((id, i) => [id, 290 + i * 40, 100, 36, '']));
 }
 const SZ_UHR_WORT = 'Partie des Tages';
+// Unter jedem Platz steht, wie oft jemand sonst dort steht.
+function _szRolleTeil(d, x, wort, heute){
+  const q = d.alle ? Math.round(100 * d.dort / d.alle) : null, t = q == null ? wort : `${wort} ${_spZahl(heute ? q : 100 - q)} %`;
+  return heute ? _szE(x, 119, t, 'middle') : _szT(x, 119, 13.6, t, 'var(--muted)', 'middle', 'sz-e');
+}
 // Heute an der anderen Stange: der gewohnte Platz ist leer.
 function _szRolle(d){
   const st = d.r === 'atk', von = st ? 92 : 268, nach = st ? 268 : 92, s = st ? 1 : -1;
   return _szene('rolle', [2, 124], `<path d="M16 10H344V102H16Z" fill="url(#szTi)" stroke="var(--line2)" stroke-width="1.8"/><path d="M180 10V102" stroke="#fff" stroke-opacity=".14" stroke-width="1.6"/><circle cx="180" cy="56" r="20" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.6"/>`
     + [44, 134, 226, 316].map(x => `<path d="M${x} 6V106" stroke="var(--ink2)" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round"/>`).join('') + _szSchein(nach, 56, 72, 'A')
     + `<circle cx="${von}" cy="56" r="23" fill="var(--buehne)" fill-opacity=".6" stroke="var(--ink2)" stroke-opacity=".5" stroke-width="1.8" stroke-dasharray="4 5"/><path class="sz-zug" pathLength="1" d="M${von + s * 18} 38C${von + s * 48} 14 ${nach - s * 66} 12 ${nach - s * 38} 34" stroke="url(#${st ? 'szAz' : 'szAzr'})"/>`
-    + _szE(nach, 119, st ? 'Sturm' : 'Abwehr', 'middle'), [[d.pid, nach, 56, 76, 'ins']]);
+    + _szRolleTeil(d, nach, st ? 'Sturm' : 'Abwehr', true) + _szRolleTeil(d, von, st ? 'Abwehr' : 'Sturm'), [[d.pid, nach, 56, 76, 'ins']]);
 }
 
 // ── Welche Szene zu welchem Anlass gehört ────────────────────────────
@@ -587,41 +612,53 @@ const SP_FUSS_ART = {
 // [was es zeigt, wie man es liest], je Zeichnung eine Zeile. Die Schlagzeile
 // und die Zeile darüber sagen, was los war; hier steht nur, was gezeichnet
 // ist. Kein Fuß ohne Eintrag: `tests/rueckblick` geht die Tafel durch.
+// WEN ER MEINT [§C33]: ein Ereignis steht oft nur im Fuß, ohne Zeile darüber.
+// Unter „Henry holt den 8. Sieg" stand „Elo an diesem Tag, +85", und die 85
+// gehörten Leon; „Auszeichnung" sagte nicht, welche. Ein Fuß über eine
+// Person, ein Duo oder ein Paar von Gegnern nennt sie, eine Medaille ihren
+// Namen. Fehlt jemand im Bestand, bleibt die Aufschrift ohne Namen.
+const _szDa = (...ids) => ids.every(id => id && pmap()[id]);
+const _szVonWem = (id, t) => _szDa(id) ? `${t} von ${_spName(id)}` : t;
+const _szZwei = (a, b, wort, sonst) => _szDa(a, b) ? `${_spName(a)} ${wort} ${_spName(b)}` : sonst;
 const _szMonat = sid => sid ? String(seasonLabel(sid)).split(' ')[0] : '';
 const _szSerieMass = d => !d.liga ? '' : d.laenge >= d.liga ? 'Rekord der Liga' : `Rekord der Liga: ${_spZahl(d.liga)}`;
 const _szZeit = z => `${String(Math.floor(z / 60) % 24).padStart(2, '0')}:${String(z % 60).padStart(2, '0')}`;
+// Wie viele Partien die Linie eines Tages zeigt; ihr erster Punkt ist die Null.
+const _szTagN = d => { const n = (d.verlauf || []).length - 1; return n > 0 ? `${_spZahl(n)} ${n === 1 ? 'Partie' : 'Partien'}` : ''; };
 const SP_FUSS_TITEL = {
-  spitze:() => ['Saison-Rangliste', 'nach dieser Partie'],
+  spitze:d => { const neu = (d.zeilen || []).find(z => z.q === 1); return neu && _szDa(neu.id) ? [`${_spName(neu.id)} ${neu.p > 1 ? 'neu ' : ''}auf Platz 1`, 'Saison-Rangliste'] : ['Saison-Rangliste']; },
   rang:() => ['Saison-Rangliste', 'nach dieser Partie'],
   ueberholt:() => ['Saison-Rangliste', 'vor und nach dieser Partie'],
   gipfel:() => ['Saison-Rangliste', 'vor dieser Partie'],
-  serie:d => ['Laufende Serie', _szSerieMass(d)],
-  riss:() => ['Gerissene Serie', 'Siege in Folge'],
-  teamserie:() => ['Laufende Serie als Duo'],
+  serie:d => [_szVonWem(d.pid, 'Serie'), _szSerieMass(d)],
+  riss:d => [_szDa(d.opfer) ? `Serie von ${_spName(d.opfer)} gerissen` : 'Gerissene Serie', 'Siege in Folge'],
+  teamserie:d => [_szDa(d.A, d.B) ? `Serie von ${_spNl([d.A, d.B])}` : 'Laufende Serie als Duo', d.w ? `${_spZahl(d.w)} von ${_spZahl(d.w + (d.l || 0))} gewonnen` : ''],
   duoserie:() => ['Duo gegen Duo', 'jüngste Partie rechts'],
-  wende:d => d.art === 'domino' ? ['Niederlagen vor dem Sieg', _spZahl(d.n)] : ['Elo der letzten Partien', 'diese Partie rechts'],
-  duell:() => ['Direkter Vergleich', 'Siege, jüngstes Duell rechts'],
-  kippt:() => ['Direkter Vergleich', 'Siege im Verlauf'],
-  gegner:d => d.fluch && d.art !== 'anteil' ? ['Niederlagen vor dem Sieg', _spZahl(d.fluch)]
-    : ['Letzte Duelle', d.ab ? 'jüngstes rechts' : 'jüngstes links'],
+  wende:d => d.art === 'domino' ? [_szDa(d.pid) ? `${_spName(d.pid)} vor diesem Sieg` : 'Vor diesem Sieg', `${_spZahl(d.n)} Niederlagen in Folge`] : [_szVonWem(d.pid, 'Elo'), d.n ? `nach ${_spZahl(d.n)} Niederlagen in Folge` : ''],
+  duell:d => [_szZwei(d.A, d.B, 'gegen', 'Direkter Vergleich'), 'Höhe: Abstand in Toren'],
+  kippt:d => [_szZwei(d.w, d.l, 'gegen', 'Direkter Vergleich'), 'Siege im Verlauf'],
+  gegner:d => d.fluch && d.art !== 'anteil' ? [_szZwei(d.w, d.l, 'schlägt', 'Der erste Sieg'), `nach ${_spZahl(d.fluch)} Niederlagen in Folge`]
+    : [_szZwei(d.w, d.l, 'gegen', 'Letzte Duelle'), d.ab ? 'jüngstes Duell rechts' : 'jüngstes Duell links'],
   revanche:() => ['Tore Vorsprung', 'letztes Duell und dieses'],
-  plus:() => ['Elo an diesem Tag', 'Partie für Partie'],
-  hoehe:() => ['Elo an diesem Tag', 'Partie für Partie'],
-  monatsbest:d => [`Elo-Stand${d.sid ? ' im ' + _szMonat(d.sid) : ''}`, 'Partie für Partie'],
-  halb:d => [`Siegquote${d.sid ? ' im ' + _szMonat(d.sid) : ''}`],
-  hoch:() => ['Höchster Elo-Stand', 'Partie für Partie'],
-  medaille:d => ['Auszeichnung', d.klasse === 'legendary' ? 'Legendär' : d.klasse === 'rare' ? 'Selten' : ''],
-  marken:() => ['Runde Zahl', 'in der Laufbahn'],
-  zaehlwerk:d => ['Runde Zahl', d.wer ? 'in der Laufbahn' : 'der Liga'],
-  woche:() => ['Siegquote der Woche'],
-  partner:() => ['Bester Partner', 'Siegquote zusammen'],
-  premiere:() => ['Erster gemeinsamer Sieg'],
-  chemie:() => ['Gemeinsame Partien', 'jüngste rechts'],
+  plus:d => [_szVonWem(d.pid, 'Elo') + ' an diesem Tag', _szTagN(d)],
+  hoehe:d => [_szVonWem(d.pid, 'Elo') + ' an diesem Tag', _szTagN(d)],
+  monatsbest:d => [`${_szVonWem(d.pid, 'Elo')}${d.sid ? ' im ' + _szMonat(d.sid) : ''}`, (d.verlauf || []).length > 1 ? `davor ${_szElo(d.verlauf[d.verlauf.length - 2])}` : ''],
+  halb:d => { const n = (d.verlauf || []).length; return [`${_szVonWem(d.pid, 'Siegquote')}${d.sid ? ' im ' + _szMonat(d.sid) : ''}`, n > 1 ? `${_spZahl(Math.round(n / 2))} von ${_spZahl(n)} Partien` : '']; },
+  hoch:d => [_szVonWem(d.pid, 'Höchster Elo-Stand'), d.alt != null ? `zuvor ${_szElo(d.alt)}${d.monat ? ' im ' + d.monat : ''}` : 'Partie für Partie'],
+  medaille:d => { const k = (d.traeger || []).length, n = (d.ids || []).length;
+    const wer = _szMedLeute(d).map(x => x.pid);
+    return [(d.name || 'Auszeichnung') + (wer.length && wer.length < 3 ? ` für ${_spNl(wer)}` : ''), [d.klasse === 'legendary' ? 'Legendär' : d.klasse === 'rare' ? 'Selten' : '', k && n >= k ? `${_spZahl(k)} von ${_spZahl(n)} ${k === 1 ? 'trägt' : 'tragen'} sie` : ''].filter(Boolean).join(', ')]; },
+  marken:d => { const l = _szMarkenListe(d); return [l.length === 1 ? `Runde Zahl für ${_spName(l[0].pid)}` : 'Runde Zahl', 'in der Laufbahn']; },
+  zaehlwerk:d => [_szDa(d.wer) ? `Runde Zahl für ${_spName(d.wer)}` : 'Runde Zahl', d.wer ? 'in der Laufbahn' : 'der Liga'],
+  woche:d => _szDa(d.pid) ? [`${_spName(d.pid)} vorn in dieser Woche`, 'Siegquote'] : ['Siegquote der Woche'],
+  partner:d => [_szVonWem(d.pid, 'Bester Partner'), 'Siegquote zusammen'],
+  premiere:d => _szDa(d.A, d.B) ? [_spNl([d.A, d.B]), 'erster gemeinsamer Sieg'] : ['Erster gemeinsamer Sieg'],
+  chemie:d => [_szZwei(d.A, d.B, 'mit', 'Gemeinsame Partien'), 'jüngste Partie rechts'],
   nerven:() => ['Ein Tor Unterschied', 'Siege : Niederlagen'],
   verteilung:() => ['Ergebnisse der Liga', 'wie oft bisher'],
   aussenseiter:() => ['Siegchance vor dieser Partie'],
-  rolle:d => ['Ungewohnte Position', d.r === 'atk' ? 'sonst Abwehr' : 'sonst Sturm'],
-  rueckkehr:() => ['Erste Partie nach der Pause'],
-  tagesring:() => ['Siege an diesem Tag', 'Partie für Partie'],
+  rolle:d => [_szDa(d.pid) ? `${_spName(d.pid)} auf ungewohnter Position` : 'Ungewohnte Position', d.alle ? 'Anteil bisher' : d.r === 'atk' ? 'sonst Abwehr' : 'sonst Sturm'],
+  rueckkehr:d => [`${_szVonWem(d.id, 'Erste Partie')} nach der Pause`],
+  tagesring:d => [`${_szVonWem(d.id, 'Siege')} an diesem Tag`],
   uhr:d => ['Partien an diesem Tag', (d.zeiten || []).length > 1 ? `${_szZeit(d.zeiten[0])} bis ${_szZeit(d.zeiten[d.zeiten.length - 1])}` : '']
 };

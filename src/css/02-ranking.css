@@ -60,12 +60,13 @@
      Blockelement: die Initialen klebten oben links und wurden abgeschnitten. */
   .av{display:inline-grid;place-items:center;flex-shrink:0;line-height:1;overflow:hidden;
     font-family:'Archivo Black',sans-serif;color:var(--bg);text-transform:none;vertical-align:middle;
-    /* Ohne `--av` ist jede der drei Angaben ungültig und fällt weg — dann
-       misst der Behälter, wie bisher. */
-    width:var(--av);height:var(--av);border-radius:50%;
+    /* Ein Gesicht ohne `--av` hat trotzdem eine Größe. Ohne Rückfall war
+       jede der drei Angaben ungültig, die Breite damit `auto`, und ein
+       Raster zog das Gesicht über die ganze Zeile. */
+    width:var(--av,24px);height:var(--av,24px);border-radius:50%;
     /* Nie unter 8 px: in den kleinsten Kreisen waren die Initialen nur
        noch ein Fleck. */
-    font-size:max(8px,calc(var(--av) * .36))}
+    font-size:max(8px,calc(var(--av,24px) * .36))}
   .rrow .av{--av:40px}
   .duo-av{display:inline-flex;flex-shrink:0;gap:var(--duo)}
   /* Emoji-Avatar: grauer Grund mit Glanz, darauf das Emoji. Glanz und Grund

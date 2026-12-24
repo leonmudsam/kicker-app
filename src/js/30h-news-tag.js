@@ -15,12 +15,12 @@ function _szWappen(id, x, y, h, px){
   const p = pmap()[id];
   return p ? `<span class="sz-w" style="${_szOrt(x, y, h, px)}">${avHtml(p, '', {ins:true, px, feuer:0})}</span>` : '';
 }
-const _szVz = (v, x, y, gr, an, gold) => _szT(x, y, gr, _spVz(v), v < 0 ? 'var(--red)' : _szF(gold ? 'G' : 'A'), an);
 // Der wievielte Spieltag der Liga es ist. Daran hängt, welche Fassung dran
 // ist: morgen eine andere, aber für denselben Tag immer dieselbe.
 function _spTagNr(tag){ return [..._spFormBasis().tage.keys()].filter(k => k <= tag).length; }
 function _spMitspieler(m, pid){ return (_spSeite(m, pid) === 'A' ? [m.a1, m.a2] : [m.b1, m.b2]).find(x => x !== pid); }
 
+const _tagElo = (d, x, y, gr, an) => _szZE(x, y, _sz1(gr), _spVz(d.elo), 'Elo', d.elo < 0 ? 'var(--red)' : 'var(--acid)', an);
 // ── Der Spieler des Tages ────────────────────────────────────────────
 // Der Weg: die Elo des Tages Partie für Partie, am Ende steht er selbst.
 // Die Fläche läuft bis an den Rand: am letzten Punkt endete sie mit einer
@@ -31,7 +31,7 @@ function _tagWeg(d){
   const ye = Y(pkt[n - 1].e), yw = Math.max(50, Math.min(86, ye)), auf = d.elo >= 0;
   return _szene('tagweg sp-kopf', [2, 137], _szSchein(300, yw, 100, 'G') + `<path d="${linie}L294 ${_sz1(yw)}H${360 + SZ_RAND}V140H20Z" fill="url(#szFG)"/><path class="sz-linie" pathLength="1" d="${linie}L294 ${_sz1(yw)}" stroke="var(--gold)"/>`
     + d.partien.map((p, i) => `<circle class="sz-funke" style="--i:${i}" cx="${_sz1(P[i + 1][0])}" cy="${_sz1(P[i + 1][1])}" r="${n > 14 ? 3 : 4.5}" fill="${p.w ? 'var(--acid)' : 'var(--red)'}" stroke="var(--buehne)" stroke-width="2"/>`).join('')
-    + (auf || P[Math.min(n - 1, 2)][1] > 84 ? _szVz(d.elo, 20, 42, 42) : _szVz(d.elo, 20, 128, 38)), [[d.pid, 304, yw, 88, 'ins']]);
+    + (auf || P[Math.min(n - 1, 2)][1] > 84 ? _tagElo(d, 20, 42, 42) : _tagElo(d, 20, 128, 38)), [[d.pid, 304, yw, 88, 'ins']]);
 }
 // Die Partien als Säulen: nach oben gewonnen, nach unten verloren.
 function _tagSaeulen(d){
@@ -39,14 +39,14 @@ function _tagSaeulen(d){
   const y0 = !ab ? 118 : !auf ? 30 : 84, H = v => Math.max(5, (v >= 0 ? (ab ? 62 : 90) : (auf ? 38 : 82)) * Math.abs(v) / mx), b = Math.min(34, 206 / n), x0 = 244 - b * n / 2;
   return _szene('tagsaeulen sp-kopf', [2, 137], _szSchein(62, 52, 100, 'G') + `<path d="M138 ${y0}H350" stroke="#fff" stroke-opacity=".16" stroke-width="1.4"/>`
     + p.map((x, i) => { const g = H(x.d), w = x.d >= 0; return `<rect class="sz-hoch${w ? '' : ' um'}" style="--i:${i}" x="${_sz1(x0 + i * b + b * .14)}" y="${_sz1(w ? y0 - g : y0)}" width="${_sz1(b * .72)}" height="${_sz1(g)}" rx="${_sz1(Math.min(4, b * .16))}" fill="var(--${w ? 'acid' : 'red'})"/>`; }).join('')
-    + _szVz(d.elo, 62, 127, 30, 'middle'), [[d.pid, 62, 52, 92, 'ins']]);
+    + _tagElo(d, 62, 127, 28, 'middle'), [[d.pid, 62, 52, 92, 'ins']]);
 }
 // Der Ring: jede Partie ein Stück um ihn herum.
 function _tagRing(d){
   const p = d.partien, n = p.length, r = 58, um = 2 * Math.PI * r, l = n > 1 ? Math.min(6, um / n * .3) : 0;
   return _szene('tagring sp-kopf', [2, 137], _szSchein(92, 68, 104, 'G')
     + p.map((x, i) => `<circle class="sz-segment" style="--i:${i}" cx="92" cy="68" r="${r}" fill="none" stroke="var(--${x.w ? 'acid' : 'red'})" stroke-width="5.500" stroke-dasharray="${_sz1(um / n - l)} ${_sz1(um)}" transform="rotate(${_sz1(i * 360 / n - 90)} 92 68)"/>`).join('')
-    + _szVz(d.elo, 262, 86, Math.min(52, 150 / _szB(_spVz(d.elo), 1)), 'middle'), [[d.pid, 92, 68, 92, 'ins']]);
+    + _tagElo(d, 262, 86, Math.min(52, 150 / _szB(_spVz(d.elo), 1)), 'middle'), [[d.pid, 92, 68, 92, 'ins']]);
 }
 const SP_TAG_ART = [_tagWeg, _tagSaeulen, _tagRing];
 function _spTagBild(d){
