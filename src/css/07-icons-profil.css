@@ -500,6 +500,16 @@
 
   /* Vier Chips mit Anzahl, nicht elf Rubriken. Wer liest, will vorher sehen,
      ob sich das Tippen lohnt. */
+  /* Der Pfeil zur ältesten ungelesenen Story: klebt unten in der Mitte und
+     nimmt keinen Platz in der Liste. Ohne Glas: darunter bewegt sich der Feed,
+     und eine Unschärfe rechnete jedes Bild davon neu. */
+  .nf-weiter{position:sticky;bottom:calc(6px - 26px);height:0;z-index:7;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
+  .nf-weiter button{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line2);background:var(--surface2);color:var(--acid);
+    box-shadow:0 10px 26px -8px rgba(0,0,0,.9);opacity:0;transform:translateY(14px);transition:opacity .22s,transform .28s cubic-bezier(.2,.9,.3,1);cursor:pointer;visibility:hidden}
+  .nf-weiter button.da{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+  .nf-weiter button:active{transform:scale(.94)}
+  .nf-weiter svg{width:22px;height:22px;transform:rotate(90deg);transition:transform .25s}
+  .nf-weiter .auf svg{transform:rotate(-90deg)}
   .nf-chips{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:8px 0 12px;margin-top:-8px;
     -ms-overflow-style:none;scrollbar-width:none}
   .nf-chips::-webkit-scrollbar{display:none}
@@ -744,24 +754,24 @@
      zehn Farben untereinander waren ein Farbverlauf ohne Aussage. Das Band
      ist LEISE: es sagt, woher die Nachricht kommt, und ueberlaesst der
      Schlagzeile den Platz. */
-  .nf-top{display:flex;align-items:center;gap:8px;padding:10px 14px}
+  .nf-top{display:flex;align-items:center;gap:8px;padding:7px 14px}
   .nf-rub{display:inline-flex;align-items:center;gap:6px;min-width:0;
     font-family:'Sometype Mono',monospace;font-size:9px;font-weight:700;
     letter-spacing:.17em;color:var(--story,var(--muted));line-height:1}
   /* Das Zeichen sitzt in einer eigenen Kachel, wie eine Rubrikmarke in einer
      Zeitung. Frei stehend war es ein Strich von elf Pixeln neben der Schrift
      und von ihr kaum zu unterscheiden. */
-  .nf-rub i{width:24px;height:24px;border-radius:var(--r-chip);flex:0 0 auto;display:grid;
+  .nf-rub i{width:22px;height:22px;border-radius:var(--r-chip);flex:0 0 auto;display:grid;
     place-items:center;background:rgba(var(--story-rgb,185,196,189),.13)}
   .nf-rub svg{width:14px;height:14px;flex-shrink:0;fill:none;stroke:currentColor;
     stroke-linecap:round;stroke-linejoin:round}
   .nf-rub b{font-size:9px;font-weight:700;overflow:hidden;text-overflow:ellipsis;
     white-space:nowrap;letter-spacing:.17em}
-  .nf-gr{display:grid;grid-template-columns:1fr;gap:12px;padding:14px 14px 15px;align-items:start}
+  .nf-gr{display:grid;grid-template-columns:1fr;gap:12px;padding:10px 14px 11px;align-items:start}
   /* Ohne Bild folgt der Satz gleich auf den Kopf: dessen Polster reicht. */
   .nf-top + .nf-gr{padding-top:2px}
   /* Bei Breaking ist der Kopf ausgeblendet, und darüber steht das Band. */
-  .nf-brk .nf-top + .nf-gr{padding-top:14px}
+  .nf-brk .nf-top + .nf-gr{padding-top:12px}
   .nf-gr.mit-l{grid-template-columns:auto minmax(0,1fr)}
   .nf-gr-l{display:flex;align-items:center;gap:6px;padding-top:1px}
   /* Ein Wert UND ein Bild standen nebeneinander, und die Spalte war damit so
@@ -898,8 +908,8 @@
   .nf-wl{padding:0 14px 6px}
   /* Die Wertung, darunter wer sie holte, rechts der Wert. In einer Zeile
      brach „Maxi und Leo" neben „Größte Überraschung" in drei Zeilen. */
-  .nf-wl-z{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:1px;
-    padding:9px 0;border-top:1px solid var(--line2);font-size:12px}
+  .nf-wl-z{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:0;
+    padding:6px 0;border-top:1px solid var(--line2);font-size:12px}
   /* Das Zeichen der Wertung. Gold nur beim Spieler der Woche — die übrigen
      sind Metall [§C25]. */
   .nf-wl-i{grid-row:1 / span 2;width:24px;height:24px;border-radius:var(--r-chip);display:grid;place-items:center;
@@ -927,7 +937,7 @@
      umbrechen. */
   /* Die Trennlinie steht zwischen den Zeilen und so breit wie der Satz: von
      Rand zu Rand schnitt sie die Karte in Scheiben. */
-  .nf-sam-z{display:flex;align-items:center;gap:10px;padding:9px 0;
+  .nf-sam-z{display:flex;align-items:center;gap:10px;padding:6px 0;
     border-top:1px solid var(--line2);font-size:12px;line-height:1.4;color:var(--ink2);
     min-width:0}
   /* Die Zeile bricht um, statt mit „…" zu enden: „Leon und Maxi brechen
@@ -1023,7 +1033,7 @@
      lesen koennen. Mit 6 px Luft und `--faint` endete sie gerendert 1 px
      ueber der Kartenkante, und die Ecke von 14 px schnitt sie an: „und 13
      weitere" sah aus wie ein Darstellungsfehler. */
-  .nf-sam-m{padding:9px 0 8px;font-size:11.5px;color:var(--muted);
+  .nf-sam-m{padding:6px 0 5px;font-size:11.5px;color:var(--muted);
     border-top:1px solid var(--line2)}
   /* Die Überschrift dieser Zeilen auf der Karte des Tages: leise wie die
      Aufschrift einer Ehrung, in Metall — sie ordnet ein [§C25]. */
@@ -1087,7 +1097,6 @@
      einer noch zwei Gegner. */
   .nf-fakt-duo,.nd-fakt-duo{--story:#c094ab;--story-rgb:192,148,171}
   /* Die Saison: ein Hauch Sand, nie das Gold eines Titels [§C25]. */
-  .nf-fakt-saison,.nd-fakt-saison{--story:#bfb083;--story-rgb:191,176,131}
 
   /* ── Winkel und fette Akzente ─────────────────────────────────────
      Ein Winkel sagt, dass die Karte sich öffnet, und im Satz stehen

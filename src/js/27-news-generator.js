@@ -206,74 +206,13 @@ function _buildStories(){
     }
   } catch(e){ /* defensiv */ }
 
-  // ── 2. Saisonstart: die erste belastbare Tabelle ───────────────────
-  // Die Karte stand einmal an den ersten drei Tagen einer Saison und sagte
-  // „alle starten bei 1000 Elo" — eine Bauanleitung, keine Nachricht. Vor
-  // allem aber war sie das kleinste Problem: nach jedem Monatswechsel machte
-  // die erste Partie ihren Sieger zum Tabellenfuehrer, und daraus entstand
-  // eine Kette von Breaking-Karten ueber eine Tabelle, die es noch nicht gab.
-  //
-  // Es gibt deshalb genau EINE Karte je Saison, und sie kommt, sobald die
-  // Rangliste belastbar ist [§11.0e]: genug Partien UND genug Spieler, die
-  // wirklich dabei waren. Sie nennt den Stand, den sie freigibt — bis dahin
-  // steht ueber die Tabelle nichts im Feed.
-  try {
-    const sid = currentSeason().id;
-    // Die Karte steht an der Partie, die die Tabelle freigegeben hat — und
-    // sie nennt den Stand DIESER Partie. Sie rechnete mit dem Stand von
-    // heute: gemessen stand am 04.08. „Martin führt mit 390 Elo, 11 vor Leon.
-    // Gewertet sind 107 Partien" — die Zahlen des 26.08., und sie wuchsen mit
-    // jeder Partie des Monats weiter, unter einem Datum, das stehen blieb.
-    const saison = matchesInSeason(sid).slice().sort((a, b) => mts(a) - mts(b));
-    let frei = {frei:false}, k = -1;
-    for(let i = STORY_RANG_MIN_PARTIEN - 1; i < saison.length; i++){
-      const f = _storyRangFrei(sid, mts(saison[i]));
-      if(f.frei){ frei = f; k = i; break; }
-    }
-    if(frei.frei){
-      // Der Elo-Stand nach der freigebenden Partie: der letzte Stand jedes
-      // Spielers aus der Elo-Bahn, bis dorthin [§11.0e].
-      const hm = getHistoryByMatchId();
-      const stand = {};
-      for(let i = 0; i <= k; i++){
-        const h = hm.get(saison[i].id);
-        if(h && h.eloAfter) Object.keys(h.eloAfter).forEach(pid => { stand[pid] = h.eloAfter[pid]; });
-      }
-      const rang = Object.keys(stand)
-        .filter(pid => sichtbar(pm[pid]))
-        .map(pid => ({pid, elo: Math.round(stand[pid])}))
-        .sort((a, b) => b.elo - a.elo);
-      if(rang.length >= 2){
-        const vor = rang[0].elo - rang[1].elo;
-        stories.push({
-          id: 'season_start_' + sid,
-          cat: 'season',
-          ic: 'saisonKal',
-          title: `${currentSeason().label} hat eine Tabelle`,
-          // Gleichauf oben führen beide: „Domi führt mit 45 Elo, gleichauf
-          // mit Niggo" stellte einen vor, den nur die Sortierung gewählt hatte.
-          desc: (vor === 0
-                ? `${nameOf(rang[0].pid)} und ${nameOf(rang[1].pid)} führen gemeinsam mit ${rang[0].elo} Elo. `
-                : `${nameOf(rang[0].pid)} führt mit ${rang[0].elo} Elo, ${_vorText(vor, nameOf(rang[1].pid))}. `)
-              + `Gewertet sind ${frei.partien} Partien und `
-              + `${frei.genug} Spieler mit mindestens vier Einsätzen.`,
-          // Der Zeitpunkt ist die Partie, die die Tabelle freigegeben hat,
-          // und nicht der Moment des Nachschlagens: eine Karte, die beim
-          // Oeffnen der App entsteht, traegt sonst den Zeitstempel des
-          // Lesers [§C33].
-          when: new Date(saison[k].created_at),
-          prio: STORY_PRIO.season_start,
-          dataRef: {type:'season_start', sid,
-                    leader:rang[0], second:rang[1], gap:vor,
-                    // Der Vorsprung als Bildzone: die Karte trug sonst nur
-                    // zwei Wappen und sagte vor dem Lesen nichts ueber die
-                    // Lage [§C27].
-                    vv:String(vor), vl:'Elo Vorsprung',
-                    partien:frei.partien, aktive:frei.genug, gebraucht:frei.gebraucht}
-        });
-      }
-    }
-  } catch(e){}
+  // ── 2. Der Saisonstart bleibt still ────────────────────────────────
+  // Nach jedem Monatswechsel machte die erste Partie ihren Sieger zum
+  // Tabellenführer, und daraus entstand eine Kette von Breaking-Karten. Seit
+  // `_storyRangFrei` [§11.0e] beginnen Storys über Plätze erst, wenn genug
+  // gespielt ist. Dass es so weit ist, meldete eine eigene Karte („August hat
+  // eine Tabelle"): niemand wusste, was sie bewirkt, und in der Rangliste
+  // ändert sich an dem Tag nichts. Die Regel greift, ohne es zu melden.
 
   // ── 3. Das Titelrennen eines Tages ─────────────────────────────────
   // Es gab eine Karte je Wechsel, und der Vergleich lief nur ueber die
@@ -1068,7 +1007,9 @@ function _buildStories(){
     const bilanz = {}, woche = {}, tagElo = {}, monat = {}, partner = {}, gesamt = {};
     // Für das Ende einer Pleitenserie und die Rückkehr: die Niederlagen in
     // Folge je Spieler und je Duo, der letzte Sieg, die letzte Partie.
-    const pleiten = {}, duoPleiten = {}, letzterSieg = {}, duoSieg = {}, zuletzt = {};
+    const pleiten = {}, duoPleiten = {}, letzterSieg = {}, duoSieg = {}, zuletzt = {}, zuletztNr = {};
+    // Der wievielte Spieltag der Liga es ist, für die Rückkehr (14).
+    let tagNr = 0, tagLetzter = '';
     const vz = v => mitVorz(Math.round(v));
     const quote = (s, n) => Math.round(100 * s / Math.max(1, n));
     // Die beste Siegquote der Woche, bei Gleichstand mehr Siege.
@@ -1237,6 +1178,7 @@ function _buildStories(){
       // (9) Der Tag: die Elo eines Siegers dreht ab der vierten Partie nach
       // einem Tief von −25 ins Plus, oder kommt zum ersten Mal über +75.
       const tg = tagKey(m.created_at);
+      if(tg !== tagLetzter){ tagLetzter = tg; tagNr++; }
       let tagFakt = null;
       W.concat(L).forEach(id => {
         const k = id + '|' + tg, l = tagElo[k] || (tagElo[k] = []);
@@ -1260,7 +1202,8 @@ function _buildStories(){
         when:zeit, prio:STORY_PRIO.tag_hoehe,
         dataRef:{type:'tag_hoehe', pid:tagFakt.id, elo:Math.round(tagFakt.elo), n:tagFakt.n, matchId:m.id, playerIds:[tagFakt.id]}});
       // (10) Der Monat: der größte Gewinn eines Siegers ab der achten Partie
-      // und mindestens 22 Elo, oder die Siegquote erreicht ab der fünfzehnten
+      // und mindestens 22 Elo, fünf mehr als davor (+41 nach +40 ist keine
+      // Nachricht), oder die Siegquote erreicht ab der fünfzehnten
       // Partie 50 % von unten. Der Monat ist die Saison der Partie.
       const sid = seasonOf(m.created_at).id;
       let monatFakt = null;
@@ -1275,7 +1218,7 @@ function _buildStories(){
         const halb = !z.halb && vor.n >= 14 && vor.s * 2 < vor.n && z.s * 2 >= z.n;
         if(halb) z.halb = true;
         if(!neu || monatFakt || !sieg || !zeig(id)) return;
-        if(z.n >= 8 && d >= 22 && d > vor.best)
+        if(z.n >= 8 && d >= 22 && Math.round(d) >= Math.round(vor.best) + 5)
           monatFakt = {art:'gewinn', id, elo:Math.round(d), vorher:Math.round(vor.best), n:z.n};
         else if(halb) monatFakt = {art:'halb', id, s:z.s, n:z.n};
       });
@@ -1344,7 +1287,9 @@ function _buildStories(){
           : `Es ist der erste gemeinsame Sieg, nach ${dn} gemeinsamen Partien.`,
         when:zeit, prio:STORY_PRIO.duo_pleiten_ende,
         dataRef:{type:'duo_pleiten_ende', a:W[0], b:W[1], n:dn, matchId:m.id, playerIds:W.slice()}});
-      // (14) Die Rückkehr: die erste Partie nach mindestens vierzehn Tagen.
+      // (14) Die Rückkehr: die erste Partie nach mindestens vierzehn Tagen, in
+      // denen die Liga an mindestens zwei Tagen ohne diesen Spieler spielte.
+      // Pausierte die ganze Liga, war niemand weg.
       // Sie stand nur als Zeichnung im Fuß („Zurück"), ohne Satz, und nur,
       // wenn der Fuß gerade sie wählte.
       const _seitEnde = (id, vor, t) => {
@@ -1353,7 +1298,7 @@ function _buildStories(){
       };
       W.concat(L).forEach(id => {
         const vor = zuletzt[id];
-        if(neu && vor && t - vor >= 14 * _dayMs && zeig(id)){
+        if(neu && vor && t - vor >= 14 * _dayMs && tagNr - zuletztNr[id] > 2 && zeig(id)){
           const tage = Math.floor((t - vor) / _dayMs), sieg = W.includes(id);
           neuSt.push({id:'rueckkehr_' + id + '_' + m.id, cat:'personal', ic:'doorReturn',
             title:sieg ? `${nameOf(id)} gewinnt nach ${tage} Tagen Pause` : `${nameOf(id)} spielt nach ${tage} Tagen wieder`,
@@ -1368,7 +1313,7 @@ function _buildStories(){
       L.forEach(id => { pleiten[id] = (pleiten[id] || 0) + 1; });
       duoPleiten[dkW] = 0; duoSieg[dkW] = t;
       duoPleiten[duo(L)] = (duoPleiten[duo(L)] || 0) + 1;
-      W.concat(L).forEach(id => { zuletzt[id] = t; });
+      W.concat(L).forEach(id => { zuletzt[id] = t; zuletztNr[id] = tagNr; });
     });
     neuSt.forEach(x => stories.push(x));
   } catch(e){ if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] partie', e); }
@@ -1561,10 +1506,11 @@ function _buildStories(){
           id: 'karriererueckkehr_' + p.id + '_' + tagKey(z.bis),
           cat: 'season', ic: 'doorReturn',
           title: `${p.name} setzt die Karriere fort`,
-          desc: (!n ? `Das Karriereende war am ${datumFmt(z.von, 'tmx')}`
+          // „am 02.11." trägt seinen Punkt schon (`tagImSatz`).
+          desc: `${!n ? `Das Karriereende war am ${tagImSatz(z.von)}`
             : `Seit dem Karriereende am ${datumFmt(z.von, 'tmx')} `
               + (n === 1 ? 'lief eine volle Saison' : `liefen ${_zahlwortDe(n)} volle Saisons`)
-              + ` ohne ${p.name}`) + `. ${karriereWirkungText(z.wirkung, p.id, false)}`.trimEnd(),
+              + ` ohne ${p.name}.`} ${karriereWirkungText(z.wirkung, p.id, false)}`.trimEnd(),
           when: new Date(z.bis),
           prio: STORY_PRIO.karriererueckkehr,
           dataRef: {type:'karriererueckkehr', pid:p.id, playerId:p.id, playerIds:[p.id], von:z.von, bis:z.bis, saisons:n,
@@ -1703,7 +1649,7 @@ function _buildStories(){
   // v9.5: voller Kalendertag „gestern" statt rollende 24 h — nur ein
   // abgeschlossener Tag liefert einen endgültigen „größten Verlust".
   try {
-    const losses = {};
+    const losses = {}, gespielt = {};
     for(let i = 0; i < matches.length; i++){
       const m = matches[i];
       const t = mts(m);
@@ -1712,6 +1658,7 @@ function _buildStories(){
       if(!hist || !hist.deltas) continue;
       for(const pid in hist.deltas){
         losses[pid] = (losses[pid] || 0) + hist.deltas[pid];
+        gespielt[pid] = (gespielt[pid] || 0) + 1;
       }
     }
     let worstPid = null, worstDelta = 0;
@@ -1719,7 +1666,11 @@ function _buildStories(){
       if(!sichtbar(pm[pid])) continue;
       if(losses[pid] < worstDelta){ worstDelta = losses[pid]; worstPid = pid; }
     }
-    if(worstPid && worstDelta <= -25){ // v8.8: -20→-25 — nur echte Pech-Tage
+    // Ein harter Tag kostet mindestens vierzig Elo in mindestens drei
+    // Partien. Ab 25 traf es fast jeden Spieltag jemanden: gemessen lag der
+    // größte Verlust eines gewöhnlichen Tages zwischen 20 und 45, und „Harter
+    // Tag" stand über 33 Elo.
+    if(worstPid && worstDelta <= -40 && gespielt[worstPid] >= 3){
       const delta = Math.round(worstDelta);
       stories.push({
         id: 'elo_swing_day_'+worstPid+'_'+_yesterdayKey,
@@ -1996,55 +1947,22 @@ function _buildStories(){
       const _best = winners.map(id => ({id, d: Math.round(dl[id] || 0)}))
         .filter(x => x.d > 0).sort((x, y) => y.d - x.d)[0] || null;
       const plus = _best ? _best.d : 0;
-      let art = 'normal', rang = 0, title = '', desc = '', ic = 'ball';
-      if(hoch === 10 && tief === 0){
-        art = 'zu_null'; rang = 10; ic = 'hundred';
-        title = `${wn} gewinnen ohne Gegentor`;
-        desc = `10:0 gegen ${ln}. Kein einziger Ball geht auf der anderen Seite rein.`;
-      } else if(chance >= CHANCE_SENSATION && chance < CHANCE_UPSET){
-        art = 'upset'; rang = 8; ic = 'giantSlayer';
-        title = `${wn} stürzen die Favoriten`;
-        desc = `Nur ${pct} % Siegchance vor dem Anpfiff, und trotzdem gewinnen die Außenseiter gegen ${ln}.`;
-      } else if(diff === 1 && tief >= 8){
-        art = 'krimi'; rang = 6; ic = 'thriller';
-        title = `${wn} retten ein ${hoch}:${tief} ins Ziel`;
-        desc = `Nur 1 Tor trennt beide Teams. ${ln} bleiben bis zum letzten Ball im Spiel.`;
-      } else if(diff >= 7){
-        art = 'kanter'; rang = 4; ic = 'thumbsUp';
-        title = `${wn} setzen ein klares Zeichen`;
-        desc = `${hoch}:${tief} gegen ${ln}. Mit ${diff} Toren Abstand ist das ein klarer Sieg.`;
-      } else if(diff === 2 && tief >= 8){
-        art = 'eng'; rang = 2; ic = 'thriller';
-        title = `${wn} entscheiden eine enge Partie`;
-        desc = `${ln} halten lange mit. Am Ende steht es ${hoch}:${tief}.`;
-      } else {
-        // Eine Partie ohne Muster hat trotzdem zwei Zahlen, die jede hat.
-        // Das Ergebnis selbst steht im Band darueber und gehoert nicht in
-        // den Satz [§C33].
-        title = `${wn} setzen sich gegen ${ln} durch`;
-        desc = `Vor dem Anpfiff lag die Siegchance bei ${pct} %.`
-             + (plus ? ` Für ${nameOf(_best.id)} bringt der Sieg +${plus} Elo.` : '');
-      }
-      // ── Die gewöhnliche Partie erzählt ihre Form [§C33] ────────────
-      // Sie hieß an jedem Spieltag „X setzen sich gegen Y durch", mit
-      // denselben zwei Zahlen darunter, die das Bild ohnehin zeigt. Ihre
-      // Form (`_spForm`) findet, was nur diese Partie hat — eine runde
-      // Zahl, eine Revanche, einen Lieblingsgegner —, und Schlagzeile und
-      // Satz kommen aus derselben Wahl wie der Kopf der Karte. Die Wahl
-      // sieht nur Partien bis zu dieser: der Wortlaut bleibt stehen.
-      if(art === 'normal' || art === 'eng'){
-        let tx = null;
-        try { tx = _spScoreText(m) || _spKontext(_spFakten(m)); }
-        catch(e){ tx = null; }
-        if(tx){ title = tx.t; desc = tx.d; }
-      } else {
-        // Der Satz unter einem besonderen Ausgang wiederholte ihn: „Nur 1
-        // Tor trennt beide Teams" unter dem Herzschlag mit „Ein Tor 10:9",
-        // „10:3 gegen Stefan und Julian. Mit 7 Toren Abstand ist das eine
-        // klare Angelegenheit." unter dem Stand 10:3. Er sagt jetzt, was
-        // der Kopf nicht zeigt (`_spKontext`).
-        try { desc = _spKontext(_spFakten(m)).d; } catch(e){}
-      }
+      // Ausgang, Schlagzeile und Satz kommen aus derselben Stelle wie das Bild
+      // der Karte (`_spArt`, `_spSchlagzeile`, `_spKontext`). Eine gewöhnliche
+      // Partie hieß an jedem Spieltag „X setzen sich gegen Y durch": sie nennt,
+      // was nur sie hat (`_spScoreText`), sonst etwas aus der Geschichte dieser
+      // Leute. Unter einem besonderen Ausgang wiederholte der Satz ihn („Nur 1
+      // Tor trennt beide Teams" unter 10:9); er sagt, was der Kopf nicht zeigt.
+      // Alles sieht nur Partien bis zu dieser: der Wortlaut bleibt stehen.
+      // Ohne Fakten bleibt der Satz mit den Zahlen, die jede Partie hat.
+      let art = 'normal', rang = 0, ic = SP_ART.normal.ic, title = `${wn} setzen sich gegen ${ln} durch`;
+      let desc = `Vor dem Anpfiff lag die Siegchance bei ${pct} %.`
+        + (plus ? ` Für ${nameOf(_best.id)} bringt der Sieg +${plus} Elo.` : '');
+      try {
+        const F = _spFakten(m), a = _spArt(F), k = _spKontext(F), eigen = SP_WORTE[a] ? null : _spScoreText(m) || k;
+        title = eigen ? eigen.t : _spSchlagzeile(F, a); desc = eigen ? eigen.d : k.d;
+        art = a; rang = SP_ART[a].rang; ic = SP_ART[a].ic;
+      } catch(e){}
       stories.push({
         id: 'spiel_' + m.id,
         cat: 'highlight', ic, title, desc,

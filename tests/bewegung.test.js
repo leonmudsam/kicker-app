@@ -335,12 +335,12 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
       await document.fonts.ready;const aus=new Set();
       for(const px of [360,296]){w.style.cssText='position:absolute;left:0;top:0;width:'+px+'px';
         for(const n in da)da[n].forEach(h=>{w.innerHTML='<div class="nf-card" style="content-visibility:visible;border:0">'+h+'</div>';const s=w.querySelector('.sz');s.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch(e){}});
-          const b=s.getBoundingClientRect(),k=360/b.width,F=[...s.querySelectorAll('.sz-g,.sz-w')].map(e=>{const r=(e.querySelector('.insig-av,.av')||e).getBoundingClientRect();return{x:(r.left+r.width/2-b.left)*k,y:(r.top+r.height/2-b.top)*k,r:r.width/2*k};});
+          const b=s.getBoundingClientRect(),W=s.querySelector('svg').viewBox.baseVal.width,k=W/b.width,F=[...s.querySelectorAll('.sz-g,.sz-w')].map(e=>{const r=(e.querySelector('.insig-av,.av')||e).getBoundingClientRect();return{x:(r.left+r.width/2-b.left)*k,y:(r.top+r.height/2-b.top)*k,r:r.width/2*k};});
           const T=[...s.querySelectorAll('svg text')].filter(t=>!t.closest('.sz-g,.sz-w')).map(t=>{const r=t.getBoundingClientRect(),q=parseFloat(t.getAttribute('font-size'))||12,u=(r.bottom-b.top)*k-q*.24;return{t:t.textContent,x0:(r.left-b.left)*k,x1:(r.right-b.left)*k,y1:u,y0:u-q*.72};});
           F.forEach((f,i)=>{F.slice(i+1).forEach(g=>{if(Math.hypot(f.x-g.x,f.y-g.y)-f.r-g.r<-1)aus.add(n+' '+px+': Gesicht auf Gesicht');});
-            if(f.y-f.r<-1||f.y+f.r>b.height*k+1||f.x-f.r<-1||f.x+f.r>361)aus.add(n+' '+px+': Gesicht am Rand');
+            if(f.y-f.r<-1||f.y+f.r>b.height*k+1||f.x-f.r<-1||f.x+f.r>W+1)aus.add(n+' '+px+': Gesicht am Rand');
             T.forEach(t=>{if(Math.hypot(Math.max(t.x0-f.x,0,f.x-t.x1),Math.max(t.y0-f.y,0,f.y-t.y1))<f.r-1)aus.add(n+' '+px+': „'+t.t+'“ unter einem Gesicht');});});
-          T.forEach((t,i)=>{if(t.x0<1||t.x1>359||t.y0<1||t.y1>b.height*k)aus.add(n+' '+px+': „'+t.t+'“ am Rand');T.slice(i+1).forEach(u=>{if(t.t!==u.t&&Math.min(t.x1,u.x1)-Math.max(t.x0,u.x0)>1&&Math.min(t.y1,u.y1)-Math.max(t.y0,u.y0)>1)aus.add(n+' '+px+': „'+t.t+'“ auf „'+u.t+'“');});});});}
+          T.forEach((t,i)=>{if(t.x0<1||t.x1>W-1||t.y0<1||t.y1>b.height*k-7)aus.add(n+' '+px+': „'+t.t+'“ am Rand');T.slice(i+1).forEach(u=>{if(t.t!==u.t&&Math.min(t.x1,u.x1)-Math.max(t.x0,u.x0)>1&&Math.min(t.y1,u.y1)-Math.max(t.y0,u.y0)>1)aus.add(n+' '+px+': „'+t.t+'“ auf „'+u.t+'“');});});});}
       w.remove();return JSON.stringify({koepfe:Object.keys(kopf).length,gleich:Object.entries(kopf).filter(([k,v])=>v.size>1).map(([k,v])=>k+': '+[...v]),szenen:Object.keys(da).length,aus:[...aus]});})()`));
     ok(szene.koepfe>=12&&!szene.gleich.length&&szene.szenen>=30&&!szene.aus.length,'Jeder Kopf ist eine eigene Zeichnung, und in keiner Szene liegt etwas aufeinander oder über den Rand hinaus '+JSON.stringify(szene));
     // Wer wann vorn lag: die Namen lagen auf der gestrichelten Linie, wenn

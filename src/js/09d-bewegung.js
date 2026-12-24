@@ -541,7 +541,8 @@ function _hinweisBewegung(toast){
 const BLATT_TEILE = 8;
 function _blattStaffeln(sheet){
   if(!sheet || _bewegungRuhig()) return;
-  let teile = [...sheet.children].filter(k => !k.classList.contains('sheet-leiste'));
+  // Leiste und Pfeil schweben über dem Inhalt und kommen nicht mit ihm herein.
+  let teile = [...sheet.children].filter(k => !k.matches('.sheet-leiste,.nf-weiter'));
   if(teile.length === 1){
     if(teile[0].classList.contains('pp-root')) return;
     teile[0].classList.add('staffel');

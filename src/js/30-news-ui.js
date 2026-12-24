@@ -503,7 +503,7 @@ function _newsIstNegativ(s){
 function _newsTonKlassen(s, wo){
   const sorte = _newsSorte(s), d = s.dataRef || {};
   const tafel = sorte === 'tafel' ? _newsTafelTon(s) : '';
-  const fakt = sorte !== 'fakt' ? '' : d.type === 'season_start' ? 'saison'
+  const fakt = sorte !== 'fakt' ? ''
     : d.type === 'ambient' ? (NEWS_AMBIENT_STIL[d.ambientRubrik] || NEWS_AMBIENT_STIL.liga).ton : 'liga';
   return wo === 'nf'
     ? `nf-s-${sorte}${tafel ? ' nf-tafel-' + tafel : ''}${fakt ? ' nf-fakt-' + fakt : ''}`
@@ -712,7 +712,7 @@ function _newsCardHtmlM2(s, isRead, istTagesKarte){
     // Die Ehrung des Tages ist eine eigene Karte darunter [§11.6f]. Trägt
     // eine größere Ehrung den Tag, stehen hier, was sein Schluss an der Tafel
     // änderte.
-    if(d.type === 'potd') fuss += _ehrungSchlussHtml(d.tagesschluss, {max:3, kopf:true});
+    if(d.type === 'potd') fuss += _ehrungSchlussHtml(d.tagesschluss, {max:2, kopf:true});
     if(!kopf && !fuss) fuss = _newsZahlband([
       {v: d.wr != null ? Math.round(d.wr * 100) + ' %' : null, l:'Siegquote', f:'g'},
       {v: (d.wins != null && d.games != null) ? d.wins + ' : ' + (d.games - d.wins) : null,

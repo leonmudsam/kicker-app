@@ -690,35 +690,6 @@ function _ndMitteRoh(s){
           <div class="nd-stat-row"><div class="nd-stat-label">Letzte 7 Tage</div><div class="nd-stat-val">${d.lastWeek} ${d.lastWeek === 1 ? 'Partie' : 'Partien'}</div></div>
           <div class="nd-stat-row"><div class="nd-stat-label">4-Wochen-Schnitt</div><div class="nd-stat-val">${d.avg} Partien</div></div>`;
       }
-      // Die Karte sagt, dass der Monat eine Tabelle hat, und ihr Blatt zeigte
-      // nur die Saison-ID — eine Zeichenkette, die niemanden interessiert. Die
-      // Angaben liegen im `dataRef`: die beiden an der Spitze, ihr Abstand und
-      // die Stichprobe, ab der gewertet wird. Der Vs-Block und die Zahlenreihe
-      // sind die Bauteile, die die App dafuer schon hat [§C27].
-      case 'season_start': {
-        const pA = d.leader, pB = d.second;
-        // Wappen wie überall [§C27]: dort standen zwei Buchstaben-Kreise.
-        const avW = pid => pm[pid] ? avHtml(pm[pid], '', {ins:true, px:56, feuer:0}) : '';
-        const vs = (pA && pB) ? `<div class="nd-vs">
-            <div class="nd-vs-p" data-pid="${esc(pA.pid)}">
-              ${avW(pA.pid)}
-              <div class="nd-vs-name">${esc(nameOf(pA.pid))}</div>
-              <div class="nd-vs-elo">${pA.elo} Elo</div>
-            </div>
-            <div class="nd-vs-mid">${d.gap}<div class="nd-vs-mid-sub">Elo Diff</div></div>
-            <div class="nd-vs-p" data-pid="${esc(pB.pid)}">
-              ${avW(pB.pid)}
-              <div class="nd-vs-name">${esc(nameOf(pB.pid))}</div>
-              <div class="nd-vs-elo">${pB.elo} Elo</div>
-            </div>
-          </div>` : '';
-        const z = rcpZahlenHtml([
-          d.partien ? {v: d.partien, l: d.partien === 1 ? 'Partie' : 'Partien'} : null,
-          d.aktive ? {v: d.aktive, l:'Gewertete'} : null
-        ].filter(Boolean));
-        return (vs ? `<div class="nd-section">Oben in der Tabelle</div>${vs}` : '')
-          + (z ? `<div class="nd-section">Die Stichprobe</div>${z}` : '');
-      }
       // Neue Typen (Phase 8) hängen sich hier dran an
       case 'milestone_wins':
       case 'milestone_goals':

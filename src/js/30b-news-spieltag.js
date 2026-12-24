@@ -662,32 +662,97 @@ function _spImMonat(F, art){
 // 8-mal" und im Fuß noch einmal 10:8 — dieselbe Zahl viermal. Die
 // Schlagzeile nennt deshalb etwas aus der Geschichte dieser Leute: das
 // Duell dieser zwei Duos, die gemeinsamen Siege, den Tag eines Siegers.
-// Welche, entscheidet die Partie selbst (`_spVisualHash`), damit nicht
-// jede Karte dieselbe Sorte Satz trägt.
+// Welche, entscheidet der Tag (`_spKontextTag`), damit nicht jede Karte
+// dieselbe Sorte Satz trägt.
 // Die zweite Zeile steht oft unter einem anderen Titel („retten ein 10:9
 // ins Ziel", „stürzen die Favoriten"): sie muss für sich stehen. Vorher
 // stand dort „4 Siege aus 6 Partien an diesem Tag", ohne zu sagen, wessen,
 // „gingen 1 an" und „zum 1. Mal zusammen".
 const _spTreffenAn = (s, W) => `${s === 1 ? 'ging eines' : `gingen ${_spZahl(s)}`} an ${W}`;
-function _spKontext(F){
-  const W = _spNl(F.W), L = _spNl(F.L), n = F.treffen.length;
+// Was diese Leute verbindet, jede Aussage mit eigenem Schlüssel. `zweit`
+// steht erst da, wenn die anderen an diesem Tag schon dran waren. Stand,
+// Abstand, Elo und Siegchance stehen im Kopf und deshalb nicht hier.
+function _spKontextListe(F){
+  const W = _spNl(F.W), L = _spNl(F.L), n = F.treffen.length, l = [];
   const s = F.treffen.filter(x => _spGew(x, F.W[0])).length;
-  const wahl = [];
-  if(n >= 3) wahl.push({
+  const pz = (a, b) => b >= 5 ? `, ${_spZahl(Math.round(a / b * 100))} %` : '';
+  const mal = x => x === 1 ? 'ersten' : _spZahl(x) + '.';
+  // „Von 4 Treffen dieser beiden Duos gingen 4 an …" sagte umständlich, dass
+  // sie nie verloren haben.
+  if(n >= 3) l.push(s === n ? {k:'bilanz', t:`${W} bleiben gegen ${L} ungeschlagen`, d:`Alle ${_spZahl(n)} Treffen dieser beiden Duos gingen an ${W}.`} : {k:'bilanz',
     t:s * 2 > n ? (s - 1) * 2 <= n - 1 ? `${W} gehen gegen ${L} in Führung` : `${W} bleiben gegen ${L} vorn`
       : s * 2 === n ? `${W} gleichen gegen ${L} aus` : `${W} verkürzen gegen ${L}`,
     d:`Von ${_spZahl(n)} Treffen dieser beiden Duos ${_spTreffenAn(s, W)}.`});
-  if(F.duo.p >= 2) wahl.push({t:`${W} gewinnen zum ${F.duo.s === 1 ? 'ersten' : _spZahl(F.duo.s) + '.'} Mal zusammen`,
-    d:`Zusammen ${_spZahl(F.duo.s)} von ${_spZahl(F.duo.p)} Partien gewonnen, ${_spZahl(Math.round(F.duo.s / F.duo.p * 100))} %.`});
-  const tag = F.W.map(id => { const l = F.tag.filter(x => [x.a1, x.a2, x.b1, x.b2].includes(id));
-    return {id, k:l.length, w:l.filter(x => _spGew(x, id)).length}; }).filter(x => x.k >= 3).sort((a, b) => b.w - a.w)[0];
-  if(tag) wahl.push({t:`${_spName(tag.id)} holt den ${_spZahl(tag.w)}. Sieg des Tages`,
+  if(F.duo.p >= 2) l.push({k:'duo', t:`${W} gewinnen zum ${mal(F.duo.s)} Mal zusammen`,
+    d:`Zusammen ${_spZahl(F.duo.s)} von ${_spZahl(F.duo.p)} Partien gewonnen${pz(F.duo.s, F.duo.p)}.`});
+  else l.push({k:'erste', t:`${W} gewinnen die erste gemeinsame Partie`,
+    d:n > 1 ? `Von ${_spZahl(n)} Treffen dieser beiden Duos ${_spTreffenAn(s, W)}.` : `Es ist das erste Treffen dieser beiden Duos.`});
+  const mit = (l, id) => l.filter(x => [x.a1, x.a2, x.b1, x.b2].includes(id));
+  const tag = F.W.map(id => { const q = mit(F.tag, id); return {id, k:q.length, w:q.filter(x => _spGew(x, id)).length}; })
+    .filter(x => x.k >= 3).sort((a, b) => b.w - a.w)[0];
+  if(tag) l.push({k:'tag', t:`${_spName(tag.id)} holt den ${mal(tag.w)} Sieg des Tages`,
     d:`${_spName(tag.id)} kommt an diesem Tag auf ${_spZahl(tag.w)} ${tag.w === 1 ? 'Sieg' : 'Siege'} aus ${_spZahl(tag.k)} Partien.`});
-  if(!wahl.length) wahl.push(F.duo.p <= 1 ? {t:`${W} gewinnen die erste gemeinsame Partie`,
-      d:n > 1 ? `Von ${_spZahl(n)} Treffen dieser beiden Duos ${_spTreffenAn(s, W)}.` : `Es ist das erste Treffen dieser beiden Duos.`}
-    : {t:`${W} gewinnen zum ${F.duo.s === 1 ? 'ersten' : _spZahl(F.duo.s) + '.'} Mal zusammen`,
-      d:`Zusammen ${_spZahl(F.duo.s)} von ${_spZahl(F.duo.p)} Partien gewonnen, ${_spZahl(Math.round(F.duo.s / F.duo.p * 100))} %.`});
-  return wahl[_spVisualHash(F.m.id + '|kontext') % wahl.length];
+  const g = F.gegner.filter(x => x.n >= 5).sort((a, b) => b.n - a.n || b.s - a.s)[0];
+  if(g) l.push({k:'gegner', t:`${_spName(g.w)} schlägt ${_spName(g.l)} zum ${mal(g.s)} Mal`,
+    d:`${_spName(g.w)} hat ${_spZahl(g.s)} von ${_spZahl(g.n)} Partien gegen ${_spName(g.l)} gewonnen${pz(g.s, g.n)}.`});
+  const sid = seasonOf(F.m.created_at).id, monat = seasonLabel(sid).split(' ')[0];
+  const mo = F.W.map(id => { const q = _spEigene(id, F.m).filter(x => seasonOf(x.created_at).id === sid);
+    return {id, p:q.length, s:q.filter(x => _spGew(x, id)).length}; }).filter(x => x.p >= 5).sort((a, b) => b.s - a.s || a.p - b.p)[0];
+  if(mo) l.push({k:'monat', t:`${_spName(mo.id)} holt den ${mal(mo.s)} Sieg im ${monat}`,
+    d:`Im ${monat} hat ${_spName(mo.id)} ${_spZahl(mo.s)} von ${_spZahl(mo.p)} Partien gewonnen${pz(mo.s, mo.p)}.`});
+  // Wer im Monatssatz nicht vorkommt, bekommt den der Laufbahn.
+  const lb = F.W.find(id => !mo || id !== mo.id), z = lb && F.zahl[lb];
+  if(z && z.p >= 20) l.push({k:'laufbahn', zweit:true, t:`${_spName(lb)} steht bei ${_spZahl(z.s)} Siegen`,
+    d:`In der Laufbahn hat ${_spName(lb)} ${_spZahl(z.s)} von ${_spZahl(z.p)} Partien gewonnen${pz(z.s, z.p)}.`});
+  return l;
+}
+// ── Die Worte einer Partie wechseln sich ab [§C33] ──────────────────
+// Die Schlagzeile je Ausgang stand fest, und den Satz darunter zog ein
+// Zufallswert je Partie, der nicht wusste, was der Tag schon hatte: am 21.12.
+// setzten drei von fünf Duos „ein klares Zeichen", am 23.12. holte in der
+// Hälfte der Karten jemand „den n. Sieg des Tages". Beides nimmt jetzt, was
+// an diesem Tag am seltensten dran war. Gezählt wird nur bis zu dieser
+// Partie, der Wortlaut einer Karte hängt also nie an einer späteren.
+// Die Wahl eines ganzen Tages in einem Durchgang, je Datenstand einmal.
+function _spKontextTag(m){
+  const FB = _spFormBasis(), tag = FB.tage.get(tagKey(m.created_at)) || [m], oft = {};
+  FB.kontext = FB.kontext || new Map();
+  tag.forEach(x => {
+    const l = _spKontextListe(_spFakten(x)), wert = q => (oft[q.k] || 0) * 10 + (q.zweit ? 5 : 0);
+    const min = Math.min(...l.map(wert)), gut = l.filter(q => wert(q) === min);
+    const w = gut[_spVisualHash(x.id + '|kontext') % gut.length];
+    oft[w.k] = (oft[w.k] || 0) + 1;
+    FB.kontext.set(x.id, w);
+  });
+}
+function _spKontext(F){
+  const FB = _spFormBasis();
+  if(!FB.kontext || !FB.kontext.has(F.m.id)) _spKontextTag(F.m);
+  return FB.kontext.get(F.m.id);
+}
+// Die Schlagzeilen je Ausgang. Jede sagt, was geschah; die Reihe beginnt an
+// jedem Tag an einer anderen Stelle, und keine kommt am selben Tag wieder,
+// bevor alle dran waren.
+const SP_ART = {zu_null:{rang:10, ic:'hundred'}, upset:{rang:8, ic:'giantSlayer'}, krimi:{rang:6, ic:'thriller'},
+  kanter:{rang:4, ic:'thumbsUp'}, eng:{rang:2, ic:'thriller'}, normal:{rang:0, ic:'ball'}};
+const SP_WORTE = {
+  zu_null:[W => `${W} gewinnen ohne Gegentor`, W => `${W} spielen zu null`],
+  upset:[W => `${W} stürzen die Favoriten`, W => `${W} gewinnen als Außenseiter`, W => `${W} schlagen die Favoriten`],
+  krimi:[(W, F) => `${W} retten ein ${F.hoch}:${F.tief} ins Ziel`, W => `${W} gewinnen mit einem Tor Vorsprung`, W => `Das letzte Tor gehört ${W}`],
+  kanter:[W => `${W} setzen ein klares Zeichen`, W => `Kantersieg für ${W}`, (W, F) => `${W} lassen nur ${F.tief === 1 ? 'ein Tor' : F.tief + ' Tore'} zu`]
+};
+function _spArt(F){
+  if(F.hoch === 10 && F.tief === 0) return 'zu_null';
+  if(F.c != null && F.c >= CHANCE_SENSATION && F.c < CHANCE_UPSET) return 'upset';
+  if(F.diff === 1 && F.tief >= 8) return 'krimi';
+  if(F.diff >= 7) return 'kanter';
+  return F.diff === 2 && F.tief >= 8 ? 'eng' : 'normal';
+}
+function _spSchlagzeile(F, art){
+  const l = SP_WORTE[art];
+  if(!l) return '';
+  const vor = F.tag.slice(0, -1).filter(x => _spArt(_spFakten(x)) === art).length;
+  return l[(_spVisualHash(tagKey(F.m.created_at) + '|' + art) + vor) % l.length](_spNl(F.W), F);
 }
 const _spKrimi = x => Math.abs(x.score_a - x.score_b) === 1;
 const _spZuNull = x => Math.min(x.score_a, x.score_b) === 0;
@@ -864,8 +929,9 @@ const SP_FORM = {
       return t || null;
     },
     daten:(F, x) => ({id:x.id, mit:F.W.find(o => o !== x.id), L:F.L, hoch:F.hoch, tief:F.tief, folge:x.ms.slice(-24).map(y => _spGew(y, x.id))}),
-    text:(F, x) => ({t:`${_spName(x.id)} ist heute nicht zu stoppen`,
-      d:`Der Tag bringt bisher ${_spVz(x.ms.reduce((s, y) => s + (_newsEloDelta(x.id, y.id) || 0), 0))} Elo.`})},
+    // Kein „heute": die Karte steht noch da, wenn der Tag vorbei ist.
+    text:(F, x) => ({t:`${_spName(x.id)} gewinnt ${x.s} von ${x.ms.length} Partien an diesem Tag`,
+      d:`Bis hier bringt der Tag ${_spVz(x.ms.reduce((s, y) => s + (_newsEloDelta(x.id, y.id) || 0), 0))} Elo.`})},
   // Das Zählwerk: eine runde Zahl fällt in dieser Partie.
   zaehlwerk:{rang:44, ic:'hundred',
     wann:F => {
@@ -1082,8 +1148,7 @@ function _spScoreText(m){
   if(w && w.key === 'zeile') return SP_FORM.feld.text(_spFakten(m), {});
   if(w && w.key === 'abstand'){
     const F = _spFakten(m);
-    return {t:`${_spNl(F.W)} gewinnen mit ${F.diff} Toren Abstand`,
-      d:`${F.hoch}:${F.tief} gegen ${_spNl(F.L)}. Der Abstand ist die Geschichte dieser Partie.`};
+    return {t:`${_spNl(F.W)} gewinnen mit ${F.diff} Toren Abstand`, d:_spKontext(F).d};
   }
   return w && SP_FORM[w.key] ? SP_FORM[w.key].text(_spFakten(m), w.x) : null;
 }
@@ -1927,7 +1992,7 @@ function _spRundeStreifen(ids){
     if(!m) return '';
     const hoch = Math.max(m.score_a, m.score_b), tief = Math.min(m.score_a, m.score_b);
     return `<span class="sp-rs-z" style="--i:${i}"><i class="num">${datumFmt(mts(m), 'uhr')}</i><b class="num">${_spZahl(hoch)}:${_spZahl(tief)}</b></span>`;
-  }).join('')}</div>`;
+  }).join('')}<i class="sz-r r-streif" style="--rd:.4s"></i></div>`;
 }
 function _newsRundeHtml(s, isRead){
   const d = s.dataRef || {};

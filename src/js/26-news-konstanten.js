@@ -471,7 +471,6 @@ const STORY_PRIO = {
   // wenn die Entscheidung wirklich offen ist. Damit gehört er ins
   // Breaking-Band [§C33].
   season_endgame:    91,
-  season_start:      20,
   dry_spell:         16,
   quiet_week:        14,
   // Der Fun Fact fällt an einem lauten Tag ohnehin weg [§C33]; steht er,

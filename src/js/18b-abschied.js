@@ -147,7 +147,7 @@ function laufbahnWegHtml(pid, d){
   const links = Math.min(x0 + 2, 124), rechts = Math.max(x0 + n * sw - 2, 236), cx = x0 + (n - .5) * sw;
   const svg = `<path d="M${_sz1(x0)} 88H${_sz1(x0 + n * sw)}" stroke="var(--line2)" stroke-width="1.6" stroke-linecap="round"/>${zurueck ? _szSchein(cx, 70, 38, 'A') : ''}${felder}`
     + (l[0] !== ende ? _szE(links, 107, kurz(l[0])) : '') + (l.length > 1 ? _szE(rechts, 107, kurz(ende), 'end') : _szE(180, 107, kurz(ende), 'middle'));
-  return _szMitTitel(_szene('laufbahn', 114, svg, [], `<span class="sz-z lw-z${zurueck ? ' auf' : ''}" style="left:${_sz1(cx / 3.6)}%;top:${_sz1(73 / 1.14)}%;--g:${(Math.min(26, sw * .8) / 3.6).toFixed(2)}cqi">${svgI(zurueck ? 'doorReturn' : 'hourglass')}</span>`),
+  return _szMitTitel(_szene('laufbahn', 114, svg, [], `<span class="sz-z lw-z${zurueck ? ' auf' : ''}" style="${_szOrt(cx, 73, 114, Math.min(26, sw * .8))}">${svgI(zurueck ? 'doorReturn' : 'hourglass')}</span>`),
     ['Laufbahn', 'Partien je Saison' + (l.some(s => !je[s]) ? ', gestrichelt: Pause' : '')]);
 }
 

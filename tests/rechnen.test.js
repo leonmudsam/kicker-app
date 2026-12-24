@@ -1038,19 +1038,18 @@ const abrufLauf = (aendern, tag = '_standTag()') => K(`(async () => {
   ok(/^Spitze [23] und Spitze [23] teilen sich die Tabellenspitze$/.test(spitze.titel)
     &&/^Beide stehen mit 50 Elo oben\. Vorher stand dort Spitze 0\./.test(spitze.desc),
     'Gleichauf oben ist eine geteilte Spitze, nicht die Übernahme durch den, den die Sortierung zuerst nennt: '+JSON.stringify(spitze));
-  // Gleichauf an der Spitze führen beide, wenn der Monat seine Tabelle hat:
-  // „Spitze 0 führt mit 10 Elo, gleichauf mit Spitze 1" stellte einen vor,
-  // den nur die Sortierung gewählt hatte.
+  // Ab wann Storys über Plätze gelten: fünfzehn Partien und genug Spieler mit
+  // vier Einsätzen. Die Karte, die das meldete, gibt es nicht mehr.
   const start=K(`(() => {
     const p=(k)=>({...window.__partie,id:'f'+k,a1:'g0',a2:'g1',b1:'g2',b2:'g3',
       created_at:new Date(Date.UTC(2026,9,18,8+k%12,k)).toISOString(),winner:k%2?'B':'A',score_a:k%2?5:10,score_b:k%2?10:5,
       deltas:k%2?{g0:-10,g1:-10,g2:10,g3:10}:{g0:10,g1:10,g2:-10,g3:-10}});
-    matches=Array.from({length:15},(_,k)=>p(k));invalidateCache();
-    const s=_buildStories().find(x=>(x.dataRef||{}).type==='season_start');
-    return s?s.desc:'';
+    const frei=n=>{matches=Array.from({length:n},(_,k)=>p(k));invalidateCache();return _storyRangFrei(currentSeason().id).frei;};
+    const vierzehn=frei(14),fuenfzehn=frei(15);
+    return [vierzehn,fuenfzehn,_buildStories().some(x=>(x.dataRef||{}).type==='season_start')].join();
   })()`);
-  ok(/^Spitze [01] und Spitze [01] führen gemeinsam mit 10 Elo\. Gewertet sind 15 Partien/.test(start),
-    'Gleichauf führen beide, wenn der Monat seine Tabelle hat: '+start);
+  ok(start==='false,true,false',
+    'Die Rangliste ist ab der fünfzehnten Partie frei, und keine Karte meldet es: '+start);
   ok(spitze.partner.length===0,
     'Der einzige Partner ist nicht der beste: '+JSON.stringify(spitze.partner));
   // ── Zahlen und Beziehungen im Profil ──────────────────────────────────

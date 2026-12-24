@@ -588,7 +588,7 @@ function _newsEhrungKompaktHtml(s, d, sp, zr, isRead){
     ${_ehrungKompaktBild(vorn, rest, _ehrungNr(d, s.when))}
     <div class="nf-gr"><div class="nf-gr-r"><div class="nf-h">${esc(s.title)}</div>${zr ? `<div class="eh-zr"><span class="eh-zr-k">${esc(zr.vor)}</span> <span class="eh-zr-t">${esc(zr.wann)}</span></div>` : ''}</div>
       <span class="nf-chev">${svgI('chevron')}</span></div>
-    ${_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {max:3, kopf:EH_ENDE[d.periode] || true})}
+    ${_ehrungSchlussHtml(_ehrungSchlussZeilen(s), {max:2, kopf:EH_ENDE[d.periode] || true})}
     ${g && pm[g.pid] ? _spGegenHtml(g) : ''}</div>`;
 }
 
@@ -617,13 +617,16 @@ function _ehrungSchlussHtml(l, o){
   // auf der Tafel-Karte kein Ausbau, solange es einen Wechsel gibt: mit vier
   // Zeilen standen dort zwei Ausbauten, und „Stefan zieht bei ‚Der
   // Wiedergänger' gleich" war eine Zahl dahinter [§C33].
-  // Was hervorsticht, steht vorn: auf der Karte sind es höchstens drei.
+  // Was hervorsticht, steht vorn. Auf der Karte sind es zwei Zeilen, eine
+  // dritte nur, wenn auch sie hervorsticht: mit vier war die Ehrung des
+  // Tages so hoch wie die Karte einer Partie.
   const rang = x => _ehrungZeileHoch(x) ? -1 : x.fall === 'gesteigert' ? 2 : x.art === 'insignium' ? 1 : 0;
   const z = (Array.isArray(l) ? l : []).filter(x => x && x.text).sort((a, b) => rang(a) - rang(b));
   if(!z.length) return '';
   if(o.blatt !== undefined) return _ehrungSchlussBlattHtml(z, o.blatt);
   const wechsel = z.filter(x => x.fall !== 'gesteigert');
-  const vorn = o.max ? mitEinzelRest((wechsel.length ? wechsel : z).slice(0, o.max), z) : z, rest = z.length - vorn.length;
+  const max = o.max && Math.max(o.max, Math.min(3, z.filter(_ehrungZeileHoch).length));
+  const vorn = max ? mitEinzelRest((wechsel.length ? wechsel : z).slice(0, max), z) : z, rest = z.length - vorn.length;
   const ton = x => x.art === 'auszeichnung' ? 'legendaer' : x.art === 'chronik' ? 'chronik' : x.art === 'insignium' ? 'insignium'
     : x.kammer === 'mark' ? 'marke' : x.kammer === 'fuegung' ? 'fuegung' : 'rekord';
   const satz = x => x.namen && String(x.text).indexOf(x.namen) === 0

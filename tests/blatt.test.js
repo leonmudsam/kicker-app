@@ -1577,11 +1577,9 @@ const ok = (c, msg, det) => {
       const g = [...kopf.querySelectorAll('.sz-g')], w = g.filter(x => x.classList.contains('w')), l = g.filter(x => x.classList.contains('aus'));
       if(w.length !== 2 || l.length !== 2){ fehler.push(wo + ': ' + w.length + ' Sieger, ' + l.length + ' Verlierer'); return; }
       const links = c.w === 'A' ? w : l, rechts = c.w === 'A' ? l : w;
-      // Auf dem Spielfeld stehen die Reihen wie am Tisch, im Rennen hat Team A
-      // die obere Bahn: dort läuft das Bild von links nach rechts.
-      const my = q => q.getBoundingClientRect().top;
-      if(c.key === 'rennen' ? Math.max(...links.map(my)) >= Math.min(...rechts.map(my))
-        : c.key !== 'feld' && Math.max(...links.map(mx)) >= Math.min(...rechts.map(mx))) fehler.push(wo + ': Team A steht nicht links');
+      // Auf dem Spielfeld stehen die Reihen wie am Tisch. Das Rennen war hier
+      // einmal ausgenommen, und gewann Team A, stand es rechts im Ziel.
+      if(c.key !== 'feld' && Math.max(...links.map(mx)) >= Math.min(...rechts.map(mx))) fehler.push(wo + ': Team A steht nicht links');
       const nz = host.querySelector('.sp-nz'), sp = nz.querySelector(c.w === 'A' ? '.li' : '.re');
       if(!sp.classList.contains('w') || c.sieger.some(n => !sp.textContent.includes(n))) fehler.push(wo + ': Namenszeile auf der falschen Seite');
       [nz, ...nz.querySelectorAll('span')].forEach(x => { const cs = getComputedStyle(x);

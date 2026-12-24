@@ -9,10 +9,9 @@ function _newsRubrik(sorte, s){
   const d = (s && s.dataRef) || {};
   if(_isBreaking(s)) return 'BREAKING';
   if(d.type === 'runde') return 'DIE RUNDE';
-  // Die Pause und die Tabelle des Monats sind keine Zahlen aus dem Pool der
-  // Fun Facts: unter „LIGA IN ZAHLEN" sahen sie aus wie einer.
+  // Die Pause ist keine Zahl aus dem Pool der Fun Facts: unter „LIGA IN
+  // ZAHLEN" sah sie aus wie eine.
   if(d.type === 'dry_spell') return 'DIE PAUSE';
-  if(d.type === 'season_start') return 'DIE SAISON';
   // Die Ehrung eines Zeitraums trägt über dem Blatt denselben Namen wie auf
   // der Karte (`EH_ART`): das Blatt hieß „DIE EHRUNG", die Karte darüber
   // „EHRUNG DES TAGES".
@@ -43,7 +42,7 @@ function _newsRubrik(sorte, s){
 
 // Ein Zeichen je Sorte. Es steht immer an derselben Stelle und ist damit die
 // zweite Ablesehilfe neben der Bauform.
-const NEWS_EIGENES_ZEICHEN = new Set(['ambient', 'dry_spell', 'season_start']);
+const NEWS_EIGENES_ZEICHEN = new Set(['ambient', 'dry_spell']);
 function _newsSorteIcon(sorte, s){
   if(_isBreaking(s)) return 'sirene';
   switch(sorte){
@@ -1128,7 +1127,7 @@ function _newsTagSpannung(s){
 // `tests/blatt` dieselbe Frage stellen und sie sich vorher jeder selbst
 // beantwortet haben — zwei Listen fuer dieselbe Aussage waere eine zu viel.
 const NEWS_TAGKARTE_OHNE = new Set(['ambient', 'dry_spell', 'season_endgame',
-  'quiet_week', 'season_start', 'potd', 'potw', 'woche',
+  'quiet_week', 'potd', 'potw', 'woche',
   'season_recap', 'runde', 'ehrung']);
 function _newsTagKarteWuerdig(st){
   if(NEWS_TAGKARTE_OHNE.has(((st && st.dataRef) || {}).type || '')) return false;
@@ -1282,6 +1281,7 @@ function _renderNewsFeed(){
       ${filterBar}
     </div>
     <div class="nf-wrap nf-liste${FEED_SICHT ? ' sicht' : ''}" style="padding-top:0">${listHtml}</div>
+    <div class="nf-weiter"><button type="button" id="nfWeiter" aria-label="Zur ältesten ungelesenen Story" tabindex="-1">${svgI('chevron')}</button></div>
   `);
   const sheetEl = document.getElementById('sheet');
   if(!schonOffen) _feedLicht(sheetEl);
@@ -1292,6 +1292,7 @@ function _renderNewsFeed(){
   _newsFeedOffen = nachreichen.length && liste
     ? {liste, jobs:nachreichen, index:0, version:_cache.version} : null;
   if(_newsFeedOffen) _newsFeedPlan(_newsFeedOffen);
+  _nfWeiterBinden(sheetEl, cards);
 
   // Filter-Click → re-render (billig, Daten aus Cache).
   const sheet = document.getElementById('sheet');
@@ -1327,6 +1328,7 @@ function _renderNewsFeed(){
     el.classList.add('read'); el.classList.remove('important');
     el.querySelector('.nf-dot')?.remove();
     newsBadgeRefresh();
+    _nfWeiterStellen();
     openNewsDetail(sid);
   };
 }
@@ -1353,6 +1355,79 @@ function _newsFeedRest(alles = true){
   _feedKartenSicht(o.liste);
   _feedTagOben(o.liste);
   if(o.index >= o.jobs.length) _newsFeedOffen = null;
+  _nfWeiterStellen();
+}
+// ── Der Pfeil zur ältesten ungelesenen Story [§C33] ──────────────────
+// Der Feed beginnt mit der neuesten Karte; wer der Reihe nach lesen will,
+// suchte die älteste ungelesene von Hand. Der Pfeil steht unten in der Mitte,
+// solange sie nicht im Bild ist, und dreht sich um, wenn sie darüber liegt.
+// Wo sie liegt, meldet ein Beobachter; beim Scrollen selbst rechnet nichts.
+let _nfWeiter = null;
+function _nfWeiterBinden(sheet, cards){
+  if(_nfWeiter) _nfWeiter.sicht.forEach(b => b.disconnect());
+  _nfWeiter = {sheet, cards, knopf:sheet.querySelector('#nfWeiter'), sid:null, el:null, sicht:[]};
+  _nfWeiter.knopf.onclick = _nfWeiterSprung;
+  _nfWeiterStellen();
+}
+function _nfWeiterKarte(sid){
+  return [..._nfWeiter.sheet.querySelectorAll('.nf-liste [data-sid]')].find(k => k.dataset.sid === sid) || null;
+}
+function _nfWeiterZeigen(lage){
+  const k = _nfWeiter.knopf;
+  k.classList.toggle('da', !!lage);
+  if(lage) k.classList.toggle('auf', lage === 'oben');
+  k.tabIndex = lage ? 0 : -1;
+}
+function _nfWeiterStellen(){
+  const w = _nfWeiter;
+  if(!w || !w.knopf || !w.knopf.isConnected) return;
+  const seen = _newsLoadSeen(), stand = _newsLesestand();
+  let ziel = null;
+  for(let i = w.cards.length - 1; i >= 0 && !ziel; i--) if(!_newsGelesen(w.cards[i], seen, stand)) ziel = w.cards[i];
+  const el = ziel && _nfWeiterKarte(ziel.id);
+  if(ziel && w.sid === ziel.id && w.el === el && w.el) return;
+  w.sicht.forEach(b => b.disconnect());
+  w.sicht = []; w.sid = ziel ? ziel.id : null; w.el = el;
+  // Noch nicht nachgereicht: dann liegt sie auf jeden Fall weiter unten.
+  if(!ziel || !el || typeof IntersectionObserver !== 'function') return _nfWeiterZeigen(ziel ? 'unten' : '');
+  // Zwei Beobachter: im Bild, und im Bild oder darunter. Mit dem ersten allein
+  // blieb der Pfeil falsch herum stehen, wenn ein Sprung die Karte überging:
+  // vorher nicht im Bild, nachher nicht im Bild, also keine Meldung.
+  const lage = {}, melde = (was, rand) => { const b = new IntersectionObserver(l => {
+    lage[was] = l[l.length - 1].isIntersecting;
+    if('bild' in lage && 'darunter' in lage) _nfWeiterZeigen(lage.bild ? '' : lage.darunter ? 'unten' : 'oben');
+  }, {root:w.sheet, rootMargin:rand}); b.observe(el); w.sicht.push(b); };
+  melde('darunter', '-12% 0px 999999px 0px'); melde('bild', '-12% 0px -18% 0px');
+}
+// Weit weg springt der Feed bis kurz davor und gleitet das letzte Stück:
+// siebzig Karten im Vorbeiflug zeichnete er alle. Was dabei zum ersten Mal
+// gezeichnet wird, ist höher oder flacher als sein Platzhalter; darum wird die
+// Lage nachgestellt, bis die Karte steht.
+function _nfWeiterSprung(){
+  const w = _nfWeiter;
+  if(!w || !w.sid) return;
+  _newsFeedRest(true);
+  if(_nfWeiter !== w) return _nfWeiter && _nfWeiter.sid && _nfWeiterSprung();
+  const el = _nfWeiterKarte(w.sid), sheet = w.sheet;
+  if(!el) return;
+  const kopf = 64, weg = () => el.getBoundingClientRect().top - sheet.getBoundingClientRect().top - kopf, ruhig = _bewegungRuhig();
+  const d = weg(), nah = sheet.clientHeight * .6;
+  if(!ruhig && Math.abs(d) > nah) sheet.scrollTop += d - Math.sign(d) * nah;
+  let start = 0, versuche = 0;
+  const von = sheet.scrollTop;
+  const bild = t => {
+    if(!el.isConnected || !_isNewsFeedOpen() || w.halt) return;
+    if(!start) start = t;
+    const f = ruhig ? 1 : Math.min(1, (t - start) / 420), rest = weg();
+    if(f < 1){ const g = 1 - Math.pow(1 - f, 3), vor = 1 - Math.pow(1 - (w.f || 0), 3);
+      sheet.scrollTop += rest * (g - vor) / Math.max(.001, 1 - vor); w.f = f; return requestAnimationFrame(bild); }
+    if(Math.abs(rest) > 1 && versuche++ < 12){ sheet.scrollTop += rest; return requestAnimationFrame(bild); }
+    kantenlicht(el, 'story', 'hinweis', 0, Math.hypot(el.clientWidth, el.clientHeight) + 8, true);
+  };
+  w.f = 0; w.halt = false;
+  // Wer selbst scrollt, hat übernommen.
+  sheet.addEventListener('pointerdown', () => { w.halt = true; }, {once:true, passive:true});
+  requestAnimationFrame(bild);
 }
 function _newsFeedPlan(o){
   requestAnimationFrame(() => {

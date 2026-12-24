@@ -127,6 +127,19 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   [§C33](gesetze/C33-feed.md). Rückblicke zeigen weiter alles, aber in
   Kapiteln [§C31](gesetze/C31-rueckblicke.md).
 - Jeder Fuß einer Karte sagt, was er zeigt [§C33](gesetze/C33-feed.md).
+- Kein Bild ist nur Schmuck um eine Zahl: Kopf und Fuß zeigen etwas über
+  die Partie, das man auf einen Blick versteht [§C33](gesetze/C33-feed.md).
+- Karten im Feed sind kompakt, die Ehrung von Tag und Woche besonders; die
+  Zeichnungen bleiben dabei lesbar [§C33](gesetze/C33-feed.md).
+- Nach dem Aufbau steht keine Karte im Feed still: kleine, nicht störende
+  Bewegungen, ohne dass etwas ruckelt [§C43](gesetze/C43-bewegung.md).
+- Im Feed führt ein schwebender Pfeil unten in der Mitte zur ältesten
+  ungelesenen Story [§C33](gesetze/C33-feed.md).
+- Regeln, die nur im Hintergrund wirken, meldet keine Story: „August hat
+  eine Tabelle“ gibt es nicht mehr [§C33](gesetze/C33-feed.md).
+- Storys sind abwechslungsreich und sinnvoll: keine Schlagzeile kommt am
+  selben Tag wieder, solange eine andere passt, und keine Meldung sagt
+  etwas, das für alle zugleich gilt [§C33](gesetze/C33-feed.md).
 - Texte sind einfach: kurze Sätze, die sagen, was gezählt wird und ab wann;
   keine Floskeln, keine Sprache aus der Entwicklung, fett nur das, worauf
   es ankommt.

@@ -17,7 +17,7 @@ code = code.slice(0, lc) + '\nglobalThis.__k={eval:c=>eval(c)};\n' + code.slice(
 const FIXED = new Date('2026-08-27T12:00:00Z').getTime();
 const RealDate = Date;
 class FakeDate extends RealDate {
-  constructor(...a){ if(a.length===0) super(FIXED); else super(...a); }
+  constructor(...a){ if(a.length===0) super(FakeDate.now()); else super(...a); }
   static now(){ return FIXED; }
 }
 globalThis.Date = FakeDate;
@@ -6420,10 +6420,13 @@ const _aufbau = JSON.parse(K.eval(`JSON.stringify((function(){
   _cache._stories = roh.slice().sort((a,b)=>new Date(b.when)-new Date(a.when));
   const reihe = matches.slice().sort((a, b) => mts(a) - mts(b)), seit = Date.now() - NEWS_FENSTER_TAGE * 864e5;
   const pm = pmap(), zeig = id => sichtbar(pm[id]);
-  const sollP = new Set(), sollR = new Set(), lauf = {}, zuletzt = {};
+  const sollP = new Set(), sollR = new Set(), lauf = {}, zuletzt = {}, tage = [...new Set(reihe.map(m => tagKey(m.created_at)))];
+  // Zwei Spieltage der Liga müssen dazwischen liegen: pausiert die ganze
+  // Liga, kehrt niemand zurück.
+  const verpasst = (a, b) => tage.indexOf(tagKey(new Date(b).toISOString())) - tage.indexOf(tagKey(new Date(a).toISOString())) - 1;
   reihe.forEach(m => {
     const W = m.winner === 'A' ? [m.a1, m.a2] : [m.b1, m.b2], L = m.winner === 'A' ? [m.b1, m.b2] : [m.a1, m.a2], t = mts(m);
-    W.concat(L).forEach(id => { if(zuletzt[id] && t - zuletzt[id] >= 14 * 864e5 && t >= seit && t <= Date.now() && zeig(id)) sollR.add(id + '|' + m.id); zuletzt[id] = t; });
+    W.concat(L).forEach(id => { if(zuletzt[id] && t - zuletzt[id] >= 14 * 864e5 && verpasst(zuletzt[id], t) >= 2 && t >= seit && t <= Date.now() && zeig(id)) sollR.add(id + '|' + m.id); zuletzt[id] = t; });
     W.forEach(id => { if((lauf[id] || 0) >= 5 && t >= seit && t <= Date.now() && zeig(id)) sollP.add(id + '|' + m.id + '|' + lauf[id]); lauf[id] = 0; });
     L.forEach(id => { lauf[id] = (lauf[id] || 0) + 1; });
   });
@@ -6593,7 +6596,7 @@ const _partieRechnung = `(function(){
       || d.type === 'woche_spitze' && d.s < 5
       || d.type === 'tag_plus' && !(d.tief <= -25 && d.elo > 0 && d.n >= 4)
       || d.type === 'tag_hoehe' && d.elo < 75
-      || d.type === 'monat_gewinn' && !(d.elo >= 22 && d.n >= 8 && d.elo > d.vorher)
+      || d.type === 'monat_gewinn' && !(d.elo >= 22 && d.n >= 8 && d.elo >= d.vorher + 5)
       || d.type === 'monat_halb' && !(d.n >= 15 && d.s * 2 >= d.n && (d.s - 1) * 2 < d.n - 1)
       || d.type === 'partner_best' && !(d.n >= 8 && d.n % 8 === 0)
       || d.type === 'pleiten_ende' && d.n < 5
@@ -6716,7 +6719,7 @@ const _katalog = JSON.parse(K.eval(`JSON.stringify((function(){
       const sid = seasonOf(m.created_at).id, l = vor.filter(x => dabei(d.pid, x) && seasonOf(x.created_at).id === sid);
       if(d.type === 'monat_gewinn'){
         const davor = l.slice(0, -1).filter(x => gew(d.pid, x)).map(x => delta(d.pid, x));
-        if(l.length < 8 || Math.round(delta(d.pid, m)) !== d.elo || d.elo < 22 || davor.some(v => v >= delta(d.pid, m))) fehler('Gewinn');
+        if(l.length < 8 || Math.round(delta(d.pid, m)) !== d.elo || d.elo < 22 || davor.some(v => Math.round(v) + 5 > d.elo)) fehler('Gewinn');
       } else {
         const s1 = l.filter(x => gew(d.pid, x)).length, n1 = l.length;
         if(s1 !== d.s || n1 !== d.n || n1 < 15 || s1 * 2 < n1 || (s1 - 1) * 2 >= n1 - 1) fehler('Hälfte');
@@ -6743,8 +6746,19 @@ ok(Object.keys(_katalog.je).length === 7 && _katalog.falsch.length === 0 && _kat
 // „Harter Tag für Leo" stand als eigene rote Karte eine Minute unter dem
 // Spieler des Tages: dieselbe Frage, wer den Tag geprägt hat, auf zwei
 // Karten. Er steht jetzt als Gegenstück auf dessen Karte; die Meldung reist
-// mit und geht nicht verloren.
-const _gegen = JSON.parse(K.eval(`JSON.stringify((function(){
+// mit und geht nicht verloren. Geprüft am Morgen nach dem jüngsten Spieltag,
+// an dem jemand in drei Partien vierzig Elo verlor, und nach dem jüngsten,
+// an dem es weniger waren: dort steht nichts [§C33].
+const _harteTage = JSON.parse(K.eval(`JSON.stringify((function(){
+  const H = getHistoryByMatchId(), tage = {};
+  matches.forEach(m => { const t = tage[tagKey(m.created_at)] = tage[tagKey(m.created_at)] || {}, d = (H.get(m.id) || {}).deltas || {};
+    Object.keys(d).forEach(id => { const x = t[id] = t[id] || {e:0, n:0}; x.e += d[id]; x.n++; }); });
+  const l = Object.keys(tage).sort().reverse().map(k => ({k, w:Object.values(tage[k]).sort((a, b) => a.e - b.e)[0]}));
+  return {hart:(l.find(x => x.w.e <= -40 && x.w.n >= 3) || {}).k, sonst:(l.find(x => x.w.e <= -25 && x.w.e > -40) || {}).k};
+})())`));
+const _gegenAm = tag => JSON.parse(K.eval(`JSON.stringify((function(){
+  const _alle = matches, _alteStorys = _cache._stories, _echt = Date.now, _jetzt = new Date('${tag}T12:00:00').getTime() + 864e5;
+  try { Date.now = () => _jetzt; matches = _alle.filter(m => mts(m) < _jetzt); invalidateCache(); _cache._stories = [];
   const roh = _buildStories();
   _cache._stories = roh.slice().sort((a,b)=>new Date(b.when)-new Date(a.when));
   _cache._consolFrom = null; _cache._frischVon = null;
@@ -6757,7 +6771,11 @@ const _gegen = JSON.parse(K.eval(`JSON.stringify((function(){
   const zeile = mit.every(s => _newsCardHtmlM2(s, false, false).indexOf('class="nf-gegen"') >= 0
     && (_newsDetailBody(s) || '').indexOf('nd-gegen') >= 0);
   return {swing:swing.length, mit:mit.length, allein, verloren, zeile};
+  } finally { Date.now = _echt; matches = _alle; invalidateCache(); _cache._stories = _alteStorys; _cache._consolFrom = null; _cache._frischVon = null; }
 })())`));
+const _gegen = _gegenAm(_harteTage.hart), _keinHarter = _gegenAm(_harteTage.sonst);
+ok(_harteTage.sonst && _keinHarter.swing === 0, 'ein harter Tag kostet mindestens vierzig Elo in drei Partien, ein gewöhnlicher Verlust ist keine Meldung',
+   JSON.stringify([_harteTage, _keinHarter.swing]));
 ok(_gegen.swing > 0 && _gegen.mit === _gegen.swing && !_gegen.allein.length && !_gegen.verloren.length && _gegen.zeile,
    'der härteste Tag steht auf der Karte und im Blatt des Spielers des Tages, nicht daneben, und geht nicht verloren',
    JSON.stringify(_gegen));
@@ -6894,7 +6912,7 @@ const _sprache = JSON.parse(K.eval(`JSON.stringify((function(){
   const seen = {}; const arten = [];
   roh.forEach(s => { const d = s.dataRef||{};
     const k = (d.type||'?') + (d.sub ? ':'+d.sub : '');
-    if(seen[k]) return; seen[k] = 1; arten.push({k, t:s.title||'', d:s.desc||''}); });
+    if(seen[k]) return; seen[k] = 1; arten.push({k, t:s.title||'', d:s.desc||'', bild:d.bild ? String(_faktBild(s) || '').replace(/<[^>]*>/g, ' ') : ''}); });
   const norm = t => String(t).replace(/[„""»«.,;:!?()]/g,' ').replace(/\\s+/g,' ').trim().toLowerCase();
   return {
     n: arten.length,
@@ -6903,8 +6921,10 @@ const _sprache = JSON.parse(K.eval(`JSON.stringify((function(){
     // Katalog, und „Debuetant: Match gespielt" braucht keine Zahl. Das gilt
     // fuer die gesammelten runden Marken genauso, solange es nur eine ist —
     // dann ist die Karte eine Auszeichnung, und ihre Zahl steht im Titel.
+    // Ein Fun Fact trägt sie im Bild, sein Text sagt, wie gezählt wird: „nach
+    // einer Niederlage öfter" schreibt „mindestens zwanzigmal" als Wort.
     ohneZahl: arten.filter(a => a.k !== 'badge_unlocked' && a.k !== 'badge_marken'
-      && !/\\d/.test(a.d)).map(a => a.k),
+      && !/\\d/.test(a.d) && !(a.k.startsWith('ambient') && /\\d/.test(a.bild))).map(a => a.k),
     titelDoppelt: arten.filter(a => norm(a.t).length >= 12
       && norm(a.d).indexOf(norm(a.t)) >= 0).map(a => a.k),
     // Ein Fragezeichen im Text heisst, dass ein Name nicht aufgeloest wurde.
@@ -6913,7 +6933,7 @@ const _sprache = JSON.parse(K.eval(`JSON.stringify((function(){
 })())`));
 ok(_sprache.strich.length === 0, 'kein Gedankenstrich in einem Story-Text',
    _sprache.strich.join(', '));
-ok(_sprache.ohneZahl.length === 0, 'jeder Story-Text nennt eine Zahl',
+ok(_sprache.ohneZahl.length === 0, 'jede Story nennt eine Zahl, im Text oder im Bild ihres Fun Facts',
    _sprache.ohneZahl.join(', '));
 ok(_sprache.titelDoppelt.length === 0, 'kein Text wiederholt seine Schlagzeile',
    _sprache.titelDoppelt.join(', '));
@@ -9148,23 +9168,20 @@ ok(_zwei.feedGleich, 'und dieselbe Gruppierung', String(_zwei.fn) + ' Karten');
 ok(_zwei.neu.length === 0, 'ein Lauf mit dem eigenen Bestand legt nichts Neues an',
    _zwei.neu.slice(0, 2).join(' | ') || 'nichts');
 
-// ── Die Tabelle des Monats nennt den Stand ihres Tages ──────────────
-// Die Karte „August 2026 hat eine Tabelle" stand am 04.08. und nannte die
-// Zahlen des 26.08. („Martin führt mit 390 Elo … Gewertet sind 107
-// Partien"). Gemessen wird gegen die rohen Partien: so viele Partien, wie
-// der Monat bis zu ihrem Zeitpunkt hatte.
+// ── Dass die Tabelle zählt, meldet keine Karte ──────────────────────
+// „August 2026 hat eine Tabelle" sagte nicht, was sie bewirkt, und in der
+// Rangliste ändert sich an dem Tag nichts. Die Regel dahinter greift still:
+// vor der fünfzehnten Partie des Monats ist die Rangliste nicht frei, danach
+// schon, und eine gespeicherte Karte tritt zurück.
 const _saisonStart = JSON.parse(K.eval(`JSON.stringify((function(){
-  const s = _buildStories().find(x => (x.dataRef || {}).type === 'season_start');
-  if(!s) return null;
-  const d = s.dataRef, t = new Date(s.when).getTime();
-  const bis = matchesInSeason(d.sid).filter(m => new Date(m.created_at).getTime() <= t);
-  const zahl = +((s.desc.match(/Gewertet sind (\\d+) Partien/) || [])[1]);
-  return {zahl, soll: bis.length, alle: matchesInSeason(d.sid).length};
+  const sid = currentSeason().id, l = matchesInSeason(sid).slice().sort((a, b) => mts(a) - mts(b));
+  return {karten: _buildStories().filter(x => /^season_start/.test(x.id) || /hat eine Tabelle/.test(x.title)).length,
+    alt: _storyWiderrufen({id:'season_start_2026-12', dataRef:{type:'season_start'}}),
+    vorher: _storyRangFrei(sid, mts(l[13])).frei, spaeter: _storyRangFrei(sid).frei};
 })())`));
-ok(_saisonStart && _saisonStart.zahl === _saisonStart.soll && _saisonStart.soll < _saisonStart.alle,
-   'die Tabelle des Monats nennt den Stand ihres Tages, nicht den von heute',
-   _saisonStart ? _saisonStart.zahl + ' Partien genannt, ' + _saisonStart.soll + ' bis dahin, '
-     + _saisonStart.alle + ' im ganzen Monat' : 'keine Karte');
+ok(_saisonStart.karten === 0 && _saisonStart.alt && !_saisonStart.vorher && _saisonStart.spaeter,
+   'keine Karte meldet, dass der Monat eine Tabelle hat, die Regel greift still',
+   JSON.stringify(_saisonStart));
 
 // ── „damit" heißt bis zu dieser Partie ──────────────────────────────
 // „Martin zündet die 8er-Serie" um 10:56 nannte „134 Siege aus 211 Partien"
@@ -9291,7 +9308,7 @@ const _bogen = JSON.parse(K.eval(`JSON.stringify((function(){
   const gew = (pid, m) => (m.winner === 'A') === (m.a1 === pid || m.a2 === pid);
   const text = h => String(h).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
   // Welche Szene zu welchem Kopf und welchem Anlass gehört.
-  const KOPF = {tauziehen:['tauziehen'], streu:['schnuppe'], mosaik:['lampen'], deutlich:['welle2'], aussenseiter:['wippe']};
+  const KOPF = {tauziehen:['tauziehen'], streu:['schnuppe'], mosaik:['lampen'], deutlich:['welle2'], aussenseiter:['wippe'], plakat:['perlen']};
   const FUSS = {spitze:['thron', 'podest'], rang:['sprung'], serie:['komet', 'treppe'], riss:['riss'], teamserie:['umlauf'], wende:['morgen', 'domino'], duell:['welle'],
     medaille:['medaille', 'medgross', 'sockel'], marken:['zaehler', 'saeulen', 'skala', 'stein'], premiere:['puzzle'], rolle:['rolle'], nerven:['seil'], verteilung:['front']};
   karten.forEach(s => {

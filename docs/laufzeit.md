@@ -112,6 +112,10 @@ Bilds steht und dafür `_steht` mitzählt).
 `_kartenSicht` beobachtet; was nicht mehr im Dokument steht, fällt beim
 nächsten Zeichnen des Feeds heraus) setzt an jeder Karte `.im-bild`, solange
 sie im Bild steht; `FEED_SICHT` sagt, ob es den Beobachter gibt.
+`_nfWeiter` (`30a-news-karte.js`) gehört dem Pfeil im Feed: Blatt, Karten
+der Auswahl, Knopf, die älteste ungelesene Story und zwei IntersectionObserver
+auf ihrer Karte (im Bild; im Bild oder darunter). Jedes Zeichnen des Feeds
+setzt es neu und löst die alten Beobachter; einen Zeitgeber hat er nicht.
 `_leiseSchritt` (die
 Stelle in `LEISE_FOLGE`), `_leiseKarte` (welcher der drei Plätze als
 nächster dran ist) und `_leiseZuletzt` (das Element des letzten leisen
@@ -413,7 +417,8 @@ wäre bei acht Zeilen und siebzig Karten ein Quadrat für nichts. Die Formen
 der gewöhnlichen Partie hängen an `_spFormBasis`, ebenfalls eine `WeakMap`
 an `matches`: die Partien je Tag, je Partie Siegchance, Abstand und Gewinn,
 und gemerkt die Fakten, Kandidaten und die Wahl je Partie — die Kette der
-Wahl läuft einmal je Datenstand.
+Wahl läuft einmal je Datenstand. Ebenso der Satz je Partie (`kontext`), den
+`_spKontextTag` für einen ganzen Tag in einem Durchgang wählt.
 
 **Was der Schluss eines Zeitraums an legendären Auszeichnungen vergab** (`_ehrungGrundMemo`, eine
 `WeakMap` an `matches`, je Schluss, neu, sobald `players` ein anderes Array

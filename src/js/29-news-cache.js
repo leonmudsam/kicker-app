@@ -165,6 +165,9 @@ const STORY_ABGEMELDET = [
 // Rückkehr gilt, solange es ihre Pause gibt.
 function _storyWiderrufen(s){
   const d = (s && s.dataRef) || {};
+  // „Dezember 2026 hat eine Tabelle": die Karte gibt es nicht mehr
+  // (Saisonstart im Generator), gespeicherte treten zurück.
+  if(d.type === 'season_start') return true;
   // Der beste Partner, der nicht besser war als mit allen: gespeichert,
   // als die Karte nur einen Partner kannte (`partner_best` im Generator).
   if(d.type === 'partner_best' && Number(d.n) > 0)

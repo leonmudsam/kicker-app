@@ -252,7 +252,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Helper-Refs einmalig
     - Pre-Group: matches pro Spieler
     - 1. Saison-Endspurt
-    - 2. Saisonstart: die erste belastbare Tabelle
+    - 2. Der Saisonstart bleibt still
     - 3. Das Titelrennen eines Tages
     - 3b. Team-News: gemeinsame Siegesserie eines Duos
     - 3c. Team-News: gemeinsame Niederlagenserie eines Duos
@@ -429,6 +429,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Der Monatsabschluss im Fuß
     - Wer kann das Band tragen? [§C33]
     - Zuerst, was man sieht
+    - Der Pfeil zur ältesten ungelesenen Story [§C33]
 - **30b-news-spieltag.js**
   - §11.6c — Die Karten „Am Spieltag" [§C33]
     - Das Muster jeder Zeichnung
@@ -453,6 +454,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die Teamzeile unter dem Kopf: Team A links, Team B rechts
     - Die vier eines Kopfs nach dem Katalog
     - Was eine gewöhnliche Partie sagt, das ihr Kopf nicht zeigt
+    - Die Worte einer Partie wechseln sich ab [§C33]
     - Die Formen: Regel, Daten, Bild und Text
     - Sechs Formen nur für neue Karten (`v2`)
     - Die Köpfe des Katalogs
@@ -475,7 +477,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - Die Sterne: Meistertitel wie am Zeichen [§C26]
   - Das Tauziehen zweier Spieler
   - Die Pause: ein Feld je Tag seit der letzten Partie
-  - Die Spitze des Monats: der Erste, der Zweite, der Abstand
   - Die Vitrine: jede Auszeichnung des Katalogs als Feld
   - Die Medaille: die zuletzt vergebene goldene Auszeichnung
   - Die Stufe: das Zeichen von jetzt, der Weg, das nächste
@@ -563,6 +564,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Was nur hier so aussieht: Tisch, Tor, zehn Ausgänge
 - **30g-news-fuesse.js**
   - §11.6h — Die Szenen unter der Schlagzeile [§C33]
+    - Was nach dem Aufbau weiterlebt [§C43]
     - Die Tabelle: Thron, Podest, Sprung
     - Serien
     - Pleiten und die Wende
@@ -853,6 +855,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die Ehrung eines Tages, einer Woche, eines Monats: knapp [§11.6f]
 - **16b-szenen.css**
   - [§C33] SZENEN: ein Motiv bis an den Rand der Karte
+  - Danach lebt es leise weiter [§C43]
 - **17-bewegung.css**
   - §C43 BEWEGUNG
     - Das Gerüst

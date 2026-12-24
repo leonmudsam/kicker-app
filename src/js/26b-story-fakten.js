@@ -417,8 +417,7 @@ function _storyRangFrei(sid, bisMs){
   const aktiv = Object.keys(je).length;
   const gebraucht = Math.max(4, Math.min(6, Math.ceil(aktiv * 0.75)));
   const genug = Object.keys(je).filter(x => je[x] >= STORY_RANG_MIN_EINSAETZE).length;
-  return {frei: ms.length >= STORY_RANG_MIN_PARTIEN && genug >= gebraucht,
-          partien: ms.length, aktiv, genug, gebraucht};
+  return {frei: ms.length >= STORY_RANG_MIN_PARTIEN && genug >= gebraucht};
 }
 
 // ─── Die Gruppe entsteht vor dem Breaking ────────────────────────────

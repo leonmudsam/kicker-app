@@ -45,6 +45,51 @@ const koepfe = J(`_spBasis().chrono.slice(-280).map(m => _spScoreWahl(m).key)`);
   ok(r.n >= 13 && !r.leer.length && !r.fehlt.length, `Jeder gewählte Kopf hat eine Zeichnung mit einem Stand (${JSON.stringify(r)})`);
 }
 
+// ── Die Worte eines Tages ─────────────────────────────────────────────
+// An einem Tag setzten drei von fünf Duos „ein klares Zeichen", an einem
+// anderen holte in jeder zweiten Karte jemand „den n. Sieg des Tages".
+// Geprüft wird jeder Spieltag der Liga: keine Schlagzeile eines Ausgangs
+// kommt wieder, bevor alle dran waren, und kein Satz, solange für dieselbe
+// Partie einer frei ist, der seltener dran war. Und der Wortlaut hängt an
+// keiner späteren.
+{
+  const r = J(`(() => { const falsch = [], tage = [..._spFormBasis().tage.values()].filter(t => t.length > 1), worte = {}, satz = {}; let n = 0;
+    tage.forEach(t => { const da = {}, oft = {};
+      t.forEach(m => { const F = _spFakten(m), art = _spArt(F);
+        if(SP_WORTE[art]){ const w = SP_WORTE[art].findIndex(f => f(_spNl(F.W), F) === _spSchlagzeile(F, art)), l = da[art] = da[art] || [];
+          if(w < 0 || l.slice(-(SP_WORTE[art].length - 1)).includes(w)) falsch.push(m.id + ' ' + art + ' ' + w); l.push(w); (worte[art] = worte[art] || new Set()).add(w); }
+        const l = _spKontextListe(F), k = _spKontext(F).k, z = x => (oft[x.k] || 0) * 10 + (x.zweit ? 5 : 0); n++;
+        if(!l.some(x => x.k === k) || z(l.find(x => x.k === k)) > Math.min(...l.map(z))) falsch.push(m.id + ' Satz ' + k);
+        oft[k] = (oft[k] || 0) + 1; satz[k] = (satz[k] || 0) + 1; }); });
+    const alle = matches, texte = l => l.map(m => { const F = _spFakten(m); return _spSchlagzeile(F, _spArt(F)) + '|' + _spKontext(F).t; }), tag = tage.sort((a, b) => b.length - a.length)[0];
+    const ganz = texte(tag.slice(0, 2)), bis = +new Date(tag[1].created_at); let kurz;
+    try { matches = alle.filter(m => +new Date(m.created_at) <= bis); invalidateCache(); kurz = texte(tag.slice(0, 2)); } finally { matches = alle; invalidateCache(); }
+    return {n, tage:tage.length, falsch:falsch.slice(0, 5), worte:Object.fromEntries(Object.entries(worte).map(([k, v]) => [k, v.size + ' von ' + SP_WORTE[k].length])), satz, gleich:ganz.join() === kurz.join(), ganz}; })()`);
+  ok(r.n > 40 && !r.falsch.length && r.gleich && Object.keys(r.satz).length >= 5,
+    `Schlagzeilen und Sätze eines Tages wechseln sich ab und hängen an keiner späteren Partie (${JSON.stringify(r.fehler ? r : {...r, ganz:undefined})})`);
+}
+// Eine gespeicherte Story steht wochenlang im Feed: „heute" ist am nächsten
+// Morgen falsch. Und kein Text endet auf zwei Punkte.
+{
+  const r = J(`(() => { const l = _buildStories(), t = s => [s.title, s.desc, (((s.dataRef || {}).visual || {}).occasion || {}).zeile].filter(Boolean);
+    return {n:l.length, heute:l.filter(s => t(s).some(x => /\\b(heute|gestern|morgen)\\b/i.test(x))).map(s => s.id + ': ' + s.title).slice(0, 4), punkt:l.filter(s => t(s).some(x => /\\.\\.(?!\\.)|undefined|NaN/.test(x))).map(s => s.id).slice(0, 4)}; })()`);
+  ok(r.n > 20 && !r.heute.length && !r.punkt.length, `Kein Text einer Story sagt „heute", und keiner endet auf zwei Punkte (${JSON.stringify(r)})`);
+}
+
+// Alles vor dem vorletzten Spieltag liegt drei Wochen früher: die ganze Liga
+// pausierte, und niemand kehrt zurück. Vorher bekam jeder, der wieder
+// spielte, seine Karte.
+{
+  const r = J(`(() => { const alle = matches, tage = [..._spFormBasis().tage.keys()].sort(), ab = tage[tage.length - 2];
+    try { const pause = alle.map(m => tagKey(m.created_at) < ab ? {...m, created_at:new Date(+new Date(m.created_at) - 21 * 864e5).toISOString()} : m);
+      const spielt = new Set(alle.filter(m => tagKey(m.created_at) >= ab).flatMap(m => [m.a1, m.a2, m.b1, m.b2]));
+      const letzter = tage[tage.length - 3], dabei = [...spielt].filter(id => alle.some(m => tagKey(m.created_at) === letzter && [m.a1, m.a2, m.b1, m.b2].includes(id)));
+      const l = (matches = pause, invalidateCache(), _buildStories()).filter(s => (s.dataRef || {}).type === 'rueckkehr' && dabei.some(id => ((s.dataRef.playerIds || [s.dataRef.pid])).includes(id)));
+      return {dabei:dabei.length, zurueck:l.map(s => s.title)};
+    } finally { matches = alle; invalidateCache(); } })()`);
+  ok(r.dabei > 0 && r.zurueck && !r.zurueck.length, `Pausiert die ganze Liga, kehrt niemand zurück (${JSON.stringify(r)})`);
+}
+
 // ── Die Füße ───────────────────────────────────────────────────────────
 const fuesse = J(`(()=>{ window.__roh=_buildStories();
   return __roh.filter(s => s.dataRef && s.dataRef.visual && s.dataRef.visual.score).sort((a, b) => +new Date(a.when) - +new Date(b.when))
@@ -63,6 +108,33 @@ const fuesse = J(`(()=>{ window.__roh=_buildStories();
     `Keine Fußzeichnung steht auf mehr als jeder siebten Karte (${da.length} Füße, ${JSON.stringify(fuesse.fehler || zahl)})`);
   ok(!falsch.length && da.some(f => f.a), `Ein Fuß mit mehreren Zeichnungen nimmt reihum die nächste, die zu seinen Daten passt ${falsch.slice(0, 4).join(' | ')}`);
 }
+// ── Ein Bild zeigt etwas, das man nachzählen kann ──────────────────────
+// „10 / 9" lag auf zwei schräg geteilten Flächen und darunter „14 | 6"
+// noch einmal ebenso: keins der beiden Bilder sagte etwas über die Partie.
+{
+  const r = J(`(() => { const p = players.map(x => x.id), zahl = (h, t) => String(h).split(t).length - 1, falsch = [];
+    [[10, 9, true], [10, 0, false], [6, 4, true], [7, 6, false], [19, 17, true], [1, 0, true]].forEach(([hoch, tief, aw]) => {
+      const h = _skBild('plakat', {W:[p[0], p[1]], L:[p[2], p[3]], hoch, tief, aw});
+      if(zahl(h, 'fill="var(--acid)"/>') !== hoch || zahl(h, 'fill="var(--ink2)"/>') !== tief || zahl(h, 'stroke="var(--red)"') !== hoch - tief) falsch.push('Kopf ' + hoch + ':' + tief); });
+    const fuss = (folge, fluch, art, awA) => _spOccasionBild({key:'gegner', data:{w:p[0], l:p[1], folge, fluch, art, awA, s:folge.filter(Boolean).length, n:folge.length}});
+    const reihe = (h, l, wer, pech) => { const vor = l.slice(-Math.max(9, Math.min(13, (pech || 0) + 1)), -1), s = l.filter(Boolean).length;
+      if(zahl(h, 'fill="var(--acid)"/>') !== vor.filter(Boolean).length || zahl(h, 'fill="var(--red)"/>') !== vor.filter(x => !x).length) falsch.push(wer + ': Duelle');
+      [s, l.length - s].forEach(z => { if(!h.includes('>' + _spZahl(z) + '</tspan><tspan class="sz-e" dx="6" font-size="13" fill="var(--ink2)">' + (z === 1 ? 'Sieg<' : 'Siege<'))) falsch.push(wer + ': ' + z + ' ohne Wort'); }); };
+    const pech = Array(7).fill(false).concat(true), lang = [true].concat(Array(12).fill(false), true), wechsel = [1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1].map(Boolean);
+    [true, false].forEach(aw => { reihe(fuss(pech, 7, 'anteil', aw), pech, 'Pech', 7); reihe(fuss(lang, 12, 'anteil', aw), lang, 'Zwölf', 12); reihe(fuss(wechsel, 0, null, aw), wechsel, 'Wechsel');
+      const kette = fuss(pech, 7, null, aw); if(zahl(kette, 'rx="9"') !== 7) falsch.push('Kette'); });
+    // Auf den Karten der Liga: gezählt aus den rohen Partien, nicht aus der Karte.
+    let karten = 0;
+    __roh.forEach(s => { const o = ((s.dataRef || {}).visual || {}).occasion; if(!o || o.key !== 'gegner') return;
+      const {w, l} = o.data, i = matches.findIndex(m => String(m.id) === String(s.dataRef.matchId)), seite = (m, x) => m.a1 === x || m.a2 === x ? 'A' : m.b1 === x || m.b2 === x ? 'B' : '';
+      if(i < 0) return; karten++;
+      const roh = matches.filter(m => mts(m) <= mts(matches[i])).filter(m => seite(m, w) && seite(m, l) && seite(m, w) !== seite(m, l)).map(m => m.winner === seite(m, w));
+      const h = _spOccasionBild({key:o.key, data:Object.assign({}, o.data, {art:'anteil'})}); reihe(h, roh, 'Karte ' + s.dataRef.matchId, o.data.fluch); });
+    return {karten, falsch}; })()`);
+  ok(r.falsch && !r.falsch.length && r.karten >= 3,
+    `Die Stange zeigt jedes Tor, der Fuß der Gegner jedes der letzten Duelle, und an jeder Zahl steht, was sie zählt (${JSON.stringify(r)})`);
+}
+
 // Eine gespeicherte Karte trägt ihre Zeichnung; ohne `art` und mit einer, die
 // es nicht gibt, bleibt es bei der ersten.
 {

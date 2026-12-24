@@ -178,6 +178,16 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
       return {f, n:alle.length, ecken, buehnen, brk};
     });
     ok(!feed.f.length && feed.n > 20 && feed.ecken.length === 1 && feed.buehnen > 15, 'Im Feed steht jede Karte für sich, alle mit derselben Rundung, ihr Bild auf einer dunkleren Bühne, und Breaking mit seinem Rahmen', JSON.stringify(feed));
+    // Wie hoch eine Karte ist: gemessen je Sorte die mittlere und die höchste.
+    // Eine Ehrung nahm vorher eine halbe Bildschirmhöhe, die Ewige Tafel fast
+    // eine ganze, und zwischen zwei Partien lag eine Seite Wischen.
+    await page.setViewportSize({width:390, height:844}); await still();
+    const hoch = await page.evaluate(() => { const o = {}; document.querySelectorAll('#sheet .nf-card').forEach(k => { const id = k.dataset.sid || '',
+        art = (id.match(/^(tagesehrung|ehrung_der_woche|potd|sammel_spiel|spiel_|sammel_tafel|ambient)/) || [])[1]; if(art) (o[art] = o[art] || []).push(Math.round(k.getBoundingClientRect().height)); });
+      return Object.fromEntries(Object.entries(o).map(([k, l]) => { l.sort((a, b) => a - b); return [k, [l[l.length >> 1], l[l.length - 1]]]; })); });
+    const grenze = {tagesehrung:[260, 380], ehrung_der_woche:[260, 260], potd:[270, 330], spiel_:[460, 480], sammel_spiel:[440, 640], sammel_tafel:[510, 510], ambient:[270, 350]}, zuHoch = Object.entries(grenze).filter(([k, [mitte, max]]) => !hoch[k] || hoch[k][0] > mitte || hoch[k][1] > max).map(([k]) => k);
+    ok(!zuHoch.length, 'Die Karten im Feed bleiben kompakt: Ehrung, Partie, Spieler des Tages und Tafel unter ihrer Höhe', JSON.stringify({hoch, zuHoch}));
+    await page.setViewportSize({width:360, height:844});
     const zeichen = await J(`(() => { const l = _cache._stories.filter(s => (s.dataRef || {}).type === 'ambient'), f = [];
       const eigen = [...new Set(l.map(s => s.ic))];
       l.forEach(s => { const h = _newsCardHtmlM2(s, false, false, ''); if(!h.includes(svgI(s.ic))) f.push(s.id); });

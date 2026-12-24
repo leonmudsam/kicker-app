@@ -35,7 +35,6 @@ function _faktBild(s, gross){
   // Die Pause ist kein Fun Fact aus dem Slot, sie trägt ihre Zahlen aber
   // schon im `dataRef` [27-news-generator].
   if(d.type === 'dry_spell') return _ffPause(d);
-  if(d.type === 'season_start') return _ffSpitze(d);
   const b = d.bild;
   if(!b || typeof b !== 'object') return '';
   const f = _FF_FORM[b.f];
@@ -45,7 +44,7 @@ function _faktBild(s, gross){
   // Nach unten (`neg`) zeichnet dasselbe Bild in Rot [§C25]: die Klasse
   // gilt auch im Blatt und in der Übersicht, wo keine Karte darum liegt.
   const [was, wie] = FF_TITEL[b.f] || [];
-  return h ? `<div class="ff ff-${esc(b.f)}${d.neg ? ' neg' : ''}${gross ? ' gross' : ''}">${was ? `<div class="sz-ti"><b>${was}</b>${wie ? `<span>${wie}</span>` : ''}</div>` : ''}${h}</div>` : '';
+  return h ? `<div class="ff ff-${esc(b.f)}${d.neg ? ' neg' : ''}${gross ? ' gross' : ''}">${was ? `<div class="sz-ti"><b>${was}</b>${wie ? `<span>${wie}</span>` : ''}</div>` : ''}${h}<i class="sz-r r-${_spVisualHash(b.f) % 2 ? 'streif' : 'sterne'}" style="--rd:${(_spVisualHash(b.f) % 20) / 10}s"></i></div>` : '';
 }
 // Was ein Bild misst, wenn es das nicht selbst sagt: dieselbe Aufschrift wie
 // über einem Fuß (`_szMitTitel`) [§C33]. „+18" neben zwei Achsen war die
@@ -167,18 +166,7 @@ function _ffPause(d){
   const fehlt = rek - n;
   return `<div class="ff ff-pause"><span class="ff-pz" style="--n:${sp}">${zellen}</span>`
     + `<div class="ff-pz-l"><span class="a">letzte Partie</span>`
-    + (rek ? `<span class="e">${fehlt > 0 ? `<b class="num">${fehlt}</b> ${fehlt === 1 ? 'Tag' : 'Tage'} bis zum Rekord` : fehlt ? 'neuer Rekord' : 'Rekord eingestellt'}</span>` : '') + `</div></div>`;
-}
-
-// ── Die Spitze des Monats: der Erste, der Zweite, der Abstand ───────────
-// „Dezember 2026 hat eine Tabelle" trug eine graue Zahl und kein Gesicht
-// [§C33]. Jetzt stehen die beiden da, um die es geht, der Erste größer, und
-// zwischen ihnen, was sie trennt.
-function _ffSpitze(d){
-  const pm = pmap(), a = d.leader, b = d.second;
-  if(!a || !b || !pm[a.pid] || !pm[b.pid]) return '';
-  const seite = (x, px, k) => `<span class="ff-spi-p ${k}">${avHtml(pm[x.pid], '', {ins:true, px, feuer:0})}${_ffNm(x.pid)}<b class="num">${esc(String(x.elo))} Elo</b></span>`;
-  return `<div class="ff ff-spitze">${seite(a, 76, 'eins')}<span class="ff-spi-m"><b class="num">${d.gap > 0 ? '+' + esc(String(d.gap)) : '±0'}</b><small>${d.gap > 0 ? 'Vorsprung' : 'gleichauf'}</small></span>${seite(b, 56, 'zwei')}</div>`;
+    + (rek ? `<span class="e">${fehlt > 0 ? `<b class="num">${fehlt}</b> ${fehlt === 1 ? 'Tag' : 'Tage'} bis zum Rekord` : fehlt ? 'neuer Rekord' : 'Rekord eingestellt'}</span>` : '') + `</div><i class="sz-r r-streif" style="--rd:0s"></i></div>`;
 }
 
 // ── Die Vitrine: jede Auszeichnung des Katalogs als Feld ────────────────
