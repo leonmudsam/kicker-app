@@ -38,6 +38,10 @@
     --schein:rgba(120,170,70,.13);
     /* Drei Längen, eine Kurve, dazu eine mit kleiner Feder [§C43]. */
     --kurz:.16s; --mittel:.28s; --lang:.56s;
+    /* Licht, das über eine Fläche zieht, fährt fast gleichmäßig (`--zug`). Mit
+       `--ease` schoss es in den ersten Zehnteln über die ganze Karte und
+       bremste erst, wenn es schon draußen war: ein Blitz statt eines Bands. */
+    --zug:cubic-bezier(.4,.15,.6,.85);
     --ease:cubic-bezier(.2,.8,.2,1); --feder:cubic-bezier(.3,1.42,.5,1);
     /* Zwei Gesichter eines Duos stehen nebeneinander, nie aufeinander. */
     --duo:3px;

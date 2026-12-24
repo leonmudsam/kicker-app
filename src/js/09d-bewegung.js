@@ -211,7 +211,7 @@ function _glanzEinmal(ziel, verzug, ton){
   b.dataset.t0 = performance.now(); b.dataset.kv = verzug;
   ziel.appendChild(b);
   _lichtWartet([b], verzug, '--gv');
-  setTimeout(() => b.remove(), verzug + 1500);
+  setTimeout(() => b.remove(), verzug + 2800);
 }
 // Was noch nicht leuchtet, trägt keine Bewegung. Licht und Band kamen beim
 // Ankommen sofort in ihre Karte und warteten über `animation-delay` auf

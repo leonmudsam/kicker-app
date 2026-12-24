@@ -27,6 +27,7 @@
 - **Beim Scrollen kommt an, was unter dem Rand lag** (`_lebenAnkommen`, `LEBEN_KARTE`, `LEBEN_ZEILE`): eine Karte hebt sich ganz, in einer Tafel nur der Inhalt der Zeile, jede einmal. **Einmal:** was in einem Teil liegt, das selbst hereinkommt (`.bau`, `.staffel-k`, ein Rückblick), bewegt sich nicht noch einmal. **Am Rand schon zu sehen:** sie beginnt 50 bis 90 ms, bevor sie den Rand des Bereichs erreicht, der scrollt, im Blatt also den des Blatts (`_lebenBereich`, `LEBEN_VORLAUF`); was schon im Bild steht, kommt 48 ms auseinander, höchstens acht nacheinander. **Nie leer:** ab 2 px je ms (`LEBEN_SCHNELL`) steht sie sofort, noch unter dem Rand. Danach trägt kein Teil mehr eine Spur davon, und keine Karte trägt eine `transition` auf ihrer Deckkraft: die blendete sie ein zweites Mal ein. Das gilt für das, was ein Tippen gewählt hat; neue Daten stehen einfach da. Der Verlauf kommt so an, wenn man ihn öffnet, beim Blättern und Suchen nicht.
 - **Die große Zahl eines Teils zählt einmal hoch** (`_zahlZaehlen`, `LEBEN_ZAHL`), in 0,85 s, erst ab vier und nie ein Ergebnis; sie behält dabei ihre Stellen, damit nichts neben ihr rückt; eine Berührung stellt jede sofort auf ihren Wert.
 - **Leises Licht auf dem, was zählt** (`LEBEN_SCHMUCK`, `_lebenSchmuecken`, `leb-…` in `19-leben.css`): ein Schein hinter dem Ersten, ein Zug Licht über Gold, über den Aufmacher der Awards und den wichtigsten Knopf, ein Glanz auf Münze, Zeichen und legendärem Feld, Funken am Podest und am Helden eines Rückblicks, ein Ring am „+“ und um den letzten Punkt einer Serie. Ein Takt dauert mindestens vier Sekunden und ruht darin die meiste Zeit; die Einsätze liegen auseinander. Jedes ist ein eigenes Teil neben dem Inhalt, das erst dazukommt, wenn der Aufbau steht (0,9 s) und sein Träger im Bild ist: im ersten Bild trüge Platz 1 sonst Ebenen, die Platz 2 nicht hat. Im Kopf des Profils gibt es keines davon, und nach dem Speichern keinen Regen aus Konfetti.
+- **Ein Band zieht, es blitzt nicht** (`--zug` in `00-tokens.css`; `lebZug`, `lebGlanz`, `glanzZug`, `glanzEinmal`, `ppBannerGlanz`): Licht, das über eine Fläche fährt, ist darauf über eine Sekunde zu sehen, beginnt knapp vor der einen Kante und endet knapp hinter der anderen, fast gleichmäßig. Es füllt genau das, woran es hängt (`_lebenAn` gibt dem Träger seinen Bezug). Auf einer Zeile läuft ein Licht: die Münze von Platz 1 glänzt, wenn das Band über sie zieht, nicht in einem eigenen Takt. Unter dem Finger wird keine Karte im Ganzen heller.
 - **An einem Element auch höchstens eine Bewegung auf `opacity`:** blendet etwas ein und atmet danach, liegen beide auf zwei Elementen (`.leb-hof`, `.leb-hof::before`).
 - **Licht unter dem Finger** (`.leb-druck`, `LEBEN_DRUCK`): wo man etwas antippt, geht einmal Licht von der Stelle aus; beginnt der Finger zu scrollen, verlischt es.
 - **Der Hinweis nach einer Handlung zeigt seine Zeit** (`.toast-zeit`): ein Balken läuft ab, bis er geht.
@@ -44,7 +45,7 @@
 
 ## Prüfung
 
-`tests/leben` (beim langsamen Scrollen ist jede Karte am Rand schon zu sehen, beim schnellen Wischen keine leer, auch in einem Blatt; in einem Teil, das hereinkommt, bewegt sich nichts noch einmal; eine Berührung mitten im Aufbau lässt ihn ausklingen; im ersten Bild kein leises Licht, danach nur `transform` und `opacity` im Takt ab vier Sekunden, keines im Kopf des Profils; Zahlen enden bei ihrem Wert, auch nach einer Berührung; neue Daten und das Blättern im Verlauf spielen nichts noch einmal; nach dem Ankommen bleibt keine Spur; das Licht unter dem Finger, die Zeit am Hinweis, der Verlauf hinter dem Fuß; bei Bewegungsruhe nichts davon).
+`tests/leben` (jedes Licht füllt genau seinen Träger, jedes Band ist über eine Sekunde zu sehen und kommt von außen; beim langsamen Scrollen ist jede Karte am Rand schon zu sehen, beim schnellen Wischen keine leer, auch in einem Blatt; in einem Teil, das hereinkommt, bewegt sich nichts noch einmal; eine Berührung mitten im Aufbau lässt ihn ausklingen; im ersten Bild kein leises Licht, danach nur `transform` und `opacity` im Takt ab vier Sekunden, keines im Kopf des Profils; Zahlen enden bei ihrem Wert, auch nach einer Berührung; neue Daten und das Blättern im Verlauf spielen nichts noch einmal; nach dem Ankommen bleibt keine Spur; das Licht unter dem Finger, die Zeit am Hinweis, der Verlauf hinter dem Fuß; bei Bewegungsruhe nichts davon).
 
 `tests/feedleben` (jede Karte des Feeds lebt nach dem Aufbau weiter, auf mindestens sechs Arten, nur mit Verschiebung und Deckkraft, im Takt ab vier Sekunden, nie im SVG, außerhalb des Bildes und bei Bewegungsruhe nicht).
 
@@ -321,3 +322,13 @@ Saison-Rückblick meldete ihn der Beobachter deshalb vor dem ersten Abschnitt,
 und weil jedes Teil auf das zuletzt gemeldete wartete, kam der Rest erst nach
 der Zeit des Fußes, eine Sekunde nach dem Team der Saison. Ein Teil, dessen
 eigene Zeit früher liegt, behält sie jetzt (`_vsPlanen`).
+
+Über Platz 1 der Liste zog alle neun Sekunden ein goldenes Band, und
+daneben schoss alle sechs ein weißer Streifen über die ganze Karte: der
+Glanz der kleinen Platzmünze. Er füllt mit `inset:0` den nächsten Träger mit
+Bezug, und den hatte nur die Zeile, nicht die Münze. Zu sehen war er 0,2
+Sekunden. Auch die richtigen Bänder waren zu schnell. Ihre Dauer von ein bis
+zwei Sekunden stimmte, aber die Kurve `--ease` legt den größten Teil des
+Wegs in den ersten Zehnteln zurück, und ein Teil der Strecke lag weit
+außerhalb: auf der Karte blieben 0,3 bis 0,8 Sekunden. Gemessen wird deshalb,
+wie lange ein Band auf seiner Fläche steht, nicht wie lange es läuft.

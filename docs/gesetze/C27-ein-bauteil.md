@@ -252,7 +252,7 @@ ihres Blatts, und der Held der Rückblicke. Nirgends sonst — ein Licht auf
 jeder goldenen Zahl wäre eine Kirmes, und Gold trägt nur, was selten ist
 [§C25]. Ein eigenes Pseudo-Element über der Box, ohne `overflow:hidden`:
 die Aura des Ersten leuchtet über das Podest hinaus und wäre sonst abgeschnitten.
-Anderthalb Sekunden Lauf, gut sechs Ruhe; bei Bewegungsruhe fehlt es ganz.
+Gut zwei Sekunden Lauf, gut fünf Ruhe [§C43]; bei Bewegungsruhe fehlt es ganz.
 `tests/blatt` misst, wer es trägt, wer nicht, und dass es ruht.
 **Im Profil lebt, was gewonnen ist oder gerade läuft.** Das Profil stand
 ganz still: ein Meistertitel, ein gehaltener Rekord und ein laufender Monat

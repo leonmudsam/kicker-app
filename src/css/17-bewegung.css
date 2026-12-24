@@ -220,8 +220,8 @@
      (06-misc.css), einmal. */
   .glanz-einmal::after{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;
     background:linear-gradient(105deg,transparent 42%,rgba(247,207,74,.3) 50%,transparent 58%);
-    transform:translateX(-84%)}
-  @keyframes glanzEinmal{from{transform:translateX(-84%)}to{transform:translateX(24%)}}
+    transform:translateX(-74%)}
+  @keyframes glanzEinmal{from{transform:translateX(-74%)}to{transform:translateX(14%)}}
   .glanz-einmal.glanz-blau::after{background:linear-gradient(105deg,transparent 42%,rgba(86,180,232,.3) 50%,transparent 58%)}
 
   /* ── Die Vorstellung eines Rückblicks (`_vorstellung`) ─────────────
@@ -263,7 +263,7 @@
     .sheet.show .rcp-buehne .pod-karte.vs-gross{animation:vsMeister 1.25s linear backwards;z-index:2}
     .rcp-buehne.vs-buehne .pod-karte.erster.gold.vs-gross > .glanz-bahn::after{
       background:linear-gradient(105deg,transparent 42%,rgba(247,207,74,.34) 50%,transparent 58%);
-      animation:glanzEinmal 1s cubic-bezier(.45,0,.25,1) .22s backwards}
+      animation:glanzEinmal 1s var(--zug) .22s backwards}
     .rcp-buehne.vs-spot::before{animation:vsSpot 1.6s ease-out backwards}
     .sheet.show .rcp-buehne .pod-karte.vs.vs-da{animation:bauPodest .62s cubic-bezier(.2,.8,.2,1) backwards}
     .rcp-buehne .pod-karte.vs-ring::before{animation:vsRing .9s cubic-bezier(.2,.8,.2,1) backwards}
@@ -339,7 +339,7 @@
        während des Aufbaus war es die eine Ebene, die Platz 2 und 3 nicht
        tragen, und Platz 1 kam auf dem iPhone nach ihnen. */
     .pod-karte.erster.gold.bau > .glanz-bahn::after{animation:none}
-    .glanz-einmal::after{animation:glanzEinmal 1.3s cubic-bezier(.45,0,.25,1) var(--gv,0ms) both}
+    .glanz-einmal::after{animation:glanzEinmal 2.6s var(--zug) var(--gv,0ms) both}
     .sheet.show .staffel-k{animation:blattEin .34s cubic-bezier(.2,.8,.2,1) backwards}
     #newsBtn.ruf::after{animation:hinweisRuf 1s cubic-bezier(.2,.8,.2,1)}
     .news-pill{transition:background-color .5s ease,border-color .5s ease}

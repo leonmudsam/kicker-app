@@ -234,6 +234,11 @@ function _ausklingen(teile){
 // bliebe er aus, fehlte Licht, kein Inhalt. Die Einsätze liegen auseinander
 // (`--v`), damit nie zwei Kacheln im Gleichschritt glänzen.
 const LEBEN_GOLD = '--lz:255,232,160';
+// Ein Licht füllt den nächsten Rahmen, der einen Bezug bildet (`.leb`). Den
+// trug nur der Eintrag selbst, und der Glanz der Platzmünze füllte deshalb
+// die ganze Karte: alle sechs Sekunden schoss ein weißer Streifen über
+// Platz 1. Was ein Licht trägt, bekommt die Klasse darum hier, mit ihm.
+const _lebenAn = (el, ...teile) => { el.classList.add('leb'); el.append(...teile); };
 const _lebenFunken = (n, unten) => Array.from({length:n}, (_, i) => _lebenTeil('leb-funk',
   `left:${26 + (i * 23) % 50}%;bottom:${unten + (i * 17) % 40}px;--w:${(i % 2 ? 1 : -1) * (5 + i * 3)}px;`
   + `--t:${(3.2 + (i % 4) * .8).toFixed(1)}s;--v:${(.4 + i * .61).toFixed(2)}s`));
@@ -241,17 +246,19 @@ const LEBEN_SCHMUCK = [
   ['.rlist > .rrow.top1', r => {
     const gesicht = r.querySelector('.rav'), platz = r.querySelector('.pos');
     if(gesicht) gesicht.prepend(_lebenTeil('leb-hof'));
-    if(platz) platz.append(_lebenTeil('leb-glanz', '--v:.6s;--t:6s'));
-    r.append(_lebenTeil('leb-zug', LEBEN_GOLD + ';--t:9s'));
+    // Ein Licht, kein zweites im eigenen Takt: die Münze glänzt, wenn das
+    // Band über sie zieht.
+    if(platz) _lebenAn(platz, _lebenTeil('leb-glanz', '--v:.2s;--t:9s'));
+    _lebenAn(r, _lebenTeil('leb-zug', LEBEN_GOLD + ';--t:9s'));
   }],
-  ['.podest > .pod-karte.erster', k => k.append(..._lebenFunken(6, 70))],
-  ['.rcp-held', h => h.append(..._lebenFunken(8, 60))],
-  ['.rek-ic, .aw-t-kopf .zk', (k, i) => k.append(_lebenTeil('leb-glanz', `--v:${(.7 + (i * 1.37) % 7).toFixed(2)}s`))],
-  ['.lc-cell[data-kl="legendaer"]', (k, i) => k.append(_lebenTeil('leb-glanz leise', `--v:${(.7 + (i * 1.83) % 8).toFixed(2)}s`))],
-  ['.aw-trophy.gross', t => t.append(_lebenTeil('leb-zug', LEBEN_GOLD + ';--t:10s;--v:2.2s'))],
-  ['.prob', p => p.append(_lebenTeil('leb-zug', '--t:6s;--v:.4s'))],
-  ['.btn:not(.ghost, .gefahr, .sm, .xs)', b => b.append(_lebenTeil('leb-zug', '--t:8s;--v:.7s'))],
-  ['#fab', f => f.append(_lebenTeil('leb-ring'))]
+  ['.podest > .pod-karte.erster', k => _lebenAn(k, ..._lebenFunken(6, 70))],
+  ['.rcp-held', h => _lebenAn(h, ..._lebenFunken(8, 60))],
+  ['.rek-ic, .aw-t-kopf .zk', (k, i) => _lebenAn(k, _lebenTeil('leb-glanz', `--v:${(.7 + (i * 1.37) % 7).toFixed(2)}s`))],
+  ['.lc-cell[data-kl="legendaer"]', (k, i) => _lebenAn(k, _lebenTeil('leb-glanz leise', `--v:${(.7 + (i * 1.83) % 8).toFixed(2)}s`))],
+  ['.aw-trophy.gross', t => _lebenAn(t, _lebenTeil('leb-zug', LEBEN_GOLD + ';--t:10s;--v:2.2s'))],
+  ['.prob', p => _lebenAn(p, _lebenTeil('leb-zug', '--t:6s;--v:.4s'))],
+  ['.btn:not(.ghost, .gefahr, .sm, .xs)', b => _lebenAn(b, _lebenTeil('leb-zug', '--t:8s;--v:.7s'))],
+  ['#fab', f => _lebenAn(f, _lebenTeil('leb-ring'))]
 ];
 let _lebenAuftrag = 0, _lebenLicht = null;
 function _lebenPlanen(){
@@ -274,7 +281,7 @@ function _lebenSchmuecken(){
   const unter = Object.keys(VERDECKT).filter(wer => _verdeckt[wer]), verdeckt = el => unter.some(wer => el.closest(VERDECKT[wer]));
   LEBEN_SCHMUCK.forEach(([wo, was]) => document.querySelectorAll(wo).forEach((el, i) => {
     if(el._geschmueckt || verdeckt(el)) return;
-    el._geschmueckt = () => { el.classList.add('leb'); was(el, i); };
+    el._geschmueckt = () => was(el, i);
     _lebenLicht.observe(el);
   }));
 }

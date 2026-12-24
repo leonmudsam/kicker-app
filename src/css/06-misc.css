@@ -59,17 +59,19 @@
      goldenen Zahl wäre eine Kirmes, und das Farbgesetz sagt, dass Gold nur
      trägt, was selten ist.
      Eine eigene Ebene und nicht der Hintergrund: die Fläche der Karte
-     bleibt dunkel und unberührt. Die Strecke läuft in anderthalb Sekunden, danach ruht sie gut sechs:
+     bleibt dunkel und unberührt. Die Strecke läuft in gut zwei Sekunden, danach ruht sie gut fünf:
      ein Signal, kein Flackern. Sie fährt per `transform` über eine Ebene,
-     die so breit ist wie das Bild des Verlaufs (250 %): −84 % → 24 % der
-     eigenen Breite ist dieselbe Strecke wie die `background-position`
-     140 % → −40 %, mit der sie vorher wanderte — und die verlangte jedes
-     Bild einen Takt des Hauptthreads (gemessen im offenen Feed rund 60,
+     die so breit ist wie das Bild des Verlaufs (250 %), von knapp vor der
+     linken bis knapp hinter die rechte Kante, auch auf einer hohen,
+     schmalen Karte, auf der das Band schräg steht. Vorher begann und
+     endete sie weit draußen und war in der Mitte am schnellsten: auf einer
+     breiten Zeile blieb von 1,3 Sekunden Lauf ein Blitz von 0,3. Als
+     `background-position` verlangte sie jedes Bild einen Takt des Hauptthreads (gemessen im offenen Feed rund 60,
      im Awards-Reiter rund 160 ms je Sekunde bei vierfach gedrosselter CPU).
      Im Feed schneidet die Karte die Ebene ab; Podest, Rückblick und
      Blattkopf schneiden nicht ab (das Wappen ragt heraus) und tragen ihre
      eigene Bahn (`glanzBahn`). Bei reduzierter Bewegung fehlt das Licht. */
-  @keyframes glanzZug{0%,78%{transform:translateX(-84%)}100%{transform:translateX(24%)}}
+  @keyframes glanzZug{0%,70%{transform:translateX(-74%)}100%{transform:translateX(14%)}}
   .glanz-bahn{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
   .pod-karte.erster.gold > .glanz-bahn::after,
   .nf-card.nf-s-held:not(.read)::after,.nf-card.nf-s-woche:not(.read)::after,
@@ -77,7 +79,7 @@
   .rcp-held > .glanz-bahn::after{
     content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;
     background:linear-gradient(105deg,transparent 42%,rgba(247,207,74,.18) 50%,transparent 58%);
-    transform:translateX(-84%);animation:glanzZug 8s ease-in-out infinite}
+    transform:translateX(-74%);animation:glanzZug 8s var(--zug) infinite}
   /* Zwei Lichter nebeneinander laufen versetzt: die Wochenkarte beginnt
      später als der Spieler des Tages, der Rückblick später als das Podest. */
   .nf-card.nf-s-woche:not(.read)::after,.nd-s-woche .nd-head > .glanz-bahn::after{animation-delay:-3s}
@@ -91,7 +93,7 @@
   .pp-root .pp-sn.gold > .glanz-bahn::after,.pp-root .pp-bmini.legendary > .glanz-bahn::after{
     content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;
     background:linear-gradient(105deg,transparent 42%,rgba(247,207,74,.22) 50%,transparent 58%);
-    transform:translateX(-84%);animation:glanzZug 8s ease-in-out infinite;animation-delay:var(--gd,0s)}
+    transform:translateX(-74%);animation:glanzZug 8s var(--zug) infinite;animation-delay:var(--gd,0s)}
   .pp-root .pp-tr.team > .glanz-bahn::after{
     background:linear-gradient(105deg,transparent 42%,rgba(86,180,232,.22) 50%,transparent 58%)}
   /* Der Schimmer des Seltenen im Feed: dieselbe Bahn, die Farbe der Familie
@@ -99,7 +101,7 @@
   .nf-card.nf-glanz::after{
     content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;
     background:linear-gradient(105deg,transparent 40%,rgba(var(--story-rgb,185,196,189),.13) 50%,transparent 60%);
-    transform:translateX(-84%);animation:glanzZug 11s ease-in-out infinite;animation-delay:var(--gv,0s)}
+    transform:translateX(-74%);animation:glanzZug 11s var(--zug) infinite;animation-delay:var(--gv,0s)}
   .nd-s-held .nd-head,.nd-s-woche .nd-head{position:relative;border-radius:var(--r-sm)}
   @media(prefers-reduced-motion:reduce){
     .nf-card.nf-glanz::after,.nf-card.nf-s-held:not(.read)::after,.nf-card.nf-s-woche:not(.read)::after,

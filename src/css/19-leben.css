@@ -29,9 +29,9 @@
   .leb-hof,.leb-zug,.leb-glanz,.leb-funk,.leb-ring,.leb-druck{position:absolute;pointer-events:none;display:block}
   .leb-zug,.leb-glanz,.leb-druck{inset:0;border-radius:inherit;overflow:hidden}
   .leb-zug{z-index:1}
-  .leb-zug::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;transform:translateX(-140%) skewX(-14deg);
+  .leb-zug::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;transform:translateX(-130%) skewX(-14deg);
     background:linear-gradient(90deg,transparent,rgba(var(--lz,255,255,255),.13) 45%,rgba(var(--lz,255,255,255),.17) 55%,transparent)}
-  .leb-glanz::after{content:"";position:absolute;inset:-20% auto -20% 0;width:55%;transform:translateX(-160%) skewX(-18deg);
+  .leb-glanz::after{content:"";position:absolute;inset:-20% auto -20% 0;width:55%;transform:translateX(-150%) skewX(-18deg);
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent)}
   .leb-glanz.leise{opacity:.55}
   /* Der Schein hinter dem Gesicht des Ersten liegt im Wappen, unter allem.
@@ -55,8 +55,10 @@
   @keyframes lebPlatz{from{opacity:0;transform:translateX(-50%) scale(.3)}}
   @keyframes lebHoch{from{transform:scaleY(0)}}
   @keyframes lebFuell{from{transform:scaleX(0)}}
-  @keyframes lebZug{0%,72%{transform:translateX(-140%) skewX(-14deg)}94%,100%{transform:translateX(330%) skewX(-14deg)}}
-  @keyframes lebGlanz{0%,80%{transform:translateX(-160%) skewX(-18deg)}93%,100%{transform:translateX(260%) skewX(-18deg)}}
+  /* Von knapp vor der linken Kante bis knapp hinter die rechte, in gut zwei
+     Sekunden: jeder Weg außerhalb der Fläche fehlt dem Band auf ihr. */
+  @keyframes lebZug{0%,70%{transform:translateX(-130%) skewX(-14deg)}100%{transform:translateX(290%) skewX(-14deg)}}
+  @keyframes lebGlanz{0%,76%{transform:translateX(-150%) skewX(-18deg)}100%{transform:translateX(230%) skewX(-18deg)}}
   @keyframes lebDa{from{opacity:0}}
   @keyframes lebAtem{0%,100%{opacity:.34;transform:scale(.92)}50%{opacity:.8;transform:scale(1.07)}}
   @keyframes lebSteig{0%{opacity:0;transform:translate(0,0) scale(.5)}18%{opacity:.95}70%{opacity:.5}100%{opacity:0;transform:translate(var(--w),-92px) scale(1)}}
@@ -99,8 +101,8 @@
     /* ── Leises, das weiterläuft (`LEBEN_SCHMUCK`) ── */
     .leb-hof{animation:lebDa .9s ease-out}
     .leb-hof::before{animation:lebAtem 5s ease-in-out .9s infinite}
-    .leb-zug::after{animation:lebZug var(--t,9s) var(--ease) var(--v,.7s) infinite}
-    .leb-glanz::after{animation:lebGlanz var(--t,8s) var(--ease) var(--v,0s) infinite}
+    .leb-zug::after{animation:lebZug var(--t,9s) var(--zug) var(--v,.7s) infinite}
+    .leb-glanz::after{animation:lebGlanz var(--t,8s) var(--zug) var(--v,0s) infinite}
     .leb-funk{animation:lebSteig var(--t,3.6s) ease-out var(--v,0s) infinite}
     .leb-ring{animation:lebRing 5s ease-out 2s infinite}
     .nd-ic svg,.blatt-kopf .zk.g svg{animation:lebSchwebt 4.8s ease-in-out .8s infinite}

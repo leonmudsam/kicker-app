@@ -30,6 +30,7 @@
     --schweb:0 14px 34px -12px rgba(0,0,0,.75);
     --schein:rgba(120,170,70,.13);
     --kurz:.16s; --mittel:.28s; --lang:.56s;
+    --zug:cubic-bezier(.4,.15,.6,.85);
     --ease:cubic-bezier(.2,.8,.2,1); --feder:cubic-bezier(.3,1.42,.5,1);
     --duo:3px;
     --strich:2;
@@ -250,7 +251,6 @@
   .rrow.top1{--metall:247,207,74;--metall-hell:255,233,166}
   .rrow.top2{--metall:194,201,208;--metall-hell:236,240,244}
   .rrow.top3{--metall:192,132,87;--metall-hell:236,184,140}
-  .rrow.top1:active,.rrow.top2:active,.rrow.top3:active{filter:brightness(1.08)}
   .medal{position:absolute;left:9px;display:inline-grid;place-items:center}
   .streak-badge{font-size:12px;margin-left:4px;vertical-align:middle}
   .elo-gain-bar{display:flex;gap:6px;font-size:11.5px;font-family:'Space Grotesk',system-ui,sans-serif;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -1051,7 +1051,7 @@
   .ek-satz b{color:var(--ink);font-weight:600}
   @media (prefers-reduced-motion: reduce){ .erklaer{transition:none} }
 
-  @keyframes glanzZug{0%,78%{transform:translateX(-84%)}100%{transform:translateX(24%)}}
+  @keyframes glanzZug{0%,70%{transform:translateX(-74%)}100%{transform:translateX(14%)}}
   .glanz-bahn{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
   .pod-karte.erster.gold > .glanz-bahn::after,
   .nf-card.nf-s-held:not(.read)::after,.nf-card.nf-s-woche:not(.read)::after,
@@ -1059,20 +1059,20 @@
   .rcp-held > .glanz-bahn::after{
     content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;
     background:linear-gradient(105deg,transparent 42%,rgba(247,207,74,.18) 50%,transparent 58%);
-    transform:translateX(-84%);animation:glanzZug 8s ease-in-out infinite}
+    transform:translateX(-74%);animation:glanzZug 8s var(--zug) infinite}
   .nf-card.nf-s-woche:not(.read)::after,.nd-s-woche .nd-head > .glanz-bahn::after{animation-delay:-3s}
   .rcp-held > .glanz-bahn::after{animation-delay:-5s}
   .pp-root .pp-tr > .glanz-bahn::after,.pp-root .chron-one > .glanz-bahn::after,
   .pp-root .pp-sn.gold > .glanz-bahn::after,.pp-root .pp-bmini.legendary > .glanz-bahn::after{
     content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;
     background:linear-gradient(105deg,transparent 42%,rgba(247,207,74,.22) 50%,transparent 58%);
-    transform:translateX(-84%);animation:glanzZug 8s ease-in-out infinite;animation-delay:var(--gd,0s)}
+    transform:translateX(-74%);animation:glanzZug 8s var(--zug) infinite;animation-delay:var(--gd,0s)}
   .pp-root .pp-tr.team > .glanz-bahn::after{
     background:linear-gradient(105deg,transparent 42%,rgba(86,180,232,.22) 50%,transparent 58%)}
   .nf-card.nf-glanz::after{
     content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;
     background:linear-gradient(105deg,transparent 40%,rgba(var(--story-rgb,185,196,189),.13) 50%,transparent 60%);
-    transform:translateX(-84%);animation:glanzZug 11s ease-in-out infinite;animation-delay:var(--gv,0s)}
+    transform:translateX(-74%);animation:glanzZug 11s var(--zug) infinite;animation-delay:var(--gv,0s)}
   .nd-s-held .nd-head,.nd-s-woche .nd-head{position:relative;border-radius:var(--r-sm)}
   @media(prefers-reduced-motion:reduce){
     .nf-card.nf-glanz::after,.nf-card.nf-s-held:not(.read)::after,.nf-card.nf-s-woche:not(.read)::after,
@@ -3806,8 +3806,8 @@
     border-top:1px solid var(--haar);border-bottom:1px solid var(--haar)}
   .pp-title-pill::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;
     background:linear-gradient(100deg,transparent,rgba(255,244,210,.32),transparent);
-    transform:translateX(-120%);animation:ppBannerGlanz 7.5s ease-in-out 1.4s infinite}
-  @keyframes ppBannerGlanz{0%{transform:translateX(-120%)}22%,100%{transform:translateX(330%)}}
+    transform:translateX(-110%);animation:ppBannerGlanz 7.5s var(--zug) 1.4s infinite}
+  @keyframes ppBannerGlanz{0%{transform:translateX(-110%)}26%,100%{transform:translateX(235%)}}
   @keyframes ppBannerAuf{from{transform:scaleX(.15);opacity:0}}
   @keyframes ppBannerEndeL{from{transform:translateX(12px);opacity:0}}
   @keyframes ppBannerEndeR{from{transform:translateX(-12px);opacity:0}}
@@ -6438,8 +6438,8 @@
   @keyframes bauPodest{from{opacity:0;transform:translateY(22px)}}
   .glanz-einmal::after{content:"";position:absolute;top:0;bottom:0;left:0;width:250%;pointer-events:none;
     background:linear-gradient(105deg,transparent 42%,rgba(247,207,74,.3) 50%,transparent 58%);
-    transform:translateX(-84%)}
-  @keyframes glanzEinmal{from{transform:translateX(-84%)}to{transform:translateX(24%)}}
+    transform:translateX(-74%)}
+  @keyframes glanzEinmal{from{transform:translateX(-74%)}to{transform:translateX(14%)}}
   .glanz-einmal.glanz-blau::after{background:linear-gradient(105deg,transparent 42%,rgba(86,180,232,.3) 50%,transparent 58%)}
 
   .rcp-buehne.vs-spot::before{content:"";position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;
@@ -6464,7 +6464,7 @@
     .sheet.show .rcp-buehne .pod-karte.vs-gross{animation:vsMeister 1.25s linear backwards;z-index:2}
     .rcp-buehne.vs-buehne .pod-karte.erster.gold.vs-gross > .glanz-bahn::after{
       background:linear-gradient(105deg,transparent 42%,rgba(247,207,74,.34) 50%,transparent 58%);
-      animation:glanzEinmal 1s cubic-bezier(.45,0,.25,1) .22s backwards}
+      animation:glanzEinmal 1s var(--zug) .22s backwards}
     .rcp-buehne.vs-spot::before{animation:vsSpot 1.6s ease-out backwards}
     .sheet.show .rcp-buehne .pod-karte.vs.vs-da{animation:bauPodest .62s cubic-bezier(.2,.8,.2,1) backwards}
     .rcp-buehne .pod-karte.vs-ring::before{animation:vsRing .9s cubic-bezier(.2,.8,.2,1) backwards}
@@ -6528,7 +6528,7 @@
     .bau{animation:bauTeil .56s cubic-bezier(.2,.8,.2,1) both}
     .pod-karte.bau{animation-name:bauPodest;animation-duration:.62s}
     .pod-karte.erster.gold.bau > .glanz-bahn::after{animation:none}
-    .glanz-einmal::after{animation:glanzEinmal 1.3s cubic-bezier(.45,0,.25,1) var(--gv,0ms) both}
+    .glanz-einmal::after{animation:glanzEinmal 2.6s var(--zug) var(--gv,0ms) both}
     .sheet.show .staffel-k{animation:blattEin .34s cubic-bezier(.2,.8,.2,1) backwards}
     #newsBtn.ruf::after{animation:hinweisRuf 1s cubic-bezier(.2,.8,.2,1)}
     .news-pill{transition:background-color .5s ease,border-color .5s ease}
@@ -6814,9 +6814,9 @@
   .leb-hof,.leb-zug,.leb-glanz,.leb-funk,.leb-ring,.leb-druck{position:absolute;pointer-events:none;display:block}
   .leb-zug,.leb-glanz,.leb-druck{inset:0;border-radius:inherit;overflow:hidden}
   .leb-zug{z-index:1}
-  .leb-zug::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;transform:translateX(-140%) skewX(-14deg);
+  .leb-zug::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;transform:translateX(-130%) skewX(-14deg);
     background:linear-gradient(90deg,transparent,rgba(var(--lz,255,255,255),.13) 45%,rgba(var(--lz,255,255,255),.17) 55%,transparent)}
-  .leb-glanz::after{content:"";position:absolute;inset:-20% auto -20% 0;width:55%;transform:translateX(-160%) skewX(-18deg);
+  .leb-glanz::after{content:"";position:absolute;inset:-20% auto -20% 0;width:55%;transform:translateX(-150%) skewX(-18deg);
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent)}
   .leb-glanz.leise{opacity:.55}
   .leb-hof{inset:-36px;z-index:-1}
@@ -6835,8 +6835,8 @@
   @keyframes lebPlatz{from{opacity:0;transform:translateX(-50%) scale(.3)}}
   @keyframes lebHoch{from{transform:scaleY(0)}}
   @keyframes lebFuell{from{transform:scaleX(0)}}
-  @keyframes lebZug{0%,72%{transform:translateX(-140%) skewX(-14deg)}94%,100%{transform:translateX(330%) skewX(-14deg)}}
-  @keyframes lebGlanz{0%,80%{transform:translateX(-160%) skewX(-18deg)}93%,100%{transform:translateX(260%) skewX(-18deg)}}
+  @keyframes lebZug{0%,70%{transform:translateX(-130%) skewX(-14deg)}100%{transform:translateX(290%) skewX(-14deg)}}
+  @keyframes lebGlanz{0%,76%{transform:translateX(-150%) skewX(-18deg)}100%{transform:translateX(230%) skewX(-18deg)}}
   @keyframes lebDa{from{opacity:0}}
   @keyframes lebAtem{0%,100%{opacity:.34;transform:scale(.92)}50%{opacity:.8;transform:scale(1.07)}}
   @keyframes lebSteig{0%{opacity:0;transform:translate(0,0) scale(.5)}18%{opacity:.95}70%{opacity:.5}100%{opacity:0;transform:translate(var(--w),-92px) scale(1)}}
@@ -6868,8 +6868,8 @@
 
     .leb-hof{animation:lebDa .9s ease-out}
     .leb-hof::before{animation:lebAtem 5s ease-in-out .9s infinite}
-    .leb-zug::after{animation:lebZug var(--t,9s) var(--ease) var(--v,.7s) infinite}
-    .leb-glanz::after{animation:lebGlanz var(--t,8s) var(--ease) var(--v,0s) infinite}
+    .leb-zug::after{animation:lebZug var(--t,9s) var(--zug) var(--v,.7s) infinite}
+    .leb-glanz::after{animation:lebGlanz var(--t,8s) var(--zug) var(--v,0s) infinite}
     .leb-funk{animation:lebSteig var(--t,3.6s) ease-out var(--v,0s) infinite}
     .leb-ring{animation:lebRing 5s ease-out 2s infinite}
     .nd-ic svg,.blatt-kopf .zk.g svg{animation:lebSchwebt 4.8s ease-in-out .8s infinite}
@@ -6967,7 +6967,7 @@ document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const BUILD_VERSION='2026.12.24.7ac61407';
+const BUILD_VERSION='2026.12.24.7fed37cd';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -12191,7 +12191,7 @@ function _glanzEinmal(ziel, verzug, ton){
   b.dataset.t0 = performance.now(); b.dataset.kv = verzug;
   ziel.appendChild(b);
   _lichtWartet([b], verzug, '--gv');
-  setTimeout(() => b.remove(), verzug + 1500);
+  setTimeout(() => b.remove(), verzug + 2800);
 }
 function _lichtWartet(teile, verzug, wert){
   if(!(verzug > 0)) return;
@@ -12869,6 +12869,7 @@ function _ausklingen(teile){
 }
 
 const LEBEN_GOLD = '--lz:255,232,160';
+const _lebenAn = (el, ...teile) => { el.classList.add('leb'); el.append(...teile); };
 const _lebenFunken = (n, unten) => Array.from({length:n}, (_, i) => _lebenTeil('leb-funk',
   `left:${26 + (i * 23) % 50}%;bottom:${unten + (i * 17) % 40}px;--w:${(i % 2 ? 1 : -1) * (5 + i * 3)}px;`
   + `--t:${(3.2 + (i % 4) * .8).toFixed(1)}s;--v:${(.4 + i * .61).toFixed(2)}s`));
@@ -12876,17 +12877,17 @@ const LEBEN_SCHMUCK = [
   ['.rlist > .rrow.top1', r => {
     const gesicht = r.querySelector('.rav'), platz = r.querySelector('.pos');
     if(gesicht) gesicht.prepend(_lebenTeil('leb-hof'));
-    if(platz) platz.append(_lebenTeil('leb-glanz', '--v:.6s;--t:6s'));
-    r.append(_lebenTeil('leb-zug', LEBEN_GOLD + ';--t:9s'));
+    if(platz) _lebenAn(platz, _lebenTeil('leb-glanz', '--v:.2s;--t:9s'));
+    _lebenAn(r, _lebenTeil('leb-zug', LEBEN_GOLD + ';--t:9s'));
   }],
-  ['.podest > .pod-karte.erster', k => k.append(..._lebenFunken(6, 70))],
-  ['.rcp-held', h => h.append(..._lebenFunken(8, 60))],
-  ['.rek-ic, .aw-t-kopf .zk', (k, i) => k.append(_lebenTeil('leb-glanz', `--v:${(.7 + (i * 1.37) % 7).toFixed(2)}s`))],
-  ['.lc-cell[data-kl="legendaer"]', (k, i) => k.append(_lebenTeil('leb-glanz leise', `--v:${(.7 + (i * 1.83) % 8).toFixed(2)}s`))],
-  ['.aw-trophy.gross', t => t.append(_lebenTeil('leb-zug', LEBEN_GOLD + ';--t:10s;--v:2.2s'))],
-  ['.prob', p => p.append(_lebenTeil('leb-zug', '--t:6s;--v:.4s'))],
-  ['.btn:not(.ghost, .gefahr, .sm, .xs)', b => b.append(_lebenTeil('leb-zug', '--t:8s;--v:.7s'))],
-  ['#fab', f => f.append(_lebenTeil('leb-ring'))]
+  ['.podest > .pod-karte.erster', k => _lebenAn(k, ..._lebenFunken(6, 70))],
+  ['.rcp-held', h => _lebenAn(h, ..._lebenFunken(8, 60))],
+  ['.rek-ic, .aw-t-kopf .zk', (k, i) => _lebenAn(k, _lebenTeil('leb-glanz', `--v:${(.7 + (i * 1.37) % 7).toFixed(2)}s`))],
+  ['.lc-cell[data-kl="legendaer"]', (k, i) => _lebenAn(k, _lebenTeil('leb-glanz leise', `--v:${(.7 + (i * 1.83) % 8).toFixed(2)}s`))],
+  ['.aw-trophy.gross', t => _lebenAn(t, _lebenTeil('leb-zug', LEBEN_GOLD + ';--t:10s;--v:2.2s'))],
+  ['.prob', p => _lebenAn(p, _lebenTeil('leb-zug', '--t:6s;--v:.4s'))],
+  ['.btn:not(.ghost, .gefahr, .sm, .xs)', b => _lebenAn(b, _lebenTeil('leb-zug', '--t:8s;--v:.7s'))],
+  ['#fab', f => _lebenAn(f, _lebenTeil('leb-ring'))]
 ];
 let _lebenAuftrag = 0, _lebenLicht = null;
 function _lebenPlanen(){
@@ -12905,7 +12906,7 @@ function _lebenSchmuecken(){
   const unter = Object.keys(VERDECKT).filter(wer => _verdeckt[wer]), verdeckt = el => unter.some(wer => el.closest(VERDECKT[wer]));
   LEBEN_SCHMUCK.forEach(([wo, was]) => document.querySelectorAll(wo).forEach((el, i) => {
     if(el._geschmueckt || verdeckt(el)) return;
-    el._geschmueckt = () => { el.classList.add('leb'); was(el, i); };
+    el._geschmueckt = () => was(el, i);
     _lebenLicht.observe(el);
   }));
 }

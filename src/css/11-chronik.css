@@ -97,8 +97,8 @@
     border-top:1px solid var(--haar);border-bottom:1px solid var(--haar)}
   .pp-title-pill::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;
     background:linear-gradient(100deg,transparent,rgba(255,244,210,.32),transparent);
-    transform:translateX(-120%);animation:ppBannerGlanz 7.5s ease-in-out 1.4s infinite}
-  @keyframes ppBannerGlanz{0%{transform:translateX(-120%)}22%,100%{transform:translateX(330%)}}
+    transform:translateX(-110%);animation:ppBannerGlanz 7.5s var(--zug) 1.4s infinite}
+  @keyframes ppBannerGlanz{0%{transform:translateX(-110%)}26%,100%{transform:translateX(235%)}}
   @keyframes ppBannerAuf{from{transform:scaleX(.15);opacity:0}}
   @keyframes ppBannerEndeL{from{transform:translateX(12px);opacity:0}}
   @keyframes ppBannerEndeR{from{transform:translateX(-12px);opacity:0}}

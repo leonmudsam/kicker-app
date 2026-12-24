@@ -46,6 +46,10 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   durch die Zahl, erst an der News-Pille, dann in jedem Podest. Was auf einer
   Kante sitzt, liegt über `.kl` (Ebene 3) [§C43]; `tests/bewegung` fährt jede
   Karte ab.
+- Ein Licht mit `inset:0` in einem Träger ohne eigenen Bezug: es füllt den
+  nächsten darüber, und der Glanz der Platzmünze blitzte über die ganze Karte
+  von Platz 1. Lichter setzt `_lebenAn` [§C43]; `tests/leben` misst Träger und
+  Sichtdauer.
 
 ## Schwellen und Daten
 

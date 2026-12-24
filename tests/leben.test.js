@@ -21,6 +21,37 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
   // Ein Tippen auf einen Reiter, wie ein Mensch: der Wechsel baut auf.
   const reiter = t => page.evaluate(t => document.querySelector(`[data-nav="${t}"]`).click(), t);
 
+  // Der Glanz der Platzmünze lag an der ganzen Karte: die Münze war kein
+  // Bezug für sein `inset:0`, und ein weißer Streifen schoss in 0,2 Sekunden
+  // über Platz 1. Und wie lange ein Band zu sehen ist, entscheidet nicht seine
+  // Dauer, sondern Weg und Zeitkurve: zwei Sekunden Lauf waren 0,4 auf der Karte.
+  const baender = () => page.evaluate(() => {
+    const fremd = [...document.querySelectorAll('.leb-zug, .leb-glanz, .leb-hof, .leb-ring, .glanz-bahn')]
+      .filter(e => e.offsetParent && e.offsetParent !== e.parentElement).map(e => e.parentElement.className + ' > ' + e.className);
+    const zeit = {};
+    document.getAnimations().forEach(a => {
+      if(!/^(lebZug|lebGlanz|glanzZug|glanzEinmal|ppBannerGlanz)$/.test(a.animationName || '')) return;
+      const el = a.effect.target, ps = a.effect.pseudoElement, t = a.effect.getTiming(), cs = getComputedStyle(el, ps);
+      const b = parseFloat(cs.width), h = parseFloat(cs.height), W = el.offsetWidth; if(!W || !b || el.closest('.vs-gross')) return;
+      const vl = cs.backgroundImage.match(/(\d+)deg, \S+ ?[^%]*?(\d+)%.* (\d+)%\)$/), war = a.currentTime, lief = a.playState;
+      a.pause(); let da = 0, mitte = 0, rand = false; const N = 300;
+      for(let i = 0; i <= N; i++){
+        a.currentTime = t.delay + t.duration * i / N * .9999;
+        const m = new DOMMatrix(cs.transform); let l = m.e, r = m.e + b, s = Math.abs(m.c) * h / 2;
+        // Ein schräger Verlauf ist länger als sein Kasten; sein heller Teil liegt zwischen zwei Marken.
+        if(vl){ s = h * Math.abs(Math.tan((vl[1] - 90) * Math.PI / 180)) / 2; const L = b + 2 * s; l = m.e - s + L * vl[2] / 100; r = m.e - s + L * vl[3] / 100; }
+        const an = r + s > 0 && l - s < W; if(an) da++; if((l + r) / 2 > 0 && (l + r) / 2 < W) mitte++;
+        if((i === 0 || i === N) && r + s > W * .1 && l - s < W * .9) rand = true;
+      }
+      a.currentTime = war; if(lief === 'running') a.play();
+      const wer = a.animationName + ' ' + (el.className + '').slice(0, 24), x = {da:+(da / N * t.duration / 1000).toFixed(2), mitte:+(mitte / N * t.duration / 1000).toFixed(2), rand};
+      if(!zeit[wer] || x.mitte < zeit[wer].mitte) zeit[wer] = x;
+    });
+    return {fremd, zeit};
+  });
+  const lichter = [];
+  const lichtLesen = async wo => lichter.push({wo, ...await baender()});
+
   console.log('\n═══ LEISES LICHT ═══');
   await K(`renderNav(); render(); _lebenBereit(); 0`);
   await reiter('teams'); await warte(60);
@@ -36,6 +67,7 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
   const spaeter = await teile();
   ok(nach >= 700, 'erst steht die Ansicht, dann kommt das Licht', nach + ' ms');
   ok(spaeter.main >= 3 && spaeter.fab === 1 && spaeter.fest === 'fixed', 'steht der Aufbau, liegt es am Ersten und am Knopf zum Eintragen, und der bleibt an seinem Platz', JSON.stringify(spaeter));
+  await lichtLesen('Liga');
   const endlos = await page.evaluate(() => { const o = {art:new Set(), takt:[], n:0};
     document.getAnimations().forEach(a => { const t = a.effect.getTiming(); if(!/^leb/.test(a.animationName || '') || t.iterations !== Infinity) return;
       o.n++; if(a.effect.target.closest('.leb-hof, .leb-zug, .leb-glanz, .leb-ring')) o.takt.push(t.duration);
@@ -54,9 +86,12 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
   const einmal = await page.evaluate(() => [...document.querySelectorAll('#main .leb')].every(e => new Set([...e.children].filter(k => /^leb-(zug|glanz|ring)/.test(k.className)).map(k => k.className)).size === [...e.children].filter(k => /^leb-(zug|glanz|ring)/.test(k.className)).length));
   ok(einmal && erster !== false, 'kein Teil trägt dasselbe Licht zweimal');
 
+  for(const v of ['awards', 'chronik']){ await K(`tab = 'awards'; awView = '${v}'; render(); 0`); await warte(1800); await lichtLesen(v); }
+
   // Der längste Reiter: dort trug anfangs jeder Eintrag sein Licht, von denen
   // die wenigsten zu sehen waren.
   await K(`tab = 'awards'; awView = 'rekorde'; render(); 0`); await warte(2600);
+  await lichtLesen('Rekorde');
   const rek = await page.evaluate(() => { const l = [...document.querySelectorAll('#main .leb-glanz')], fern = l.filter(e => { const r = e.getBoundingClientRect(); return r.top > innerHeight + 70 || r.bottom < -70; });
     return {eintraege:document.querySelectorAll('#main .rek-ic').length, licht:l.length, fern:fern.length, leer:document.querySelectorAll('#main .rek-kette i[style=""]').length}; });
   ok(rek.licht > 0 && !rek.fern && rek.eintraege > rek.licht * 2, 'Licht liegt nur auf dem, was im Bild steht', JSON.stringify(rek));
@@ -72,6 +107,7 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
 
   console.log('\n═══ IM PROFIL UND NACH DEM SPEICHERN ═══');
   await K(`showPlayer(players.filter(p => ligaAktiv(p) && sichtbar(p))[0].id); 0`); await warte(2600);
+  await lichtLesen('Profil');
   const profil = await page.evaluate(() => ({kopf:!!document.querySelector('#sheet .pp-header'), teile:document.querySelectorAll('#sheet .pp-header :is(.leb-funk,.leb-zug,.leb-glanz,.leb-hof)').length,
     endlos:document.getAnimations().filter(a => a.effect.target && a.effect.target.closest && a.effect.target.closest('#sheet .pp-header') && /^leb/.test(a.animationName || '')).length}));
   ok(profil.kopf && !profil.teile && !profil.endlos, 'im Kopf des Profils steigt nichts auf', JSON.stringify(profil));
@@ -81,6 +117,13 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
   const hinweis = await page.evaluate(() => ({da:!!document.querySelector('.toast.show'), streifen:document.querySelectorAll('.toast .toast-zeit').length,
     fremd:document.querySelectorAll('[class*="konfetti"], canvas').length}));
   ok(hinweis.da && hinweis.streifen === 1 && !hinweis.fremd, 'der Hinweis mit „Rückgängig“ zeigt, wie lange er steht, und nichts fällt vom Himmel', JSON.stringify(hinweis));
+
+  console.log('\n═══ EIN BAND ZIEHT, ES BLITZT NICHT ═══');
+  const fremd = [...new Set(lichter.flatMap(x => x.fremd.map(f => x.wo + ': ' + f)))], alle = Object.assign({}, ...lichter.map(x => x.zeit));
+  ok(!fremd.length && lichter[0].zeit['lebGlanz leb-glanz'], 'jedes Licht füllt genau das, woran es hängt: der Glanz der Münze die Münze, nicht die Karte', fremd.slice(0, 3).join(' · '));
+  const blitz = Object.entries(alle).filter(([, z]) => z.da < 1.1 || z.mitte < .6 || z.rand);
+  ok(Object.keys(alle).length >= 4 && ['lebZug', 'lebGlanz', 'glanzEinmal', 'glanzZug'].every(n => Object.keys(alle).some(k => k.startsWith(n))) && !blitz.length,
+    'jedes Band ist über eine Sekunde zu sehen, kommt von außen und geht nach außen', JSON.stringify(blitz.length ? blitz : alle));
 
   console.log('\n═══ ZAHLEN ═══');
   const zahl = () => page.evaluate(() => { const e = document.querySelector('#main .rrow.top1 .rval .big'); return e ? e.textContent.trim() : ''; });

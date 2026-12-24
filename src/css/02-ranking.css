@@ -32,14 +32,15 @@
   .rrow.top2 .pos{color:var(--silber)}
   .rrow.top3 .pos{color:var(--bronze)}
   /* Das Metall der ersten drei [§C27]: hier stehen die Töne, Fläche und Münze
-     setzt 18-stil.css. Es ist fest: ein Lichtband, das über die Karte fuhr,
+     setzt 18-stil.css. Es ist fest, auch unter dem Finger: `brightness` ließ
+     die ganze Karte beim Antippen und beim Ansetzen zum Scrollen kurz
+     aufblitzen. Ein Lichtband, das über die Karte fuhr,
      stand auf dem Telefon beim Scrollen mitten auf der Karte still und sah
      kaputt aus. Was heute über den Ersten zieht, hält der Beobachter an,
      sobald die Zeile das Bild verlässt (09e-leben.js). */
   .rrow.top1{--metall:247,207,74;--metall-hell:255,233,166}
   .rrow.top2{--metall:194,201,208;--metall-hell:236,240,244}
   .rrow.top3{--metall:192,132,87;--metall-hell:236,184,140}
-  .rrow.top1:active,.rrow.top2:active,.rrow.top3:active{filter:brightness(1.08)}
   .medal{position:absolute;left:9px;display:inline-grid;place-items:center}
   .streak-badge{font-size:12px;margin-left:4px;vertical-align:middle}
   .elo-gain-bar{display:flex;gap:6px;font-size:11.5px;font-family:'Space Grotesk',system-ui,sans-serif;margin-top:2px;font-variant-numeric:tabular-nums}
