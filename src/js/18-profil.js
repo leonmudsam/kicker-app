@@ -710,6 +710,13 @@ const rankProgHtml = rInfo ? `
       return rek ? `<div class="pp-sec" style="animation-delay:.44s">${rek}</div>` : '';
     })()}
 
+    ${(()=>{
+      // Was zuletzt Prestige brachte oder kostete, und der Weg in die
+      // Laufbahn [§13.10b].
+      const lb = _hatPartien && laufbahnProfilHtml(id);
+      return lb ? `<div class="pp-sec" style="animation-delay:.445s">${lb}</div>` : '';
+    })()}
+
     <div class="pp-sec" style="animation-delay:.45s">
       <div class="pp-sec-title">
         <div class="l"><span class="ic svg-ic">${svgI('users')}</span><h4>Beziehungen</h4></div>
@@ -926,6 +933,7 @@ const rankProgHtml = rInfo ? `
   });
   // Chronik-Zellen öffnen die Saison-Tafel (§13)
   _bindChronikClicks(document.getElementById('sheet'));
+  prestigeZeitLaden(profil, {ort:'profil'});
   // Das Insignium im Kopf öffnet die Laufbahn: ihre Zeichen jetzt, im
   // Leerlauf, statt beim Start für jeden Rang [§2.1b].
   _insRangWaermen(id);

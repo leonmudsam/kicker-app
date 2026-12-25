@@ -214,10 +214,9 @@ let awView='awards';       // awards | rekorde | chronik (Reiter im Awards-Tab)
 // Neuzeichnen im selben Reiter klappt ihn nicht zu.
 let einblickOffen='';      // offene Einblicke, durch Leerzeichen getrennt: rollen netz ruhe_liga ruhe_pos ruhe_teams ruhe_chronik
 // Welche Abschnitte der Laufbahn aufgeklappt sind (`stufen`, `aura`,
-// `finger`) und wie viele Tage ihre Zeitleiste zeigt (0: die ersten). Ein
-// neues Öffnen beginnt zu, die Vitrine darüber zeigt die Leiter schon; wer
+// `finger`). Ein neues Öffnen beginnt zu, die Vitrine darüber zeigt die Leiter schon; wer
 // aus einem Blatt darüber zurückkommt, findet sie, wie er sie verließ.
-let laufbahnOffen='', laufbahnTage=0;
+let laufbahnOffen='';
 // Welche Kammer der Rekorde-Reiter zeigt. Leer heißt alle vier. Sie gehört
 // zum Reiter und nicht zur App: wer den Tab wechselt, will beim Zurückkommen
 // die ganze Tafel sehen und nicht den Ausschnitt von vorhin.

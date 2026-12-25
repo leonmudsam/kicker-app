@@ -13,8 +13,9 @@
 - Die Blätter der Ewigen Tafel tragen eine Bühne (`_ndWechselBuehne`, `_ndChronikBlatt`, `_ndMonatBlatt`, `_ndInsigniumBlatt`, `_ndInsTagBlatt`, `_ndTafelMomentBlatt`, `_ndHeldBuehne`, `_ndFaktBlatt`); eine Zeile führt zu ihrem Eintrag (`_ndTafelZiel`); keine Überschrift ohne Inhalt (`_ndOhneLeere`).
 - Die Seltenheitsklasse (`BADGE_RARITY`) sagt, wie schwer eine Auszeichnung zu holen ist; Gold gehört nicht der Anwesenheit. Wer eine Klasse verschiebt, zieht `RARITY_META.total` mit.
 - Die Detailansicht einer Auszeichnung (`showBadgePopover`) zeigt rechts oben den Posten aus der Laufbahn; solange sie fehlt, an derselben Stelle, was das erste Mal bringt (`auszeichnungsTeilwert(id, 1)`), nach dem Karriereende nichts.
-- Die Laufbahn zeigt unter „Die letzten Punkte“, wann das Prestige kam (`prestigeZeitPlatz`, `prestigeZeitLaden`): je Tag, was er brachte oder kostete, der jüngste zuerst, fünf offen und je Tippen fünf mehr. Jeder Tag ist der Unterschied zweier Stände von `prestigeOf`; alle Tage ergeben genau das Prestige, ein Zeitraum genau die Zahl der Karte. Eine Zeile steht nur für etwas, das sich bewegt hat: Auszeichnung, Rekord geholt, geteilt oder abgegeben, Monatschronik am Ende ihres Monats (die laufende am jüngsten Tag). Auszeichnungen unter fünf Prestige stehen zusammen in einer Zeile. Ein Ruheständler hat keine Zeitleiste [§C40].
-- Dieselbe Zeitleiste steht in den Blättern, die von Prestige in einem Zeitraum erzählen: den Fun Facts mit `bild.zt` (Spieler, von, bis, Zahl der Karte) und der Insignium-Karte, wenn sich an dem Tag nur ein Zeichen bewegt hat und der Tag heute noch dieselben Stände ergibt.
+- Die Laufbahn zeigt unter „Die letzten Punkte“, was zuletzt Prestige brachte oder kostete (`prestigeZeitPlatz`, `prestigeZeitLaden`): ein Strahl zum seitlichen Schieben, links das Jüngste. Je Ereignis stehen dort Zeichen, Punkte und Name, darunter nur, was der Name nicht sagt: „Rekord geholt“, „Rekord abgegeben“, „Rekord jetzt zu zweit“, „Chronik“, „3×“. Kein Datum, keine Summe, keine Fläche. Zwanzig stehen da (`PZ_JE`), „Mehr anzeigen“ am Ende holt zwanzig dazu. Unter einem Punkt steht ein Zehntel („+0,3 P“), darüber die ganze Zahl; was kleiner ist als ein halbes Zehntel, steht nicht da. Die Farbe ist die der Klasse [§C25], Gold auch für einen Rekord, Rot für alles, was Punkte kostete. Gerechnet wird je Tag als Unterschied zweier Stände von `prestigeOf`; alle Ereignisse ergeben genau das Prestige, die eines Zeitraums die Zahl der Karte. Innerhalb eines Tages steht vorn, was mit seinem Schluss kam (Rekord, Chronik, Ehrung), dann die Auszeichnungen von der letzten Partie zur ersten. Eine Monatschronik steht am Ende ihres Monats, die laufende am jüngsten Tag. Ein Tippen führt zum Ereignis, sonst in die Laufbahn. Ein Ruheständler hat keine Zeitleiste [§C40].
+- Dieselbe Zeitleiste steht in den Blättern, die von Prestige in einem Zeitraum erzählen: den Fun Facts mit `bild.zt` (Spieler, von, bis) und der Insignium-Karte, wenn sich an dem Tag nur ein Zeichen bewegt hat und der Tag heute noch dieselben Stände ergibt.
+- Im Profil steht zwischen Liga-Rekorden und Beziehungen der Abschnitt „Laufbahn“ (`laufbahnProfilHtml`) mit demselben Strahl. Die Überschrift nennt das Prestige und trägt den Pfeil; sie und jedes Ereignis öffnen die Laufbahn. Gerechnet wird erst, wenn der Abschnitt in die Nähe kommt.
 - Unter der Vitrine der Laufbahn stehen Alle Stufen, Die Aura und Der Fingerabdruck als Zeile, die aufklappt; frisch geöffnet sind alle drei zu.
 
 ## Stellen
@@ -23,7 +24,7 @@
 
 ## Prüfung
 
-`tests/disziplinen` (Quellen, Folgen, Dämpfung, Erreichbarkeit), `tests/archiv` (eingefrorene Monate), `tests/rechnen` (dieselbe Restverteilung in Laufbahn und Story), `tests/ambient` (Zahlen jeder Bühne), `tests/blatt` (Prestige beim ersten Mal in der Detailansicht; die Zeitleiste gegen die Stände, ihre Summe gegen die Zahl der Karte).
+`tests/disziplinen` (Quellen, Folgen, Dämpfung, Erreichbarkeit), `tests/archiv` (eingefrorene Monate), `tests/rechnen` (dieselbe Restverteilung in Laufbahn und Story), `tests/ambient` (Zahlen jeder Bühne), `tests/blatt` (Prestige beim ersten Mal in der Detailansicht; die Zeitleiste gegen die Stände und die Zahl der Karte, ihre Reihenfolge, zwanzig und zwanzig dazu, der Abschnitt im Profil, sein Weg in die Laufbahn und zurück).
 
 ## Herleitung
 
@@ -259,10 +260,19 @@ danach. Ein Ruheständler holt keine mehr; bei ihm bleibt die Stelle leer.
 Auszeichnungen, 330 aus Monatschroniken. Was zuletzt dazukam, was ein Spieltag
 brachte und wohin 28 Punkte verschwanden, stand nirgends; ein verlorener
 Rekord war nur eine kleinere Summe. Die Zeitleiste zeigt dasselbe Prestige
-nach der Zeit. Einzeln gezeigt, bestand ein Spieltag aus zehn Zeilen „+0“ und
-„+1“, zwischen denen der eine Posten unterging, der den Tag ausmachte; darum
-steht das Kleine zusammen und nennt seine Namen auf Tippen. Eine Monatschronik
-wechselt bis zum Monatsende fast an jedem Spieltag; je Tag gezeigt, kamen und
-gingen siebzig Punkte, die am Ende bei jemand anderem lagen. Und je Zeile
-gerundet lag die Summe nach vierzig Tagen drei Punkte neben dem Prestige: der
-Rest geht in die kleinen Auszeichnungen und am Ende in den ältesten Tag.
+nach der Zeit. Eine Monatschronik wechselt bis zum Monatsende fast an jedem
+Spieltag; je Tag gezeigt, kamen und gingen siebzig Punkte, die am Ende bei
+jemand anderem lagen.
+
+**Der Weg in die Laufbahn.** Aus dem Profil führte nur das Wappen im Kopf
+dorthin, und nichts sagte, dass man es antippen kann. Eine Zeile mit Zeichen,
+Stufe und Platz über der Zeitleiste sagte es, wiederholte aber den Kopf des
+Profils. Jetzt ist die Überschrift selbst der Weg.
+
+**Ereignisse statt Tage.** Die Zeitleiste lief zuerst nach unten: fünf Tage,
+jeder mit jedem Posten, darüber eine Bahn mit Legende. Danach stand je Tag
+eine Kachel mit Datum und Summe, und wofür sie kam, sagte erst ein Tippen. In
+beiden Fassungen war der Tag die Einheit, und man las Datum und Zahlen, um zu
+erfahren, was zuletzt kam. Gefragt ist die Reihenfolge: Player of the Day +10,
+Thronfäller +0,3, ein Rekord −32. Jetzt ist jedes Ereignis ein Punkt auf dem
+Strahl, und der Tag steht nirgends mehr.

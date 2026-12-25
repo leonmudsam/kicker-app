@@ -50,12 +50,13 @@ geliehen bekommen). `_tastaturSteht` leert `_tastaturKommt` und `_seiteZiel`,
 sobald alles steht, und gibt den Platz zurück, wenn sie zu ist.
 
 `laufbahnOffen` nennt die aufgeklappten Abschnitte der Laufbahn (`stufen`,
-`aura`, `finger`), `laufbahnTage`, wie viele Tage ihrer Zeitleiste offen sind
-(0 heißt die ersten fünf). `showLaufbahn` leert beide bei jedem neuen Öffnen,
-außer wenn ein Blatt darüber geschlossen wird (`_sheetPopping`): die Vitrine
-zeigt die Leiter schon, frisch geöffnet stehen alle drei zu, und wer aus dem
-Regel-Blatt oder einem Rekord zurückkommt, findet die Laufbahn, wie er sie
-verließ. In einem Story-Blatt merkt sich die Zeitleiste nichts.
+`aura`, `finger`). `showLaufbahn` leert ihn bei jedem neuen Öffnen, außer wenn
+ein Blatt darüber geschlossen wird (`_sheetPopping`): die Vitrine zeigt die
+Leiter schon, frisch geöffnet stehen alle drei zu, und wer aus dem Regel-Blatt
+oder einem Rekord zurückkommt, findet die Laufbahn, wie er sie verließ.
+Genauso hält es die Zeitleiste des Prestiges: wie weit sie geschoben ist und
+wie viele Ereignisse sie zeigt, steht je Ort (Laufbahn, Profil, Story) bei
+ihrer Rechnung (`Z.sicht` in `_cache._pz`) und gilt nur beim Zurückkommen.
 
 Der Schnellstart [§C42] hält drei Werte in `06c-stand.js`: `_standOffen`
 (nur der erste `loadAll`-Durchlauf darf den gespeicherten Stand zeigen),
@@ -166,8 +167,9 @@ Reiter und seine Scrollstelle, aus dem „+" oder das Zahnrad führte, damit
 Scrollstelle stellt nie der Browser wieder her (`scrollRestoration`).
 
 Der Stapel der Blätter (`16-sheet-infra.js`, [§6.1]): `_sheetStack` hält je
-Ebene darunter, wie sie sich neu öffnet, wie weit sie gescrollt war und ihren
-Titel (`_blattTitel`) für den Knopf „‹ Name“ in der Leiste darüber. Am Blatt
+Ebene darunter, wie sie sich neu öffnet, wie weit sie gescrollt war, wie hoch
+die Abschnitte des Profils waren (`hoehen`; außerhalb des Bilds sind sie sonst
+geschätzt, und wer schnell zurückging, stand 234 px daneben) und ihren Titel (`_blattTitel`) für den Knopf „‹ Name“ in der Leiste darüber. Am Blatt
 hängt `sheet._titelBeob`, der Beobachter, der den Titel in die Leiste holt,
 sobald der Kopf weggescrollt ist; jedes `openSheet` trennt den alten. Ein
 Eintrag öffnet auch, was beim Weitergehen über dem Blatt lag und dafür
@@ -383,10 +385,10 @@ in `BADGES`.
 
 Die Zeitleiste des Prestiges (`_pzRechnung`, `_cache._pz`, Deckel 12) hält je
 Spieler und Zeitraum den Fortschritt ihrer Rechnung: die Schnitte, die schon
-fertigen Tage und den Stand, bei dem sie steht. „Frühere anzeigen“ rechnet
+fertigen Tage und den Stand, bei dem sie steht. „Mehr anzeigen“ rechnet
 dort weiter, und nach dem Zurück steht sie im selben Bild wieder da. Der
-Schlüssel trägt Spieler, Zeitraum, die Zahl der Karte, die Zahl der Partien
-und `_cache.version`; die Stände selbst kommen aus `prestigeOf`.
+Schlüssel trägt Spieler, Zeitraum, die Zahl der Partien und
+`_cache.version`; die Stände selbst kommen aus `prestigeOf`.
 
 **Ein früherer Schnitt überlebt neue Partien** (`_schnittGedaechtnis`,
 `_schnittGemerkt`, `_schnittMerken`, `04-cache.js`). Prestige, Allzeit-Rekorde
@@ -570,11 +572,21 @@ noch einmal, falls die Seite gerade fährt. Höchstens einer ist offen, der
 nächste ersetzt ihn.
 
 Die Zeitleiste des Prestiges (`prestigeZeitLaden`, `35d-prestige-zeit.js`)
-rechnet nach dem Öffnen, 360 ms später, einen Tag je Aufgabe (`setTimeout` 0
-dazwischen): ein Stand kostet auf einem langsamen Telefon über 100 ms, und
-fünf am Stück hielten das Blatt an. Der erste rechnet manches für die
-folgenden mit und bekommt deshalb seine eigene Aufgabe. Was schon gerechnet
-ist, steht sofort da; ist das Blatt weg, hört sie auf.
+kommt aus dem Story-Worker (`_pzHolen`, `_pzFern`) und wird frühestens 360 ms
+nach dem Öffnen gezeichnet. Dort liegen die Stände der letzten Spieltage meist
+schon, aus seinem letzten Lauf oder vom Gerät; auf dem Hauptthread kostete ein
+Tag auf einem Telefon 100 bis 200 ms, und bis die ersten standen, hing
+jeder Wisch. Antwortet der Worker vier Sekunden nicht (`PZ_WARTEN`; gleich
+nach dem Start rechnet er noch an den Stories) oder gar nicht, rechnet der
+Hauptthread einen Tag je Aufgabe, mit 40 ms dazwischen, und wartet 120 ms,
+solange das Blatt sich bewegt; der erste rechnet manches für die folgenden mit
+und bekommt deshalb seine eigene Aufgabe. Ändert sich währenddessen der Stand
+der Liga, beginnt sie von vorn. Ein Fehler in einer Zeitleiste nimmt den
+Stories nicht den Worker. Was schon gerechnet ist, steht sofort da; ist das
+Blatt weg, hört sie auf. Im Profil beginnt sie erst, wenn der Abschnitt auf
+600 px herangekommen ist (ein `IntersectionObserver`, der sich danach löst).
+Gerechnet wird, bis eines mehr bekannt ist, als gezeigt wird; ältere holt nur
+„Mehr anzeigen“.
 
 Zwei Zeitgeber laufen dauerhaft (`37-boot.js`): `_tickDaten` alle dreißig
 Sekunden, `_tickVersion` alle fünf Minuten. Beide **ruhen, solange die Seite

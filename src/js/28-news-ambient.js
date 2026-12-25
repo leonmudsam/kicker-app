@@ -2297,7 +2297,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
     const zeilen = r.slice(0, 3);
     return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(c.d)), vl:'Prestige',
-      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, zt:[c.id, ab14, jetzt, c.d], z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
+      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, zt:[c.id, ab14, jetzt], z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
   }});
 
   // ── 27. Das Tempo der Laufbahn: Siege nach gleich vielen Partien ────

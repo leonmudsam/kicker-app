@@ -8,7 +8,7 @@
 // zu schließen. Kein zweites DOM-Sheet nötig: pro Ebene merken wir uns eine
 // reopen-Funktion und bauen das Eltern-Sheet frisch auf (Handler werden korrekt
 // neu gebunden). Das einzelne #sheet + die Swipe-Geste bleiben unverändert.
-let _sheetStack = [];      // {fn, scroll} der darunterliegenden Sheets (unten→oben)
+let _sheetStack = [];      // {fn, scroll, hoehen, titel} der darunterliegenden Sheets (unten→oben)
 let _sheetReopen = null;   // wie das AKTUELL sichtbare Sheet neu gebaut wird
 let _sheetPopping = false; // true, während closeSheet ein Eltern-Sheet wiederherstellt
 // Jeder stapelbare Sheet-Builder meldet zu Beginn, wie er sich neu öffnen lässt.
@@ -18,12 +18,19 @@ function _sheetSetReopen(fn){ _sheetReopen = (typeof fn === 'function') ? fn : n
 // Story, die Auszeichnung. Ohne das kam man aus einem Profil, das man aus
 // einer Story geöffnet hatte, in den Feed zurück und suchte die Story unter
 // zweihundert Karten neu.
+//
+// Die Abschnitte des Profils außerhalb des Bilds haben nur eine geschätzte
+// Höhe (`content-visibility`, 06-misc.css). Wer nach einer Viertelsekunde
+// zurückging, stand deshalb im Profil an einer anderen Stelle: der Browser
+// glich die Schätzung aus, während man schon hinsah. Der Stapel merkt sich
+// deshalb auch die Höhen, wie sie waren.
+const _blattTeile = sheet => sheet ? [...sheet.querySelectorAll('.pp-player>.pp-sec')] : [];
 function _pushCurrentSheet(ueber){
   if(!_sheetReopen) return;
   const sheet = document.getElementById('sheet');
   const fn = _sheetReopen;
   _sheetStack.push({ fn: typeof ueber === 'function' ? () => { fn(); try { ueber(); } catch(e){} } : fn,
-    scroll: sheet ? sheet.scrollTop : 0, titel: _blattTitel(sheet) });
+    scroll: sheet ? sheet.scrollTop : 0, hoehen: _blattTeile(sheet).map(t => t.getBoundingClientRect().height), titel: _blattTitel(sheet) });
 }
 // Die Überschrift eines Blatts, wie die Leiste sie nennt: oben als Titel,
 // sobald der Kopf weggescrollt ist, und im Blatt darüber neben dem Pfeil
@@ -519,7 +526,10 @@ function closeSheet(force){
       try {
         entry.fn();
         // Scroll-Position des Eltern-Sheets wiederherstellen (openSheet setzt 0).
-        try { if(entry.scroll) sheet.scrollTop = entry.scroll; } catch(e){}
+        try { if(entry.scroll){
+          _blattTeile(sheet).forEach((t, i) => { if(entry.hoehen[i]) t.style.containIntrinsicHeight = 'auto ' + entry.hoehen[i] + 'px'; });
+          sheet.scrollTop = entry.scroll;
+        } } catch(e){}
       }
       catch(e){ _sheetForceClose(sheet,bg); }
       _sheetPopping = false;

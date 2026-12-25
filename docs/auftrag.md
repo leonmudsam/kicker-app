@@ -35,9 +35,18 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   nicht noch einmal; der Satz im Blatt hat zwei bis vier kurze Sätze [§C33].
 - Laufbahn und Prestige sind das spannende System der Liga und sollen im
   Feed vorkommen.
-- Die Laufbahn sagt, wann die Punkte kamen und woher: eine schlichte
-  Zeitleiste, auch in den Blättern der Fun Facts über Prestige. Der
-  Fingerabdruck steht dort zugeklappt [§C34](gesetze/C34-prestige.md).
+- Die Laufbahn sagt, was zuletzt Prestige brachte oder kostete: ein schlichter
+  Zeitstrahl zum seitlichen Schieben, links das Neueste, je Auszeichnung,
+  Chronik und Rekord nur Name und Punkte. Es geht um die Reihenfolge, nicht um
+  das Datum: keine Tage, keine Summen, keine Karten, kein Hinweis beim
+  Antippen. Zwanzig stehen da, „Mehr anzeigen“ holt zwanzig dazu. Derselbe
+  Strahl steht in den Blättern der Fun Facts über Prestige. Der Fingerabdruck
+  steht in der Laufbahn zugeklappt [§C34](gesetze/C34-prestige.md).
+- Im Profil steht die Chronik direkt unter dem Kopf, die Auszeichnungen
+  kommen nach den Siegesserien. Getauscht wirkt es weniger stimmig.
+- Im Profil steht derselbe Strahl zwischen Liga-Rekorden und Beziehungen, und
+  ein Tippen darauf oder auf die Überschrift öffnet die Laufbahn, nicht nur
+  der Avatar.
 - Linien in Grafiken sind glatt, nie eckig oder als Treppe [§C27].
 - Über einem Fuß steht rechts nur, was die Grafik nicht schon zeigt [§C33].
 - Köpfe, Füße, Diagramme und Fun-Fact-Bilder folgen einem Muster: dieselbe

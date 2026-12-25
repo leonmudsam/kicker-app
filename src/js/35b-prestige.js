@@ -1467,7 +1467,7 @@ function showLaufbahn(pid){
   //     die es hier geht. Zu stehen sie als eine Zeile mit dem, was man von
   //     ihnen zuerst wissen will; ihr Inhalt entsteht erst beim Aufklappen
   //     [§C27].
-  if(!_sheetPopping){ laufbahnOffen = ''; laufbahnTage = 0; }
+  if(!_sheetPopping) laufbahnOffen = '';
   const _lbAuf = k => laufbahnOffen.split(' ').includes(k);
   const _lbTeile = {
     stufen:`<div class="lb-alle" id="lbAlle">${_alle}</div>`,
@@ -1595,7 +1595,7 @@ function showLaufbahn(pid){
   `);
   _bindChronikClicks(document.getElementById('sheet'));
   _bpBinden(document.getElementById('sheet'));
-  prestigeZeitLaden(document.getElementById('sheet'), {gemerkt:true});
+  prestigeZeitLaden(document.getElementById('sheet'), {ort:'laufbahn'});
   document.querySelectorAll('#sheet [data-prestige-regeln]').forEach(el => {
     el.onclick = () => sheetNav(() => showPrestigeRegeln(pid));
   });

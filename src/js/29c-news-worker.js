@@ -92,12 +92,13 @@ function _storyWorkerAntwort(){
       self.__nachricht = d;
       if(d.stand) self.__kickerEval('players=self.__nachricht.stand.players;matches=self.__nachricht.stand.matches;'
         + 'cfg=self.__nachricht.stand.cfg;seasons=self.__nachricht.stand.seasons;invalidateCache();');
-      const stories = self.__kickerEval('_cache._stories=self.__nachricht.bestand;_buildStories()||[]');
+      const stories = self.__kickerEval(d.zeit ? '_pzFern(self.__nachricht.zeit)'
+        : '_cache._stories=self.__nachricht.bestand;_buildStories()||[]');
       self.postMessage({nr:d.nr, ok:true, stories});
       // Nach der Antwort: wer auf die Stories wartet, wartet nicht aufs Sichern.
       self.__kickerEval('_schnittSichern()');
     } catch(err){
-      self.postMessage({nr:d.nr, ok:false, fehler:String((err && err.message) || err)});
+      self.postMessage({nr:d.nr, ok:false, zeit:!!d.zeit, fehler:String((err && err.message) || err)});
     }
   };
 }
@@ -131,7 +132,9 @@ function _storyWorkerPost(e){
   _storyWorkerWarten.delete(e.data.nr);
   if(e.data.ok) return fertig(e.data.stories);
   if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] worker', e.data.fehler);
-  _storyWorkerAus();
+  // Scheitert nur eine Zeitleiste, bleibt der Worker: sonst rechnete der
+  // Hauptthread danach auch die Stories.
+  if(!e.data.zeit) _storyWorkerAus();
   fertig(null);
 }
 
@@ -156,7 +159,10 @@ function _storyWorkerStarten(){
 // Hauptthread rechnen muss. Hat sich der Stand verändert, während der Worker
 // rechnete, gilt seine Antwort nicht: veröffentlicht wird nur, was zum Stand
 // von jetzt gehört — wie bisher, als der Generator im selben Moment lief.
-function _storiesImWorker(){
+// Mit `zeit` kommt statt der Stories die Zeitleiste eines Spielers (`_pzFern`):
+// sie fragt dieselben Stände, die der Generator schon gerechnet und über den
+// Neustart gemerkt hat, und auf dem Hauptthread fehlen sie.
+function _storiesImWorker(zeit){
   if(_storyWorker === false || !_APP_QUELLE || typeof Worker !== 'function' || typeof Blob !== 'function'){
     return Promise.resolve(null);
   }
@@ -193,7 +199,7 @@ function _storiesImWorker(){
     ende.ab = () => { clearTimeout(uhr); fertig([]); };
     _storyWorkerWarten.set(nr, ende);
     try {
-      _storyWorker.postMessage({nr, jetzt:Date.now(), bestand:_cache._stories || null,
+      _storyWorker.postMessage({nr, jetzt:Date.now(), zeit:zeit || null, bestand:zeit ? null : _cache._stories || null,
         stand: neu ? {players, matches, cfg, seasons} : null});
       if(neu) _storyWorkerStand = jetzt;
     } catch(e){

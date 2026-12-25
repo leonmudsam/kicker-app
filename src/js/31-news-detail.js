@@ -147,7 +147,7 @@ function openNewsDetail(sid){
   // Eine Auszeichnung öffnet ihre Detailansicht über dem Blatt, auch wo sie
   // in einer Zeile steht, die sonst ins Profil führt [§8.5].
   _bpBinden(nd);
-  prestigeZeitLaden(nd, {weiter:_ndWeiter});
+  prestigeZeitLaden(nd, {ort:'story', weiter:_ndWeiter});
   // §13: Titel-Plaketten und der „Ganze Tafel"-Button im Saison-Abschluss
   nd.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = () => {
@@ -1908,7 +1908,7 @@ function _ndFaktBlatt(s){
   // und als Außenseiter, die Monate mit dem ganzen Namen des Eintrags, die
   // Liga als Summe. Gemessen stand unter dem Bild des Duos dreimal dieselbe
   // Zahl — im Satz, im Bild und in der Liste darunter.
-  // Woher das Prestige im Zeitraum der Karte kam, Tag für Tag, mit dem Namen
+  // Woher das Prestige im Zeitraum der Karte kam, der Reihe nach, mit dem Namen
   // dazu: „Julian liegt vor Maxi“ nennt zwei [§13.10b]. Das
   // Bild nennt die Summen, hier steht, was dahinter steckt. Karten, die
   // ihren Zeitraum nicht tragen, bleiben, wie sie waren.

@@ -4266,38 +4266,27 @@
     letter-spacing:0;font-family:'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
   .lb-st-n{margin-left:auto;font-size:11.5px;color:var(--ak)}
 
-  .pz{padding:14px 14px 6px;background:var(--surface);border-radius:var(--r);box-shadow:var(--licht)}
-  .pz>.bl-lade{height:400px;margin-bottom:8px}
-  .pz-k{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:13px;color:var(--ink2)}
-  .pz-k strong{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:20px;color:var(--ink);white-space:nowrap}
-  .pz-k strong small{margin-left:5px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;color:var(--muted)}
-  .pz .rcp-lb-leg{margin-top:9px}
-  .pz-l{list-style:none;margin:14px 0 0;padding:0}
-  .pz-l li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 26px;padding-bottom:9px;animation:lebDa .35s ease both}
-  .pz-l li::before{content:"";position:absolute;left:44px;top:17px;bottom:-17px;width:2px;margin-left:-1px;background:var(--line2)}
-  .pz-l li:last-child::before{bottom:8px;background:linear-gradient(var(--line2),transparent)}
-  .pz-l li::after{content:"";position:absolute;left:44px;top:13px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--ak,var(--acid));box-shadow:0 0 0 3px var(--surface)}
-  .pz-l li.ab::after{background:var(--red)}
-  .pz-l.ein li{display:block;padding-bottom:6px}
-  .pz-l.ein li::before,.pz-l.ein li::after,.pz-l.ein time{display:none}
-  .pz-l time{padding-top:5px;text-align:right;font-size:11px;line-height:1.15;color:var(--muted)}
-  .pz-l time b{display:block;font-size:14px;color:var(--ink)}
-  .pz-z{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:4px 0;border:0;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
-  .pz-z:active{opacity:.6}
-  .pz-z>i{flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;border-radius:var(--r-chip);background:rgba(255,255,255,.06);color:var(--purple)}
-  .pz-z.monat>i{color:var(--gold)}
-  .pz-z.rekord>i{color:var(--silber)}
-  .pz-z>i .ic{width:14px;height:14px}
-  .pz-z>span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;line-height:1.25}
-  .pz-z b{font-size:13px;font-weight:600}
-  .pz-z em{font-style:normal;font-size:11.5px;color:var(--muted)}
-  .pz-z strong{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--ink2)}
-  .pz strong.r{color:var(--red)}
-  .pz-g .pz-z>span>.ic{align-self:center;width:12px;height:12px;color:var(--muted);transition:transform .2s ease}
-  .pz-g.auf .pz-z>span>.ic{transform:rotate(90deg)}
-  .pz-g p{display:none;margin:0 0 4px 31px;font-size:12px;line-height:1.5;color:var(--muted)}
-  .pz-g.auf p{display:block}
-  .pz .chron-more{margin:0 0 8px}
+  .pz>.bl-lade{height:112px}
+  .nd-is-g+.pz{margin-top:16px}
+  .pz-l{list-style:none;display:flex;margin:0;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .pz-l::-webkit-scrollbar{display:none}
+  .pz-l li{position:relative;flex:0 0 104px;min-width:min-content;min-height:112px;animation:lebDa .35s ease both}
+  .pz-l li::before,.pz-l li::after{content:"";position:absolute;top:21px;height:2px;background:var(--line2)}
+  .pz-l li::before{left:-1px;right:calc(50% + 28px)}
+  .pz-l li::after{left:calc(50% + 28px);right:-1px}
+  .pz-l li:first-child::before,.pz-l li:last-child::after{display:none}
+  .pz-t{display:flex;flex-direction:column;align-items:center;width:100%;padding:0 5px;border:0;background:none;text-align:center;font:inherit;color:var(--ink);cursor:pointer}
+  .pz-t i{display:grid;place-items:center;width:44px;height:44px;margin-bottom:7px;border-radius:50%;font-size:22px;color:var(--tt,var(--ink2));background:rgba(var(--ttr,154,167,181),.13);transition:transform .2s ease}
+  .pz-t:active i{transform:scale(.94)}
+  .pz-t strong{font-size:14px;font-weight:700;line-height:18px;white-space:nowrap}
+  .pz-t strong.g{color:var(--acid)}
+  .pz-t strong.r{color:var(--red)}
+  .pz-t b{margin-top:2px;font-size:12px;font-weight:600;line-height:1.25}
+  .pz-t em{margin-top:2px;font-style:normal;font-size:11px;line-height:1.25;color:var(--muted)}
+  .pz-mehr b{color:var(--ink2)}
+  .pz-mehr:disabled{opacity:.45}
+  .pp-lb{position:relative}
+  .pp-lb button{position:absolute;inset:-10px 0;display:flex;align-items:center;justify-content:flex-end;padding:0;border:0;background:none;font-size:15px;color:var(--muted);cursor:pointer}
   @media (prefers-reduced-motion:reduce){.pz-l li{animation:none}}
 
   .lb-buch{border:1px solid transparent;border-radius:var(--r-sm);overflow:hidden}
@@ -7051,7 +7040,7 @@ document.getElementById('botnav').style.display='flex';
 if(typeof supabase==='undefined'){ _ohneBibliothek(); return; }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {global:{fetch:_netzHolen}});
 
-const BUILD_VERSION='2026.12.25.17549149';
+const BUILD_VERSION='2026.12.25.1b8ace2c';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7173,7 +7162,7 @@ let ligaSeasonId=null;
 let ligaSicht='spieler';
 let awView='awards';
 let einblickOffen='';
-let laufbahnOffen='', laufbahnTage=0;
+let laufbahnOffen='';
 let rekKammer='';
 let chronikJahr='';
 let chronikNur='';
@@ -16110,12 +16099,13 @@ let _sheetStack = [];
 let _sheetReopen = null;
 let _sheetPopping = false;
 function _sheetSetReopen(fn){ _sheetReopen = (typeof fn === 'function') ? fn : null; }
+const _blattTeile = sheet => sheet ? [...sheet.querySelectorAll('.pp-player>.pp-sec')] : [];
 function _pushCurrentSheet(ueber){
   if(!_sheetReopen) return;
   const sheet = document.getElementById('sheet');
   const fn = _sheetReopen;
   _sheetStack.push({ fn: typeof ueber === 'function' ? () => { fn(); try { ueber(); } catch(e){} } : fn,
-    scroll: sheet ? sheet.scrollTop : 0, titel: _blattTitel(sheet) });
+    scroll: sheet ? sheet.scrollTop : 0, hoehen: _blattTeile(sheet).map(t => t.getBoundingClientRect().height), titel: _blattTitel(sheet) });
 }
 const BLATT_TITEL = '.blatt-kopf h3, .rcp-month, .pp-name, h3';
 function _blattTitel(root){
@@ -16416,7 +16406,10 @@ function closeSheet(force){
       _sheetPopping = true;
       try {
         entry.fn();
-        try { if(entry.scroll) sheet.scrollTop = entry.scroll; } catch(e){}
+        try { if(entry.scroll){
+          _blattTeile(sheet).forEach((t, i) => { if(entry.hoehen[i]) t.style.containIntrinsicHeight = 'auto ' + entry.hoehen[i] + 'px'; });
+          sheet.scrollTop = entry.scroll;
+        } } catch(e){}
       }
       catch(e){ _sheetForceClose(sheet,bg); }
       _sheetPopping = false;
@@ -18364,6 +18357,11 @@ const rankProgHtml = rInfo ? `
       return rek ? `<div class="pp-sec" style="animation-delay:.44s">${rek}</div>` : '';
     })()}
 
+    ${(()=>{
+      const lb = _hatPartien && laufbahnProfilHtml(id);
+      return lb ? `<div class="pp-sec" style="animation-delay:.445s">${lb}</div>` : '';
+    })()}
+
     <div class="pp-sec" style="animation-delay:.45s">
       <div class="pp-sec-title">
         <div class="l"><span class="ic svg-ic">${svgI('users')}</span><h4>Beziehungen</h4></div>
@@ -18547,6 +18545,7 @@ const rankProgHtml = rInfo ? `
     };
   });
   _bindChronikClicks(document.getElementById('sheet'));
+  prestigeZeitLaden(profil, {ort:'profil'});
   _insRangWaermen(id);
 
   const rp=document.getElementById('ruhePlayer');
@@ -24953,7 +24952,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
     const zeilen = r.slice(0, 3);
     return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(c.d)), vl:'Prestige',
-      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, zt:[c.id, ab14, jetzt, c.d], z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
+      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, zt:[c.id, ab14, jetzt], z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
   }});
 
   const TEMPO_SCHRITT = 50, TEMPO_MIN = 100, TEMPO_VERGLEICH = 3, TEMPO_PUNKTE = 20;
@@ -26627,11 +26626,12 @@ function _storyWorkerAntwort(){
       self.__nachricht = d;
       if(d.stand) self.__kickerEval('players=self.__nachricht.stand.players;matches=self.__nachricht.stand.matches;'
         + 'cfg=self.__nachricht.stand.cfg;seasons=self.__nachricht.stand.seasons;invalidateCache();');
-      const stories = self.__kickerEval('_cache._stories=self.__nachricht.bestand;_buildStories()||[]');
+      const stories = self.__kickerEval(d.zeit ? '_pzFern(self.__nachricht.zeit)'
+        : '_cache._stories=self.__nachricht.bestand;_buildStories()||[]');
       self.postMessage({nr:d.nr, ok:true, stories});
       self.__kickerEval('_schnittSichern()');
     } catch(err){
-      self.postMessage({nr:d.nr, ok:false, fehler:String((err && err.message) || err)});
+      self.postMessage({nr:d.nr, ok:false, zeit:!!d.zeit, fehler:String((err && err.message) || err)});
     }
   };
 }
@@ -26660,7 +26660,7 @@ function _storyWorkerPost(e){
   _storyWorkerWarten.delete(e.data.nr);
   if(e.data.ok) return fertig(e.data.stories);
   if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] worker', e.data.fehler);
-  _storyWorkerAus();
+  if(!e.data.zeit) _storyWorkerAus();
   fertig(null);
 }
 
@@ -26680,7 +26680,7 @@ function _storyWorkerStarten(){
   return w;
 }
 
-function _storiesImWorker(){
+function _storiesImWorker(zeit){
   if(_storyWorker === false || !_APP_QUELLE || typeof Worker !== 'function' || typeof Blob !== 'function'){
     return Promise.resolve(null);
   }
@@ -26712,7 +26712,7 @@ function _storiesImWorker(){
     ende.ab = () => { clearTimeout(uhr); fertig([]); };
     _storyWorkerWarten.set(nr, ende);
     try {
-      _storyWorker.postMessage({nr, jetzt:Date.now(), bestand:_cache._stories || null,
+      _storyWorker.postMessage({nr, jetzt:Date.now(), zeit:zeit || null, bestand:zeit ? null : _cache._stories || null,
         stand: neu ? {players, matches, cfg, seasons} : null});
       if(neu) _storyWorkerStand = jetzt;
     } catch(e){
@@ -32150,7 +32150,7 @@ function openNewsDetail(sid){
     };
   });
   _bpBinden(nd);
-  prestigeZeitLaden(nd, {weiter:_ndWeiter});
+  prestigeZeitLaden(nd, {ort:'story', weiter:_ndWeiter});
   nd.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = () => {
       const pid = el.dataset.tplayer;
@@ -41386,7 +41386,7 @@ function showLaufbahn(pid){
       ? AURA_STUFEN[_auraJetzt - 1] + ', weiter zählen die Sterne'
       : AURA_STUFEN[_auraJetzt - 1] + ', mit dem nächsten Titel ' + AURA_STUFEN[_auraJetzt];
 
-  if(!_sheetPopping){ laufbahnOffen = ''; laufbahnTage = 0; }
+  if(!_sheetPopping) laufbahnOffen = '';
   const _lbAuf = k => laufbahnOffen.split(' ').includes(k);
   const _lbTeile = {
     stufen:`<div class="lb-alle" id="lbAlle">${_alle}</div>`,
@@ -41483,7 +41483,7 @@ function showLaufbahn(pid){
   `);
   _bindChronikClicks(document.getElementById('sheet'));
   _bpBinden(document.getElementById('sheet'));
-  prestigeZeitLaden(document.getElementById('sheet'), {gemerkt:true});
+  prestigeZeitLaden(document.getElementById('sheet'), {ort:'laufbahn'});
   document.querySelectorAll('#sheet [data-prestige-regeln]').forEach(el => {
     el.onclick = () => sheetNav(() => showPrestigeRegeln(pid));
   });
@@ -41666,8 +41666,7 @@ function auraLebendHtml(stufe){
     + `</div>`;
 }
 
-const PZ_TAGE = 5;
-const PZ_EINZELN = 5, PZ_NAMEN = 4;
+const PZ_JE = 20;
 
 function _pzSchnitte(von, bis){
   const ende = bis || Date.now(), je = new Map();
@@ -41691,6 +41690,7 @@ function _pzSchnitte(von, bis){
 }
 
 const _PZ_ZU = ['', 'allein', 'zu zweit', 'zu dritt', 'zu viert', 'zu fünft'];
+const _pzSichtbar = z => Math.abs(z.p) >= .05;
 function _pzPosten(A, B, chronik){
   const auf = (l, art) => new Map((l || []).filter(q => q.q === art).map(q => [q.sid || q.id, q]));
   const paare = art => { const a = auf(A, art), b = auf(B, art);
@@ -41700,40 +41700,42 @@ function _pzPosten(A, B, chronik){
     const alle = paare(art), l = alle.filter(z => !z.x || !z.y || anders(z.x, z.y));
     const rest = alle.filter(z => !l.includes(z)).reduce((s, z) => s + z.d, 0);
     const ganz = l.reduce((s, z) => s + Math.abs(z.d), 0);
-    return l.map(z => ({q:art, id:z.q.id, sid:z.q.sid, name:z.q.name, mal:1, text:text(z),
+    return l.map(z => ({q:art, id:z.q.id, sid:z.q.sid, name:z.q.name, text:text(z),
       p:z.d + (ganz ? rest * Math.abs(z.d) / ganz : rest / l.length)}));
   };
   const zeilen = paare('auszeichnung').map(z => {
     const mal = Math.max(1, ((z.y || {}).mal || 0) - ((z.x || {}).mal || 0));
-    return {q:'auszeichnung', id:z.q.id, name:z.q.name, mal, p:z.d, text:'Auszeichnung' + (mal > 1 ? `, ${mal}×` : '')};
+    return {q:'auszeichnung', id:z.q.id, name:z.q.name, p:z.d, text:mal > 1 ? `${mal}×` : ''};
   }).filter(z => Math.abs(z.p) > 1e-9);
   zeilen.push(...bewegt('rekord', (x, y) => x.halter !== y.halter, ({x, y}) => !y ? 'Rekord abgegeben'
-    : (x ? 'Rekord jetzt ' : 'Rekord geholt') + (x || y.halter > 1 ? (x ? '' : ', ') + (_PZ_ZU[y.halter] || `mit ${y.halter - 1} anderen`) : '')));
-  const monat = q => 'Monatschronik ' + String(seasonLabel(q.sid)).split(' ')[0];
-  if(chronik) chronik.forEach(q => zeilen.push({q:'monat', id:q.id, sid:q.sid, name:q.name, mal:1, p:q.p,
-    text:monat(q) + (q.sid === currentSeason().id ? ', läuft noch' : '')}));
-  else zeilen.push(...bewegt('monat', (x, y) => x.id !== y.id || x.voll !== y.voll,
-    ({x, y}) => y ? monat(y) : monat(x) + ', nicht gehalten'));
+    : !x ? 'Rekord geholt' : 'Rekord jetzt ' + (_PZ_ZU[y.halter] || `mit ${y.halter - 1} anderen`)));
+  if(chronik) chronik.forEach(q => zeilen.push({q:'monat', id:q.id, sid:q.sid, name:q.name, p:q.p, text:'Chronik'}));
+  else zeilen.push(...bewegt('monat', (x, y) => x.id !== y.id || x.voll !== y.voll, ({y}) => y ? 'Chronik' : 'Chronik abgegeben'));
   return zeilen;
 }
 
-function _pzRechnung(pid, von, bis, soll){
-  const key = [pid, von, bis, soll || 0, matches.length, _cache.version].join('_');
+function _pzWann(pid){
+  const map = getBadgeEarnedCache(), je = new Map();
+  matches.forEach(m => (map[m.id] || []).forEach(e => {
+    if(e.playerId !== pid) return;
+    const t = mts(m), k = tagKey(t) + '|' + e.badge.id;
+    if(t > (je.get(k) || 0)) je.set(k, t); }));
+  return je;
+}
+
+function _pzRechnung(pid, von, bis){
+  const key = [pid, von, bis, matches.length, _cache.version].join('_');
   const topf = _cache._pz || (_cache._pz = {});
   if(topf[key]) return topf[key];
   _topfDeckel(topf, 12);
   const G = _pzSchnitte(von, bis);
-  return (topf[key] = {pid, von, soll, G, i:0, tage:[], stand:null});
+  return (topf[key] = {pid, von, G, i:0, tage:[], stand:null});
 }
 function _pzSchritt(Z){
   const g = Z.G[Z.i], davor = Z.G[Z.i + 1];
-  const stand = T => prestigeOf(Z.pid, T || undefined), quellen = T => stand(T).quellen;
+  const quellen = T => prestigeOf(Z.pid, T || undefined).quellen;
   const B = Z.stand || quellen(g.T);
-  if(!Z.i){
-    Z.jetzt = B;
-    Z.ziel = stand(g.T).punkte - (Z.von ? stand(Z.von - 1).punkte : 0);
-    if(Z.soll && Math.abs(Z.soll - Z.ziel) <= 3) Z.ziel = Z.soll;
-  }
+  if(!Z.i){ Z.jetzt = B; Z.wann = _pzWann(Z.pid); }
   const A = davor ? quellen(davor.T) : Z.von ? quellen(Z.von - 1) : [];
   const sid = g.k.slice(0, 7), zu = tagKey(seasonEnd(sid)) === g.k;
   let zeilen = [];
@@ -41744,117 +41746,94 @@ function _pzSchritt(Z){
     }
     zeilen = _pzPosten(A, B, []).concat(Z.chronik.filter(z => z.sid === sid ? zu || !Z.i : !davor && z.sid < sid));
   } else zeilen = _pzPosten(A, B, Z.jetzt.filter(q => q.q === 'monat' && q.sid === sid && (zu || !Z.i)));
+  const wann = z => (z.q === 'auszeichnung' && (Z.wann || (Z.wann = _pzWann(Z.pid))).get(g.k + '|' + z.id)) || Infinity;
+  zeilen.forEach(z => { z.t = wann(z); });
+  zeilen.sort((a, b) => a.t === b.t ? Math.abs(b.p) - Math.abs(a.p) : b.t - a.t);
   Z.tage.push({k:g.k, zeilen});
   Z.stand = A;
   Z.i++;
 }
-function _pzTage(Z){
-  let c = 0, bisher = 0;
-  const tage = Z.tage.map(({k, zeilen}) => ({k, S:0, zeilen:zeilen.map(z => Object.assign({}, z, {n:Math.round(z.p)}))}));
-  const setze = (t, soll, nurKlein) => {
-    let rest = soll - t.zeilen.reduce((s, z) => s + z.n, 0);
-    const vz = Math.sign(rest), klein = t.zeilen.filter(z => z.q === 'auszeichnung' && z.p < PZ_EINZELN);
-    const wer = (klein.length || nurKlein ? klein : t.zeilen.slice()).sort((a, b) => vz * ((b.p - b.n) - (a.p - a.n)));
-    for(let j = 0; rest && wer.length; j++, rest -= vz) wer[j % wer.length].n += vz;
-    t.S = t.zeilen.reduce((s, z) => s + z.n, 0);
-  };
-  tage.forEach(t => {
-    c += t.zeilen.reduce((s, z) => s + z.p, 0);
-    setze(t, Math.round(c) - bisher, true);
-    bisher += t.S;
-  });
-  const letzter = Z.i >= Z.G.length && tage.filter(t => t.zeilen.length).pop();
-  if(letzter) setze(letzter, letzter.S + Z.ziel - bisher);
-  tage.forEach(t => t.zeilen.sort((a, b) => Math.abs(b.p) - Math.abs(a.p)));
-  return tage.filter(t => t.S || t.zeilen.some(z => z.n && z.q !== 'auszeichnung'));
+const _pzAlle = Z => Z.tage.flatMap(t => t.zeilen.filter(_pzSichtbar));
+const _pzGenug = (Z, zeigt) => Z.i >= Z.G.length || _pzAlle(Z).length > zeigt;
+function _pzFern({pid, von, bis, zeigt}){
+  const Z = _pzRechnung(pid, von, bis);
+  while(!_pzGenug(Z, zeigt)) _pzSchritt(Z);
+  return {i:Z.i, tage:Z.tage, jetzt:(Z.jetzt || []).filter(q => q.q === 'monat')};
 }
-
-function _pzZeileHtml(pid, z){
+const PZ_WARTEN = 4000;
+function _pzHolen(Z, bis, zeigt){
+  let uhr;
+  const da = _storiesImWorker({pid:Z.pid, von:Z.von, bis, zeigt}).then(r => {
+    if(r && r.tage && r.i > Z.i) Object.assign(Z, r, {stand:null}); });
+  return Promise.race([da, new Promise(ja => { uhr = setTimeout(ja, PZ_WARTEN, true); })])
+    .then(spaet => { clearTimeout(uhr); return !!spaet; });
+}
+const PZ_TON = {legendary:'gold', rare:'purple', common:'silver', negative:'red'};
+function _pzHtml(z, i){
   const def = z.q === 'auszeichnung' ? BADGES.find(b => b.id === z.id) : z.q === 'monat' ? SEASON_TITLE_BY_ID[z.id] : CHRONICLE_BY_ID[z.id];
-  const weg = z.q === 'auszeichnung' ? `data-bp="${esc(z.id)}" data-bp-pid="${esc(pid)}"`
-    : z.q === 'monat' ? `data-pz-monat="${esc(z.sid)}"` : `data-pz-rekord="${esc(z.id)}"`;
-  return `<button type="button" class="pz-z ${z.q}" ${weg}><i>${svgI((def && def.ic) || 'medal')}</i>`
-    + `<span><b>${esc(z.name)}</b> <em>${esc(z.text)}</em></span><strong class="num${z.n < 0 ? ' r' : ''}">${mitVorz(z.n)}</strong></button>`;
-}
-function _pzZeilenHtml(pid, zeilen){
-  const mit = zeilen.filter(z => z.n && (z.q !== 'auszeichnung' || Math.abs(z.n) >= PZ_EINZELN)).slice(0, PZ_NAMEN);
-  const rest = zeilen.filter(z => !mit.includes(z)), summe = rest.reduce((s, z) => s + z.n, 0);
-  let html = mit.map(z => _pzZeileHtml(pid, z)).join('');
-  if(rest.length === 1 && summe) html += _pzZeileHtml(pid, rest[0]);
-  else if(summe){
-    const n = rest.reduce((s, z) => s + z.mal, 0), nur = rest.every(z => z.q === 'auszeichnung');
-    html += `<div class="pz-g"><button type="button" class="pz-z auszeichnung" data-pz-g aria-expanded="false"><i>${svgI('medal')}</i>`
-      + `<span><b>${n} ${mit.length ? 'weitere' : 'kleine'} ${nur ? 'Auszeichnungen' : 'Posten'}</b>${svgI('chevron')}</span>`
-      + `<strong class="num${summe < 0 ? ' r' : ''}">${mitVorz(summe)}</strong></button>`
-      + `<p>${rest.map(z => esc(z.name) + (z.mal > 1 ? `&nbsp;${z.mal}×` : '')).join(', ')}</p></div>`;
-  }
-  return html;
-}
-function _pzTagWort(k){
-  const [monat, jahr] = String(seasonLabel(k.slice(0, 7))).split(' ');
-  return `${+k.slice(8)}. ${monat}${k.slice(0, 4) === tagKey(Date.now()).slice(0, 4) ? '' : ' ' + jahr}`;
-}
-function _pzKopfHtml(tage, von, bis){
-  const teile = {};
-  RCP_QUELLEN.forEach(([q]) => { teile[q] = 0; });
-  tage.forEach(t => t.zeilen.forEach(z => { teile[z.q] += z.n; }));
-  const summe = tage.reduce((s, t) => s + t.S, 0);
-  const P = RCP_QUELLEN.reduce((s, [q]) => s + Math.max(0, teile[q]), 0), M = RCP_QUELLEN.reduce((s, [q]) => s + Math.max(0, -teile[q]), 0);
-  const pct = v => (v / Math.max(1, P + M) * 100).toFixed(2) + '%';
-  let r = M, li = M;
-  const bahn = RCP_QUELLEN.map(([q]) => { const v = teile[q];
-    if(v > 0){ r += v; return `<i class="${q}" style="left:${pct(r - v)};width:${pct(v)}"></i>`; }
-    if(v < 0){ li += v; return `<i class="${q} weg" style="left:${pct(li)};width:${pct(-v)}"></i>`; }
-    return ''; }).join('');
-  const a = _pzTagWort(von), b = bis ? _pzTagWort(bis) : 'heute';
-  const kurz = bis && von.slice(0, 7) === bis.slice(0, 7);
-  return `<div class="pz-k"><span>${esc(von === bis ? b : `${kurz ? +von.slice(8) + '.' : a} bis ${b}`)}</span>`
-    + `<strong class="num${summe < 0 ? ' r' : ''}">${mitVorz(summe)}<small>Prestige</small></strong></div>
-    <div class="rcp-lb-b">${M ? `<u style="left:${pct(M)}"></u>` : ''}${bahn}</div>
-    <div class="rcp-lb-leg">${RCP_QUELLEN.filter(([q]) => teile[q]).map(([q, name]) =>
-      `<span class="${q}"><u></u>${name} <b class="num">${mitVorz(teile[q])}</b></span>`).join('')}</div>`;
-}
-function _pzHtml(pid, tage, zeigt, kopf, mehr, einTag){
-  return `${kopf}<ol class="pz-l${einTag ? ' ein' : ''}">${tage.slice(0, zeigt).map(t =>
-      `<li class="${t.S < 0 ? 'ab' : ''}"><time datetime="${t.k}"><b class="num">${+t.k.slice(8)}.</b>${esc(String(seasonLabel(t.k.slice(0, 7))).slice(0, 3))}</time>`
-      + `<div>${_pzZeilenHtml(pid, t.zeilen)}</div></li>`).join('')}</ol>`
-    + (mehr ? `<button class="chron-more" type="button" data-pz-mehr><span class="tx">Frühere anzeigen</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>` : '');
+  const t = z.p < 0 ? titleTone('red') : z.q === 'rekord' ? titleTone('gold') : z.q === 'monat' ? chronikTon({titleId:z.id}) : titleTone(PZ_TON[rarityOf(z.id)]);
+  const zahl = mitVorz(z.p, Math.abs(z.p) < .95 ? 1 : 0);
+  return `<li><button type="button" class="pz-t" data-pz-nr="${i}" style="--tt:${t.c};--ttr:${t.rgb}"><i>${svgI((def && def.ic) || 'medal')}</i>`
+    + `<strong class="num ${vorzTon(z.p, 'g', 'r')}">${zahl}&nbsp;P</strong><b>${esc(z.name)}</b>${z.text ? `<em>${esc(z.text)}</em>` : ''}</button></li>`;
 }
 
-function prestigeZeitPlatz(pid, von, bis, soll){
+function prestigeZeitPlatz(pid, von, bis){
   if(!ligaAktiv(pid) || !matches.length) return '';
-  return `<div class="pz" data-pz="${esc([pid, von || 0, bis || 0, soll || 0].join('|'))}"><div class="bl-lade"></div></div>`;
+  return `<div class="pz" data-pz="${esc([pid, von || 0, bis || 0].join('|'))}"><div class="bl-lade"></div></div>`;
+}
+function laufbahnProfilHtml(pid){
+  const platz = prestigeZeitPlatz(pid), P = platz && prestigeOf(pid);
+  return P && P.insignie ? `<div class="pp-sec-title pp-lb"><div class="l">${svgI('leiterAuf')}<h4>Laufbahn</h4></div>
+      <div class="m">${tausender(String(P.punkte))} Prestige</div><button type="button" data-prestige="${esc(pid)}" aria-label="Laufbahn öffnen">${svgI('chevron')}</button></div>
+    ${platz}` : '';
 }
 function prestigeZeitLaden(root, o = {}){
   root.querySelectorAll('[data-pz]').forEach(box => {
-    const [pid, von, bis, soll] = box.dataset.pz.split('|').map((v, i) => i ? +v : v);
-    const Z = _pzRechnung(pid, von, bis, soll);
-    let zeigt = (o.gemerkt && laufbahnTage) || PZ_TAGE;
-    const weg = (sel, ziel) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => (o.weiter || sheetNav)(() => ziel(el.dataset)); });
-    const fertig = () => Z.i >= Z.G.length;
+    const [pid, von, bis] = box.dataset.pz.split('|').map((v, i) => i ? +v : v);
+    let Z = _pzRechnung(pid, von, bis), fern = 2, alle = [], stand = null;
+    const s = (_sheetPopping && Z.sicht && Z.sicht[o.ort]) || {n:PZ_JE, x:0};
+    const l = document.createElement('ol');
+    l.className = 'pz-l';
+    l.addEventListener('scroll', () => { s.x = l.scrollLeft; }, {passive:true});
+    l.onclick = e => {
+      const b = e.target.closest('.pz-t'), z = b && alle[b.dataset.pzNr];
+      if(!b) return;
+      if(!z){ b.disabled = true; fern = 2; s.n += PZ_JE; weiter(); return; }
+      if(o.ort !== 'laufbahn') (o.weiter || sheetNav)(() => showLaufbahn(pid));
+      else if(z.q === 'auszeichnung') showBadgePopover(z.id, pid);
+      else sheetNav(() => z.q === 'monat' ? showSpielerMonat(pid, z.sid) : showChronicle(z.id));
+    };
     const zeichne = () => {
-      const alle = _pzTage(Z), da = von ? alle : alle.slice(0, zeigt);
-      if(!alle.length){ const kopf = box.previousElementSibling; box.remove(); if(kopf && kopf.matches('.pp-sec-title, .nd-section')) kopf.remove(); return; }
-      const ab = von ? tagKey(von) : da[da.length - 1].k, ende = bis ? tagKey(bis) : '';
-      box.innerHTML = _pzHtml(pid, alle, zeigt, _pzKopfHtml(da, ab, ende), alle.length > zeigt || !fertig(), ab === ende);
-      weg('[data-pz-rekord]', d => showChronicle(d.pzRekord));
-      weg('[data-pz-monat]', d => showSpielerMonat(pid, d.pzMonat));
-      _bpBinden(box);
-      box.querySelectorAll('[data-pz-g]').forEach(k => { k.onclick = () => {
-        k.setAttribute('aria-expanded', String(k.parentElement.classList.toggle('auf'))); }; });
-      const mehr = box.querySelector('[data-pz-mehr]');
-      if(mehr) mehr.onclick = () => { zeigt += PZ_TAGE; if(o.gemerkt) laufbahnTage = zeigt; mehr.disabled = true; weiter(); };
+      alle = _pzAlle(Z);
+      if(!alle.length){ const k = box.previousElementSibling; box.remove(); if(k && k.matches('.pp-sec-title, .nd-section')) k.remove(); return; }
+      if(stand !== Z){ l.replaceChildren(); stand = Z; }
+      const mehr = l.querySelector('.pz-mehr'), da = l.querySelectorAll('[data-pz-nr]').length;
+      if(mehr) mehr.parentElement.remove();
+      l.insertAdjacentHTML('beforeend', alle.slice(da, s.n).map((z, i) => _pzHtml(z, da + i)).join('')
+        + (alle.length > s.n ? `<li><button type="button" class="pz-t pz-mehr"><i>${svgI('chevron')}</i><b>Mehr anzeigen</b></button></li>` : ''));
+      if(!l.isConnected){ const x = s.x; box.replaceChildren(l); l.scrollLeft = x; }
     };
-    const genug = () => fertig() || (!von && _pzTage(Z).length > zeigt);
-    const weiter = () => {
-      if(genug()) return zeichne();
+    const offen = new Promise(ja => setTimeout(ja, 360));
+    const weiter = async () => {
+      Z = _pzRechnung(pid, von, bis);
+      (Z.sicht || (Z.sicht = {}))[o.ort] = s;
+      if(!_pzGenug(Z, s.n) && fern-- > 0){
+        if((await Promise.all([_pzHolen(Z, bis, s.n), offen]))[0]) fern = 0;
+        return box.isConnected && weiter();
+      }
+      if(_pzGenug(Z, s.n)) return zeichne();
       if(Z.warm) _pzSchritt(Z); else Z.warm = prestigeOf(pid, Z.G[1] ? Z.G[1].T : undefined);
-      setTimeout(() => { if(box.isConnected) weiter(); }, 0);
+      dann();
     };
+    const ruht = () => root.scrollTop + '_' + l.scrollLeft;
+    const dann = (ms = 40) => { const vor = ruht(); setTimeout(() => {
+      if(box.isConnected) ruht() !== vor ? dann(120) : weiter(); }, ms); };
     if(!Z.i && Z.G.length === 1) _pzSchritt(Z);
-    if(genug()) zeichne();
-    else setTimeout(() => { if(box.isConnected) weiter(); }, 360);
+    if(_pzGenug(Z, s.n) || o.ort !== 'profil' || typeof IntersectionObserver !== 'function') weiter();
+    else {
+      const io = new IntersectionObserver(e => { if(e.some(x => x.isIntersecting)){ io.disconnect(); weiter(); } }, {root, rootMargin:'600px 0px'});
+      io.observe(box);
+    }
   });
 }
 
