@@ -274,25 +274,27 @@ async function neueSeite(ctx){
       'Beim Zurückkommen lädt die wartende Fassung');
     await u.page.waitForFunction(() => document.querySelector('#main .rlist') && window.__K, null, {timeout:20000});
     ok(await u.page.evaluate(() => window.__K('BUILD_VERSION')) === neueFassung, 'Auch dann läuft danach die neue Fassung');
-    // Wer die App verlässt, bekommt die wartende Fassung im Hintergrund —
-    // auch über einem Blatt, dort liest niemand mehr. In Ruhe kam sie kaum:
-    // wer die App offen hat, liest im Feed oder tippt. Über einer Eingabe
-    // wartet sie weiter, dort steht etwas, das noch nicht gespeichert ist.
+    // Im Hintergrund lädt nichts: dort legt das Telefon die App mitten im
+    // Laden schlafen. Wer nach einer Minute zurückkommt, bekommt die wartende
+    // Fassung, auch über einem Blatt — nicht über einer Eingabe, dort steht
+    // etwas, das noch nicht gespeichert ist.
     const versteckt = () => u.page.evaluate(() => {
       Object.defineProperty(document, 'hidden', {configurable:true, get:() => !!window.__weg});
       window.__weg = true; document.dispatchEvent(new Event('visibilitychange')); });
-    const wieder = () => u.page.evaluate(() => { window.__weg = false; });
+    const wieder = () => u.page.evaluate(() => { window.__K('_wegSeit = Date.now() - 90000');
+      window.__weg = false; document.dispatchEvent(new Event('visibilitychange')); });
     await updBereit();
     neueFassung = '2099.01.01.neu3';
     await u.page.evaluate(() => window.__K("tab='match';render()"));
     ok(!await navigiert(() => u.page.evaluate(() => window.__K('checkForUpdate()')), 3000), 'In der Eingabe wartet die neue Fassung');
-    ok(!await navigiert(versteckt, 3000), 'Geht die App über einer Eingabe in den Hintergrund, wartet sie weiter');
-    await wieder();
+    await versteckt();
+    ok(!await navigiert(wieder, 3000), 'Über einer Eingabe wartet sie auch beim Zurückkommen');
     await u.page.evaluate(() => window.__K("tab='ranking';render()"));
     await u.page.evaluate(() => window.__K('showPlayer(players[0].id)'));
     await u.page.waitForFunction(() => document.getElementById('sheetBg').classList.contains('show'), null, {timeout:5000});
     ok(!await navigiert(() => u.page.evaluate(() => window.__K('_updVersuchen()')), 3000), 'Über einem Blatt wartet sie, solange jemand hinsieht');
-    ok(await navigiert(versteckt, 6000), 'Geht die App in den Hintergrund, lädt die wartende Fassung, auch über einem Blatt');
+    ok(!await navigiert(versteckt, 3000), 'Im Hintergrund lädt nichts');
+    ok(await navigiert(wieder, 6000), 'Nach einer Minute Pause lädt sie beim Zurückkommen, auch über einem Blatt');
     await u.page.waitForFunction(() => document.querySelector('#main .rlist') && window.__K, null, {timeout:20000});
     ok(await u.page.evaluate(() => window.__K('BUILD_VERSION')) === neueFassung, 'Danach läuft die neue Fassung');
     // Bringt das Neuladen die alte Seite zurück, lädt die App nicht im Kreis.
@@ -691,7 +693,8 @@ async function neueSeite(ctx){
     await o.page.waitForFunction(() => window.__K && window.__K('_loadAllPromise === null'), null, {timeout:20000});
     ok(await o.page.evaluate(() => !!document.querySelector('#main .rlist') && !document.querySelector('#main .leerstand')),
       'Ohne Netz bleibt der letzte Stand stehen, statt einer Fehlerkarte');
-    // Ein Stand einer anderen Fassung der App gilt nicht.
+    // Von einem Stand einer anderen Fassung gelten die Antworten der
+    // Datenbank, nicht, was ihr Code daraus gemacht hat: die Stories.
     await o.page.evaluate(() => new Promise(ja => { const r = indexedDB.open('kicker-stand', 1);
       r.onsuccess = () => { const tx = r.result.transaction('stand', 'readwrite'); const st = tx.objectStore('stand');
         const g = st.get('liga'); g.onsuccess = () => { const x = g.result; x.version = '1999.01.01.x'; st.put(x, 'liga'); };
@@ -701,7 +704,9 @@ async function neueSeite(ctx){
     await f.page.addInitScript(() => { window.__langsam = 2500; window.__vorStart = K => { window.__K = K; }; });
     await f.page.goto(BASIS);
     await f.page.waitForTimeout(1200);
-    ok(await f.page.evaluate(() => !document.querySelector('#main .rlist')), 'Ein Stand einer anderen Fassung wird nicht gezeichnet');
+    ok(await f.page.evaluate(() => !!document.querySelector('#main .rlist') && !window.__antwort),
+      'Nach einem Update steht die Liga aus den Partien des alten Stands, bevor das Netz antwortet');
+    ok(await f.page.evaluate(() => !window.__K('_cache._stories')), 'Die Stories einer anderen Fassung gelten nicht');
     await f.page.close();
 
     // Ohne Worker rechnet der Hauptthread, und der Feed hat seine Stories.

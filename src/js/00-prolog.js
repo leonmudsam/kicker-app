@@ -35,5 +35,8 @@ if(SUPABASE_URL.startsWith("HIER")||SUPABASE_KEY.startsWith("HIER")){
 }
 document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Kam die Bibliothek der Datenbank nicht an, warf die nächste Zeile einen
+// Fehler, und die App stand mit „verbinde…" still, bis man sie schloss.
+if(typeof supabase==='undefined'){ _ohneBibliothek(); return; }
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {global:{fetch:_netzHolen}});
 

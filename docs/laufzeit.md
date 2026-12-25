@@ -184,8 +184,16 @@ ein Neuladen erwartet hatte und bis wann kein zweites versucht wird, wenn
 die alte zurückkam), `_updBeruehrt` (die letzte Berührung: Zeiger, Taste,
 Rad) und `_updSichtbar` (Start oder letztes Zurückkommen), beide als
 `performance.now()`, weil Ruhe eine Dauer ist und die Uhr des Geräts
-springen darf. Zurückgesetzt wird keiner: das Neuladen beginnt eine neue
-Seite.
+springen darf. `_wegSeit` ist der Moment, in dem die App in den Hintergrund
+ging, mit der Uhr des Geräts, weil die andere im Schlaf steht; `_updBereit` die
+Fassung, deren Seite schon auf dem Gerät liegt. Zurückgesetzt wird keiner: das
+Neuladen beginnt eine neue Seite.
+
+`_leseLaeufe` (`06-db.js`) hält die Leseabfragen, die noch auf eine Antwort
+warten; jede geht mit ihrer Antwort oder nach `LESEN_FRIST_MS`, und
+`_abfragenNeu` bricht beim Zurückkommen alle ab. `_ladeFehler` zählt die
+gescheiterten Abrufe in Folge, der erste gelungene setzt ihn auf null; bis zum
+dritten fragt `_ladenNochmal` nach drei und acht Sekunden noch einmal.
 
 Zeitweilige Arbeitsaufträge sind keine Ansichtsauswahl: `_ligaRefreshAuftrag`
 lebt im Navigations-Layer und wird nach Ende des gemeinsamen Datenabrufs
@@ -569,12 +577,15 @@ ihn lud jeder Start die ganze Seite erneut — neben den vier Datenabfragen.
 Der erste Check des Starts wartet, bis der erste Datenlauf gezeichnet hat und
 die Seite ruht. `tests/start` misst beides am echten Start.
 
-Findet er eine andere Fassung, lädt `_updVersuchen` neu, sobald nichts offen
+Findet er eine andere Fassung, legt `_updBereitlegen` ihre Seite in den Topf
+`kicker-seite-<Fassung>` und wartet höchstens acht Sekunden auf den neuen
+Service Worker. Dann lädt `_updVersuchen` neu, sobald nichts offen
 ist, nichts geschrieben oder abgerufen wird und Ruhe ist (seit dem Start
 oder Zurückkommen keine Berührung, oder die letzte eine Minute her,
 `UPD_RUHE_MS`). Bis dahin fragt `_updWarten` nach — alle zwei Sekunden, nach
 einer Berührung erst, wenn die Minute um ist — und nur, solange die Seite
-sichtbar ist; das Zurückkommen versucht es sofort. Eine wartende Fassung
+sichtbar ist; das Zurückkommen versucht es sofort, nach einer Minute Pause
+auch über einem Blatt. Eine wartende Fassung
 fragt das Netz nicht noch einmal. Brachte das Neuladen die alte Fassung
 zurück, ruht der Versuch `UPD_SPERRE_MS` (zehn Minuten).
 

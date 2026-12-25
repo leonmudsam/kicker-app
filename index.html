@@ -7014,9 +7014,10 @@ if(SUPABASE_URL.startsWith("HIER")||SUPABASE_KEY.startsWith("HIER")){
 }
 document.getElementById('app').style.display='block';
 document.getElementById('botnav').style.display='flex';
-const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+if(typeof supabase==='undefined'){ _ohneBibliothek(); return; }
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {global:{fetch:_netzHolen}});
 
-const BUILD_VERSION='2026.12.25.2dc0684f';
+const BUILD_VERSION='2026.12.25.e30450df';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7038,10 +7039,11 @@ let _updNeu=null;
 let _updSperre=null;
 let _updBeruehrt=-1;
 let _updSichtbar=0;
+let _wegSeit=0;
 let _updWarten=0;
-function _updBelegt(){
+function _updMittendrin(){
   const fokus=document.activeElement;
-  return _etwasOffen() || tab==='match' || tab==='settings'
+  return tab==='match' || tab==='settings' || !!document.querySelector('.dlg-bg.show')
     || (fokus && /^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))
     || _schreibOffen>0 || !!_loadAllPromise || _newsAutoSyncRunning
     || !!document.querySelector('.toast.show.mit-akt');
@@ -7049,31 +7051,33 @@ function _updBelegt(){
 function _updRuhig(){
   return _updBeruehrt<_updSichtbar || performance.now()-_updBeruehrt>=UPD_RUHE_MS;
 }
-function _updVersuchen(){
+function _updVersuchen(nachPause){
   clearTimeout(_updWarten); _updWarten=0;
-  if(!_updNeu) return;
-  if(document.hidden){ _updImHintergrund(); return; }
+  if(!_updNeu || document.hidden) return;
   if(_updSperre && _updSperre.nach===_updNeu && performance.now()<_updSperre.bis) return;
-  if(_updBelegt() || !_updRuhig()){
+  const frei=!_updMittendrin() && (_updBereit===_updNeu || navigator.onLine!==false);
+  if(!frei || !(nachPause===true || (!_etwasOffen() && _updRuhig()))){
     const rest=_updRuhig() ? 0 : _updBeruehrt+UPD_RUHE_MS-performance.now();
     _updWarten=setTimeout(_updVersuchen, Math.max(2000, rest));
     return;
   }
   forceReload(_updNeu);
 }
-function _updImHintergrund(){
-  clearTimeout(_updWarten); _updWarten=0;
-  if(!_updNeu || !document.hidden) return;
-  if(_updSperre && _updSperre.nach===_updNeu && performance.now()<_updSperre.bis) return;
-  const fokus=document.activeElement;
-  if(_eingabeOffen() || !!document.querySelector('.dlg-bg.show')
-     || (fokus && /^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))
-     || !!document.querySelector('.toast.show.mit-akt')) return;
-  if(_schreibOffen>0 || !!_loadAllPromise || _newsAutoSyncRunning){
-    _updWarten=setTimeout(_updImHintergrund, 1000);
-    return;
-  }
-  forceReload(_updNeu);
+const UPD_BEREIT_MS = 8000;
+let _updBereit=null;
+async function _updBereitlegen(seite, fassung){
+  if(!seite.trimEnd().endsWith('</html>')) return;
+  const reg=navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+  if(!reg || !reg.active) return;
+  const topf=await caches.open('kicker-seite-'+fassung);
+  await topf.put(reg.scope, new Response(seite, {headers:{'Content-Type':'text/html; charset=utf-8'}}));
+  _updBereit=fassung;
+  await reg.update();
+  const sw=reg.installing || reg.waiting;
+  if(sw) await new Promise(ja=>{
+    const fertig=()=>{ if(sw.state==='activated' || sw.state==='redundant') ja(); };
+    sw.addEventListener('statechange', fertig); fertig();
+  });
 }
 function _updMelden(){
   try{
@@ -7082,10 +7086,7 @@ function _updMelden(){
     u.searchParams.delete('_upd');
     history.replaceState(history.state, '', u.toString());
     if(nach!==BUILD_VERSION){ _updSperre={nach, bis:performance.now()+UPD_SPERRE_MS}; return; }
-    const sagen=()=>setTimeout(()=>toast('App aktualisiert', 'ok'), 700);
-    if(!document.hidden){ sagen(); return; }
-    const zurueck=()=>{ if(document.hidden) return; document.removeEventListener('visibilitychange', zurueck); sagen(); };
-    document.addEventListener('visibilitychange', zurueck);
+    setTimeout(()=>toast('App aktualisiert', 'ok'), 700);
   }catch(e){}
 }
 let _updErster=true;
@@ -7097,9 +7098,9 @@ async function checkForUpdate(){
       ['pointerdown','keydown','wheel'].forEach(t=>
         window.addEventListener(t, ()=>{ _updBeruehrt=performance.now(); }, {capture:true, passive:true}));
       document.addEventListener('visibilitychange', ()=>{
-        if(document.hidden){ _updImHintergrund(); return; }
+        if(document.hidden){ _wegSeit=Date.now(); return; }
         _updSichtbar=performance.now();
-        _updVersuchen();
+        _updVersuchen(Date.now()-_wegSeit>=UPD_RUHE_MS);
       });
       try{ if(_loadAllPromise) await _loadAllPromise; }catch(e){}
       await _leerlauf(3000);
@@ -7118,6 +7119,7 @@ async function checkForUpdate(){
       try{ if(etag) localStorage.setItem(UPD_LS, JSON.stringify({etag, version:BUILD_VERSION})); }catch(e){}
       return;
     }
+    await Promise.race([_updBereitlegen(text, m[1]).catch(()=>{}), new Promise(ja=>setTimeout(ja, UPD_BEREIT_MS))]);
     _updNeu=m[1];
     _updVersuchen();
   }catch(e){}
@@ -9337,6 +9339,39 @@ function _overridesVerwerfen(){
   try{ localStorage.removeItem('cfg_overrides'); }catch(e){}
 }
 
+const LESEN_FRIST_MS = 20000;
+const _leseLaeufe = new Set();
+async function _netzHolen(ziel, opt){
+  if(String((opt && opt.method) || 'GET').toUpperCase() !== 'GET') return fetch(ziel, opt);
+  const ab = new AbortController(), frist = setTimeout(() => ab.abort(), LESEN_FRIST_MS);
+  _leseLaeufe.add(ab);
+  try {
+    const r = await fetch(ziel, Object.assign({}, opt, {signal:ab.signal}));
+    const inhalt = await r.arrayBuffer();
+    return new Response(inhalt.byteLength ? inhalt : null, {status:r.status, statusText:r.statusText, headers:r.headers});
+  } finally { clearTimeout(frist); _leseLaeufe.delete(ab); }
+}
+const WEG_ABFRAGE_MS = 5000;
+function _abfragenNeu(){
+  if(!_leseLaeufe.size || Date.now() - _wegSeit < WEG_ABFRAGE_MS) return;
+  if(_loadAllPromise) _loadAllNochmals = true;
+  _leseLaeufe.forEach(ab => ab.abort());
+}
+let _ladeFehler = 0;
+function _ladenNochmal(){
+  if(_ladeFehler < 3) setTimeout(_tickDaten, _ladeFehler < 2 ? 3000 : 8000);
+}
+function _ohneBibliothek(){
+  const neu = () => { if(!document.hidden) location.reload(); };
+  setConn('Keine Verbindung', 'bad');
+  document.getElementById('main').innerHTML = `<div class="card"><div class="leerstand">Keine Verbindung zur Liga.
+    <div style="margin-top:14px"><button class="btn ghost sm knopf-wort" id="neuLadenBtn">Neu laden</button></div></div></div>`;
+  document.getElementById('neuLadenBtn').onclick = neu;
+  window.addEventListener('online', neu);
+  document.addEventListener('visibilitychange', neu);
+  setTimeout(neu, 10000);
+}
+
 const PARTIEN_SEITE = 1000;
 async function _partienLaden(){
   const holen = n => sb.from('matches').select('*')
@@ -9357,7 +9392,6 @@ async function _partienLaden(){
 
 async function _loadAllDurchlauf(){
   if(!_loadAllLeise) setConn('verbinde…','load');
-  let ausStand = false;
   try{
     let abrufFertig = false;
     if(_schreibOffen) await _schreibKette;
@@ -9368,7 +9402,7 @@ async function _loadAllDurchlauf(){
       sb.from('config').select('*').eq('id',1).single(),
       sb.from('seasons').select('*').order('start_date',{ascending:false})
     ]).then(a=>{ abrufFertig=true; return a; });
-    if(_standOffen){ _standOffen=false; ausStand=await _standZeigen(()=>abrufFertig); }
+    if(_standOffen){ _standOffen=false; await _standZeigen(()=>abrufFertig); }
     const antworten=await abruf;
     if(_loadAllNochmals) return;
     for(const a of antworten){
@@ -9382,6 +9416,7 @@ async function _loadAllDurchlauf(){
     const _fp = JSON.stringify([p.data, m.data, c.data, se.data]);
     const _today = _standTag();
     if(_fp === _lastLoadFingerprint && _today === _lastLoadDay){
+      _ladeFehler = 0;
       setConn(activePlayers().length+' Spieler · '+tausender(matches.length)+' Partien','ok');
       return;
     }
@@ -9408,6 +9443,7 @@ async function _loadAllDurchlauf(){
     await autoArchiveSeasons();
     if(_cache.version!==vorArchiv) neuZeichnen();
     const gezeichnet=_cache.version;
+    _ladeFehler = 0;
     _nachholen();
     if(window._updateRecapBtn) window._updateRecapBtn();
     if(window._updatePosHistBtn) window._updatePosHistBtn();
@@ -9423,9 +9459,11 @@ async function _loadAllDurchlauf(){
   }catch(e){
     _lastLoadFingerprint=null; _lastLoadDay=null; _standGezeigt=null; _standRest=null;
     console.error(e); setConn('Verbindung fehlgeschlagen','bad');
-    if(_loadAllLeise || ausStand || _eingabeOffen()) toast('Konnte nicht laden.',true);
+    const erster = !_ladeFehler++;
+    _ladenNochmal();
+    if(players.length || _eingabeOffen()){ if(erster) toast('Konnte nicht laden.',true); }
     else document.getElementById('main').innerHTML=`<div class="card"><div class="leerstand" style="color:var(--red)">
-      <div class="ee"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg></div>Konnte nicht laden.<br><span class="num" style="font-size:11px">${esc(e.message||e)}</span></div></div>`;
+      <div class="ee"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg></div>Konnte nicht laden.<br><span class="num" style="font-size:11px">${esc(typeof e.message==='string' && e.message.includes('Abort')?'Die Datenbank antwortet nicht.':e.message||e)}</span></div></div>`;
   }
 }
 
@@ -10130,8 +10168,8 @@ async function _standLesen(){
       } finally { db.close(); }
     })();
     const rec = await Promise.race([lesen, new Promise(ja => setTimeout(() => ja(null), STAND_WARTEN_MS))]);
-    if(!rec || rec.version !== BUILD_VERSION || !rec.roh || !Array.isArray(rec.roh.p) || !Array.isArray(rec.roh.m)) return null;
-    return rec;
+    if(!rec || !rec.roh || !Array.isArray(rec.roh.p) || !Array.isArray(rec.roh.m)) return null;
+    return rec.version === BUILD_VERSION ? rec : {roh:rec.roh, fp:rec.fp};
   } catch(e){ return null; }
 }
 
@@ -26310,7 +26348,7 @@ async function syncStoriesViaDb(){
   }
 
   try {
-    if(ligaSchreibtAbgeleitet() && _datenFrisch()){
+    if(ligaSchreibtAbgeleitet() && _datenFrisch() && Array.isArray(dbBestand)){
       await _cleanupExpiredStoriesInDb();
       await _uploadNewStoriesToDb(generated, dbBestand);
     }
@@ -26326,6 +26364,7 @@ async function syncStoriesViaDb(){
   }
 
   _cache._stories = _mergeStorySnapshots(_cache._stories, generated, new Date());
+  _startNewsAutoSync();
 }
 window.syncStoriesViaDb = syncStoriesViaDb;
 
@@ -42375,6 +42414,7 @@ setInterval(_tickVersion, 5*60*1000);
 setInterval(_tickDaten, 30000);
 document.addEventListener('visibilitychange', () => {
   if(document.hidden) return;
+  _abfragenNeu();
   _tickDaten();
   _tickVersion();
 });

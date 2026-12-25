@@ -11,8 +11,10 @@
 // Karriereende, kein Rückblick, der von selbst aufgeht — das alles hängt am
 // Live-Abruf, denn es veröffentlicht, und veröffentlicht wird nur, was die
 // Datenbank gerade sagt. `tests/start` liest das Schreibprotokoll mit.
-// Ein Stand einer anderen Fassung der App gilt nicht: er wurde mit anderem
-// Code eingebaut und gespeichert.
+// Von einem Stand einer anderen Fassung gelten nur die Antworten der Datenbank:
+// die sind in jeder dieselben. Was der Code daraus rechnet und zeichnet, und
+// die Stories, kommen neu. Vorher galt er gar nicht, und nach jedem Update
+// stand die Liga leer, bis das Netz antwortete.
 const STAND_DB = 'kicker-stand', STAND_TOPF = 'stand', STAND_SCHLUESSEL = 'liga';
 // Öffnet IndexedDB nicht in dieser Zeit, wartet der Start nicht weiter
 // (privater Modus in manchen Browsern antwortet nie).
@@ -59,8 +61,8 @@ async function _standLesen(){
       } finally { db.close(); }
     })();
     const rec = await Promise.race([lesen, new Promise(ja => setTimeout(() => ja(null), STAND_WARTEN_MS))]);
-    if(!rec || rec.version !== BUILD_VERSION || !rec.roh || !Array.isArray(rec.roh.p) || !Array.isArray(rec.roh.m)) return null;
-    return rec;
+    if(!rec || !rec.roh || !Array.isArray(rec.roh.p) || !Array.isArray(rec.roh.m)) return null;
+    return rec.version === BUILD_VERSION ? rec : {roh:rec.roh, fp:rec.fp};
   } catch(e){ return null; }
 }
 

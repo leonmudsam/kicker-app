@@ -13,7 +13,8 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
 - **01-update.js**
   - §0.2 BUILD-VERSION & UPDATE-CHECK
     - Das Update lädt von selbst [§C42]
-    - Wer die App verlässt, sieht das Neuladen nicht
+    - Nie im Hintergrund, sondern beim Zurückkommen
+    - Erst hinlegen, dann neu laden
 - **02-icons.js**
   - §1.1 ICON LIBRARY (SVG line-icons)
     - NEUE AWARDS v3
@@ -64,6 +65,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - Die Auszeichnungen eines Zeitraums
 - **06-db.js**
   - §3.1 DATENBANK-LAYER
+    - Keine Abfrage wartet für immer [§C42]
     - Die Partien, seitenweise
     - Wer abgeleitete Daten in die Liga schreibt [§C42]
     - Stories nur aus den Partien von eben [§C42]

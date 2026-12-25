@@ -172,6 +172,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   Bewegungen, ohne dass etwas ruckelt [§C43](gesetze/C43-bewegung.md).
 - Im Feed führt ein schwebender Pfeil unten in der Mitte zur ältesten
   ungelesenen Story [§C33](gesetze/C33-feed.md).
+- Nach einem Update lädt die App von selbst neu und bleibt dabei nie hängen,
+  auch nicht ohne Netz oder nach einer Pause; niemand muss sie dafür schließen
+  und neu öffnen [§C42](gesetze/C42-start.md).
 - Regeln, die nur im Hintergrund wirken, meldet keine Story: „August hat
   eine Tabelle“ gibt es nicht mehr [§C33](gesetze/C33-feed.md).
 - Storys sind abwechslungsreich und sinnvoll: keine Schlagzeile kommt am

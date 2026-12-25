@@ -165,6 +165,53 @@ function _overridesVerwerfen(){
   try{ localStorage.removeItem('cfg_overrides'); }catch(e){}
 }
 
+// ── Keine Abfrage wartet für immer [§C42] ─────────────────────────────
+// Schläft das Telefon mitten in einer Abfrage ein, kommt ihre Antwort oft nie
+// mehr, auch kein Fehler. Ein Abruf läuft nur einmal zugleich (`loadAll`), und
+// jeder weitere hängte sich an den toten: die App stand mit „verbinde…", bis
+// man sie schloss. Jede Leseabfrage hat deshalb eine Frist, und wer aus dem
+// Hintergrund kommt, wartet auf keine von vorher. Schreiben bricht nie ab: ob
+// es in der Liga ankam, wüsste danach niemand.
+// Gelesen wird der Inhalt hier: die Frist gilt bis zum letzten Byte.
+const LESEN_FRIST_MS = 20000;
+const _leseLaeufe = new Set();
+async function _netzHolen(ziel, opt){
+  if(String((opt && opt.method) || 'GET').toUpperCase() !== 'GET') return fetch(ziel, opt);
+  const ab = new AbortController(), frist = setTimeout(() => ab.abort(), LESEN_FRIST_MS);
+  _leseLaeufe.add(ab);
+  try {
+    const r = await fetch(ziel, Object.assign({}, opt, {signal:ab.signal}));
+    const inhalt = await r.arrayBuffer();
+    return new Response(inhalt.byteLength ? inhalt : null, {status:r.status, statusText:r.statusText, headers:r.headers});
+  } finally { clearTimeout(frist); _leseLaeufe.delete(ab); }
+}
+// Zurück aus dem Hintergrund: was vorher gefragt wurde, wird neu gefragt.
+const WEG_ABFRAGE_MS = 5000;
+function _abfragenNeu(){
+  if(!_leseLaeufe.size || Date.now() - _wegSeit < WEG_ABFRAGE_MS) return;
+  if(_loadAllPromise) _loadAllNochmals = true;
+  _leseLaeufe.forEach(ab => ab.abort());
+}
+// Scheitert ein Abruf, fragt die App nach drei und nach acht Sekunden noch
+// einmal und dann im gewohnten Takt. Gemeldet wird nur der erste Fehlschlag;
+// dass keine Verbindung steht, sagt die Zeile oben weiter.
+let _ladeFehler = 0;
+function _ladenNochmal(){
+  if(_ladeFehler < 3) setTimeout(_tickDaten, _ladeFehler < 2 ? 3000 : 8000);
+}
+// Ohne die Bibliothek gibt es keine Liga: sagen, und neu laden, sobald das
+// Netz wieder da ist, jemand zurückkommt oder zehn Sekunden vergangen sind.
+function _ohneBibliothek(){
+  const neu = () => { if(!document.hidden) location.reload(); };
+  setConn('Keine Verbindung', 'bad');
+  document.getElementById('main').innerHTML = `<div class="card"><div class="leerstand">Keine Verbindung zur Liga.
+    <div style="margin-top:14px"><button class="btn ghost sm knopf-wort" id="neuLadenBtn">Neu laden</button></div></div></div>`;
+  document.getElementById('neuLadenBtn').onclick = neu;
+  window.addEventListener('online', neu);
+  document.addEventListener('visibilitychange', neu);
+  setTimeout(neu, 10000);
+}
+
 // ── Die Partien, seitenweise ─────────────────────────────────────────
 // Die Datenbank gibt auf eine Anfrage höchstens 1000 Zeilen zurück, ohne
 // Fehler und ohne Hinweis. Eine Abfrage „alle Partien, älteste zuerst" hätte
@@ -195,9 +242,6 @@ async function _partienLaden(){
 
 async function _loadAllDurchlauf(){
   if(!_loadAllLeise) setConn('verbinde…','load');
-  // Ob die Ansicht schon aus dem gespeicherten Stand steht [§3.1b]: dann
-  // ersetzt ein Abruffehler sie nicht durch die Fehlerkarte.
-  let ausStand = false;
   try{
     let abrufFertig = false;
     // Erst holen, wenn geschrieben ist, was eben gespeichert wurde [§3.1c].
@@ -212,7 +256,7 @@ async function _loadAllDurchlauf(){
     ]).then(a=>{ abrufFertig=true; return a; });
     // Der erste Durchlauf zeichnet, während das Netz noch antwortet, den
     // letzten Stand des Geräts. Der Abruf läuft schon; gewartet wird nicht.
-    if(_standOffen){ _standOffen=false; ausStand=await _standZeigen(()=>abrufFertig); }
+    if(_standOffen){ _standOffen=false; await _standZeigen(()=>abrufFertig); }
     const antworten=await abruf;
     // Waerend des Abrufs kam etwa eine Speicheranforderung hinzu. Dieser
     // Zwischenstand ist ueberholt: keine Cache-Leerung, kein DOM-Umbau und
@@ -237,6 +281,7 @@ async function _loadAllDurchlauf(){
     // mit Mitternacht stand „Unschlagbar" erst am nächsten Morgen im Profil.
     const _today = _standTag();
     if(_fp === _lastLoadFingerprint && _today === _lastLoadDay){
+      _ladeFehler = 0;
       // Nichts geändert seit dem letzten Tick → UI in Ruhe lassen.
       setConn(activePlayers().length+' Spieler · '+tausender(matches.length)+' Partien','ok');
       return;
@@ -283,6 +328,8 @@ async function _loadAllDurchlauf(){
     // Die Töpfe, wie sie zu dieser Antwort gezeichnet sind: nur sie kommen
     // mit ihr in den Stand [§3.1b].
     const gezeichnet=_cache.version;
+    // Erst hier gelungen: scheitert schon das Einbauen, zählt es als Fehler.
+    _ladeFehler = 0;
     // Ein abgebrochenes Nachschreiben holt der Live-Abruf nach [§3.1c].
     _nachholen();
     if(window._updateRecapBtn) window._updateRecapBtn();
@@ -320,9 +367,16 @@ async function _loadAllDurchlauf(){
   }catch(e){
     _lastLoadFingerprint=null; _lastLoadDay=null; _standGezeigt=null; _standRest=null;
     console.error(e); setConn('Verbindung fehlgeschlagen','bad');
-    if(_loadAllLeise || ausStand || _eingabeOffen()) toast('Konnte nicht laden.',true);
+    // Der nächste Versuch steht, bevor die Meldung gezeichnet wird: geht dabei
+    // etwas schief, fragt die App trotzdem noch einmal.
+    const erster = !_ladeFehler++;
+    _ladenNochmal();
+    // Steht die Liga schon da, bleibt sie stehen. Gefragt war nur, ob dieser
+    // eine Durchlauf den gespeicherten Stand gezeigt hatte: scheiterte ein
+    // späterer Abruf, stand statt der Liga die Fehlerkarte auf dem Bildschirm.
+    if(players.length || _eingabeOffen()){ if(erster) toast('Konnte nicht laden.',true); }
     else document.getElementById('main').innerHTML=`<div class="card"><div class="leerstand" style="color:var(--red)">
-      <div class="ee"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg></div>Konnte nicht laden.<br><span class="num" style="font-size:11px">${esc(e.message||e)}</span></div></div>`;
+      <div class="ee"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="13"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg></div>Konnte nicht laden.<br><span class="num" style="font-size:11px">${esc(typeof e.message==='string' && e.message.includes('Abort')?'Die Datenbank antwortet nicht.':e.message||e)}</span></div></div>`;
   }
 }
 

@@ -1,9 +1,9 @@
 // ╔═══ §0.2 ─── BUILD-VERSION & UPDATE-CHECK ───────────────────────────╗
 //     Die Version vergibt `tools/build.mjs` als Datum und Hash über den
 //     ausgelieferten Inhalt. Der Hintergrund-Check holt die index.html mit
-//     Cache-Bust; trägt sie eine andere Version, lädt die App von selbst neu,
-//     sobald niemand etwas offen hat oder sie in den Hintergrund geht, und
-//     sagt es danach kurz.
+//     Cache-Bust; trägt sie eine andere Version, legt er sie aufs Gerät, und
+//     die App lädt von selbst neu, sobald niemand etwas offen hat oder nach
+//     einer Pause zurückkommt, und sagt es danach kurz.
 // ╚═════════════════════════════════════════════════════════════════════════╝
 const BUILD_VERSION='2026.08.28.1';
 // Neu laden mit Cache-Bust: das Update und der Knopf in den Einstellungen
@@ -65,10 +65,15 @@ let _updSperre=null;         // {nach, bis}: Neuladen kam nicht an
 // Geräts darf dazwischen springen (Zeitumstellung, Abgleich mit dem Netz).
 let _updBeruehrt=-1;         // letzte Berührung (Zeiger, Taste, Rad)
 let _updSichtbar=0;          // Start oder letztes Zurückkommen
+// Mit der Uhr des Geräts: im Schlaf steht `performance.now()` still.
+let _wegSeit=0;              // wann die App zuletzt in den Hintergrund ging
 let _updWarten=0;
-function _updBelegt(){
+// Was auch nach einer Pause nichts unterbricht: eine Eingabe, ein Dialog, ein
+// fokussiertes Feld (dort steht etwas, das noch nicht gespeichert ist), ein
+// Hinweis mit Knopf, ein laufendes Schreiben, Abrufen oder Veröffentlichen.
+function _updMittendrin(){
   const fokus=document.activeElement;
-  return _etwasOffen() || tab==='match' || tab==='settings'
+  return tab==='match' || tab==='settings' || !!document.querySelector('.dlg-bg.show')
     || (fokus && /^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))
     || _schreibOffen>0 || !!_loadAllPromise || _newsAutoSyncRunning
     || !!document.querySelector('.toast.show.mit-akt');
@@ -76,41 +81,53 @@ function _updBelegt(){
 function _updRuhig(){
   return _updBeruehrt<_updSichtbar || performance.now()-_updBeruehrt>=UPD_RUHE_MS;
 }
-function _updVersuchen(){
+// ── Nie im Hintergrund, sondern beim Zurückkommen ─────────────────────
+// In Ruhe kam das Neuladen kaum: wer die App offen hat, liest im Feed, einem
+// Blatt, oder tippt. Eine Zeit lang lud sie deshalb, sobald sie in den
+// Hintergrund ging. Dort legt das Telefon eine App aber nach wenigen Sekunden
+// schlafen, mitten im Laden: beim Zurückkommen stand eine halbe Seite, deren
+// Abfragen nie mehr antworteten, und erst Schließen und Öffnen half. Jetzt
+// lädt sie, wenn man zurückkommt. Nach einer Pause von einer Minute auch über
+// einem Blatt oder einer Story, denn die hat man dann nicht mehr im Blick; wer
+// nur kurz weg war, liest dort weiter.
+function _updVersuchen(nachPause){
   clearTimeout(_updWarten); _updWarten=0;
-  if(!_updNeu) return;
-  if(document.hidden){ _updImHintergrund(); return; }
+  if(!_updNeu || document.hidden) return;
   if(_updSperre && _updSperre.nach===_updNeu && performance.now()<_updSperre.bis) return;
-  if(_updBelegt() || !_updRuhig()){
+  // Liegt die neue Seite nicht auf dem Gerät, endete ein Neuladen ohne Netz
+  // auf einer leeren Seite.
+  const frei=!_updMittendrin() && (_updBereit===_updNeu || navigator.onLine!==false);
+  if(!frei || !(nachPause===true || (!_etwasOffen() && _updRuhig()))){
     const rest=_updRuhig() ? 0 : _updBeruehrt+UPD_RUHE_MS-performance.now();
     _updWarten=setTimeout(_updVersuchen, Math.max(2000, rest));
     return;
   }
   forceReload(_updNeu);
 }
-// ── Wer die App verlässt, sieht das Neuladen nicht ────────────────────
-// In Ruhe kam es kaum: wer die App öffnet, liest im Feed — einem Blatt —
-// oder tippt, und wer sie verlässt, ließ die gefundene Fassung bis zum
-// nächsten Mal liegen; dort begann dasselbe von vorn. Geht die Seite in
-// den Hintergrund, lädt sie deshalb gleich, auch über einem Blatt oder
-// einer Story: die liest niemand mehr. Nicht aber über einer Eingabe, einem
-// Dialog oder einem fokussierten Feld (dort steht etwas, das noch nicht
-// gespeichert ist), nicht neben einem Hinweis mit Knopf („Rückgängig") und
-// nicht, solange geschrieben, abgerufen oder veröffentlicht wird — dann,
-// sobald das fertig ist und die Seite noch im Hintergrund liegt.
-function _updImHintergrund(){
-  clearTimeout(_updWarten); _updWarten=0;
-  if(!_updNeu || !document.hidden) return;
-  if(_updSperre && _updSperre.nach===_updNeu && performance.now()<_updSperre.bis) return;
-  const fokus=document.activeElement;
-  if(_eingabeOffen() || !!document.querySelector('.dlg-bg.show')
-     || (fokus && /^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))
-     || !!document.querySelector('.toast.show.mit-akt')) return;
-  if(_schreibOffen>0 || !!_loadAllPromise || _newsAutoSyncRunning){
-    _updWarten=setTimeout(_updImHintergrund, 1000);
-    return;
-  }
-  forceReload(_updNeu);
+// ── Erst hinlegen, dann neu laden ─────────────────────────────────────
+// Der Check hat die neue Seite schon in der Hand. Sie kommt in den Topf ihrer
+// Fassung (`src/sw.js`), und der neue Service Worker übernimmt, bevor neu
+// geladen wird: das Neuladen braucht dann kein Netz und läuft nicht in den
+// Wechsel der beiden hinein. Vorher warf der Check die Seite weg, das Neuladen
+// holte sie noch einmal, und schwieg das Netz in diesem Moment, stand die App,
+// bis man sie schloss. Dauert das Hinlegen zu lange oder gibt es keinen
+// Speicher, lädt sie aus dem Netz wie vorher.
+const UPD_BEREIT_MS = 8000;
+let _updBereit=null;         // die Fassung, deren Seite auf dem Gerät liegt
+async function _updBereitlegen(seite, fassung){
+  // Eine halbe Seite, nach einem Abbruch im Netz, käme sonst bei jedem Start.
+  if(!seite.trimEnd().endsWith('</html>')) return;
+  const reg=navigator.serviceWorker && await navigator.serviceWorker.getRegistration();
+  if(!reg || !reg.active) return;
+  const topf=await caches.open('kicker-seite-'+fassung);
+  await topf.put(reg.scope, new Response(seite, {headers:{'Content-Type':'text/html; charset=utf-8'}}));
+  _updBereit=fassung;
+  await reg.update();
+  const sw=reg.installing || reg.waiting;
+  if(sw) await new Promise(ja=>{
+    const fertig=()=>{ if(sw.state==='activated' || sw.state==='redundant') ja(); };
+    sw.addEventListener('statechange', fertig); fertig();
+  });
 }
 // Beim Start nach dem Update: die Adresse sagt, welche Fassung erwartet war.
 // Läuft sie, kommt der Hinweis; läuft noch die alte, gilt die Sperre. Danach
@@ -123,12 +140,7 @@ function _updMelden(){
     u.searchParams.delete('_upd');
     history.replaceState(history.state, '', u.toString());
     if(nach!==BUILD_VERSION){ _updSperre={nach, bis:performance.now()+UPD_SPERRE_MS}; return; }
-    // Lud sie im Hintergrund, sagt sie es beim Zurückkommen: vorher stünde
-    // der Hinweis auf einer Seite, die niemand sieht.
-    const sagen=()=>setTimeout(()=>toast('App aktualisiert', 'ok'), 700);
-    if(!document.hidden){ sagen(); return; }
-    const zurueck=()=>{ if(document.hidden) return; document.removeEventListener('visibilitychange', zurueck); sagen(); };
-    document.addEventListener('visibilitychange', zurueck);
+    setTimeout(()=>toast('App aktualisiert', 'ok'), 700);
   }catch(e){}
 }
 // Der erste Check wartet, bis der erste Datenlauf gezeichnet hat und die
@@ -142,9 +154,9 @@ async function checkForUpdate(){
       ['pointerdown','keydown','wheel'].forEach(t=>
         window.addEventListener(t, ()=>{ _updBeruehrt=performance.now(); }, {capture:true, passive:true}));
       document.addEventListener('visibilitychange', ()=>{
-        if(document.hidden){ _updImHintergrund(); return; }
+        if(document.hidden){ _wegSeit=Date.now(); return; }
         _updSichtbar=performance.now();
-        _updVersuchen();
+        _updVersuchen(Date.now()-_wegSeit>=UPD_RUHE_MS);
       });
       try{ if(_loadAllPromise) await _loadAllPromise; }catch(e){}
       await _leerlauf(3000);
@@ -169,6 +181,7 @@ async function checkForUpdate(){
       try{ if(etag) localStorage.setItem(UPD_LS, JSON.stringify({etag, version:BUILD_VERSION})); }catch(e){}
       return;
     }
+    await Promise.race([_updBereitlegen(text, m[1]).catch(()=>{}), new Promise(ja=>setTimeout(ja, UPD_BEREIT_MS))]);
     _updNeu=m[1];
     _updVersuchen();
   }catch(e){/* offline / CORS — still ignorieren */}

@@ -2182,9 +2182,11 @@ async function syncStoriesViaDb(){
 
   // Versuch 1: DB-Pfad. Veröffentlicht und aufgeräumt wird nur von einem
   // Gerät mit der Uhr der Liga und nur aus den Partien von eben [§C42]; jedes
-  // andere zeigt seine Stories nur sich selbst.
+  // andere zeigt seine Stories nur sich selbst. Und nur, wenn der Bestand
+  // gelesen ist: ohne ihn hat der Generator blind gezogen, und kam das
+  // Schreiben durch, stand die blinde Ziehung in der Liga.
   try {
-    if(ligaSchreibtAbgeleitet() && _datenFrisch()){
+    if(ligaSchreibtAbgeleitet() && _datenFrisch() && Array.isArray(dbBestand)){
       await _cleanupExpiredStoriesInDb();      // 1× pro Sync, idempotent
       await _uploadNewStoriesToDb(generated, dbBestand);
     }
@@ -2201,8 +2203,11 @@ async function syncStoriesViaDb(){
     if(NEWS_DEBUG || window.NEWS_DEBUG) console.warn('[news] DB sync failed, falling back to in-memory', e?.message || e);
   }
 
-  // Versuch 2: in-memory Fallback (alter Zustand)
+  // Versuch 2: in-memory Fallback (alter Zustand). Der Takt läuft trotzdem an:
+  // ohne ihn blieben die Stories nach einem Fehlschlag beim Start die ganze
+  // Sitzung über nur auf diesem Gerät.
   _cache._stories = _mergeStorySnapshots(_cache._stories, generated, new Date());
+  _startNewsAutoSync();
 }
 window.syncStoriesViaDb = syncStoriesViaDb;
 

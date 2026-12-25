@@ -303,7 +303,7 @@ und im Gesetz [§C42](gesetze/C42-start.md); die Bewegungsregel in
   dabei nichts. In `tests/start` mit drei Sekunden Netz steht die Liga nach
   rund 400 ms statt nach dem Netz.
 - Ein Service Worker hält Seite, Schriften und Supabase-Bibliothek. Ohne Netz
-  öffnet die App aus ihm; Update-Check und Neuladen gehen weiter ans Netz.
+  öffnet die App aus ihm; der Update-Check geht weiter ans Netz.
 - Der Update-Check merkt sich den ETag seiner Fassung. Vorher lud jeder Start
   die ganze Seite ein zweites Mal herunter, neben den vier Datenabfragen.
 

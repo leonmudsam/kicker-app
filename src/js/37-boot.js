@@ -36,6 +36,7 @@ setInterval(_tickVersion, 5*60*1000);
 setInterval(_tickDaten, 30000);
 document.addEventListener('visibilitychange', () => {
   if(document.hidden) return;
+  _abfragenNeu();
   _tickDaten();
   _tickVersion();
 });
