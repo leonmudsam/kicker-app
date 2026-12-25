@@ -411,6 +411,71 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
       showSeasonRecap(seasons[seasons.length-1]);await pruefe('Rückblick',blatt);zu();showChronicle(CHRONICLES[0].id);await pruefe('Chronik',blatt);zu();
       st.remove();[tab,period,awView]=vor;render();return JSON.stringify({wo,aus:[...aus]});})()`));
     ok(!kante.aus.length&&['Kopf','Ewige Tafel','Awards','Rückblick','Chronik'].every(k=>kante.wo[k]>0),'Eine Ziffer auf der Kante liegt vor dem Kantenlicht, in jedem Podest und an der News-Pille '+JSON.stringify(kante));
+    // Um Platz 1 bis 3 leuchtet dieselbe Bewegung zurückgenommen: drei Karten
+    // zugleich in voller Stärke waren heller als die Zahlen darin. Gemessen
+    // wird gegen das Licht einer Story, das in voller Stärke bleibt: die
+    // Linie, der Rahmen danach, der Strich des Scheins und der Weg.
+    const metall=JSON.parse(await K(`(()=>{const wirt=document.createElement('div');wirt.style.cssText='position:relative;width:300px;height:90px';document.getElementById('main').append(wirt);
+      const mess=(ton,leise)=>{wirt.replaceChildren();const r=kantenlicht(wirt,ton,'zeichnen',0,320,false,leise);if(!r)return null;const i=r.querySelector('i'),a=i.getAnimations()[0],f=a.effect.getKeyframes(),
+          rf=getComputedStyle(r,'::after').backgroundColor.match(/[0-9.]+/g).map(Number),zug=k=>+((k.transform||'').match(/-?[0-9.]+/)||[0])[0],o=+getComputedStyle(r).opacity,spitze=Math.max(...f.map(k=>+k.opacity||0)),w=f.filter(k=>k.transform&&k.transform!=='none').map(zug);
+        return {linie:+(o*spitze).toFixed(2),rahmen:+(o*(rf[3]??1)).toFixed(2),breite:parseFloat(getComputedStyle(r).paddingTop),strich:/ 0px 0px 0px 1px/.test(' '+getComputedStyle(r.previousElementSibling).boxShadow),weg:Math.max(...w)-Math.min(...w)};};
+      const o={voll:mess('story'),an:['gold','silber','bronze'].map(t=>mess(t)),leise:['gold','silber','bronze'].map(t=>mess(t,true))};wirt.remove();return JSON.stringify(o);})()`));
+    ok(metall.voll.strich&&metall.an.every((m,i)=>m.linie<=.7&&m.linie>=.4&&m.rahmen<=metall.voll.rahmen*.5&&m.breite<metall.voll.breite&&!m.strich&&m.weg<=540&&m.weg>=360&&metall.leise[i].linie<m.linie),
+      'Das Licht um Platz 1 bis 3 fährt einmal herum, blasser und schmaler als um eine Story, ohne zweiten Strich, und im Betrieb noch leiser '+JSON.stringify(metall));
+    // Unter „x neue Stories" steht das Neueste [§C27]: die neueste Breaking-
+    // Story der letzten sieben Tage, sonst die oberste des Feeds, und nichts,
+    // wenn beide gelesen sind. Vorher gewann unter allem Ungelesenen das
+    // Gewicht, und eine Story von vor zwei Wochen stand als neu da.
+    const neuestes=await K(`(()=>{const echt=[getStoriesCache,_newsLoadSeen,_newsLesestand],tag=864e5,jetzt=Date.now();
+      const st=(id,alter,brk,prio)=>({id,title:id,when:new Date(jetzt-alter*tag),prio:prio||10,cat:'liga',dataRef:{type:brk?'streak_record':'ambient'}});
+      const zeigt=(liste,gelesen)=>{getStoriesCache=()=>liste;_newsLoadSeen=()=>new Set(gelesen);_newsLesestand=()=>0;
+        const t=document.getElementById('newsToast');t.classList.remove('show','visible');_newsToastZeigen(2);
+        const r=t.classList.contains('show')?document.querySelector('#newsToastTxt .nh-zeile').textContent:'';_hideNewsToast();return r;};
+      const neu=st('neu',.1),alt=st('alt',3,false,99),brk=st('brk',6.9,true),brk2=st('brk2',2,true),aus=st('aus',7.1,true);
+      const r=[zeigt([alt,neu]),zeigt([neu,brk,alt]),zeigt([brk,neu,brk2]),zeigt([aus,neu]),zeigt([neu,brk],['brk']),zeigt([neu,brk],['neu']),zeigt([alt,neu],['neu']),zeigt([neu,brk,brk2],['neu','brk2'])];
+      [getStoriesCache,_newsLoadSeen,_newsLesestand]=echt;return r.join();})()`);
+    ok(neuestes==='neu,brk,brk2,neu,neu,brk,,',
+      'Der Hinweis nennt die neueste Breaking-Story der letzten sieben Tage, sonst die neueste, nie eine ältere: '+neuestes);
+    // Match eintragen [§C27]: die Tastatur ist hier ein sichtbarer Ausschnitt,
+    // der in Schritten kürzer wird. Vorher fuhr das geschlossene Blatt als
+    // leerer Balken mit ihr hoch, die Seite wurde mit jedem Schritt länger,
+    // und jede Auswahl und jedes Tor schob die Felder ein Stück weiter.
+    await K("closeSheet(true);tab='match';M={A1:'',A2:'',B1:'',B2:'',pA1:'atk',pA2:'def',pB1:'atk',pB2:'def',sa:0,sb:0};render();updatePreview();_aufbauFertig();window.scrollTo(0,0);0");
+    await page.waitForTimeout(500);
+    const aufst=await page.evaluate(async()=>{
+      const vv=visualViewport,H=innerHeight,warte=ms=>new Promise(r=>setTimeout(r,ms)),q=s=>document.querySelector(s);
+      let hoch=H;Object.defineProperty(vv,'height',{configurable:true,get:()=>hoch});
+      const feld=k=>q('[data-combo="'+k+'"]'),oben=s=>Math.round((q(s).getBoundingClientRect().top+scrollY)*10)/10;
+      const orte=()=>['A1','A2','B1','B2'].map(k=>Math.round(feld(k).getBoundingClientRect().top));
+      const o={blatt:[],seite:[],leiste:[],felder:[],listen:[],fokus:[],knoten:true};
+      const tastatur=async auf=>{const von=hoch,ziel=auf?H-380:H,hoehen=[document.documentElement.scrollHeight];o.seite.push(hoehen);for(let i=1;i<=6;i++){hoch=von+(ziel-von)*i/6;vv.dispatchEvent(new Event('resize'));await warte(16);
+        o.blatt.push(Math.round(q('#sheet').getBoundingClientRect().top-H));hoehen.push(document.documentElement.scrollHeight);o.leiste.push(getComputedStyle(q('#botnav')).visibility);}};
+      const knoten=['A1','A2','B1','B2'].map(feld);
+      for(const k of ['A1','A2','B1','B2']){
+        o.fokus.push(document.activeElement===feld(k));
+        if(document.activeElement!==feld(k)){document.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true}));feld(k).focus({preventScroll:true});}
+        if(k==='A1') await tastatur(true);
+        await warte(k==='A1'?900:420);
+        const l=q('[data-combolist="'+k+'"]').getBoundingClientRect();o.felder.push(orte());o.listen.push([Math.round(l.top),Math.round(l.bottom)]);
+        q('[data-combolist="'+k+'"] [data-pick]').click();await warte(60);o.felder.push(orte());
+      }
+      o.zu=!document.activeElement.matches('[data-combo]');o.bis=hoch;o.kopf=Math.round(q('.appbar').getBoundingClientRect().bottom);
+      const davor=o.leiste.length;await tastatur(false);await warte(500);o.leisteZu=o.leiste.slice(davor).pop();o.leiste=o.leiste.slice(0,davor);
+      q('#shuffleBtn').click();await warte(60);o.knoten=['A1','A2','B1','B2'].every((k,i)=>feld(k)===knoten[i]&&feld(k).value);
+      const stand=()=>[document.documentElement.scrollHeight,...['#chanceSlot','.score-board','#shuffleBtn','#previewSlot','#saveM'].map(oben)].join(' ');
+      o.stand=[stand()];
+      for(const s of ['sa,1','sb,1','sb,1']){q('[data-step="'+s+'"]').click();await warte(60);o.stand.push(stand());}
+      const box=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(Math.round).join('/');};
+      const zahl=box(q('#svA'));q('#svA').click();await warte(30);o.stand.push(stand());o.feld=[zahl,box(q('.sval-input'))];q('.sval-input').blur();
+      delete vv.height;vv.dispatchEvent(new Event('resize'));return o;
+    });
+    const eins=a=>new Set(a.map(x=>JSON.stringify(x))).size===1;
+    ok(aufst.blatt.every(t=>t>=0)&&aufst.seite.every(eins)&&aufst.leiste.slice(1).every(v=>v==='hidden')&&aufst.leisteZu==='visible',
+      'Hinter der Tastatur fährt nichts mit: das geschlossene Blatt bleibt unter dem Fenster, die Seite behält ihre Höhe '+JSON.stringify([Math.min(...aufst.blatt),aufst.seite.map(h=>[...new Set(h)]),aufst.leisteZu]));
+    ok(eins(aufst.felder)&&aufst.listen.every(([a,b])=>a>=aufst.kopf&&b<=aufst.bis&&b-a>=96)&&aufst.fokus.join()==='false,true,true,true'&&aufst.zu&&aufst.knoten,
+      'Beim Aufstellen stehen die Felder still, die Vorschläge liegen über der Tastatur, und es geht von selbst zum nächsten freien Platz '+JSON.stringify([[...new Set(aufst.felder.map(String))],aufst.listen,aufst.bis,aufst.fokus,aufst.zu,aufst.knoten]));
+    ok(eins(aufst.stand)&&eins(aufst.feld),
+      'Beim Eintragen des Ergebnisses verschiebt sich nichts '+JSON.stringify([...new Set(aufst.stand)].concat(aufst.feld)));
     ok(errors.length===0,'Keine Browserfehler beim Zeichentakt und bei Eingaben');
   }finally{await browser.close();}
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);

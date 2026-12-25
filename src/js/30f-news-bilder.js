@@ -195,7 +195,7 @@ function _skZunull(d, l){
     + `<g class="sz-rahmen">${pfosten(F[0])}${pfosten(F[2])}<rect x="${F[0] - 4}" y="21" width="${F[2] - F[0] + 8}" height="8" rx="4" fill="url(#szMq)"/></g>`
     + SK_BAELLE.slice(1, Math.min(SK_BAELLE.length, l.hoch)).map(([x, y, R], i) => `<g class="sz-schuss${um}" style="--i:${i}">${_skBall(l.X(x), y, R)}</g>`).join(''),
     _skPaar(l, true, 27, 48, 50, 33, 45).concat(_skPaar(l, false, 340, 38, 42, -31, 38)),
-    _szLage('sz-netz', feld, `<path d="${rueck}" stroke-opacity=".2"/><path d="${dach + seite(F[0], H[0]) + seite(F[2], H[2])}" stroke-opacity=".3"/>`)
+    _szLage('sz-netz' + um, feld, `<path d="${rueck}" stroke-opacity=".2"/><path d="${dach + seite(F[0], H[0]) + seite(F[2], H[2])}" stroke-opacity=".3"/>`)
     + `<i class="sz-treffer" style="${_szOrt(l.X(240), 46, feld, 34)}"></i>` + _szLage('sz-schatten' + um, feld, _skBall(l.X(bx), by, bR, false))
     + `<i class="sz-ball${um}" style="${_szOrt(l.X(bx), by, feld, 2 * bR)}"><svg viewBox="${-4 * bR} ${-4 * bR} ${8 * bR} ${8 * bR}" aria-hidden="true">${_skBall(0, 0, bR, true)}</svg></i>`
     + _szLage('sz-ziel', feld, ziffer(l.a, l.aw, m - 9, 'end') + ziffer(l.b, !l.aw, m + 9, 'start') + `<g fill="var(--ink2)"><circle cx="${r(m)}" cy="72" r="4"/><circle cx="${r(m)}" cy="94" r="4"/></g>`));

@@ -11,6 +11,7 @@
 - **Der gemeinsame Stil steht an einer Stelle** (`18-stil.css`), die Teile davor bauen nur ihren Aufbau. Wer ein Bauteil anlegt, sagt dort, zu welcher Fläche es gehört, statt ihm einen eigenen Rahmen zu geben.
 - **Eine Zahl hat eine Form.** Ein Minus ist „−“ (`mitVorz`, `_stElo`), ein „%“ bleibt in der Zeile seiner Zahl (`esc`), Tausenderpunkte stehen ab fünf Stellen (`tausender`, `_spZahl`).
 - **Bis 320 px steht jede Aufschrift ganz.** Ein langes Wort steht eine Stufe kleiner (`.lang`, `.sehrlang`), nie unter 11 px und nie gekürzt; auf schmalen Telefonen weicht zuerst das Zeichen daneben.
+- **Nichts liegt unter der Uhr oder am Rand des Geräts, bei keinem Seitenzoom.** Abstände zum Rand kommen aus `--safe-top` und `--safe-bot`, nie direkt aus `env(safe-area-inset-…)`: Safari rechnet diese Werte nicht um, wenn die Seite kleiner gestellt ist, deshalb nehmen beide `--zoom` mit, das ein Skript im Kopf von `src/index.html` setzt.
 
 ## Stellen
 
@@ -18,7 +19,7 @@
 
 ## Prüfung
 
-`tests/einheit` misst jeden Reiter, jedes Blatt und das Blatt jeder Art von Story: keine Fläche hat den Ton ihres Grunds, jede Tafel endet mit einer Rundung, vor dem ersten Feld steht kein Strich, nichts ist gestrichelt oder schräg, kein „%“ steht allein, keine Karte trägt rundum einen Rahmen, keine Aufschrift steht in Versalien oder in einer dritten Schrift, jeder Abschnittskopf hat dieselbe Schrift, jede Rundung ab 7 px kommt aus der Leiter. `tests/bewegung` liest die Schrift jedes Texts, `tests/leben` den Verlauf hinter dem Fuß.
+`tests/einheit` misst jeden Reiter, jedes Blatt und das Blatt jeder Art von Story: keine Fläche hat den Ton ihres Grunds, jede Tafel endet mit einer Rundung, vor dem ersten Feld steht kein Strich, nichts ist gestrichelt oder schräg, kein „%“ steht allein, keine Karte trägt rundum einen Rahmen, keine Aufschrift steht in Versalien oder in einer dritten Schrift, jeder Abschnittskopf hat dieselbe Schrift, jede Rundung ab 7 px kommt aus der Leiter, und Kopfzeile und Leiste unten halten bei 100, 75 und 50 % Seitenzoom Abstand zur Uhr und zum Rand. `tests/bewegung` liest die Schrift jedes Texts, `tests/leben` den Verlauf hinter dem Fuß.
 
 ## Herleitung
 
@@ -48,3 +49,10 @@ die Punkte entstehen“ standen dadurch ohne Tafel da, und ein Rekord ohne
 Halter riss ein Loch in die Liste der anderen. Gesehen hatte es niemand, weil
 geprüft wurde, was eine Fläche nicht hat (einen Rahmen), und nicht, ob man
 sie sieht.
+
+Bei 75 % Seitenzoom in Safari lagen Logo, News und Zahnrad zu einem Drittel
+unter der Uhr. Safari meldet die Höhe der Statusleiste in Punkten des
+Bildschirms, 59, und nimmt sie als Pixel der Seite; verkleinert bleiben davon
+44. Die Seite kennt ihren Zoom nicht, aber sie ist dann breiter als der
+Bildschirm: 524 statt 393. Aus dem Verhältnis entsteht `--zoom`, bei 100 % ist
+es eins und ändert nichts.

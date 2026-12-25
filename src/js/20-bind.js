@@ -208,7 +208,7 @@ function bind(){
       M.pA1=M.A1===tA.s?'atk':'def'; M.pA2=M.A2===tA.s?'atk':'def';
       const tB=assignPos(M.B1,M.B2);
       M.pB1=M.B1===tB.s?'atk':'def'; M.pB2=M.B2===tB.s?'atk':'def';
-      toast('Teams gemischt','ok');render();
+      toast('Teams gemischt','ok');plaetzeZeigen('');
     };
     document.getElementById('saveM').onclick=doSaveMatch;
     readM();updatePreview();
@@ -277,6 +277,16 @@ if(potdRecapDayBtn){
   };
 
 
+// Die Plätze zeigen, wer im Entwurf steht, an Ort und Stelle. Wer die Seiten
+// tauschte oder mischte, bekam die ganze Seite neu: das Feld verlor den Fokus,
+// die Tastatur klappte zu, und alles baute sich noch einmal auf. `team` nennt
+// die Hälfte, leer sind es beide.
+function plaetzeZeigen(team){
+  document.querySelectorAll(`#main [data-combo^="${team}"]`).forEach(f=>{
+    const p=pmap()[M[f.dataset.combo]];f.value=p?p.name:'';f.classList.toggle('filled',!!p);});
+  document.querySelectorAll(`#main [data-pos^="${team}"]`).forEach(s=>{s.value=M['p'+s.dataset.pos];});
+  requestMatchPreview();
+}
 // Combobox: Tippen filtert Spieler, Auswahl setzt M[key]
 function bindCombo(inp){
   const key=inp.dataset.combo;
@@ -293,6 +303,12 @@ function bindCombo(inp){
     if(!inp.isConnected || !ligaAktiv(p) || chosenIds().includes(p.id)) return;
     M[key]=p.id;inp.value=p.name;inp.classList.add('filled');schliessen();
     readM();requestMatchPreview();
+    // Weiter zum nächsten freien Platz, ohne dass die Tastatur zu- und wieder
+    // aufgeht; stehen alle vier, klappt sie zu, und das Ergebnis ist dran.
+    // `preventScroll`: wohin die Seite gehört, entscheidet `_feldSichtbar`.
+    const reihe=['A1','A2','B1','B2'],i=reihe.indexOf(key),frei=[...reihe.slice(i+1),...reihe.slice(0,i)].find(x=>!M[x]);
+    const weiter=frei&&document.querySelector(`#main [data-combo="${frei}"]`);
+    if(weiter) weiter.focus({preventScroll:true}); else inp.blur();
   };
   const renderList=(q)=>{
     const taken=chosenIds();
@@ -318,14 +334,14 @@ function bindCombo(inp){
     };
     list.innerHTML=arr.length ? arr.slice(0,8).map((p,i)=>`<div class="combo-opt" id="match-choice-${key}-${i}" role="option" aria-selected="false" data-pick="${p.id}">${esc(p.name)}<span class="ce">${dispElo(p)}</span></div>`).join('')
       : leer();
-    list.classList.add('show');inp.setAttribute('aria-expanded','true');
+    list.classList.add('show');inp.setAttribute('aria-expanded','true');_listePlatz(list);
     list.querySelectorAll('[data-pick]').forEach(o=>{
       // Den Eingabefokus erhalten; so klappt die Bildschirmtastatur nicht
       // zwischen Vorschlag und Auswahl zu und ein Blur-Timer gewinnt nie.
       o.onpointerdown=e=>e.preventDefault();o.onclick=()=>waehlen(o);
     });
   };
-  inp.onfocus=()=>{clearTimeout(blurTimer);renderList(inp.value && pmap()[M[key]] && pmap()[M[key]].name===inp.value ? '' : inp.value);};
+  inp.onfocus=()=>{clearTimeout(blurTimer);_feldKommt();renderList(inp.value && pmap()[M[key]] && pmap()[M[key]].name===inp.value ? '' : inp.value);};
   inp.oninput=e=>{M[key]='';inp.classList.remove('filled');requestMatchPreview();if(!komposition&&!e.isComposing) renderList(inp.value);};
   inp.addEventListener('compositionstart',()=>{komposition=true;});
   inp.addEventListener('compositionend',()=>{komposition=false;M[key]='';renderList(inp.value);requestMatchPreview();});

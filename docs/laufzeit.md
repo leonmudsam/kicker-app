@@ -40,6 +40,15 @@ neue Partie oder ein anderer Zeitraum klappt nichts zu, was man gerade
 liest —, der Tabwechsel und der Klick aufs Logo leeren ihn: ein neuer Reiter
 beginnt mit der Rangliste oben und nicht mit einer Grafik darüber.
 
+Die Tastatur [§C27] hält in `16-sheet-infra.js` `_tastaturHoch` (ihre Höhe
+jetzt, 0 wenn sie zu ist), `_tastaturMerk` (ihre letzte Höhe, bis zum Neuladen:
+damit fährt die Seite schon mit ihr zusammen an den richtigen Platz),
+`_tastaturKommt` (ein Feld ist angetippt, sie ist noch nicht da), `_mitFinger`
+(das letzte Antippen war ein Finger, nur dann kommt eine), `_seiteZiel` (wohin
+die Seite gerade fährt) und `_seitePolster` (die Seite hat unten Platz
+geliehen bekommen). `_tastaturSteht` leert `_tastaturKommt` und `_seiteZiel`,
+sobald alles steht, und gibt den Platz zurück, wenn sie zu ist.
+
 `laufbahnOffen` nennt die aufgeklappten Abschnitte der Laufbahn (`stufen`,
 `aura`). `showLaufbahn` leert es bei jedem neuen Öffnen, außer wenn ein Blatt
 darüber geschlossen wird (`_sheetPopping`): die Vitrine zeigt die Leiter
@@ -126,6 +135,10 @@ höchstens 0,64 s).
 `_kartenSicht` beobachtet; was nicht mehr im Dokument steht, fällt beim
 nächsten Zeichnen des Feeds heraus) setzt an jeder Karte `.im-bild`, solange
 sie im Bild steht; `FEED_SICHT` sagt, ob es den Beobachter gibt.
+`_schussSicht` beobachtet das Bild jeder Karte zu null: `.schuss-wartet`, bis
+es halb zu sehen ist, `.schuss-weg`, solange es ganz draußen ist; ein Bild,
+das nicht mehr im Dokument steht, fällt bei der nächsten Meldung heraus.
+`--zoom` an der Seite (`src/index.html`) rechnet bei jedem `resize` neu.
 `_nfWeiter` (`30a-news-karte.js`) gehört dem Pfeil im Feed: Blatt, Karten
 der Auswahl, Knopf, die älteste ungelesene Story und zwei IntersectionObserver
 auf ihrer Karte (im Bild; im Bild oder darunter). Jedes Zeichnen des Feeds
@@ -531,10 +544,13 @@ nach der laufenden Aufgabe ab (`setTimeout` 0, höchstens einer offen):
 Schließen und Öffnen folgen oft im selben Zug, und ein sofortiges
 `history.back()` nähme den Eintrag, den das neue Blatt gerade hingelegt hat.
 
-Ein Textfeld, das den Fokus bekommt, wird 320 ms später über die Tastatur
-geholt (`_feldPlan`, `_feldSichtbar`, `16-sheet-infra.js`): so lange braucht
-die Tastatur zum Aufgehen; höchstens einer ist offen, ein neuer Fokus ersetzt
-ihn. Dieselbe Prüfung läuft, wenn sich der sichtbare Ausschnitt ändert.
+Ein Textfeld, das den Fokus bekommt, wird über die Tastatur geholt
+(`_feldSichtbar`, `16-sheet-infra.js`): auf der Seite sofort, mit der Tastatur
+zusammen, sonst, wenn sie steht. `_feldPlan` sieht danach einmal nach, ob das
+Feld frei liegt: 140 ms nach der letzten Änderung ihrer Höhe, 320 ms nach
+einem Fokuswechsel, 700 ms, wenn sie noch gar nicht da ist, und 420 ms später
+noch einmal, falls die Seite gerade fährt. Höchstens einer ist offen, der
+nächste ersetzt ihn.
 
 Zwei Zeitgeber laufen dauerhaft (`37-boot.js`): `_tickDaten` alle dreißig
 Sekunden, `_tickVersion` alle fünf Minuten. Beide **ruhen, solange die Seite

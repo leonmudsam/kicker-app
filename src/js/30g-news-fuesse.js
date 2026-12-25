@@ -75,7 +75,7 @@ function _szene(cls, h, svg, g, mehr){
 function _szLage(kl, [o, u], svg){
   return `<i class="sz-lage ${kl}"><svg viewBox="${-SZ_RAND} ${_sz1(o)} ${360 + 2 * SZ_RAND} ${_sz1(u - o)}" aria-hidden="true">${svg}</svg></i>`;
 }
-// DIE AUFSCHRIFT [§C33]: links, was das Bild zeigt, rechts, wie man es liest.
+// DIE AUFSCHRIFT [§C33]: links, was das Bild zeigt, rechts, was ihm fehlt.
 // Ein geteiltes Feld mit „14" und „6" war die Bilanz zweier Spieler, eine
 // Zahl mit Balken die Elo eines Monats, und keins von beiden sagte es. Jeder
 // Fuß trägt sie an derselben Stelle, auch der einer alten Karte: gespeichert
@@ -510,14 +510,24 @@ function _szLichter(d){
 }
 
 // ── Einer fällt auf ──────────────────────────────────────────────────
-// Enge Partien: beide auf dem Seil, unter jedem Siege und Niederlagen.
+// Enge Partien: beide auf dem Seil, jeder mit einer Stange, an der links die
+// Siege und rechts die Niederlagen hängen; sie neigt sich zu dem, was mehr
+// ist. Vorher war die Stange leer und die Bilanz stand unter dem Seil: zwei
+// schräge Striche hinter den Gesichtern, bei denen niemand wusste, was sie
+// sind.
 function _szSeil(d){
   const l = (d.zeilen || []).filter(r => pmap()[r.id]).slice(0, 2);
   if(!l.length) return '';
-  const X = l.length > 1 ? [108, 252] : [180], Y = x => 80 + 18 * (1 - Math.pow((x - 180) / 180, 2));
-  return _szene('seil', [24, 134], `<path d="M${-SZ_RAND} 77.100Q180 118.900 ${360 + SZ_RAND} 77.100V144H${-SZ_RAND}Z" fill="url(#szFO)" opacity=".6"/><path d="M${-SZ_RAND} 77.100Q180 118.900 ${360 + SZ_RAND} 77.100" fill="none" stroke="var(--orange)" stroke-width="2.2"/>`
-    + l.map((r, i) => _szSchein(X[i], 56, 62, 'O') + `<path class="sz-stange" style="transform-origin:${X[i]}px 62px" d="M${X[i] - 58} ${i ? 56 : 66}L${X[i] + 58} ${i ? 66 : 56}" fill="none" stroke="var(--ink2)" stroke-width="2.4" stroke-linecap="round"/>`
-      + _szT(X[i], 126, 22, `<tspan fill="var(--acid)">${_spZahl(r.w)}</tspan><tspan fill="var(--muted)">:${_spZahl(r.l)}</tspan>`, 'var(--ink)', 'middle')).join(''), l.map((r, i) => [r.id, X[i], Y(X[i]) - 34, 68, 'ins']));
+  const X = l.length > 1 ? [92, 268] : [180], arm = l.length > 1 ? 58 : 78, Y = x => 74 + 18 * (1 - Math.pow((x - 180) / 180, 2));
+  const last = (x, y, z, sieg) => { const b = Math.max(30, _szB(z, 17) + 14);
+    return `<rect x="${_sz1(x - b / 2)}" y="${_sz1(y - 13)}" width="${_sz1(b)}" height="26" rx="13" fill="${sieg ? 'var(--acid)' : 'var(--surface3)'}"/>${_szT(x, y + 6, 17, z, sieg ? '#12160a' : 'var(--ink)', 'middle')}`; };
+  const stange = (r, i) => { const w = Number(r.w) || 0, n = Number(r.l) || 0, x = X[i], y = 56;
+    const th = Math.max(-1, Math.min(1, (w - n) / Math.max(1, w + n) * 3)) * 9 * Math.PI / 180, dx = arm * Math.cos(th), dy = arm * Math.sin(th);
+    return _szSchein(x, y, 62, 'O') + `<g class="sz-stange" style="transform-origin:${x}px ${y}px"><path d="M${_sz1(x - dx)} ${_sz1(y + dy)}L${_sz1(x + dx)} ${_sz1(y - dy)}" fill="none" stroke="var(--ink2)" stroke-width="3" stroke-linecap="round"/>`
+      + last(x - dx, y + dy, _spZahl(w), true) + last(x + dx, y - dy, _spZahl(n), false) + `</g>`; };
+  const seil = `M${-SZ_RAND} 71.100Q180 112.900 ${360 + SZ_RAND} 71.100`;
+  return _szene('seil', [16, 112], `<path d="${seil}V124H${-SZ_RAND}Z" fill="url(#szFO)" opacity=".6"/><path d="${seil}" fill="none" stroke="var(--orange)" stroke-width="2.2"/>`
+    + l.map(stange).join(''), l.map((r, i) => [r.id, X[i], Y(X[i]) - 34, 62, 'ins']));
 }
 // Wie selten ein Ergebnis ist: alle als Fenster einer Front, eins leuchtet.
 // Unter jedem Fenster steht das Ergebnis, darüber, wie oft es vorkam: hell
@@ -609,9 +619,11 @@ const SP_FUSS_ART = {
 };
 
 // ── Was über jedem Fuß steht ─────────────────────────────────────────
-// [was es zeigt, wie man es liest], je Zeichnung eine Zeile. Die Schlagzeile
+// [was es zeigt, was dem Bild fehlt], je Zeichnung eine Zeile. Die Schlagzeile
 // und die Zeile darüber sagen, was los war; hier steht nur, was gezeichnet
-// ist. Kein Fuß ohne Eintrag: `tests/rueckblick` geht die Tafel durch.
+// ist. Das Zweite, rechts und leise, gibt es nur, wenn es etwas sagt, das man
+// nicht sieht: eine Zahl, einen Vergleich, eine Einheit. „Letztes Duell und
+// dieses“ stand über einem Bild mit „vor 4 Monaten“ und „jetzt“. Kein Fuß ohne Eintrag: `tests/rueckblick` geht die Tafel durch.
 // WEN ER MEINT [§C33]: ein Ereignis steht oft nur im Fuß, ohne Zeile darüber.
 // Unter „Henry holt den 8. Sieg" stand „Elo an diesem Tag, +85", und die 85
 // gehörten Leon; „Auszeichnung" sagte nicht, welche. Ein Fuß über eine
@@ -627,37 +639,37 @@ const _szZeit = z => `${String(Math.floor(z / 60) % 24).padStart(2, '0')}:${Stri
 const _szTagN = d => { const n = (d.verlauf || []).length - 1; return n > 0 ? `${_spZahl(n)} ${n === 1 ? 'Partie' : 'Partien'}` : ''; };
 const SP_FUSS_TITEL = {
   spitze:d => { const neu = (d.zeilen || []).find(z => z.q === 1); return neu && _szDa(neu.id) ? [`${_spName(neu.id)} ${neu.p > 1 ? 'neu ' : ''}auf Platz 1`, 'Saison-Rangliste'] : ['Saison-Rangliste']; },
-  rang:() => ['Saison-Rangliste', 'nach dieser Partie'],
-  ueberholt:() => ['Saison-Rangliste', 'vor und nach dieser Partie'],
+  rang:() => ['Saison-Rangliste'],
+  ueberholt:() => ['Saison-Rangliste'],
   gipfel:() => ['Saison-Rangliste', 'vor dieser Partie'],
   serie:d => [_szVonWem(d.pid, 'Serie'), _szSerieMass(d)],
-  riss:d => [_szDa(d.opfer) ? `Serie von ${_spName(d.opfer)} gerissen` : 'Gerissene Serie', 'Siege in Folge'],
+  riss:d => [_szDa(d.opfer) ? `Serie von ${_spName(d.opfer)} gerissen` : 'Gerissene Serie'],
   teamserie:d => [_szDa(d.A, d.B) ? `Serie von ${_spNl([d.A, d.B])}` : 'Laufende Serie als Duo', d.w ? `${_spZahl(d.w)} von ${_spZahl(d.w + (d.l || 0))} gewonnen` : ''],
-  duoserie:() => ['Duo gegen Duo', 'jüngste Partie rechts'],
+  duoserie:() => ['Duo gegen Duo'],
   wende:d => d.art === 'domino' ? [_szDa(d.pid) ? `${_spName(d.pid)} vor diesem Sieg` : 'Vor diesem Sieg', `${_spZahl(d.n)} Niederlagen in Folge`] : [_szVonWem(d.pid, 'Elo'), d.n ? `nach ${_spZahl(d.n)} Niederlagen in Folge` : ''],
   duell:d => [_szZwei(d.A, d.B, 'gegen', 'Direkter Vergleich'), 'Höhe: Abstand in Toren'],
-  kippt:d => [_szZwei(d.w, d.l, 'gegen', 'Direkter Vergleich'), 'Siege im Verlauf'],
+  kippt:d => [_szZwei(d.w, d.l, 'gegen', 'Direkter Vergleich'), 'Siege'],
   gegner:d => d.fluch && d.art !== 'anteil' ? [_szZwei(d.w, d.l, 'schlägt', 'Der erste Sieg'), `nach ${_spZahl(d.fluch)} Niederlagen in Folge`]
-    : [_szZwei(d.w, d.l, 'gegen', 'Letzte Duelle'), d.ab ? 'jüngstes Duell rechts' : 'jüngstes Duell links'],
-  revanche:() => ['Tore Vorsprung', 'letztes Duell und dieses'],
+    : [_szZwei(d.w, d.l, 'gegen', 'Letzte Duelle'), d.ab ? '' : 'jüngstes Duell links'],
+  revanche:() => ['Tore Vorsprung'],
   plus:d => [_szVonWem(d.pid, 'Elo') + ' an diesem Tag', _szTagN(d)],
   hoehe:d => [_szVonWem(d.pid, 'Elo') + ' an diesem Tag', _szTagN(d)],
   monatsbest:d => [`${_szVonWem(d.pid, 'Elo')}${d.sid ? ' im ' + _szMonat(d.sid) : ''}`, (d.verlauf || []).length > 1 ? `davor ${_szElo(d.verlauf[d.verlauf.length - 2])}` : ''],
   halb:d => { const n = (d.verlauf || []).length; return [`${_szVonWem(d.pid, 'Siegquote')}${d.sid ? ' im ' + _szMonat(d.sid) : ''}`, n > 1 ? `${_spZahl(Math.round(n / 2))} von ${_spZahl(n)} Partien` : '']; },
-  hoch:d => [_szVonWem(d.pid, 'Höchster Elo-Stand'), d.alt != null ? `zuvor ${_szElo(d.alt)}${d.monat ? ' im ' + d.monat : ''}` : 'Partie für Partie'],
+  hoch:d => [_szVonWem(d.pid, 'Höchster Elo-Stand'), d.alt != null ? `zuvor ${_szElo(d.alt)}${d.monat ? ' im ' + d.monat : ''}` : ''],
   medaille:d => { const k = (d.traeger || []).length, n = (d.ids || []).length;
     const wer = _szMedLeute(d).map(x => x.pid);
     return [(d.name || 'Auszeichnung') + (wer.length && wer.length < 3 ? ` für ${_spNl(wer)}` : ''), [d.klasse === 'legendary' ? 'Legendär' : d.klasse === 'rare' ? 'Selten' : '', k && n >= k ? `${_spZahl(k)} von ${_spZahl(n)} ${k === 1 ? 'trägt' : 'tragen'} sie` : ''].filter(Boolean).join(', ')]; },
-  marken:d => { const l = _szMarkenListe(d); return [l.length === 1 ? `Runde Zahl für ${_spName(l[0].pid)}` : 'Runde Zahl', 'in der Laufbahn']; },
-  zaehlwerk:d => [_szDa(d.wer) ? `Runde Zahl für ${_spName(d.wer)}` : 'Runde Zahl', d.wer ? 'in der Laufbahn' : 'der Liga'],
-  woche:d => _szDa(d.pid) ? [`${_spName(d.pid)} vorn in dieser Woche`, 'Siegquote'] : ['Siegquote der Woche'],
-  partner:d => [_szVonWem(d.pid, 'Bester Partner'), 'Siegquote zusammen'],
+  marken:d => { const l = _szMarkenListe(d); return [l.length === 1 ? `Runde Zahl für ${_spName(l[0].pid)}` : 'Runde Zahl']; },
+  zaehlwerk:d => [_szDa(d.wer) ? `Runde Zahl für ${_spName(d.wer)}` : d.wer ? 'Runde Zahl' : 'Runde Zahl der Liga'],
+  woche:d => _szDa(d.pid) ? [`${_spName(d.pid)} vorn in dieser Woche`] : ['Siegquote der Woche'],
+  partner:d => [_szVonWem(d.pid, 'Bester Partner')],
   premiere:d => _szDa(d.A, d.B) ? [_spNl([d.A, d.B]), 'erster gemeinsamer Sieg'] : ['Erster gemeinsamer Sieg'],
-  chemie:d => [_szZwei(d.A, d.B, 'mit', 'Gemeinsame Partien'), 'jüngste Partie rechts'],
-  nerven:() => ['Ein Tor Unterschied', 'Siege : Niederlagen'],
-  verteilung:() => ['Ergebnisse der Liga', 'wie oft bisher'],
+  chemie:d => [_szZwei(d.A, d.B, 'mit', 'Gemeinsame Partien')],
+  nerven:() => ['Ein Tor Unterschied', 'Siege und Niederlagen'],
+  verteilung:() => ['Ergebnisse der Liga'],
   aussenseiter:() => ['Siegchance vor dieser Partie'],
-  rolle:d => [_szDa(d.pid) ? `${_spName(d.pid)} auf ungewohnter Position` : 'Ungewohnte Position', d.alle ? 'Anteil bisher' : d.r === 'atk' ? 'sonst Abwehr' : 'sonst Sturm'],
+  rolle:d => [_szDa(d.pid) ? `${_spName(d.pid)} auf ungewohnter Position` : 'Ungewohnte Position'],
   rueckkehr:d => [`${_szVonWem(d.id, 'Erste Partie')} nach der Pause`],
   tagesring:d => [`${_szVonWem(d.id, 'Siege')} an diesem Tag`],
   uhr:d => ['Partien an diesem Tag', (d.zeiten || []).length > 1 ? `${_szZeit(d.zeiten[0])} bis ${_szZeit(d.zeiten[d.zeiten.length - 1])}` : '']

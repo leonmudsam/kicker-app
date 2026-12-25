@@ -50,8 +50,10 @@
        als im Blatt. Zeichen ab 18 px setzen --strich:1.75, sonst gilt
        dieser Wert. */
     --strich:2;
-    --safe-top:env(safe-area-inset-top,0px);
-    --safe-bot:env(safe-area-inset-bottom,0px);
+    /* Mal `--zoom`: Safari gibt die Ränder in Punkten des Bildschirms an,
+       auch wenn die Seite kleiner gestellt ist (src/index.html). */
+    --safe-top:calc(env(safe-area-inset-top,0px) * var(--zoom,1));
+    --safe-bot:calc(env(safe-area-inset-bottom,0px) * var(--zoom,1));
     --shadow:0 18px 48px -12px rgba(0,0,0,.6);
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}

@@ -266,6 +266,21 @@ const messen = istBlatt => {
   ok(dlg && dlg.feld === 'password' && dlg.fokus && dlg.knoepfe === 2 && falsch === 'Falsches Passwort' && !(await offen())
     && await K(`tab === 'settings' && !settingsUnlocked`), 'die Passwortfrage ist eine Frage der App, und „zurück“ schließt nur sie', JSON.stringify([dlg, falsch]));
 
+  console.log('\n═══ DER SEITENZOOM ═══');
+  // Safari meldet die Höhe der Statusleiste in Punkten des Bildschirms, auch
+  // wenn die Seite kleiner gestellt ist: bei 75 % lagen Logo, News und Zahnrad
+  // zu einem Drittel unter der Uhr. Nachgestellt mit einem Gerät von 393 × 852
+  // Punkten, 59 oben und 34 unten, an der ausgelieferten Datei.
+  const zoom = [];
+  for(const z of [1, .75, .5]){
+    const c = await browser.newContext({viewport:{width:Math.round(393 / z), height:Math.round(852 / z)}, screen:{width:393, height:852}, serviceWorkers:'block'}), p = await c.newPage();
+    await (await c.newCDPSession(p)).send('Emulation.setSafeAreaInsetsOverride', {insets:{top:59, bottom:34}});
+    await p.route(/^https?:/, r => r.abort()); await p.goto('file://' + require('path').resolve(require('./ziel.js'))); await p.waitForSelector('.appbar-row');
+    const [oben, unten] = await p.evaluate(() => [document.querySelector('.appbar-row').getBoundingClientRect().top, innerHeight - document.querySelector('.botnav').getBoundingClientRect().bottom]);
+    zoom.push([z * 100 + ' %', Math.round(oben * z), Math.round(unten * z)]); await c.close();
+  }
+  ok(zoom.every(x => x[1] >= 63 && x[2] >= 34), 'Kopfzeile und Leiste unten halten bei jedem Seitenzoom Abstand zur Uhr und zum Rand des Geräts [§C46]', JSON.stringify(zoom));
+
   console.log('\n═══ DIE ECKEN ═══');
   // Eine Rundung ab 7 Pixeln kommt aus der Leiter in `00-tokens.css`, auch die des
   // Blatts.

@@ -16,7 +16,8 @@
 - Der Kopf einer Karte mit einem Wert (`_newsWertKopf`): links die Zahl mit ihrem Wort, rechts bis fünf Gesichter, darüber vier und „+n“; dieselben Gesichter stehen nicht noch einmal neben dem Satz.
 - Licht und Rand: Breaking trägt seine Marke und ein Licht nur an seinem Anlass (`_brkMarke`); die Karte des Tages schimmert leise golden, innen; der Lichtlauf (`glanzZug`, ohne eigenes Abschneiden auf seiner Bahn `glanzBahn`) nur dort, wo EINER einen goldenen Titel trägt, und im Profil über allem Gewonnenen — jedem Liga-Titel, jedem gehaltenen Rekord, Platz 1 einer Saison, als Welle über den legendären Auszeichnungen —, versetzt (`glanzBahn(verzug)`), sodass er durch eine Reihe wandert; das Seltene trägt einen leisen Lauf in seiner Familienfarbe (`_newsGlanz`); keine Karte im Feed trägt einen Rahmen, Tages- und Wochensieger, Ehrung und Karte des Tages innen eine feine goldene Kante; negativ trägt `.nf-neg` am Zeichen und an der Rubrik.
 - Metall zuerst, dann Licht: Platz 1 bis 3 tragen Gold, Silber oder Bronze in der Fläche, von links auslaufend, und ihre Ziffer auf einer Münze aus demselben Metall; kein Rahmen, kein Strich an der Kante [§C46]. Bewegung folgt einer Handlung und endet von selbst: der gewählte Reiter federt (`reiterStoss`), sein Zeichen hüpft einmal, ein Blatt blendet beim Öffnen ein (`blattEin`), und beim Öffnen der App und beim ersten Betreten eines Reiters fährt das Kantenlicht (`kantenlicht`, `.kl`) im Metall um Platz 1 bis 3 und verlischt nach gut vier Sekunden. Danach zieht nur leises Licht über das, was zählt [§C43]. Der Profilkopf trägt den Hof im Rangton fest im Hintergrund und lebt von Aura und Insignium: kein Licht am Rand, nichts steigt darin auf. Im Profil bewegt sich außerdem, was gewonnen ist oder gerade läuft: die Elo-Kurve zeichnet sich einmal, die Form springt auf, der laufende Monat und der eigene Rang atmen.
-- Kein Textfeld unter der Tastatur: das Blatt rückt um ihre Höhe nach oben (`--tastatur`, `_sheetTastatur`), die Seite bekommt unten so viel Platz, und ein Feld mit Fokus wird zwischen die Leiste oben und die Tastatur geholt, ein Feld mit Vorschlagsliste nach oben (`_feldSichtbar`); die Passwortabfrage steht mittig über ihr. Das Namensfeld eines neuen Spielers lag unter der Tastatur, und ein Feld am Ende der Seite ließ sich nicht über sie schieben.
+- Kein Textfeld unter der Tastatur: das offene Blatt rückt um ihre Höhe nach oben (`--tastatur` am Blatt selbst, `_sheetTastatur`), das geschlossene bleibt unter dem Fenster; ein Feld mit Fokus wird zwischen die Leiste oben und die Tastatur geholt (`_feldSichtbar`), höchstens einmal je Feld, und die Seite bekommt unten nur den Platz, der dafür fehlt (`_seitePlatz`); die Passwortabfrage steht mittig über ihr. Das Namensfeld eines neuen Spielers lag unter der Tastatur, und ein Feld am Ende der Seite ließ sich nicht über sie schieben.
+- Beim Eintragen einer Partie steht alles still: die vier Felder haben bei offener Tastatur einen Platz (`_aufstellungSchub`), nach einer Auswahl geht es im nächsten freien Feld weiter, nach dem vierten klappt die Tastatur zu, die Vorschläge stehen ganz über ihr, auch einmal über dem Feld (`_listePlatz`). Siegchance und Vorschau halten ihren Platz, solange noch etwas fehlt (`_matchChanceLeerHtml`), das Zahlenfeld ist so groß wie die Zahl, und Mischen schreibt nur die Namen neu (`plaetzeZeigen`).
 - Was sich an der Tafel ändert, hat eine Zeile, wo immer es steht: Eintrag links, darunter wer und was, rechts die Gesichter und beim Insignium sein Zeichen, das Tippen öffnet den Eintrag (`.nw-tz`, `_ndTafelZiel`) — im Blatt der Tafel wie unter „Am Ende des Tages“ in der Ehrung (`_ehrungSchlussBlattHtml`). Dort stand vorher eine Satzliste in eigenem Aussehen, und ein Aufstieg auf der Leiter sah aus wie eine Fußnote.
 - Story-Blatt: derselbe Bau (`_newsBlattKopf`, `_newsDetailMitte`, `_newsBlattFuss`), die Mitte zuerst gebaut, die Partie höchstens einmal, Scroll vor dem Markup auf null; was oben steht, steht unten nicht noch einmal (`_ndNeu`, `_ndOben`); kein Satz erklärt eine Grafik, außer dem Satz eines Fun Facts unter seiner Bühne, der sagt, was gemessen ist (`.nd-ff-erkl`, [§C33]); das Blatt einer Partie zeigt Bühne, Siegchance auf der Skala, Elo-Wirkung, Duelle, Tagesleiste und Verteilung (`_ndBuehne`, `_ndChanceSkala`, `_ndEloWirkung`, `_ndDuelle`, `_ndTagLeiste`, `_ndVerteilung`); der Spieltag als Bahn (`_ndTagesbahn`); jedes Blatt zeigt, wovon seine Story handelt.
 - Jeder Abschnitt eines Story-Blatts ist dieselbe Fläche: ein Rand, eine Rundung, Zeilen mit einer Linie dazwischen (`16-spieltag.css`), darüber eine Überschrift (`.nd-section`). Vorher hatte fast jeder Abschnitt seinen eigenen Kasten, und ein Blatt las sich wie sechs zusammengestellte.
@@ -41,7 +42,7 @@ quer durch `src/js` und `src/css`; die Bauteile selbst in `05b-recap-teile.js`, 
 
 ## Prüfung
 
-`tests/rueckblick` (Positionsverlauf, Duo-Blatt und Direkter Vergleich gegen die rohen Partien gerechnet), `tests/blatt` (Geometrie, Bauteile, Text und Bewegung jedes Reiters und Blatts bei 360 px; ein Textfeld am Ende der Seite und tief in einem Blatt steht bei offener Tastatur zwischen Leiste und Tastatur; die Zeilen „Am Ende des Tages“ wie im Blatt der Tafel; bei gleicher Elo auf der Anzeige derselbe Platz eines Monats in Tabelle, Profil, Rückblick und den ersten drei), `tests/bewegung` (Wischgeste, Abschlüsse), `tests/bedienung` (die Karte der Saison im Positionsverlauf öffnet den Saisonwähler, eine andere Saison zeichnet das Blatt neu), `tests/start` (eine geschlossene Erklärkarte bleibt zu, nach Reiterwechsel und Neuladen), `tests/rechnen` (Tausenderpunkt ab fünf Stellen, Jahr eines Tages im Satz, Dauer in Monaten und Jahren), `tests/zeichen` (alles in der Mitte: Katalog, Kachel, Wappen, Initialen; der Fuß eines Blatts mit deckenden Knöpfen, gedämpftem Inhalt dahinter und ohne Kreuz oben, wo er „Schließen“ trägt, außer in einer Story), `tests/blatt` (was im Feed endlos läuft, bewegt nur transform und opacity; Platz 1 bis 3 mit Rahmen, Schein und glänzender Ziffer, ohne Strich, nichts in der Rangliste bewegt sich ohne Anlass, die offene Liga rechnet weder Stil noch Layout; das Profil lebt, wo etwas gewonnen ist oder läuft, endlos nur mit transform und opacity, bei Bewegungsruhe still), `tests/tafel` (Strich, Award-Tabelle, Kalendertag, Formatierer), `tests/zeichen`; `tests/ambient` (jede Linie eine glatte Kurve, ohne Überschwingen); `tests/bewegung` (jede Zeichnung im Feed auf derselben Bühne, der Kopf mit seinen Namen an einem Stück, kein Wasserzeichen, der Kopf der Ewigen Tafel), `tests/langlebig` (jede Fläche, die in eine Richtung scrollt, sperrt die andere), `tests/einheit` (jeder Reiter und jedes Blatt an einer Liste von Regeln: Gesichter rund und einzeln, Köpfe, Knöpfe, Tippflächen, kleinste Schrift, Ecken, Minuszeichen).
+`tests/rueckblick` (Positionsverlauf, Duo-Blatt und Direkter Vergleich gegen die rohen Partien gerechnet), `tests/blatt` (Geometrie, Bauteile, Text und Bewegung jedes Reiters und Blatts bei 360 px; ein Textfeld am Ende der Seite und tief in einem Blatt steht bei offener Tastatur zwischen Leiste und Tastatur; die Zeilen „Am Ende des Tages“ wie im Blatt der Tafel; bei gleicher Elo auf der Anzeige derselbe Platz eines Monats in Tabelle, Profil, Rückblick und den ersten drei), `tests/bewegung` (Wischgeste, Abschlüsse), `tests/bedienung` (die Karte der Saison im Positionsverlauf öffnet den Saisonwähler, eine andere Saison zeichnet das Blatt neu), `tests/start` (eine geschlossene Erklärkarte bleibt zu, nach Reiterwechsel und Neuladen), `tests/rechnen` (Tausenderpunkt ab fünf Stellen, Jahr eines Tages im Satz, Dauer in Monaten und Jahren), `tests/zeichen` (alles in der Mitte: Katalog, Kachel, Wappen, Initialen; der Fuß eines Blatts mit deckenden Knöpfen, gedämpftem Inhalt dahinter und ohne Kreuz oben, wo er „Schließen“ trägt, außer in einer Story), `tests/blatt` (was im Feed endlos läuft, bewegt nur transform und opacity; Platz 1 bis 3 mit Rahmen, Schein und glänzender Ziffer, ohne Strich, nichts in der Rangliste bewegt sich ohne Anlass, die offene Liga rechnet weder Stil noch Layout; das Profil lebt, wo etwas gewonnen ist oder läuft, endlos nur mit transform und opacity, bei Bewegungsruhe still), `tests/tafel` (Strich, Award-Tabelle, Kalendertag, Formatierer), `tests/zeichen`; `tests/ambient` (jede Linie eine glatte Kurve, ohne Überschwingen); `tests/bewegung` (jede Zeichnung im Feed auf derselben Bühne, der Kopf mit seinen Namen an einem Stück, kein Wasserzeichen, der Kopf der Ewigen Tafel; Eintragen bei offener Tastatur: das geschlossene Blatt unter dem Fenster, die Seite gleich hoch, die Felder an ihrem Platz, die Vorschläge im sichtbaren Teil, nichts verschiebt sich mit dem Ergebnis; welche Story der Hinweis „x neue Stories“ nennt), `tests/langlebig` (jede Fläche, die in eine Richtung scrollt, sperrt die andere), `tests/einheit` (jeder Reiter und jedes Blatt an einer Liste von Regeln: Gesichter rund und einzeln, Köpfe, Knöpfe, Tippflächen, kleinste Schrift, Ecken, Minuszeichen).
 
 ## Herleitung
 
@@ -281,9 +282,11 @@ tragen ihn zehn von 77 Karten des Fensters.
 `_newsToastZeigen`): „15 neue Stories" neben einem Zeichen auf einer Marke
 in Acid — die Zeitung der Pille, die einmal aufgeht und dann steht
 (`.nh-ic`) —, darunter
-leise die Schlagzeile der wichtigsten ungelesenen Story —
-Breaking, wichtig, Priorität, die neueste, nie ein Name — mit einem Punkt
-in der Farbe ihrer Karte (`_newsTonKlassen`, dieselben Klassen wie Karte
+leise die Schlagzeile der neuesten Story (`_newsHinweisStory`): die neueste
+Breaking-Story, wenn sie jünger als sieben Tage ist, sonst die oberste des
+Feeds; ist beides gelesen, bleibt der Hinweis weg, und nur die Pille zählt.
+Vorher gewann unter allem Ungelesenen das Gewicht, und eine alte, wichtige
+Story stand unter „neue Stories“. Davor steht ein Punkt in der Farbe ihrer Karte (`_newsTonKlassen`, dieselben Klassen wie Karte
 und Blatt), höchstens zwei Zeilen. Er hält links wie rechts mindestens
 12 px Abstand zum Rand. Beim Erscheinen fährt einmal leises Licht um seine
 Kante (`leise`), von der Pille geht einmal ein schmaler Ring aus, und ihre
@@ -776,7 +779,8 @@ kommt dann auf diesem Gerät nicht wieder, gemerkt am Titel und nicht am
 Text: ein umformulierter Satz holt sie nicht zurück. Das Kreuz steht in der
 Akzentfarbe, weil es grau auf grau wie ein Zierrat aussah.
 **Die Siegchance steht beim Aufstellen unter der Score-Karte**
-(`#chanceSlot`, `_matchChanceHtml`), sobald vier Spieler gewählt sind, aus
+(`#chanceSlot`, `_matchChanceHtml`), sobald vier Spieler gewählt sind; bis
+dahin stehen dort die gewählten Gesichter und ein leerer Balken. Sie kommt aus
 derselben Rechnung, mit der die Partie danach gewertet wird
 (`computeMatch`), und ohne Satz, der sie erklärt — die beiden Prozente und
 „Favorit" sagen es selbst. In der Vorschau nach dem Stand stand sie ein
@@ -816,3 +820,17 @@ selbst wirkten wie ein Fehler. Ein fester Glanz steht immer richtig,
 kostet nach dem ersten Zeichnen nichts und lässt Zahl und Name vorne.
 Bewegung bleibt dem, was der Finger auslöst, und endet in einer
 Viertelsekunde — sie kann nicht halb stehen bleiben.
+
+**Eine Partie eintragen, ohne dass etwas ruckelt.** Beim Eintragen sprang die
+Seite bei jedem Spieler. Gemessen an einem Telefon mit 393 × 852 px und einer
+Tastatur von 397 px: das geschlossene Blatt trägt unten 37 px Rand, und weil
+`--tastatur` für jedes Blatt galt, stand dieser Rand als leerer Balken genau
+an der Oberkante der Tastatur und fuhr mit 0,3 s Verzögerung hinterher. Die
+Seite wurde während der Fahrt in fünf Schritten 397 px länger und beim
+Zuklappen wieder kürzer, jedes Feld scrollte für sich, mit dem vierten Spieler
+schob sich die Siegchance mit 80 px dazwischen, und mit dem ersten Tor
+kamen 206 px Vorschau, die beim Gleichstand wieder verschwanden. Das Zahlenfeld war zehn Pixel breiter als die Zahl, die es ersetzt.
+Jetzt bewegt sich die Seite einmal, zusammen mit der Tastatur; auf Telefonen,
+auf denen nicht alle vier Felder über sie passen, noch einmal beim Wechsel des
+Teams. Ein Schritt der Tastatur kostete bis 54 ms, weil die Höhe am
+Wurzelknoten den Stil der ganzen Seite neu rechnen ließ, und kostet jetzt etwa 1 ms.

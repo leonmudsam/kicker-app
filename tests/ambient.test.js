@@ -335,7 +335,8 @@ const _thesen = (function(){
   const bestand = [];
   const wann = {};   // These -> letzter Tag
   const wannFrage = {}, folge = [];
-  let verstoesse = [], thesen = 0, gleicheFolge = 0, frageWieder = [], negFolge = 0, negN = 0, negVor = false;
+  let verstoesse = [], thesen = 0, gleicheFolge = 0, frageWieder = [], negFolge = 0, negN = 0, negVor = false, pidsVor = [];
+  const personFolge = [];
   for(let d = 0; d < 40; d++){
     [10, 19].forEach(std => {
       const t = new Date(start + d * 864e5);
@@ -357,12 +358,16 @@ const _thesen = (function(){
         // nie zweimal dieselbe Bildform hintereinander: an zwei Tagen
         // hintereinander standen zwei Podeste im Feed [§C33].
         if(!_pflichtKeys.has(x.sub)){
-          if(wannFrage[x.sub] != null && tag - wannFrage[x.sub] < 30) frageWieder.push(x.sub + ' nach ' + (tag - wannFrage[x.sub]) + ' Tagen');
+          if(wannFrage[x.sub] != null && tag - wannFrage[x.sub] < 30) frageWieder.push([x.sub + ' nach ' + (tag - wannFrage[x.sub]) + ' Tagen', tag - wannFrage[x.sub]]);
           wannFrage[x.sub] = tag;
         }
         // Nie zwei Karten nach unten hintereinander [§C33].
         if(x.neg){ negN++; if(negVor) negFolge++; }
         negVor = !!x.neg;
+        // Nie zweimal hintereinander dieselbe Person [§C33], auch nicht im
+        // Duo. Halbzeit und Jahresblick haben ihren Tag und nennen niemanden.
+        if(!_pflichtKeys.has(x.sub)) (x.pids || []).filter(p => pidsVor.includes(p)).forEach(p => personFolge.push(pname(p) + ' am ' + String(x.id).slice(8, 18) + ' (' + x.sub + ')'));
+        pidsVor = x.pids || [];
         const f = (x.bild || {}).f || null, fam = f ? (_ffFamilie[f] || f) : null;
         if(fam && folge.length && folge[folge.length - 1] === fam) gleicheFolge++;
         folge.push(fam);
@@ -374,36 +379,68 @@ const _thesen = (function(){
         (x.pids && x.pids.length ? x.pids : ['']).forEach(pid => {
           const k = x.sub + '|' + pid;
           thesen++;
-          if(wann[k] != null && tag - wann[k] < 30 && !_pflichtKeys.has(x.sub))
+          if(wann[k] != null && tag - wann[k] < 7 && !_pflichtKeys.has(x.sub))
             verstoesse.push(k + ' nach ' + (tag - wann[k]) + ' Tagen');
           wann[k] = tag;
         });
       });
     });
   }
-  return {thesen, karten:bestand.length, verstoesse:[...new Set(verstoesse)], gleicheFolge, frageWieder, negFolge, negN};
+  return {thesen, karten:bestand.length, verstoesse:[...new Set(verstoesse)], gleicheFolge, frageWieder, negFolge, negN, personFolge};
 })();
 console.log('  Vierzig Tage Rotation: ' + _thesen.karten + ' Karten, '
   + _thesen.thesen + ' Thesen');
-// Vierzig Tage, an denen die Liga spielt: Tage mit einer Partie vor 15 Uhr
-// haben keinen Slot, also sind es weniger als vierzig Karten.
-// Ein Fun Fact entsteht nur, wenn er etwas Neues sagt [§C33]. Jede Frage
-// steht höchstens einmal in 30 Tagen: vierzig Tage mit einem Slot an jedem
-// Tag fassen bei 28 Fragen kaum mehr als zwei Drittel; an allen echten
-// Partien (Mai bis Oktober) bleibt die Füllung bei 61 Karten.
-ok(_thesen.karten >= 22, 'der Nachlauf fuellt die meisten Slots',
+// Die Liga spielt an jedem dieser Tage, und kein Slot bleibt leer [§C33].
+// Jede Frage steht in der Regel höchstens einmal in 30 Tagen; ist keine
+// frische mehr da, darf eine nach sieben Tagen wieder. Vierzig Tage mit
+// einem Slot an jedem Tag verbrauchen den ganzen Vorrat, deshalb kommt das
+// hier vor, aber selten.
+ok(_thesen.karten >= 40, 'der Nachlauf füllt jeden Slot',
    _thesen.karten + ' Karten');
-ok(_thesen.frageWieder.length === 0, 'dieselbe Frage steht höchstens einmal in 30 Tagen',
-   _thesen.frageWieder.slice(0, 4).join(' · ') || 'keine Wiederholung');
+ok(_thesen.frageWieder.every(x => x[1] >= 7) && _thesen.frageWieder.length <= 6, 'dieselbe Frage steht in 30 Tagen höchstens selten zweimal und nie innerhalb von sieben',
+   _thesen.frageWieder.map(x => x[0]).slice(0, 4).join(' · ') || 'keine Wiederholung');
 ok(_thesen.gleicheFolge === 0, 'nie zweimal dieselbe Bildfamilie hintereinander', _thesen.gleicheFolge + ' Folgen');
+ok(_thesen.personFolge.length === 0, 'nie zweimal hintereinander dieselbe Person im Fun Fact', _thesen.personFolge.slice(0, 4).join(' · ') || _thesen.karten + ' Karten');
 ok(_thesen.negFolge === 0, 'nie zwei Fun Facts nach unten hintereinander', _thesen.negN + ' nach unten, ' + _thesen.negFolge + ' Folgen');
-// Keine These über dieselbe Person zweimal in 30 Tagen, in keinem
-// Durchgang: der Notnagel liess die Sperre fallen und schrieb dieselbe
-// Duo-Chemie über dieselben zwei nach acht Tagen wieder.
+// Keine These über dieselbe Person zweimal in sieben Tagen, und die festen
+// Rückblicke nur an ihrem Tag. Wie oft eine Frage vor dreißig Tagen
+// wiederkommt, zählt die Zusicherung darüber.
 ok(_thesen.verstoesse.length === 0,
    'die Nachholung bleibt trotz grosser Luecke abwechslungsreich',
    _thesen.verstoesse.length + ': ' + _thesen.verstoesse.join(' | ') || 'keine Wiederholung');
 K.eval(`matches = matches.filter(m => String(m.id).indexOf('weiter-') !== 0); invalidateCache();`);
+
+// ── Kein fälliger Tag ohne Fun Fact [§C33] ────────────────────────────
+// In den ersten Wochen einer Liga antworten nur wenige Fragen, oft alle mit
+// demselben Namen. Neun Tage der echten Liga blieben so leer. Nachgespielt
+// werden ihre ersten 45 Tage und eine Liga aus vier Spielern, Tag für Tag
+// mit dem Bestand davor: an jedem der drei Tage nach einem Spieltag steht
+// genau ein Fun Fact, nie zweimal dieselbe Frage oder Person in Folge.
+const _immer = JSON.parse(K.eval(`JSON.stringify((function(){
+  const altM = matches, altP = players, altC = _cache._stories, aus = {};
+  const spiele = (alleM, tage) => { const best = [], leer = [], folge = []; let vor = null, soll = 0;
+    const T = new Set(alleM.map(m => tagKey(m.created_at))), t0 = new Date(mts(alleM[0]));
+    for(let i = 1; i <= tage; i++){
+      const tag = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + i, 19);
+      if(T.has(tagKey(tag)) || ![1, 2, 3].some(n => T.has(tagKey(new Date(tag.getFullYear(), tag.getMonth(), tag.getDate() - n))))) continue;
+      soll++; matches = alleM.filter(m => mts(m) <= tag.getTime()); invalidateCache(); _cache._stories = best.map(s => Object.assign({}, s));
+      const pm = pmap(); (_buildAmbientStories(tag, pm, id => (pm[id] || {}).name || '?', []) || []).forEach(x => { if(!best.some(b => b.id === x.id)) best.push(Object.assign({}, x, {prio:20})); });
+      const x = best.find(b => b.id === 'ambient_' + tagKey(tag) + '_15');
+      if(!x){ leer.push(tagKey(tag)); vor = null; continue; }
+      const d = x.dataRef, pids = d.ambientPids || (d.ambientPid ? [d.ambientPid] : []);
+      if(vor && !/^rueckblick_/.test(d.sub) && (vor.sub === d.sub || pids.some(p => vor.pids.includes(p)))) folge.push(tagKey(tag) + ' ' + d.sub);
+      vor = {sub:d.sub, pids}; }
+    return {soll, leer, folge}; };
+  try {
+    const erste = altM.slice().sort((a, b) => mts(a) - mts(b)); aus.echt = spiele(erste, 45);
+    const v = altP.slice(0, 4).map(p => p.id); players = altP.filter(p => v.includes(p.id));
+    const klein = []; [0, 3, 6, 10, 13, 17, 20].forEach((tg, n) => { for(let k = 0; k < 3; k++) klein.push(Object.assign({}, erste[n * 3 + k], {id:'vier-' + n + '-' + k,
+      a1:v[0], a2:v[1 + (n + k) % 3], b1:v[1 + (n + k + 1) % 3], b2:v[1 + (n + k + 2) % 3], created_at:new Date(2026, 5, 1 + tg, 18, k * 10).toISOString()})); });
+    aus.vier = spiele(klein, 23);
+  } finally { matches = altM; players = altP; invalidateCache(); _cache._stories = altC; _cache._snapshotConsolFrom = null; }
+  return aus; })())`));
+ok(_immer.echt.soll >= 15 && _immer.vier.soll >= 12 && !_immer.echt.leer.length && !_immer.vier.leer.length && !_immer.echt.folge.length && !_immer.vier.folge.length,
+   'an jedem der drei Tage nach einem Spieltag steht ein Fun Fact, auch in den ersten Wochen und zu viert', JSON.stringify(_immer));
 
 // ── Eine abgemeldete Karte gibt ihren Slot frei ───────────────────────
 // Am 28.10. schrieb ein Gerät mit der Fassung vor dem Streichen des
@@ -518,20 +555,25 @@ ok(!_slotNachMatch.nachSaisonende,
 // (`stand`), steht erst wieder, wenn die letzte Karte derselben Frage einen
 // anderen vorn zeigte. Die Paar-Sperre hält dreißig Tage, und „Leon holte
 // drei der fünf Meistertitel" stand in jedem Monat wieder, mit einer Zahl
-// mehr. Geprüft mit einem Topf aus einer Frage: derselbe Stand wie zuletzt
-// bleibt leer, ein anderer wird gezogen.
+// mehr. Geprüft mit einer Frage und zwölf Grundfragen, die einspringen: bei
+// demselben Stand wie zuletzt steht eine Grundfrage, bei einem anderen die
+// Frage selbst. Mit nur einer Grundfrage kam die Frage trotzdem: ein Tag
+// fällt nie aus, und die letzte Runde fragt nur noch nach den Nachbarn. Davor steht eine dritte Karte, denn die Frage der Karte
+// direkt davor ist ohnehin gesperrt.
 const _standSperre = JSON.parse(K.eval(`JSON.stringify((function(){
   const vorher = _cache._stories, pm = pmap(), nameOf = id => pname(id), pid = Object.keys(pm)[0], alt = _ambientTemplatePool;
   const letzt = new Date(Math.max(...matches.map(mts)));
-  const tag = new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate() + 1, 15, 30), vor = new Date(tag.getTime() - 60 * 864e5);
+  const tag = new Date(letzt.getFullYear(), letzt.getMonth(), letzt.getDate() + 1, 15, 30), vor = new Date(tag.getTime() - 60 * 864e5), davor = new Date(tag.getTime() - 40 * 864e5);
+  const ersatz = Array.from({length:12}, (_, i) => ({key:'probe_' + i, grund:true, make:() => ({cat:'history', ic:'trophy', prio:3, title:'Ersatz ' + i, desc:'Probe.', vv:'1', vl:'Probe', dataRef:{ambientPids:[], bild:{f:'probe' + i}}})}));
   const karte = () => ({cat:'history', ic:'trophy', prio:4, title:'Probe', desc:'Probe.', vv:'3', vl:'Meistertitel',
     dataRef:{ambientPids:[pid], stand:'titel#' + pid, bild:{f:'meister', hl:pid, m:[]}}});
   const lauf = wer => { _cache._stories = [{id:'ambient_' + tagKey(vor) + '_15', when:vor, title:'Probe', desc:'', prio:20, cat:'history', ic:'trophy',
-      dataRef:{type:'ambient', sub:'titel_sterne', ambientRubrik:'liga', ambientPids:[wer], stand:'titel#' + wer}}];
+      dataRef:{type:'ambient', sub:'titel_sterne', ambientRubrik:'liga', ambientPids:[wer], stand:'titel#' + wer}},
+      {id:'ambient_' + tagKey(davor) + '_15', when:davor, title:'Probe', desc:'', prio:20, cat:'history', ic:'trophy', dataRef:{type:'ambient', sub:'liga_marke', ambientRubrik:'liga', ambientPids:[]}}];
     let neu = []; try { neu = _buildAmbientStories(tag, pm, nameOf, []) || []; } catch(e){ return String(e); }
     return neu.filter(x => (x.dataRef || {}).sub === 'titel_sterne').length; };
   let gleich = null, anders = null;
-  try { _ambientTemplatePool = () => [{key:'titel_sterne', make:karte}]; gleich = lauf(pid); anders = lauf('niemand'); }
+  try { _ambientTemplatePool = () => [{key:'titel_sterne', make:karte}, ...ersatz]; gleich = lauf(pid); anders = lauf('niemand'); }
   finally { _ambientTemplatePool = alt; _cache._stories = vorher; _cache._snapshotConsolFrom = null; }
   return {gleich, anders};
 })())`));
@@ -798,7 +840,8 @@ const FF_FRAGEN = ['form_aufwind','form_erwartung','form_gegen_laufbahn',
                    'auszeichnung_monat','form_serie','form_gipfel','saison_vergleich',
                    'saison_rueckblick','positionen_spitze','partner_netz','duo_rangliste','duo_lauf',
                    'duo_saison','rivalitaet','prestige_quellen','laufbahn_tempo','laufbahn_weg','duo_neu','liga_tempo','spieler_knapp','knapp_monat',
-                   'tag_stelle','wochentag','reaktion','partner_skala','elo_schwankung','liga_abstand'];
+                   'tag_stelle','wochentag','reaktion','partner_skala','elo_schwankung','liga_abstand',
+                   'liga_ergebnis','liga_kalender','liga_duos','spieler_dabei','duell_oft'];
 const FF_POOL = FF_FRAGEN.concat(['rueckblick_halbzeit','rueckblick_jahr']);
 // Das Tempo der Liga vergleicht einen Monat mit den drei davor. Die echten
 // Partien reichen über vier Monate, und der letzte ist nicht der dichteste:
@@ -1192,7 +1235,9 @@ const _ffB = JSON.parse(K.eval(`(function(){
         (b.traeger || []).map(x => x[0]), b.zweiter ? [b.zweiter.p] : []).filter(x => x && pm[x]);
       const f = [];
       if(b && b.f === 'duell'){
-        const g = matches.filter(m => matchOf(b.a, m) && matchOf(b.b, m) && won(b.a, m) !== won(b.b, m)), wa = g.filter(m => won(b.a, m)).length;
+        // Die Grundfrage nach dem häufigsten Duell zählt nur dreißig Tage.
+        const seit = t.key === 'duell_oft' ? now.getTime() - 30 * 864e5 : 0;
+        const g = matches.filter(m => mts(m) >= seit && (!seit || mts(m) <= now.getTime()) && matchOf(b.a, m) && matchOf(b.b, m) && won(b.a, m) !== won(b.b, m)), wa = g.filter(m => won(b.a, m)).length;
         if(!g.length || wa !== b.wa || g.length - wa !== b.wb) f.push('Bilanz ' + b.wa + ':' + b.wb);
       }
       // Der Positionsverlauf: jede Linie reicht über alle Tage des Monats bis
@@ -1204,6 +1249,10 @@ const _ffB = JSON.parse(K.eval(`(function(){
         if(ende[0] !== 1 || ende.some((p, i) => i && p <= ende[i - 1])) f.push('Plätze am Ende nicht 1, 2, 3 …');
         const held = [d.ambientPid].concat(d.ambientPids || []).filter(Boolean);
         if(held.some(id => !b.r.some(x => x[0] === id))) f.push('ein Held ohne Linie');
+      } else if(b && b.f === 'dabei'){
+        const n = b.r.map(x => x[1].reduce((s, w) => s + w, 0));
+        if(b.r[0][0] !== d.ambientPid) f.push('der Erste ist nicht der Held');
+        if(n.some((x, i) => i && (x > n[i - 1] || (i === 1 && x === n[0])))) f.push('Reihen nicht absteigend');
       } else if(b && b.r){
         const held = [d.ambientPid].concat(d.ambientPids || []).filter(Boolean);
         if(held.length && !held.includes(b.r[0].p)) f.push('der Erste ist nicht der Held');
@@ -1249,7 +1298,7 @@ ok(_ffB.length >= 8 && !_ffB.some(x => x.err) && _ffOhne.length === 0,
 const FF_BILDER = ['aufwind','erwartung','steigung','chronik','chemie','landkarte','liga',
   'posv','karriere','strecke','meister','insleiter','stapel','serie','berge','saisons',
   'kalender','stange','partnernetz','duoringe','kette','teamrennen','rivale','duonetz','tempo',
-  'tageslauf','wochentage','zehner','skala','achterbahn','abstand'];
+  'tageslauf','wochentage','zehner','skala','achterbahn','abstand','huegel','wochen','paarfeld','dabei'];
 // Keine Bildform gehört zwei Vorlagen, und eine Familie (Formen, die gleich
 // aussehen, `FF_FAMILIE`) trägt höchstens zwei; das Podest nur eine.
 const _formVon = {}, _famVon = {};
@@ -5929,8 +5978,9 @@ const _amb = JSON.parse(K.eval(`JSON.stringify((function(){
         if(/(^|[^\\d.,])-\\s?\\d/.test(txt)) raus.minus.push(v.key + ': ' + txt.slice(0, 60));
         // „&" gehoert in eine Tabellenzelle, nicht in einen Satz.
         if(/&/.test(txt)) raus.amp.push(v.key);
-        // Eine Zahl ueber eins bekommt das Verb im Plural.
-        if(/\\b([2-9]|\\d\\d+) (trägt|hält|liegt|steht|gewinnt|verliert|holt|ist)\\b/.test(txt))
+        // Eine Zahl ueber eins bekommt das Verb im Plural. Ein Endstand ist
+        // keine Menge: „10:7 ist das häufigste Ergebnis".
+        if(/(?<!:)\\b([2-9]|\\d\\d+) (trägt|hält|liegt|steht|gewinnt|verliert|holt|ist)\\b/.test(txt))
           raus.verb.push(v.key + ': ' + txt.slice(0, 60));
       }
     });

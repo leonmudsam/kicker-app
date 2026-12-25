@@ -2793,9 +2793,9 @@ const ok = (c, msg, det) => {
      'das Seltene im Feed traegt einen Lichtlauf in seiner Familienfarbe, nicht in Gold und nicht auf einer negativen Karte',
      glFeed.n + ' von ' + glFeed.alle + ' Karten, falsch: ' + glFeed.falsch.slice(0, 3));
   // Der Hinweis „x neue Stories" hat zwei Zeilen [§C33]: die Zahl auf einer
-  // Marke und „neue Stories", darunter die Schlagzeile der wichtigsten
-  // ungelesenen Story — Breaking, wichtig, Priorität, die neueste — mit
-  // einem Punkt in der Farbe ihrer Karte. Er hält auch bei 320 px links wie
+  // Marke und „neue Stories", darunter die Schlagzeile der neuesten Story,
+  // eine Breaking-Story der letzten sieben Tage zuerst, mit einem Punkt in
+  // der Farbe ihrer Karte. Er hält auch bei 320 px links wie
   // rechts Abstand zum Rand. Beim Erscheinen fährt zweimal Licht um seine
   // Kante, und von der Pille geht ein Ring aus; nichts läuft endlos [§C43].
   // Der erste nach dem Öffnen steht länger. Kommt die Pille, gleitet sie
@@ -2809,10 +2809,8 @@ const ok = (c, msg, det) => {
     t.querySelectorAll('.kl, .kl-schein').forEach(e => e.remove());
     K('_newsToastSchonDa = false; _newsToastZeigen(59)');
     const zeile = x.querySelector('.nh-zeile'), top = K('_newsHinweisStory()');
-    const erwartet = K(`(() => { const seen = _newsLoadSeen(), stand = _newsLesestand();
-      const g = s => (_isBreaking(s) ? 4 : 0) + (_isImportant(s) ? 2 : 0);
-      return getStoriesCache().filter(s => !_newsGelesen(s, seen, stand))
-        .sort((a, b) => g(b) - g(a) || (b.prio | 0) - (a.prio | 0) || new Date(b.when) - new Date(a.when))[0]; })()`);
+    const erwartet = K(`(() => { const alle = getStoriesCache().slice().sort((a, b) => new Date(b.when) - new Date(a.when) || (b.prio | 0) - (a.prio | 0));
+      return alle.find(s => _isBreaking(s) && Date.now() - new Date(s.when) < 7 * 864e5) || alle[0]; })()`);
     const ton = top ? (K('_isBreaking')(top) || K('_newsIstNegativ')(top) ? 'nh-rot' : K('_newsTonKlassen')(top, 'nd')) : '';
     // Die Reihenfolge des Bestands entscheidet nichts.
     K('window.__bestand = _cache._stories; _cache._stories = _cache._stories.slice().reverse()');
@@ -2825,7 +2823,7 @@ const ok = (c, msg, det) => {
     const links = t.offsetLeft + t.offsetParent.getBoundingClientRect().left;
     const out = {n:(x.querySelector('.nh-wort .num') || {}).textContent, wort:(x.querySelector('.nh-wort') || {}).textContent,
       zeile:zeile ? zeile.querySelector('span').textContent.startsWith(top.title || '') : false,
-      wichtigste:!!top && !!erwartet && top.id === erwartet.id && !!umgekehrt && umgekehrt.id === erwartet.id,
+      neueste:!!top && !!erwartet && top.id === erwartet.id && !!umgekehrt && umgekehrt.id === erwartet.id,
       ton:!!zeile && ton.split(' ').every(c => zeile.classList.contains(c)),
       punkt:zeile ? getComputedStyle(zeile.querySelector('i')).backgroundColor.replace(/\s/g, '') === 'rgb(' + getComputedStyle(zeile).getPropertyValue('--story-rgb').replace(/\s/g, '') + ')' : false,
       rand:[Math.round(links), Math.round(innerWidth - links - t.offsetWidth)],
@@ -2856,8 +2854,8 @@ const ok = (c, msg, det) => {
     return out;
   });
   const ntLebt = await toastLauf();
-  ok(ntLebt.n === '59' && ntLebt.wort === '59 neue Stories' && ntLebt.zeichen && ntLebt.zeile && ntLebt.wichtigste && ntLebt.ton && ntLebt.punkt,
-     'der Hinweis auf neue Stories trägt ein ruhiges Zeichen statt der Zahl, ohne Funken, sagt „59 neue Stories" und darunter die wichtigste ungelesene Story mit dem Punkt in ihrer Farbe', JSON.stringify(ntLebt));
+  ok(ntLebt.n === '59' && ntLebt.wort === '59 neue Stories' && ntLebt.zeichen && ntLebt.zeile && ntLebt.neueste && ntLebt.ton && ntLebt.punkt,
+     'der Hinweis auf neue Stories trägt ein ruhiges Zeichen statt der Zahl, ohne Funken, sagt „59 neue Stories" und darunter die neueste Story mit dem Punkt in ihrer Farbe', JSON.stringify(ntLebt));
   ok(ntLebt.leise && ntLebt.rufEinmal && ntLebt.zahlOben,
      'der Hinweis eskaliert nicht: eine leise Runde Licht, ein Ring der Pille, und ihre Zahl liegt über Licht und Ring', JSON.stringify(ntLebt));
   ok(ntLebt.rand[0] >= 12 && ntLebt.rand[1] >= 8, 'der Hinweis hält bei 320 px Abstand zu beiden Rändern', JSON.stringify(ntLebt.rand));
@@ -4628,6 +4626,9 @@ const ok = (c, msg, det) => {
     out.karten = [...document.querySelectorAll('#sheet .nf-liste .leb-da')].map(e => parseFloat(e.style.getPropertyValue('--leb-v')));
     await warte(450);
     out.verdeckt = endlos('#main');
+    // Das Licht kommt 280 ms nach dem Öffnen mit dem nächsten Bild; auf einem
+    // ausgelasteten Rechner war es nach den 450 ms noch nicht da.
+    for(let i = 0; i < 20 && !document.querySelector('#sheet .nf-card > .kl'); i++) await warte(50);
     const karten = [...document.querySelectorAll('#sheet .nf-card')].filter(k => k.querySelector(':scope > .kl'));
     out.feed = {licht:karten.length, story:karten.every(k => k.querySelector(':scope > .kl').matches('.kl-story.kl-innen') && !k.matches('.read')),
       imBild:karten.every(k => { const r = k.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }),

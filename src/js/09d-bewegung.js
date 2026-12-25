@@ -881,7 +881,10 @@ function _sichtLoesen(wache){
   _sichtGruppen.delete(wache);
 }
 function _bewegungBeobachten(el){
-  let wache = el;
+  // Die Teile des Einschlags hält ein Beobachter an, ihr Bild: jeder für
+  // sich hielt der Lichtring beim Hinausscrollen eher an als der Ball und
+  // blitzte danach bis zu 150 ms neben dem Einschlag auf.
+  let wache = el.closest('.szk-zunull') || el;
   while(wache && typeof SVGElement === 'function' && wache instanceof SVGElement) wache = wache.parentElement;
   if(!wache) return;
   if(!_bewegSicht) _bewegSicht = new IntersectionObserver(eintraege => eintraege.forEach(e => {
@@ -940,8 +943,25 @@ function _feedKartenSicht(liste){
   _kartenBeobachtet.forEach(k => { if(!k.isConnected){ _kartenSicht.unobserve(k); _kartenBeobachtet.delete(k); } });
   liste.querySelectorAll('.nf-card').forEach(k => {
     if(_kartenBeobachtet.has(k)) return;
-    _kartenBeobachtet.add(k); _kartenSicht.observe(k);
+    _kartenBeobachtet.add(k); _kartenSicht.observe(k); _schussBeobachten(k);
   });
+}
+// Der Kopf einer Partie zu null ist EIN Ablauf, und er beginnt, wenn man ihn
+// sieht: der Schuss wartet, bis das halbe Bild da ist, und kommt es wieder
+// herein, fliegt der Ball sofort. Er lief mit der Karte los, achtzig Pixel
+// unter dem Rand, und hielt außerhalb mitten im Takt an: wer
+// zurückscrollte, wartete gemessen 6,4 Sekunden auf den Einschlag.
+let _schussSicht = null;
+function _schussBeobachten(karte){
+  const bild = karte.querySelector('.szk-zunull');
+  if(!bild || !_bewegungDa()) return;
+  if(!_schussSicht) _schussSicht = new IntersectionObserver(eintraege => eintraege.forEach(e => {
+    const b = e.target;
+    if(!b.isConnected) return _schussSicht.unobserve(b);
+    if(e.intersectionRatio >= .5) b.classList.remove('schuss-wartet', 'schuss-weg');
+    else if(!e.isIntersecting && !b.classList.contains('schuss-wartet')){ b.classList.add('schuss-weg'); b.style.setProperty('--ab', '.1s'); }
+  }), {threshold:[0, .5]});
+  bild.classList.add('schuss-wartet'); _schussSicht.observe(bild);
 }
 // Ein Licht endet, wenn seine Karte das Bild verlässt — etwa weil das leise
 // Licht beim Scrollen begann. Was in einem Blatt, einem Fenster oder dem

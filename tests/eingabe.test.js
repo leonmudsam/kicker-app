@@ -80,7 +80,11 @@ const ok=(c,msg)=>{checks++;if(!c)fails++;console.log((c?'  ok  ':'  ✗   ')+ms
     ok(await K(`document.querySelector('[data-combolist="A1"]').classList.contains('show')`),'Alter Blur-Timer schließt keine sofort wieder fokussierte Vorschlagsliste');
     await K(`window.__combo.onfocus();window.__pick=document.querySelector('[data-combolist="A1"] [data-pick]').dataset.pick;0;`);
     await page.locator('[data-combolist="A1"] [data-pick]').first().click();
-    ok(await K('M.A1===window.__pick && document.activeElement===window.__combo'),'Pointer-Auswahl übernimmt den Spieler ohne die Eingabetastatur durch Fokusverlust zu schließen');
+    ok(await K('M.A1===window.__pick && document.activeElement!==window.__combo'),'Stehen alle vier, übernimmt die Pointer-Auswahl den Spieler und schließt die Tastatur');
+    await K(`M.A2='';plaetzeZeigen('A');window.__combo.focus();window.__pick=document.querySelector('[data-combolist="A1"] [data-pick]').dataset.pick;0;`);
+    await page.locator('[data-combolist="A1"] [data-pick]').first().click();
+    ok(await K(`M.A1===window.__pick && document.activeElement===document.querySelector('[data-combo="A2"]') && document.querySelector('[data-combolist="A2"]').classList.contains('show')`),'Ist noch ein Platz frei, geht es nach der Auswahl dort weiter, ohne dass die Tastatur zuklappt');
+    await K(`document.activeElement.blur();0;`);
     // Wer schon in der Partie steht, ist kein Tippfehler: dort stand
     // „Kein Treffer", als gäbe es den Namen nicht.
     const vergeben=await K(`(()=>{const b2=document.querySelector('[data-combo="B2"]'),n=pname(M.A1);

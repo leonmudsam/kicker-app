@@ -50,7 +50,7 @@ function _tagRing(d){
 }
 const SP_TAG_ART = [_tagWeg, _tagSaeulen, _tagRing];
 function _spTagBild(d){
-  return d && d.partien.length ? _szMitTitel(SP_TAG_ART[(d.nr || 0) % SP_TAG_ART.length](d), ['Elo an diesem Tag', 'Partie für Partie']) : '';
+  return d && d.partien.length ? _szMitTitel(SP_TAG_ART[(d.nr || 0) % SP_TAG_ART.length](d), ['Elo an diesem Tag']) : '';
 }
 
 // ── Die Ehrung ───────────────────────────────────────────────────────
@@ -94,7 +94,7 @@ function _ehVorn(vorn, rest){
     + (rest ? _szT(X(l.length), Y(l.length) + 7, 18, '+' + rest, 'var(--muted)', 'middle') : ''),
     [[e.pid, 64, 42, 80, 'ins']].concat(l.map((x, i) => [x.pid, X(i), Y(i), gr, 'ins'])));
 }
-function _ehrungKompaktBild(vorn, rest, nr){ return _szMitTitel(nr % 2 === 1 && vorn.length > 1 ? _ehVorn(vorn, rest) : _ehStapel(vorn, rest), ['Prestige', 'durch Auszeichnungen']); }
+function _ehrungKompaktBild(vorn, rest, nr){ return _szMitTitel(nr % 2 === 1 && vorn.length > 1 ? _ehVorn(vorn, rest) : _ehStapel(vorn, rest), ['Prestige']); }
 
 // ── Die Ewige Tafel ──────────────────────────────────────────────────
 // Oben, was sich änderte, unten, was es an Prestige bewegte.
@@ -171,5 +171,5 @@ function _tafelBilanz(s){
     g.push([x.pid, px, p ? y0 - k - gr / 2 - 5 : y0 + k + gr / 2 + 5, gr, p ? 'ring' : 'aus']);
     return `<rect class="sz-hoch${p ? '' : ' um'}" style="--i:${i}" x="${_sz1(px - w / 2)}" y="${_sz1(p ? y0 - k : y0)}" width="${_sz1(w)}" height="${_sz1(k)}" rx="3" fill="var(--${p ? 'gold' : 'red'})"${p ? '' : ' opacity=".8"'}/>`
       + _szT(px, p ? y0 + (eng ? 16 : 17) : y0 - (eng ? 7 : 20), eng ? 12.5 : 15, _spVz(x.d), p ? 'var(--gold)' : 'var(--red)', 'middle') + (eng ? '' : `<text class="sz-m" x="${_sz1(px)}" y="${_sz1(p ? y0 + 31 : y0 - 7)}" text-anchor="middle">${esc(_spName(x.pid))}</text>`); }).join('');
-  return _szMitTitel(_szene('bilanz', Math.round(h), `<path d="M${-SZ_RAND} ${_sz1(y0)}H${360 + SZ_RAND}" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/>` + svg, g), ['Prestige', 'durch die Ewige Tafel']);
+  return _szMitTitel(_szene('bilanz', Math.round(h), `<path d="M${-SZ_RAND} ${_sz1(y0)}H${360 + SZ_RAND}" stroke="#fff" stroke-opacity=".14" stroke-width="1.4"/>` + svg, g), ['Prestige']);
 }

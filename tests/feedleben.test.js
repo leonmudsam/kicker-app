@@ -155,7 +155,7 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
             const bei=t=>{ a.currentTime=d.delay+d.duration*t; return q(ball); },start=bei(.001),tr=q(w.querySelector('.sz-treffer')),mitte=x=>(x.left+x.right)/2;
             if(k==='links'?mitte(start)>tor.left+4:mitte(start)<tor.right-4) f.push('er kommt nicht von den Siegern');
             for(let i=1;i<=200;i++){ const b=bei(i/200*.98),kreis=x=>Math.hypot((x.left+x.right-b.left-b.right)/2,(x.top+x.bottom-b.top-b.bottom)/2)<(x.width+b.width)/2; if(g.some(kreis)) f.push('Ball im Gesicht'); }
-            const schlag=bei(.056); if(Math.abs(mitte(schlag)-mitte(tr))>8||!drin(schlag)) f.push('Einschlag neben dem Ball');
+            const schlag=bei(.04); if(Math.abs(mitte(schlag)-mitte(tr))>8||!drin(schlag)) f.push('Einschlag neben dem Ball');
             const ruht=bei(.6); if(!drin(ruht)||lose.some(x=>Math.hypot(mitte(x)-mitte(ruht),x.bottom-ruht.bottom)<ruht.width*.9)||Math.abs(ruht.bottom-Math.max(...lose.map(x=>x.bottom)))>3) f.push('er liegt nicht bei den anderen');
             // Der bewegte Ball sieht aus wie die übrigen: genau passend gezeichnet, schnitt ihn der gerundete Rand an.
             const kr=q(ball.querySelector('circle')),bild=q(ball.querySelector('svg')); if(kr.left-bild.left<2||bild.bottom-kr.bottom<2||Math.abs(kr.width-lose[0].width)>.5||Math.abs(kr.width-kr.height)>.1) f.push('der Ball ist angeschnitten');
@@ -188,7 +188,34 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
       ok(!r.revanche.length,`Die Revanche ist ein Pendel: je Tor Vorsprung ein Strich, vom letzten Mal herüber zu den Siegern, beide Ergebnisse klein und frei (${r.revanche.join(', ')||'drei Fälle, zwei Breiten'})`);
     }finally{await browser.close();}
   };
-  await Promise.all([lebt(),pfeil(),ruhig(),raender(),bilder()]);
+  // Der Kopf einer Partie zu null beginnt, wenn man ihn sieht [§C43]. Er lief
+  // achtzig Pixel unter dem Bildrand los und hielt außerhalb mitten im Takt an:
+  // wer zurückscrollte, wartete gut sechs Sekunden auf den Einschlag. Gemessen
+  // in einer Liste, die scrollt, mit den Beobachtern der App.
+  const schuss=async()=>{
+    const {browser,page,K}=await createHarness({vorApp,kontext:{viewport:{width:390,height:844}}});
+    try{
+      await K(`(()=>{const p=players.filter(ligaAktiv).map(x=>x.id),leer='<div style="height:1400px"></div>';
+        document.body.insertAdjacentHTML('beforeend','<div id="schussProbe" style="position:fixed;inset:0;overflow:auto;z-index:99999;background:#000"><div class="nf-liste sicht">'+leer+'<div class="nf-card nf-s-spiel" style="content-visibility:visible">'+_skBild('zunull',{aw:true,A:[p[0],p[1]],B:[p[2],p[3]],hoch:10,tief:0})+'</div>'+leer+'</div></div>');
+        _feedKartenSicht(document.querySelector('#schussProbe .nf-liste')); return 0;})()`);
+      const r=await page.evaluate(async()=>{
+        const sc=document.getElementById('schussProbe'),b=sc.querySelector('.szk-zunull'),warte=ms=>new Promise(f=>setTimeout(f,ms)),bild=()=>new Promise(requestAnimationFrame);
+        const an=(s,n)=>{ const e=b.querySelector(s); return e&&e.getAnimations({subtree:true}).find(a=>!n||a.animationName===n); },o={};
+        const zu=t=>{ sc.scrollTop+=b.getBoundingClientRect().top-t; },H=innerHeight,h=b.getBoundingClientRect().height;
+        // Ein Drittel ist da: die Gesichter kommen, der Schuss wartet.
+        zu(H-h*.33); await warte(1000); let ball=an('.sz-ball','ruheBall'); o.wartet=!!ball&&ball.playState==='paused'&&!(ball.currentTime>0)&&getComputedStyle(b.querySelector('.sz-ziel')).opacity==='0'; o.gesichter=[...b.querySelectorAll('.sz-g')].every(g=>+getComputedStyle(g).opacity>.5);
+        // Der Einschlag: `ruheTreffer` leuchtet auf. Wie lange nach dem halben Bild?
+        const bis=async()=>{ const t0=performance.now(); let stand=null; for(;;){ await bild(); const t=performance.now()-t0,d=+getComputedStyle(b.querySelector('.sz-treffer')).opacity,s=+getComputedStyle(b.querySelector('.sz-ziel')).opacity; if(stand==null&&s>.5) stand=t; if(d>.3||t>3000) return {t:Math.round(t),stand:stand==null?null:Math.round(stand)}; } };
+        zu(300); o.erst=await bis(); await warte(1400);
+        zu(H+900); await warte(700); o.weg=!an('.sz-ball','ruheBall'); zu(300); o.zurueck=await bis();
+        // Ring, Schatten und Stand zeigen denselben Augenblick wie der Ball, auch nach einer Pause außerhalb.
+        ball=an('.sz-ball','ruheBall'); o.takt=['.sz-treffer','.sz-schatten','.sz-ziel > svg'].every(s=>{ const a=an(s); return a&&ball&&Math.abs(a.currentTime-ball.currentTime)<20; });
+        document.getElementById('schussProbe').remove(); return o; });
+      ok(r.wartet&&r.gesichter,`Zu null: solange nur ein Drittel des Bilds da ist, stehen die Gesichter schon, und der Schuss wartet (${JSON.stringify([r.wartet,r.gesichter])})`);
+      ok(r.erst.t<900&&r.zurueck.t<700&&r.weg&&r.takt&&r.erst.stand!=null&&Math.abs(r.erst.stand-r.erst.t)<180,`Der Ball schlägt gleich nach dem Hereinscrollen ein, auch beim Zurückscrollen, und der Stand kommt mit ihm (${JSON.stringify([r.erst,r.zurueck,r.weg,r.takt])})`);
+    }finally{await browser.close();}
+  };
+  await Promise.all([lebt(),pfeil(),ruhig(),raender(),bilder(),schuss()]);
   console.log(fails?`${fails} von ${checks} CHECKS FEHLGESCHLAGEN`:`ALLE ${checks} CHECKS BESTANDEN`);
   if(fails)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1;});

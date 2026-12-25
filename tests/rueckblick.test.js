@@ -212,6 +212,30 @@ const ok = (c, msg, mehr) => { checks++; if(!c) fails++; console.log((c ? '  ok 
         else if(s.title.includes(t)) f.push('sagt dasselbe wie die Schlagzeile: ' + t); });
       return {n, arten:keys.size, f:[...new Set(f)].slice(0, 6)}; })()`);
     ok(fuss.n > (PADEL ? 9 : 20) && fuss.arten > 20 && !fuss.f.length, 'Über jedem Fuß steht, was er zeigt, auch bei einer gespeicherten Karte', JSON.stringify(fuss));
+    // ── Rechts steht nur, was man im Bild nicht sieht ──────────────────
+    // „letztes Duell und dieses" stand über „vor 4 Monaten" und „jetzt",
+    // „jüngste Partie rechts" über einer Reihe, die rechts hell endet.
+    const rechts = await J(`(() => { const f = [], a = players[0].id, b = players[1].id, st = {kippt:'Siege', nerven:'Siege und Niederlagen', premiere:'erster gemeinsamer Sieg'};
+      const d = {pid:a, A:a, B:b, w:a, l:b, opfer:a, mit:b, wer:a, id:a, n:7, laenge:5, eig:9, liga:12, alt:299, sid:'2026-06', verlauf:[0, 5, 9], folge:[true], ab:true, ids:[a, b], traeger:[a], zeiten:[600, 700], ladder:[], werte:[]};
+      const r = k => (SP_FUSS_TITEL[k](d) || [])[1] || '';
+      ['revanche', 'rang', 'ueberholt', 'riss', 'duoserie', 'gegner', 'woche', 'partner', 'chemie', 'verteilung', 'rolle', 'marken', 'zaehlwerk'].forEach(k => { let t = ''; try { t = r(k); } catch(e){ t = String(e); } if(t) f.push(k + ' sagt noch „' + t + '“'); });
+      Object.entries(st).forEach(([k, t]) => { if(r(k) !== t) f.push(k + ' ohne „' + t + '“: ' + r(k)); });
+      if(!/12/.test(r('serie'))) f.push('serie ohne Rekord'); if(!/299/.test(r('hoch'))) f.push('hoch ohne Vorwert');
+      _buildStories().concat(_cache._stories || []).forEach(s => { const h = document.createElement('div'); try { h.innerHTML = _newsCardHtmlM2(s, false, false, ''); } catch(e){ return; }
+        h.querySelectorAll('.sz-ti > span').forEach(t => { if(/rechts$|^letzte|nach dies|bisher|für (Partie|Satz)$|^durch /.test(t.textContent)) f.push('Karte: ' + t.textContent); }); });
+      return [...new Set(f)].slice(0, 8); })()`);
+    ok(!rechts.length, 'Rechts über einem Fuß steht nur, was das Bild nicht zeigt', JSON.stringify(rechts));
+    // ── Die Stange trägt die Zahlen ────────────────────────────────────
+    // Unter „Ein Tor Unterschied“ lagen hinter den Gesichtern zwei leere, schräge
+    // Striche, und niemand wusste, was sie zeigen. Jetzt hängen Siege und
+    // Niederlagen an ihren Enden, und sie neigt sich zur größeren Zahl.
+    const stange = await J(`(() => { const [a, b] = players.filter(p => !p.hidden).slice(0, 2).map(p => p.id), d = document.createElement('div'), f = [];
+      d.innerHTML = _spOccasionBild({key:'nerven', data:{zeilen:[{id:a, w:3, l:9}, {id:b, w:128, l:31}]}});
+      const st = [...d.querySelectorAll('.sz-stange')]; if(st.length !== 2) return ['Stangen: ' + st.length];
+      [[3, 9], [128, 31]].forEach((z, i) => { const t = [...st[i].querySelectorAll('text')], r = [...st[i].querySelectorAll('rect')], y = r.map(x => +x.getAttribute('y'));
+        if(t.map(x => x.textContent).join() !== z.join()) f.push('Zahlen: ' + t.map(x => x.textContent)); if(r.length !== 2 || r[0].getAttribute('fill') === r[1].getAttribute('fill')) f.push('Siege und Niederlagen sehen gleich aus');
+        if(z[0] > z[1] ? y[0] <= y[1] : y[0] >= y[1]) f.push('neigt sich zur kleineren Zahl: ' + z); }); return f; })()`);
+    ok(!stange.length, 'Unter knappen Ergebnissen hängen Siege und Niederlagen an der Stange, und sie neigt sich zur größeren Zahl', JSON.stringify(stange));
     // ── Kein Fuß lässt raten, um wen es geht und was eine Zahl zählt ────
     // Unter „Henry holt den 8. Sieg" stand „+85" ohne Namen und Einheit, von
     // zehn Säulen war eine beschriftet, und „82 %" sagte nicht, aus wie vielen.

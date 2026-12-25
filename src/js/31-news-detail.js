@@ -2119,6 +2119,25 @@ function _ndFaktBlatt(s){
     abstand:(b, ab) => ab('Rückstand auf den Führenden', (b.mon || []).slice().reverse().map(x =>
         zeile(String(seasonLabel(x[0])), `${x[1]} und ${x[2]} Elo`, null, 'Zweiter und Dritter')).join(''))
       + fuss([{label:'Zur Rangliste', ic:'chartBar', attr:'data-ffziel="ranking:saison"', prim:true}, profil((b.hl || [])[0])]),
+    // Die Grundfragen: die Zahlen hinter Kurve, Kalender und Feldern, die
+    // das Bild ohne Ziffern zeigt.
+    huegel:(b, ab) => ab('Partien je Ergebnis', (b.e || []).filter(x => x[1]).slice().sort((x, y) => y[1] - x[1])
+        .map(x => zeile(String(x[0]), String(x[1]))).join(''))
+      + fuss([{label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"', prim:true}]),
+    wochen:(b, ab) => ab('Nach Wochentag', ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].map((t, i) => {
+        const v = (b.v || []).filter((x, k) => x && ((b.w | 0) + k) % 7 === i), n = v.reduce((x, y) => x + y, 0);
+        return v.length ? zeile(t, `${n} ${n === 1 ? 'Partie' : 'Partien'}`, null, v.length === 1 ? 'an einem Spieltag' : `an ${v.length} Spieltagen`) : ''; }).join(''))
+      + fuss([{label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"', prim:true}]),
+    paarfeld:(b, ab) => { const l = []; let k = 0;
+      (b.p || []).forEach((x, i) => { for(let j = 0; j < i; j++) l.push([x, b.p[j], (b.v || [])[k++] | 0]); });
+      const paar = ([x, y, n]) => pm[x] && pm[y] ? zeile(`${pm[x].name} und ${pm[y].name}`, n ? `${n} ${n === 1 ? 'Partie' : 'Partien'}` : 'noch nie') : '';
+      const leer = l.filter(x => !x[2]);
+      return ab('Am häufigsten zusammen', l.filter(x => x[2]).sort((x, y) => y[2] - x[2]).slice(0, 5).map(paar).join(''))
+        + ab('Noch nie zusammen', leer.length ? `<div class="nd-desc nd-ff-erkl">${esc(leer.filter(x => pm[x[0]] && pm[x[1]]).map(x => `${pm[x[0]].name} und ${pm[x[1]].name}`).join(', '))}</div>` : '')
+        + fuss([{label:'Zu allen Duos', ic:'users', attr:'data-ffziel="teams:netz"', prim:true}]); },
+    dabei:(b, ab) => ab('Dabei an den Spieltagen', (b.r || []).filter(x => pm[x[0]]).map(x =>
+        zeile(pm[x[0]].name, `${x[1].reduce((s, w) => s + w, 0)} von ${x[1].length}`, x[0])).join(''))
+      + fuss([prim(profil(((b.r || [])[0] || [])[0])), {label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"'}]),
     // Die Fragen der Laufbahn: woher das Prestige kam und der Weg durch
     // die Leiter führen in die Laufbahn, das Tempo ins Profil. Ihre Mitte
     // bleibt die jeder Frage ohne eigene Zahlen (`ohneFrage`): ein Eintrag
@@ -2140,7 +2159,7 @@ function _ndFaktBlatt(s){
     const b = d.bild || {};
     let mitte = '';
     if(d.type === 'dry_spell') mitte = ab('Die letzte Partie', d.lastMatchId ? _newsBlattErgebnis(d.lastMatchId) : '');
-    else if(b.f === 'duell' && pm[b.a] && pm[b.b]) mitte = ab('Jede Begegnung', h2hBegegnungenHtml(b.a, b.b));
+    else if(b.f === 'duell' && pm[b.a] && pm[b.b]) mitte = FF_FRAGEN.rivale(b, ab);
     // Die Halbzeit: die Spitze des Monats und seine Chroniken, so wie sie
     // am Tag der Karte standen — nicht die Partien des Tabellenführers.
     else if(b.f === 'halbzeit') mitte = ab('Die Spitze des Monats', (b.tab || []).some(x => pm[x[0]])

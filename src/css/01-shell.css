@@ -1,9 +1,9 @@
   /* ============ [§C1] APP SHELL ============ */
-  /* Unten so viel Platz, wie die Tastatur hoch ist (--tastatur,
-     _sheetTastatur): ein Feld am Ende der Seite ließ sich sonst nicht über
-     sie schieben, weil die Seite dort zu Ende war [§C27]. */
+  /* Platz für die Tastatur bekommt die Seite nur, wenn ein Feld an ihrem
+     Ende ihn braucht (_seitePlatz) [§C27]. Er wuchs vorher mit jedem Schritt
+     der Tastatur, und beim Zuklappen sprang die Seite zurück. */
   #app{position:relative;z-index:1;max-width:520px;margin:0 auto;
-    padding-bottom:calc(160px + var(--safe-bot) + var(--tastatur,0px));min-height:100vh}
+    padding-bottom:calc(160px + var(--safe-bot));min-height:100vh}
 
   /* top app bar */
   .appbar{

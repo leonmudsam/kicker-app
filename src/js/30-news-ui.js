@@ -185,30 +185,34 @@ function _isSheetActive(){
 // Erscheinen aufspringt, zweimal kippt und funkelt und dann still steht
 // [§C43] — die Zahl stand vorher allein auf der Marke, und „neue Stories"
 // daneben las sich als zweiter Satz.
-// darunter leise die Schlagzeile der wichtigsten ungelesenen Story mit einem
-// Punkt in der Farbe ihrer Karte. Vorher stand er in einer Zeile mit
+// darunter leise die Schlagzeile der neuesten Story mit einem Punkt in der
+// Farbe ihrer Karte. Vorher stand er in einer Zeile mit
 // Zeichen und Lichtlauf alle vier Sekunden; ein Entwurf danach trug einen
 // Strich je Story, Gesichter, Rubrik und eine ablaufende Linie — zu viel für
-// wenige Sekunden. Die wichtigste wählt die Ordnung des Feeds: Breaking,
-// dann wichtig, dann Priorität, dann die neueste — nie ein Name. Breaking
-// und die negative Richtung sind rot [§C25].
+// wenige Sekunden. Breaking und die negative Richtung sind rot [§C25].
+// Genannt wird das Neueste: die neueste Breaking-Story, wenn sie jünger als
+// sieben Tage ist, sonst die oberste des Feeds. Ist die schon gelesen, gibt
+// es nichts Neues zu melden, und der Hinweis bleibt weg; was darunter noch
+// ungelesen ist, zählt die Pille. Vorher entschied unter allem Ungelesenen
+// das Gewicht und das Alter zuletzt: eine Story von vor zwei Wochen stand
+// unter „neue Stories“, sobald sie wichtiger war als die von heute.
 function _newsHinweisStory(){
-  const seen = _newsLoadSeen(), stand = _newsLesestand();
-  const gewicht = s => (_isBreaking(s) ? 4 : 0) + (_isImportant(s) ? 2 : 0);
-  const vor = (a, b) => gewicht(a) - gewicht(b) || (a.prio | 0) - (b.prio | 0) || new Date(a.when) - new Date(b.when);
-  let top = null;
-  for(const s of getStoriesCache()) if(!_newsGelesen(s, seen, stand) && (!top || vor(s, top) > 0)) top = s;
-  return top;
+  const seen = _newsLoadSeen(), stand = _newsLesestand(), ab = Date.now() - NEWS_HINWEIS_BREAKING_MS;
+  const vorn = (a, b) => !a || _storyFolge(b, a) < 0 ? b : a;
+  let neu = null, breaking = null;
+  for(const s of getStoriesCache()){
+    neu = vorn(neu, s);
+    if(_isBreaking(s) && new Date(s.when).getTime() > ab) breaking = vorn(breaking, s);
+  }
+  return [breaking, neu].find(s => s && !_newsGelesen(s, seen, stand)) || null;
 }
-function _newsToastFuellen(txt, n){
-  const top = _newsHinweisStory();
-  const ton = top ? (_isBreaking(top) || _newsIstNegativ(top) ? 'nh-rot' : _newsTonKlassen(top, 'nd')) : '';
+function _newsToastFuellen(txt, n, top){
+  const ton = _isBreaking(top) || _newsIstNegativ(top) ? 'nh-rot' : _newsTonKlassen(top, 'nd');
   txt.innerHTML = `<span class="nh"><span class="nh-ic" aria-hidden="true">`
     + `<svg class="nh-blatt" viewBox="0 0 24 24">${icPfad('newspaper')}</svg>`
     + `</span><span class="nh-text">`
     + `<b class="nh-wort"><span class="num">${n > 99 ? '99+' : n}</span> ${n === 1 ? 'neue Story' : 'neue Stories'}</b>`
-    + (top ? `<span class="nh-zeile ${ton}"><i></i><span>${esc(top.title || '')}</span></span>` : '')
-    + '</span></span>';
+    + `<span class="nh-zeile ${ton}"><i></i><span>${esc(top.title || '')}</span></span></span></span>`;
 }
 // Zeigen, von wo auch immer: aus `_maybeShowNewsToast` oder nachgeholt nach
 // einem Blatt. Der erste Hinweis nach dem Öffnen steht länger.
@@ -216,8 +220,9 @@ let _newsToastSchonDa = false;
 function _newsToastZeigen(n){
   const toast = document.getElementById('newsToast');
   const txt = document.getElementById('newsToastTxt');
-  if(!toast || !txt) return;
-  _newsToastFuellen(txt, n);
+  const top = _newsHinweisStory();
+  if(!toast || !txt || !top) return;
+  _newsToastFuellen(txt, n, top);
   _positionNewsToast();
   toast.classList.add('visible');
   // Reflow erzwingen, damit die Transition anläuft.
@@ -406,12 +411,6 @@ function _isBreaking(s){
       return false;
   }
 }
-// Was beim Hinweis auf neue Stories vorgeht.
-function _isImportant(s){
-  const d = (s && s.dataRef) || {};
-  return _isBreaking(s) || (s && s.cat === 'highlight') || d.rarity === 'legendary' || d.rarity === 'rare';
-}
-
 // ─── Wer kommt in der Geschichte vor? ────────────────────────────────
 // Die Spieler-IDs liegen je nach Typ in verschiedenen Feldern — historisch
 // gewachsen, und persistierte Rows aus alten Versionen tragen die alten

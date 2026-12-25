@@ -262,7 +262,7 @@
     :root .score-board{padding-inline:10px;gap:6px}
     :root .stepper{gap:4px}
     :root .stepper button{width:32px;height:32px}
-    :root .stepper .sval{width:38px;font-size:26px}
+    :root .stepper :is(.sval,.sval-input){width:38px;font-size:26px}
     :root .blatt-kopf h3{font-size:19px} :root .blatt-kopf .zk.g{--z:42px} :root .nd-title{font-size:17px;hyphens:auto} :root .nd-head{gap:10px}
     :root .aw-t-kopf{gap:6px} :root .aw-t-kopf .zk{--z:24px} :root .aw-t-lbl.lang{font-size:11.5px} :root .aw-t-lbl.sehrlang{letter-spacing:-.04em}
     :root .wk-hl{padding-inline:9px} :root .wk-hl-label{letter-spacing:-.04em}

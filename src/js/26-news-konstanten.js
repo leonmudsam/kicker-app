@@ -100,6 +100,8 @@ const NEWS_TOAST_COOLDOWN_MS = 6 * 60 * 60 * 1000; // 6h zwischen identischen To
 // war der Hinweis oft schon fort, bevor der Blick nach oben ging.
 const NEWS_TOAST_MS = 4000;
 const NEWS_TOAST_START_MS = 7000;
+// So lange geht eine Breaking-Story im Hinweis der neuesten Story vor.
+const NEWS_HINWEIS_BREAKING_MS = 7 * 864e5;
 
 // Generator-Limits — Schutz gegen zu viele Stories pro Typ
 // Ab so vielen Tagen ohne Partie meldet sich die Pause. Drei Tage sind ein
@@ -572,8 +574,9 @@ const AMBIENT_RUBRIK_COOLDOWN_DAYS = 2;
 // TYPEN — bei einem dominanten Spieler zeigen aber viele VERSCHIEDENE
 // Superlative (Sturm-Chef, Elo-Leader, Torschützenkönig …) auf denselben Kopf,
 // sodass tagelang derselbe Name erscheint. Ein zuletzt gefeierter Spieler wird
-// darum für dieses Fenster gemieden (Notnagel-Pass erlaubt ihn nur, wenn sonst
-// kein Template Daten liefert) → echte Namens-Rotation.
+// darum für dieses Fenster gemieden (der letzte Durchgang
+// lockert das, wenn sonst nichts Daten liefert; wer auf der Karte direkt davor
+// stand, bleibt auch dort gesperrt: `personZu` in 28-news-ambient.js) → echte Namens-Rotation.
 const AMBIENT_PLAYER_COOLDOWN_DAYS = 2;
 // Derselbe Fun Fact über dieselbe Person höchstens einmal im Monat. Der
 // Typ-Cooldown (7 Tage) und der Spieler-Cooldown (2 Tage) verhindern diese

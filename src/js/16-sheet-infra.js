@@ -298,47 +298,139 @@ function buehneHtml(m, o){
     o.zeile ? `<div class="buehne-zeile num">${esc(o.zeile)}</div>` : ''}</div>`;
 }
 
-// ── Das Blatt über der Tastatur ──────────────────────────────────────
-// Ein Blatt steht unten fest; geht auf dem Telefon die Tastatur auf, liegt
-// sie über seinem unteren Teil, und das Namensfeld eines neuen Spielers war
-// nicht zu sehen. Die Höhe der Tastatur ist der Teil des Fensters, den der
-// sichtbare Ausschnitt (visualViewport) nicht mehr zeigt; das Blatt rückt um
-// genau sie nach oben. Unter 80 px ist es keine Tastatur, sondern die
-// Adressleiste, die ein- und ausfährt.
+// ── Die Tastatur ─────────────────────────────────────────────────────
+// Auf dem Telefon legt sie sich über den unteren Teil des Fensters; was sie
+// verdeckt, zeigt der sichtbare Ausschnitt (visualViewport) nicht mehr. Unter
+// 80 px ist es keine Tastatur, sondern die Adressleiste, die ein- und
+// ausfährt. Ein Blatt und eine Frage (`.dlg-bg`) rücken um ihre Höhe nach
+// oben, sonst läge das Namensfeld eines neuen Spielers darunter. Die Höhe
+// steht deshalb an genau diesen Elementen (`--tastatur`) und nicht am
+// Wurzelknoten: dort rechnete jede Änderung den Stil der ganzen Seite neu,
+// die Seite wurde während der Fahrt der Tastatur in jedem Schritt höher, und
+// das geschlossene Blatt fuhr als leerer Balken hinter ihr mit nach oben.
+let _tastaturHoch = 0, _tastaturMerk = 0, _tastaturKommt = false;
 function _sheetTastatur(){
   const vv = window.visualViewport; if(!vv) return;
-  const h = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-  document.documentElement.style.setProperty('--tastatur', (h > 80 ? Math.round(h) : 0) + 'px');
+  const zu = window.innerHeight - vv.height, hoch = zu > 80 ? Math.round(zu) : 0;
+  if(hoch) _tastaturMerk = hoch;
+  if(!!hoch !== !!_tastaturHoch) document.getElementById('botnav').classList.toggle('tippt', !!hoch);
+  _tastaturHoch = hoch;
+  const wert = (hoch ? Math.max(0, Math.round(zu - vv.offsetTop)) : 0) + 'px';
+  document.querySelectorAll('#sheet, .dlg-bg').forEach(e => {
+    if((e.style.getPropertyValue('--tastatur') || '0px') !== wert) e.style.setProperty('--tastatur', wert);
+  });
 }
 if(window.visualViewport){
-  window.visualViewport.addEventListener('resize', () => { _sheetTastatur(); _feldSichtbar(); });
+  // Nachgesehen wird nur, wenn sich die Tastatur selbst ändert: fährt die
+  // Adressleiste ein, während jemand scrollt, bleibt die Seite in seiner Hand.
+  window.visualViewport.addEventListener('resize', () => {
+    const vor = _tastaturHoch; _sheetTastatur(); if(vor !== _tastaturHoch) _feldPlanen(140);
+  });
   window.visualViewport.addEventListener('scroll', _sheetTastatur);
 }
 // ── Jedes Textfeld über der Tastatur [§C27] ─────────────────────────
 // Das Blatt rückt hoch (oben), aber ein Feld auf der Seite selbst oder tief
 // in einem langen Blatt lag trotzdem unter der Tastatur oder hinter der
 // Leiste oben: der Browser schiebt nur so weit, dass der Cursor irgendwo im
-// Fenster steht, und auf dem iPhone zählt der Teil unter der Tastatur noch
-// zum Fenster. Sobald die Tastatur steht, holt `_feldSichtbar` das Feld in
-// den sichtbaren Ausschnitt (visualViewport): unter die Leiste, über die
-// Tastatur, ein Feld mit Vorschlagsliste (`.combo`) nach oben, damit die
-// Liste darunter Platz hat. Geschoben wird der Behälter, der scrollt — das
-// Blatt oder die Seite.
+// Fenster steht. `_feldSichtbar` holt das Feld in den Teil, den man sieht,
+// und lässt es stehen, wenn es dort schon steht.
+// Geschoben wird höchstens einmal je Feld: auf der Seite mit der Tastatur
+// zusammen, nach ihrer letzten Höhe (`_tastaturMerk`), sonst, wenn sie steht.
+// Vorher fuhr die Seite bei jedem Schritt der Tastatur neu an und beim
+// Wechsel zwischen zwei Feldern noch einmal: beim Aufstellen rutschte sie bei
+// jedem Spieler ein Stück.
 const _FELD_TEXT = /^(text|search|password|email|number|tel|url)$/;
-function _feldSichtbar(sofort){
-  const el = document.activeElement, vv = window.visualViewport;
-  if(!el || !vv || !(el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && _FELD_TEXT.test(el.type || 'text')))) return;
-  const blatt = el.closest('#sheet');
-  if(el.closest('.dlg-bg')) return;
-  const r = el.getBoundingClientRect();
-  const oben = vv.offsetTop + (blatt ? 12 : 84), unten = vv.offsetTop + vv.height - 16;
-  if(r.top >= oben && r.bottom <= unten) return;
-  const ziel = el.closest('.combo') ? oben + 8 : Math.max(oben, (oben + unten - r.height) / 2);
-  const d = Math.round(r.top - ziel), wie = sofort ? 'auto' : 'smooth';
-  if(blatt) blatt.scrollBy({top:d, behavior:wie}); else window.scrollBy({top:d, behavior:wie});
+function _textfeld(){
+  const el = document.activeElement;
+  return el && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && _FELD_TEXT.test(el.type || 'text'))) ? el : null;
 }
+// Wohin die Seite gerade fährt. Wer währenddessen misst, rechnet mit dem
+// Ziel, nicht mit dem Stand mitten in der Fahrt.
+let _seiteZiel = null;
+const _seiteRest = () => _seiteZiel == null ? 0 : _seiteZiel - window.scrollY;
+// Der Teil, den man sieht: unter der Leiste oben, über der Tastatur — auch
+// über der, die gerade erst kommt.
+function _sichtbereich(){
+  const vv = window.visualViewport || {height:window.innerHeight, offsetTop:0}, leiste = document.querySelector('.appbar');
+  const hoch = _tastaturKommt && !_tastaturHoch ? window.innerHeight - (_tastaturMerk || Math.round(window.innerHeight * .47)) : vv.height;
+  return {oben:Math.max(vv.offsetTop, leiste ? leiste.getBoundingClientRect().bottom : 0) + 8, unten:vv.offsetTop + hoch - 8};
+}
+// Beim Aufstellen steht die ganze Aufstellung an einem Platz, solange die
+// Tastatur offen ist: alle vier Felder zwischen der Leiste und ihr, dann
+// verschiebt kein Feld die Seite mehr. Ist das Telefon zu klein dafür, stehen
+// die beiden Felder des Teams oben, in dem man gerade ist.
+function _aufstellungSchub(el, oben, unten){
+  const bau = el.closest('.builder'), felder = [...bau.querySelectorAll('[data-combo]')].map(f => f.getBoundingClientRect());
+  const top = bau.getBoundingClientRect().top, erst = felder[0].top, letzt = felder[felder.length - 1].bottom;
+  const passt = letzt - erst <= unten - oben;
+  if(!passt) return el.closest('.team-block').querySelector('[data-combo]').getBoundingClientRect().top - oben;
+  return Math.max(top - oben, letzt - unten);
+}
+function _feldSichtbar(sofort){
+  const el = _textfeld(); if(!el || !window.visualViewport || el.closest('.dlg-bg')) return;
+  // „Sofort“ wartet auch nicht auf eine Fahrt, die schon läuft.
+  if(sofort && _seiteZiel != null){ window.scrollTo({top:_seiteZiel, behavior:'instant'}); _seiteZiel = null; }
+  const blatt = el.closest('#sheet'), rest = blatt ? 0 : _seiteRest(), r = el.getBoundingClientRect();
+  const {oben, unten} = blatt ? {oben:visualViewport.offsetTop + 12, unten:visualViewport.offsetTop + visualViewport.height - 16} : _sichtbereich();
+  const steht = r.top - rest >= oben && r.bottom - rest <= unten, aufstellung = el.closest('.builder');
+  // Die Aufstellung geht mit der Tastatur an ihren Platz, auch wenn das eine
+  // Feld schon zu sehen wäre: das nächste wäre es nicht.
+  if(steht && !(aufstellung && _tastaturKommt && !_tastaturHoch)) return;
+  const d = Math.round(aufstellung ? _aufstellungSchub(el, oben, unten) : r.top - Math.max(oben, (oben + unten - r.height) / 2));
+  const wie = sofort || _bewegungRuhig() ? 'auto' : 'smooth';
+  if(blatt){ blatt.scrollBy({top:d, behavior:wie}); return; }
+  const ziel = Math.max(0, window.scrollY + d);
+  if(Math.abs(ziel - (_seiteZiel ?? window.scrollY)) < 3) return;
+  _seitePlatz(ziel);
+  _seiteZiel = ziel;
+  window.scrollTo({top:ziel, behavior:wie});
+  if(wie === 'auto') _seiteZiel = null;
+}
+// Ein Feld am Ende der Seite ließe sich nicht über die Tastatur schieben:
+// dort ist die Seite zu Ende. Sie bekommt genau den Platz, der fehlt, und
+// gibt ihn zurück, wenn die Tastatur zu ist.
+let _seitePolster = false;
+function _seitePlatz(ziel){
+  const fehlt = ziel - (document.documentElement.scrollHeight - window.innerHeight);
+  if(fehlt <= 0) return;
+  const app = document.getElementById('app');
+  app.style.paddingBottom = Math.ceil(parseFloat(getComputedStyle(app).paddingBottom) + fehlt) + 'px';
+  _seitePolster = true;
+}
+// Steht die Tastatur, wird einmal nachgesehen: liegt das Feld frei, bewegt
+// sich nichts. Ist sie zu, geht der Platz am Ende der Seite wieder.
 let _feldPlan = 0;
-document.addEventListener('focusin', () => { clearTimeout(_feldPlan); _feldPlan = setTimeout(() => _feldSichtbar(), 320); });
+function _feldPlanen(ms){ clearTimeout(_feldPlan); _feldPlan = setTimeout(_tastaturSteht, ms); }
+function _tastaturSteht(){
+  if(_seiteZiel != null && Math.abs(_seiteRest()) > 1 && !_tastaturSteht.wartete){ _tastaturSteht.wartete = true; _feldPlanen(420); return; }
+  _tastaturSteht.wartete = false; _tastaturKommt = false; _seiteZiel = null;
+  _feldSichtbar();
+  document.querySelectorAll('.combo-list.show').forEach(_listePlatz);
+  if(_seitePolster && !_tastaturHoch && !_textfeld()){ _seitePolster = false; document.getElementById('app').style.paddingBottom = ''; }
+}
+// Mit dem Finger angetippt kommt eine Tastatur, mit der Maus nicht: nur dann
+// fährt die Seite schon mit ihr zusammen.
+let _mitFinger = false;
+document.addEventListener('pointerdown', e => { _mitFinger = e.pointerType === 'touch'; }, {capture:true, passive:true});
+function _feldKommt(){
+  const el = _textfeld(); if(!el) return;
+  _sheetTastatur();
+  _tastaturKommt = _mitFinger && !_tastaturHoch;
+  if(!el.closest('#sheet, .dlg-bg') && (_tastaturKommt || _tastaturHoch)) _feldSichtbar();
+  _feldPlanen(_tastaturKommt ? 700 : 320);
+}
+document.addEventListener('focusin', _feldKommt);
+document.addEventListener('focusout', () => _feldPlanen(320));
+// Die Vorschläge stehen ganz im sichtbaren Teil: unter dem Feld, und wo
+// darunter zu wenig Platz ist, darüber. Sie waren hinter der Tastatur
+// abgeschnitten.
+const LISTE_HOCH = 252, LISTE_KNAPP = 150;
+function _listePlatz(liste){
+  const feld = liste.parentElement.querySelector('input'), r = feld.getBoundingClientRect(), rest = _seiteRest(), {oben, unten} = _sichtbereich();
+  const drunter = unten - (r.bottom - rest) - 4, drueber = r.top - rest - oben - 4, auf = drunter < LISTE_KNAPP && drueber > drunter;
+  liste.classList.toggle('auf', auf);
+  liste.style.maxHeight = Math.max(96, Math.min(LISTE_HOCH, Math.floor(auf ? drueber : drunter))) + 'px';
+}
 function openSheet(html, opts){
   opts = opts || {};
   const sheet=document.getElementById('sheet');

@@ -13,7 +13,9 @@
 //     Pseudo-Zufall (mulberry32) — „random" fürs Gefühl, aber überall identisch.
 //   - COOLDOWN: Fun-Fact-Typen, die in den letzten AMBIENT_COOLDOWN_DAYS Tagen
 //     schon liefen, werden gesperrt → Rotation statt vorhersehbarer Reihenfolge,
-//     keine schnellen Wiederholungen. Ist alles gesperrt, wird die Sperre gelöst.
+//     keine schnellen Wiederholungen. Hat keine Frage etwas Frisches, springt
+//     eine Grundfrage ein (`grund`), danach lösen sich die Sperren: ein
+//     fälliger Tag bleibt nie leer.
 //   - Die Inhalte stammen aus echten Daten (allPlayerStats, H2H-Map, Scores) —
 //     nichts wird erfunden. Liefert ein Template kein Ergebnis (zu wenig Daten),
 //     wird deterministisch das nächste genommen.
@@ -146,7 +148,8 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     tag_stelle:'gewohnheit', wochentag:'gewohnheit', reaktion:'gewohnheit',
     prestige_leiter:'auszeichnung', auszeichnung_monat:'auszeichnung', prestige_quellen:'auszeichnung', laufbahn_weg:'auszeichnung',
     rivalitaet:'duell',
-    liga_marke:'liga', liga_tempo:'liga', liga_abstand:'liga', saison_spitze:'liga'
+    liga_marke:'liga', liga_tempo:'liga', liga_abstand:'liga', saison_spitze:'liga',
+    liga_ergebnis:'liga', liga_kalender:'liga', liga_duos:'duo', spieler_dabei:'persoenlich', duell_oft:'duell'
   };
   // Die Grafik des Fun Facts davor ist im ersten Durchgang gesperrt, nicht
   // nur ihre Form, sondern ihre Familie: was im Feed gleich aussieht.
@@ -211,7 +214,7 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
     const sub = (s.dataRef && s.dataRef.sub) || null;
     history.push({day: md[1], ts: new Date(md[1] + 'T00:00:00').getTime(), sub,
                   rubrik:(s.dataRef && s.dataRef.ambientRubrik) || rubrikVon(sub || ''),
-                  pids: pidsOf(s.dataRef), familie:familieVon(s.dataRef), stand:(s.dataRef && s.dataRef.stand) || null,
+                  weg:_storyAbgemeldet(s), pids: pidsOf(s.dataRef), familie:familieVon(s.dataRef), stand:(s.dataRef && s.dataRef.stand) || null,
                   neg:!!(s.dataRef && s.dataRef.neg)});
   }
 
@@ -298,6 +301,19 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       const k = h.sub + '|' + st[0];
       if(standZeit[k] == null || h.ts > standZeit[k]){ standZeit[k] = h.ts; standZuletzt[k] = st[1]; }
     }
+    // Nie zweimal hintereinander dieselbe Person [§C33]: wer auf dem Fun
+    // Fact davor steht (oder danach, wenn ein Tag nachgetragen wird), steht
+    // in keinem Durchgang auf diesem, auch nicht als Teil eines Duos und
+    // auch nicht, wenn Spieltage dazwischen liegen. Die Sperre galt nur
+    // im ersten Durchgang und nur zwei Tage: an den echten Partien
+    // nachgespielt stand siebenmal bei 64 Karten derselbe Name zweimal. Eine abgemeldete Karte sperrt
+    // niemanden, denn sie steht nicht im Feed.
+    const personZu = new Set();
+    let tsVor = -Infinity, tsNach = Infinity;
+    for(const h of history){ if(h.weg) continue; if(h.ts <= refMs) tsVor = Math.max(tsVor, h.ts); else tsNach = Math.min(tsNach, h.ts); }
+    // Die Frage der Karte davor und danach gilt genauso immer.
+    const frageZu = new Set();
+    for(const h of history){ if(!h.weg && (h.ts === tsVor || h.ts === tsNach)){ h.pids.forEach(p => personZu.add(p)); if(h.sub) frageZu.add(h.sub); } }
     const feedPids = feedPidsZwischen(refMs - 3 * _dayMs, slot.when.getTime());
     // Nie zwei Fun Facts nach unten hintereinander [§C33]: eine Frage kann
     // beide Richtungen tragen (`neg`), und ohne diese Sperre standen an
@@ -369,26 +385,35 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
       const an = res.anlass != null ? (slot.when.getTime() - res.anlass) / _dayMs : Infinity;
       return seit + (an <= 7 ? 15 : 0) + (an <= 2 ? 5 : 0) + lose[idx] * 10;
     };
-    // Vier Durchgaenge. Die Paar-Sperre (derselbe Fakt ueber dieselbe Person
-    // hoechstens einmal im Monat), die Sperre der Frage über dreißig Tage und
-    // die der Bildfamilie davor gelten in jedem: findet keiner etwas
-    // Frisches, bleibt der Slot leer — ein Fun Fact entsteht nur, wenn er
-    // etwas Neues sagt. Seit ein Fun Fact eine von acht Fragen beantwortet
-    // [§C33], liess der letzte Durchgang die Paar-Sperre fallen und schrieb
-    // dieselbe Duo-Chemie ueber dieselben zwei nach acht Tagen wieder, in
-    // vierzig Tagen fuenfzehnmal; die Familie fiel ab dem dritten Durchgang,
-    // und die Halbzeit stand in Bahnen unter Bahnen.
+    // Durchgang um Durchgang fällt eine Sperre weg: erst die der Frage über
+    // sieben Tage, dann die Rubrik, zuletzt die Köpfe der zwei Tage davor.
+    // Fielen Rubrik und Köpfe zugleich, stand unter einer anderen Rubrik
+    // wieder derselbe Name. Bis Durchgang 3 gelten die Paar-Sperre (derselbe
+    // Fakt über dieselbe Person höchstens einmal im Monat), die Sperre der
+    // Frage über dreißig Tage, die ihres Stands und die der Bildfamilie davor:
+    // ohne die Paar-Sperre stand dieselbe Duo-Chemie über dieselben zwei nach
+    // acht Tagen wieder, ohne die Familie die Halbzeit in Bahnen unter Bahnen.
     // Durchgang −1 ist Durchgang 0 mit einer Bedingung mehr: die Karte zeigt
     // jemanden, der in den drei Tagen davor keine eigene Karte hatte.
-    for(let pass = -1; pass < 4 && !chosen && !chosenPflicht; pass++){
+    //
+    // Ein fälliger Tag bleibt nie leer [§C33]. Findet bis Durchgang 3 keine
+    // Frage etwas Frisches, kommen die Grundfragen (4), dann alle Fragen
+    // nach sieben Tagen statt dreißig (5), zuletzt jede außer der direkt
+    // davor und danach (6). Vorher blieb der Tag leer: an den echten Partien
+    // neunmal in den ersten zwei Wochen der Liga. In jedem Durchgang gilt:
+    // nie dieselbe Person wie auf der Karte davor, niemand, der nicht mehr
+    // spielt, nie zweimal nach unten. Das kostet keinen Tag, weil drei
+    // Grundfragen niemanden zeigen und immer antworten.
+    for(let pass = -1; pass < 7 && !chosen && !chosenPflicht; pass++){
       let best = null, bestW = -Infinity;
       for(const idx of order){
         const t = templates[idx];
         // Ein Rückblick mit festem Termin gehört seinem Tag und nicht dem
         // Los: die Halbzeit stand gezogen am 9. im Feed.
         if(typeof t.pflicht === 'function') continue;
-        if(usedToday.has(t.key) || vorlage30.has(t.key)) continue;
-        if(pass <= 0 && cooldownKeys.has(t.key)) continue;
+        if(usedToday.has(t.key) || frageZu.has(t.key)) continue;
+        if(pass < 5 && (!!t.grund !== (pass === 4) || vorlage30.has(t.key))) continue;
+        if((pass <= 0 || pass === 5) && cooldownKeys.has(t.key)) continue;
         if(pass < 2 && (usedRubriken.has(rubrikVon(t.key)) || recentRubriken.has(rubrikVon(t.key)))) continue;
         if(pass < 2){
           const r = _ambientRolleVon(t.key);
@@ -399,22 +424,22 @@ function _buildAmbientStories(now, pm, nameOf, tagesStories){
           if(ohneNeg && res.dataRef && res.dataRef.neg) continue;
           // Wer nicht mehr spielt, steht in keinem Durchgang [§C33].
           if(_ambientVeraltet(res.dataRef, t.key, slot.when.getTime())) continue;
-          if(pass < 2){
+          if(pids.some(p => personZu.has(p))) continue;
+          if(pass < 3){
             // Sowohl heute schon gefeierte (usedPids) als auch in den letzten
             // AMBIENT_PLAYER_COOLDOWN_DAYS Tagen gefeierte (recentPids) Köpfe meiden.
             if(pids.length && pids.some(p => usedPids.has(p) || recentPids.has(p))) continue;
           }
           if(pass < 0 && (!pids.length || pids.some(p => feedPids.has(p)))) continue;
-          if(gesperrteFamilien.has(familieVon(res.dataRef))) continue;
-          // Derselbe Fakt über dieselbe Person nicht zweimal im Monat, in
-          // keinem Durchgang.
-          if(pids.length
+          if(pass < 6 && gesperrteFamilien.has(familieVon(res.dataRef))) continue;
+          // Derselbe Fakt über dieselbe Person nicht zweimal im Monat.
+          if(pass < 5 && (pids.length
               ? pids.some(p => recentPaare.has(t.key + '|' + p))
-              : recentPaare.has(t.key + '|')) continue;
-          // Derselbe Stand wie auf der letzten Karte der Frage, in keinem
-          // Durchgang: erst wenn ein anderer vorn gezeigt wurde.
+              : recentPaare.has(t.key + '|'))) continue;
+          // Derselbe Stand wie auf der letzten Karte der Frage: erst wenn
+          // ein anderer vorn gezeigt wurde.
           const st = standTeile(res.dataRef && res.dataRef.stand);
-          if(st && standZuletzt[t.key + '|' + st[0]] === st[1]) continue;
+          if(pass < 6 && st && standZuletzt[t.key + '|' + st[0]] === st[1]) continue;
           const w = gewicht(idx, res);
           if(w > bestW){ bestW = w; best = {res, key:t.key}; }
           break;
@@ -2472,6 +2497,112 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
         dataRef: Object.assign(bester ? { ambientPid: bester } : { ambientPid: spitze || null, prestige: !!spitze },
           { bild:{f:'saeulen', v, hl:[hoch], l:'Partien je Monat'} }) };
     }});
+
+  // ── Die Grundfragen: sie antworten ab dem ersten Spieltag [§C33] ───
+  // Die Fragen oben messen eine Entwicklung und schweigen in einer jungen
+  // Liga oft alle zugleich. Diese fünf (`grund`) kommen nur an die Reihe,
+  // wenn keine davon etwas Frisches hat. Die ersten drei zeigen niemanden
+  // und antworten, sobald die Liga gespielt hat: so bleibt kein fälliger
+  // Tag leer, und nie steht dieselbe Person zweimal hintereinander. Die
+  // Schwellen sind deshalb klein, und jeder Satz stimmt auch über drei
+  // Partien: ein Gleichstand an der Spitze wird nicht zum Superlativ.
+  const letzte30 = () => lage().bis.filter(m => mts(m) >= ab30);
+  const ligaZuletzt = () => { const l = lage().bis; return l.length ? mts(l[l.length - 1]) : null; };
+  const gross = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // Das häufigste Ergebnis der dreißig Tage, oder die zwei, die gleich oft
+  // vorn liegen; ab dreien, was die Verlierer im Schnitt schießen.
+  T.push({key:'liga_ergebnis', grund:true, make: () => {
+    const l = letzte30(), je = Array(10).fill(0);
+    if(!l.length) return null;
+    l.forEach(m => { je[Math.max(0, Math.min(9, Math.min(m.score_a || 0, m.score_b || 0)))]++; });
+    const max = Math.max(...je), vorn = je.map((n, i) => n === max ? i : -1).filter(i => i >= 0), klar = max > 1 && vorn.length < 3;
+    const i = Math.round(je.reduce((s, n, k) => s + n * k, 0) / l.length);
+    return {cat:'history', ic:'chartBar', prio:3, anlass:ligaZuletzt(),
+      title:!klar ? `Wer verliert, schießt gerade im Schnitt ${i ? wort(i) : 'kein'} ${i < 2 ? 'Tor' : 'Tore'}`
+        : vorn.length === 1 ? `10:${vorn[0]} ist gerade das häufigste Ergebnis` : `10:${vorn[0]} und 10:${vorn[1]} sind gerade die häufigsten Ergebnisse`,
+      desc:`Je höher die Kurve, desto öfter kam das Ergebnis vor. Es zählen alle Partien der letzten 30 Tage.`,
+      vv:'10:' + (klar ? vorn[0] : i), vl:klar ? 'häufigstes Ergebnis' : 'im Schnitt',
+      dataRef:{ambientPids:[], stand:`ergebnis#${klar ? vorn.join('+') : 'schnitt' + i}`,
+        bild:{f:'huegel', e:je.map((n, k) => ['10:' + k, n]), hl:klar ? vorn : [i]}}};
+  }});
+
+  // Die Spieltage der letzten vier Wochen als Kalender. Ein Wochentag steht
+  // im Titel nur, wenn er allein vorn liegt und mehr als einmal vorkam.
+  T.push({key:'liga_kalender', grund:true, make: () => {
+    const je = {}, ab28 = jetzt - 29 * TAG;
+    lage().bis.forEach(m => { if(mts(m) >= ab28){ const k = tagKey(m.created_at); je[k] = (je[k] || 0) + 1; } });
+    const tage = Array.from({length:28}, (_, i) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - 27 + i));
+    const v = tage.map(d => je[tagKey(d)] || 0), n = v.filter(Boolean).length, w = (tage[0].getDay() + 6) % 7;
+    if(!n) return null;
+    const spalte = Array.from({length:7}, (_, i) => v.filter((x, k) => x && k % 7 === i).length), max = Math.max(...spalte);
+    const hl = max > 1 && spalte.filter(x => x === max).length === 1 ? spalte.indexOf(max) : -1;
+    return {cat:'history', ic:'calendar', prio:3, anlass:ligaZuletzt(),
+      title:hl >= 0 ? `${gross(WOCHENTAGE[(w + hl) % 7])} spielt die Liga gerade am häufigsten`
+        : `In den letzten vier Wochen gab es ${n === 1 ? 'einen Spieltag' : wort(n) + ' Spieltage'}`,
+      desc:`Jeder Punkt ist ein Spieltag. Je größer er ist, desto mehr Partien gab es an diesem Tag.`,
+      vv:String(n), vl:n === 1 ? 'Spieltag in vier Wochen' : 'Spieltage in vier Wochen',
+      dataRef:{ambientPids:[], stand:`kalender#${hl >= 0 ? 'wt' + (w + hl) % 7 : n}`, bild:{f:'wochen', v, w, hl,
+        von:datumFmt(tage[0], 'tm'), bis:datumFmt(tage[27], 'tm')}}};
+  }});
+
+  // Wer schon mit wem gespielt hat: je zwei Spieler ein Feld. Ab
+  // PAARFELD_ZEIGT Spielern stehen die mit den meisten Partien darin, und
+  // der Titel sagt es.
+  const PAARFELD_ZEIGT = 12;
+  T.push({key:'liga_duos', grund:true, make: () => {
+    const {bis, je} = lage(), alle = Object.keys(je).filter(aktiv).sort((a, b) => je[b].g - je[a].g || (a < b ? -1 : 1)), p = alle.slice(0, PAARFELD_ZEIGT);
+    if(p.length < 3) return null;
+    const n = {};
+    bis.forEach(m => { [[m.a1, m.a2], [m.b1, m.b2]].forEach(([a, b]) => { const k = paarKey(a, b); n[k] = (n[k] || 0) + 1; }); });
+    const v = []; p.forEach((a, i) => { for(let k = 0; k < i; k++) v.push(n[paarKey(a, p[k])] || 0); });
+    const fehlt = v.filter(x => !x).length, eng = alle.length > p.length, unter = `Unter den ${wort(p.length)} Aktivsten`;
+    return {cat:'team', ic:'users', prio:3, anlass:ligaZuletzt(),
+      title:!fehlt ? (eng ? `${unter} hat jeder schon mit jedem gespielt` : `Jeder hat schon mit jedem ein Duo gebildet`)
+        : eng ? `${unter} ${fehlt === 1 ? 'hat ein Duo' : `haben ${wort(fehlt)} Duos`} noch nie zusammen gespielt`
+        : fehlt === 1 ? `Nur ein Duo hat noch nie zusammen gespielt` : `${gross(wort(fehlt))} mögliche Duos haben noch nie zusammen gespielt`,
+      desc:`Jedes Feld steht für zwei Spieler: der eine links in der Zeile, der andere über der Spalte. Je heller das Feld, desto öfter spielten sie zusammen.${eng ? ` Gezeigt sind die ${wort(p.length)} mit den meisten Partien.` : ''}`,
+      vv:String(v.length - fehlt), vl:`von ${v.length} Duos`,
+      dataRef:{ambientPids:[], stand:`duos#${v.length - fehlt}/${v.length}`, bild:{f:'paarfeld', p, v}}};
+  }});
+
+  // Wer an den letzten zehn Spieltagen am häufigsten dabei war, wenn es
+  // genau einer ist.
+  T.push({key:'spieler_dabei', grund:true, make: () => {
+    const l = lage().bis, tage = [];
+    for(let i = l.length - 1; i >= 0; i--){
+      const k = tagKey(l[i].created_at);
+      if(!tage.length || tage[0].k !== k){ if(tage.length === 10) break; tage.unshift({k, wer:new Set()}); }
+      [l[i].a1, l[i].a2, l[i].b1, l[i].b2].forEach(id => tage[0].wer.add(id));
+    }
+    if(tage.length < 3) return null;
+    const r = activePids.map(id => ({id, v:tage.map(t => t.wer.has(id) ? 1 : 0)})).map(x => Object.assign(x, {n:x.v.reduce((a, b) => a + b, 0)}))
+      .filter(x => x.n).sort((a, b) => b.n - a.n || von(b.id).g - von(a.id).g || (a.id < b.id ? -1 : 1));
+    if(r.length < VERGLEICH_ANDERE + 1 || r[0].n === r[1].n || !dabei(r[0].id)) return null;
+    return {cat:'personal', ic:'calendar', prio:3, anlass:zuletzt(r[0].id),
+      title:`${nameOf(r[0].id)} ist gerade am häufigsten dabei`,
+      desc:`Jedes Feld ist ein Spieltag, ganz rechts der jüngste. Gefüllt heißt: an diesem Tag gespielt.`,
+      vv:String(r[0].n), vl:`von ${tage.length} Spieltagen`,
+      dataRef:{ambientPid:r[0].id, stand:`dabei#${r[0].id}`, bild:{f:'dabei', r:r.slice(0, 4).map(x => [x.id, x.v])}}};
+  }});
+
+  // Wer sich in den dreißig Tagen am häufigsten gegenüberstand.
+  T.push({key:'duell_oft', grund:true, make: () => {
+    const je = {};
+    letzte30().forEach(m => { [m.a1, m.a2].forEach(a => [m.b1, m.b2].forEach(b => {
+      if(!aktiv(a) || !aktiv(b)) return;
+      const k = paarKey(a, b), x = je[k] || (je[k] = {k, n:0, w:{}}), s = m.winner === 'A' ? a : b;
+      x.n++; x.w[s] = (x.w[s] || 0) + 1; })); });
+    const r = Object.values(je).sort((a, b) => b.n - a.n || (a.k < b.k ? -1 : 1));
+    if(r.length < 2 || r[0].n < 3 || r[0].n === r[1].n) return null;
+    const [a, b] = r[0].k.split('|').sort((x, y) => (r[0].w[y] || 0) - (r[0].w[x] || 0) || (x < y ? -1 : 1));
+    if(!dabei(a) || !dabei(b)) return null;
+    return {cat:'rivalry', ic:'crossedSwords', prio:3, anlass:zuletzt(a),
+      title:`${nameOf(a)} und ${nameOf(b)} stehen sich gerade am häufigsten gegenüber`,
+      desc:`Es zählen die Partien der letzten 30 Tage, in denen beide gegeneinander gespielt haben. Die Zahlen sind ihre Siege.`,
+      vv:String(r[0].n), vl:'Duelle in 30 Tagen',
+      dataRef:{ambientPids:[a, b], pairKind:'duell', stand:`oft#${r[0].k}`, bild:{f:'duell', a, b, wa:r[0].w[a] || 0, wb:r[0].w[b] || 0}}};
+  }});
 
   return T;
 }

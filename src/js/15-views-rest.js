@@ -541,7 +541,7 @@ function updatePreview(){
   const aufgestellt=ids.length===4 && new Set(ids).size===4 && M.pA1!==M.pA2 && M.pB1!==M.pB2;
   const c=aufgestellt?_matchInputResult():null;
   if(chanceSlot){
-    const html=c?_matchChanceHtml(c.expA):'';
+    const html=c?_matchChanceHtml(c.expA):_matchChanceLeerHtml();
     if(chanceSlot._matchChanceHtml!==html){chanceSlot.innerHTML=html;chanceSlot._matchChanceHtml=html;}
   }
   if(new Set(ids).size !== ids.length){
@@ -554,7 +554,11 @@ function updatePreview(){
     slot.innerHTML = `<div class="preview" style="color:var(--red);font-size:12px;text-align:center">Jedes Team braucht Sturm + Abwehr.</div>`;
     save.disabled = true; return;
   }
-  if(!validM()){slot.innerHTML=''; save.disabled=true; return;}
+  // Ohne Ergebnis steht die Tafel schon da, mit Strichen statt Zahlen: sie
+  // kam mit dem ersten Tor, verschwand beim Gleichstand und schob „Speichern“
+  // jedes Mal 200 px hin und her.
+  if(!allFour){slot.innerHTML=''; save.disabled=true; return;}
+  const offen = !validM();
 
   const winner = M.sa > M.sb ? 'A' : 'B';
   const{teamA, teamB} = teamsFromM();
@@ -564,22 +568,21 @@ function updatePreview(){
       <span class="dn">${esc(P[s.id].name)}
         <span class="chip ${s.pos}">${s.pos==='atk'?'Sturm':'Abwehr'}</span>
       </span>
-      <span class="delta-v ${vorzTon(d)}">${mitVorz(Math.round(d))}</span>
+      <span class="delta-v ${offen ? '' : vorzTon(d)}">${offen ? '–' : mitVorz(Math.round(d))}</span>
     </div>`;
   };
   // Die Siegchance steht schon unter dem Stand (_matchChanceHtml); hier
   // stand derselbe Balken ein zweites Mal.
   slot.innerHTML = `<div class="preview">
-    <div class="prob-cap">Team ${winner} gewinnt ${M.sa}:${M.sb}
-      ${c.mov>1.08?' · Kantersieg ×'+komma(c.mov,2):''}
-    </div>
+    <div class="prob-cap">${offen ? 'Elo, sobald ein Team vorn liegt' : `Team ${winner} gewinnt ${M.sa}:${M.sb}${
+      c.mov>1.08?' · Kantersieg ×'+komma(c.mov,2):''}`}</div>
     <div class="delta-list">
       ${line(teamA[0])}${line(teamA[1])}
       <div class="delta-div"></div>
       ${line(teamB[0])}${line(teamB[1])}
     </div>
   </div>`;
-  save.disabled = !!doSaveMatch._busy;
+  save.disabled = offen || !!doSaveMatch._busy;
 }
 
 // ── Die Siegchance beim Aufstellen [§C27] ────────────────────────────
@@ -596,6 +599,16 @@ function _matchChanceHtml(c){
   return `<div class="m-chance"><div class="m-ch-r">${rcpPaarHtml([M.A1, M.A2], 26)}`
     + `<span class="m-ch-w">${esc(mitte)}</span>${rcpPaarHtml([M.B1, M.B2], 26)}</div>`
     + `<div class="prob"><div class="pa" style="width:${pA}%">${pA}\u00A0%</div><div class="pb" style="width:${pB}%">${pB}\u00A0%</div></div></div>`;
+}
+
+// Bevor alle stehen, hält die Siegchance ihren Platz: gewählte Gesichter, für
+// die übrigen ein Kreis, der Balken leer. Sie kam mit dem vierten Spieler aus
+// dem Nichts, und alles darunter rutschte 80 px tiefer.
+function _matchChanceLeerHtml(){
+  const seite = t => `<span class="rcp-paar" style="--rav:26px">${[1, 2].map(n => M[t + n]
+    ? rcpAvHtml(M[t + n], 26, {}) : '<span class="m-ch-platz"></span>').join('')}</span>`;
+  return `<div class="m-chance"><div class="m-ch-r">${seite('A')}<span class="m-ch-w">Siegchance</span>${seite('B')}</div>`
+    + `<div class="m-ch-leer">Sobald vier Spieler stehen</div></div>`;
 }
 
 async function doSaveMatch(){

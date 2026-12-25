@@ -1353,8 +1353,59 @@ const _FF_FORM = (() => {
       + `<div class="ff-gl"><span class="u">Elo vom Ersten zum ${eng ? 'Dritten' : 'Zweiten'}</span><span class="ff-eg-n">${(eng ? hl : hl.slice(0, 2)).map(id => _ffNm(id)).join(', ')}</span></div>`;
   };
 
+  // ── Die Ergebnisse der Liga: ein Hügel von 10:0 bis 10:9 ───────────
+  // Wie oft jedes Ergebnis vorkam, als eine Kurve; das gemeinte trägt den
+  // Punkt und steht unten hell. Ohne Zahlen: die Höhe sagt, was öfter ist.
+  const huegel = b => {
+    const e = b.e || [], je = e.map(x => x[1] | 0), n = je.length, hl = b.hl || [];
+    if(!n) return '';
+    const max = Math.max(1, ...je), f = v => v.toFixed(1);
+    const X = i => 50 / n + i * 100 / n, Y = v => 92 - v / max * 76, d = glattPfad(je.map((v, i) => [X(i), Y(v)]));
+    return `<div class="ff-hg"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">`
+      + `<path class="ff-hg-f" d="${d}L${f(X(n - 1))} 100L${f(X(0))} 100Z"/><path class="ff-hg-l" d="${d}"/>`
+      + hl.map(i => `<line class="ff-hg-s" x1="${f(X(i))}" x2="${f(X(i))}" y1="${f(Y(je[i] | 0))}" y2="100"/>`).join('') + `</svg>`
+      + je.map((v, i) => `<i class="${hl.includes(i) ? 'hl' : ''}" style="left:${f(X(i))}%;top:${f(Y(v))}%;--k:${i}"></i>`).join('') + `</div>`
+      + `<div class="ff-hg-x">${e.map((x, i) => `<small class="num${hl.includes(i) ? ' hl' : ''}">${esc(x[0])}</small>`).join('')}</div>`;
+  };
+
+  // ── Vier Wochen als Kalender: ein Punkt je Spieltag ────────────────
+  // Die Spalten sind die Wochentage, beginnend mit dem des ersten Tages;
+  // der Punkt wächst mit der Zahl der Partien. Der Wochentag des Titels ist
+  // hell, der letzte Tag des Kalenders umrandet.
+  const wochen = b => {
+    const v = (b.v || []).map(x => x | 0), TAGE = KAL_WT;
+    if(v.length !== 28) return '';
+    const max = Math.max(1, ...v), hl = b.hl == null ? -1 : b.hl | 0;
+    return `<div class="ff-wo">${v.slice(0, 7).map((_, i) => `<small class="${i === hl ? 'hl' : ''}">${TAGE[((b.w | 0) + i) % 7]}</small>`).join('')}`
+      + v.map((n, i) => `<span class="${i % 7 === hl ? 'hl' : ''}${i === 27 ? ' ende' : ''}">${n ? `<i style="--g:${(.42 + .58 * n / max).toFixed(2)};--k:${i % 7 + (i / 7 | 0)}"></i>` : ''}</span>`).join('') + `</div>`
+      + `<div class="ff-wo-x"><small class="num">${esc(b.von || '')}</small><small>größer heißt mehr Partien</small><small class="num">${esc(b.bis || '')}</small></div>`;
+  };
+
+  // ── Wer schon mit wem: das Dreieck aller Duos ──────────────────────
+  // Je zwei Spieler ein Feld. Das Gesicht steht am Ende seiner Zeile und
+  // über seiner Spalte, sein Name daneben im freien Dreieck. Je heller das
+  // Feld, desto öfter spielten die zwei zusammen; ein leeres ist umrandet.
+  const paarfeld = b => {
+    const pm = pmap(), p = b.p || [], n = p.length, v = (b.v || []).map(x => x | 0);
+    if(n < 3 || p.some(id => !pm[id]) || v.length < n * (n - 1) / 2) return '';
+    const max = Math.max(1, ...v); let k = 0;
+    return `<div class="ff-pf" style="--n:${n}">${p.map((id, i) => `<div class="ff-pf-z">`
+      + Array.from({length:i}, () => { const x = v[k++]; return `<i class="${x ? 'w' : ''}" style="--o:${x ? (.28 + .72 * Math.sqrt(x / max)).toFixed(2) : 0};--k:${i}"></i>`; }).join('')
+      + `<span class="ff-pf-p" data-pid="${esc(id)}">${rcpAvHtml(id, 16, {})}${_ffNm(id)}</span></div>`).join('')}</div>`;
+  };
+
+  // ── Wer dabei war: je Spieltag ein Feld ────────────────────────────
+  // Die ersten vier nach ihrer Zahl, der jüngste Spieltag rechts.
+  const dabei = b => {
+    const pm = pmap(), r = (b.r || []).filter(x => pm[x[0]] && (x[1] || []).length);
+    if(!r.length) return '';
+    return `<div class="ff-da">${r.map((x, i) => `<div class="ff-da-z${i ? '' : ' hl'}"><span class="ff-kopf-p" data-pid="${esc(x[0])}">${rcpAvHtml(x[0], 24, {})}${_ffNm(x[0])}</span>`
+      + `<span class="ff-da-t">${x[1].map((w, k) => `<i class="${w ? 'w' : ''}" style="--k:${k + i}"></i>`).join('')}</span></div>`).join('')}</div>`
+      + `<div class="ff-wo-x"><small></small><small>die letzten ${r[0][1].length} Spieltage</small></div>`;
+  };
+
   return {
-    tageslauf, wochentage, zehner, skala, achterbahn, abstand,
+    tageslauf, wochentage, zehner, skala, achterbahn, abstand, huegel, wochen, paarfeld, dabei,
     anzeige, knappreihe, steigung, strecke, insleiter, stapel, berge, tacho, kalender, stange, duoringe, kette, teamrennen, duonetz, tempo,
     rennen:_ffRennen, podest:_ffPodest, sammlung:_ffSammlung, sterne:_ffSterne, zahl:_ffZahl, duell:_ffDuell, duo:_ffDuo, vitrine:_ffVitrine, medaille:_ffMedaille,
     stufe:_ffStufe, ziel:_ffZiel, rolle:_ffRolle, verteilung:_ffVerteilung, saeulen:_ffSaeulen,
@@ -1382,4 +1433,5 @@ const FF_FAMILIE = {
   chemie:'bogen', landkarte:'stangen', partnernetz:'netz', tabelle:'tabelle', posv:'plaetze', meister:'sterne', sterne:'sterne',
   saisons:'plaetze', platz:'plaetze', steigung:'steigung', tempolauf:'steigung', strecke:'strecke', quellen:'quellen', weg:'weg', insleiter:'leiter', stufe:'leiter',
   stapel:'stapel', vitrine:'stapel', berge:'berge', tacho:'tacho', kalender:'kalender', stange:'feld', kette:'kette', duonetz:'netz', tempo:'tacho', anzeige:'anzeige', knappreihe:'kacheln',
-  tageslauf:'tageslauf', wochentage:'saeulen', zehner:'zehner', skala:'skala', achterbahn:'achterbahn', abstand:'abstand'};
+  tageslauf:'tageslauf', wochentage:'saeulen', zehner:'zehner', skala:'skala', achterbahn:'achterbahn', abstand:'abstand',
+  huegel:'berge', wochen:'kalender', paarfeld:'matrix', dabei:'felder'};

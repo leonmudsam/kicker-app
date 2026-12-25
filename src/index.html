@@ -17,6 +17,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<!-- Die Ränder des Geräts im Seitenzoom [§C46]. Safari meldet die Höhe der
+     Statusleiste (safe-area-inset) in Punkten des Bildschirms und rechnet
+     sie nicht um, wenn die Seite kleiner gestellt ist: bei 75 % waren von
+     59 Pixeln noch 44 übrig, und Logo, News und Zahnrad lagen oben zu einem
+     Drittel unter der Uhr. `zoom` ist die Breite der Seite durch die des
+     Bildschirms oder des Fensters, nie unter eins. Das Skript steht vor den
+     Schriften, sonst wartet es auf sie und die Leiste springt im ersten
+     Bild. -->
+<script>(function(d){function z(){var a=screen.width,b=screen.height,s=Math.min(innerWidth>innerHeight?Math.max(a,b):Math.min(a,b),window.outerWidth||1e4);d.style.setProperty('--zoom',s?Math.min(3,Math.max(1,d.clientWidth/s)).toFixed(3):1)}z();addEventListener('resize',z)})(document.documentElement)</script>
 <meta name="theme-color" content="#070b09">
 <title>Kicker Liga</title>
 <link rel="icon" type="image/png" href="icon.png">

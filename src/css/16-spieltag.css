@@ -1453,8 +1453,55 @@
   .ff-eg-m.jetzt b{font-size:16px;color:var(--ink)}
   .ff-eg-m.jetzt small{color:var(--ink);font-weight:700}
   .ff-gl>.ff-eg-n{display:block}
+  /* Die Grundfragen [§C33]. Der Hügel der Ergebnisse (`huegel`): die
+     Punkte liegen auf der Kurve, der gemeinte hell mit einer Linie zum
+     Ergebnis darunter. */
+  .ff-hg{position:relative;height:84px}
+  .ff.gross .ff-hg{height:120px}
+  .ff-hg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .ff-hg-f{fill:rgba(var(--story-rgb),.13)}
+  .ff-hg-l{fill:none;stroke:rgb(var(--story-rgb));stroke-width:2.2;vector-effect:non-scaling-stroke}
+  .ff-hg-s{stroke:rgba(var(--hl-rgb),.4);stroke-width:1;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
+  .ff-hg>i{position:absolute;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:rgb(var(--story-rgb))}
+  .ff-hg>i.hl{width:13px;height:13px;margin:-6.5px;background:rgb(var(--hl-rgb));box-shadow:0 0 12px rgba(var(--hl-rgb),.5)}
+  .ff-hg-x{display:flex;margin-top:6px}
+  .ff-hg-x small{flex:1 1 0;min-width:0;text-align:center;font-size:11px;white-space:nowrap}
+  /* Alle zehn Endstände: im Blatt berührten sich die Beschriftungen. */
+  .ff-hg-x small:first-child:nth-last-child(n+9),.ff-hg-x small:first-child:nth-last-child(n+9) ~ small{font-size:10px;letter-spacing:-.03em}
+  .ff-hg-x .hl{color:var(--ink);font-weight:700}
+  /* Vier Wochen (`wochen`): ein Feld je Tag, ein Punkt je Spieltag. */
+  .ff-wo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .ff-wo small{text-align:center;font-size:11px}
+  .ff-wo small.hl{color:var(--ink);font-weight:700}
+  .ff-wo>span{display:grid;place-items:center;height:20px;border-radius:6px;background:var(--surface3)}
+  .ff.gross .ff-wo>span{height:28px}
+  .ff-wo>span.ende{box-shadow:inset 0 0 0 1px var(--haar)}
+  .ff-wo i{width:16px;height:16px;border-radius:50%;background:rgb(var(--story-rgb));scale:var(--g,1)}
+  .ff.gross .ff-wo i{width:22px;height:22px}
+  .ff-wo .hl i{background:rgb(var(--hl-rgb));box-shadow:0 0 10px rgba(var(--hl-rgb),.4)}
+  .ff-wo-x{display:flex;justify-content:space-between;gap:8px;margin-top:7px}
+  .ff-wo-x small{font-size:11.5px;white-space:nowrap}
+  /* Das Dreieck der Duos (`paarfeld`): die letzte Zeile braucht rechts
+     Platz für Gesicht und Name, deshalb 72 Pixel weniger für die Felder. */
+  .ff-pf{--b:min(34px,calc((100% - 72px) / (var(--n) - 1)));display:grid;gap:2px}
+  .ff-pf-z{display:flex;align-items:center;height:16px}
+  .ff.gross .ff-pf-z{height:20px}
+  .ff-pf-z>i{flex:0 0 var(--b);height:100%;padding-right:2px;background-clip:content-box}
+  .ff-pf-z>i::before{content:'';display:block;height:100%;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line)}
+  .ff-pf-z>i.w::before{background:rgb(var(--story-rgb));opacity:var(--o,1);box-shadow:none}
+  .ff-pf-p{display:flex;align-items:center;gap:5px;min-width:0;padding-left:2px}
+  .ff-pf-p .ff-nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Wer dabei war (`dabei`): je Spieltag ein Feld. */
+  .ff-da{display:grid;gap:7px}
+  .ff-da-z{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:10px;align-items:center}
+  .ff-da-t{display:flex;gap:3px}
+  .ff-da-t i{flex:1 1 0;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1px var(--line)}
+  .ff-da-t i.w{background:var(--muted);opacity:.5;box-shadow:none}
+  .ff-da-z.hl .ff-da-t i.w{background:rgb(var(--hl-rgb));opacity:1}
+  .ff-da-z:not(.hl) .ff-nm{color:var(--ink2);font-weight:500}
   @media (prefers-reduced-motion:no-preference){
     .ff-tl>b,.ff-wt b,.ff-zr-z i,.ff-qs-o,.ff-qs-u,.ff-ac>b,.ff-ac-p,.ff-eg-m{animation:ffAuf .45s ease both;animation-delay:calc(var(--k,0) * 45ms)}
+    .ff-hg>i,.ff-wo i,.ff-pf-z>i,.ff-da-t i{animation:ffAuf .4s ease both;animation-delay:calc(var(--k,0) * 28ms)}
     .ff-wt u,.ff-eg-f u{animation:rcpWachsY .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--k,0) * 45ms)}
   }
 

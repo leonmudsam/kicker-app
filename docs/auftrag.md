@@ -36,6 +36,7 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Laufbahn und Prestige sind das spannende System der Liga und sollen im
   Feed vorkommen.
 - Linien in Grafiken sind glatt, nie eckig oder als Treppe [§C27].
+- Über einem Fuß steht rechts nur, was die Grafik nicht schon zeigt [§C33].
 - Köpfe, Füße, Diagramme und Fun-Fact-Bilder folgen einem Muster: dieselbe
   Bühne, dieselben Bausteine, ruhige Flächen, klare Zahlen. Wer eine neue
   Zeichnung baut, nimmt sie von dort [§C27].
@@ -66,6 +67,11 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   unten hintereinander.
 - Der Knopf „+“ zum Eintragen verschwindet nie, auch nicht beim Scrollen
   [§C43].
+- Das Licht um Platz 1 bis 3 bleibt, aber zurückhaltend: es fährt einmal
+  herum, blasser als um eine Story, und überstrahlt nie Namen und Zahlen.
+- Der Hinweis „x neue Stories“ nennt immer das Neueste: die neueste
+  Breaking-Story, wenn sie jünger als sieben Tage ist, sonst die neueste
+  Story, nie eine ältere [§C27].
 - Ein Hinweis lenkt auf sich, ohne zu stören: eine leise Runde Licht und
   ein Ring, nichts liegt über einer Zahl, nichts wiederholt sich [§C43].
 - In jedem Bild eines Fun Facts ist der Gemeinte eindeutig zu erkennen:
@@ -104,6 +110,14 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Navigation bleibt, wo man war: „zurück“ schließt, was oben liegt, und die
   Liste dahinter steht noch an derselben Stelle; aus der Eingabe führt es in
   den Reiter, aus dem man kam.
+- Eine Partie einzutragen geht flüssig: nichts ruckelt, nichts verschiebt sich
+  beim Auswählen der Spieler, und hinter der Tastatur fährt nichts mit [§C27].
+- Nie zwei Fun Facts hintereinander über dieselbe Person, auch nicht, wenn
+  die Frage eine andere ist oder sie im zweiten als Teil eines Duos steht.
+- Fun Facts fallen nie aus: an jedem der drei Tage nach einem Spieltag steht
+  einer, auch in den ersten Wochen und in einer kleinen Liga [§C33].
+- Die App steht auch bei verkleinerter oder vergrößerter Seite in Safari
+  richtig, nichts liegt unter der Uhr [§C46].
 - Fun Facts wechseln langfristig: jede Frage kommt irgendwann, keine
   dominiert, und jeder Anlass wächst mit der Liga (10, 25, 50, 100 … ohne
   Ende), damit eine junge wie eine sehr große Liga Anlässe hat.

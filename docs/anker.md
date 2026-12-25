@@ -172,7 +172,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §6.1 DETAIL-SHEET-INFRASTRUKTUR
     - Sheet-Navigations-Stack
     - Die Bedingung mit ihrer Zahl [§C45]
-    - Das Blatt über der Tastatur
+    - Die Tastatur
     - Jedes Textfeld über der Tastatur [§C27]
     - TOUCH (Smartphone)
     - Inner-Scroll-Tracking (Bugfix v8.1)
@@ -351,6 +351,7 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - 28. Der Weg durch die Leiter: seit der ersten Partie
   - §11.1c Rückblicke mit festem Termin
     - Die Halbzeit: Sturm und Abwehr des Monats
+    - Die Grundfragen: sie antworten ab dem ersten Spieltag [§C33]
 - **29-news-cache.js**
   - §11.2 — Story-Cache (DB-basiert, v8.3) + Display-Konsolidierung
     - Was der Generator nicht mehr erzeugt, verschwindet auch
@@ -540,6 +541,10 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - Die Partner auf einer Skala
   - Die Achterbahn: die Elo von Spieltag zu Spieltag
   - Der Abstand vorn: dieser Monat gegen die Monate davor
+  - Die Ergebnisse der Liga: ein Hügel von 10:0 bis 10:9
+  - Vier Wochen als Kalender: ein Punkt je Spieltag
+  - Wer schon mit wem: das Dreieck aller Duos
+  - Wer dabei war: je Spieltag ein Feld
   - Die Familien der Bildformen [§C33]
 - **30d-news-insignium.js**
   - §11.6e — Die Insignium-Karte des Tages [§C30, §C33]
