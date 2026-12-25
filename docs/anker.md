@@ -699,11 +699,15 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Die Vitrine [§13.10]
     - Alle Stufen [§C30]
     - Die zweite Leiter: die Aura [§C36]
-    - Alle Stufen und die Aura klappen auf
+    - Alle Stufen, die Aura und der Fingerabdruck klappen auf
     - Die Aufschlüsselung
     - Der Fingerabdruck [§13.11]
     - Die Vitrine bedienen
 - **35c-titel-aura.js**
+- **35d-prestige-zeit.js**
+  - §13.10b Die Zeitleiste des Prestiges
+    - Die Zeichnung
+    - Der Platz im Blatt
 - **36-backup.js**
   - §12.1 — Datei speichern (iOS-tauglich)
   - §12.2 — ZIP (schreiben & lesen), ohne Bibliothek

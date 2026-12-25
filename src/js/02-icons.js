@@ -238,6 +238,8 @@ const ICONS = {
   // Zwei Monate als Säulen, der Bogen springt von der kurzen zur hohen.
   vormonatSprung:`<g transform="translate(0 -0.75)"><path d="M3 21h18M7 21v-4M17 21V10"/><path d="M6 13c2-6 8-8 11-6"/><path d="M14.5 4.5L17 7l-2.5 2.5"/></g>`,
   // Eine Leiter, daneben der Pfeil nach oben: Plätze gegenüber dem Vormonat.
+  // Der Fingerabdruck: das Sechseck mit der Form eines Spielers darin.
+  abdruck:       `<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 7l4.6 2.6-1.1 5L12 17.5l-4.2-3.2.7-4.6z"/>`,
   leiterAuf:     `<g transform="translate(-1.75 0)"><path d="M6 21V3M13 21V3M6 7h7M6 12h7M6 17h7"/><path d="M19 13V5M16.5 7.5L19 5l2.5 2.5"/></g>`,
   // Angreifer: ein Schuh am Ball — die eigenen Tore, nicht das Ergebnis.
   strikeBoot:    `<g transform="translate(0 0.5)"><path d="M4 8h7l3 4h4a2 2 0 012 2v3H6a2 2 0 01-2-2z"/><path d="M4 20h16"/><circle cx="8" cy="5" r="2"/></g>`,

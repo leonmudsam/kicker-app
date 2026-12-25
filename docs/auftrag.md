@@ -35,6 +35,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   nicht noch einmal; der Satz im Blatt hat zwei bis vier kurze Sätze [§C33].
 - Laufbahn und Prestige sind das spannende System der Liga und sollen im
   Feed vorkommen.
+- Die Laufbahn sagt, wann die Punkte kamen und woher: eine schlichte
+  Zeitleiste, auch in den Blättern der Fun Facts über Prestige. Der
+  Fingerabdruck steht dort zugeklappt [§C34](gesetze/C34-prestige.md).
 - Linien in Grafiken sind glatt, nie eckig oder als Treppe [§C27].
 - Über einem Fuß steht rechts nur, was die Grafik nicht schon zeigt [§C33].
 - Köpfe, Füße, Diagramme und Fun-Fact-Bilder folgen einem Muster: dieselbe

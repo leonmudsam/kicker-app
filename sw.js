@@ -1,4 +1,4 @@
-const SW_FASSUNG = '2026.12.25.e30450df';
+const SW_FASSUNG = '2026.12.25.17549149';
 const SEITE = 'kicker-seite-' + SW_FASSUNG;
 const FREMD = 'kicker-fremd';
 const FREMDE_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];

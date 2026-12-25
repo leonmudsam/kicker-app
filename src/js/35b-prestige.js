@@ -1461,16 +1461,18 @@ function showLaufbahn(pid){
       ? AURA_STUFEN[_auraJetzt - 1] + ', weiter zählen die Sterne'
       : AURA_STUFEN[_auraJetzt - 1] + ', mit dem nächsten Titel ' + AURA_STUFEN[_auraJetzt];
 
-  // ── Alle Stufen und die Aura klappen auf ─────────────────────────
-  //     Beide standen offen unter der Vitrine: einundzwanzig Felder und zehn
-  //     Auren, bevor Fingerabdruck und Posten kamen, und die Vitrine darüber
-  //     zeigt die Leiter schon Stufe für Stufe. Zu stehen sie als eine Zeile
-  //     mit ihrer Zahl; ihr Inhalt entsteht erst beim Aufklappen [§C27].
-  if(!_sheetPopping) laufbahnOffen = '';
+  // ── Alle Stufen, die Aura und der Fingerabdruck klappen auf ──────
+  //     Sie standen offen unter der Vitrine: einundzwanzig Felder, zehn
+  //     Auren und ein Sechseck mit sechs Zeilen, bevor die Punkte kamen, um
+  //     die es hier geht. Zu stehen sie als eine Zeile mit dem, was man von
+  //     ihnen zuerst wissen will; ihr Inhalt entsteht erst beim Aufklappen
+  //     [§C27].
+  if(!_sheetPopping){ laufbahnOffen = ''; laufbahnTage = 0; }
   const _lbAuf = k => laufbahnOffen.split(' ').includes(k);
   const _lbTeile = {
     stufen:`<div class="lb-alle" id="lbAlle">${_alle}</div>`,
-    aura:`<div class="lb-auren">${auren}</div><div class="lb-au-fuss">${esc(auFuss)}</div>`
+    aura:`<div class="lb-auren">${auren}</div><div class="lb-au-fuss">${esc(auFuss)}</div>`,
+    get finger(){ return fingerKarteHtml(pid); }
   };
 
 
@@ -1498,8 +1500,10 @@ function showLaufbahn(pid){
   // ── Der Fingerabdruck [§13.11] ─────────────────────────────────────
   //     Das Prestige sagt, WAS jemand zusammengetragen hat. Der Abdruck
   //     sagt, WIE er spielt. Beides gehört auf dieselbe Seite, und beides
-  //     trägt hier dieselbe Farbe: die des Rangs.
+  //     trägt hier dieselbe Farbe: die des Rangs. Zugeklappt nennt seine
+  //     Zeile die Achse, auf der jemand im Feld am weitesten vorn steht.
   const _fa = fingerabdruck(pid);
+  const _faVorn = _fa && _fa.reduce((x, y) => y.rang < x.rang ? y : x);
 
   // Ein Rekord öffnet seine Chronik, eine Auszeichnung ihre Detailansicht:
   // wann sie kam, in welchen Partien oder an welchem Schluss [§8.5].
@@ -1542,6 +1546,7 @@ function showLaufbahn(pid){
     </div>`;
   };
 
+  const _zeit = prestigeZeitPlatz(pid);
   // Keine Kacheln „Woher es kommt" über der Aufschlüsselung: sie zeigten
   // die drei Summen, die die Köpfe darunter tragen, und die Zahl der Posten,
   // die die Liste selbst zählt.
@@ -1569,13 +1574,13 @@ function showLaufbahn(pid){
         _lbAuf('stufen'), _lbAuf('stufen') ? _lbTeile.stufen : '')}
       ${einblickRahmen('data-lbteil="aura"', 'crown', 'Die Aura', _titel === 1 ? '1 Titel' : _titel + ' Titel',
         _lbAuf('aura'), _lbAuf('aura') ? _lbTeile.aura : '')}
+      ${_fa ? einblickRahmen('data-lbteil="finger"', 'abdruck', 'Der Fingerabdruck', `${_faVorn.name}, Platz ${_faVorn.rang}`,
+        _lbAuf('finger'), _lbAuf('finger') ? _lbTeile.finger : '') : ''}
     </div>
 
-    ${/* Neben dem Kopf stand „10 im Feld“: die Punkte auf jeder Linie
-          darunter zeigen das Feld schon, Spieler für Spieler [§C45]. */''}
-    ${_fa ? `<div class="pp-sec-title" style="margin-top:18px">
-      <div class="l"><h4>Der Fingerabdruck</h4></div></div>
-    ${fingerKarteHtml(pid)}` : ''}
+    ${/* Unter „Die letzten Punkte“ steht das Prestige nach der Zeit,
+          darunter dasselbe Prestige nach Posten [§13.10b]. */''}
+    ${_zeit ? `<div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Die letzten Punkte</h4></div></div>${_zeit}` : ''}
 
     ${/* „Posten für Posten · 17“ zählte die Zeilen darunter, und „Wie die
           Punkte entstehen“ stand als erste Zeile zwischen Kopf und Posten.
@@ -1590,6 +1595,7 @@ function showLaufbahn(pid){
   `);
   _bindChronikClicks(document.getElementById('sheet'));
   _bpBinden(document.getElementById('sheet'));
+  prestigeZeitLaden(document.getElementById('sheet'), {gemerkt:true});
   document.querySelectorAll('#sheet [data-prestige-regeln]').forEach(el => {
     el.onclick = () => sheetNav(() => showPrestigeRegeln(pid));
   });

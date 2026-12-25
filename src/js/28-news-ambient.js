@@ -1755,8 +1755,10 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
     const stufen = INSIGNIEN.map(s => [s.key, s.min, s.name]);
     return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(x.p)), vl:'Prestige',
-      // `pl`: was der Genannte in den vierzehn Tagen holte, eine Zeile im Blatt.
-      dataRef:{ ambientPids:pids, prestige:true, bild:{f:'insleiter', hl:pids, st:stufen, seit:datumFmt(new Date(abP), 'tm'), pl:y && y.p > 0 ? [c.id, x.p - y.p] : null,
+      // `pl`: was der Genannte in den vierzehn Tagen holte, `zt` dieselbe Zeit
+      // als Zeitleiste im Blatt; der Stand davor ist der eine ms vor ihr.
+      // Unter zwanzig Punkten stünde dort nur „3 kleine Auszeichnungen“.
+      dataRef:{ ambientPids:pids, prestige:true, bild:{f:'insleiter', hl:pids, st:stufen, seit:datumFmt(new Date(abP), 'tm'), pl:y && y.p > 0 ? [c.id, x.p - y.p] : null, zt:y && Math.abs(x.p - y.p) >= 20 ? [c.id, abP + 1, jetzt] : null,
         z:l.slice(0, 5).map(z => { let q = null; try { q = prestigeOf(z.id, jetzt); } catch(e){}
           return [z.id, z.p, q ? q.insignie.key : null]; })} } };
   }});
@@ -2295,7 +2297,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
     const zeilen = r.slice(0, 3);
     return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(c.d)), vl:'Prestige',
-      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
+      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, zt:[c.id, ab14, jetzt, c.d], z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
   }});
 
   // ── 27. Das Tempo der Laufbahn: Siege nach gleich vielen Partien ────

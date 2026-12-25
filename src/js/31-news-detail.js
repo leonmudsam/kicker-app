@@ -147,6 +147,7 @@ function openNewsDetail(sid){
   // Eine Auszeichnung öffnet ihre Detailansicht über dem Blatt, auch wo sie
   // in einer Zeile steht, die sonst ins Profil führt [§8.5].
   _bpBinden(nd);
+  prestigeZeitLaden(nd, {weiter:_ndWeiter});
   // §13: Titel-Plaketten und der „Ganze Tafel"-Button im Saison-Abschluss
   nd.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = () => {
@@ -1907,6 +1908,11 @@ function _ndFaktBlatt(s){
   // und als Außenseiter, die Monate mit dem ganzen Namen des Eintrags, die
   // Liga als Summe. Gemessen stand unter dem Bild des Duos dreimal dieselbe
   // Zahl — im Satz, im Bild und in der Liste darunter.
+  // Woher das Prestige im Zeitraum der Karte kam, Tag für Tag, mit dem Namen
+  // dazu: „Julian liegt vor Maxi“ nennt zwei [§13.10b]. Das
+  // Bild nennt die Summen, hier steht, was dahinter steckt. Karten, die
+  // ihren Zeitraum nicht tragen, bleiben, wie sie waren.
+  const zeitleiste = (b, ab) => Array.isArray(b.zt) && pm[b.zt[0]] ? ab('Die letzten Punkte von ' + pm[b.zt[0]].name, prestigeZeitPlatz(...b.zt)) : '';
   const FF_FRAGEN = {
     aufwind:(b, ab) => ab('Die 14 Tage, Spieltag für Spieltag', (b.g ? zeile('Siege', `${b.w | 0} von ${b.g | 0}`) : '') + (b.tg || []).map(x =>
         zeile(`${x[0]}, ${x[2]} ${x[2] === 1 ? 'Partie' : 'Partien'}`, vz(x[1] | 0) + ' Elo')).join(''))
@@ -2001,7 +2007,7 @@ function _ndFaktBlatt(s){
           x[3] && pm[x[3]] ? `vor ${pm[x[3]].name} mit ${x[4]}` : '')).join(''))
         + fuss([letzt ? {label:'Zum Saison-Rückblick', ic:'calendar', attr:`data-ffziel="saison:${esc(letzt[0])}"`, prim:true} : null, profil(b.hl)]); },
     leiter:(b, ab) => { const id = (b.hl || [])[b.hl && b.hl.length > 1 ? 1 : 0];
-      return (Array.isArray(b.pl) && pm[b.pl[0]] ? ab(b.seit ? 'Seit dem ' + b.seit : 'In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
+      return zeitleiste(b, ab) + (!b.zt && Array.isArray(b.pl) && pm[b.pl[0]] ? ab(b.seit ? 'Seit dem ' + b.seit : 'In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
         + ab('Der Stand am Zeichen', pm[id] ? _newsInsigniumBlock(id) : '')
         + fuss([pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`, prim:true} : null, profil(id)]); },
     // Drei Zahlen je Spieler sind eine Tabelle: als Satz („1 legendär, 5
@@ -2143,7 +2149,7 @@ function _ndFaktBlatt(s){
     // bleibt die jeder Frage ohne eigene Zahlen (`ohneFrage`): ein Eintrag
     // hier, der nur den Fuß setzte, nahm dem Blatt den Stand am Zeichen
     // und die letzten zehn Partien.
-    quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + ohneFrage(ab),
+    quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + zeitleiste(b, ab) + ohneFrage(ab),
     tempolauf:(b, ab) => fuss([prim(profil(b.hl))]) + ohneFrage(ab),
     weg:(b, ab) => fuss([prim(laufbahn(b.p)), profil(b.p)]) + ohneFrage(ab)
   };

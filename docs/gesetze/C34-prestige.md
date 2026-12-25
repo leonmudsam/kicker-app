@@ -13,14 +13,17 @@
 - Die Blätter der Ewigen Tafel tragen eine Bühne (`_ndWechselBuehne`, `_ndChronikBlatt`, `_ndMonatBlatt`, `_ndInsigniumBlatt`, `_ndInsTagBlatt`, `_ndTafelMomentBlatt`, `_ndHeldBuehne`, `_ndFaktBlatt`); eine Zeile führt zu ihrem Eintrag (`_ndTafelZiel`); keine Überschrift ohne Inhalt (`_ndOhneLeere`).
 - Die Seltenheitsklasse (`BADGE_RARITY`) sagt, wie schwer eine Auszeichnung zu holen ist; Gold gehört nicht der Anwesenheit. Wer eine Klasse verschiebt, zieht `RARITY_META.total` mit.
 - Die Detailansicht einer Auszeichnung (`showBadgePopover`) zeigt rechts oben den Posten aus der Laufbahn; solange sie fehlt, an derselben Stelle, was das erste Mal bringt (`auszeichnungsTeilwert(id, 1)`), nach dem Karriereende nichts.
+- Die Laufbahn zeigt unter „Die letzten Punkte“, wann das Prestige kam (`prestigeZeitPlatz`, `prestigeZeitLaden`): je Tag, was er brachte oder kostete, der jüngste zuerst, fünf offen und je Tippen fünf mehr. Jeder Tag ist der Unterschied zweier Stände von `prestigeOf`; alle Tage ergeben genau das Prestige, ein Zeitraum genau die Zahl der Karte. Eine Zeile steht nur für etwas, das sich bewegt hat: Auszeichnung, Rekord geholt, geteilt oder abgegeben, Monatschronik am Ende ihres Monats (die laufende am jüngsten Tag). Auszeichnungen unter fünf Prestige stehen zusammen in einer Zeile. Ein Ruheständler hat keine Zeitleiste [§C40].
+- Dieselbe Zeitleiste steht in den Blättern, die von Prestige in einem Zeitraum erzählen: den Fun Facts mit `bild.zt` (Spieler, von, bis, Zahl der Karte) und der Insignium-Karte, wenn sich an dem Tag nur ein Zeichen bewegt hat und der Tag heute noch dieselben Stände ergibt.
+- Unter der Vitrine der Laufbahn stehen Alle Stufen, Die Aura und Der Fingerabdruck als Zeile, die aufklappt; frisch geöffnet sind alle drei zu.
 
 ## Stellen
 
-`35b-prestige.js` (`prestigeTabelle`, `prestigeOf`, `PRESTIGE_*`), `17-badges.js` (`BADGE_RARITY`), `18a-badge-popover.js` (die Detailansicht einer Auszeichnung), `31a-news-detail-mitte.js` (Blätter der Ewigen Tafel).
+`35b-prestige.js` (`prestigeTabelle`, `prestigeOf`, `PRESTIGE_*`), `35d-prestige-zeit.js` (die Zeitleiste), `17-badges.js` (`BADGE_RARITY`), `18a-badge-popover.js` (die Detailansicht einer Auszeichnung), `31a-news-detail-mitte.js` (Blätter der Ewigen Tafel).
 
 ## Prüfung
 
-`tests/disziplinen` (Quellen, Folgen, Dämpfung, Erreichbarkeit), `tests/archiv` (eingefrorene Monate), `tests/rechnen` (dieselbe Restverteilung in Laufbahn und Story), `tests/ambient` (Zahlen jeder Bühne), `tests/blatt` (Prestige beim ersten Mal in der Detailansicht).
+`tests/disziplinen` (Quellen, Folgen, Dämpfung, Erreichbarkeit), `tests/archiv` (eingefrorene Monate), `tests/rechnen` (dieselbe Restverteilung in Laufbahn und Story), `tests/ambient` (Zahlen jeder Bühne), `tests/blatt` (Prestige beim ersten Mal in der Detailansicht; die Zeitleiste gegen die Stände, ihre Summe gegen die Zahl der Karte).
 
 ## Herleitung
 
@@ -251,3 +254,15 @@ Beitrag zum Prestige erst, wenn die Auszeichnung erreicht war. Wofür es sich
 lohnt, sah man vorher nirgends, und rechts oben stand nichts. Jetzt steht
 dort, was das erste Mal bringt, aus derselben Rechnung wie die Laufbahn
 danach. Ein Ruheständler holt keine mehr; bei ihm bleibt die Stelle leer.
+
+**Wann die Punkte kamen.** „Posten für Posten“ ordnet nach Wert: 904 aus
+Auszeichnungen, 330 aus Monatschroniken. Was zuletzt dazukam, was ein Spieltag
+brachte und wohin 28 Punkte verschwanden, stand nirgends; ein verlorener
+Rekord war nur eine kleinere Summe. Die Zeitleiste zeigt dasselbe Prestige
+nach der Zeit. Einzeln gezeigt, bestand ein Spieltag aus zehn Zeilen „+0“ und
+„+1“, zwischen denen der eine Posten unterging, der den Tag ausmachte; darum
+steht das Kleine zusammen und nennt seine Namen auf Tippen. Eine Monatschronik
+wechselt bis zum Monatsende fast an jedem Spieltag; je Tag gezeigt, kamen und
+gingen siebzig Punkte, die am Ende bei jemand anderem lagen. Und je Zeile
+gerundet lag die Summe nach vierzig Tagen drei Punkte neben dem Prestige: der
+Rest geht in die kleinen Auszeichnungen und am Ende in den ältesten Tag.

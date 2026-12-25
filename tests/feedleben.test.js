@@ -90,9 +90,12 @@ const warte=(page,f,ms=4000)=>page.waitForFunction(f,null,{timeout:ms}).then(()=
     try{
       await K(AUF); await K('_newsFeedRest(true);0'); await page.waitForTimeout(400);
       const n=await page.evaluate(()=>document.querySelector('.nf-liste').getAnimations({subtree:true}).filter(a=>/^ruhe/.test(a.animationName)).length);
-      await page.click('#nfWeiter'); await page.waitForTimeout(400);
-      const l=await page.evaluate(LAGE);
-      ok(n===0&&l.scroll>2000&&!l.da,`Bei Bewegungsruhe steht alles still, und der Pfeil springt ohne Fahrt (${n} Bewegungen)`);
+      // Ein Sprung wird bis zu zwölfmal nachgestellt; auf einem vollen Rechner
+      // dauert das länger als eine feste Frist, darum wartet die Prüfung auf den
+      // Pfeil statt auf die Uhr. `f` ist der Anteil der Fahrt: ohne Fahrt null.
+      await page.click('#nfWeiter'); await warte(page,()=>!document.querySelector('#nfWeiter.da'));
+      const l=await page.evaluate(LAGE),f=await K('_nfWeiter.f');
+      ok(n===0&&l.scroll>2000&&f===0&&!l.da,`Bei Bewegungsruhe steht alles still, und der Pfeil springt ohne Fahrt (${n} Bewegungen, ${JSON.stringify({fahrt:f,scroll:l.scroll,da:l.da})})`);
     }finally{await browser.close();}
   };
   // Der Rand des Feeds auf jeder Breite, samt gedrehtem Telefon: die Karte

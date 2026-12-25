@@ -311,10 +311,10 @@ const ok = (c, msg, det) => {
      'die Vitrine hält vor der ersten und hinter der letzten Karte die halbe Breite frei, ohne Prozente im padding',
      JSON.stringify(band));
 
-  // ── Alle Stufen und die Aura klappen auf ─────────────────────────────
-  //    Beide standen offen unter der Vitrine, einundzwanzig Felder und zehn
-  //    Auren, und die Vitrine darüber zeigt die Leiter schon. Frisch geöffnet
-  //    stehen sie zu, als eine Zeile mit ihrer Zahl, ihr Inhalt entsteht erst
+  // ── Alle Stufen, die Aura und der Fingerabdruck klappen auf ──────────
+  //    Sie standen offen unter der Vitrine, einundzwanzig Felder, zehn
+  //    Auren und das Sechseck mit seinen Zeilen, und die Vitrine darüber
+  //    zeigt die Leiter schon. Frisch geöffnet stehen sie zu, als eine Zeile mit ihrer Zahl, ihr Inhalt entsteht erst
   //    beim Aufklappen; wer aus einem Blatt darüber zurückkommt, findet sie,
   //    wie er sie verließ.
   const teile = await page.evaluate(async () => {
@@ -324,21 +324,25 @@ const ok = (c, msg, det) => {
     // halbe ist neben drei anderen Suiten zu kurz.
     const bis = async f => { for(let i = 0; i < 60 && !f(); i++) await warte(100); await warte(200); };
     const zeile = k => document.querySelector('#sheet [data-lbteil="' + k + '"]');
-    const stand = () => ['stufen', 'aura'].map(k => { const z = zeile(k);
+    const stand = () => ['stufen', 'aura', 'finger'].map(k => { const z = zeile(k);
       return z ? (z.classList.contains('auf') ? 'auf' : 'zu') + ':' + z.querySelector('.einblick-i').children.length : 'fehlt'; }).join(' ');
-    const out = {frisch: stand(), em: ['stufen', 'aura'].map(k => { const z = zeile(k), e = z && z.querySelector('.einblick-k em'); return e ? e.textContent : ''; })};
+    const out = {frisch: stand(), em: ['stufen', 'aura', 'finger'].map(k => { const z = zeile(k), e = z && z.querySelector('.einblick-k em'); return e ? e.textContent : ''; })};
     const _kaura = zeile('aura'); if(_kaura) _kaura.querySelector('.einblick-k').click();
     out.aura = stand();
     const r = document.querySelector('#sheet [data-prestige-regeln]');
     if(r){ r.click(); await bis(() => !zeile('stufen')); out.oben = !zeile('stufen');
       K('closeSheet()'); await bis(() => zeile('stufen')); out.zurueck = stand(); }
     const _kstufen = zeile('stufen'); if(_kstufen) _kstufen.querySelector('.einblick-k').click();
+    const _kfinger = zeile('finger'); out.radarZu = document.querySelectorAll('#sheet .fa-radar').length;
+    if(_kfinger) _kfinger.querySelector('.einblick-k').click();
+    out.radar = document.querySelectorAll('#sheet [data-lbteil="finger"] .fa-radar').length;
     out.beide = stand();
     return out;
   });
-  ok(teile.frisch === 'zu:0 zu:0' && /^\d+ von 21 erreicht$/.test(teile.em[0]) && /^\d+ Titel$/.test(teile.em[1])
-     && teile.aura === 'zu:0 auf:2' && teile.oben && teile.zurueck === 'zu:0 auf:2' && teile.beide === 'auf:1 auf:2',
-     'Alle Stufen und die Aura stehen zu mit ihrer Zahl, klappen auf und bleiben beim Zurück, wie sie waren',
+  ok(teile.frisch === 'zu:0 zu:0 zu:0' && /^\d+ von 21 erreicht$/.test(teile.em[0]) && /^\d+ Titel$/.test(teile.em[1])
+     && /, Platz \d+$/.test(teile.em[2])
+     && teile.aura === 'zu:0 auf:2 zu:0' && teile.oben && teile.zurueck === 'zu:0 auf:2 zu:0' && /^auf:1 auf:2 auf:[1-9]/.test(teile.beide) && teile.radarZu === 0 && teile.radar === 1,
+     'Alle Stufen, die Aura und der Fingerabdruck stehen zu mit ihrer Zahl, klappen auf und bleiben beim Zurück, wie sie waren',
      JSON.stringify(teile));
 
   // ── Alle Stufen [§C30] ──────────────────────────────────────────────
@@ -3833,6 +3837,85 @@ const ok = (c, msg, det) => {
   ok(matrix.legende.join() === 'legendaer legendär,selten selten,besonders besonders,schatten Schattenseite',
      'über der Tabelle stehen die vier Stufen mit Namen, ohne ihren Wert', matrix.legende.join(' · '));
 
+  console.log('\n═══ DIE ZEITLEISTE DES PRESTIGES ═══');
+  const pzRuf = code => page.evaluate(c => window.__k.eval(c), code);
+  // ── Die Zeitleiste des Prestiges [§13.10b] ──────────────────────────
+  // „Posten für Posten“ sagt, woraus die Laufbahn besteht, nicht, wann
+  // etwas dazukam. Die Leiste ist der Unterschied der Stände: über die
+  // ganze Laufbahn ergibt sie genau das Prestige, über einen Zeitraum das
+  // des Endes minus das des Anfangs, und keine Zeile steht mehr als zwei
+  // Punkte neben dem, was ihr Posten wirklich brachte. Je Zeile gerundet
+  // lag die Summe nach vierzig Tagen drei daneben. Die Zahl der Karte, die
+  // je Quelle rundet, geht vor; liegt sie weit weg, gilt der Stand.
+  const pzSumme = await pzRuf(`(()=>{ closeSheet(true); const f = [], T = 864e5, ende = mts(matches.reduce((a, m) => mts(m) > mts(a) ? m : a));
+    const R = prestigeTabelle().rang, n = [];
+    const eins = (pid, von, bis, soll) => { const Z = _pzRechnung(pid, von, bis, soll);
+      while(Z.i < Z.G.length) _pzSchritt(Z);
+      const t = _pzTage(Z), z = t.flatMap(x => x.zeilen), s = z.reduce((a, x) => a + x.n, 0);
+      if(t.some(x => x.S !== x.zeilen.reduce((a, y) => a + y.n, 0))) f.push(pid + ': Tag ist nicht die Summe seiner Zeilen');
+      if(z.some(x => Math.abs(x.n - x.p) > 2.01)) f.push(pid + ': Zeile weit neben ihrem Posten');
+      if(t.some((x, i) => i && x.k >= t[i - 1].k)) f.push(pid + ': nicht der jüngste Tag zuerst');
+      n.push(t.length); return s; };
+    [R[0], R[R.length - 1]].forEach(pid => { const s = eins(pid, 0, 0), soll = prestigeOf(pid).punkte;
+      if(s !== soll) f.push(pid + ' ganz: ' + s + ' statt ' + soll); });
+    const von = ende - 30 * T, d = prestigeOf(R[0], ende).punkte - prestigeOf(R[0], von - 1).punkte;
+    if(eins(R[0], von, ende) !== d) f.push('30 Tage: nicht der Unterschied der Stände');
+    if(eins(R[0], von, ende, d + 1) !== d + 1) f.push('30 Tage: die Zahl der Karte gilt nicht');
+    if(eins(R[0], von, ende, d + 60) !== d) f.push('30 Tage: eine Zahl weit daneben gilt');
+    const p = players.find(x => x.id === R[0]), alt = p.retired_at; p.retired_at = new Date(ende).toISOString();
+    const ruhe = prestigeZeitPlatz(p.id); p.retired_at = alt; if(alt === undefined) delete p.retired_at;
+    if(ruhe !== '') f.push('Zeitleiste trotz Karriereende');
+    if(!prestigeZeitPlatz(p.id)) f.push('keine Zeitleiste');
+    return JSON.stringify({f, n}); })()`).then(JSON.parse);
+  ok(!pzSumme.f.length && pzSumme.n[0] > 5,
+    'Die Zeitleiste ergibt über die ganze Laufbahn das Prestige, über einen Zeitraum den Unterschied der Stände, und nach dem Karriereende gibt es keine ' + JSON.stringify(pzSumme));
+  // Im Blatt stehen die jüngsten fünf Tage, „Frühere anzeigen“ bringt fünf
+  // dazu, und der Kopf nennt immer die Summe der Zeilen, die dastehen. Eine
+  // Zeile führt zu ihrem Rekord oder Monat, und zurück stehen gleich viele Tage.
+  const pzBlatt = await pzRuf(`(async()=>{ closeSheet(true); const pid = prestigeTabelle().rang[0]; showLaufbahn(pid);
+    const warte = ms => new Promise(r => setTimeout(r, ms)), sh = document.getElementById('sheet');
+    const bis = async f => { for(let i = 0; i < 80 && !f(); i++) await warte(100); return !!f(); };
+    const zahl = e => +e.textContent.replace('\u2212', '-').replace(/[^\\d-]/g, '');
+    const tage = () => sh.querySelectorAll('.pz-l > li').length;
+    const stand = () => ({n:tage(), kopf:zahl(sh.querySelector('.pz-k strong').firstChild), zeilen:[...sh.querySelectorAll('.pz-l strong')].reduce((s, e) => s + zahl(e), 0)});
+    const out = {}; await bis(tage); out.auf = stand();
+    out.h4 = [...sh.querySelectorAll('.pp-sec-title h4')].map(e => e.textContent);
+    sh.querySelector('[data-pz-mehr]').click(); await bis(() => tage() > 5); out.mehr = stand();
+    const g = sh.querySelector('[data-pz-g]'); if(g){ g.click(); out.namen = getComputedStyle(g.nextElementSibling).display !== 'none' && g.nextElementSibling.textContent.length > 3 && g.getAttribute('aria-expanded'); }
+    const z = sh.querySelector('[data-pz-rekord], [data-pz-monat]'); out.ziel = !!z;
+    if(z){ z.click(); await bis(() => !sh.querySelector('.lb-root')); out.weg = !sh.querySelector('.lb-root');
+      closeSheet(); await bis(() => sh.querySelector('.lb-root')); await warte(60); out.zurueck = tage(); }
+    closeSheet(true); showLaufbahn(pid); await bis(tage); out.neu = tage();
+    closeSheet(true); return JSON.stringify(out); })()`).then(JSON.parse);
+  ok(pzBlatt.auf.n === 5 && pzBlatt.auf.kopf === pzBlatt.auf.zeilen && pzBlatt.mehr.n === 10 && pzBlatt.mehr.kopf === pzBlatt.mehr.zeilen
+     && pzBlatt.namen === 'true' && pzBlatt.h4.indexOf('Die letzten Punkte') >= 0 && pzBlatt.h4.indexOf('Die letzten Punkte') < pzBlatt.h4.indexOf('Posten für Posten')
+     && pzBlatt.ziel && pzBlatt.weg && pzBlatt.zurueck === 10 && pzBlatt.neu === 5,
+    'Die Laufbahn zeigt die letzten fünf Tage mit ihrer Summe, klappt weiter zurück und steht nach dem Zurück, wie sie war ' + JSON.stringify(pzBlatt));
+  // Ein Fun Fact über Prestige nennt im Blatt, woher es kam, mit der Zahl der
+  // Karte; eine Karte ohne Zeitraum bleibt, wie sie war.
+  const pzFakt = await pzRuf(`(async()=>{ closeSheet(true); const T = 864e5, ende = mts(matches.reduce((a, m) => mts(m) > mts(a) ? m : a));
+    const warte = ms => new Promise(r => setTimeout(r, ms)), nd = document.getElementById('nd'), pm = pmap();
+    let c = null;
+    for(let i = 0; i < 120 && !c; i++){ const now = new Date(ende - i * T);
+      const q = _ambientTemplatePool(now, pm, id => pm[id] ? pm[id].name : '?').find(x => x.key === 'prestige_quellen');
+      try { c = q && q.make(() => 0); } catch(e){ c = null; }
+      if(c) c.when = now; }
+    if(!c) return JSON.stringify({keine:true});
+    const mach = (id, bild) => ({id, cat:c.cat, ic:c.ic, prio:5, title:c.title, desc:c.desc, when:c.when, dataRef:Object.assign({type:'ambient', sub:'prestige_quellen'}, c.dataRef, {bild})});
+    const b = c.dataRef.bild, ohne = Object.assign({}, b); delete ohne.zt;
+    _cache._stories = [mach('pz_neu', b), mach('pz_alt', ohne)].concat(_cache._stories || []);
+    const out = {karte:b.z.find(z => z[0] === b.hl)[1]};
+    openNewsDetail('pz_neu'); for(let i = 0; i < 80 && !nd.querySelector('.pz-k'); i++) await warte(100);
+    const k = nd.querySelector('.pz-k'); out.leiste = k ? +k.querySelector('strong').firstChild.textContent.replace(/[^\\d]/g, '') : null;
+    out.kopf = [...nd.querySelectorAll('.nd-section')].map(e => e.textContent).find(t => /^Die letzten Punkte von /.test(t)) || '';
+    out.wer = pm[b.hl].name;
+    const z = nd.querySelector('[data-pz-rekord], [data-pz-monat]');
+    if(z){ z.click(); await warte(700); out.weiter = !document.getElementById('ndBg').classList.contains('show') && document.getElementById('sheet').classList.contains('show'); }
+    closeSheet(true); openNewsDetail('pz_alt'); await warte(200); out.alt = nd.querySelectorAll('.pz').length; closeNewsDetail();
+    _cache._stories = _cache._stories.filter(s => !/^pz_/.test(s.id)); return JSON.stringify(out); })()`).then(JSON.parse);
+  ok(!pzFakt.keine && pzFakt.leiste === pzFakt.karte && pzFakt.kopf === 'Die letzten Punkte von ' + pzFakt.wer && pzFakt.weiter !== false && pzFakt.alt === 0,
+    'Das Blatt eines Fun Facts über Prestige zeigt mit der Zahl der Karte, woher es kam, und eine Zeile führt weiter ' + JSON.stringify(pzFakt));
+
   console.log('\n═══ CHRONIK-PRESTIGE IST NACHVOLLZIEHBAR ═══');
   const chronRechnung = await page.evaluate(async () => {
     const K = window.__k.eval.bind(window.__k);
@@ -3853,6 +3936,7 @@ const ok = (c, msg, det) => {
     // Jede Zahl einmal: die Summe einer Quelle steht im Kopf ihrer Gruppe,
     // der Wert einer Achse in ihrer Zeile im Feld.
     const sh=document.getElementById('sheet');
+    sh.querySelector('[data-lbteil="finger"] .einblick-k').click();
     const kacheln=[...sh.querySelectorAll('.pp-sec-title h4')].filter(h=>/Woher es kommt/.test(h.textContent)).length
       + sh.querySelectorAll('.lb-teil').length;
     const radar=[...sh.querySelectorAll('.fa-radar text')].map(t=>t.textContent.trim());

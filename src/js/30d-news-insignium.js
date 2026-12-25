@@ -259,8 +259,14 @@ function _ndInsTagBlatt(s){
   // Die Zahl des Tages und ihre Quellen in einer Zeile. Eine Quelle allein
   // steht als Wort ohne zweite Zahl („+22 Prestige aus Auszeichnungen"),
   // mehrere mit ihrer Zahl. Ohne gespeicherte Stände steht nichts [§C31].
+  // Bewegte sich nur ein Zeichen, steht dort die Zeitleiste dieses Tages mit
+  // jedem Posten [§13.10b] — wenn der Tag heute noch dieselben Stände ergibt
+  // wie auf der Karte.
+  const tg = l.length === 1 && d.schluss !== 'woche' ? _storyTagGrenzen(tagMs) : null;
   const herkunft = pid => {
     const w = je[pid]; if(!w) return '';
+    const wie = (T, v) => prestigeOf(pid, T).punkte === Math.round(Number(v) || 0);
+    if(tg && w.nach !== w.vor && ligaAktiv(pid) && wie(tg.vorMs, w.vor) && wie(tg.nachMs, w.nach)) return prestigeZeitPlatz(pid, tg.vorMs + 1, tg.nachMs);
     const delta = Math.round(Number(w.nach) || 0) - Math.round(Number(w.vor) || 0);
     if(!delta) return '';
     const q = _ndWirkungQuellen(pid, w, tagMs);

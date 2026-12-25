@@ -4266,6 +4266,40 @@
     letter-spacing:0;font-family:'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
   .lb-st-n{margin-left:auto;font-size:11.5px;color:var(--ak)}
 
+  .pz{padding:14px 14px 6px;background:var(--surface);border-radius:var(--r);box-shadow:var(--licht)}
+  .pz>.bl-lade{height:400px;margin-bottom:8px}
+  .pz-k{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:13px;color:var(--ink2)}
+  .pz-k strong{font-family:'Archivo Black',sans-serif;font-weight:400;font-size:20px;color:var(--ink);white-space:nowrap}
+  .pz-k strong small{margin-left:5px;font-family:'Space Grotesk',system-ui,sans-serif;font-size:12px;color:var(--muted)}
+  .pz .rcp-lb-leg{margin-top:9px}
+  .pz-l{list-style:none;margin:14px 0 0;padding:0}
+  .pz-l li{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 26px;padding-bottom:9px;animation:lebDa .35s ease both}
+  .pz-l li::before{content:"";position:absolute;left:44px;top:17px;bottom:-17px;width:2px;margin-left:-1px;background:var(--line2)}
+  .pz-l li:last-child::before{bottom:8px;background:linear-gradient(var(--line2),transparent)}
+  .pz-l li::after{content:"";position:absolute;left:44px;top:13px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--ak,var(--acid));box-shadow:0 0 0 3px var(--surface)}
+  .pz-l li.ab::after{background:var(--red)}
+  .pz-l.ein li{display:block;padding-bottom:6px}
+  .pz-l.ein li::before,.pz-l.ein li::after,.pz-l.ein time{display:none}
+  .pz-l time{padding-top:5px;text-align:right;font-size:11px;line-height:1.15;color:var(--muted)}
+  .pz-l time b{display:block;font-size:14px;color:var(--ink)}
+  .pz-z{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:4px 0;border:0;background:none;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+  .pz-z:active{opacity:.6}
+  .pz-z>i{flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;border-radius:var(--r-chip);background:rgba(255,255,255,.06);color:var(--purple)}
+  .pz-z.monat>i{color:var(--gold)}
+  .pz-z.rekord>i{color:var(--silber)}
+  .pz-z>i .ic{width:14px;height:14px}
+  .pz-z>span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;line-height:1.25}
+  .pz-z b{font-size:13px;font-weight:600}
+  .pz-z em{font-style:normal;font-size:11.5px;color:var(--muted)}
+  .pz-z strong{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--ink2)}
+  .pz strong.r{color:var(--red)}
+  .pz-g .pz-z>span>.ic{align-self:center;width:12px;height:12px;color:var(--muted);transition:transform .2s ease}
+  .pz-g.auf .pz-z>span>.ic{transform:rotate(90deg)}
+  .pz-g p{display:none;margin:0 0 4px 31px;font-size:12px;line-height:1.5;color:var(--muted)}
+  .pz-g.auf p{display:block}
+  .pz .chron-more{margin:0 0 8px}
+  @media (prefers-reduced-motion:reduce){.pz-l li{animation:none}}
+
   .lb-buch{border:1px solid transparent;border-radius:var(--r-sm);overflow:hidden}
   .lb-grp + .lb-grp{border-top:1px solid var(--haar)}
   .lb-grp-k{display:flex;justify-content:space-between;align-items:baseline;
@@ -7017,7 +7051,7 @@ document.getElementById('botnav').style.display='flex';
 if(typeof supabase==='undefined'){ _ohneBibliothek(); return; }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {global:{fetch:_netzHolen}});
 
-const BUILD_VERSION='2026.12.25.e30450df';
+const BUILD_VERSION='2026.12.25.17549149';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -7139,7 +7173,7 @@ let ligaSeasonId=null;
 let ligaSicht='spieler';
 let awView='awards';
 let einblickOffen='';
-let laufbahnOffen='';
+let laufbahnOffen='', laufbahnTage=0;
 let rekKammer='';
 let chronikJahr='';
 let chronikNur='';
@@ -7265,6 +7299,7 @@ const ICONS = {
   shieldRank:    `<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 10l3-2 3 2M9 14l3-2 3 2"/>`,
   stepsUp:       `<g transform="translate(-0.5 -0.5)"><path d="M3 20h5v-5h5v-5h5V5"/><path d="M16 8l3-3 3 3"/></g>`,
   vormonatSprung:`<g transform="translate(0 -0.75)"><path d="M3 21h18M7 21v-4M17 21V10"/><path d="M6 13c2-6 8-8 11-6"/><path d="M14.5 4.5L17 7l-2.5 2.5"/></g>`,
+  abdruck:       `<path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 7l4.6 2.6-1.1 5L12 17.5l-4.2-3.2.7-4.6z"/>`,
   leiterAuf:     `<g transform="translate(-1.75 0)"><path d="M6 21V3M13 21V3M6 7h7M6 12h7M6 17h7"/><path d="M19 13V5M16.5 7.5L19 5l2.5 2.5"/></g>`,
   strikeBoot:    `<g transform="translate(0 0.5)"><path d="M4 8h7l3 4h4a2 2 0 012 2v3H6a2 2 0 01-2-2z"/><path d="M4 20h16"/><circle cx="8" cy="5" r="2"/></g>`,
   penLine:       `<g transform="translate(0 -0.5)"><path d="M3 17c4-9 7-13 9-13s1 4-1 8-4 6-2 6 4-3 6-6"/><path d="M3 21h18"/></g>`,
@@ -24532,7 +24567,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
     const pids = c.art === 'eng' ? [c.vor, c.id] : [c.id];
     const stufen = INSIGNIEN.map(s => [s.key, s.min, s.name]);
     return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(x.p)), vl:'Prestige',
-      dataRef:{ ambientPids:pids, prestige:true, bild:{f:'insleiter', hl:pids, st:stufen, seit:datumFmt(new Date(abP), 'tm'), pl:y && y.p > 0 ? [c.id, x.p - y.p] : null,
+      dataRef:{ ambientPids:pids, prestige:true, bild:{f:'insleiter', hl:pids, st:stufen, seit:datumFmt(new Date(abP), 'tm'), pl:y && y.p > 0 ? [c.id, x.p - y.p] : null, zt:y && Math.abs(x.p - y.p) >= 20 ? [c.id, abP + 1, jetzt] : null,
         z:l.slice(0, 5).map(z => { let q = null; try { q = prestigeOf(z.id, jetzt); } catch(e){}
           return [z.id, z.p, q ? q.insignie.key : null]; })} } };
   }});
@@ -24918,7 +24953,7 @@ function _ambientTemplatePool(now, pm, nameOf, zuletztJe){
       + (haupt ? ` Den größten Teil brachten ${QUELLE_WORT[haupt]}.` : '');
     const zeilen = r.slice(0, 3);
     return { cat:'personal', ic:'peak', prio:5, title, desc, anlass:zuletzt(c.id), vv:tausender(String(c.d)), vl:'Prestige',
-      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
+      dataRef:{ ambientPid:c.id, prestige:true, bild:{f:'quellen', hl:c.id, zt:[c.id, ab14, jetzt, c.d], z:zeilen.map(x => [x.id, x.d].concat(x.t))} } };
   }});
 
   const TEMPO_SCHRITT = 50, TEMPO_MIN = 100, TEMPO_VERGLEICH = 3, TEMPO_PUNKTE = 20;
@@ -30676,8 +30711,11 @@ function _ndInsTagBlatt(s){
   l.forEach(x => { if(pm[x.pid] && d.laufbahn && d.laufbahn[x.pid]) je[x.pid] = d.laufbahn[x.pid]; });
   const ab = (t, html) => html ? `<div class="nd-section">${esc(t)}</div>${html}` : '';
   const tagMs = new Date(s.when).getTime();
+  const tg = l.length === 1 && d.schluss !== 'woche' ? _storyTagGrenzen(tagMs) : null;
   const herkunft = pid => {
     const w = je[pid]; if(!w) return '';
+    const wie = (T, v) => prestigeOf(pid, T).punkte === Math.round(Number(v) || 0);
+    if(tg && w.nach !== w.vor && ligaAktiv(pid) && wie(tg.vorMs, w.vor) && wie(tg.nachMs, w.nach)) return prestigeZeitPlatz(pid, tg.vorMs + 1, tg.nachMs);
     const delta = Math.round(Number(w.nach) || 0) - Math.round(Number(w.vor) || 0);
     if(!delta) return '';
     const q = _ndWirkungQuellen(pid, w, tagMs);
@@ -32112,6 +32150,7 @@ function openNewsDetail(sid){
     };
   });
   _bpBinden(nd);
+  prestigeZeitLaden(nd, {weiter:_ndWeiter});
   nd.querySelectorAll('[data-tplayer]').forEach(el => {
     el.onclick = () => {
       const pid = el.dataset.tplayer;
@@ -33341,6 +33380,7 @@ function _ndFaktBlatt(s){
     return `<span class="nd-lf nd-hz-lf">${l.map(m => `<i class="${_spGew(m, a) ? 'w' : 'l'}"></i>`).join('')}</span>`
       + _ndBilanzBalken({wins:w, losses:l.length - w, winRate:Math.round(w / l.length * 100)});
   };
+  const zeitleiste = (b, ab) => Array.isArray(b.zt) && pm[b.zt[0]] ? ab('Die letzten Punkte von ' + pm[b.zt[0]].name, prestigeZeitPlatz(...b.zt)) : '';
   const FF_FRAGEN = {
     aufwind:(b, ab) => ab('Die 14 Tage, Spieltag für Spieltag', (b.g ? zeile('Siege', `${b.w | 0} von ${b.g | 0}`) : '') + (b.tg || []).map(x =>
         zeile(`${x[0]}, ${x[2]} ${x[2] === 1 ? 'Partie' : 'Partien'}`, vz(x[1] | 0) + ' Elo')).join(''))
@@ -33412,7 +33452,7 @@ function _ndFaktBlatt(s){
           x[3] && pm[x[3]] ? `vor ${pm[x[3]].name} mit ${x[4]}` : '')).join(''))
         + fuss([letzt ? {label:'Zum Saison-Rückblick', ic:'calendar', attr:`data-ffziel="saison:${esc(letzt[0])}"`, prim:true} : null, profil(b.hl)]); },
     leiter:(b, ab) => { const id = (b.hl || [])[b.hl && b.hl.length > 1 ? 1 : 0];
-      return (Array.isArray(b.pl) && pm[b.pl[0]] ? ab(b.seit ? 'Seit dem ' + b.seit : 'In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
+      return zeitleiste(b, ab) + (!b.zt && Array.isArray(b.pl) && pm[b.pl[0]] ? ab(b.seit ? 'Seit dem ' + b.seit : 'In 14 Tagen', zeile(pm[b.pl[0]].name, '+' + _spZahl(b.pl[1]) + ' Prestige', b.pl[0])) : '')
         + ab('Der Stand am Zeichen', pm[id] ? _newsInsigniumBlock(id) : '')
         + fuss([pm[id] ? {label:'Zur Laufbahn', ic:'leiterAuf', attr:`data-laufbahn="${esc(id)}"`, prim:true} : null, profil(id)]); },
     ausbeute:(b, ab) => { const z = (b.z || []).filter(x => pm[x[0]]);
@@ -33521,7 +33561,7 @@ function _ndFaktBlatt(s){
     dabei:(b, ab) => ab('Dabei an den Spieltagen', (b.r || []).filter(x => pm[x[0]]).map(x =>
         zeile(pm[x[0]].name, `${x[1].reduce((s, w) => s + w, 0)} von ${x[1].length}`, x[0])).join(''))
       + fuss([prim(profil(((b.r || [])[0] || [])[0])), {label:'Zum Verlauf', ic:'verlauf', attr:'data-ffziel="history"'}]),
-    quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + ohneFrage(ab),
+    quellen:(b, ab) => fuss([prim(laufbahn(b.hl)), profil(b.hl)]) + zeitleiste(b, ab) + ohneFrage(ab),
     tempolauf:(b, ab) => fuss([prim(profil(b.hl))]) + ohneFrage(ab),
     weg:(b, ab) => fuss([prim(laufbahn(b.p)), profil(b.p)]) + ohneFrage(ab)
   };
@@ -41346,11 +41386,12 @@ function showLaufbahn(pid){
       ? AURA_STUFEN[_auraJetzt - 1] + ', weiter zählen die Sterne'
       : AURA_STUFEN[_auraJetzt - 1] + ', mit dem nächsten Titel ' + AURA_STUFEN[_auraJetzt];
 
-  if(!_sheetPopping) laufbahnOffen = '';
+  if(!_sheetPopping){ laufbahnOffen = ''; laufbahnTage = 0; }
   const _lbAuf = k => laufbahnOffen.split(' ').includes(k);
   const _lbTeile = {
     stufen:`<div class="lb-alle" id="lbAlle">${_alle}</div>`,
-    aura:`<div class="lb-auren">${auren}</div><div class="lb-au-fuss">${esc(auFuss)}</div>`
+    aura:`<div class="lb-auren">${auren}</div><div class="lb-au-fuss">${esc(auFuss)}</div>`,
+    get finger(){ return fingerKarteHtml(pid); }
   };
 
 
@@ -41367,6 +41408,7 @@ function showLaufbahn(pid){
 
 
   const _fa = fingerabdruck(pid);
+  const _faVorn = _fa && _fa.reduce((x, y) => y.rang < x.rang ? y : x);
 
   const art = q => q.q === 'auszeichnung'
       ? [(RARITY_META[q.klasse] || RARITY_META.common).label, badgeEinmalig(q.id) ? 'freigeschaltet' : `${q.mal}× erreicht`]
@@ -41396,6 +41438,7 @@ function showLaufbahn(pid){
     </div>`;
   };
 
+  const _zeit = prestigeZeitPlatz(pid);
   openSheet(`
    <div class="pp-root lb-root st-${P.insignie.key}" style="--ak:${t.c};--ak-rgb:${t.rgb}">
     ${blattKopfHtml({ic:'leiterAuf', titel:'Die Laufbahn',
@@ -41420,13 +41463,13 @@ function showLaufbahn(pid){
         _lbAuf('stufen'), _lbAuf('stufen') ? _lbTeile.stufen : '')}
       ${einblickRahmen('data-lbteil="aura"', 'crown', 'Die Aura', _titel === 1 ? '1 Titel' : _titel + ' Titel',
         _lbAuf('aura'), _lbAuf('aura') ? _lbTeile.aura : '')}
+      ${_fa ? einblickRahmen('data-lbteil="finger"', 'abdruck', 'Der Fingerabdruck', `${_faVorn.name}, Platz ${_faVorn.rang}`,
+        _lbAuf('finger'), _lbAuf('finger') ? _lbTeile.finger : '') : ''}
     </div>
 
     ${
 ''}
-    ${_fa ? `<div class="pp-sec-title" style="margin-top:18px">
-      <div class="l"><h4>Der Fingerabdruck</h4></div></div>
-    ${fingerKarteHtml(pid)}` : ''}
+    ${_zeit ? `<div class="pp-sec-title" style="margin-top:18px"><div class="l"><h4>Die letzten Punkte</h4></div></div>${_zeit}` : ''}
 
     ${
 ''}
@@ -41440,6 +41483,7 @@ function showLaufbahn(pid){
   `);
   _bindChronikClicks(document.getElementById('sheet'));
   _bpBinden(document.getElementById('sheet'));
+  prestigeZeitLaden(document.getElementById('sheet'), {gemerkt:true});
   document.querySelectorAll('#sheet [data-prestige-regeln]').forEach(el => {
     el.onclick = () => sheetNav(() => showPrestigeRegeln(pid));
   });
@@ -41620,6 +41664,198 @@ function auraLebendHtml(stufe){
     + `<img class="a-strahl" src="${auraHref(stufe, 'strahl')}" alt="">`
     + (T.gegen ? `<img class="a-gegen" src="${auraHref(stufe, 'gegen')}" alt="">` : '')
     + `</div>`;
+}
+
+const PZ_TAGE = 5;
+const PZ_EINZELN = 5, PZ_NAMEN = 4;
+
+function _pzSchnitte(von, bis){
+  const ende = bis || Date.now(), je = new Map();
+  const setze = (t, T) => { const k = tagKey(t); if(T <= ende && T > (je.get(k) || 0)) je.set(k, T); };
+  let tag = '';
+  matches.forEach(m => {
+    const t = mts(m), k = tagKey(t);
+    if(t > ende || k === tag) return;
+    tag = k;
+    const d = new Date(t);
+    setze(t, new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - 1001);
+    const w = wochenBeginn(d); w.setDate(w.getDate() + 7);
+    setze(w.getTime() - 1, w.getTime());
+    const M = seasonEnd(seasonOf(t).id).getTime();
+    setze(M, M);
+  });
+  if(tag && !je.has(tag)) je.set(tag, ende);
+  const G = [...je].map(([k, T]) => ({k, T})).filter(g => !von || g.T > von).sort((a, b) => b.T - a.T);
+  if(G.length) G[0].T = bis || 0;
+  return G;
+}
+
+const _PZ_ZU = ['', 'allein', 'zu zweit', 'zu dritt', 'zu viert', 'zu fünft'];
+function _pzPosten(A, B, chronik){
+  const auf = (l, art) => new Map((l || []).filter(q => q.q === art).map(q => [q.sid || q.id, q]));
+  const paare = art => { const a = auf(A, art), b = auf(B, art);
+    return [...new Set([...a.keys(), ...b.keys()])].map(k => { const x = a.get(k), y = b.get(k);
+      return {x, y, q:y || x, d:(y ? y.p : 0) - (x ? x.p : 0)}; }); };
+  const bewegt = (art, anders, text) => {
+    const alle = paare(art), l = alle.filter(z => !z.x || !z.y || anders(z.x, z.y));
+    const rest = alle.filter(z => !l.includes(z)).reduce((s, z) => s + z.d, 0);
+    const ganz = l.reduce((s, z) => s + Math.abs(z.d), 0);
+    return l.map(z => ({q:art, id:z.q.id, sid:z.q.sid, name:z.q.name, mal:1, text:text(z),
+      p:z.d + (ganz ? rest * Math.abs(z.d) / ganz : rest / l.length)}));
+  };
+  const zeilen = paare('auszeichnung').map(z => {
+    const mal = Math.max(1, ((z.y || {}).mal || 0) - ((z.x || {}).mal || 0));
+    return {q:'auszeichnung', id:z.q.id, name:z.q.name, mal, p:z.d, text:'Auszeichnung' + (mal > 1 ? `, ${mal}×` : '')};
+  }).filter(z => Math.abs(z.p) > 1e-9);
+  zeilen.push(...bewegt('rekord', (x, y) => x.halter !== y.halter, ({x, y}) => !y ? 'Rekord abgegeben'
+    : (x ? 'Rekord jetzt ' : 'Rekord geholt') + (x || y.halter > 1 ? (x ? '' : ', ') + (_PZ_ZU[y.halter] || `mit ${y.halter - 1} anderen`) : '')));
+  const monat = q => 'Monatschronik ' + String(seasonLabel(q.sid)).split(' ')[0];
+  if(chronik) chronik.forEach(q => zeilen.push({q:'monat', id:q.id, sid:q.sid, name:q.name, mal:1, p:q.p,
+    text:monat(q) + (q.sid === currentSeason().id ? ', läuft noch' : '')}));
+  else zeilen.push(...bewegt('monat', (x, y) => x.id !== y.id || x.voll !== y.voll,
+    ({x, y}) => y ? monat(y) : monat(x) + ', nicht gehalten'));
+  return zeilen;
+}
+
+function _pzRechnung(pid, von, bis, soll){
+  const key = [pid, von, bis, soll || 0, matches.length, _cache.version].join('_');
+  const topf = _cache._pz || (_cache._pz = {});
+  if(topf[key]) return topf[key];
+  _topfDeckel(topf, 12);
+  const G = _pzSchnitte(von, bis);
+  return (topf[key] = {pid, von, soll, G, i:0, tage:[], stand:null});
+}
+function _pzSchritt(Z){
+  const g = Z.G[Z.i], davor = Z.G[Z.i + 1];
+  const stand = T => prestigeOf(Z.pid, T || undefined), quellen = T => stand(T).quellen;
+  const B = Z.stand || quellen(g.T);
+  if(!Z.i){
+    Z.jetzt = B;
+    Z.ziel = stand(g.T).punkte - (Z.von ? stand(Z.von - 1).punkte : 0);
+    if(Z.soll && Math.abs(Z.soll - Z.ziel) <= 3) Z.ziel = Z.soll;
+  }
+  const A = davor ? quellen(davor.T) : Z.von ? quellen(Z.von - 1) : [];
+  const sid = g.k.slice(0, 7), zu = tagKey(seasonEnd(sid)) === g.k;
+  let zeilen = [];
+  if(Z.von){
+    if(!Z.chronik){
+      const nur = l => l.filter(q => q.q === 'monat');
+      Z.chronik = _pzPosten(nur(quellen(Z.von - 1)), nur(Z.jetzt), null);
+    }
+    zeilen = _pzPosten(A, B, []).concat(Z.chronik.filter(z => z.sid === sid ? zu || !Z.i : !davor && z.sid < sid));
+  } else zeilen = _pzPosten(A, B, Z.jetzt.filter(q => q.q === 'monat' && q.sid === sid && (zu || !Z.i)));
+  Z.tage.push({k:g.k, zeilen});
+  Z.stand = A;
+  Z.i++;
+}
+function _pzTage(Z){
+  let c = 0, bisher = 0;
+  const tage = Z.tage.map(({k, zeilen}) => ({k, S:0, zeilen:zeilen.map(z => Object.assign({}, z, {n:Math.round(z.p)}))}));
+  const setze = (t, soll, nurKlein) => {
+    let rest = soll - t.zeilen.reduce((s, z) => s + z.n, 0);
+    const vz = Math.sign(rest), klein = t.zeilen.filter(z => z.q === 'auszeichnung' && z.p < PZ_EINZELN);
+    const wer = (klein.length || nurKlein ? klein : t.zeilen.slice()).sort((a, b) => vz * ((b.p - b.n) - (a.p - a.n)));
+    for(let j = 0; rest && wer.length; j++, rest -= vz) wer[j % wer.length].n += vz;
+    t.S = t.zeilen.reduce((s, z) => s + z.n, 0);
+  };
+  tage.forEach(t => {
+    c += t.zeilen.reduce((s, z) => s + z.p, 0);
+    setze(t, Math.round(c) - bisher, true);
+    bisher += t.S;
+  });
+  const letzter = Z.i >= Z.G.length && tage.filter(t => t.zeilen.length).pop();
+  if(letzter) setze(letzter, letzter.S + Z.ziel - bisher);
+  tage.forEach(t => t.zeilen.sort((a, b) => Math.abs(b.p) - Math.abs(a.p)));
+  return tage.filter(t => t.S || t.zeilen.some(z => z.n && z.q !== 'auszeichnung'));
+}
+
+function _pzZeileHtml(pid, z){
+  const def = z.q === 'auszeichnung' ? BADGES.find(b => b.id === z.id) : z.q === 'monat' ? SEASON_TITLE_BY_ID[z.id] : CHRONICLE_BY_ID[z.id];
+  const weg = z.q === 'auszeichnung' ? `data-bp="${esc(z.id)}" data-bp-pid="${esc(pid)}"`
+    : z.q === 'monat' ? `data-pz-monat="${esc(z.sid)}"` : `data-pz-rekord="${esc(z.id)}"`;
+  return `<button type="button" class="pz-z ${z.q}" ${weg}><i>${svgI((def && def.ic) || 'medal')}</i>`
+    + `<span><b>${esc(z.name)}</b> <em>${esc(z.text)}</em></span><strong class="num${z.n < 0 ? ' r' : ''}">${mitVorz(z.n)}</strong></button>`;
+}
+function _pzZeilenHtml(pid, zeilen){
+  const mit = zeilen.filter(z => z.n && (z.q !== 'auszeichnung' || Math.abs(z.n) >= PZ_EINZELN)).slice(0, PZ_NAMEN);
+  const rest = zeilen.filter(z => !mit.includes(z)), summe = rest.reduce((s, z) => s + z.n, 0);
+  let html = mit.map(z => _pzZeileHtml(pid, z)).join('');
+  if(rest.length === 1 && summe) html += _pzZeileHtml(pid, rest[0]);
+  else if(summe){
+    const n = rest.reduce((s, z) => s + z.mal, 0), nur = rest.every(z => z.q === 'auszeichnung');
+    html += `<div class="pz-g"><button type="button" class="pz-z auszeichnung" data-pz-g aria-expanded="false"><i>${svgI('medal')}</i>`
+      + `<span><b>${n} ${mit.length ? 'weitere' : 'kleine'} ${nur ? 'Auszeichnungen' : 'Posten'}</b>${svgI('chevron')}</span>`
+      + `<strong class="num${summe < 0 ? ' r' : ''}">${mitVorz(summe)}</strong></button>`
+      + `<p>${rest.map(z => esc(z.name) + (z.mal > 1 ? `&nbsp;${z.mal}×` : '')).join(', ')}</p></div>`;
+  }
+  return html;
+}
+function _pzTagWort(k){
+  const [monat, jahr] = String(seasonLabel(k.slice(0, 7))).split(' ');
+  return `${+k.slice(8)}. ${monat}${k.slice(0, 4) === tagKey(Date.now()).slice(0, 4) ? '' : ' ' + jahr}`;
+}
+function _pzKopfHtml(tage, von, bis){
+  const teile = {};
+  RCP_QUELLEN.forEach(([q]) => { teile[q] = 0; });
+  tage.forEach(t => t.zeilen.forEach(z => { teile[z.q] += z.n; }));
+  const summe = tage.reduce((s, t) => s + t.S, 0);
+  const P = RCP_QUELLEN.reduce((s, [q]) => s + Math.max(0, teile[q]), 0), M = RCP_QUELLEN.reduce((s, [q]) => s + Math.max(0, -teile[q]), 0);
+  const pct = v => (v / Math.max(1, P + M) * 100).toFixed(2) + '%';
+  let r = M, li = M;
+  const bahn = RCP_QUELLEN.map(([q]) => { const v = teile[q];
+    if(v > 0){ r += v; return `<i class="${q}" style="left:${pct(r - v)};width:${pct(v)}"></i>`; }
+    if(v < 0){ li += v; return `<i class="${q} weg" style="left:${pct(li)};width:${pct(-v)}"></i>`; }
+    return ''; }).join('');
+  const a = _pzTagWort(von), b = bis ? _pzTagWort(bis) : 'heute';
+  const kurz = bis && von.slice(0, 7) === bis.slice(0, 7);
+  return `<div class="pz-k"><span>${esc(von === bis ? b : `${kurz ? +von.slice(8) + '.' : a} bis ${b}`)}</span>`
+    + `<strong class="num${summe < 0 ? ' r' : ''}">${mitVorz(summe)}<small>Prestige</small></strong></div>
+    <div class="rcp-lb-b">${M ? `<u style="left:${pct(M)}"></u>` : ''}${bahn}</div>
+    <div class="rcp-lb-leg">${RCP_QUELLEN.filter(([q]) => teile[q]).map(([q, name]) =>
+      `<span class="${q}"><u></u>${name} <b class="num">${mitVorz(teile[q])}</b></span>`).join('')}</div>`;
+}
+function _pzHtml(pid, tage, zeigt, kopf, mehr, einTag){
+  return `${kopf}<ol class="pz-l${einTag ? ' ein' : ''}">${tage.slice(0, zeigt).map(t =>
+      `<li class="${t.S < 0 ? 'ab' : ''}"><time datetime="${t.k}"><b class="num">${+t.k.slice(8)}.</b>${esc(String(seasonLabel(t.k.slice(0, 7))).slice(0, 3))}</time>`
+      + `<div>${_pzZeilenHtml(pid, t.zeilen)}</div></li>`).join('')}</ol>`
+    + (mehr ? `<button class="chron-more" type="button" data-pz-mehr><span class="tx">Frühere anzeigen</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>` : '');
+}
+
+function prestigeZeitPlatz(pid, von, bis, soll){
+  if(!ligaAktiv(pid) || !matches.length) return '';
+  return `<div class="pz" data-pz="${esc([pid, von || 0, bis || 0, soll || 0].join('|'))}"><div class="bl-lade"></div></div>`;
+}
+function prestigeZeitLaden(root, o = {}){
+  root.querySelectorAll('[data-pz]').forEach(box => {
+    const [pid, von, bis, soll] = box.dataset.pz.split('|').map((v, i) => i ? +v : v);
+    const Z = _pzRechnung(pid, von, bis, soll);
+    let zeigt = (o.gemerkt && laufbahnTage) || PZ_TAGE;
+    const weg = (sel, ziel) => box.querySelectorAll(sel).forEach(el => { el.onclick = () => (o.weiter || sheetNav)(() => ziel(el.dataset)); });
+    const fertig = () => Z.i >= Z.G.length;
+    const zeichne = () => {
+      const alle = _pzTage(Z), da = von ? alle : alle.slice(0, zeigt);
+      if(!alle.length){ const kopf = box.previousElementSibling; box.remove(); if(kopf && kopf.matches('.pp-sec-title, .nd-section')) kopf.remove(); return; }
+      const ab = von ? tagKey(von) : da[da.length - 1].k, ende = bis ? tagKey(bis) : '';
+      box.innerHTML = _pzHtml(pid, alle, zeigt, _pzKopfHtml(da, ab, ende), alle.length > zeigt || !fertig(), ab === ende);
+      weg('[data-pz-rekord]', d => showChronicle(d.pzRekord));
+      weg('[data-pz-monat]', d => showSpielerMonat(pid, d.pzMonat));
+      _bpBinden(box);
+      box.querySelectorAll('[data-pz-g]').forEach(k => { k.onclick = () => {
+        k.setAttribute('aria-expanded', String(k.parentElement.classList.toggle('auf'))); }; });
+      const mehr = box.querySelector('[data-pz-mehr]');
+      if(mehr) mehr.onclick = () => { zeigt += PZ_TAGE; if(o.gemerkt) laufbahnTage = zeigt; mehr.disabled = true; weiter(); };
+    };
+    const genug = () => fertig() || (!von && _pzTage(Z).length > zeigt);
+    const weiter = () => {
+      if(genug()) return zeichne();
+      if(Z.warm) _pzSchritt(Z); else Z.warm = prestigeOf(pid, Z.G[1] ? Z.G[1].T : undefined);
+      setTimeout(() => { if(box.isConnected) weiter(); }, 0);
+    };
+    if(!Z.i && Z.G.length === 1) _pzSchritt(Z);
+    if(genug()) zeichne();
+    else setTimeout(() => { if(box.isConnected) weiter(); }, 360);
+  });
 }
 
 async function _saveFile(blob, filename){
