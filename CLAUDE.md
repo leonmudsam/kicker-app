@@ -104,8 +104,9 @@ CLAUDE.md             diese Arbeitsanweisung
 docs/                 Herleitung, Laufzeit, Gesetze, Leistung, Erweitern —
                       Inhaltsverzeichnis in docs/README.md (erzeugt)
 icon.png              Symbol der App (512 px); build.mjs kopiert es nach dist/,
-                      ebenso icon-192.png (Android) und icon-maskable.png (mit
-                      Rand, für runde Ausschnitte) [§C47]
+                      ebenso die beiden folgenden [§C47]
+icon-192.png          dasselbe Symbol klein, Android verlangt beide Größen
+icon-maskable.png     dasselbe mit Rand, für runde Ausschnitte
 .github/workflows/    pages.yml — Prüf-Job, Veröffentlichung schaltbar
 .claude/              agents/zuarbeiter.md und agents/pruefer.md (die Rollen
                       aus §9), skills/bauen (der Bauablauf aus §1)

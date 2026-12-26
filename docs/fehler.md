@@ -15,6 +15,9 @@ Rot. Die Liste wird gekürzt, wenn ein Fehler nicht mehr möglich ist.
   leer sein.
 - Eine neue Zusicherung, aber die Zahl der Checks in `tests/README.md` alt —
   `tests/run.mjs` nennt die richtige Zahl, sie wird übernommen.
+- Lokal grün, im Prüf-Job rot, weil ein Wächter nur Dateien sah, die Git
+  schon kannte: zwei neue Symbole fehlten im Baum von `CLAUDE.md` und fielen
+  erst nach dem Commit auf. Wächter 6 fragt auch die neuen.
 - Lokal grün, im Prüf-Job rot, weil eine lange Suite ihre Schlusszeile
   verlor und still aus der Zählung fiel — `tests/run.mjs` liest die Ausgabe
   aus einer Datei und macht eine grüne Suite ohne Zahl rot, wenn die

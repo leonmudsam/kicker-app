@@ -237,7 +237,10 @@ if (suiteZuviel.length) schief('tests/README.md nennt Suiten, die es nicht gibt:
 // tests/browser.js und beide Messwerkzeuge — wer sie suchte, fand sie nicht.
 const baum = (abschnitt(anweisung, '## 2. Aufbau des Repositories') || '').split('```')[1] || '';
 const imBaum = new Set(baum.split('\n').map(z => z.split(/\s+/)[0]).filter(Boolean));
-const wurzel = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n').filter(Boolean)
+// Auch, was noch nicht hinzugefügt ist: sonst sieht der Wächter eine neue
+// Datei erst nach dem Commit, und die beiden Symbole der App waren lokal grün
+// und hielten im Prüf-Job die Veröffentlichung an.
+const wurzel = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\n').filter(Boolean)
   .map(f => f.includes('/') ? f.split('/')[0] + '/' : f).filter(f => !f.startsWith('.') || f === '.github/');
 const sollImBaum = [...new Set(wurzel.map(f => f === '.github/' ? '.github/workflows/' : f)),
   ...readdirSync('tools').filter(f => f !== 'README.md').map(f => 'tools/' + f),
