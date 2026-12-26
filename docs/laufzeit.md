@@ -202,7 +202,8 @@ derweil kommen wollten; nach dem Aufbau geleert), `_instFilmLauf` (der Film im
 offenen Fenster) und `_instVorher` (wohin der Fokus zurückgeht), beide mit dem
 Schließen leer. Auf dem Gerät liegt `install_stand`: „zu“ nach dem Knopf,
 „da“ nach dem Installieren, sonst „Starts.gezeigt“; die Fassung der App steht
-nicht darin.
+nicht darin. Kommt jemand mit `?app` in der Adresse (aus dem Browser von Samsung
+nach Chrome geschickt), steht es auf „2.0“, wie vor dem dritten Start.
 
 `_leseLaeufe` (`06-db.js`) hält die Leseabfragen, die noch auf eine Antwort
 warten; jede geht mit ihrer Antwort oder nach `LESEN_FRIST_MS`, und

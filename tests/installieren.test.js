@@ -115,7 +115,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     const offen = () => page.evaluate(() => !!document.querySelector('.inst-bg.show'));
     const text = () => page.evaluate(() => [...document.querySelectorAll('.inst-bg.show .inst > *')].map(x => x.innerText).join(' ').replace(/\s+/g, ' ').trim());
     const h = {page, ctx, K, bis, offen, text, fehler,
-      starte:async neu => { if(neu) fassung = neu; await page.goto(basis); },
+      starte:async (neu, frage) => { if(neu) fassung = neu; await page.goto(basis + (frage || '')); },
       liga:() => bis(() => page.evaluate(() => !!document.querySelector('#main .rlist')), 15000),
       deckt:() => page.evaluate(() => getComputedStyle(document.getElementById('main')).opacity === '0'),
       rueckblick:() => page.evaluate(() => document.getElementById('sheet').classList.contains('show')),
@@ -137,7 +137,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
         'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 EdgiOS/147.0 Mobile/15E148 Safari/604.1':'safari',
         'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 400.0':'safari',
         [ANDROID]:'knopf',
-        'Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36':'knopf',
+        'Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36':'samsung',
         'Mozilla/5.0 (Android 16; Mobile; rv:150.0) Gecko/150.0 Firefox/150.0':'menue',
         'Mozilla/5.0 (Linux; Android 16; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36':'chrome',
         'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15':'',
@@ -274,6 +274,46 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     ['In einer App', {ua:'Mozilla/5.0 (Linux; Android 16; Pixel 9; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/147.0.0.0 Mobile Safari/537.36'}, async ({starte, offen, bis, text}) => {
       await starte(); await bis(offen, 3000);
       return [[/^In Chrome öffnen Link kopieren, dort einfügen\./.test(await text()), 'Android in einer anderen App: der Weg nach Chrome, dort gibt es kein Menü zum Installieren']];
+    }],
+
+    // ── Der Browser von Samsung: hinüber nach Chrome ────────────────────
+    ['Samsung', {ua:'Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/31.0 Chrome/146.0.0.0 Mobile Safari/537.36', bild:{width:320, height:640}, gibNach:300}, async ({page, ctx, starte, liga, offen, deckt, bis, text, merk, zu, fehler}) => {
+      const e = [];
+      await starte();
+      e.push([await bis(offen, 5000) && /^App installieren Das geht in Chrome\. In Chrome öffnen Link kopieren Schließen$/.test(await text()), 'Samsung: der Weg nach Chrome, gleich beim ersten Öffnen (' + await text() + ')']);
+      await warten(600);
+      e.push([await page.evaluate(() => window.__verhindert) && /In Chrome öffnen/.test(await text()), 'Samsung: gibt dieser Browser frei, bleibt es bei Chrome, und sein eigener Balken kommt nicht']);
+      const weg = await page.getAttribute('[data-inst=chrome]', 'href'), ort = new URL(page.url());
+      e.push([weg === `intent://${ort.host}/?app#Intent;scheme=http;package=com.android.chrome;end`, 'Samsung: der Knopf übergibt die Adresse der Liga an Chrome (' + weg + ')']);
+      const eng = await page.evaluate(() => { const k = document.querySelector('.inst').getBoundingClientRect();
+        return [...document.querySelectorAll('.inst .btn')].filter(b => { const r = b.getBoundingClientRect(); return r.left < k.left + 17 || r.right > k.right - 17 || r.height < 44 || b.scrollWidth > b.clientWidth + 1; }).map(b => b.textContent); });
+      e.push([!eng.length, 'Samsung: die drei Knöpfe passen bei 320 px ins Fenster' + (eng.length ? ': ' + eng.join(', ') : '')]);
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await page.click('[data-inst=kopie]'); await warten(200);
+      e.push([await page.evaluate(() => navigator.clipboard.readText()) === ort.origin + '/', 'Samsung: „Link kopieren“ kopiert die Adresse ohne Zusatz']);
+      // Der Klick selbst, ohne dass der Rechner die fremde Adresse öffnet.
+      await page.evaluate(() => { localStorage.setItem(Object.keys(localStorage).find(k => /install_stand/.test(k)), '1.1');
+        addEventListener('click', x => { if(x.target.closest('a')){ window.__frei = !x.defaultPrevented; x.preventDefault(); } }); });
+      await page.click('[data-inst=chrome]'); await warten(100);
+      e.push([await page.evaluate(() => window.__frei) && await merk() === 'zu' && await offen(), 'Samsung: der Knopf lässt den Link laufen, das Fenster bleibt für „Link kopieren“ stehen und kommt nicht wieder']);
+      await zu(); await liga();
+      e.push([await bis(async () => !await offen() && !await deckt(), 5000), 'Samsung: danach steht die Liga da']);
+      e.push([!fehler.length, 'Samsung: ohne Seitenfehler' + (fehler.length ? ': ' + fehler[0] : '')]);
+      return e;
+    }],
+    ['Nach Chrome geschickt', {ua:ANDROID}, async ({page, starte, liga, offen, bis, text, merk, zu}) => {
+      const e = [];
+      await starte('', '?app');
+      e.push([await bis(offen, 5000) && /Im Menü auf „Installieren“/.test(await text()), 'Nach Chrome geschickt: das Fenster kommt beim ersten Öffnen, auch ohne Freigabe']);
+      e.push([!/app/.test(page.url()), 'Nach Chrome geschickt: das Merkmal ist aus der Adresse verschwunden (' + page.url() + ')']);
+      await page.evaluate(() => window.__gib()); await warten(200);
+      e.push([/Installieren Nicht jetzt$/.test(await text()), 'Nach Chrome geschickt: mit der Freigabe steht der Knopf da']);
+      await zu(); await warten(300);
+      await page.reload(); await liga(); await warten(1900);
+      e.push([!await offen() && await merk() === 'zu', 'Nach Chrome geschickt: beim Neuladen kommt es nicht wieder']);
+      await starte('', '?app');
+      e.push([await bis(offen, 5000), 'Nach Chrome geschickt: wer es dort schon geschlossen hatte und noch einmal kommt, sieht es wieder']);
+      return e;
     }],
 
     // ── Der Film ────────────────────────────────────────────────────────

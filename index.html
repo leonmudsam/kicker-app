@@ -6980,7 +6980,9 @@
   .inst-symbol{width:48px;height:48px;border-radius:var(--r-xs);flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
   .inst-kopf h3{font:400 18.5px/1.15 'Archivo Black','Arial Black',sans-serif;letter-spacing:-.02em}
   .inst-kopf p{font-size:14px;line-height:1.35;color:var(--ink2);margin-top:3px}
-  .inst > .btn + .btn{margin-top:9px}
+  .inst > .btn + :is(.btn,.btn-row){margin-top:9px}
+  .inst a.btn{text-decoration:none}
+  .inst .btn-row .btn{min-width:0;padding-inline:8px;overflow-wrap:anywhere}
   .inst-weg{font-size:17px;font-weight:600;line-height:1.4;margin-bottom:16px}
   .inst-weg svg{width:21px;height:21px;vertical-align:-4px;fill:none;stroke:currentColor}
   .inst-ton{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -7162,7 +7164,7 @@ document.getElementById('botnav').style.display='flex';
 if(typeof supabase==='undefined'){ _ohneBibliothek(); return; }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {global:{fetch:_netzHolen}});
 
-const BUILD_VERSION='2026.12.26.a53f2868';
+const BUILD_VERSION='2026.12.26.15175610';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -42754,7 +42756,7 @@ function _instGeraet(n){
     if(!f || !/Safari\//.test(u) || /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|OPX\/|DuckDuckGo|YaBrowser|GSA\//.test(u)) return 'safari';
     return f >= 27 ? 'ios27' : f === 26 ? 'ios26' : 'ios18';
   }
-  if(/Android/.test(u)) return /; wv\)/.test(u) ? 'chrome' : /Firefox/.test(u) ? 'menue' : 'knopf';
+  if(/Android/.test(u)) return /; wv\)/.test(u) ? 'chrome' : /SamsungBrowser/.test(u) ? 'samsung' : /Firefox/.test(u) ? 'menue' : 'knopf';
   return '';
 }
 const _instAlsApp = _bewegungDa() && (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
@@ -42779,9 +42781,18 @@ function _instHaelt(rueckblick){
   _instNachher.add(rueckblick);
   return true;
 }
+const _instChromeWeg = () => `intent://${location.host}${location.pathname}?app#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;end`;
+function _instGeschickt(){
+  const u = new URL(location.href);
+  if(!u.searchParams.has('app')) return false;
+  u.searchParams.delete('app');
+  history.replaceState(history.state, '', u.toString());
+  return true;
+}
 function _instStart(){
   if(_instAlsApp) _instMerken('da');
   if(!_instArt) return;
+  if(_instGeschickt() && _instMerkzettel() !== 'da') _instMerken('2.0');
   const [starts, gezeigt] = _instMerkzettel().split('.').map(Number);
   if(!(gezeigt < INST_HOECHSTENS)) return;
   if(!_instMerken((starts + 1) + '.' + gezeigt)) return;
@@ -42833,13 +42844,15 @@ function _instFuellen(){
   if(!kasten) return;
   if(_instFilmLauf){ _instFilmLauf.ende(); _instFilmLauf = null; }
   const art = _instArt === 'knopf' && !_instRuf ? 'menue' : _instArt;
-  const browser = {safari:'Safari', chrome:'Chrome'}[art], ios = art.startsWith('ios');
+  const browser = {safari:'Safari', chrome:'Chrome'}[art], samsung = art === 'samsung', ios = art.startsWith('ios');
   kasten.innerHTML = `<div class="inst-kopf"><i class="inst-symbol" aria-hidden="true"></i><div>
       <h3 id="instTitel">${browser ? 'In ' + browser + ' öffnen' : ios ? 'Als App speichern' : 'App installieren'}</h3>
-      <p>${browser ? 'Link kopieren, dort einfügen.' : 'Ohne Adressleiste und Tabs.'}</p></div></div>
+      <p>${browser ? 'Link kopieren, dort einfügen.' : samsung ? 'Das geht in Chrome.' : 'Ohne Adressleiste und Tabs.'}</p></div></div>
     ${ios ? '<div class="inst-film"></div>' : ''}
     ${art === 'menue' ? `<p class="inst-weg">Im Menü ${INST_Z.hoch} auf „Installieren“</p>` : ''}
     ${browser ? '<button type="button" class="btn" data-inst="kopie">Link kopieren</button><button type="button" class="btn ghost" data-inst="zu">Schließen</button>'
+      : samsung ? `<a class="btn" data-inst="chrome" href="${_instChromeWeg()}">In Chrome öffnen</a>
+        <div class="btn-row"><button type="button" class="btn ghost" data-inst="kopie">Link kopieren</button><button type="button" class="btn ghost" data-inst="zu">Schließen</button></div>`
       : art === 'knopf' ? '<button type="button" class="btn" data-inst="los">Installieren</button><button type="button" class="btn ghost" data-inst="zu">Nicht jetzt</button>'
       : '<button type="button" class="btn" data-inst="zu">Verstanden</button>'}`;
   if(ios) _instFilmLauf = _instFilm(kasten.querySelector('.inst-film'), art);
@@ -42855,6 +42868,7 @@ function _instKlick(e){
   }
   if(knopf.dataset.inst === 'zu') return _instZu(true);
   if(knopf.dataset.inst === 'los') return _instInstallieren(knopf);
+  if(knopf.dataset.inst === 'chrome') return _instMerken('zu');
   _instKopieren(knopf);
 }
 function _instZu(mitKnopf){
@@ -42881,9 +42895,10 @@ async function _instInstallieren(knopf){
   catch(e){ return _instFuellen(); }
   _instZu(true);
 }
-if(_instArt === 'knopf'){
+if(_instArt === 'knopf' || _instArt === 'samsung'){
   addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
+    if(_instArt === 'samsung') return;
     _instRuf = e;
     if(_instMerkzettel() === 'da') _instMerken('zu');
     if(_instLage === 'erwartet') _instZeigen('start');

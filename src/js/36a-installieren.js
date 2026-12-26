@@ -24,8 +24,10 @@ const INST_AUFBAU_MS = 1700;
 // Auf dem iPhone speichert nur Safari eine Seite als App so, wie der Film es
 // zeigt; jeder andere Browser und jedes Fenster in einer App bekommt den Weg
 // dorthin. Auf Android kann ein Fenster in einer App (`; wv)`) gar nichts
-// installieren, Firefox nur über sein Menü. Das iPad und der Computer
-// bekommen kein Fenster: dort stört die Adressleiste niemanden.
+// installieren, Firefox nur über sein Menü. Der Browser von Samsung kann es,
+// aber Android hält seine Installation als unsicher an; von dort geht es nach
+// Chrome. Das iPad und der Computer bekommen kein Fenster: dort stört die
+// Adressleiste niemanden.
 function _instGeraet(n){
   const u = n.userAgent || '';
   if(/iPhone|iPod/.test(u)){
@@ -33,7 +35,7 @@ function _instGeraet(n){
     if(!f || !/Safari\//.test(u) || /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|OPX\/|DuckDuckGo|YaBrowser|GSA\//.test(u)) return 'safari';
     return f >= 27 ? 'ios27' : f === 26 ? 'ios26' : 'ios18';
   }
-  if(/Android/.test(u)) return /; wv\)/.test(u) ? 'chrome' : /Firefox/.test(u) ? 'menue' : 'knopf';
+  if(/Android/.test(u)) return /; wv\)/.test(u) ? 'chrome' : /SamsungBrowser/.test(u) ? 'samsung' : /Firefox/.test(u) ? 'menue' : 'knopf';
   return '';
 }
 // Der Generator im Worker und die Rechentests laufen ohne Bildschirm.
@@ -75,10 +77,25 @@ function _instHaelt(rueckblick){
   _instNachher.add(rueckblick);
   return true;
 }
+// Wer aus dem Browser von Samsung nach Chrome geschickt wird, bringt `?app` in
+// der Adresse mit. Das Merkmal verschwindet sofort daraus, sonst käme das
+// Fenster bei jedem Neuladen und mit jedem weitergegebenen Link.
+const _instChromeWeg = () => `intent://${location.host}${location.pathname}?app#Intent;scheme=${location.protocol.slice(0, -1)};package=com.android.chrome;end`;
+function _instGeschickt(){
+  const u = new URL(location.href);
+  if(!u.searchParams.has('app')) return false;
+  u.searchParams.delete('app');
+  history.replaceState(history.state, '', u.toString());
+  return true;
+}
 // Aus 37-boot.js, vor dem ersten `loadAll`.
 function _instStart(){
   if(_instAlsApp) _instMerken('da');
   if(!_instArt) return;
+  // Er will installieren und zählt deshalb wie beim dritten Start: das Fenster
+  // kommt auch, wenn die Freigabe ausbleibt oder es hier schon einmal zu war.
+  // Gefragt erst hier: der Worker und die Rechentests haben keine Adresse.
+  if(_instGeschickt() && _instMerkzettel() !== 'da') _instMerken('2.0');
   const [starts, gezeigt] = _instMerkzettel().split('.').map(Number);
   if(!(gezeigt < INST_HOECHSTENS)) return;
   // Merkt sich das Gerät nichts, käme das Fenster bei jedem Öffnen. Dann
@@ -145,13 +162,15 @@ function _instFuellen(){
   if(!kasten) return;
   if(_instFilmLauf){ _instFilmLauf.ende(); _instFilmLauf = null; }
   const art = _instArt === 'knopf' && !_instRuf ? 'menue' : _instArt;
-  const browser = {safari:'Safari', chrome:'Chrome'}[art], ios = art.startsWith('ios');
+  const browser = {safari:'Safari', chrome:'Chrome'}[art], samsung = art === 'samsung', ios = art.startsWith('ios');
   kasten.innerHTML = `<div class="inst-kopf"><i class="inst-symbol" aria-hidden="true"></i><div>
       <h3 id="instTitel">${browser ? 'In ' + browser + ' öffnen' : ios ? 'Als App speichern' : 'App installieren'}</h3>
-      <p>${browser ? 'Link kopieren, dort einfügen.' : 'Ohne Adressleiste und Tabs.'}</p></div></div>
+      <p>${browser ? 'Link kopieren, dort einfügen.' : samsung ? 'Das geht in Chrome.' : 'Ohne Adressleiste und Tabs.'}</p></div></div>
     ${ios ? '<div class="inst-film"></div>' : ''}
     ${art === 'menue' ? `<p class="inst-weg">Im Menü ${INST_Z.hoch} auf „Installieren“</p>` : ''}
     ${browser ? '<button type="button" class="btn" data-inst="kopie">Link kopieren</button><button type="button" class="btn ghost" data-inst="zu">Schließen</button>'
+      : samsung ? `<a class="btn" data-inst="chrome" href="${_instChromeWeg()}">In Chrome öffnen</a>
+        <div class="btn-row"><button type="button" class="btn ghost" data-inst="kopie">Link kopieren</button><button type="button" class="btn ghost" data-inst="zu">Schließen</button></div>`
       : art === 'knopf' ? '<button type="button" class="btn" data-inst="los">Installieren</button><button type="button" class="btn ghost" data-inst="zu">Nicht jetzt</button>'
       : '<button type="button" class="btn" data-inst="zu">Verstanden</button>'}`;
   if(ios) _instFilmLauf = _instFilm(kasten.querySelector('.inst-film'), art);
@@ -168,6 +187,9 @@ function _instKlick(e){
   }
   if(knopf.dataset.inst === 'zu') return _instZu(true);
   if(knopf.dataset.inst === 'los') return _instInstallieren(knopf);
+  // Den Weg geht der Link selbst. Das Fenster bleibt stehen: fehlt Chrome oder
+  // fragt Android erst nach, steht „Link kopieren“ noch da.
+  if(knopf.dataset.inst === 'chrome') return _instMerken('zu');
   _instKopieren(knopf);
 }
 // Mit seinem Knopf geschlossen, kommt es auf diesem Gerät nicht wieder. Die
@@ -204,10 +226,12 @@ async function _instInstallieren(knopf){
   catch(e){ return _instFuellen(); }
   _instZu(true);
 }
-if(_instArt === 'knopf'){
+if(_instArt === 'knopf' || _instArt === 'samsung'){
   addEventListener('beforeinstallprompt', e => {
-    // Sonst schiebt der Browser seinen eigenen Balken über die Liga.
+    // Sonst schiebt der Browser seinen eigenen Balken über die Liga, und der
+    // von Samsung führt in die Installation, die Android anhält.
     e.preventDefault();
+    if(_instArt === 'samsung') return;
     _instRuf = e;
     // Er gibt nur frei, was nicht installiert ist: die App ist wieder weg.
     if(_instMerkzettel() === 'da') _instMerken('zu');

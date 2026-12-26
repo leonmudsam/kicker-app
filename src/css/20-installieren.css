@@ -21,7 +21,11 @@
   .inst-symbol{width:48px;height:48px;border-radius:var(--r-xs);flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
   .inst-kopf h3{font:400 18.5px/1.15 'Archivo Black','Arial Black',sans-serif;letter-spacing:-.02em}
   .inst-kopf p{font-size:14px;line-height:1.35;color:var(--ink2);margin-top:3px}
-  .inst > .btn + .btn{margin-top:9px}
+  .inst > .btn + :is(.btn,.btn-row){margin-top:9px}
+  /* Der Weg nach Chrome ist ein Link. Gibt ein Gerät die Zwischenablage nicht
+     her, steht die Adresse im Knopf und bricht um. */
+  .inst a.btn{text-decoration:none}
+  .inst .btn-row .btn{min-width:0;padding-inline:8px;overflow-wrap:anywhere}
   .inst-weg{font-size:17px;font-weight:600;line-height:1.4;margin-bottom:16px}
   .inst-weg svg{width:21px;height:21px;vertical-align:-4px;fill:none;stroke:currentColor}
   .inst-ton{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
