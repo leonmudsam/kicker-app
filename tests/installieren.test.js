@@ -106,7 +106,8 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
       };
       // Beim ersten Start von selbst, mit der Uhr der Seite: von außen
       // geschickt kam sie auf einem ausgelasteten Rechner nach der Frist an.
-      if(gibNach && !localStorage.getItem('gab')){ localStorage.setItem('gab', '1'); setTimeout(() => window.__gib(), gibNach); }
+      // Gezählt ab der geladenen Seite, sonst kam sie dort vor dem Code der App.
+      if(gibNach && !localStorage.getItem('gab')){ localStorage.setItem('gab', '1'); addEventListener('DOMContentLoaded', () => setTimeout(() => window.__gib(), gibNach)); }
     }, [MONTAG, !!geraet.alsApp, geraet.touch || 0, !!geraet.stumm, geraet.gibNach || 0]);
     const page = await ctx.newPage(), fehler = [];
     page.on('pageerror', e => fehler.push(e.message)); page.setDefaultTimeout(20000);
@@ -280,9 +281,8 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     ['Samsung', {ua:'Mozilla/5.0 (Linux; Android 16; SM-S931B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/31.0 Chrome/146.0.0.0 Mobile Safari/537.36', bild:{width:320, height:640}, gibNach:300}, async ({page, ctx, starte, liga, offen, deckt, bis, text, merk, zu, fehler}) => {
       const e = [];
       await starte();
-      e.push([await bis(offen, 5000) && /^App installieren Das geht in Chrome\. In Chrome öffnen Link kopieren Schließen$/.test(await text()), 'Samsung: der Weg nach Chrome, gleich beim ersten Öffnen (' + await text() + ')']);
-      await warten(600);
-      e.push([await page.evaluate(() => window.__verhindert) && /In Chrome öffnen/.test(await text()), 'Samsung: gibt dieser Browser frei, bleibt es bei Chrome, und sein eigener Balken kommt nicht']);
+      e.push([await bis(offen, 5000) && /^App installieren Ohne Adressleiste und Tabs\. In Chrome öffnen Link kopieren Schließen$/.test(await text()), 'Samsung: der Weg nach Chrome, gleich beim ersten Öffnen (' + await text() + ')']);
+      e.push([await bis(() => page.evaluate(() => window.__verhindert), 5000) && /In Chrome öffnen/.test(await text()), 'Samsung: gibt dieser Browser frei, bleibt es bei Chrome, und sein eigener Balken kommt nicht']);
       const weg = await page.getAttribute('[data-inst=chrome]', 'href'), ort = new URL(page.url());
       e.push([weg === `intent://${ort.host}/?app#Intent;scheme=http;package=com.android.chrome;end`, 'Samsung: der Knopf übergibt die Adresse der Liga an Chrome (' + weg + ')']);
       const eng = await page.evaluate(() => { const k = document.querySelector('.inst').getBoundingClientRect();
@@ -351,12 +351,15 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
         e.push([!await steht() && await knopf() === 'Anhalten', name + ': ein Strich springt zu seinem Schritt und spielt weiter']);
         await page.touchscreen.tap(...await an(.5, .3)); await warten(60);
         e.push([await steht() && await knopf() === 'Abspielen', name + ': auf das Bild tippen hält an']);
+        // Von dem Schritt aus, bei dem er wirklich steht: stockt der Rechner,
+        // ist der Film bis zum Tippen schon weiter als beim ersten.
+        const vor = +(await wort()).match(/\d+/)[0], beim = async n => new RegExp('^Schritt ' + n + '\\b').test(await wort());
         await wisch(.7, .3);
-        e.push([await steht() && /^Schritt 2: Teilen$/.test(await wort()), name + ': nach links wischen zeigt den nächsten Schritt (' + await wort() + ')']);
+        e.push([await bis(() => beim(vor + 1), 3000) && await steht(), name + ': nach links wischen zeigt den nächsten Schritt (' + await wort() + ')']);
         await wisch(.3, .7);
-        e.push([/^Schritt 1/.test(await wort()), name + ': nach rechts den vorigen']);
+        e.push([await bis(() => beim(vor), 3000), name + ': nach rechts den vorigen']);
         await wisch(.5, .46, 3);
-        e.push([/^Schritt 1/.test(await wort()) && await offen(), name + ': ein kurzer Rutscher bleibt, wo er war']);
+        e.push([await beim(vor) && await offen(), name + ': ein kurzer Rutscher bleibt, wo er war']);
         // Bis zum Ende und noch einmal: der letzte Strich springt fast hin.
         await K('document.querySelectorAll(".inst-striche button")[5].click();0');
         e.push([await bis(async () => await knopf() === 'Noch einmal', 6000) && await wort() === 'Fertig' && await steht(), name + ': am Ende steht „Fertig“ und nichts läuft weiter']);

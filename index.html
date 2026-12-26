@@ -7164,7 +7164,7 @@ document.getElementById('botnav').style.display='flex';
 if(typeof supabase==='undefined'){ _ohneBibliothek(); return; }
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {global:{fetch:_netzHolen}});
 
-const BUILD_VERSION='2026.12.26.15175610';
+const BUILD_VERSION='2026.12.26.08dd01f2';
 function forceReload(nach){
   const u=new URL(location.href);
   u.searchParams.set('_cb',Date.now());
@@ -42847,7 +42847,7 @@ function _instFuellen(){
   const browser = {safari:'Safari', chrome:'Chrome'}[art], samsung = art === 'samsung', ios = art.startsWith('ios');
   kasten.innerHTML = `<div class="inst-kopf"><i class="inst-symbol" aria-hidden="true"></i><div>
       <h3 id="instTitel">${browser ? 'In ' + browser + ' öffnen' : ios ? 'Als App speichern' : 'App installieren'}</h3>
-      <p>${browser ? 'Link kopieren, dort einfügen.' : samsung ? 'Das geht in Chrome.' : 'Ohne Adressleiste und Tabs.'}</p></div></div>
+      <p>${browser ? 'Link kopieren, dort einfügen.' : 'Ohne Adressleiste und Tabs.'}</p></div></div>
     ${ios ? '<div class="inst-film"></div>' : ''}
     ${art === 'menue' ? `<p class="inst-weg">Im Menü ${INST_Z.hoch} auf „Installieren“</p>` : ''}
     ${browser ? '<button type="button" class="btn" data-inst="kopie">Link kopieren</button><button type="button" class="btn ghost" data-inst="zu">Schließen</button>'

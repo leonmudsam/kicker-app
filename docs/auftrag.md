@@ -196,8 +196,8 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
   selben Tag wieder, solange eine andere passt, und keine Meldung sagt
   etwas, das für alle zugleich gilt [§C33](gesetze/C33-feed.md).
 - Texte sind einfach: kurze Sätze, die sagen, was gezählt wird und ab wann;
-  keine Floskeln, keine Sprache aus der Entwicklung, fett nur das, worauf
-  es ankommt.
+  keine Floskeln, keine Gedankenstriche, keine Sprache aus der Entwicklung,
+  fett nur das, worauf es ankommt.
 
 ## Arbeitsweise
 

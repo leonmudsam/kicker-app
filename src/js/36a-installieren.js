@@ -162,10 +162,11 @@ function _instFuellen(){
   if(!kasten) return;
   if(_instFilmLauf){ _instFilmLauf.ende(); _instFilmLauf = null; }
   const art = _instArt === 'knopf' && !_instRuf ? 'menue' : _instArt;
+  // Die Zeile sagt, was man davon hat, nicht wohin es geht: das steht im Knopf.
   const browser = {safari:'Safari', chrome:'Chrome'}[art], samsung = art === 'samsung', ios = art.startsWith('ios');
   kasten.innerHTML = `<div class="inst-kopf"><i class="inst-symbol" aria-hidden="true"></i><div>
       <h3 id="instTitel">${browser ? 'In ' + browser + ' öffnen' : ios ? 'Als App speichern' : 'App installieren'}</h3>
-      <p>${browser ? 'Link kopieren, dort einfügen.' : samsung ? 'Das geht in Chrome.' : 'Ohne Adressleiste und Tabs.'}</p></div></div>
+      <p>${browser ? 'Link kopieren, dort einfügen.' : 'Ohne Adressleiste und Tabs.'}</p></div></div>
     ${ios ? '<div class="inst-film"></div>' : ''}
     ${art === 'menue' ? `<p class="inst-weg">Im Menü ${INST_Z.hoch} auf „Installieren“</p>` : ''}
     ${browser ? '<button type="button" class="btn" data-inst="kopie">Link kopieren</button><button type="button" class="btn ghost" data-inst="zu">Schließen</button>'

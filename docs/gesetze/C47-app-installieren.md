@@ -51,6 +51,8 @@ beim Installieren ein eigenes Paket, und das hält Android auf neueren Geräten
 als „Unsichere App“ an; ob er die Freigabe überhaupt noch schickt, sagen die
 Quellen verschieden. Der Weg über sein Menü endet an derselben Stelle. Chrome
 liegt auf diesen Telefonen schon bereit, deshalb führt der Knopf dorthin.
+Darüber stand zuerst „Das geht in Chrome.“, ein Satz, der nur den Knopf
+ankündigte. Jetzt steht dort dieselbe Zeile wie in jedem anderen Browser.
 
 **Die Kennung des iPhones hinter „iPhone OS“ steht seit iOS 26 still**, sie
 nennt auch auf neueren Geräten 18. Gelesen wird die Fassung von Safari
