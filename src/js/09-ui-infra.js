@@ -224,7 +224,7 @@ function _zurueckZeigt(id){
 // einer Partie auf, das Formular war weg; Woche und Abschied sahen nur nach
 // dem Blatt.
 function _fensterOffen(){
-  return !!document.querySelector('.dlg-bg.show') || _zurueckZeigt('bpBg') || _zurueckZeigt('ndBg')
+  return !!document.querySelector('.dlg-bg.show') || _zurueckZeigt('instBg') || _zurueckZeigt('bpBg') || _zurueckZeigt('ndBg')
     || _zurueckZeigt('sheetBg');
 }
 function _etwasOffen(){
@@ -255,6 +255,7 @@ function _zurueckAbgleichen(){
 function _zurueckSchritt(){
   const nein = document.querySelector('.dlg-bg.show [data-dlg="0"]');
   if(nein){ nein.click(); return; }
+  if(_zurueckZeigt('instBg')){ _instZu(false); return; }
   if(_zurueckZeigt('bpBg')){ closeBadgePopover(); return; }
   if(_zurueckZeigt('ndBg')){ closeNewsDetail(); return; }
   if(_zurueckZeigt('sheetBg')){ closeSheet(); return; }

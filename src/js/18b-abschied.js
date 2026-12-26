@@ -349,6 +349,7 @@ function _abschiedSchluessel(pid){
 // der Generator seine Karte [§C33]. Der jüngste Abschied zuerst; was offen
 // ist, wird nicht überdeckt [§C31].
 function autoZeigeAbschied(){
+  if(_instHaelt(autoZeigeAbschied)) return;
   try {
     if(_etwasOffen()) return;
     const jetzt = Date.now();

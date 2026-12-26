@@ -195,7 +195,9 @@ catch (e) { throw new Error('src/sw.js ist nach dem Entfernen der Kommentare kap
 mkdirSync('dist', { recursive: true });
 writeFileSync('dist/index.html', html);
 writeFileSync('dist/sw.js', sw);
-copyFileSync('icon.png', 'dist/icon.png');
+// Das Symbol selbst, ein kleines (Android verlangt 192 und 512 px) und eines
+// mit Rand, das ein runder Ausschnitt nicht anschneidet [§C47].
+for (const f of ['icon.png', 'icon-192.png', 'icon-maskable.png']) copyFileSync(f, 'dist/' + f);
 // Das Web-Manifest: ohne es lässt sich die App auf Android nicht installieren.
 copyFileSync('manifest.webmanifest', 'dist/manifest.webmanifest');
 

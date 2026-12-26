@@ -323,7 +323,7 @@ function vSettings(){
   // dem Schloss (`settingsUnlocked`, `openSettingsLock`). Vorher führte das
   // Zahnrad direkt zur Passwortabfrage, und wer nur eine Erklärkarte
   // zurückholen oder eine Sicherung speichern wollte, kam nicht hinein.
-  const allgemein = `
+  const allgemein = `${_instKarteHtml()}
     <div class="card" style="margin-top:14px">
       <div class="mini-label">Sicherung und Export</div>
       <p class="cfg-satz" style="margin-top:10px">

@@ -283,8 +283,10 @@ const messen = istBlatt => {
 
   console.log('\n═══ DIE ECKEN ═══');
   // Eine Rundung ab 7 Pixeln kommt aus der Leiter in `00-tokens.css`, auch die des
-  // Blatts.
-  const css = fs.readFileSync(require('./ziel.js'), 'utf8');
+  // Blatts. Ausgenommen ist das gezeichnete iPhone im Fenster „App
+  // installieren“ (`.fi-…`): es trägt die Ecken von iOS, sonst erkennt niemand
+  // darin Safari [§C47].
+  const css = fs.readFileSync(require('./ziel.js'), 'utf8').replace(/\.fi-[^{}]*\{[^{}]*\}/g, '');
   const frei = [...css.matchAll(/border[a-z-]*radius:([^;}"'`]*)/g)].map(m => m[1]).filter(x =>
     [...x.matchAll(/(\d+(?:\.\d+)?)px/g)].some(z => +z[1] >= 7 && +z[1] !== 999) );
   ok(!frei.length, 'jede Rundung ab 7 Pixeln kommt aus der Leiter', zeig(frei));

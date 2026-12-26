@@ -271,6 +271,7 @@ function rcpWocheLaufbahn(vonMs, bisMs){
 
 // Auto-Trigger: an Mo/Di der neuen Woche einmal pro Gerät
 function autoShowPotwRecap(){
+  if(_instHaelt(autoShowPotwRecap)) return;
   try{
     const now=new Date();
     const wd=wochentagMo(now);

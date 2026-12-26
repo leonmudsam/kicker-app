@@ -173,6 +173,8 @@ function _isSheetActive(){
   try {
     // Boot-Grace: Toast erst nach Recap-Trigger-Fenster zulassen
     if(_newsBootGuardUntil && Date.now() < _newsBootGuardUntil) return true;
+    // Das Fenster „App installieren“ steht, oder der Start wartet auf es [§C47].
+    if(_instLage) return true;
     const sheet = document.getElementById('sheet');
     if(sheet && sheet.classList.contains('show')) return true;
     // Auch wenn das Sheet gleich auftaucht (Schutz-Phase aktiv) → warten

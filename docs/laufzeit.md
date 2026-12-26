@@ -193,6 +193,17 @@ ging, mit der Uhr des Geräts, weil die andere im Schlaf steht; `_updBereit` die
 Fassung, deren Seite schon auf dem Gerät liegt. Zurückgesetzt wird keiner: das
 Neuladen beginnt eine neue Seite.
 
+Das Fenster „App installieren“ [§C47] hält in `36a-installieren.js`:
+`_instLage` (leer; „erwartet“: Android wartet auf die Freigabe; „start“: das
+Fenster steht vor der Liga; „baut“: es ist zu, die Liga baut sich auf;
+„offen“: aus den Einstellungen geöffnet), `_instRuf` (die Freigabe des
+Browsers, mit der Frage verbraucht), `_instNachher` (die Rückblicke, die
+derweil kommen wollten; nach dem Aufbau geleert), `_instFilmLauf` (der Film im
+offenen Fenster) und `_instVorher` (wohin der Fokus zurückgeht), beide mit dem
+Schließen leer. Auf dem Gerät liegt `install_stand`: „zu“ nach dem Knopf,
+„da“ nach dem Installieren, sonst „Starts.gezeigt“; die Fassung der App steht
+nicht darin.
+
 `_leseLaeufe` (`06-db.js`) hält die Leseabfragen, die noch auf eine Antwort
 warten; jede geht mit ihrer Antwort oder nach `LESEN_FRIST_MS`, und
 `_abfragenNeu` bricht beim Zurückkommen alle ab. `_ladeFehler` zählt die
@@ -766,6 +777,13 @@ und `tests/bedienung` messen diese Bedingungen.
 Die Chronik-Tabelle merkt sich an ihrem Rahmen den ersten sichtbaren Monat
 (`chronikMatrixScrollen`); ein ResizeObserver stellt ihn wieder an den Rand,
 wenn sich die Breite ändert, und endet mit dem Rahmen.
+
+Das Fenster „App installieren“ [§C47] hat zwei Zeitgeber, je Start höchstens
+einmal: `_instUhr` wartet auf Android 1,5 s auf die Freigabe des Browsers
+(`INST_FRIST_MS`), und `_instWeiter` lässt nach dem Schließen 1,7 s Platz für
+den Aufbau (`INST_AUFBAU_MS`), bevor Rückblick und Hinweis kommen. Der Film ist
+eine Zeitleiste angehaltener Animationen mit gemeinsamem Anfang; er läuft nur,
+wenn jemand ihn abspielt, steht im Hintergrund und endet mit dem Fenster.
 
 > **Pflegepflicht.** Kommt ein Zeitgeber dazu oder ändert seine Bedingung,
 > steht das hier.

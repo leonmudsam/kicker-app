@@ -1,0 +1,138 @@
+  /* ════════ [§C47] DAS FENSTER „APP INSTALLIEREN“ UND SEIN FILM ════════
+     Ein Fenster in der Mitte, kein Blatt: es soll nicht mit einem Wisch
+     verschwinden. Der Film darin ist die Zeichnung eines iPhones, seine
+     Maße gelten im Bild von 240 × 296 px und folgen nicht der Eckenleiter
+     der App: man soll Safari darin wiedererkennen. */
+
+  /* Solange es beim Start davorsteht, ist die Liga dahinter noch nicht zu
+     sehen. Sie baut sich auf, wenn es zu ist. */
+  .inst-wartet :is(#main,#botnav,#fab){opacity:0!important}
+  .inst-bg{position:fixed;inset:0;z-index:310;display:grid;place-items:center;padding:12px 22px;background:rgba(0,0,0,.6);
+    opacity:0;pointer-events:none;touch-action:none;transition:opacity .22s}
+  .inst-bg.show{opacity:1;pointer-events:auto}
+  .inst{width:100%;max-width:360px;max-height:100%;overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y;outline:none;
+    background:var(--bg2);border-radius:var(--r-gross);padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 30px 70px -20px #000;
+    transform:scale(.95);transition:transform var(--mittel) var(--ease)}
+  .inst-bg.show .inst{transform:none}
+  /* Daneben getippt: es bleibt stehen und gibt nur kurz nach. */
+  .inst-fest{animation:instFest .3s ease-out}
+  @keyframes instFest{40%{transform:scale(1.018)}}
+  .inst-kopf{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+  .inst-symbol{width:48px;height:48px;border-radius:var(--r-xs);flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
+  .inst-kopf h3{font:400 18.5px/1.15 'Archivo Black','Arial Black',sans-serif;letter-spacing:-.02em}
+  .inst-kopf p{font-size:14px;line-height:1.35;color:var(--ink2);margin-top:3px}
+  .inst > .btn + .btn{margin-top:9px}
+  .inst-weg{font-size:17px;font-weight:600;line-height:1.4;margin-bottom:16px}
+  .inst-weg svg{width:21px;height:21px;vertical-align:-4px;fill:none;stroke:currentColor}
+  .inst-ton{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+  /* ── Die Bühne des Films ── */
+  .inst-buehne{--fk:1;position:relative;height:calc(296px*var(--fk));touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+  /* Kleine Telefone: das Bild wird kleiner, damit der Knopf darunter ohne
+     Scrollen zu sehen ist. */
+  @media(max-height:620px){.inst-buehne{--fk:.82}}
+  @media(max-height:530px){.inst-buehne{--fk:.66}}
+  .inst-los{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-38px 0 0 -32px;border-radius:50%;display:grid;place-items:center;border:0;
+    background:#f3f6f1;color:#12160a;box-shadow:0 10px 26px rgba(0,0,0,.45);opacity:0;transform:scale(.8);visibility:hidden;cursor:pointer;
+    transition:opacity .22s,transform .3s cubic-bezier(.32,.72,0,1),visibility 0s .3s}
+  .inst-bereit .inst-los{opacity:1;transform:none;visibility:inherit;transition:opacity .22s,transform .3s cubic-bezier(.32,.72,0,1)}
+  .inst-bereit .inst-los:active{transform:scale(.94)}
+  .inst-los svg{width:27px;height:27px;fill:currentColor}
+  .inst-striche{display:flex;gap:5px;margin-top:8px}
+  .inst-striche button{flex:1;height:32px;display:grid;align-items:center;background:none;border:0;cursor:pointer}
+  .inst-striche span{display:block;height:4px;border-radius:2px;background:var(--feld2);overflow:hidden}
+  .inst-striche i{display:block;height:100%;border-radius:2px;background:var(--acid)}
+  .inst-wort{display:flex;align-items:center;min-height:44px;margin-bottom:10px;font-size:18px;font-weight:700;line-height:1.2}
+  .inst-worte{flex:1;display:grid;align-items:center}
+  .inst-worte > div{grid-area:1/1;display:flex;align-items:center;gap:10px}
+  .inst-worte i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acid);color:#12160a;font-size:15px}
+  .inst-worte svg{width:23px;height:23px;vertical-align:-5px;fill:none;stroke:currentColor;--strich:2}
+  .inst-worte i svg{width:18px;height:18px;vertical-align:0}
+  .inst-halt{width:44px;height:44px;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:var(--feld2);cursor:pointer;transition:opacity .2s}
+  .inst-halt svg{width:17px;height:17px;fill:var(--ink)}
+  .inst-bereit .inst-halt{opacity:0;pointer-events:none}
+
+  /* ── Das gezeichnete iPhone ── */
+  .fi-iphone{--leise:rgba(255,255,255,.11);position:relative;width:240px;height:296px;margin:0 auto;border-radius:38px;overflow:hidden;background:#0a0c0d;color:#fff;
+    font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Roboto,system-ui,sans-serif;contain:strict;isolation:isolate;transform:scale(var(--fk));transform-origin:50% 0}
+  .fi-iphone::after{content:'';position:absolute;inset:0;z-index:30;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);pointer-events:none}
+  .fi-iphone svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;--strich:2;display:block}
+  .fi-iphone > *,.fi-safari > *{position:absolute}
+  .fi-insel{left:50%;top:9px;width:64px;height:18px;margin-left:-32px;border-radius:9px;background:#000;z-index:18}
+  .fi-strich{left:50%;bottom:6px;width:80px;height:4px;margin-left:-40px;border-radius:2px;background:rgba(255,255,255,.6);z-index:18}
+  .fi-ziel{position:relative;border-radius:16px}
+  .fi-safari{inset:0;z-index:2;border-radius:38px;overflow:hidden;background:var(--bg2);transform-origin:50% 100%}
+  .fi-seite{inset:0}
+  .fi-seite i{position:absolute;left:18px;right:18px;height:52px;border-radius:14px;background:rgba(255,255,255,.055)}
+  .fi-seite i:nth-child(1){right:auto;top:42px;width:26px;height:26px;border-radius:7px}
+  .fi-seite i:nth-child(2){left:52px;right:auto;top:51px;width:74px;height:8px;border-radius:4px;background:var(--leise)}
+  .fi-seite i:nth-child(3){top:84px}
+  .fi-seite i:nth-child(4){top:144px}
+  .fi-seite i:nth-child(5){top:204px}
+  .fi-leiste{left:12px;right:12px;bottom:17px;height:38px;display:flex;gap:7px}
+  .fi-rund{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:50%;background:#34393c}
+  .fi-rund:not(.fi-ziel) > svg{opacity:.28}
+  .fi-adresse{flex:1;display:flex;align-items:center;justify-content:space-between;background:#34393c;border-radius:19px}
+  .fi-adresse .fi-rund{background:none}
+  .fi-adresse > b{flex:1;height:6px;border-radius:3px;background:var(--leise)}
+  .fi-alt .fi-leiste{left:0;right:0;bottom:0;height:58px;padding:4px 14px 0;gap:0;justify-content:space-between;background:#1c1f21}
+  .fi-alt .fi-rund{background:none;color:#4ea1ff}
+  .fi-alt .fi-rund.fi-ziel > svg{width:21px;height:21px}
+  .fi-dunkel{inset:0;background:#000}
+  .fi-menu{left:12px;bottom:63px;width:176px;padding:6px;border-radius:24px;background:#30353a;transform-origin:64px 100%}
+  .fi-26 .fi-menu{left:auto;right:12px;transform-origin:157px 100%}
+  .fi-zeile{display:flex;align-items:center;gap:10px;height:40px;padding:0 11px;border-radius:18px;font-size:14.5px;font-weight:500;white-space:nowrap}
+  .fi-grau{display:flex;align-items:center;gap:10px;height:32px;padding:0 12px}
+  .fi-grau i{width:16px;height:16px;border-radius:5px;background:var(--leise)}
+  .fi-grau b{height:6px;border-radius:3px;background:var(--leise)}
+  .fi-teilen,.fi-dialog{left:0;right:0;top:32px;height:290px;border-radius:26px 26px 0 0;background:#262a2d;transform-origin:50% 0}
+  .fi-kopf{position:absolute;left:16px;right:16px;top:14px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+  .fi-kopf b,.fi-karte b{display:block;width:72px;height:6px;border-radius:3px;background:var(--leise);margin-top:6px}
+  .fi-bild{width:36px;height:36px;border-radius:9px;flex:none}
+  .fi-apps{position:absolute;left:16px;right:-20px;top:64px;display:flex;gap:11px}
+  .fi-apps i{width:38px;height:38px;border-radius:10px;background:var(--leise);flex:none}
+  .fi-kreise{position:absolute;left:8px;right:8px;top:112px;display:grid;grid-template-columns:repeat(4,1fr)}
+  .fi-kreise > *{height:76px;padding-top:4px;font-size:11px;line-height:1.15;font-weight:500;text-align:center}
+  .fi-kreise i{display:grid;place-items:center;width:38px;height:38px;margin:0 auto 5px;border-radius:50%;background:var(--leise)}
+  .fi-kreise b{display:block;width:30px;height:6px;border-radius:3px;background:var(--leise);margin:9px auto 0}
+  .fi-alt .fi-kreise{display:none}
+  .fi-liste{position:absolute;left:12px;right:12px;top:113px}
+  .fi-liste .fi-zeile{font-size:13px;gap:8px;padding:0 9px;letter-spacing:-.01em}
+  .fi-dialog{background:#1c1c1e}
+  .fi-schliessen{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:50%;background:#2e2e31;display:grid;place-items:center}
+  .fi-schliessen svg{width:15px;height:15px;opacity:.45}
+  .fi-dazu{position:absolute;right:14px;top:13px}
+  .fi-dazu .fi-ziel{height:34px;padding:0 14px;border-radius:17px;background:#0a84ff;font-size:14px;font-weight:600;display:grid;place-items:center}
+  .fi-alt .fi-dazu .fi-ziel{background:none;color:#4ea1ff}
+  .fi-karte{position:absolute;left:14px;right:14px;top:66px;height:62px;border-radius:18px;background:#2c2c2e;display:flex;align-items:center;gap:11px;padding:0 13px;font-size:14px;font-weight:600}
+  .fi-schalter{top:138px;height:42px;justify-content:space-between;font-size:12.5px;font-weight:400;color:rgba(255,255,255,.5)}
+  .fi-schalter i{width:40px;height:21px;border-radius:11px;background:#2aa54a;position:relative}
+  .fi-schalter i::after{content:'';position:absolute;right:2px;top:2px;width:23px;height:17px;border-radius:9px;background:#fff;opacity:.85}
+  /* Der Home-Bildschirm liegt unter Safari, die App darüber. */
+  .fi-heim{inset:0;z-index:1;background:radial-gradient(90% 60% at 15% 5%,#29465c,transparent 70%),radial-gradient(90% 70% at 95% 95%,#4c3757,transparent 70%),#151e2a}
+  .fi-raster{position:absolute;left:20px;right:20px;top:38px;display:grid;grid-template-columns:repeat(4,40px);justify-content:space-between;row-gap:15px}
+  .fi-raster > i,.fi-dock i{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.09)}
+  .fi-neu,.fi-neu .fi-ziel{width:40px;height:40px;border-radius:10px}
+  .fi-neu span{position:absolute;top:47px;left:50%;transform:translateX(-50%);font-size:10.5px;white-space:nowrap}
+  .fi-dock{position:absolute;left:10px;right:10px;bottom:16px;height:56px;border-radius:22px;background:rgba(255,255,255,.07);display:flex;justify-content:space-around;align-items:center;padding:0 4px}
+  /* Die Liga als App, gezeichnet wie der Rest: Name, Wähler, Zeilen, Leiste. */
+  .fi-app{inset:0;z-index:9;border-radius:38px;overflow:hidden;background:radial-gradient(120% 60% at 50% -10%,var(--schein),transparent 70%),var(--bg);padding:38px 16px 0}
+  .fi-app-kopf{display:flex;align-items:center;gap:9px;font:400 14px/1 'Archivo Black','Arial Black',sans-serif;color:var(--ink)}
+  .fi-app-kopf .fi-bild{width:28px;height:28px;border-radius:8px}
+  .fi-app-wahl{height:22px;margin:14px 0 9px;border-radius:11px;background:linear-gradient(90deg,var(--surface3) 0 34%,transparent 34%),var(--surface)}
+  .fi-app-zeile{display:flex;align-items:center;gap:9px;height:30px;margin-top:5px;padding:0 10px;border-radius:10px;background:var(--surface)}
+  .fi-app-zeile i{width:16px;height:16px;border-radius:50%;background:var(--surface3)}
+  .fi-app-zeile b{height:6px;width:74px;border-radius:3px;background:var(--surface3)}
+  .fi-app-zeile::after{content:'';width:26px;height:6px;margin-left:auto;border-radius:3px;background:var(--surface3)}
+  .fi-app-wahl + .fi-app-zeile::after{background:var(--gold)}
+  .fi-app-wahl + .fi-app-zeile i{background:var(--gold)}
+  .fi-app-leiste{position:absolute;left:10px;right:10px;bottom:17px;height:32px;border-radius:16px;background:var(--surface2);display:flex;align-items:center;justify-content:space-around;padding:0 10px}
+  .fi-app-leiste i{width:12px;height:12px;border-radius:4px;background:rgba(255,255,255,.18)}
+  .fi-app-leiste i:first-child{background:var(--acid)}
+  /* Der Rahmen um das Ziel und die Fingerkuppe: beide bleiben genau dort, wo
+     getippt wird. */
+  .fi-rahmen{z-index:19;box-shadow:0 0 0 2px var(--acid);pointer-events:none}
+  .fi-rahmen b{position:absolute;inset:0;border-radius:inherit;background:#fff}
+  .fi-finger{z-index:20;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;box-shadow:0 5px 14px rgba(0,0,0,.4);
+    background:radial-gradient(circle,rgba(255,255,255,.62) 0 38%,rgba(255,255,255,.34) 62%,rgba(255,255,255,.14) 72%)}
+  @media(prefers-reduced-motion:reduce){.inst-fest{animation:none}}

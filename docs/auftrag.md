@@ -187,6 +187,9 @@ Ein neuer dauerhafter Wunsch kommt im selben Commit hierher wie die erste
 - Nach einem Update lädt die App von selbst neu und bleibt dabei nie hängen,
   auch nicht ohne Netz oder nach einer Pause; niemand muss sie dafür schließen
   und neu öffnen [§C42](gesetze/C42-start.md).
+- Wie die Liga als App auf den Startbildschirm kommt, zeigt sie selbst, einmal
+  und ohne zu nerven: erst dieses Fenster, dann die Liga, dann der Rückblick
+  [§C47](gesetze/C47-app-installieren.md).
 - Regeln, die nur im Hintergrund wirken, meldet keine Story: „August hat
   eine Tabelle“ gibt es nicht mehr [§C33](gesetze/C33-feed.md).
 - Storys sind abwechslungsreich und sinnvoll: keine Schlagzeile kommt am

@@ -629,6 +629,7 @@ function _autoRueckblickMerken(){
 // Ist beim Öffnen etwas offen [§C31], wartet er: die Merker werden
 // zurückgenommen, und der nächste Abruf fragt wieder.
 function autoShowSeasonRecap(){
+  if(_instHaelt(autoShowSeasonRecap)) return;
   if(!seasons.length || new Date().getDate() > 3) return;
   const last = seasons[0];
   if(!last || last.id === currentSeason().id || _recapSeen('recap_shown_'+last.id, 'season:'+last.id)) return;

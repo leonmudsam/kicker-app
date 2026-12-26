@@ -69,8 +69,8 @@ mit rotem Wächter oder roter Suite.
 ```
 src/index.html        Gerüst mit den Platzhaltern /*@@CSS*/ und /*@@JS*/
 src/sw.js             der Service Worker; build.mjs setzt seine Fassung [§C42]
-src/css/              21 Dateien
-src/js/               67 Dateien
+src/css/              22 Dateien
+src/js/               69 Dateien
 tools/build.mjs       hängt src/css/* und src/js/* ALPHABETISCH aneinander,
                       ohne Kommentare
 tools/check.mjs       acht Wächter
@@ -81,6 +81,7 @@ tools/performance.cjs Messung und das Gerüst für Chromium (createHarness)
 tools/interaktion.cjs Messung der Bedienung
 tools/funfacts.cjs    jede Frage des Fun-Fact-Pools mit ihrer jüngsten Karte
                       und dem Satz ihres Blatts, als dist/funfacts.html
+tools/symbol.cjs      erzeugt aus icon.png das kleine Symbol und das mit Rand
 tests/run.mjs         Testläufer, jede Suite ein eigener Prozess
 tests/ziel.js         entscheidet, welche Datei geprüft wird (dist vor Wurzel)
 tests/runtime.js      die App ohne Browser, für reine Rechentests
@@ -102,7 +103,9 @@ README.md             Einstieg: was die App ist, wie man sie baut
 CLAUDE.md             diese Arbeitsanweisung
 docs/                 Herleitung, Laufzeit, Gesetze, Leistung, Erweitern —
                       Inhaltsverzeichnis in docs/README.md (erzeugt)
-icon.png              Symbol der App (512 px); build.mjs kopiert es nach dist/
+icon.png              Symbol der App (512 px); build.mjs kopiert es nach dist/,
+                      ebenso icon-192.png (Android) und icon-maskable.png (mit
+                      Rand, für runde Ausschnitte) [§C47]
 .github/workflows/    pages.yml — Prüf-Job, Veröffentlichung schaltbar
 .claude/              agents/zuarbeiter.md und agents/pruefer.md (die Rollen
                       aus §9), skills/bauen (der Bauablauf aus §1)
@@ -129,7 +132,7 @@ Daraus folgen drei harte Regeln:
    `12-insignium.css` stehen, sonst kippt das Wappen in der Ranglistenzeile.
 3. **Ein Bezeichner darf nur einmal auf oberster Ebene stehen.** Getrennte
    Dateien sehen unabhängig aus, teilen sich nach dem Zusammensetzen aber
-   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1960**) — und schlägt auch an, wenn einer
+   einen Gültigkeitsbereich. Wächter 4 zählt sie (aktuell **1996**) — und schlägt auch an, wenn einer
    davon nirgends mehr gerufen wird.
 
 ---
@@ -153,7 +156,7 @@ Datei, deren Aufgabe niemand aufgeschrieben hat.
 | Zeichen und Wappen | `02-icons` (SVG-Katalog, `lossStreakInline`) · `09c-zeichen` (Feuer, Sterne, `avHtml`) · `17-badges` · `17b-fingerabdruck` · `35a-insignium-zeichen` (die 21 Zeichnungen der Leiter, `insBild`) · `35b-prestige` (Insignium, Laufbahn) · `35c-titel-aura` (die Aura der Meistertitel, `auraHref`) · `35d-prestige-zeit` (die Zeitleiste des Prestiges: wann es kam und woher, `prestigeZeitPlatz` [§C34]) |
 | News | `26-news-konstanten` (Kategorien, Limits) · `26b-story-fakten` (ein Stand der Liga, der Spieltag als Paar aus Vorher und Nachher, die Punktewirkung, was der Schluss eines Zeitraums als Grund eines Zeichens vergibt, die Bewegungen auf der Leiter, was der Schluss eines Tages an der Tafel ändert, das Tor vor der Rangliste) · `26c-news-bausteine` (Rekorde aller Zeiten, Meilensteinleitern, Aufzählungen) · `27-news-generator` (Ereignisse, Ewige Tafel) · `28-news-ambient` · `29-news-cache` (Konsolidierung, Entzerrung) · `29b-news-sync` (Realtime, Autosync) · `29c-news-worker` (der Generator im Worker, mit demselben Code, und die Zeitleiste des Prestiges) · `30-news-ui` (Feed, `_isBreaking`) · `30a-news-karte` (die Bausteine einer Karte) · `30b-news-spieltag` (Kopf und Fuß einer Partie nach ihrem Anlass, die Runde der Vier) · `30c-news-fakt` (das Bild eines Fun Facts nach seinem Anlass) · `30d-news-insignium` (die Insignium-Karte des Tages: Sätze, Bühne, Blatt) · `30e-news-ehrung` (die Ehrung: was Tag, Woche und Monat an Auszeichnungen brachten, je Spieler mit Prestige, als knappe Karte unter der Karte ihres Zeitraums, der Tag mit dem, was sein Schluss an der Tafel änderte; die größere Ehrung trägt den Tag) · `30f-news-bilder` (die Köpfe der Partie-Karten als Szenen, `SK_BILD`, und welche Zeichnung ein Fuß nimmt) · `30g-news-fuesse` (der Bausatz der Szenen `_szene` und die Füße, je Anlass eine Zeichnung, `SP_FUSS_ART`) · `30h-news-tag` (die Szenen des Tages: Player of the Day in drei Bildern, `SP_TAG_ART`, Ehrung, Ewige Tafel und ihre Bilanz) · `31-news-detail` (Kopf und Fuß eines Story-Blatts) · `31a-news-detail-mitte` (die Mitte je Typ) · `31b-news-detail-helfer` |
 | Chronik | `32-chronik-katalog` (`DISZIPLINEN`) · `33-chronik-engine` (Monat) · `34-chronik-rekorde` (Allzeit, `CHRON_KINDS`, `chronicleRang`, `rekordZaehlung`) · `35-chronik-ui` |
-| Bedienung | `09-ui-infra` · `09d-bewegung` (Öffnen, Gerüst, Kantenlicht, Aufbau, Podest-Licht, Wechsel, Vorstellung der Rückblicke [§C43]) · `09e-leben` (was danach lebt: Ankommen beim Scrollen, zählende Zahlen, leises Licht, Licht unter dem Finger [§C43]) · `20-bind` · `23-match-edit` · `24-lock` · `25-helpers` · `36-backup` |
+| Bedienung | `09-ui-infra` · `09d-bewegung` (Öffnen, Gerüst, Kantenlicht, Aufbau, Podest-Licht, Wechsel, Vorstellung der Rückblicke [§C43]) · `09e-leben` (was danach lebt: Ankommen beim Scrollen, zählende Zahlen, leises Licht, Licht unter dem Finger [§C43]) · `20-bind` · `23-match-edit` · `24-lock` · `25-helpers` · `36-backup` · `36a-installieren` (das Fenster „App installieren“: welches Gerät, einmal, vor der Liga und dem Rückblick [§C47]) · `36b-installieren-film` (sein Film: Safari gezeichnet, Schritte, Wischen) |
 
 Bewusst **keine** Zeilenzahlen hier: die veralten bei jeder Änderung.
 `wc -l src/js/* src/css/*` beantwortet das in einer Sekunde.
@@ -187,6 +190,7 @@ und Wächter 7 liest sie hier.
 | `17-bewegung.css` | §C43 | Gerüst, Kantenlicht, Aufbau |
 | `18-stil.css` | §C46 | Der gemeinsame Stil: Flächen, Überschriften, Knöpfe, Listen, Blätter |
 | `19-leben.css` | §C43 | Tiefe, Ankommen, leises Licht, Licht unter dem Finger |
+| `20-installieren.css` | §C47 | Das Fenster „App installieren“ und das gezeichnete iPhone |
 
 ### Zustand, Caching und Takt
 
@@ -284,6 +288,7 @@ die drei Abschnitte und die genannte Suite fest.
 | [§C44](docs/gesetze/C44-positionsprofil.md) | Das Positionsprofil: wo jemand spielt und wo er besser ist (eine Rechnung für Profil, Rollen, Elo-Positionsbonus, „Der Wandler" und Durchwechseln) |
 | [§C45](docs/gesetze/C45-antwort-zuerst.md) | Erst die Antwort, die Regel auf Abruf (Podest vor Erklärung, eine Rangliste einmal, „So wird gezählt“ zugeklappt am Ende, keine Zahl neben einer Überschrift) |
 | [§C46](docs/gesetze/C46-ein-stil.md) | Ein Stil für die ganze App (Flächen ohne Rahmen, eine Tafel je Liste, zwei Schriften in normaler Schreibweise, eine Eckenleiter) |
+| [§C47](docs/gesetze/C47-app-installieren.md) | Das Fenster „App installieren“ (einmal je Gerät, erst das Fenster, dann die Liga, dann der Rückblick, der Weg des eigenen Geräts) |
 
 Dazu die [allgemeinen Regeln](docs/gesetze/allgemein.md) ohne Kürzel: Detail folgt
 der Größe, ein Duo hat keinen Rang, nichts sagt zweimal dasselbe, keine

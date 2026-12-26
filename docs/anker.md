@@ -718,6 +718,23 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
   - §12.7 — Export-Aktionen
   - §12.8 — Import: Datei einlesen und prüfen
   - §12.9 — Import-Vorschau + Schreiben
+- **36a-installieren.js**
+  - §10.5 DAS FENSTER „APP INSTALLIEREN“
+    - Welches Gerät
+    - Der Merkzettel des Geräts
+    - Der Start wartet
+    - Das Fenster
+    - Android: der Browser fragt selbst nach
+    - In einem Browser, der es nicht kann
+    - Der Eintrag in den Einstellungen
+- **36b-installieren-film.js**
+  - §10.6 DER FILM: SCHRITT FÜR SCHRITT IN SAFARI
+    - Wann was beginnt
+    - Safari
+    - Der Home-Bildschirm
+    - Rahmen, Finger, Wort und Strich je Schritt
+    - Abspielen, anhalten, an eine Stelle gleiten
+    - Wischen
 - **37-boot.js**
   - §10.4 BOOT (Initialisierung)
 
@@ -915,3 +932,6 @@ Wächter 8 vergleicht. Ein Kürzel `§n.m` ist ein Abschnitt des Codes,
     - Leises, das weiterläuft (`LEBEN_SCHMUCK`)
     - Unter dem Finger
     - Hinweise und Fragen
+- **20-installieren.css**
+  - Die Bühne des Films
+  - Das gezeichnete iPhone

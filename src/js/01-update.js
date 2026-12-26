@@ -73,7 +73,7 @@ let _updWarten=0;
 // Hinweis mit Knopf, ein laufendes Schreiben, Abrufen oder Veröffentlichen.
 function _updMittendrin(){
   const fokus=document.activeElement;
-  return tab==='match' || tab==='settings' || !!document.querySelector('.dlg-bg.show')
+  return tab==='match' || tab==='settings' || !!document.querySelector('.dlg-bg.show,.inst-bg.show')
     || (fokus && /^(INPUT|TEXTAREA|SELECT)$/.test(fokus.tagName))
     || _schreibOffen>0 || !!_loadAllPromise || _newsAutoSyncRunning
     || !!document.querySelector('.toast.show.mit-akt');

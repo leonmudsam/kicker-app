@@ -243,6 +243,8 @@ function bind(){
   };
   const feintuningBtn=document.getElementById('feintuningBtn');
   if(feintuningBtn) feintuningBtn.onclick=openSettingsLock;
+  const instBtn=document.getElementById('instBtn');
+  if(instBtn) instBtn.onclick=_instOeffnen;
   const forceReloadBtn=document.getElementById('forceReloadBtn');
   if(forceReloadBtn) forceReloadBtn.onclick=forceReload;
     // lockBtn2 entfernt

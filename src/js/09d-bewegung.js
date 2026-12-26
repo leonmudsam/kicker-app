@@ -281,20 +281,9 @@ function _bewegungNachRender(root, warTab, geruest, behalten){
       geruest.animate([{opacity:1}, {opacity:0}], {duration:320, easing:'ease-out', fill:'forwards'})
         .finished.then(() => geruest.remove(), () => geruest.remove());
     }
-    if(!_loadAllPromise || _bewegungRuhig()) return;
-    // Die untere Leiste baut sich auf, einmal, über eine Klasse am
-    // Wurzelknoten — beim Öffnen, nicht bei jedem Wechsel. Um das Zeichen in
-    // der Kopfleiste fährt einmal Licht; zuletzt dreht sich „Match
-    // eintragen" herein, und Licht fährt um ihn: bereit.
-    document.documentElement.classList.add('aufbau');
-    _vorfuehrungAuftrag = setTimeout(() => document.documentElement.classList.remove('aufbau'), 1700);
-    kantenlicht(document.querySelector('.logo-mark'), 'acid', 'zeichnen', 120, 60, true);
-    const fab = document.getElementById('fab');
-    if(fab && fab.style.display !== 'none') kantenlicht(fab, 'weiss', 'zeichnen', 1150, 90);
-    const ab = RUHIGE_REITER.has(tab) ? 0 : _aufbauen(view, 40, 55, 14);
-    if(ab) _podestLicht(view, tab, 700);
-    _lebenAnkommen(view, ab);
-    _leisePlanen();
+    // Steht das Fenster „App installieren“ davor, baut sich die Liga erst auf,
+    // wenn es zu ist (`_instWeiter`) [§C47].
+    if(_loadAllPromise && !_instVorLiga()) _oeffnungZeigen(view);
     return;
   }
   _wechselSteht();
@@ -309,6 +298,24 @@ function _bewegungNachRender(root, warTab, geruest, behalten){
   const ab = _aufbauen(view, 0, 45, 10, true);
   _podestLicht(view, tab, 380);
   _lebenAnkommen(view, ab);
+}
+// Das Öffnen: einmal je Start, aus dem ersten Zeichnen oder, wenn ein Fenster
+// davorstand, sobald es zu ist.
+function _oeffnungZeigen(view){
+  if(!view || _bewegungRuhig()) return;
+  // Die untere Leiste baut sich auf, einmal, über eine Klasse am
+  // Wurzelknoten — beim Öffnen, nicht bei jedem Wechsel. Um das Zeichen in
+  // der Kopfleiste fährt einmal Licht; zuletzt dreht sich „Match
+  // eintragen" herein, und Licht fährt um ihn: bereit.
+  document.documentElement.classList.add('aufbau');
+  _vorfuehrungAuftrag = setTimeout(() => document.documentElement.classList.remove('aufbau'), 1700);
+  kantenlicht(document.querySelector('.logo-mark'), 'acid', 'zeichnen', 120, 60, true);
+  const fab = document.getElementById('fab');
+  if(fab && fab.style.display !== 'none') kantenlicht(fab, 'weiss', 'zeichnen', 1150, 90);
+  const ab = RUHIGE_REITER.has(tab) ? 0 : _aufbauen(view, 40, 55, 14);
+  if(ab) _podestLicht(view, tab, 700);
+  _lebenAnkommen(view, ab);
+  _leisePlanen();
 }
 // Wer tippt, wischt oder scrollt, will etwas Bestimmtes: der Aufbau klingt
 // aus (`_ausklingen`, 0,24 s), und alles steht, wo es hingehört. Das Licht an den Kanten läuft
